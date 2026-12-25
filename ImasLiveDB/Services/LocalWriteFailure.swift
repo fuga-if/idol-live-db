@@ -31,8 +31,8 @@ enum LocalWriteFailure {
     /// 書き込みは 1 トランザクションなので、失敗したら何も変わっていない。それをそのまま伝える。
     static func notice(action: String) -> Notice {
         Notice(
-            title: "保存できませんでした",
-            message: "\(action)に失敗しました。変更は保存されていません。もう一度お試しください。"
+            title: String(localized: L10n.Errors.localWriteTitle),
+            message: String(localized: L10n.Errors.localWriteMessage(action: action))
         )
     }
 }

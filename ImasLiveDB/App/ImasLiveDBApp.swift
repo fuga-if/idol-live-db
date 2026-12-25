@@ -242,19 +242,19 @@ struct ImasLiveDBApp: App {
                         .environment(appDatabase)
                 }
             }
-            .alert("新しいバージョンがあります", isPresented: Binding(
+            .alert(String(localized: L10n.AppShell.updateTitle), isPresented: Binding(
                 get: { updateService.shouldNotify },
                 set: { if !$0 { updateService.dismiss() } }
             )) {
-                Button("更新") {
+                Button(String(localized: L10n.AppShell.updateAction)) {
                     if let u = updateService.storeURL { UIApplication.shared.open(u) }
                     updateService.dismiss()
                 }
-                Button("後で", role: .cancel) { updateService.dismiss() }
+                Button(String(localized: L10n.AppShell.updateLater), role: .cancel) { updateService.dismiss() }
             } message: {
-                Text("バージョン \(updateService.availableVersion ?? "") が App Store で公開されています。")
+                Text(String(localized: L10n.AppShell.updateMessage(version: updateService.availableVersion ?? "")))
             }
-            .alert("データ更新に失敗しました", isPresented: $showReseedAlert) {
+            .alert(String(localized: L10n.AppShell.reseedFailedTitle), isPresented: $showReseedAlert) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(appDatabase.reseedFailureMessage ?? "")

@@ -23,7 +23,7 @@ struct SongSearchPickerView: View {
     /// 値があるとき、ブランドフィルタも非表示にし、ヒットは集合内のみ。
     var restrictedSongIds: Set<String>? = nil
     /// ナビバーのタイトル (タグ詳細から付けるときは「タグを付ける」)。
-    var title: String = "曲を追加"
+    var title: String = String(localized: L10n.Songs.add)
     /// 選択確定時に選んだ曲をまとめて返す (選択順を保持)。
     let onSubmit: ([Song]) -> Void
 
@@ -122,7 +122,7 @@ struct SongSearchPickerView: View {
     private var baseContent: some View {
         content
             .background(DS.bg)
-            .searchable(text: $query, prompt: "曲名で検索")
+            .searchable(text: $query, prompt: String(localized: L10n.Community.pickerSongPrompt))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
@@ -169,13 +169,13 @@ struct SongSearchPickerView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button { dismiss() } label: { Image(systemName: "xmark") }
-                .accessibilityLabel("キャンセル")
+                .accessibilityLabel(String(localized: L10n.Common.actionCancel))
         }
         if showsFilterButton {
             ToolbarItem(placement: .topBarTrailing) {
                 ImasToolbarButton(
                     systemImage: isFilterActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle",
-                    label: "フィルター"
+                    label: String(localized: L10n.Community.pickerFilter)
                 ) { showFilter = true }
             }
         }
@@ -186,7 +186,7 @@ struct SongSearchPickerView: View {
                 dismiss()
             } label: { Image(systemName: "checkmark") }
             .disabled(selected.isEmpty)
-            .accessibilityLabel(selected.isEmpty ? "追加" : "追加 (\(selected.count)件)")
+            .accessibilityLabel(selected.isEmpty ? String(localized: L10n.Community.pickerAdd) : String(localized: L10n.Community.pickerAddCount(count: selected.count)))
         }
     }
 
@@ -207,11 +207,11 @@ struct SongSearchPickerView: View {
             VStack(spacing: 0) {
                 ImasEmptyState(
                     systemImage: "magnifyingglass",
-                    title: "見つかりません",
-                    message: query.isEmpty ? "右上のフィルターか曲名で絞り込めます" : "「\(query)」に一致する楽曲がありません"
+                    title: String(localized: L10n.Community.pickerNoResults),
+                    message: query.isEmpty ? String(localized: L10n.Community.pickerNoSongHint) : String(localized: L10n.Community.pickerNoSong(query: query))
                 )
                 if tagFilterError {
-                    ImasNotice(kind: .warning, message: "タグ絞り込みの取得に失敗しました。電波状況をご確認ください。")
+                    ImasNotice(kind: .warning, message: String(localized: L10n.Community.pickerTagFailed))
                         .padding(.horizontal, DS.Space.screen)
                         .padding(.top, DS.Space.gap)
                 }
@@ -226,12 +226,12 @@ struct SongSearchPickerView: View {
         List {
             if tagFilterError {
                 Section {
-                    ImasNotice(kind: .warning, message: "タグ絞り込みの取得に失敗しました (表示中の結果には未反映です)")
+                    ImasNotice(kind: .warning, message: String(localized: L10n.Community.pickerTagFailedPartial))
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }
-            ImasListSection(selected.isEmpty ? "\(results.count)曲" : "\(results.count)曲 ・ \(selected.count)曲選択中") {
+            ImasListSection(selected.isEmpty ? String(localized: L10n.Community.pickerResults(n: results.count)) : String(localized: L10n.Community.pickerResultsSelected(n: results.count, selected: selected.count))) {
                 ForEach(results) { item in
                     let isOn = selected.contains { $0.id == item.song.id }
                     Button {
@@ -404,24 +404,24 @@ private struct SongPickerFilterSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("並び順", selection: $sortOrder) {
+                    Picker(String(localized: L10n.Songs.filterSort), selection: $sortOrder) {
                         ForEach(availableSortOrders, id: \.self) { order in
-                            Text(order.rawValue).tag(order)
+                            Text(order.displayName).tag(order)
                         }
                     }
                 } header: {
-                    Text("並び順")
+                    Text(String(localized: L10n.Songs.filterSort))
                 }
 
                 Section {
                     Toggle(isOn: $myMarkFilter.requireMyPick) {
-                        Label("担当アイドルの曲のみ", systemImage: "heart.fill").foregroundStyle(DS.pick)
+                        Label(String(localized: L10n.Songs.filterMyPickOnly), systemImage: "heart.fill").foregroundStyle(DS.pick)
                     }
                     Toggle(isOn: $myMarkFilter.requireFavorite) {
-                        Label("お気に入りのみ", systemImage: "star.fill").foregroundStyle(DS.favorite)
+                        Label(String(localized: L10n.Songs.filterFavoriteOnly), systemImage: "star.fill").foregroundStyle(DS.favorite)
                     }
                 } header: {
-                    Text("マイマーク")
+                    Text(String(localized: L10n.Songs.filterMyMarks))
                 }
 
                 Section {
@@ -430,7 +430,7 @@ private struct SongPickerFilterSheet: View {
                     } label: {
                         HStack {
                             if selectedTags.isEmpty {
-                                Text("選択なし").foregroundStyle(DS.ink2)
+                                Text(String(localized: L10n.Community.pickerNone)).foregroundStyle(DS.ink2)
                             } else {
                                 Text(selectedTags.map(\.name).joined(separator: " ＋ "))
                             }
@@ -439,39 +439,39 @@ private struct SongPickerFilterSheet: View {
                         }
                     }
                 } header: {
-                    Text("タグ")
+                    Text(String(localized: L10n.Songs.tag))
                 } footer: {
-                    Text("複数選択時は全てのタグを含む曲だけに絞り込みます。")
+                    Text(String(localized: L10n.Community.pickerTagsFooter))
                         .font(.imasCaption2).foregroundStyle(DS.ink3)
                 }
 
                 BrandFilterSection(brands: brands, selectedBrandIds: $brandIds)
 
                 Section {
-                    Toggle("ライブ履歴のみの曲を隠す", isOn: $excludeLiveOnly)
-                    Toggle("リミックスを含める", isOn: $includeRemixes)
+                    Toggle(String(localized: L10n.Community.pickerHideLiveOnly), isOn: $excludeLiveOnly)
+                    Toggle(String(localized: L10n.Community.pickerRemixes), isOn: $includeRemixes)
                     if showsCastOriginalToggle {
-                        Toggle("出演者のオリ曲のみ", isOn: $castOriginalOnly)
+                        Toggle(String(localized: L10n.Community.pickerCastOriginal), isOn: $castOriginalOnly)
                     }
                 } header: {
-                    Text("絞り込み")
+                    Text(String(localized: L10n.Songs.filterTitle))
                 } footer: {
-                    Text("「ライブ履歴のみ」は、セトリ追加で生まれただけでカタログ情報が無い曲 (カバー・歌枠等) を隠します。")
+                    Text(String(localized: L10n.Community.pickerLiveOnlyFooter))
                         .font(.imasCaption2).foregroundStyle(DS.ink3)
                 }
 
-                Section("曲タイプ") {
+                Section(String(localized: L10n.Songs.filterType)) {
                     songTypePicker
                         .listRowInsets(EdgeInsets(top: DS.Space.header, leading: 0, bottom: DS.Space.header, trailing: 0))
                 }
 
-                Section("アイドル") {
+                Section(String(localized: L10n.Community.pickerIdol)) {
                     Button {
                         showIdolPicker = true
                     } label: {
                         HStack {
                             if selectedIdolIds.isEmpty {
-                                Text("選択なし").foregroundStyle(DS.ink2)
+                                Text(String(localized: L10n.Community.pickerNone)).foregroundStyle(DS.ink2)
                             } else {
                                 ImasChipFlow {
                                     ForEach(selectedIdolNames, id: \.self) { name in
@@ -485,24 +485,24 @@ private struct SongPickerFilterSheet: View {
                     }
                 }
 
-                Section("作詞 / 作曲 / 編曲者") {
-                    TextField("名前を入力", text: $songwriterText).textFieldStyle(.plain)
+                Section(String(localized: L10n.Community.pickerCredits)) {
+                    TextField(String(localized: L10n.Songs.filterNamePrompt), text: $songwriterText).textFieldStyle(.plain)
                 }
 
-                Section("シリーズ") {
+                Section(String(localized: L10n.Songs.filterSeries)) {
                     NavigationLink {
-                        ListPickerView(title: "シリーズ", items: seriesGroupList, selected: $selectedSeriesGroup)
+                        ListPickerView(title: String(localized: L10n.Songs.filterSeries), items: seriesGroupList, selected: $selectedSeriesGroup)
                     } label: {
-                        Text(selectedSeriesGroup ?? "選択なし")
+                        Text(selectedSeriesGroup ?? String(localized: L10n.Community.pickerNone))
                             .foregroundStyle(selectedSeriesGroup == nil ? DS.ink2 : DS.ink)
                     }
                 }
 
-                Section("CDシリーズ") {
+                Section(String(localized: L10n.Songs.filterCdSeries)) {
                     NavigationLink {
-                        ListPickerView(title: "CDシリーズ", items: cdSeriesList, selected: $selectedCdSeries)
+                        ListPickerView(title: String(localized: L10n.Songs.filterCdSeries), items: cdSeriesList, selected: $selectedCdSeries)
                     } label: {
-                        Text(selectedCdSeries ?? "選択なし")
+                        Text(selectedCdSeries ?? String(localized: L10n.Community.pickerNone))
                             .foregroundStyle(selectedCdSeries == nil ? DS.ink2 : DS.ink)
                     }
                 }
@@ -513,11 +513,11 @@ private struct SongPickerFilterSheet: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(DS.bg)
-            .navigationTitle("フィルター / 並び順")
+            .navigationTitle(String(localized: L10n.Community.pickerFilterTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("リセット") {
+                    Button(String(localized: L10n.Community.pickerReset)) {
                         brandIds.removeAll()
                         sortOrder = .titleKana
                         excludeLiveOnly = false
@@ -534,12 +534,12 @@ private struct SongPickerFilterSheet: View {
                     .disabled(!isAnyFilterActive)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完了") { dismiss() }.fontWeight(.semibold)
+                    Button(String(localized: L10n.Community.pickerDone)) { dismiss() }.fontWeight(.semibold)
                 }
             }
             .sheet(isPresented: $showIdolPicker) {
                 IdolPickerView(
-                    title: "アイドル",
+                    title: String(localized: L10n.Community.pickerIdol),
                     idols: idols,
                     selected: selectedIdolIds
                 ) { selectedIdolIds = $0 }
@@ -554,7 +554,7 @@ private struct SongPickerFilterSheet: View {
 
     private var songTypePicker: some View {
         ImasChipRow {
-            songTypeChip(value: nil, label: "全て")
+            songTypeChip(value: nil, label: String(localized: L10n.Community.pickerAll))
             // 絞り込みは今までどおり先頭の 3 種 (ソロ / ユニット / 全体曲)。語はコアの vocabulary。
             ForEach(Vocab.table.songTypes.prefix(3), id: \.value) { term in
                 songTypeChip(value: term.value, label: term.shortLabel)

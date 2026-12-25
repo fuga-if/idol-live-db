@@ -53,7 +53,7 @@ struct PollSubjectSection: View {
                     .environment(database)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            ImasToolbarButton(systemImage: "xmark", label: "閉じる") { openPoll = nil }
+                            ImasToolbarButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose)) { openPoll = nil }
                         }
                     }
             }

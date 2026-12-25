@@ -142,8 +142,8 @@ struct ImasCallPairRow: View {
     }
 
     private var spoken: String {
-        let out = outgoing.map { "\(selfName)から\(name)へは「\($0)」" } ?? "\(selfName)から\(name)への呼び方は未登録"
-        let inc = incoming.map { "\(name)から\(selfName)へは「\($0)」" } ?? "\(name)から\(selfName)への呼び方は未登録"
+        let out = outgoing.map { String(localized: L10n.Design.callNameToA11y(from: selfName, to: name, value: $0)) } ?? String(localized: L10n.Design.callNameUnregisteredA11y(from: selfName, to: name))
+        let inc = incoming.map { String(localized: L10n.Design.callNameToA11y(from: name, to: selfName, value: $0)) } ?? String(localized: L10n.Design.callNameUnregisteredA11y(from: name, to: selfName))
         return "\(out)。\(inc)"
     }
 }

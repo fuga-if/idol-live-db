@@ -222,7 +222,7 @@ private struct VideoPiPOverlay: View {
     private func bar(_ item: VideoPiP.Item) -> some View {
         HStack(spacing: DS.sp3) {
             ImasWindowGrip()
-            Text(item.title ?? "参考動画")
+            Text(item.title ?? String(localized: L10n.Components.videoTitle))
                 .imasText(.meta, color: DS.ink2)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -236,7 +236,7 @@ private struct VideoPiPOverlay: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("YouTube で開く")
+            .accessibilityLabel(String(localized: L10n.Components.videoOpenYoutube))
             Button {
                 AppAnalytics.tap("video_pip.close")
                 withAnimation(.easeOut(duration: 0.18)) { pip.close() }
@@ -247,7 +247,7 @@ private struct VideoPiPOverlay: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("小窓を閉じる")
+            .accessibilityLabel(String(localized: L10n.Components.videoCloseA11y))
         }
         .padding(.leading, DS.sp4)
         .padding(.trailing, DS.sp2)
@@ -257,7 +257,7 @@ private struct VideoPiPOverlay: View {
             AppAnalytics.tap("video_pip.toggle_size")
             pip.toggleSize()
         }
-        .accessibilityAction(named: "大きさを切り替える") { pip.toggleSize() }
+        .accessibilityAction(named: String(localized: L10n.Components.videoResizeA11y)) { pip.toggleSize() }
     }
 
     @ViewBuilder

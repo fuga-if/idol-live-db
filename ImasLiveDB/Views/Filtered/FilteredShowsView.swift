@@ -26,7 +26,7 @@ struct FilteredShowsView: View {
     }
 
     private var resolvedTitle: String {
-        if case .venue = criterion, let venueName { return "\(venueName)での公演" }
+        if case .venue = criterion, let venueName { return String(localized: L10n.Components.filteredShowsAt(venue: venueName)) }
         return criterion.navigationTitle
     }
 
@@ -43,7 +43,7 @@ struct FilteredShowsView: View {
             if isLoading {
                 ImasLoadingState()
             } else if shows.isEmpty {
-                ImasEmptyState(systemImage: "ticket", title: "公演が見つかりません")
+                ImasEmptyState(systemImage: "ticket", title: String(localized: L10n.Components.filteredNoShows))
             } else {
                 content
             }

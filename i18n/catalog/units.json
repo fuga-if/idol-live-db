@@ -211,7 +211,7 @@
     },
     "detail.tags.action.remove": {
       "ja": "タグを外す",
-      "ko": "태그 해제",
+      "ko": "태그 떼기",
       "note": "自分が付けたタグの長押しメニュー",
       "platforms": [
         "ios"
@@ -277,7 +277,7 @@
     },
     "list.filter_empty.action.clear": {
       "ja": "絞り込みを解除",
-      "ko": "찾기 해제",
+      "ko": "필터 해제",
       "note": "絞り込みの語を消すボタン。ko は名前の絞り込みを「찾기」、フィルタ (条件) を「필터」と分ける (idols.list.filter_empty.* と同じ)",
       "platforms": [
         "ios"
@@ -313,7 +313,7 @@
     },
     "list.filter_empty.title": {
       "ja": "絞り込み結果がありません",
-      "ko": "찾기 결과가 없어요",
+      "ko": "필터 결과가 없어요",
       "note": "絞り込みで 1 件も残らなかったときの空状態の見出し。ko は名前の絞り込みを「찾기」、フィルタ (条件) を「필터」と分ける (idols.list.filter_empty.* と同じ)",
       "platforms": [
         "ios"

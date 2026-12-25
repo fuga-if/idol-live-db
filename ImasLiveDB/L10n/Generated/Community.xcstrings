@@ -1,0 +1,1298 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "community.edits.empty.all" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰かがデータを編集すると、ここに新着順で表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누군가 데이터를 편집하면 여기에 최신순으로 표시돼요."
+          }
+        }
+      }
+    },
+    "community.edits.empty.mine" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ・楽曲・セトリを編集すると、ここに履歴が残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브·곡·세트리스트를 편집하면 여기에 기록이 남아요."
+          }
+        }
+      }
+    },
+    "community.edits.empty.title" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ編集がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 편집이 없어요"
+          }
+        }
+      }
+    },
+    "community.edits.good_add" : {
+      "comment" : "読み上げ (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good を付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good 누르기"
+          }
+        }
+      }
+    },
+    "community.edits.good_remove" : {
+      "comment" : "読み上げ (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good を取り消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good 취소"
+          }
+        }
+      }
+    },
+    "community.edits.history" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 기록"
+          }
+        }
+      }
+    },
+    "community.edits.load_failed" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込みに失敗しました: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "community.edits.loading" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중..."
+          }
+        }
+      }
+    },
+    "community.edits.title" : {
+      "comment" : "画面の題 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近の編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 편집"
+          }
+        }
+      }
+    },
+    "community.edits.title_mine" : {
+      "comment" : "画面の題 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 편집"
+          }
+        }
+      }
+    },
+    "community.edits.too_many" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作が多すぎます。しばらく待ってからお試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "community.edits.yours" : {
+      "comment" : "自分が編集した記録の札 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 편집"
+          }
+        }
+      }
+    },
+    "community.error.unknown" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明なエラーが発生しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없는 오류가 발생했어요"
+          }
+        }
+      }
+    },
+    "community.op.create" : {
+      "comment" : "編集の内容の札 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가"
+          }
+        }
+      }
+    },
+    "community.op.delete" : {
+      "comment" : "編集の内容の札 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "community.op.revert" : {
+      "comment" : "編集の内容の札 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差戻し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌림"
+          }
+        }
+      }
+    },
+    "community.op.snapshot" : {
+      "comment" : "編集の内容の札 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 수정"
+          }
+        }
+      }
+    },
+    "community.op.update" : {
+      "comment" : "編集の内容の札 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수정"
+          }
+        }
+      }
+    },
+    "community.penlight.color.a11y" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색: %1$@"
+          }
+        }
+      }
+    },
+    "community.penlight.intro" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペンライトの色を選んで投票してください。複数選択できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "펜라이트 색을 골라 투표해 주세요. 여러 개 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "community.penlight.load_error.message" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信状況を確認して再度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통신 상태를 확인하고 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "community.penlight.load_error.title" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラーを取得できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색을 불러올 수 없어요"
+          }
+        }
+      }
+    },
+    "community.penlight.load_failed" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラーを取得できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "community.penlight.loading" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중…"
+          }
+        }
+      }
+    },
+    "community.penlight.pick" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラーを選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색 선택"
+          }
+        }
+      }
+    },
+    "community.penlight.selected" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択中のセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 색 조합"
+          }
+        }
+      }
+    },
+    "community.penlight.title" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペンライトカラーを投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "펜라이트 색 투표"
+          }
+        }
+      }
+    },
+    "community.penlight.vote_failed" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표하지 못했어요"
+          }
+        }
+      }
+    },
+    "community.picker.add" : {
+      "comment" : "選んだ曲を足すボタンの読み上げ (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가"
+          }
+        }
+      }
+    },
+    "community.picker.add_count" : {
+      "comment" : "選んだ曲を足すボタンの読み上げ (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "追加 (%arg件)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "추가 (%arg곡)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "community.picker.all" : {
+      "comment" : "曲タイプを絞らない (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "community.picker.cast_original" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演者のオリ曲のみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연자의 오리지널 곡만"
+          }
+        }
+      }
+    },
+    "community.picker.credits" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作詞 / 作曲 / 編曲者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작사 / 작곡 / 편곡"
+          }
+        }
+      }
+    },
+    "community.picker.done" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        }
+      }
+    },
+    "community.picker.event_prompt" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント名で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 이름으로 검색"
+          }
+        }
+      }
+    },
+    "community.picker.event_title" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベントを選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 선택"
+          }
+        }
+      }
+    },
+    "community.picker.filter" : {
+      "comment" : "ボタンの読み上げ (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルター"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터"
+          }
+        }
+      }
+    },
+    "community.picker.filter_title" : {
+      "comment" : "画面の題 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルター / 並び順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터 / 정렬"
+          }
+        }
+      }
+    },
+    "community.picker.hide_live_only" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ履歴のみの曲を隠す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 기록만 있는 곡 숨기기"
+          }
+        }
+      }
+    },
+    "community.picker.idol" : {
+      "comment" : "絞り込みの見出し・選ぶ画面の題 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "community.picker.live_only_footer" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ライブ履歴のみ」は、セトリ追加で生まれただけでカタログ情報が無い曲 (カバー・歌枠等) を隠します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“라이브 기록만 있는 곡”은 세트리스트에 추가되기만 하고 카탈로그 정보가 없는 곡 (커버·노래 방송 등)이에요. 켜면 숨겨요."
+          }
+        }
+      }
+    },
+    "community.picker.no_event" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」に一致するイベントがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”에 맞는 이벤트가 없어요"
+          }
+        }
+      }
+    },
+    "community.picker.no_results" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "community.picker.no_show" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」に一致する公演がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”에 맞는 공연이 없어요"
+          }
+        }
+      }
+    },
+    "community.picker.no_song" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」に一致する楽曲がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”에 해당하는 곡이 없어요"
+          }
+        }
+      }
+    },
+    "community.picker.no_song_hint" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右上のフィルターか曲名で絞り込めます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 위 필터나 곡명으로 찾을 수 있어요"
+          }
+        }
+      }
+    },
+    "community.picker.none" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 안 함"
+          }
+        }
+      }
+    },
+    "community.picker.remixes" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リミックスを含める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리믹스 포함"
+          }
+        }
+      }
+    },
+    "community.picker.reset" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초기화"
+          }
+        }
+      }
+    },
+    "community.picker.results" : {
+      "comment" : "検索で見つかった曲の数 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡"
+          }
+        }
+      }
+    },
+    "community.picker.results_selected" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲 ・ %2$@曲選択中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡 · %2$@곡 선택 중"
+          }
+        }
+      }
+    },
+    "community.picker.search_event" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベントを検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 검색"
+          }
+        }
+      }
+    },
+    "community.picker.search_event_hint" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント名を入力して検索してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 이름을 입력해 검색해 주세요"
+          }
+        }
+      }
+    },
+    "community.picker.search_show" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 검색"
+          }
+        }
+      }
+    },
+    "community.picker.search_show_hint" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演名またはイベント名を入力して検索してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 이름이나 이벤트 이름을 입력해 검색해 주세요"
+          }
+        }
+      }
+    },
+    "community.picker.show_prompt" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演名・イベント名で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연·이벤트 이름으로 검색"
+          }
+        }
+      }
+    },
+    "community.picker.show_title" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 선택"
+          }
+        }
+      }
+    },
+    "community.picker.song_prompt" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명으로 검색"
+          }
+        }
+      }
+    },
+    "community.picker.tag_failed" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ絞り込みの取得に失敗しました。電波状況をご確認ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 필터를 불러오지 못했어요. 통신 상태를 확인해 주세요."
+          }
+        }
+      }
+    },
+    "community.picker.tag_failed_partial" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ絞り込みの取得に失敗しました (表示中の結果には未反映です)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 필터를 불러오지 못했어요 (지금 결과에는 반영되지 않았어요)"
+          }
+        }
+      }
+    },
+    "community.picker.tags_footer" : {
+      "comment" : "みんなの編集・データを選ぶ画面 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複数選択時は全てのタグを含む曲だけに絞り込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여러 개 고르면 태그가 모두 달린 곡만 필터해요."
+          }
+        }
+      }
+    },
+    "community.record.event" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ・イベント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브·이벤트"
+          }
+        }
+      }
+    },
+    "community.record.idol" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "community.record.setlist" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットリスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트"
+          }
+        }
+      }
+    },
+    "community.record.setlist_performer" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ出演者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 출연자"
+          }
+        }
+      }
+    },
+    "community.record.show" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연"
+          }
+        }
+      }
+    },
+    "community.record.show_cast" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演キャスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연 캐스트"
+          }
+        }
+      }
+    },
+    "community.record.song" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "community.record.song_artist" : {
+      "comment" : "編集したデータの種類 (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲アーティスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 아티스트"
+          }
+        }
+      }
+    },
+    "community.record.song_call" : {
+      "comment" : "編集したデータの種類。もう受け付けていない (i18n/catalog/community.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コーレス (終了)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 앤 리스폰스 (종료)"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

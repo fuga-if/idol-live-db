@@ -14,7 +14,7 @@ import SwiftUI
 extension View {
     /// フィルタシートのリスト体裁 (背景・スクロール背景の抑止)。
     /// 行の面は `.listRowBackground(DS.surface)` を各 Section に付ける。
-    func imasFilterSheetChrome(title: String = "フィルタ") -> some View {
+    func imasFilterSheetChrome(title: String = String(localized: L10n.Design.filterTitle)) -> some View {
         self
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -37,14 +37,14 @@ func filterSheetToolbar(
     onApply: @escaping @MainActor () -> Void
 ) -> some ToolbarContent {
     ToolbarItem(placement: .topBarLeading) {
-        Button("リセット") {
+        Button(String(localized: L10n.Design.filterReset)) {
             AppAnalytics.tap("\(analyticsPrefix).reset")
             onReset()
         }
         .disabled(!canReset)
     }
     ToolbarItem(placement: .topBarTrailing) {
-        Button("適用") {
+        Button(String(localized: L10n.Common.actionApply)) {
             AppAnalytics.tap("\(analyticsPrefix).apply")
             onApply()
         }

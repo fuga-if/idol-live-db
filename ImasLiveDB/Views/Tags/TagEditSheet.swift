@@ -23,21 +23,21 @@ struct TagEditSheet: View {
         NavigationStack {
             ImasFormPage {
                 ImasFormCard {
-                    ImasFormField(label: "説明文（任意）", imprint: "DESCRIPTION", systemImage: "text.alignleft") {
+                    ImasFormField(label: String(localized: L10n.Tags.formDescription), imprint: "DESCRIPTION", systemImage: "text.alignleft") {
                         VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
-                            TextField("どんな時に使うタグか", text: $description, axis: .vertical)
+                            TextField(String(localized: L10n.Tags.formDescriptionPromptEdit), text: $description, axis: .vertical)
                                 .font(.imasBody)
                                 .lineLimit(3...6)
                                 .onChange(of: description) { _, new in
                                     let clamped = InputLimits.clamp(.tagDescription, new)
                                     if clamped != new { description = clamped }
                                 }
-                            Text(InputLimits.counter(.tagDescription, description))
+                            Text(InputLimits.displayCounter(.tagDescription, description))
                                 .font(.imasCaption.monospacedDigit())
                                 .foregroundStyle(DS.ink3)
                         }
                     }
-                    ImasFormField(label: "カテゴリ（任意）", imprint: "CATEGORY") {
+                    ImasFormField(label: String(localized: L10n.Tags.formCategory), imprint: "CATEGORY") {
                         ImasChipFlow {
                             categoryChip(value: "", label: Vocab.table.tagCategoryNoneLabel)
                             ForEach(TagCategoryOptions.options(for: domain), id: \.value) { cat in
@@ -45,7 +45,7 @@ struct TagEditSheet: View {
                             }
                         }
                     }
-                    ImasFormField(label: "色（任意）", imprint: "COLOR") {
+                    ImasFormField(label: String(localized: L10n.Tags.formColor), imprint: "COLOR") {
                         ImasColorPicker(selectedHex: $selectedColor)
                     }
                 }
@@ -54,7 +54,7 @@ struct TagEditSheet: View {
                     ImasNotice(kind: .error, message: errorMessage)
                 }
             }
-            .navigationTitle("「\(tag.name)」を編集")
+            .navigationTitle(String(localized: L10n.Tags.editTitle(name: tag.name)))
             .navigationBarTitleDisplayMode(.inline)
             .trackScreen("tag_edit")
             .imasSheetToolbar(.edit(canSave: !isSaving, onCancel: { dismiss() }, onSave: {
@@ -88,9 +88,9 @@ struct TagEditSheet: View {
             }
             dismiss()
         } catch let error as CommunityAPIError {
-            errorMessage = error.errorDescription ?? "保存に失敗しました"
+            errorMessage = error.errorDescription ?? String(localized: L10n.Tags.editFailed)
         } catch {
-            errorMessage = "保存に失敗しました: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSaveFailed(reason: error.localizedDescription))
         }
     }
 }

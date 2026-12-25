@@ -350,7 +350,7 @@ struct SongEditView: View {
         }
 
         do {
-            let outcome = try await EditService.shared.submitMaster(ops: ops, summary: mode.isCreate ? String(localized: L10n.Songs.add) : String(localized: L10n.Songs.editScreen))
+            let outcome = try await EditService.shared.submitMaster(ops: ops, summary: mode.isCreate ? "曲を追加" : "曲編集")
             switch outcome {
             case .applied(let resp):
                 // Song は ops[0]。ローカル upsert はサーバ確定 recordName を使う (契約 #3)。

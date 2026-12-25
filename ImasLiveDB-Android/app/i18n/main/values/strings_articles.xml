@@ -25,6 +25,8 @@
     <string name="articles_empty_title_term">この言葉の記事はまだありません</string>
     <!-- articles.empty.title.unit: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
     <string name="articles_empty_title_unit">このユニットの記事はまだありません</string>
+    <!-- articles.glossary.unit_song: タグが付いた曲の数のすぐ後ろに付く単位 -->
+    <string name="articles_glossary_unit_song">曲</string>
     <!-- articles.links.linked_from: 記事の下の節 -->
     <string name="articles_links_linked_from">ここにリンクしている記事</string>
     <!-- articles.links.related: 記事の下の節 -->

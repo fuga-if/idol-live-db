@@ -43,7 +43,7 @@ struct ImasSentenceSearchField: View {
                     .foregroundStyle(DS.ink3)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("入力を消す")
+            .accessibilityLabel(String(localized: L10n.Design.clearInputA11y))
             .opacity(text.isEmpty ? 0 : 1)
             .disabled(text.isEmpty)
             .accessibilityHidden(text.isEmpty)
@@ -191,7 +191,7 @@ struct ImasSearchChipBar: View {
                             .background(DS.fill, in: RoundedRectangle(cornerRadius: 8))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(item.kind) \(item.name)を外す")
+                        .accessibilityLabel(String(localized: L10n.Design.conditionRemoveA11y(kind: item.kind, name: item.name)))
                     }
                 }
                 .padding(.horizontal, DS.Space.screen)
@@ -286,7 +286,7 @@ struct ImasLargeSentenceField: View {
                     .foregroundStyle(DS.ink3)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("入力を消す")
+            .accessibilityLabel(String(localized: L10n.Design.clearInputA11y))
             .opacity(text.isEmpty ? 0 : 1)
             .disabled(text.isEmpty)
             .accessibilityHidden(text.isEmpty)

@@ -102,7 +102,7 @@ struct SongLyricsTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.sp4) {
-            ImasSignInPrompt(message: "歌詞の表示にはログインが必要です")
+            ImasSignInPrompt(message: String(localized: L10n.Songs.lyricsTabSignIn))
             content
             // 歌詞が実際に出ているときだけ掲示する。読み込み中やエラーの画面に
             // 許諾番号だけが残っていると、何に対する許諾なのか分からなくなる。
@@ -140,21 +140,21 @@ struct SongLyricsTab: View {
                 }
             )
         }
-        .confirmationDialog("「\(rubyBasePick?.choice.reading ?? "")」を振る字", isPresented: Binding(
+        .confirmationDialog(String(localized: L10n.Songs.structureRubyBaseTitle(reading: rubyBasePick?.choice.reading ?? "")), isPresented: Binding(
             get: { rubyBasePick != nil }, set: { if !$0 { rubyBasePick = nil } }
         ), titleVisibility: .visible, presenting: rubyBasePick) { pick in
             ForEach(pick.choice.bases, id: \.self) { base in
-                Button(base == pick.choice.base && pick.choice.isRuby ? "「\(pick.baseText(base))」(いま)" : "「\(pick.baseText(base))」") {
+                Button(base == pick.choice.base && pick.choice.isRuby ? String(localized: L10n.Songs.structureRubyBaseNow(text: pick.baseText(base))) : String(localized: L10n.Songs.structureRubyBase(text: pick.baseText(base)))) {
                     applyRubyBase(pick, base: base)
                 }
             }
         }
-        .alert("保存できませんでした", isPresented: saveErrorBinding) {
+        .alert(String(localized: L10n.Songs.saveFailed), isPresented: saveErrorBinding) {
             Button("OK", role: .cancel) { saveErrorMessage = nil }
         } message: {
             Text(saveErrorMessage ?? "")
         }
-        .alert("タイミングを記録できません", isPresented: $recordUnavailable) {
+        .alert(String(localized: L10n.Songs.timingUnavailable), isPresented: $recordUnavailable) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(fullPlaybackFailedNote(service: nil, need: .recordTimings))
@@ -239,9 +239,9 @@ struct SongLyricsTab: View {
             ImasInlineLoading()
         case .failed(let message):
             ImasEmptyState(systemImage: "exclamationmark.triangle",
-                           title: "歌詞を表示できません",
+                           title: String(localized: L10n.Songs.lyricsTabFailed),
                            message: message,
-                           actionTitle: "再試行",
+                           actionTitle: String(localized: L10n.Common.actionRetry),
                            action: reload,
                            seed: seed)
         case .loaded:
@@ -250,12 +250,12 @@ struct SongLyricsTab: View {
                 // 取り違えないよう画面に明示する。JASRAC の許諾が下りるまで
                 // 一般ユーザーには配信されない。
                 if lyrics.isDraft {
-                    ImasBadge(text: "下書き（未公開）。この表示は管理者のみ", kind: .attention, systemImage: "eye.slash")
+                    ImasBadge(text: String(localized: L10n.Songs.lyricsTabDraft), kind: .attention, systemImage: "eye.slash")
                         .padding(.horizontal, DS.sp1)
                 }
                 editBar(lyrics)
                 if isEditingStructure {
-                    ImasNote("語をタップすると、その語の前で行を切り離します。行の右下の鎖のボタンで次の行とくっつけます。歌詞の文字は変わりません。",
+                    ImasNote(String(localized: L10n.Songs.structureHint),
                              systemImage: "scissors")
                         .padding(.horizontal, DS.sp1)
                     card { structureBody(lyrics) }
@@ -268,7 +268,7 @@ struct SongLyricsTab: View {
                     card { viewingBody(lyrics) }
                 }
                 if let source = lyrics.source, !source.isEmpty {
-                    ImasNote("出典: \(source)")
+                    ImasNote(String(localized: L10n.Songs.lyricsTabSource(source: source)))
                         .padding(.horizontal, DS.sp1)
                 }
                 LyricsColophon(songId: song.id, credit: lyrics.submittedBy, isDraft: lyrics.isDraft) {
@@ -286,14 +286,14 @@ struct SongLyricsTab: View {
     private var emptyState: some View {
         if AuthService.shared.isSignedIn {
             ImasEmptyState(systemImage: "text.quote",
-                           title: "歌詞はまだありません",
-                           message: "この曲の歌詞はまだ登録されていません。",
-                           actionTitle: onSubmitLyrics == nil ? nil : "歌詞を投稿",
+                           title: String(localized: L10n.Songs.lyricsTabEmptyTitle),
+                           message: String(localized: L10n.Songs.lyricsTabEmptyMessage),
+                           actionTitle: onSubmitLyrics == nil ? nil : String(localized: L10n.Songs.lyricSubmitTitle),
                            action: onSubmitLyrics,
                            seed: seed)
             // 投稿できる曲で、ChatGPT とつないでいる人にだけ出す (つないでいない人に入口を増やさない)。
             if onSubmitLyrics != nil, ChatGPTPlanSession.shared.canUsePlan {
-                ImasButton(title: "コール表の画像から下書き", systemImage: "text.viewfinder", role: .secondary,
+                ImasButton(title: String(localized: L10n.Songs.callFromImage), systemImage: "text.viewfinder", role: .secondary,
                            size: .small, fillsWidth: true) {
                     AppAnalytics.tap("call_sheet.open_from_empty")
                     showsCallSheetImport = true
@@ -301,8 +301,8 @@ struct SongLyricsTab: View {
             }
         } else {
             ImasEmptyState(systemImage: "text.quote",
-                           title: "歌詞の表示にはログインが必要です",
-                           message: "ログインすると、登録済みの曲の歌詞を表示できます。",
+                           title: String(localized: L10n.Songs.lyricsTabSignIn),
+                           message: String(localized: L10n.Songs.lyricsTabSignInMessage),
                            seed: seed)
         }
     }
@@ -331,7 +331,7 @@ struct SongLyricsTab: View {
         let likes = markService.lyricLikes(songId: song.id)
         if likes.isEmpty {
             // 付け方は見ただけでは分からないので、1 つも付いていない曲でだけ添える。
-            ImasNote("好きな行をダブルタップで「ここ好き」。長押しでその部分へのリンクを共有", systemImage: "hand.tap")
+            ImasNote(String(localized: L10n.Songs.likeHint), systemImage: "hand.tap")
                 .padding(.bottom, DS.sp3)
         }
         let firstFocus = lyrics.lines.first { focusLineIds.contains($0.id) }?.id
@@ -349,7 +349,7 @@ struct SongLyricsTab: View {
     /// 出題箇所の見出し。色だけに頼らず、何の印なのかを言葉でも出す。
     private var focusCaption: some View {
         let t = ImasTheme.derive(seed: seed, scheme: scheme)
-        return Label("クイズで出題された箇所", systemImage: "quote.bubble.fill")
+        return Label(String(localized: L10n.Songs.lyricsTabQuizPart), systemImage: "quote.bubble.fill")
             .font(.imasCaption2.weight(.semibold))
             .foregroundStyle(t.chipText)
             .padding(.top, DS.sp2)
@@ -412,8 +412,8 @@ struct SongLyricsTab: View {
             .onTapGesture { tapLine(line, index: index) }
             // 長押しで、その行へのリンクを共有する選択を始める (選択中に長押しすると、その行から選び直す)。
             .onLongPressGesture(minimumDuration: 0.45) { beginShare(at: index) }
-            .accessibilityAction(named: isLiked ? "ここ好きを外す" : "ここ好き") { toggleLike(line) }
-            .accessibilityAction(named: shareSelection.wrappedValue == nil ? "この行へのリンクを共有" : "ここまで範囲を広げる") {
+            .accessibilityAction(named: isLiked ? String(localized: L10n.Songs.likeRemove) : String(localized: L10n.Songs.likeAdd)) { toggleLike(line) }
+            .accessibilityAction(named: shareSelection.wrappedValue == nil ? String(localized: L10n.Songs.lyricsTabShareLine) : String(localized: L10n.Songs.lyricsTabExtendShare)) {
                 if shareSelection.wrappedValue == nil { beginShare(at: index) } else { tapLine(line, index: index) }
             }
         case .marker:
@@ -441,7 +441,7 @@ struct SongLyricsTab: View {
             rule
         }
         .padding(.vertical, DS.sp3)
-        .accessibilityLabel("セクション: \(text)")
+        .accessibilityLabel(String(localized: L10n.Songs.lyricsTabSectionA11y(name: text)))
     }
 
     private var rule: some View {
@@ -474,28 +474,28 @@ struct SongLyricsTab: View {
             HStack(spacing: DS.sp3) {
                 Spacer(minLength: 0)
                 if isEditingStructure {
-                    ImasButton(title: "行の編集を終了", role: .plain, size: .small) {
+                    ImasButton(title: String(localized: L10n.Songs.structureFinish), role: .plain, size: .small) {
                         isEditingStructure = false
                     }
                 } else if let editor {
                     if ChatGPTPlanSession.shared.canUsePlan {
-                        ImasIconButton(systemImage: "text.viewfinder", label: "コール表の画像から下書き", size: .small) {
+                        ImasIconButton(systemImage: "text.viewfinder", label: String(localized: L10n.Songs.callFromImage), size: .small) {
                             AppAnalytics.tap("call_sheet.open_from_editor")
                             showsCallSheetImport = true
                         }
                     }
-                    ImasButton(title: "編集を終了", role: .plain, size: .small) {
+                    ImasButton(title: String(localized: L10n.Songs.callFinish), role: .plain, size: .small) {
                         self.editor = nil
                         reanchorTarget = nil
                         importResult = nil
                     }
                     saveButton(editor)
                 } else {
-                    ImasIconButton(systemImage: "pencil.and.scissors", label: "歌詞の行を直す・区切る", size: .small) {
+                    ImasIconButton(systemImage: "pencil.and.scissors", label: String(localized: L10n.Songs.structureStart), size: .small) {
                         AppAnalytics.tap("lyric_structure.begin_edit")
                         isEditingStructure = true
                     }
-                    ImasIconButton(systemImage: "music.note.list", label: "歌詞プレイヤー",
+                    ImasIconButton(systemImage: "music.note.list", label: String(localized: L10n.Songs.playerLyrics),
                                    size: .small) {
                         AppAnalytics.tap("lyrics_player.open")
                         playerFollowsQueue = MusicKitService.shared.hasQueue
@@ -504,18 +504,18 @@ struct SongLyricsTab: View {
                     }
                     // カラオケモードは行の時刻がある曲だけ (時刻が無いと合わせる先が無い)。
                     if lyricHasTiming(starts: lyrics.lines.map { $0.startMs.map(Int64.init) }) {
-                        ImasIconButton(systemImage: "music.mic", label: "カラオケモード", size: .small) {
+                        ImasIconButton(systemImage: "music.mic", label: String(localized: L10n.Songs.karaokeTitle), size: .small) {
                             AppAnalytics.tap("karaoke.open_from_tab")
                             showsKaraoke = true
                         }
                     }
                     // 歌詞の時刻・コールの時刻・パート分けは、どれもこの 1 つの入口から (段を切り替える)。
-                    ImasIconButton(systemImage: "metronome", label: "タイミング・パートを編集",
+                    ImasIconButton(systemImage: "metronome", label: String(localized: L10n.Songs.timingStart),
                                    size: .small) {
                         AppAnalytics.tap("lyric_timing.begin_record")
                         Task { await beginRecording(lyrics) }
                     }
-                    ImasButton(title: lyrics.hasCalls ? "コールを編集" : "コールを付ける",
+                    ImasButton(title: lyrics.hasCalls ? String(localized: L10n.Songs.callEdit) : String(localized: L10n.Songs.callStart),
                               systemImage: "square.and.pencil", role: .secondary, size: .small) {
                         AppAnalytics.tap("call_guide.begin_edit")
                         editor = CallGuideEditorModel(lyrics: lyrics, songId: song.id)
@@ -527,7 +527,7 @@ struct SongLyricsTab: View {
     }
 
     private func saveButton(_ editor: CallGuideEditorModel) -> some View {
-        ImasButton(title: "保存", role: .primary, size: .small, isLoading: editor.saveState == .saving) {
+        ImasButton(title: String(localized: L10n.Songs.save), role: .primary, size: .small, isLoading: editor.saveState == .saving) {
             AppAnalytics.tap("call_guide.save")
             Task { await save(editor) }
         }
@@ -559,11 +559,11 @@ struct SongLyricsTab: View {
     private var editingBanner: some View {
         if let target = reanchorTarget {
             ImasNotice(kind: .warning,
-                      message: "「\(target.text)」の掛かる範囲を選び直しています。語をタップ、または長押しからなぞる。",
-                      actionTitle: "やめる", action: { reanchorTarget = nil })
+                      message: String(localized: L10n.Songs.callReanchorHint(call: target.text)),
+                      actionTitle: String(localized: L10n.Songs.callReanchorStop), action: { reanchorTarget = nil })
         } else {
             // 多数派 (追っかけ) の導線を先に書く。被せるコールの範囲選択はその次。
-            ImasNote("歌詞の語をタップすると、その語に被せるコールを付けられます。行末の ＋ は追っかけ、行頭の記号は手拍子。語をまたぐ範囲は長押しからなぞって選びます。",
+            ImasNote(String(localized: L10n.Songs.callHint),
                     systemImage: "hand.tap")
                 .padding(.horizontal, DS.sp1)
         }
@@ -593,10 +593,10 @@ struct SongLyricsTab: View {
     private func callSheetSection(_ editor: CallGuideEditorModel) -> some View {
         if let result = importResult {
             ImasNotice(kind: result.calls.isEmpty && result.claps.isEmpty ? .warning : .info,
-                       message: result.summary + "。保存する前に、場所と文言を確かめてください。",
-                       actionTitle: "閉じる", action: { importResult = nil })
+                       message: String(localized: L10n.Songs.callImported(summary: result.summary)),
+                       actionTitle: String(localized: L10n.Common.actionClose), action: { importResult = nil })
             if !result.unplaced.isEmpty {
-                ImasSection("場所が決まらなかったコール", style: .small) {
+                ImasSection(String(localized: L10n.Songs.callUnplaced), style: .small) {
                     VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                         ForEach(Array(result.unplaced.enumerated()), id: \.offset) { _, call in
                             VStack(alignment: .leading, spacing: 0) {
@@ -610,8 +610,8 @@ struct SongLyricsTab: View {
                 .padding(.horizontal, DS.sp1)
             }
         } else if let kept = CallSheetDrafts.shared.reading(for: song.id) {
-            ImasNotice(kind: .info, message: "コール表から読んだコール \(kept.callCount) 件を預かっています。",
-                       actionTitle: "入れる", action: {
+            ImasNotice(kind: .info, message: String(localized: L10n.Songs.callKept(count: Int(kept.callCount))),
+                       actionTitle: String(localized: L10n.Songs.callInsert), action: {
                            AppAnalytics.tap("call_sheet.use_kept")
                            importResult = editor.applyImport(kept)
                            CallSheetDrafts.shared.clear(song.id)
@@ -630,7 +630,7 @@ struct SongLyricsTab: View {
                 // 見出しだけ (前は Label のみ)。「語をタップで選び直せる」という文言は、
                 // ここではまだ reanchorTarget が立っていないため実際には新規コール作成を
                 // 開いてしまい誤り。選び直しは各行の「選び直す」ボタンからのみ行える。
-                ImasNotice(kind: .warning, title: "アンカーがズレたコール（\(stale.count) 件）")
+                ImasNotice(kind: .warning, title: String(localized: L10n.Songs.callStale(count: stale.count)))
                 ImasCardList {
                     ForEach(Array(stale.enumerated()), id: \.element.call.id) { idx, entry in
                         if idx > 0 { ImasRowDivider(inset: DS.sp4) }
@@ -641,9 +641,9 @@ struct SongLyricsTab: View {
                         }()
                         ImasRow(
                             title: entry.call.text,
-                            subtitle: "元のアンカー: \(entry.call.anchorText.isEmpty ? "（なし）" : entry.call.anchorText)",
+                            subtitle: String(localized: L10n.Songs.callOldAnchor(text: entry.call.anchorText.isEmpty ? String(localized: L10n.Songs.callNoAnchor) : entry.call.anchorText)),
                             trailing: .custom(AnyView(
-                                Button("選び直す") {
+                                Button(String(localized: L10n.Songs.callReanchor)) {
                                     reanchorTarget = ReanchorTarget(lineId: entry.line.id, callId: entry.call.id,
                                                                     text: entry.call.text)
                                     selectionResetToken += 1
@@ -715,7 +715,7 @@ struct SongLyricsTab: View {
 
     private func clapMenu(_ editor: CallGuideEditorModel, _ line: LyricLine) -> some View {
         Menu {
-            Button("指定なし") { editor.setClap(lineId: line.id, clap: nil) }
+            Button(String(localized: L10n.Songs.callUnspecified)) { editor.setClap(lineId: line.id, clap: nil) }
             ForEach(LyricClap.allCases, id: \.self) { clap in
                 Button("\(clap.symbol) \(clap.label)") { editor.setClap(lineId: line.id, clap: clap) }
             }
@@ -874,7 +874,7 @@ struct SongLyricsTab: View {
                             AppAnalytics.tap("lyric_line_edit.open")
                             lineEditTarget = line
                         } label: {
-                            Label("この行を直す", systemImage: "pencil")
+                            Label(String(localized: L10n.Songs.lyricLineTitle), systemImage: "pencil")
                                 .labelStyle(.iconOnly)
                                 .imasText(.meta)
                                 .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
@@ -890,7 +890,7 @@ struct SongLyricsTab: View {
                                     }
                                 }
                             } label: {
-                                Label("次の行とくっつける", systemImage: "link")
+                                Label(String(localized: L10n.Songs.structureJoinNext), systemImage: "link")
                                     .labelStyle(.iconOnly)
                                     .imasText(.meta)
                                     .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
@@ -919,20 +919,20 @@ struct SongLyricsTab: View {
                     ForEach(choices, id: \.open) { choice in
                         let at = Int(choice.open)
                         if choice.isRuby {
-                            ImasButton(title: "「\(choice.reading)」をルビにしない", systemImage: "textformat",
+                            ImasButton(title: String(localized: L10n.Songs.structureRubyOff(reading: choice.reading)), systemImage: "textformat",
                                        role: .plain, size: .small) {
                                 Task { await changeStructure(line.id, .unruby(lineId: line.id, at: at)) }
                             }
                             .disabled(structureBusyLineId != nil)
                             if choice.bases.count > 1 {
-                                ImasButton(title: "「\(choice.reading)」を振る字を選ぶ", systemImage: "character.cursor.ibeam",
+                                ImasButton(title: String(localized: L10n.Songs.structureRubyPick(reading: choice.reading)), systemImage: "character.cursor.ibeam",
                                            role: .plain, size: .small) {
                                     rubyBasePick = RubyBasePick(lineId: line.id, text: line.text, choice: choice)
                                 }
                                 .disabled(structureBusyLineId != nil)
                             }
                         } else {
-                            ImasButton(title: "「\(choice.reading)」をルビにする", systemImage: "textformat.superscript",
+                            ImasButton(title: String(localized: L10n.Songs.structureRubyOn(reading: choice.reading)), systemImage: "textformat.superscript",
                                        role: .plain, size: .small) {
                                 // 漢字の直後なら漢字のまとまりに振る (違えば「振る字を選ぶ」で直す)。当て字は選んでもらう。
                                 if choice.base != nil {
@@ -1036,7 +1036,7 @@ struct SongLyricsTab: View {
             if playback.isFullLoaded || !heat.levels.isEmpty {
                 VStack(alignment: .leading, spacing: DS.sp1) {
                     if !heat.levels.isEmpty {
-                        Text("みんなのここ好き").imasText(.meta)
+                        Text(String(localized: L10n.Songs.likeEveryone)).imasText(.meta)
                     }
                     // 進みの線だけを周期で描き直す。
                     TimelineView(.periodic(from: .now, by: 0.5)) { _ in
@@ -1146,7 +1146,7 @@ private struct FocusedLineStyle: ViewModifier {
                     Capsule().fill(t.accent).frame(width: 3).padding(.vertical, 4)
                 }
                 .padding(.horizontal, -DS.sp2)
-                .accessibilityHint("クイズで出題された行")
+                .accessibilityHint(String(localized: L10n.Songs.lyricsTabQuizLineA11y))
         } else {
             content
         }

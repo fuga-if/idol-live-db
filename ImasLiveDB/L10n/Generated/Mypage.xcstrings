@@ -1,0 +1,4304 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "mypage.about.app" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリについて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 소개"
+          }
+        }
+      }
+    },
+    "mypage.about.credits" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クレジット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크레딧"
+          }
+        }
+      }
+    },
+    "mypage.about.privacy" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 처리방침"
+          }
+        }
+      }
+    },
+    "mypage.about.section" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 정보"
+          }
+        }
+      }
+    },
+    "mypage.about.support" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지원"
+          }
+        }
+      }
+    },
+    "mypage.about.terms" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이용약관"
+          }
+        }
+      }
+    },
+    "mypage.about.unofficial" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本アプリは非公式のファンメイドアプリです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱은 비공식 팬 메이드 앱이에요."
+          }
+        }
+      }
+    },
+    "mypage.about.version" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリバージョン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 버전"
+          }
+        }
+      }
+    },
+    "mypage.account.email" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일 주소"
+          }
+        }
+      }
+    },
+    "mypage.account.logout" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログアウト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그아웃"
+          }
+        }
+      }
+    },
+    "mypage.account.logout_confirm" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログアウトしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그아웃할까요?"
+          }
+        }
+      }
+    },
+    "mypage.account.method" : {
+      "comment" : "アカウントの行の見出し。右に「Apple」か「Google」 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인"
+          }
+        }
+      }
+    },
+    "mypage.account.no_name" : {
+      "comment" : "表示名が無いとき (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자"
+          }
+        }
+      }
+    },
+    "mypage.account.sign_in_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインするとライブ・セトリ・楽曲データの編集や Good ができます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인하면 라이브·세트리스트·곡 데이터를 편집하고 Good을 누를 수 있어요"
+          }
+        }
+      }
+    },
+    "mypage.account.signed_in" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 중"
+          }
+        }
+      }
+    },
+    "mypage.account.signed_out" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインしていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인하지 않았어요"
+          }
+        }
+      }
+    },
+    "mypage.account.signed_out_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインすると編集・投票・ブログができます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인하면 편집·투표·블로그를 할 수 있어요"
+          }
+        }
+      }
+    },
+    "mypage.account.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정"
+          }
+        }
+      }
+    },
+    "mypage.admin.moderation" : {
+      "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザーをモデレーション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 모더레이션"
+          }
+        }
+      }
+    },
+    "mypage.admin.moderation_message" : {
+      "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象ユーザーの ID を入力すると編集履歴の確認・BAN・一括取り消しができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대상 사용자의 ID를 입력하면 편집 기록 확인·BAN·일괄 되돌리기를 할 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.admin.note" : {
+      "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象ユーザー ID を指定して編集履歴の確認・BAN・一括取り消し、 全曲のサブスク再生可否チェック等を行います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대상 사용자 ID를 지정해 편집 기록 확인·BAN·일괄 되돌리기, 모든 곡의 구독 서비스 재생 가능 여부 확인 등을 해요."
+          }
+        }
+      }
+    },
+    "mypage.admin.playability" : {
+      "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生可否チェック (Apple Music)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 가능 여부 확인 (Apple Music)"
+          }
+        }
+      }
+    },
+    "mypage.admin.title" : {
+      "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자"
+          }
+        }
+      }
+    },
+    "mypage.admin.user_id" : {
+      "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー ID"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 ID"
+          }
+        }
+      }
+    },
+    "mypage.all" : {
+      "comment" : "絞り込みなし (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "mypage.apple_music.allow" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music へのアクセスを許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 접근 허용"
+          }
+        }
+      }
+    },
+    "mypage.apple_music.allow_in_settings" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定アプリで Apple Music を許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 앱에서 Apple Music 허용"
+          }
+        }
+      }
+    },
+    "mypage.apple_music.allow_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可するまで、曲は試聴 (30 秒) で鳴ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하기 전에는 30초 미리 듣기로 재생돼요"
+          }
+        }
+      }
+    },
+    "mypage.apple_music.no_plan" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music の契約がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music을 구독하고 있지 않아요"
+          }
+        }
+      }
+    },
+    "mypage.apple_music.no_plan_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "契約するまで、曲は試聴 (30 秒) で鳴ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독하기 전에는 30초 미리 듣기로 재생돼요"
+          }
+        }
+      }
+    },
+    "mypage.apple_music.ready" : {
+      "comment" : "Apple Music の契約があるとき (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フル尺で鳴らせます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 재생할 수 있어요"
+          }
+        }
+      }
+    },
+    "mypage.apple_music.ready_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を鳴らすと歌詞を追いかけられます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡을 재생하면 가사를 따라갈 수 있어요"
+          }
+        }
+      }
+    },
+    "mypage.attended.empty_live" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現地参加のライブがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현장에서 참가한 라이브가 없어요"
+          }
+        }
+      }
+    },
+    "mypage.attended.empty_live_viewing" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブビューイング参加のライブがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 뷰잉으로 참가한 라이브가 없어요"
+          }
+        }
+      }
+    },
+    "mypage.attended.empty_stream" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配信参加のライブがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스트리밍으로 참가한 라이브가 없어요"
+          }
+        }
+      }
+    },
+    "mypage.attended.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加したライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 라이브"
+          }
+        }
+      }
+    },
+    "mypage.backup.code" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引き継ぎコード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 코드"
+          }
+        }
+      }
+    },
+    "mypage.backup.code_expires" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24時間有効・1回のみ使用可能です (期限: %1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24시간 동안 한 번만 쓸 수 있어요 (기한: %1$@)"
+          }
+        }
+      }
+    },
+    "mypage.backup.code_failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引き継ぎコードの発行に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 코드를 발급하지 못했어요"
+          }
+        }
+      }
+    },
+    "mypage.backup.create_code" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引き継ぎコードを発行する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 코드 발급하기"
+          }
+        }
+      }
+    },
+    "mypage.backup.creating_code" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発行中..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "발급 중..."
+          }
+        }
+      }
+    },
+    "mypage.backup.export_failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップの保存に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업을 저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "mypage.backup.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当/お気に入りはiCloudで自動バックアップされていますが、これは投票履歴・端末IDも含めた手動バックアップです。機種変更やAndroid版への移行、iCloudが使えない場合にご利用ください。同一端末からの復元でない場合は「端末IDも引き継ぐ」はオフのままにしてください。引き継ぎコードの発行・復元にはログインが必要です。ファイル保存はログイン不要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당/즐겨찾기는 iCloud에 자동으로 백업돼요. 이건 투표 기록·기기 ID까지 포함하는 수동 백업이에요. 기기를 바꾸거나 Android 버전으로 옮길 때, iCloud를 쓸 수 없을 때 이용해 주세요. 같은 기기에서 복원하는 게 아니라면 ‘기기 ID도 이전’은 꺼 두세요. 이전 코드를 발급하거나 복원하려면 로그인해야 해요. 파일 저장은 로그인하지 않아도 돼요."
+          }
+        }
+      }
+    },
+    "mypage.backup.restore" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복원"
+          }
+        }
+      }
+    },
+    "mypage.backup.restore_device_id" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元時に端末IDも引き継ぐ(上級者向け・通常はOFF)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복원할 때 기기 ID도 이전 (고급 사용자용·보통은 OFF)"
+          }
+        }
+      }
+    },
+    "mypage.backup.restore_failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복원하지 못했어요"
+          }
+        }
+      }
+    },
+    "mypage.backup.restore_file" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルから復元する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일에서 복원하기"
+          }
+        }
+      }
+    },
+    "mypage.backup.restored" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복원했어요"
+          }
+        }
+      }
+    },
+    "mypage.backup.save_file" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルに保存する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일로 저장하기"
+          }
+        }
+      }
+    },
+    "mypage.backup.share_file" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップファイルを共有"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업 파일 공유"
+          }
+        }
+      }
+    },
+    "mypage.backup.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업"
+          }
+        }
+      }
+    },
+    "mypage.banner.count" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@건"
+          }
+        }
+      }
+    },
+    "mypage.banner.load" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오기"
+          }
+        }
+      }
+    },
+    "mypage.banner.loaded_at" : {
+      "comment" : "バナーの最後の読み込み。time は「12/21 9:12」 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ に読み込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@에 불러옴"
+          }
+        }
+      }
+    },
+    "mypage.banner.loading" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중…"
+          }
+        }
+      }
+    },
+    "mypage.banner.message" : {
+      "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ ID と画像 URL の JSON ファイルの URL を入力してください。\n形式: {\"ライブID\": \"画像URL\", ...}"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 ID와 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {\"라이브 ID\": \"이미지 URL\", ...}"
+          }
+        }
+      }
+    },
+    "mypage.banner.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを開いたとき、1 日 1 回この URL が読み直され、新しいライブの分が足されます。画像はこの端末にだけ保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 열면 하루에 한 번 이 URL을 다시 읽어 새 라이브를 추가해요. 이미지는 이 기기에만 저장돼요."
+          }
+        }
+      }
+    },
+    "mypage.banner.open" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブのバナーを読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 배너 불러오기"
+          }
+        }
+      }
+    },
+    "mypage.banner.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブのバナー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 배너"
+          }
+        }
+      }
+    },
+    "mypage.brand_roles.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当は丸、メインは二重丸で P名刺の画像 (SNS に貼る画像) の担当ブランドに付きます。メインはいくつでも選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함 이미지 (SNS에 올리는 이미지)의 담당 브랜드에 담당은 동그라미, 메인은 이중 동그라미로 표시돼요. 메인은 몇 개든 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.brand_roles.note_estimated" : {
+      "comment" : "まだ自分で決めていないとき。後半は brand_roles.note と同じ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当アイドルと参加した公演から組んだ見立てです。動かすと決まります。担当は丸、メインは二重丸で P名刺の画像 (SNS に貼る画像) の担当ブランドに付きます。メインはいくつでも選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 아이돌과 참가한 공연을 바탕으로 짐작한 값이에요. 움직이면 확정돼요. P 명함 이미지 (SNS에 올리는 이미지)의 담당 브랜드에 담당은 동그라미, 메인은 이중 동그라미로 표시돼요. 메인은 몇 개든 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.brand_roles.prompt" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当しているブランドを選んでください。P名刺の画像 (SNS に貼る画像) の担当ブランドの丸になります。あとから設定 (マイページ) で直せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당하는 브랜드를 골라 주세요. P 명함 이미지 (SNS에 올리는 이미지)의 담당 브랜드에 동그라미로 표시돼요. 나중에 설정 (마이페이지)에서 고칠 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.brand_roles.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 브랜드"
+          }
+        }
+      }
+    },
+    "mypage.collection.include_stream" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配信参加も回収に含める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스트리밍 참가도 회수에 포함"
+          }
+        }
+      }
+    },
+    "mypage.collection.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収はリアルライブ(ライブ/フェス)の現地参加のみが対象です。配信でしか観られない方は、配信参加も回収に含められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수는 실제 라이브 (라이브/페스티벌)의 현장 참가만 대상이에요. 스트리밍으로만 볼 수 있다면 스트리밍 참가도 회수에 포함할 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.collection.title" : {
+      "comment" : "ライブで生で聴いた曲の記録 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露回収"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 회수"
+          }
+        }
+      }
+    },
+    "mypage.contributions.breakdown" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内訳"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내역"
+          }
+        }
+      }
+    },
+    "mypage.contributions.breakdown_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 回の編集がいくつもの種類にまたがるときは、それぞれに数えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번의 편집이 여러 종류에 걸치면 종류마다 따로 세요."
+          }
+        }
+      }
+    },
+    "mypage.contributions.goods" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "届いた Good"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받은 Good"
+          }
+        }
+      }
+    },
+    "mypage.contributions.last_week" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先週の反響"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난주 반응"
+          }
+        }
+      }
+    },
+    "mypage.contributions.last_week_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたが入れたセトリの公演ページを見た人の数です。公演ごとに 1 人 1 回で数え、いくつも見た人はその数だけ数えます (のべ人数)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 입력한 세트리스트의 공연 페이지를 본 사람 수예요. 공연마다 1명당 한 번씩 세고, 여러 공연을 본 사람은 그 수만큼 세요 (누적 인원)."
+          }
+        }
+      }
+    },
+    "mypage.contributions.line_likes" : {
+      "comment" : "歌詞の好きな行に付く印の数 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここ好き %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기 좋아 %1$@"
+          }
+        }
+      }
+    },
+    "mypage.contributions.lyrics" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開された歌詞"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개된 가사"
+          }
+        }
+      }
+    },
+    "mypage.contributions.lyrics_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの投稿で公開された歌詞と、いまの「ここ好き」の数です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 게시물로 공개된 가사와 지금의 ‘여기 좋아’ 수예요."
+          }
+        }
+      }
+    },
+    "mypage.contributions.open_edits" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の編集を確認・取り消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 편집 확인·되돌리기"
+          }
+        }
+      }
+    },
+    "mypage.contributions.open_edits_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ・楽曲・セトリの編集履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브·곡·세트리스트 편집 기록"
+          }
+        }
+      }
+    },
+    "mypage.contributions.title" : {
+      "comment" : "画面の題 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイ投稿"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 게시물"
+          }
+        }
+      }
+    },
+    "mypage.contributions.total" : {
+      "comment" : "数字の見出し (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コミュニティへの投稿累計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커뮤니티 누적 게시 수"
+          }
+        }
+      }
+    },
+    "mypage.contributions.total_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリから入れた編集の件数です。取り消された編集も数えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에서 편집한 건수예요. 되돌려진 편집도 포함해요."
+          }
+        }
+      }
+    },
+    "mypage.contributions.viewed_shows" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見られた公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조회된 공연"
+          }
+        }
+      }
+    },
+    "mypage.contributions.viewers" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリを見た人 (のべ)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트를 본 사람 (누적)"
+          }
+        }
+      }
+    },
+    "mypage.delete_account.confirm" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "mypage.delete_account.failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제하지 못했어요"
+          }
+        }
+      }
+    },
+    "mypage.delete_account.message" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー上のあなたの編集・Good・予想・ユーザー情報がすべて削除され、サインアウトされます。この操作は取り消せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 있는 내 편집·Good·예상·사용자 정보가 모두 삭제되고 로그아웃돼요. 이 작업은 되돌릴 수 없어요."
+          }
+        }
+      }
+    },
+    "mypage.delete_account.open" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントを削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 삭제"
+          }
+        }
+      }
+    },
+    "mypage.delete_account.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントを削除しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정을 삭제할까요?"
+          }
+        }
+      }
+    },
+    "mypage.edits.empty.message" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ・楽曲・セトリを編集すると、ここに履歴が残り、後から取り消せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브·곡·세트리스트를 편집하면 여기에 기록이 남고 나중에 되돌릴 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.edits.empty.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ編集がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 편집이 없어요"
+          }
+        }
+      }
+    },
+    "mypage.edits.revert.confirm" : {
+      "comment" : "編集を元に戻すボタン (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌리기"
+          }
+        }
+      }
+    },
+    "mypage.edits.revert.conflict" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のユーザーがこの後に編集したため取り消せませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사용자가 이후에 편집해서 되돌리지 못했어요."
+          }
+        }
+      }
+    },
+    "mypage.edits.revert.error" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消しに失敗しました: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌리지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "mypage.edits.revert.failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消せませんでした (%1$@)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌리지 못했어요 (%1$@)."
+          }
+        }
+      }
+    },
+    "mypage.edits.revert.message" : {
+      "comment" : "name は編集の内容 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」を編集前の状態に戻します。この操作も履歴に記録されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ 항목을 편집 전 상태로 되돌려요. 이 작업도 기록에 남아요."
+          }
+        }
+      }
+    },
+    "mypage.edits.revert.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この編集を取り消しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 편집을 되돌릴까요?"
+          }
+        }
+      }
+    },
+    "mypage.edits.reverted" : {
+      "comment" : "取り消した編集の札 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差戻し済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌림 완료"
+          }
+        }
+      }
+    },
+    "mypage.edits.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 편집"
+          }
+        }
+      }
+    },
+    "mypage.favorites.events" : {
+      "comment" : "お気に入りの切り替え (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브"
+          }
+        }
+      }
+    },
+    "mypage.favorites.idols" : {
+      "comment" : "お気に入りの切り替え (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "mypage.favorites.no_events" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りのライブがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기한 라이브가 없어요"
+          }
+        }
+      }
+    },
+    "mypage.favorites.no_idols" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りのアイドルがいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기한 아이돌이 없어요"
+          }
+        }
+      }
+    },
+    "mypage.favorites.no_songs" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りの曲がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기한 곡이 없어요"
+          }
+        }
+      }
+    },
+    "mypage.favorites.songs" : {
+      "comment" : "お気に入りの切り替え (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "mypage.favorites.title" : {
+      "comment" : "画面の題 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기"
+          }
+        }
+      }
+    },
+    "mypage.how_to.open" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使い方を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용법 보기"
+          }
+        }
+      }
+    },
+    "mypage.how_to.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使い方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용법"
+          }
+        }
+      }
+    },
+    "mypage.image_import.action" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가져오기"
+          }
+        }
+      }
+    },
+    "mypage.image_import.brands" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド画像をインポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드 이미지 가져오기"
+          }
+        }
+      }
+    },
+    "mypage.image_import.brands_message" : {
+      "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド名(または short_name / id)と画像URLのJSONファイルのURLを入力してください。\n形式: {\"765AS\": \"画像URL\", ...}"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드 이름 (또는 short_name / id)과 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {\"765AS\": \"이미지 URL\", ...}"
+          }
+        }
+      }
+    },
+    "mypage.image_import.brands_title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド画像インポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드 이미지 가져오기"
+          }
+        }
+      }
+    },
+    "mypage.image_import.clear" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタム画像を全削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커스텀 이미지 모두 삭제"
+          }
+        }
+      }
+    },
+    "mypage.image_import.failures" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "失敗内訳 (%arg 件)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "실패 내역 (%arg건)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "mypage.image_import.idols" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャラクター画像をインポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐릭터 이미지 가져오기"
+          }
+        }
+      }
+    },
+    "mypage.image_import.idols_message" : {
+      "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル名と画像URLのJSONファイルのURLを入力してください。\n形式: {\"アイドル名\": \"画像URL\", ...}"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 이름과 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {\"아이돌 이름\": \"이미지 URL\", ...}"
+          }
+        }
+      }
+    },
+    "mypage.image_import.idols_title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像一括インポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 한꺼번에 가져오기"
+          }
+        }
+      }
+    },
+    "mypage.image_import.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。既存画像は上書きされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿 JSON 다운로드 → URL을 채워 GitHub Gist 등에 업로드 → 그 파일 URL을 가져오기에 붙여 넣기. 기존 이미지는 덮어써요."
+          }
+        }
+      }
+    },
+    "mypage.image_import.template_brands" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "型紙 JSON をダウンロード (ブランド)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿 JSON 다운로드 (브랜드)"
+          }
+        }
+      }
+    },
+    "mypage.image_import.template_idols" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "型紙 JSON をダウンロード (アイドル)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿 JSON 다운로드 (아이돌)"
+          }
+        }
+      }
+    },
+    "mypage.image_import.template_units" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "型紙 JSON をダウンロード (ユニット)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿 JSON 다운로드 (유닛)"
+          }
+        }
+      }
+    },
+    "mypage.image_import.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像インポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 가져오기"
+          }
+        }
+      }
+    },
+    "mypage.image_import.units" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニット画像をインポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛 이미지 가져오기"
+          }
+        }
+      }
+    },
+    "mypage.image_import.units_message" : {
+      "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニット名(または id)と画像URLのJSONファイルのURLを入力してください。\n形式: {\"S.E.M\": \"画像URL\", ...}"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛 이름 (또는 id)과 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {\"S.E.M\": \"이미지 URL\", ...}"
+          }
+        }
+      }
+    },
+    "mypage.image_import.units_title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニット画像インポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛 이미지 가져오기"
+          }
+        }
+      }
+    },
+    "mypage.inbox.empty" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お知らせはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공지가 없어요"
+          }
+        }
+      }
+    },
+    "mypage.inbox.mark_all_read" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて既読"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 읽음"
+          }
+        }
+      }
+    },
+    "mypage.inbox.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お知らせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공지"
+          }
+        }
+      }
+    },
+    "mypage.item_count" : {
+      "comment" : "一覧の件数 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@건"
+          }
+        }
+      }
+    },
+    "mypage.load_failed" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込みに失敗しました: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "mypage.loading" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중..."
+          }
+        }
+      }
+    },
+    "mypage.mastery.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "段の数と名前を変えられます。段を減らすと、その段の曲は 1 つ下に移ります (記録は消えません)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단계의 수와 이름을 바꿀 수 있어요. 단계를 줄이면 그 단계의 곡은 한 단계 아래로 옮겨져요 (기록은 지워지지 않아요)."
+          }
+        }
+      }
+    },
+    "mypage.mastery.steps" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "習熟度の段階"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숙련도 단계"
+          }
+        }
+      }
+    },
+    "mypage.mastery.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "習熟度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숙련도"
+          }
+        }
+      }
+    },
+    "mypage.me" : {
+      "comment" : "自分のアカウントの画面の題 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나"
+          }
+        }
+      }
+    },
+    "mypage.menu.a11y" : {
+      "comment" : "左上の自分のアイコンの読み上げ (押すと横メニュー) (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニュー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴"
+          }
+        }
+      }
+    },
+    "mypage.menu.attended" : {
+      "comment" : "後ろに参加した公演の数が付く (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가"
+          }
+        }
+      }
+    },
+    "mypage.menu.card" : {
+      "comment" : "プロデューサーの名刺 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함"
+          }
+        }
+      }
+    },
+    "mypage.menu.no_name" : {
+      "comment" : "表示名が無いときに menu.signed_in.a11y に入る (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정"
+          }
+        }
+      }
+    },
+    "mypage.menu.notes" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブログ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "블로그"
+          }
+        }
+      }
+    },
+    "mypage.menu.play" : {
+      "comment" : "クイズ・ガチャなど (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "놀기"
+          }
+        }
+      }
+    },
+    "mypage.menu.polls" : {
+      "comment" : "投票のお題の画面 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제"
+          }
+        }
+      }
+    },
+    "mypage.menu.records" : {
+      "comment" : "横メニューの項目。参加したライブなどの一覧 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록"
+          }
+        }
+      }
+    },
+    "mypage.menu.research" : {
+      "comment" : "横メニューの項目。年表・統計・用語など (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しらべる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾아보기"
+          }
+        }
+      }
+    },
+    "mypage.menu.signed_in.a11y" : {
+      "comment" : "左上の自分のアイコンの読み上げ。name は表示名 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニュー (%1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 (%1$@)"
+          }
+        }
+      }
+    },
+    "mypage.notification.allow" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知を許可する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 허용하기"
+          }
+        }
+      }
+    },
+    "mypage.notification.birthday" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当アイドルの誕生日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 아이돌의 생일"
+          }
+        }
+      }
+    },
+    "mypage.notification.denied" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知が拒否されています。設定アプリから許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림이 꺼져 있어요. 설정 앱에서 허용해 주세요."
+          }
+        }
+      }
+    },
+    "mypage.notification.live_week" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ1週間前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 일주일 전"
+          }
+        }
+      }
+    },
+    "mypage.notification.monday" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月曜が近いことを知らせる (日曜 20:00)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월요일이 다가온다고 알리기 (일요일 20:00)"
+          }
+        }
+      }
+    },
+    "mypage.notification.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りまたは参加マークしたイベントにライブ前・チケット通知を送ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기하거나 참가로 표시한 이벤트의 라이브 전·티켓 알림을 보내요."
+          }
+        }
+      }
+    },
+    "mypage.notification.ticket" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット締切・当落通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓 마감·추첨 결과 알림"
+          }
+        }
+      }
+    },
+    "mypage.notification.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림"
+          }
+        }
+      }
+    },
+    "mypage.oshi.empty.message" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル詳細の「担当」を付けると、ここに並びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 상세 화면에서 ‘담당’을 누르면 여기에 표시돼요."
+          }
+        }
+      }
+    },
+    "mypage.oshi.empty.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当アイドルがいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 아이돌이 없어요"
+          }
+        }
+      }
+    },
+    "mypage.oshi.title" : {
+      "comment" : "画面の題・横メニューの項目 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 아이돌"
+          }
+        }
+      }
+    },
+    "mypage.people_count" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@명"
+          }
+        }
+      }
+    },
+    "mypage.privacy.credit" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演ページに名前を載せる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 페이지에 이름 표시"
+          }
+        }
+      }
+    },
+    "mypage.privacy.credit_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリを入れた公演の末尾に出ます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트를 입력한 공연의 맨 아래에 나와요"
+          }
+        }
+      }
+    },
+    "mypage.privacy.failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を変更できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정을 바꾸지 못했어요"
+          }
+        }
+      }
+    },
+    "mypage.privacy.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開の設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개 설정"
+          }
+        }
+      }
+    },
+    "mypage.privacy.voter" : {
+      "comment" : "年代などの答えた属性 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票に添える属性"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표에 함께 보내는 정보"
+          }
+        }
+      }
+    },
+    "mypage.privacy.voter_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答えた属性をすべての票に添えます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답한 속성을 모든 표에 붙여요"
+          }
+        }
+      }
+    },
+    "mypage.privacy.writer_page" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き手のページを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성자 페이지 보기"
+          }
+        }
+      }
+    },
+    "mypage.privacy.writer_page_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの人から見えるブログの一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사람에게 보이는 블로그 목록"
+          }
+        }
+      }
+    },
+    "mypage.profile.change_image.a11y" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロフィール画像を変える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필 이미지 바꾸기"
+          }
+        }
+      }
+    },
+    "mypage.profile.choose_handle" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID を決める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID 정하기"
+          }
+        }
+      }
+    },
+    "mypage.profile.edit" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロフィールを編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필 편집"
+          }
+        }
+      }
+    },
+    "mypage.profile.edit_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像・表示名・書き手の ID"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지·표시 이름·작성자 ID"
+          }
+        }
+      }
+    },
+    "mypage.profile.handle" : {
+      "comment" : "ブログを書く人の @ID (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き手の ID"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성자 ID"
+          }
+        }
+      }
+    },
+    "mypage.profile.handle_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブログの書き手のページの住所になります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "블로그 작성자 페이지의 주소가 돼요"
+          }
+        }
+      }
+    },
+    "mypage.profile.name" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시 이름"
+          }
+        }
+      }
+    },
+    "mypage.profile.name_failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示名の保存に失敗"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시 이름을 저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "mypage.profile.name_limit" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日はこれ以上、表示名を変更できません。明日また試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘은 표시 이름을 더 바꿀 수 없어요. 내일 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "mypage.profile.name_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブログ・お題・公演ページのクレジットに出る名前です (%1$@ 文字まで)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "블로그·주제·공연 페이지의 크레딧에 나오는 이름이에요 (최대 %1$@자)"
+          }
+        }
+      }
+    },
+    "mypage.settings" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
+          }
+        }
+      }
+    },
+    "mypage.settings.banner_cards" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ一覧をバナーで並べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 목록을 배너로 보기"
+          }
+        }
+      }
+    },
+    "mypage.settings.banner_cards_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バナーを読み込んだライブだけ、バナー付きのカードで出ます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배너를 불러온 라이브만 배너가 있는 카드로 나와요"
+          }
+        }
+      }
+    },
+    "mypage.settings.default_brand" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 브랜드"
+          }
+        }
+      }
+    },
+    "mypage.settings.intro_quiz_bar" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲一覧にイントロドン導線を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 목록에 인트로돈 바로가기 표시"
+          }
+        }
+      }
+    },
+    "mypage.settings.performer_name" : {
+      "comment" : "アイドル名と声優名のどちらで出すか (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリの歌唱者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트의 가창자"
+          }
+        }
+      }
+    },
+    "mypage.settings.short_event_name" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ名を省略表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 이름 줄여서 표시"
+          }
+        }
+      }
+    },
+    "mypage.settings.tab_bar" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タブバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 바"
+          }
+        }
+      }
+    },
+    "mypage.show_count" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 %1$@회"
+          }
+        }
+      }
+    },
+    "mypage.song_count" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡"
+          }
+        }
+      }
+    },
+    "mypage.spotify.account" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify アカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 계정"
+          }
+        }
+      }
+    },
+    "mypage.spotify.client_id_prompt" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 文字の英数字"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영문자와 숫자 32자"
+          }
+        }
+      }
+    },
+    "mypage.spotify.connect" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify と連携"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 연결"
+          }
+        }
+      }
+    },
+    "mypage.spotify.connect_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の Spotify アプリの Client ID で使います"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 만든 Spotify 앱의 Client ID로 사용해요"
+          }
+        }
+      }
+    },
+    "mypage.spotify.connected" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결됨"
+          }
+        }
+      }
+    },
+    "mypage.spotify.connected_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify でフル尺で鳴らし、書き出せます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify로 전체 재생하고 내보낼 수 있어요"
+          }
+        }
+      }
+    },
+    "mypage.spotify.create_app" : {
+      "comment" : "Spotify の開発者画面で作るアプリ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify のアプリを作る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 앱 만들기"
+          }
+        }
+      }
+    },
+    "mypage.spotify.disconnect" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携を解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 해제"
+          }
+        }
+      }
+    },
+    "mypage.spotify.disconnect_confirm" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해제"
+          }
+        }
+      }
+    },
+    "mypage.spotify.disconnect_forget" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client ID も消して解除する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client ID도 지우고 해제하기"
+          }
+        }
+      }
+    },
+    "mypage.spotify.disconnect_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 側の許可も外すときは、Spotify のアカウント設定の「アプリ」から外します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 쪽 권한도 없애려면 Spotify 계정 설정의 ‘앱’에서 해제해 주세요."
+          }
+        }
+      }
+    },
+    "mypage.spotify.disconnect_title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify との連携を解除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 연결을 해제할까요?"
+          }
+        }
+      }
+    },
+    "mypage.spotify.feature_export" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のプレイリストを Spotify に書き出せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 플레이리스트를 Spotify로 내보낼 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.spotify.feature_open" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の画面の「…」から、その曲を Spotify で開けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 화면의 ‘…’에서 그 곡을 Spotify로 열 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.spotify.feature_play" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を Spotify でフル尺で鳴らし、歌詞を追いかけられます (Spotify Premium が要ります)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡을 Spotify로 전체 재생하면서 가사를 따라갈 수 있어요 (Spotify Premium 필요)."
+          }
+        }
+      }
+    },
+    "mypage.spotify.feature_setlist" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリの右上の音符から、公演のセトリを Spotify のプレイリストにできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 오른쪽 위의 음표를 누르면 공연 세트리스트를 Spotify 플레이리스트로 만들 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.spotify.features" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "できること"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 수 있는 일"
+          }
+        }
+      }
+    },
+    "mypage.spotify.full_playback" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フル再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전곡 재생"
+          }
+        }
+      }
+    },
+    "mypage.spotify.full_playback_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify で鳴らすときは、音は Spotify アプリから出ます。鳴らす前に一度 Spotify アプリを開いておいてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify로 재생하면 소리는 Spotify 앱에서 나와요. 재생하기 전에 Spotify 앱을 한 번 열어 주세요."
+          }
+        }
+      }
+    },
+    "mypage.spotify.full_playback_service" : {
+      "comment" : "Apple Music か Spotify を選ぶ行 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フル尺で鳴らす"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 재생에 쓸 서비스"
+          }
+        }
+      }
+    },
+    "mypage.spotify.how_to" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "図つきの手順を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그림으로 순서 보기"
+          }
+        }
+      }
+    },
+    "mypage.spotify.how_to_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify の画面のどこを押すかを絵で案内します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 화면에서 어디를 누르는지 그림으로 안내해요"
+          }
+        }
+      }
+    },
+    "mypage.spotify.open_create_app" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを作る画面を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 만들기 화면 열기"
+          }
+        }
+      }
+    },
+    "mypage.spotify.sign_in" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify にログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify에 로그인"
+          }
+        }
+      }
+    },
+    "mypage.spotify.sign_in_again" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度ログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 로그인"
+          }
+        }
+      }
+    },
+    "mypage.spotify.sign_in_again_note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を鳴らす許可を足すためです。Client ID はそのまま使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 권한을 추가하기 위해서예요. Client ID는 그대로 사용해요."
+          }
+        }
+      }
+    },
+    "mypage.spotify.sign_in_again_title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify で鳴らすには、もう一度ログインが要ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify로 재생하려면 다시 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "mypage.spotify.sign_in_failed" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify にログインできませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify에 로그인하지 못했어요"
+          }
+        }
+      }
+    },
+    "mypage.spotify.trouble" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "うまくいかないとき"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘 안될 때"
+          }
+        }
+      }
+    },
+    "mypage.stats.events" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 수"
+          }
+        }
+      }
+    },
+    "mypage.stats.idols" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 수"
+          }
+        }
+      }
+    },
+    "mypage.stats.shows" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 수"
+          }
+        }
+      }
+    },
+    "mypage.stats.songs" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 수"
+          }
+        }
+      }
+    },
+    "mypage.stats.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データ統計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 통계"
+          }
+        }
+      }
+    },
+    "mypage.stop" : {
+      "comment" : "確認で何もせず閉じるボタン (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그만두기"
+          }
+        }
+      }
+    },
+    "mypage.sync.full" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全データ同期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 데이터 동기화"
+          }
+        }
+      }
+    },
+    "mypage.sync.incremental" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差分更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 데이터만 받아 오기"
+          }
+        }
+      }
+    },
+    "mypage.sync.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データ同期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 동기화"
+          }
+        }
+      }
+    },
+    "mypage.text_size.l" : {
+      "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크게"
+          }
+        }
+      }
+    },
+    "mypage.text_size.m" : {
+      "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통"
+          }
+        }
+      }
+    },
+    "mypage.text_size.preview" : {
+      "comment" : "選んだ文字サイズの見え方 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 보기"
+          }
+        }
+      }
+    },
+    "mypage.text_size.s" : {
+      "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작게"
+          }
+        }
+      }
+    },
+    "mypage.text_size.sample" : {
+      "comment" : "文字サイズの見本。ストレイライトはユニット名なのでそのまま (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ストレイライト ・ 全員"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ストレイライト ・ 전원"
+          }
+        }
+      }
+    },
+    "mypage.text_size.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字サイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글자 크기"
+          }
+        }
+      }
+    },
+    "mypage.text_size.xl" : {
+      "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特大"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대"
+          }
+        }
+      }
+    },
+    "mypage.text_size.xs" : {
+      "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "極小"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최소"
+          }
+        }
+      }
+    },
+    "mypage.theme.no_oshi" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル詳細で担当(推し)に設定すると、ここで色を選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 상세 화면에서 담당 (최애)으로 설정하면 여기에서 색을 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "mypage.theme.note" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ONにすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜면 고른 담당의 이미지 컬러가 앱 전체의 강조 색이 돼요."
+          }
+        }
+      }
+    },
+    "mypage.theme.pick" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマにする担当"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테마로 쓸 담당"
+          }
+        }
+      }
+    },
+    "mypage.theme.title" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테마"
+          }
+        }
+      }
+    },
+    "mypage.theme.use_oshi" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当の色をテーマに使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 색을 테마로 사용"
+          }
+        }
+      }
+    },
+    "mypage.too_many_requests" : {
+      "comment" : "マイページ (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作が多すぎます。しばらく待ってからお試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "mypage.unit.items" : {
+      "comment" : "前に数が付く (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건"
+          }
+        }
+      }
+    },
+    "mypage.unit.people" : {
+      "comment" : "前に数が付く (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명"
+          }
+        }
+      }
+    },
+    "mypage.unit.shows" : {
+      "comment" : "公演の数の単位。前に数が付く (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -18,16 +18,16 @@ struct PlayQueueSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ImasRow(title: "自動再生",
-                            subtitle: player.autoplayNext ? "終わったら似た曲を続けて流します" : "積んだ曲で終わります",
+                    ImasRow(title: String(localized: L10n.Songs.queueAutoplay),
+                            subtitle: player.autoplayNext ? String(localized: L10n.Songs.queueAutoplayOnNote) : String(localized: L10n.Songs.queueAutoplayOffNote),
                             leading: .icon("infinity", tone: .neutral),
                             trailing: .custom(AnyView(autoplayToggle)), density: .compact)
                 }
                 if !upcoming.isEmpty {
-                    ImasListSection("次に流れる曲") {
+                    ImasListSection(String(localized: L10n.Songs.queueTitle)) {
                         ForEach(Array(upcoming.enumerated()), id: \.offset) { offset, id in
                             let song = songs[id]
-                            let row = ImasRow(title: song?.title ?? "次の曲", subtitle: player.recommendedLabels[id],
+                            let row = ImasRow(title: song?.title ?? String(localized: L10n.Songs.playerNext), subtitle: player.recommendedLabels[id],
                                               leading: .artwork(title: song?.title ?? "", seed: BrandColors.hex(for: song?.brandId),
                                                                 imageURL: song?.artworkUrl.flatMap(URL.init(string:))),
                                               density: .compact)
@@ -37,7 +37,7 @@ struct PlayQueueSheet: View {
                                     player.skipToNext()
                                 } label: { row }
                                 .buttonStyle(.imasRow)
-                                .accessibilityHint("この曲へ送る")
+                                .accessibilityHint(String(localized: L10n.Songs.queueSkipToA11y))
                             } else {
                                 row
                             }
@@ -47,11 +47,11 @@ struct PlayQueueSheet: View {
             }
             .listStyle(.plain)
             .imasForm()
-            .navigationTitle("次に流れる曲")
+            .navigationTitle(String(localized: L10n.Songs.queueTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ImasIconButton(systemImage: "xmark", label: "閉じる", size: .small, style: .plain) { dismiss() }
+                    ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose), size: .small, style: .plain) { dismiss() }
                 }
             }
         }
@@ -65,7 +65,7 @@ struct PlayQueueSheet: View {
 
     private var autoplayToggle: some View {
         ImasIconButton(systemImage: "infinity",
-                       label: player.autoplayNext ? "自動再生: オン" : "自動再生: オフ",
+                       label: player.autoplayNext ? String(localized: L10n.Songs.queueAutoplayOn) : String(localized: L10n.Songs.queueAutoplayOff),
                        size: .small, style: player.autoplayNext ? .filled : .plain) {
             AppAnalytics.tap("lyrics_player.toggle_autoplay")
             player.autoplayNext.toggle()

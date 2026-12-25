@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "search.ask_chat" : {
+      "comment" : "検索 (i18n/catalog/search.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットで聞く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채팅으로 묻기"
+          }
+        }
+      }
+    },
     "search.cross_tab.count" : {
       "comment" : "同じ語がほかのタブに何件あるかのチップ。tab はタブの名前 (i18n/catalog/search.json)",
       "extractionState" : "manual",
@@ -15,6 +33,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "search.cross_tab.title" : {
+      "comment" : "ほかのタブで見つかった件数の見出し (i18n/catalog/search.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のタブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 탭"
+          }
+        }
+      }
+    },
+    "search.natural" : {
+      "comment" : "「去年の合同ライブに出たアイドル」のような文で探す (i18n/catalog/search.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文で探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문장으로 찾기"
           }
         }
       }

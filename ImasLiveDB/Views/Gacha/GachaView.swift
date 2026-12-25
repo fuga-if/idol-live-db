@@ -23,29 +23,29 @@ struct GachaView: View {
 
     var body: some View {
         ImasPage {
-            ImasSetupHeader(systemImage: "ticket", title: "称号ガチャ")
+            ImasSetupHeader(systemImage: "ticket", title: String(localized: L10n.Gacha.title))
             if auth.isSignedIn {
                 ImasGachaPointPanel(dateLabel: Self.dateLabel(), balance: store.points?.balance,
                                     today: store.points?.today, dailyCap: store.dailyCap,
                                     titleCount: store.titlesLoaded ? store.titles.count : nil)
             } else {
-                ImasSignInPrompt(message: "ガチャを引くにはログインが必要です")
+                ImasSignInPrompt(message: String(localized: L10n.Gacha.signIn))
             }
-            ImasSection("ブランド", style: .small) {
-                ImasBrandPicker(brands: brands, selection: $selection, allLabel: "すべて", allowsMultiple: false)
+            ImasSection(String(localized: L10n.Gacha.poolBrand), style: .small) {
+                ImasBrandPicker(brands: brands, selection: $selection, allLabel: String(localized: L10n.Gacha.poolAll), allowsMultiple: false)
             }
-            ImasCandidateCount(count: pool.map { Int($0.total) }, unit: "件", label: "当たる候補",
-                               isLoading: pool == nil, loadingText: "数えています…")
+            ImasCandidateCount(count: pool.map { Int($0.total) }, unit: String(localized: L10n.Gacha.poolUnit), label: String(localized: L10n.Gacha.poolCount),
+                               isLoading: pool == nil, loadingText: String(localized: L10n.Gacha.poolCounting))
             ImasCardList {
                 NavigationLink { GachaTitlesView() } label: {
-                    ImasNavRow(title: "集めた称号", value: store.titlesLoaded ? "\(store.titles.count)" : nil, showsChevron: false)
+                    ImasNavRow(title: String(localized: L10n.Gacha.titlesCollected), value: store.titlesLoaded ? "\(store.titles.count)" : nil, showsChevron: false)
                 }
                 .buttonStyle(ImasRowButtonStyle())
                 ImasRowDivider()
-                Button { sheet = .rates } label: { ImasNavRow(title: "値段と出る割合") }
+                Button { sheet = .rates } label: { ImasNavRow(title: String(localized: L10n.Gacha.ratesTitle)) }
                     .buttonStyle(ImasRowButtonStyle())
                 ImasRowDivider()
-                Button { sheet = .points } label: { ImasNavRow(title: "ポイントがつくこと") }
+                Button { sheet = .points } label: { ImasNavRow(title: String(localized: L10n.Gacha.pointsTitle)) }
                     .buttonStyle(ImasRowButtonStyle())
             }
         }
@@ -57,7 +57,7 @@ struct GachaView: View {
             .padding(.horizontal, DS.sp6).padding(.top, DS.sp4).padding(.bottom, DS.sp3)
             .background(DS.bg)
         }
-        .navigationTitle("称号ガチャ")
+        .navigationTitle(String(localized: L10n.Gacha.title))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet) { kind in
             switch kind {
@@ -71,7 +71,7 @@ struct GachaView: View {
                 if let next { Task { await draw(next) } }
             }
         }
-        .imasErrorAlert("うまくいきませんでした", message: Binding(get: { store.errorMessage }, set: { store.errorMessage = $0 }))
+        .imasErrorAlert(String(localized: L10n.Gacha.errorTitle), message: Binding(get: { store.errorMessage }, set: { store.errorMessage = $0 }))
         .task {
             brands = ((try? await AppContainer.shared.brandReading.brands()) ?? [])
                 .filter { gachaBrandIds().contains($0.id) }
@@ -126,14 +126,14 @@ struct GachaRatesSheetView: View {
     var body: some View {
         NavigationStack {
             ImasPage {
-                ImasSection("1回の値段", style: .small) {
+                ImasSection(String(localized: L10n.Gacha.ratesCost), style: .small) {
                     ImasCardList {
-                        ImasValueRow(key: "すべて", value: "\(cost.all)pt　10回 \(cost.all * 10)pt", monospaced: true)
+                        ImasValueRow(key: String(localized: L10n.Gacha.poolAll), value: String(localized: L10n.Gacha.ratesCostValue(one: Int(cost.all), ten: Int(cost.all) * 10)), monospaced: true)
                         ImasRowDivider()
-                        ImasValueRow(key: "ブランドを選ぶ", value: "\(cost.brand)pt　10回 \(cost.brand * 10)pt", monospaced: true)
+                        ImasValueRow(key: String(localized: L10n.Gacha.ratesByBrand), value: String(localized: L10n.Gacha.ratesCostValue(one: Int(cost.brand), ten: Int(cost.brand) * 10)), monospaced: true)
                     }
                 }
-                ImasSection("レア度", style: .small) {
+                ImasSection(String(localized: L10n.Gacha.ratesRarity), style: .small) {
                     ImasCardList {
                         ForEach(Array(sheet.rarities.enumerated()), id: \.offset) { i, r in
                             if i > 0 { ImasRowDivider() }
@@ -141,7 +141,7 @@ struct GachaRatesSheetView: View {
                         }
                     }
                 }
-                ImasSection("出るもの", style: .small, footer: sheet.footnote) {
+                ImasSection(String(localized: L10n.Gacha.ratesKinds), style: .small, footer: sheet.footnote) {
                     ImasCardList {
                         ForEach(Array(sheet.kinds.enumerated()), id: \.offset) { i, k in
                             if i > 0 { ImasRowDivider() }
@@ -150,7 +150,7 @@ struct GachaRatesSheetView: View {
                     }
                 }
             }
-            .navigationTitle("値段と出る割合")
+            .navigationTitle(String(localized: L10n.Gacha.ratesTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
         }
@@ -176,7 +176,7 @@ struct GachaPointsSheetView: View {
                     }
                 }
             }
-            .navigationTitle("ポイントがつくこと")
+            .navigationTitle(String(localized: L10n.Gacha.pointsTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
         }

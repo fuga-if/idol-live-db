@@ -17,13 +17,13 @@ enum APIClientError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .notAuthorized:
-            return "認証エラー"
+            return String(localized: L10n.Errors.apiUnauthorized)
         case .rateLimited:
-            return "1日の上限に達しました。明日また試してください"
+            return String(localized: L10n.Errors.apiRateLimited)
         case .conflict(let m):
-            return m ?? "重複しています"
+            return m ?? String(localized: L10n.Errors.apiConflict)
         case .notFound:
-            return "見つかりませんでした"
+            return String(localized: L10n.Errors.apiNotFound)
         case .server(let s, let body):
             // Workers の catch ハンドラは {"error": "..."} 形式で詳細を返すので、本文を抽出して見せる
             let detail = (body?.data(using: .utf8))
@@ -31,13 +31,13 @@ enum APIClientError: LocalizedError, Sendable {
                 .flatMap { $0["error"] as? String }
                 ?? body?.prefix(120).description
             if let detail, !detail.isEmpty {
-                return "サーバーエラー (\(s)): \(detail)"
+                return String(localized: L10n.Errors.apiServerDetail(status: s, detail: detail))
             }
-            return "サーバーエラー (\(s))"
+            return String(localized: L10n.Errors.apiServerStatus(status: s))
         case .decoding:
-            return "レスポンス形式エラー"
+            return String(localized: L10n.Errors.apiDecoding)
         case .transport:
-            return "通信エラー"
+            return String(localized: L10n.Errors.apiTransport)
         }
     }
 }

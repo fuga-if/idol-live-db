@@ -30,6 +30,164 @@
       "ko": "{revisions}개 판 · {editors}명이 썼어요. 다른 사이트의 글을 베껴 싣지 않아요.",
       "note": "記事の下の注意。版の数と書いた人の数"
     },
+    "editor.body": {
+      "ja": "本文",
+      "ko": "본문",
+      "note": "段落の種類を変えるボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.conflict.message": {
+      "ja": "あなたの文は下書きに残っています。今の版を読み込み直すと、書いた文は消えます。",
+      "ko": "내 글은 임시 저장에 남아 있어요. 지금 판을 다시 불러오면 쓴 글이 사라져요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.conflict.overwrite": {
+      "ja": "自分の文で上書きする",
+      "ko": "내 글로 덮어쓰기",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.conflict.reload": {
+      "ja": "今の版を読み込み直す",
+      "ko": "지금 판 다시 불러오기",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.conflict.reopen": {
+      "ja": "ほかの人の書き換えと重なりました。もう一度開き直してください。",
+      "ko": "다른 사람의 편집과 겹쳤어요. 다시 열어 주세요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.conflict.title": {
+      "ja": "先にほかの人が書き換えていました",
+      "ko": "다른 사람이 먼저 고쳤어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.failed.offline": {
+      "ja": "通信できませんでした。電波のよいところでもう一度試してください。",
+      "ko": "연결하지 못했어요. 통신이 잘되는 곳에서 다시 시도해 주세요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.failed.retry": {
+      "ja": "公開できませんでした。もう一度試してください。",
+      "ko": "공개하지 못했어요. 다시 시도해 주세요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.failed.title": {
+      "ja": "公開できませんでした",
+      "ko": "공개하지 못했어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.heading": {
+      "ja": "小見出し",
+      "ko": "소제목",
+      "note": "段落の種類を変えるボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.link": {
+      "ja": "リンク",
+      "ko": "링크",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.list": {
+      "ja": "箇条書き",
+      "ko": "글머리표",
+      "note": "段落の種類を変えるボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.publishing": {
+      "ja": "公開中",
+      "ko": "공개하는 중",
+      "note": "公開の処理をしている間",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.resumed": {
+      "ja": "書きかけの下書きから続けています。",
+      "ko": "쓰던 임시 저장 글에서 이어 쓰고 있어요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.rule": {
+      "ja": "他のサイト（百科事典・Wiki・ブログ）からの写しと、歌詞の引用は書けません。編集はあなたの名前で履歴に残ります。",
+      "ko": "다른 사이트 (백과사전·Wiki·블로그)의 글을 베끼거나 가사를 인용할 수 없어요. 편집은 내 이름으로 기록에 남아요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.summary": {
+      "ja": "変えたところ（任意）",
+      "ko": "바꾼 부분 (선택)",
+      "note": "編集の要約を書く欄",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.summary_prompt": {
+      "ja": "例: 由来を書き足した",
+      "ko": "예: 유래를 덧붙임",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.title": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "「{name}」の記事",
+      "ko": "“{name}” 글",
+      "note": "画面の題。name は曲・アイドル・タグなどの名前",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "editor.unlink": {
+      "ja": "リンクを外す",
+      "ko": "링크 해제",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
     "empty.action": {
       "ja": "最初に書く",
       "ko": "첫 글 쓰기",
@@ -75,6 +233,249 @@
       "ko": "이 유닛의 글이 아직 없어요",
       "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
     },
+    "glossary.count": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "written",
+          "type": "int"
+        }
+      ],
+      "ja": "{total} 語・記事あり {written} 語",
+      "ko": "{total}개 · 글 있음 {written}개",
+      "note": "言葉・タグの数と、そのうち記事があるもの",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.empty.title": {
+      "ja": "まだありません",
+      "ko": "아직 없어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.empty_term.message": {
+      "ja": "記事の中で [[言葉]] と書くと、ここに並びます。",
+      "ko": "글에 [[용어]]처럼 쓰면 여기에 표시돼요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.empty_term.title": {
+      "ja": "まだ言葉のページはありません",
+      "ko": "아직 용어 페이지가 없어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.load_failed": {
+      "ja": "読み込めませんでした",
+      "ko": "불러오지 못했어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.tab_idol": {
+      "ja": "アイドル",
+      "ko": "아이돌",
+      "note": "切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.tab_song": {
+      "ja": "曲",
+      "ko": "곡",
+      "note": "切り替え (曲 / アイドル / ユニット / 言葉)",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.tab_term": {
+      "ja": "言葉",
+      "ko": "용어",
+      "note": "切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.tab_unit": {
+      "ja": "ユニット",
+      "ko": "유닛",
+      "note": "切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.title": {
+      "ja": "用語辞典",
+      "ko": "용어 사전",
+      "note": "画面の題・開くボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.unit_idol": {
+      "ja": "人",
+      "ko": "명",
+      "note": "タグが付いたアイドルの数のすぐ後ろに付く単位",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "glossary.unit_song": {
+      "ja": "曲",
+      "ko": "곡",
+      "note": "タグが付いた曲の数のすぐ後ろに付く単位"
+    },
+    "glossary.unit_unit": {
+      "ja": "組",
+      "ko": "팀",
+      "note": "タグが付いたユニットの数のすぐ後ろに付く単位",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history.empty": {
+      "ja": "まだ版がありません",
+      "ko": "아직 판이 없어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history.hidden": {
+      "ja": "運営が伏せた版",
+      "ko": "운영진이 숨긴 판",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history.load_failed": {
+      "ja": "履歴を読み込めませんでした",
+      "ko": "기록을 불러오지 못했어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history.older": {
+      "ja": "もっと古い版",
+      "ko": "더 오래된 판",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history.reverted": {
+      "args": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ],
+      "ja": "版 {id} に戻した",
+      "ko": "판 {id} 내용으로 되돌림",
+      "note": "id は版の番号",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history.section": {
+      "ja": "版",
+      "ko": "판",
+      "note": "記事の版 (リビジョン) の一覧の見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history.title": {
+      "ja": "編集履歴",
+      "ko": "편집 기록",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.idol_tags": {
+      "ja": "アイドルのタグ",
+      "ko": "아이돌 태그",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.search": {
+      "ja": "言葉やタグを探す",
+      "ko": "용어·태그 찾기",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.song_tags": {
+      "ja": "曲のタグ",
+      "ko": "곡 태그",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.term_note": {
+      "ja": "まだ記事が無くてもリンクできます",
+      "ko": "아직 글이 없어도 링크할 수 있어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.term_row": {
+      "args": [
+        {
+          "name": "term",
+          "type": "string"
+        }
+      ],
+      "ja": "「{term}」のページ",
+      "ko": "“{term}” 페이지",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.term_section": {
+      "ja": "言葉のページ",
+      "ko": "용어 페이지",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.title": {
+      "ja": "リンク先を選ぶ",
+      "ko": "링크할 곳 고르기",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "link.unit_tags": {
+      "ja": "ユニットのタグ",
+      "ko": "유닛 태그",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
     "links.linked_from": {
       "ja": "ここにリンクしている記事",
       "ko": "여기로 연결된 글",
@@ -99,6 +500,92 @@
       "ja": "読みもの",
       "ko": "읽을거리",
       "note": "曲・アイドル・ユニット・ライブの詳細の節の見出し。その対象の記事 (みんなで書く) が入る"
+    },
+    "revision.body": {
+      "ja": "この版の本文",
+      "ko": "이 판의 본문",
+      "note": "切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.diff": {
+      "ja": "前の版との違い",
+      "ko": "이전 판과 비교",
+      "note": "切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.failed.conflict": {
+      "ja": "ほかの人が先に書き換えました。履歴を開き直してください。",
+      "ko": "다른 사람이 먼저 고쳤어요. 기록을 다시 열어 주세요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.failed.retry": {
+      "ja": "戻せませんでした。もう一度試してください。",
+      "ko": "되돌리지 못했어요. 다시 시도해 주세요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.failed.title": {
+      "ja": "戻せませんでした",
+      "ko": "되돌리지 못했어요",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.revert": {
+      "ja": "この版に戻す",
+      "ko": "이 판으로 되돌리기",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.revert_note": {
+      "ja": "この版の本文を、新しい版として積みます。今までの版は履歴に残ります。",
+      "ko": "이 판의 본문을 새 판으로 추가해요. 지금까지의 판은 기록에 남아요.",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.reverting": {
+      "ja": "戻しています",
+      "ko": "되돌리는 중",
+      "note": "記事の画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "revision.title": {
+      "args": [
+        {
+          "name": "editor",
+          "type": "core"
+        }
+      ],
+      "ja": "{editor} の版",
+      "ko": "{editor} 판",
+      "note": "editor は書いた人の名前",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tab": {
+      "ja": "記事",
+      "ko": "글",
+      "note": "タグ詳細の切り替え (記事 / 付いた曲)",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

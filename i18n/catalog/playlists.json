@@ -1,0 +1,401 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "playlists",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "add.create": {
+      "ja": "作って足す",
+      "ko": "만들어서 추가",
+      "note": "新しく作って、この曲を足す"
+    },
+    "add.title": {
+      "ja": "プレイリストに追加",
+      "ko": "플레이리스트에 추가",
+      "note": "画面の題"
+    },
+    "cancel": {
+      "ja": "やめる",
+      "ko": "취소",
+      "note": "プレイリスト"
+    },
+    "community.empty.message": {
+      "ja": "自分のプレイリストを開いて、そのほかから公開できます。",
+      "ko": "내 플레이리스트를 열고 “더 보기”에서 공개할 수 있어요.",
+      "note": "プレイリスト"
+    },
+    "community.empty.title": {
+      "ja": "まだ公開されたプレイリストがありません",
+      "ko": "아직 공개된 플레이리스트가 없어요",
+      "note": "プレイリスト"
+    },
+    "community.hide": {
+      "ja": "非表示にする (モデレーター)",
+      "ko": "숨기기 (운영자)",
+      "note": "運営だけに出る"
+    },
+    "community.missing": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "この端末にまだ無い {count} 曲は表示していません。",
+      "ko": "이 기기에 아직 없는 {count}곡은 표시하지 않아요.",
+      "note": "プレイリスト"
+    },
+    "community.remove_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "取り下げられませんでした。{reason}",
+      "ko": "내리지 못했어요. {reason}",
+      "note": "reason は OS・サーバのエラー文"
+    },
+    "community.save_copy": {
+      "ja": "自分のプレイリストに保存",
+      "ko": "내 플레이리스트에 저장",
+      "note": "プレイリスト"
+    },
+    "community.saved": {
+      "ja": "自分のプレイリストに保存しました。",
+      "ko": "내 플레이리스트에 저장했어요.",
+      "note": "プレイリスト"
+    },
+    "create.action": {
+      "ja": "作る",
+      "ko": "만들기",
+      "note": "プレイリスト"
+    },
+    "create.message": {
+      "ja": "作ったら、曲を検索して足せます。",
+      "ko": "만들고 나면 곡을 검색해 추가할 수 있어요.",
+      "note": "プレイリスト"
+    },
+    "create.subtitle": {
+      "ja": "名前を付けて作り、曲を検索して足す",
+      "ko": "이름을 정해 만들고 곡을 검색해 추가",
+      "note": "プレイリスト"
+    },
+    "create.title": {
+      "ja": "新しいプレイリスト",
+      "ko": "새 플레이리스트",
+      "note": "プレイリスト"
+    },
+    "detail.add_song": {
+      "ja": "曲を足す",
+      "ko": "곡 추가",
+      "note": "プレイリスト"
+    },
+    "detail.empty.message": {
+      "ja": "曲を検索して足しましょう。曲の詳細や曲一覧の左スワイプからも足せます。",
+      "ko": "곡을 검색해 추가해 보세요. 곡 상세나 곡 목록에서 왼쪽으로 밀어서도 추가할 수 있어요.",
+      "note": "プレイリスト"
+    },
+    "detail.empty.title": {
+      "ja": "曲がまだありません",
+      "ko": "아직 곡이 없어요",
+      "note": "プレイリスト"
+    },
+    "list.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}件",
+      "ko": "{count}개",
+      "note": "プレイリスト"
+    },
+    "list.hint": {
+      "ja": "曲の詳細・曲一覧の左スワイプ・歌詞プレイヤーからも足せます。",
+      "ko": "곡 상세, 곡 목록에서 왼쪽으로 밀기, 가사 플레이어에서도 추가할 수 있어요.",
+      "note": "プレイリスト"
+    },
+    "load_failed": {
+      "ja": "読み込めませんでした",
+      "ko": "불러오지 못했어요",
+      "note": "プレイリスト"
+    },
+    "more": {
+      "ja": "そのほか",
+      "ko": "더 보기",
+      "note": "メニューのボタンの読み上げ"
+    },
+    "name": {
+      "ja": "名前",
+      "ko": "이름",
+      "note": "プレイリストの名前の欄"
+    },
+    "play": {
+      "ja": "再生",
+      "ko": "재생",
+      "note": "プレイリスト"
+    },
+    "play.need_subscription": {
+      "ja": "プレイリストの再生には Apple Music の契約が要ります。",
+      "ko": "플레이리스트를 재생하려면 Apple Music을 구독해야 해요.",
+      "note": "プレイリスト"
+    },
+    "play.skips": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "Apple Music で聴けない {count} 曲は飛ばします。",
+      "ko": "Apple Music에서 들을 수 없는 {count}곡은 건너뛰어요.",
+      "note": "プレイリスト"
+    },
+    "publish.action": {
+      "ja": "公開する",
+      "ko": "공개하기",
+      "note": "プレイリスト"
+    },
+    "publish.comment_prompt": {
+      "ja": "ひとこと (なくてもよい)",
+      "ko": "한마디 (없어도 돼요)",
+      "note": "プレイリスト"
+    },
+    "publish.done": {
+      "ja": "公開しました。みんなのプレイリストに数分で並びます。",
+      "ko": "공개했어요. 몇 분 뒤 모두의 플레이리스트에 표시돼요.",
+      "note": "プレイリスト"
+    },
+    "publish.failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "公開できませんでした。{reason}",
+      "ko": "공개하지 못했어요. {reason}",
+      "note": "reason は OS・サーバのエラー文"
+    },
+    "publish.message": {
+      "ja": "タイトル・ひとこと・曲の並びが「みんなのプレイリスト」に載ります。名前は出ません。",
+      "ko": "제목·한마디·곡 순서가 “모두의 플레이리스트”에 표시돼요. 내 이름은 나오지 않아요.",
+      "note": "プレイリスト"
+    },
+    "publish.start": {
+      "ja": "みんなに公開する",
+      "ko": "모두에게 공개",
+      "note": "プレイリスト"
+    },
+    "publish.stop": {
+      "ja": "公開をやめる",
+      "ko": "공개 중단",
+      "note": "プレイリスト"
+    },
+    "publish.stop_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "公開をやめられませんでした。{reason}",
+      "ko": "공개를 중단하지 못했어요. {reason}",
+      "note": "reason は OS・サーバのエラー文"
+    },
+    "publish.title_prompt": {
+      "ja": "タイトル (40 文字まで)",
+      "ko": "제목 (40자까지)",
+      "note": "プレイリスト"
+    },
+    "publish.update": {
+      "ja": "公開中の中身を更新する",
+      "ko": "공개한 내용 업데이트",
+      "note": "プレイリスト"
+    },
+    "publish.update_action": {
+      "ja": "更新する",
+      "ko": "업데이트",
+      "note": "プレイリスト"
+    },
+    "rename.action": {
+      "ja": "変える",
+      "ko": "바꾸기",
+      "note": "プレイリスト"
+    },
+    "rename.title": {
+      "ja": "名前を変える",
+      "ko": "이름 바꾸기",
+      "note": "プレイリスト"
+    },
+    "song.detail": {
+      "ja": "詳細",
+      "ko": "상세",
+      "note": "スワイプで曲の詳細を開く"
+    },
+    "song.unplayable": {
+      "ja": "聴けない",
+      "ko": "들을 수 없음",
+      "note": "Apple Music で聴けない曲の行の印"
+    },
+    "songs": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "{n}曲",
+      "ko": "{n}곡",
+      "note": "プレイリスト"
+    },
+    "songs_published": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "{n}曲 · 公開中",
+      "ko": "{n}곡 · 공개 중",
+      "note": "プレイリスト"
+    },
+    "spotify.client_note": {
+      "ja": "自分の Spotify アカウントで作った「アプリ」の Client ID を使います。最初の 1 回だけ設定が要ります。",
+      "ko": "내 Spotify 계정으로 만든 “앱”의 Client ID를 사용해요. 처음 한 번만 설정하면 돼요.",
+      "note": "プレイリスト"
+    },
+    "spotify.connect": {
+      "ja": "Spotify と連携する",
+      "ko": "Spotify 연결",
+      "note": "プレイリスト"
+    },
+    "spotify.failed": {
+      "ja": "書き出せませんでした",
+      "ko": "내보내지 못했어요",
+      "note": "プレイリスト"
+    },
+    "spotify.missing": {
+      "ja": "見つからなかった曲",
+      "ko": "찾지 못한 곡",
+      "note": "プレイリスト"
+    },
+    "spotify.missing_note": {
+      "ja": "Spotify で配信されていないか、名義が違って見分けられなかった曲です。",
+      "ko": "Spotify에 없거나 아티스트 명의가 달라 구별하지 못한 곡이에요.",
+      "note": "プレイリスト"
+    },
+    "spotify.name": {
+      "ja": "プレイリスト名",
+      "ko": "플레이리스트 이름",
+      "note": "プレイリスト"
+    },
+    "spotify.open": {
+      "ja": "Spotify で開く",
+      "ko": "Spotify에서 열기",
+      "note": "プレイリスト"
+    },
+    "spotify.private_note": {
+      "ja": "非公開のプレイリストとして作ります。",
+      "ko": "비공개 플레이리스트로 만들어요.",
+      "note": "プレイリスト"
+    },
+    "spotify.progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "count"
+        }
+      ],
+      "ja": "{done} / {total} 曲",
+      "ko": "{done} / {total}곡",
+      "note": "プレイリスト"
+    },
+    "spotify.reconnect": {
+      "ja": "Spotify にログインし直す",
+      "ko": "Spotify에 다시 로그인",
+      "note": "プレイリスト"
+    },
+    "spotify.searching": {
+      "ja": "Spotify で曲を探しています",
+      "ko": "Spotify에서 곡을 찾고 있어요",
+      "note": "プレイリスト"
+    },
+    "spotify.song_count": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "{n} 曲",
+      "ko": "{n}곡",
+      "note": "プレイリスト"
+    },
+    "spotify.songs": {
+      "ja": "曲",
+      "ko": "곡",
+      "note": "書き出す曲数の行の見出し"
+    },
+    "spotify.title": {
+      "ja": "Spotify に書き出す",
+      "ko": "Spotify로 내보내기",
+      "note": "プレイリスト"
+    },
+    "tab.everyone": {
+      "ja": "みんな",
+      "ko": "모두",
+      "note": "切り替え (自分 / みんな)"
+    },
+    "tab.mine": {
+      "ja": "自分",
+      "ko": "내 플레이리스트",
+      "note": "切り替え (自分 / みんな)"
+    },
+    "title": {
+      "ja": "プレイリスト",
+      "ko": "플레이리스트",
+      "note": "プレイリスト"
+    },
+    "write.add": {
+      "ja": "プレイリストへの追加",
+      "ko": "플레이리스트에 추가",
+      "note": "保存できなかったときの知らせに入る操作の名前"
+    },
+    "write.create": {
+      "ja": "プレイリストの作成",
+      "ko": "플레이리스트 만들기",
+      "note": "保存できなかったときの知らせに入る操作の名前"
+    },
+    "write.delete": {
+      "ja": "プレイリストの削除",
+      "ko": "플레이리스트 삭제",
+      "note": "保存できなかったときの知らせに入る操作の名前"
+    },
+    "write.rename": {
+      "ja": "プレイリストの名前の変更",
+      "ko": "플레이리스트 이름 변경",
+      "note": "保存できなかったときの知らせに入る操作の名前"
+    },
+    "write.reorder": {
+      "ja": "プレイリストの並び替え",
+      "ko": "플레이리스트 순서 변경",
+      "note": "保存できなかったときの知らせに入る操作の名前"
+    },
+    "write.save": {
+      "ja": "プレイリストの保存",
+      "ko": "플레이리스트 저장",
+      "note": "保存できなかったときの知らせに入る操作の名前"
+    }
+  }
+}

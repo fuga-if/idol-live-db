@@ -9,9 +9,9 @@ struct FavoritesListView: View {
         case song, idol, event
         var label: String {
             switch self {
-            case .song:  return "曲"
-            case .idol:  return "アイドル"
-            case .event: return "ライブ"
+            case .song:  return String(localized: L10n.Mypage.favoritesSongs)
+            case .idol:  return String(localized: L10n.Mypage.favoritesIdols)
+            case .event: return String(localized: L10n.Mypage.favoritesEvents)
             }
         }
     }
@@ -34,7 +34,7 @@ struct FavoritesListView: View {
             content
         }
         .background(DS.bg.ignoresSafeArea())
-        .navigationTitle("お気に入り")
+        .navigationTitle(String(localized: L10n.Mypage.favoritesTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task { if !loaded { await load() } }
         .sheet(item: $sheetDestination) { dest in
@@ -48,10 +48,10 @@ struct FavoritesListView: View {
         switch currentTab {
         case .song:
             if songs.isEmpty {
-                emptyState(icon: "music.note", title: "お気に入りの曲がありません")
+                emptyState(icon: "music.note", title: String(localized: L10n.Mypage.favoritesNoSongs))
             } else {
                 List {
-                    ImasListSection("\(songs.count)曲") {
+                    ImasListSection(String(localized: L10n.Mypage.songCount(count: songs.count))) {
                         ForEach(songs) { song in
                             // Button でラップすると内側のジャケ写プレビュー再生タップが
                             // 吸われるため、行全体は onTapGesture で遷移を受ける。
@@ -66,10 +66,10 @@ struct FavoritesListView: View {
             }
         case .idol:
             if idols.isEmpty {
-                emptyState(icon: "person.fill", title: "お気に入りのアイドルがいません")
+                emptyState(icon: "person.fill", title: String(localized: L10n.Mypage.favoritesNoIdols))
             } else {
                 List {
-                    ImasListSection("\(idols.count)人") {
+                    ImasListSection(String(localized: L10n.Mypage.peopleCount(count: idols.count))) {
                         ForEach(idols) { idol in
                             Button {
                                 sheetDestination = .idol(idol)
@@ -85,10 +85,10 @@ struct FavoritesListView: View {
             }
         case .event:
             if events.isEmpty {
-                emptyState(icon: "music.mic", title: "お気に入りのライブがありません")
+                emptyState(icon: "music.mic", title: String(localized: L10n.Mypage.favoritesNoEvents))
             } else {
                 List {
-                    ImasListSection("\(events.count)件") {
+                    ImasListSection(String(localized: L10n.Mypage.itemCount(count: events.count))) {
                         ForEach(events) { ew in
                             NavigationLink(value: ew.event) {
                                 ImasEventRow(event: ew.event, date: ew.firstDate, subtitle: ew.dateRange)

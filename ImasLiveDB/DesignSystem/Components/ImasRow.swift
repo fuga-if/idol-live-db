@@ -274,7 +274,7 @@ struct ImasRow<Detail: View>: View {
             .frame(width: portraitLeadingWidth)
         case let .cardFace(url, oshi):
             ZStack(alignment: .bottomTrailing) {
-                ImasCardFace(front: url, label: "名刺の画像")
+                ImasCardFace(front: url, label: String(localized: L10n.Design.cardImageA11y))
                     .frame(width: density.avatarSize * 1.7)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, density.avatarSize * 0.2)
@@ -431,7 +431,7 @@ struct ImasRankNumber: View {
             .font(Font.imasScaled(20, weight: .heavy).width(.compressed).monospacedDigit())
             .foregroundStyle(rank <= 3 ? DS.ink : DS.ink3)
             .frame(width: Self.width)
-            .accessibilityLabel("\(rank)位")
+            .accessibilityLabel(String(localized: L10n.Design.rankA11y(rank: rank)))
     }
 }
 
@@ -533,7 +533,7 @@ struct ImasValueRow: View {
             if position == .following { ImasRowDivider(inset: DS.Space.rowH) }
         }
         .listRowInsets(EdgeInsets())
-        .imasCopyable(copyable ? [CopyItem("\(key)をコピー", value, key: "labeled_row")] : [])
+        .imasCopyable(copyable ? [CopyItem(String(localized: L10n.Design.copyItem(item: key)), value, key: "labeled_row")] : [])
 
         if showsToggle {
             row.onTapGesture { withAnimation(.imasStandard) { expanded.toggle() } }
@@ -845,9 +845,9 @@ enum ImasMarkKind {
 
     func accessibilityLabel(isOn: Bool) -> String {
         switch self {
-        case .pick: return isOn ? "担当から外す" : "担当にする"
-        case .favorite: return isOn ? "お気に入りから外す" : "お気に入りにする"
-        case .owned: return isOn ? "所有から外す" : "所有を記録"
+        case .pick: return isOn ? String(localized: L10n.Design.markPickOffA11y) : String(localized: L10n.Design.markPickOnA11y)
+        case .favorite: return isOn ? String(localized: L10n.Design.markFavoriteOffA11y) : String(localized: L10n.Design.markFavoriteOnA11y)
+        case .owned: return isOn ? String(localized: L10n.Design.markOwnedOffA11y) : String(localized: L10n.Design.markOwnedOnA11y)
         }
     }
 }
@@ -888,7 +888,7 @@ struct ImasMarkButton: View {
         .buttonStyle(.borderless)
         .sensoryFeedback(.impact(weight: .light), trigger: isOn)
         .accessibilityLabel(kind.accessibilityLabel(isOn: isOn))
-        .accessibilityValue(count.map { "\($0) 人" } ?? "")
+        .accessibilityValue(count.map { String(localized: L10n.Design.peopleA11y(count: $0)) } ?? "")
     }
 
     private func onColor(_ t: ImasTheme) -> Color {

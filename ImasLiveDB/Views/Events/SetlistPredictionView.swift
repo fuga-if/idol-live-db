@@ -87,7 +87,7 @@ struct SetlistPredictionView: View {
             predictionHeader
 
             if !authService.isSignedIn {
-                ImasSignInPrompt(message: "セトリ予想の投票にはログインが必要です")
+                ImasSignInPrompt(message: String(localized: L10n.Events.predictionSignInPrompt))
                     .listRowInsets(EdgeInsets(top: 0, leading: DS.sp5, bottom: DS.sp3, trailing: DS.sp5))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -104,10 +104,10 @@ struct SetlistPredictionView: View {
                 .listRowSeparator(.hidden)
         }
         .imasSavingOverlay(isCreatingPlaylist, label: playlistProgress.total > 0
-                           ? "プレイリスト作成中 \(playlistProgress.current)/\(playlistProgress.total)"
-                           : "プレイリスト作成中")
+                           ? String(localized: L10n.Events.predictionPlaylistProgress(done: playlistProgress.current, all: playlistProgress.total))
+                           : String(localized: L10n.Events.predictionPlaylistCreating))
         .animation(.easeInOut(duration: 0.15), value: isCreatingPlaylist)
-        .alert("プレイリスト", isPresented: $showAlert) {
+        .alert(String(localized: L10n.Events.playlistTitle), isPresented: $showAlert) {
             Button("OK") {}
         } message: {
             Text(alertMessage)
@@ -123,8 +123,8 @@ struct SetlistPredictionView: View {
             ImasInlineLoading()
         } else if predictions.isEmpty {
             ImasEmptyState(systemImage: "music.note.list",
-                           title: "まだ予想がありません",
-                           message: "「予想を追加」から、来そうな曲に投票しよう",
+                           title: String(localized: L10n.Events.predictionEmptyTitle),
+                           message: String(localized: L10n.Events.predictionEmptyMessage),
                            seed: seed)
         } else {
             // 残票 0 なら未投票曲の「予想」ボタンを落とす (押してから 409 で弾かれるより、
@@ -188,8 +188,8 @@ struct SetlistPredictionView: View {
     /// 「機械予測」の見出しと注記。出演者未発表の注記はコアの label をそのまま出す。
     private func forecastHeading(note: String?) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-            ImasSectionHeader("機械予測")
-            ImasNote("過去のセトリから推定")
+            ImasSectionHeader(String(localized: L10n.Events.predictionMachine))
+            ImasNote(String(localized: L10n.Events.predictionMachineNote))
             if let note {
                 ImasNote(note, systemImage: "exclamationmark.circle")
             }
@@ -216,7 +216,7 @@ struct SetlistPredictionView: View {
                     AppAnalytics.tap("setlist_prediction.toggle_performers")
                     withAnimation(.easeInOut(duration: 0.18)) { toggleExpand(songId: prediction.songId) }
                 } label: {
-                    Label("歌唱メンバー予想", systemImage: isExpanded ? "chevron.up" : "person.2")
+                    Label(String(localized: L10n.Events.predictionPerformers), systemImage: isExpanded ? "chevron.up" : "person.2")
                 }
                 .buttonStyle(.imas(.plain, size: .small))
             ),
@@ -242,10 +242,10 @@ struct SetlistPredictionView: View {
             artworkURL: song.artworkUrl.flatMap { URL(string: $0) },
             brand: BrandColors.hex(for: song.brandId),
             measure: .probability(song.score),
-            reasonLabel: hasOriginalsLine ? "オリメン" : (reasons.isEmpty ? nil : "理由"),
+            reasonLabel: hasOriginalsLine ? String(localized: L10n.Events.predictionOriginalMembers) : (reasons.isEmpty ? nil : String(localized: L10n.Events.predictionReason)),
             reason: hasOriginalsLine ? originalsSummary : (reasons.isEmpty ? nil : reasons),
             performers: performers,
-            secondReason: hasOriginalsLine && !reasons.isEmpty ? ("理由", reasons) : nil,
+            secondReason: hasOriginalsLine && !reasons.isEmpty ? (String(localized: L10n.Events.predictionReason), reasons) : nil,
             preview: song.previewUrl.flatMap { URL(string: $0) }.map { ($0, song.songId) },
             isVoteDisabled: !canPromote || forecast.promotingSongId != nil,
             isVoting: forecast.promotingSongId == song.songId,
@@ -259,13 +259,13 @@ struct SetlistPredictionView: View {
         if let votePayload {
             let t = ImasTheme.derive(seed: seed, scheme: scheme)
             HStack(spacing: DS.sp2) {
-                Text("あなたの予想 \(myVotedPredictions.count)/\(CommunityVoteLimit.perTarget)")
+                Text(String(localized: L10n.Events.predictionYours(voted: myVotedPredictions.count, max: CommunityVoteLimit.perTarget)))
                     .imasText(.meta, color: DS.ink3)
                 Spacer(minLength: 8)
                 SocialShareMenu(payload: votePayload, analyticsKey: "setlist_prediction.share") {
-                    SocialShareChipLabel(title: "予想をシェア", accent: t.accent)
+                    SocialShareChipLabel(title: String(localized: L10n.Events.predictionShare), accent: t.accent)
                 }
-                .accessibilityLabel("自分のセトリ予想をシェア")
+                .accessibilityLabel(String(localized: L10n.Events.predictionShareA11y))
             }
             .padding(.top, DS.sp1)
         }
@@ -277,11 +277,11 @@ struct SetlistPredictionView: View {
     /// communityHeader と同じ「タイトル + アクセント色の＋投稿ボタン」パターンに揃える。
     private var predictionHeader: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
-            ImasSectionHeader("セトリ予想", count: totalVotes > 0 ? "\(totalVotes)票" : nil)
+            ImasSectionHeader(String(localized: L10n.Events.predictionTitle), count: totalVotes > 0 ? String(localized: L10n.Events.predictionVotes(count: totalVotes)) : nil)
                 .fixedSize()
             // 残り票数はログイン済みのときだけ意味を持つ (未ログインは常に3票のままなので出さない)。
             if authService.isSignedIn {
-                Text("残り\(remaining)/\(CommunityVoteLimit.perTarget)")
+                Text(String(localized: L10n.Events.predictionLeft(left: remaining, max: CommunityVoteLimit.perTarget)))
                     .imasText(.meta, color: remaining > 0 ? DS.ink3 : DS.danger)
             }
             Spacer(minLength: DS.Space.gap)
@@ -293,7 +293,7 @@ struct SetlistPredictionView: View {
                     }
                 }
             } label: {
-                Label("予想を追加", systemImage: "plus")
+                Label(String(localized: L10n.Events.predictionAdd), systemImage: "plus")
             }
             .buttonStyle(.imas(.secondary, size: .small))
             .disabled(!canAddVote)
@@ -321,14 +321,14 @@ struct SetlistPredictionView: View {
             Button {
                 Task { await addToAppleMusicPlaylist() }
             } label: {
-                Label("Appleプレイリスト作成", systemImage: "music.note.list")
+                Label(String(localized: L10n.Events.predictionMakePlaylist), systemImage: "music.note.list")
             }
             .disabled(predictions.isEmpty)
 
             Button {
                 Task { await playAllPreviews() }
             } label: {
-                Label("上位曲をプレビュー再生", systemImage: "play.fill")
+                Label(String(localized: L10n.Events.predictionPreviewTop), systemImage: "play.fill")
             }
             .disabled(predictions.isEmpty)
 
@@ -336,13 +336,13 @@ struct SetlistPredictionView: View {
                 Button(role: .destructive) {
                     MusicKitService.shared.stop()
                 } label: {
-                    Label("再生停止", systemImage: "stop.fill")
+                    Label(String(localized: L10n.Events.menuStop), systemImage: "stop.fill")
                 }
             }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .imasText(.value, color: DS.ink2)
-                .accessibilityLabel("操作")
+                .accessibilityLabel(String(localized: L10n.Events.predictionMenuA11y))
         }
     }
 
@@ -392,9 +392,9 @@ struct SetlistPredictionView: View {
         }
         // loadPredictions() が errorMessage をクリアするので、メッセージは再読込の後に立てる。
         let notice: String? = if failed > 0 {
-            "\(failed)曲の追加に失敗しました"
+            String(localized: L10n.Events.predictionAddFailed(count: failed))
         } else if overflow > 0 {
-            "1公演\(CommunityVoteLimit.perTarget)票までなので、\(overflow)曲は投票できませんでした"
+            String(localized: L10n.Events.predictionOverLimit(max: CommunityVoteLimit.perTarget, count: overflow))
         } else {
             nil
         }
@@ -452,7 +452,7 @@ struct SetlistPredictionView: View {
         // 認可は起動時に取らないので、使う直前に取る (契約の有無もここで読み直す)。
         await MusicKitService.shared.requestAuthorization()
         guard MusicKitService.shared.hasAppleMusicSubscription else {
-            alertMessage = "Apple Musicのサブスクリプションが必要です"
+            alertMessage = String(localized: L10n.Events.playlistNeedSubscription)
             showAlert = true
             return
         }
@@ -464,7 +464,7 @@ struct SetlistPredictionView: View {
         }
 
         guard !songIds.isEmpty else {
-            alertMessage = "Apple Music IDが登録されている曲がありません"
+            alertMessage = String(localized: L10n.Events.playlistNoSongs)
             showAlert = true
             return
         }
@@ -486,18 +486,18 @@ struct SetlistPredictionView: View {
 
             playlistProgress = (0, songs.count)
             let playlist = try await MusicLibrary.shared.createPlaylist(
-                name: "\(showName) 予想セトリ",
-                description: "アイドルライブDB 予想セトリから作成"
+                name: String(localized: L10n.Events.predictionPlaylistName(show: showName)),
+                description: String(localized: L10n.Events.predictionPlaylistDescription)
             )
             for (index, song) in songs.enumerated() {
                 try await MusicLibrary.shared.add(song, to: playlist)
                 playlistProgress = (index + 1, songs.count)
             }
 
-            alertMessage = "「\(showName) 予想セトリ」プレイリストを作成しました（\(songs.count)曲）"
+            alertMessage = String(localized: L10n.Events.predictionPlaylistCreated(show: showName, count: songs.count))
             showAlert = true
         } catch {
-            alertMessage = "プレイリスト作成に失敗しました: \(error.localizedDescription)"
+            alertMessage = String(localized: L10n.Events.playlistFailed(reason: error.localizedDescription))
             showAlert = true
         }
     }

@@ -7,7 +7,8 @@
     python3 tools/i18n/leftover.py check --update  移し終えたファイルを i18n/leftover_done.txt に足す
 
 見るのは iOS と Android の画面のコードと、画面に出る文言を作る imas-core。コメント・プレビュー・
-テスト・ログの文は数えない。データ (アイドル名・曲名) は names.py が見る。
+テスト・`#if DEBUG`・ログの文は数えない。保存・送信・突き合わせに使う値など、訳さないと決めた文字列は
+i18n/leftover_keep.tsv に理由と一緒に書く。データ (アイドル名・曲名) は names.py が見る。
 シミュレータを使わないので、全画面を数秒で見られる。実際の画面に何が出るかは、画面を開く検査
 (ImasLiveDBUITests/LanguageLeftoverUITests.swift) が見る。
 
@@ -25,6 +26,7 @@ from collections import OrderedDict
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DONE = "i18n/leftover_done.txt"
+KEEP = "i18n/leftover_keep.tsv"
 JA = re.compile("[ぁ-ゖァ-ヺ一-鿿々]")
 
 ANDROID = "ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb"
@@ -36,7 +38,7 @@ ROOTS = (
 )
 # 使う人の画面に出ないもの: 生成物・部品の見本・プレビュー用・管理者だけの画面
 SKIP = re.compile(r"/[Gg]enerated/|/DesignSystem/Catalog/|DesignCatalog|PreviewHarness|/Admin/|/admin/|SearchOnDeviceAI|/Previews?/")
-LOG = re.compile(r"\b(print|debugPrint|NSLog|fatalError|assertionFailure|preconditionFailure|assert|precondition"
+LOG = re.compile(r"\.expect\s*\($|(?<![.\w])(print|debugPrint|NSLog|fatalError|assertionFailure|preconditionFailure|assert|precondition"
                  r"|Log\.[a-z]+|require|check|error|panic!|expect|debug_assert!|assert_eq!|assert!)\s*\($")
 LOGGER = re.compile(r"\b(logger|log|Logger\([^)]*\)|Self\.log|Self\.logger)\.[a-z]+\($")
 
@@ -124,6 +126,16 @@ def _end_of_expr(s, j, lang, opener, closer):
     return j
 
 
+DEBUG = re.compile(r"^[ \t]*#if DEBUG\b[^\n]*\n(.*?)^[ \t]*#(?:else|elseif|endif)\b", re.S | re.M)
+
+
+def strip_debug(source):
+    """Swift の `#if DEBUG` の中 (出荷しないコード) を空白にする。中に別の #if があるまとまりは数える側に残す。"""
+    def blank(m):
+        return m.group(0) if "#if" in m.group(1) else re.sub(r"[^\n#]", " ", m.group(0)[:-1]) + m.group(0)[-1]
+    return DEBUG.sub(blank, source)
+
+
 def strip_tests(source, lang):
     """プレビューとテストのまとまりを空白にする (行番号は保つ)。"""
     starts = {"swift": r"#Preview\b|struct \w+: *PreviewProvider", "rs": r"#\[cfg\(test\)\]",
@@ -145,15 +157,31 @@ def strip_tests(source, lang):
 
 def scan_text(source, lang):
     found = []
+    if lang == "swift":
+        source = strip_debug(source)
     for line, body, before in literals(strip_tests(source, lang), lang):
         if JA.search(body) and not LOG.search(before) and not LOGGER.search(before):
             found.append((line, body))
     return found
 
 
+def read_keep(root):
+    """訳さないと決めた文字列。{パス: {文字列, …}}。文字列が * なら、そのファイルの全部。"""
+    path = os.path.join(root, KEEP)
+    keep = {}
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for row in f:
+                if row.strip() and not row.startswith("#"):
+                    rel, text = row.rstrip("\n").split("\t")[:2]
+                    keep.setdefault(rel, set()).add(text)
+    return keep
+
+
 def scan(root):
     """{相対パス: [(行, 文字列)]}。日本語が無いファイルも空の表で入れる。"""
     result = OrderedDict()
+    keep = read_keep(root)
     for _, base, ext in ROOTS:
         for folder, dirs, files in sorted(os.walk(os.path.join(root, base))):
             dirs.sort()
@@ -163,7 +191,9 @@ def scan(root):
                 if not name.endswith(ext) or SKIP.search("/" + rel):
                     continue
                 with open(path, encoding="utf-8") as f:
-                    result[rel] = scan_text(f.read(), ext[1:])
+                    kept = keep.get(rel, ())
+                    result[rel] = [] if "*" in kept else [
+                        (line, body) for line, body in scan_text(f.read(), ext[1:]) if body.strip('"') not in kept]
     return result
 
 

@@ -7,31 +7,31 @@ struct GachaTitlesView: View {
 
     var body: some View {
         ImasPage {
-            ImasSetupHeader(systemImage: "rosette", title: "称号")
+            ImasSetupHeader(systemImage: "rosette", title: String(localized: L10n.Gacha.titlesTitle))
             if !store.titlesLoaded {
                 ImasLoadingState()
             } else if store.titles.isEmpty {
-                ImasEmptyState(systemImage: "ticket", title: "まだ称号がありません",
-                               message: "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります")
+                ImasEmptyState(systemImage: "ticket", title: String(localized: L10n.Gacha.titlesEmpty),
+                               message: String(localized: L10n.Gacha.titlesEmptyNote))
             } else {
                 ForEach(store.titleGroups, id: \.rarity) { group in
                     ImasGachaTitleGroupCard(group: group) { target = $0 }
                 }
             }
         }
-        .navigationTitle("称号")
+        .navigationTitle(String(localized: L10n.Gacha.titlesTitle))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(target?.title ?? "", isPresented: Binding(get: { target != nil }, set: { if !$0 { target = nil } }),
                             titleVisibility: .visible, presenting: target) { row in
             if row.isWorn {
-                Button("名刺から外す", role: .destructive) { Task { await store.wear(nil) } }
+                Button(String(localized: L10n.Gacha.titlesTakeOff), role: .destructive) { Task { await store.wear(nil) } }
             } else {
-                Button("名刺に付ける") {
+                Button(String(localized: L10n.Gacha.titlesWear)) {
                     guard let t = owned(row) else { return }
                     Task { await store.wear(t) }
                 }
             }
-            Button("やめる", role: .cancel) {}
+            Button(String(localized: L10n.Gacha.titlesCancel), role: .cancel) {}
         }
         .imasErrorAlert(message: Binding(get: { store.errorMessage }, set: { store.errorMessage = $0 }))
         .task { await store.refresh() }

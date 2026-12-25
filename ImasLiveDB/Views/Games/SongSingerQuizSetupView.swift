@@ -23,30 +23,30 @@ struct SongSingerQuizSetupView: View {
 
     var body: some View {
         ImasPage {
-            ImasSetupHeader(systemImage: "music.microphone", title: "ソロ曲クイズ",
-                            message: "ソロ曲を聴いてその歌手を 4 択で当てよう")
-            ImasSection("出題ブランド", style: .small, footer: "複数選択可 · 空=全ブランド対象",
-                       actionTitle: selectedBrandIds.isEmpty ? nil : "全てに戻す",
+            ImasSetupHeader(systemImage: "music.microphone", title: String(localized: L10n.Games.soloTitle),
+                            message: String(localized: L10n.Games.soloLead))
+            ImasSection(String(localized: L10n.Games.setupBrands), style: .small, footer: String(localized: L10n.Games.setupBrandsFooter),
+                       actionTitle: selectedBrandIds.isEmpty ? nil : String(localized: L10n.Games.setupBrandsReset),
                        onAction: selectedBrandIds.isEmpty ? nil : {
                            withAnimation(.easeInOut(duration: 0.15)) { selectedBrandIds = [] }
                        }) {
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds)
             }
-            ImasCandidateCount(count: Int(estimate.songCount), unit: "曲", label: "出題候補",
-                               secondary: .init(count: Int(estimate.singerCount), unit: "歌手"),
-                               note: "4択の選択肢は歌手数が基準です",
-                               isLoading: isEstimating, loadingText: "候補を計算中…")
+            ImasCandidateCount(count: Int(estimate.songCount), unit: String(localized: L10n.Games.unitSongs), label: String(localized: L10n.Games.setupPool),
+                               secondary: .init(count: Int(estimate.singerCount), unit: String(localized: L10n.Games.unitSingers)),
+                               note: String(localized: L10n.Games.soloPoolNote),
+                               isLoading: isEstimating, loadingText: String(localized: L10n.Games.setupCounting))
             if !isEstimating && !canStart {
                 ImasNotice(kind: .warning,
-                           message: "4 択を出すには原唱歌手が最低 4 名必要です。ブランドの選択を増やしてください。")
+                           message: String(localized: L10n.Games.soloNeedMore))
             }
-            ImasButton(title: "スタート", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Games.setupStart), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("song_singer_quiz_setup.start")
                 navigateToGame = true
             }
             .disabled(!canStart)
         }
-        .navigationTitle("ソロ曲クイズ")
+        .navigationTitle(String(localized: L10n.Games.soloTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $navigateToGame) {
             SongSingerQuizView(selectedBrandIds: selectedBrandIds)

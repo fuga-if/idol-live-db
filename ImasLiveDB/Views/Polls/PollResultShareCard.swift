@@ -38,7 +38,7 @@ struct PollShareSheet: View {
     private var cardSize: ShareCard.Size { ShareCard.portrait }
 
     var body: some View {
-        ShareCardSheet(title: "シェア", screenName: "poll_share") {
+        ShareCardSheet(title: String(localized: L10n.Polls.share), screenName: "poll_share") {
             VStack(alignment: .leading, spacing: DS.sp4) {
                 if let set {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.sp4), count: 2),
@@ -67,7 +67,7 @@ struct PollShareSheet: View {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 240)
                 }
                 ImasButton(
-                    title: set == nil ? "画像を準備中…" : pollShareButtonLabel(selectedCount: UInt32(selected.count)),
+                    title: set == nil ? String(localized: L10n.Polls.resultSharePreparing) : pollShareButtonLabel(selectedCount: UInt32(selected.count)),
                     systemImage: set == nil ? nil : "square.and.arrow.up",
                     role: .primary, size: .large
                 ) { share() }
@@ -75,10 +75,10 @@ struct PollShareSheet: View {
             }
         }
         .task { await load() }
-        .alert("シェア画像の生成に失敗しました", isPresented: $showRenderError) {
+        .alert(String(localized: L10n.Polls.resultShareFailedTitle), isPresented: $showRenderError) {
             Button("OK") {}
         } message: {
-            Text("もう一度試すか、アプリを再起動してください。")
+            Text(String(localized: L10n.Polls.resultShareFailedMessage))
         }
     }
 
@@ -187,7 +187,7 @@ private struct PollShareCommentToggle: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(pick.label)
-        .accessibilityValue(isOn ? "選択中" : "未選択")
+        .accessibilityValue(isOn ? String(localized: L10n.Polls.selected) : String(localized: L10n.Polls.unselected))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -299,8 +299,8 @@ private struct PollShareTile<Card: View>: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(label) の画像")
-        .accessibilityValue(isSelected ? "選択中" : "未選択")
+        .accessibilityLabel(String(localized: L10n.Polls.resultShareImageA11y(label: label)))
+        .accessibilityValue(isSelected ? String(localized: L10n.Polls.selected) : String(localized: L10n.Polls.unselected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -420,7 +420,7 @@ struct PollResultShareCard: View {
                     .foregroundStyle(.white.opacity(0.7))
                     .lineLimit(1)
                 if let voted {
-                    Text("・ \(voted.name)に投票")
+                    Text(String(localized: L10n.Polls.resultShareVotedFor(name: voted.name)))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.5))
                         .lineLimit(1)
@@ -479,7 +479,7 @@ struct PollResultShareCard: View {
             Text("\(count)")
                 .font(.system(size: size, weight: .heavy).width(.compressed).monospacedDigit())
                 .foregroundStyle(.white)
-            Text("票")
+            Text(String(localized: L10n.Polls.unitVotes))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.6))
         }

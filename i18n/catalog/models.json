@@ -1,0 +1,815 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "models",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "badge.bronze": {
+      "ja": "ブロンズ",
+      "ko": "브론즈",
+      "note": "編集の貢献のバッジの段"
+    },
+    "badge.gold": {
+      "ja": "ゴールド",
+      "ko": "골드",
+      "note": "編集の貢献のバッジの段"
+    },
+    "badge.none": {
+      "ja": "なし",
+      "ko": "없음",
+      "note": "編集の貢献のバッジの段"
+    },
+    "badge.platinum": {
+      "ja": "プラチナ",
+      "ko": "플래티넘",
+      "note": "編集の貢献のバッジの段"
+    },
+    "badge.silver": {
+      "ja": "シルバー",
+      "ko": "실버",
+      "note": "編集の貢献のバッジの段"
+    },
+    "banner.done": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "ja": "{total} 件",
+      "ko": "{total}건",
+      "note": "ライブのバナーの取り込みの結果"
+    },
+    "banner.done_added": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "added",
+          "type": "int"
+        }
+      ],
+      "ja": "{total} 件 (新しく {added} 件)",
+      "ko": "{total}건 (새로 {added}건)",
+      "note": "ライブのバナーの取り込みの結果"
+    },
+    "banner.done_added_failed": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "added",
+          "type": "int"
+        },
+        {
+          "name": "failed",
+          "type": "int"
+        }
+      ],
+      "ja": "{total} 件 (新しく {added} 件)・取り込めなかった {failed} 件",
+      "ko": "{total}건 (새로 {added}건) · 가져오지 못한 것 {failed}건",
+      "note": "ライブのバナーの取り込みの結果"
+    },
+    "banner.done_failed": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "failed",
+          "type": "int"
+        }
+      ],
+      "ja": "{total} 件・取り込めなかった {failed} 件",
+      "ko": "{total}건 · 가져오지 못한 것 {failed}건",
+      "note": "ライブのバナーの取り込みの結果"
+    },
+    "banner.loading": {
+      "ja": "読み込み中…",
+      "ko": "불러오는 중…",
+      "note": "ライブのバナーの取り込みの状態"
+    },
+    "birthday": {
+      "args": [
+        {
+          "name": "month",
+          "type": "int"
+        },
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "ja": "{month}月{day}日",
+      "ko": "{month}월 {day}일",
+      "note": "アイドルの誕生日"
+    },
+    "calendar_event.untitled": {
+      "ja": "(タイトルなし)",
+      "ko": "(제목 없음)",
+      "note": "端末のカレンダーの、題の無い予定"
+    },
+    "calendar_note.city": {
+      "args": [
+        {
+          "name": "city",
+          "type": "string"
+        }
+      ],
+      "ja": "都市: {city}",
+      "ko": "도시: {city}",
+      "note": "端末のカレンダーに書く予定のメモ"
+    },
+    "calendar_note.venue": {
+      "args": [
+        {
+          "name": "venue",
+          "type": "string"
+        }
+      ],
+      "ja": "会場: {venue}",
+      "ko": "공연장: {venue}",
+      "note": "端末のカレンダーに書く予定のメモ"
+    },
+    "call_emphasis.normal": {
+      "ja": "通常",
+      "ko": "보통",
+      "note": "コールの強さ"
+    },
+    "call_emphasis.optional": {
+      "ja": "おこのみで",
+      "ko": "자유롭게",
+      "note": "コールの強さ"
+    },
+    "call_emphasis.performer_request": {
+      "ja": "演者要望",
+      "ko": "출연자 요청",
+      "note": "コールの強さ"
+    },
+    "call_sheet.checking": {
+      "ja": "画像の字を確かめています…",
+      "ko": "이미지의 글자를 확인하는 중…",
+      "note": "コール表の画像を読んでいる間"
+    },
+    "call_sheet.transcribing": {
+      "ja": "ChatGPT が書き写しています…",
+      "ko": "ChatGPT가 옮겨 적는 중…",
+      "note": "コール表の画像を読んでいる間"
+    },
+    "call_timing.after": {
+      "ja": "追っかけ",
+      "ko": "후창",
+      "note": "コールのタイミング"
+    },
+    "call_timing.after_hint": {
+      "ja": "フレーズを聞いてから返す。アイマスではこちらが主。",
+      "ko": "프레이즈를 듣고 나서 외쳐요. 아이마스에서는 이쪽이 많아요.",
+      "note": "コールのタイミングの説明"
+    },
+    "call_timing.over": {
+      "ja": "同時",
+      "ko": "동시",
+      "note": "コールのタイミング"
+    },
+    "call_timing.over_hint": {
+      "ja": "歌に被せて叫ぶ。歌詞と同じタイミング。",
+      "ko": "노래에 겹쳐서 외쳐요. 가사와 같은 타이밍이에요.",
+      "note": "コールのタイミングの説明"
+    },
+    "card_field.attended": {
+      "ja": "参加した公演の一覧",
+      "ko": "참가한 공연 목록",
+      "note": "P名刺に載せる項目"
+    },
+    "card_field.brand_labels": {
+      "ja": "ブランド名",
+      "ko": "브랜드 이름",
+      "note": "P名刺に載せる項目"
+    },
+    "card_field.links": {
+      "ja": "リンク",
+      "ko": "링크",
+      "note": "P名刺に載せる項目"
+    },
+    "card_field.message": {
+      "ja": "ひとこと",
+      "ko": "한마디",
+      "note": "P名刺に載せる項目"
+    },
+    "card_field.next": {
+      "ja": "次の現場",
+      "ko": "다음 라이브",
+      "note": "P名刺に載せる項目 (次に行く公演)"
+    },
+    "card_field.show_count": {
+      "ja": "参加公演数",
+      "ko": "참가 공연 수",
+      "note": "P名刺に載せる項目"
+    },
+    "card_field.since": {
+      "ja": "P歴",
+      "ko": "P 경력",
+      "note": "P名刺に載せる項目 (プロデューサー歴)"
+    },
+    "card_field.song_count": {
+      "ja": "回収曲数",
+      "ko": "회수한 곡 수",
+      "note": "P名刺に載せる項目"
+    },
+    "clap.back_beat": {
+      "ja": "裏拍",
+      "ko": "엇박",
+      "note": "コールガイドの手拍子"
+    },
+    "clap.four_on_floor": {
+      "ja": "4つ打ち",
+      "ko": "정박",
+      "note": "コールガイドの手拍子"
+    },
+    "clap.no_call": {
+      "ja": "コールなし",
+      "ko": "콜 없음",
+      "note": "コールガイドの手拍子 (声を出さない所)"
+    },
+    "collect_filter.collected": {
+      "ja": "回収済のみ",
+      "ko": "회수한 곡만",
+      "note": "楽曲の絞り込みの「現地回収」"
+    },
+    "collect_filter.uncollected": {
+      "ja": "未回収のみ",
+      "ko": "미회수 곡만",
+      "note": "楽曲の絞り込みの「現地回収」"
+    },
+    "collection.performed": {
+      "args": [
+        {
+          "name": "collected",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "ja": "披露済み {collected}/{total}（{percent}%）",
+      "ko": "공연한 곡 {collected}/{total} ({percent}%)",
+      "note": "ライブで披露された曲のうち回収した数"
+    },
+    "edit.anonymous": {
+      "ja": "名無しのプロデューサー",
+      "ko": "이름 없는 프로듀서",
+      "note": "編集した人の表示名が無いとき"
+    },
+    "edit.empty_value": {
+      "ja": "(空)",
+      "ko": "(비어 있음)",
+      "note": "編集履歴の値"
+    },
+    "edit.item_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count} 件",
+      "ko": "{count}건",
+      "note": "編集履歴の値 (並びの数)"
+    },
+    "edit.no": {
+      "ja": "なし",
+      "ko": "없음",
+      "note": "編集履歴の値 (真偽)"
+    },
+    "edit.null_value": {
+      "ja": "(なし)",
+      "ko": "(없음)",
+      "note": "編集履歴の値"
+    },
+    "edit.yes": {
+      "ja": "あり",
+      "ko": "있음",
+      "note": "編集履歴の値 (真偽)"
+    },
+    "filter_title.events": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "{label}のライブ",
+      "ko": "{label} 라이브",
+      "note": "絞り込んだ一覧の題。label はブランド"
+    },
+    "filter_title.events_year": {
+      "args": [
+        {
+          "name": "year",
+          "type": "int"
+        }
+      ],
+      "ja": "{year}年のライブ",
+      "ko": "{year}년 라이브",
+      "note": "絞り込んだ一覧の題"
+    },
+    "filter_title.idols": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "{label}のアイドル",
+      "ko": "{label} 아이돌",
+      "note": "絞り込んだ一覧の題。label はブランド・星座・属性・髪型"
+    },
+    "filter_title.idols_blood": {
+      "args": [
+        {
+          "name": "type",
+          "type": "string"
+        }
+      ],
+      "ja": "{type}型のアイドル",
+      "ko": "{type}형 아이돌",
+      "note": "絞り込んだ一覧の題 (血液型)"
+    },
+    "filter_title.idols_month": {
+      "args": [
+        {
+          "name": "month",
+          "type": "int"
+        }
+      ],
+      "ja": "{month}月生まれのアイドル",
+      "ko": "{month}월생 아이돌",
+      "note": "絞り込んだ一覧の題"
+    },
+    "filter_title.idols_place": {
+      "args": [
+        {
+          "name": "place",
+          "type": "string"
+        }
+      ],
+      "ja": "{place}出身のアイドル",
+      "ko": "{place} 출신 아이돌",
+      "note": "絞り込んだ一覧の題"
+    },
+    "filter_title.shows_date": {
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "ja": "{date}の公演",
+      "ko": "{date} 공연",
+      "note": "絞り込んだ一覧の題"
+    },
+    "filter_title.shows_venue": {
+      "args": [
+        {
+          "name": "venue",
+          "type": "string"
+        }
+      ],
+      "ja": "{venue}での公演",
+      "ko": "{venue} 공연",
+      "note": "絞り込んだ一覧の題"
+    },
+    "filter_title.songs": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "{label}の楽曲",
+      "ko": "{label} 곡",
+      "note": "絞り込んだ一覧の題。label はブランド・曲の種類"
+    },
+    "filter_title.songs_creator": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}が関わった楽曲",
+      "ko": "{name} 참여 곡",
+      "note": "絞り込んだ一覧の題。name は作詞・作曲・編曲した人"
+    },
+    "filter_title.songs_year": {
+      "args": [
+        {
+          "name": "year",
+          "type": "string"
+        }
+      ],
+      "ja": "{year}年リリースの楽曲",
+      "ko": "{year}년 발매 곡",
+      "note": "絞り込んだ一覧の題"
+    },
+    "image_import.brand": {
+      "ja": "ブランド",
+      "ko": "브랜드",
+      "note": "画像の一括取り込みの対象の種類"
+    },
+    "image_import.cleared": {
+      "ja": "カスタム画像を全削除しました",
+      "ko": "커스텀 이미지를 모두 삭제했어요",
+      "note": "画像の一括取り込みの状態"
+    },
+    "image_import.fetching": {
+      "ja": "データ取得中...",
+      "ko": "데이터 받는 중...",
+      "note": "画像の一括取り込みの状態"
+    },
+    "image_import.finished": {
+      "args": [
+        {
+          "name": "imported",
+          "type": "int"
+        },
+        {
+          "name": "failed",
+          "type": "int"
+        }
+      ],
+      "ja": "完了: {imported}件成功, {failed}件失敗",
+      "ko": "완료: 성공 {imported}건, 실패 {failed}건",
+      "note": "画像の一括取り込みの結果"
+    },
+    "image_import.idol": {
+      "ja": "アイドル",
+      "ko": "아이돌",
+      "note": "画像の一括取り込みの対象の種類"
+    },
+    "image_import.progress": {
+      "args": [
+        {
+          "name": "imported",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "ja": "{imported}/{total} ダウンロード中...",
+      "ko": "{imported}/{total} 내려받는 중...",
+      "note": "画像の一括取り込みの状態"
+    },
+    "image_import.unit": {
+      "ja": "ユニット",
+      "ko": "유닛",
+      "note": "画像の一括取り込みの対象の種類"
+    },
+    "input.counter": {
+      "args": [
+        {
+          "name": "length",
+          "type": "int"
+        },
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "ja": "{length} / {max}文字",
+      "ko": "{length} / {max}자",
+      "note": "入力欄の下の文字数"
+    },
+    "lyric_joiner.full": {
+      "ja": "全角空白でくっつける",
+      "ko": "전각 공백으로 붙이기",
+      "note": "歌詞の 2 行をつなぐときのメニュー"
+    },
+    "lyric_joiner.half": {
+      "ja": "半角空白でくっつける",
+      "ko": "반각 공백으로 붙이기",
+      "note": "歌詞の 2 行をつなぐときのメニュー"
+    },
+    "lyric_joiner.none": {
+      "ja": "空白なしでくっつける",
+      "ko": "공백 없이 붙이기",
+      "note": "歌詞の 2 行をつなぐときのメニュー"
+    },
+    "lyrics_report.copied": {
+      "ja": "歌詞サイト・他サービスからの転載",
+      "ko": "가사 사이트·다른 서비스에서 옮겨 온 가사",
+      "note": "歌詞を報告する理由"
+    },
+    "lyrics_report.other": {
+      "ja": "その他",
+      "ko": "기타",
+      "note": "歌詞を報告する理由"
+    },
+    "lyrics_report.rights": {
+      "ja": "権利者としての削除の求め",
+      "ko": "권리자로서 삭제 요청",
+      "note": "歌詞を報告する理由"
+    },
+    "lyrics_report.wrong": {
+      "ja": "歌詞の誤り",
+      "ko": "가사 오류",
+      "note": "歌詞を報告する理由"
+    },
+    "mark.application": {
+      "ja": "申込",
+      "ko": "신청",
+      "note": "チケットの申込の記録"
+    },
+    "mark.attended": {
+      "ja": "参加",
+      "ko": "참가",
+      "note": "自分の記録の印"
+    },
+    "mark.collected": {
+      "ja": "回収済",
+      "ko": "회수함",
+      "note": "自分の記録の印"
+    },
+    "mark.favorite": {
+      "ja": "お気に入り",
+      "ko": "즐겨찾기",
+      "note": "自分の記録の印"
+    },
+    "mark.glowsticks": {
+      "ja": "折ったサイリウム",
+      "ko": "꺾은 사이리움",
+      "note": "自分の記録の印"
+    },
+    "mark.lyric_likes": {
+      "ja": "ここ好き",
+      "ko": "여기 좋아",
+      "note": "歌詞の好きな行に付ける印"
+    },
+    "mark.mastery": {
+      "ja": "習熟度",
+      "ko": "숙련도",
+      "note": "自分の記録の印"
+    },
+    "mark.note": {
+      "ja": "メモ",
+      "ko": "메모",
+      "note": "自分の記録の印"
+    },
+    "mark.owned": {
+      "ja": "所有",
+      "ko": "소장",
+      "note": "自分の記録の印"
+    },
+    "mark.seat": {
+      "ja": "座席",
+      "ko": "좌석",
+      "note": "自分の記録の印"
+    },
+    "mark.watched": {
+      "ja": "視聴",
+      "ko": "시청",
+      "note": "自分の記録の印 (アーカイブ・円盤などであとから見た)"
+    },
+    "mastery.heard": {
+      "ja": "聞いた",
+      "ko": "들었음",
+      "note": "習熟度の段の名前 (4 文字以内)"
+    },
+    "mastery.learned": {
+      "ja": "覚えた",
+      "ko": "외웠음",
+      "note": "習熟度の段の名前 (4 文字以内)"
+    },
+    "mastery.mostly": {
+      "ja": "だいたい",
+      "ko": "거의",
+      "note": "習熟度の段の名前 (4 文字以内)"
+    },
+    "mastery.perfect": {
+      "ja": "完璧",
+      "ko": "완벽",
+      "note": "習熟度の段の名前 (4 文字以内)"
+    },
+    "mastery.preset": {
+      "args": [
+        {
+          "name": "steps",
+          "type": "int"
+        }
+      ],
+      "ja": "{steps}段",
+      "ko": "{steps}단계",
+      "note": "習熟度の段数を選ぶボタン"
+    },
+    "mastery.unset": {
+      "ja": "未設定",
+      "ko": "미설정",
+      "note": "習熟度の段が付いていない"
+    },
+    "poll_rank.place": {
+      "args": [
+        {
+          "name": "rank",
+          "type": "int"
+        }
+      ],
+      "ja": "第{rank}位",
+      "ko": "{rank}위",
+      "note": "お題の順位"
+    },
+    "poll_rank.winner": {
+      "ja": "優勝",
+      "ko": "우승",
+      "note": "お題の順位"
+    },
+    "poll_sort.created": {
+      "ja": "作成日順",
+      "ko": "작성일순",
+      "note": "お題の一覧の並び"
+    },
+    "poll_sort.deadline": {
+      "ja": "締切日順",
+      "ko": "마감일순",
+      "note": "お題の一覧の並び"
+    },
+    "poll_sort.remaining": {
+      "ja": "残り日数順",
+      "ko": "남은 일수순",
+      "note": "お題の一覧の並び"
+    },
+    "poll_sort.votes": {
+      "ja": "票数順",
+      "ko": "득표순",
+      "note": "お題の一覧の並び"
+    },
+    "reseed.failed": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "ja": "失敗: {detail}",
+      "ko": "실패: {detail}",
+      "note": "マイページの診断の「reseed 結果」"
+    },
+    "reseed.none": {
+      "ja": "未実行",
+      "ko": "실행 안 함",
+      "note": "マイページの診断の「reseed 結果」"
+    },
+    "revert.already": {
+      "ja": "スキップ (revert 済み)",
+      "ko": "건너뜀 (이미 되돌림)",
+      "note": "編集の差戻しの結果"
+    },
+    "revert.conflict": {
+      "ja": "スキップ (後続編集あり)",
+      "ko": "건너뜀 (이후 편집 있음)",
+      "note": "編集の差戻しの結果"
+    },
+    "revert.failed": {
+      "ja": "失敗",
+      "ko": "실패",
+      "note": "編集の差戻しの結果"
+    },
+    "revert.forbidden": {
+      "ja": "権限なし",
+      "ko": "권한 없음",
+      "note": "編集の差戻しの結果"
+    },
+    "revert.not_applied": {
+      "ja": "未適用",
+      "ko": "적용 안 됨",
+      "note": "編集の差戻しの結果"
+    },
+    "revert.not_found": {
+      "ja": "対象なし",
+      "ko": "대상 없음",
+      "note": "編集の差戻しの結果"
+    },
+    "revert.reverted": {
+      "ja": "巻き戻し済み",
+      "ko": "되돌림 완료",
+      "note": "編集の差戻しの結果"
+    },
+    "series.counts": {
+      "args": [
+        {
+          "name": "cds",
+          "type": "int"
+        },
+        {
+          "name": "songs",
+          "type": "int"
+        }
+      ],
+      "ja": "{cds}枚 / {songs}曲",
+      "ko": "CD {cds}장 / {songs}곡",
+      "note": "CD シリーズの枚数と曲数"
+    },
+    "song_sort.collected_count": {
+      "ja": "現地回収回数順",
+      "ko": "현장 회수 횟수순",
+      "note": "曲の並び"
+    },
+    "song_sort.collected_rate": {
+      "ja": "回収率順",
+      "ko": "회수율순",
+      "note": "曲の並び"
+    },
+    "song_sort.performances": {
+      "ja": "披露回数順",
+      "ko": "공연 횟수순",
+      "note": "曲を選ぶ画面の並び"
+    },
+    "song_sort.release_date": {
+      "ja": "リリース日順",
+      "ko": "발매일순",
+      "note": "曲を選ぶ画面の並び"
+    },
+    "sync.full_resync_needed": {
+      "ja": "全件再同期が必要です",
+      "ko": "전체 데이터를 다시 동기화해야 해요",
+      "note": "データの同期の状態"
+    },
+    "sync.idle": {
+      "ja": "待機中",
+      "ko": "대기 중",
+      "note": "データの同期の状態"
+    },
+    "sync.last": {
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "ja": "最終同期: {date}",
+      "ko": "마지막 동기화: {date}",
+      "note": "データの同期の状態"
+    },
+    "sync.running": {
+      "args": [
+        {
+          "name": "name",
+          "type": "core"
+        }
+      ],
+      "ja": "{name}を同期中…",
+      "ko": "{name} 동기화 중…",
+      "note": "データの同期の状態。name はコアが返す種類の名前"
+    },
+    "ticket_date.archive_end": {
+      "ja": "アーカイブ終了",
+      "ko": "아카이브 종료",
+      "note": "配信アーカイブを見られる最後の日"
+    },
+    "timeline_lane.live": {
+      "ja": "ライブ",
+      "ko": "라이브",
+      "note": "年表の段の名前"
+    },
+    "timeline_lane.milestone": {
+      "ja": "節目",
+      "ko": "이정표",
+      "note": "年表の段の名前 (サービス開始・アニメ放送など)"
+    },
+    "timeline_lane.music": {
+      "ja": "楽曲",
+      "ko": "곡",
+      "note": "年表の段の名前"
+    },
+    "timeline_lane.other": {
+      "ja": "その他",
+      "ko": "기타",
+      "note": "年表の段の名前 (リリイベ・ラジオ・配信番組など)"
+    },
+    "write.add_tag": {
+      "ja": "マイタグの追加",
+      "ko": "마이 태그 추가",
+      "note": "書き込みに失敗した操作の名前"
+    },
+    "write.remove_tag": {
+      "ja": "マイタグの削除",
+      "ko": "마이 태그 삭제",
+      "note": "書き込みに失敗した操作の名前"
+    }
+  }
+}

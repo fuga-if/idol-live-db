@@ -26,11 +26,11 @@ struct SongInfoTab: View {
             performanceStats
             songInfoSection
             if !vm.originalArtists.isEmpty {
-                IdolGridSection(title: "歌唱アイドル", idols: vm.originalArtists, navigate: navigate)
+                IdolGridSection(title: String(localized: L10n.Songs.editSingers), idols: vm.originalArtists, navigate: navigate)
                     .id(Self.singersAnchor)
             }
             if !vm.performerArtists.isEmpty {
-                IdolGridSection(title: "ライブ歌唱歴", idols: vm.performerArtists, navigate: navigate)
+                IdolGridSection(title: String(localized: L10n.Songs.infoLiveSingers), idols: vm.performerArtists, navigate: navigate)
             }
             if !vm.variantSongs.isEmpty { variantSongsSection }
             if !vm.relatedSongs.isEmpty { relatedSongsSection }
@@ -44,10 +44,10 @@ struct SongInfoTab: View {
     private var performanceStats: some View {
         VStack(spacing: DS.sp4) {
             HStack(spacing: DS.sp3) {
-                ImasStatTile(systemImage: "mic.fill", value: "\(vm.history.count)", unit: "回", label: "披露回数", seed: seed)
-                ImasStatTile(systemImage: "checkmark.seal.fill", value: "\(vm.collectedShows.count)", unit: "公演", label: "現地回収", seed: seed)
+                ImasStatTile(systemImage: "mic.fill", value: "\(vm.history.count)", unit: String(localized: L10n.Songs.timesUnit), label: String(localized: L10n.Songs.historyTimes), seed: seed)
+                ImasStatTile(systemImage: "checkmark.seal.fill", value: "\(vm.collectedShows.count)", unit: String(localized: L10n.Songs.historyShowsUnit), label: String(localized: L10n.Songs.historyCollectedLive), seed: seed)
             }
-            ImasButton(title: "参加ライブを登録して現地回収", systemImage: "plus", role: .secondary, size: .medium,
+            ImasButton(title: String(localized: L10n.Songs.historyRegister), systemImage: "plus", role: .secondary, size: .medium,
                       fillsWidth: true) {
                 AppAnalytics.tap("song_detail.register_attendance")
                 onRequestAttendPicker()
@@ -81,7 +81,7 @@ struct SongInfoTab: View {
 
     private var songInfoSection: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader(title: "楽曲情報", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Songs.infoTitle), tight: true)
             ImasCardList {
                 infoRows
             }
@@ -97,12 +97,12 @@ struct SongInfoTab: View {
             ImasCard {
                 VStack(alignment: .leading, spacing: DS.sp2) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("この曲の補足").imasText(.sectionLabel)
+                        Text(String(localized: L10n.Songs.infoNote)).imasText(.sectionLabel)
                         Spacer(minLength: 8)
                         if let onEditNote {
-                            Button("直す", action: onEditNote)
+                            Button(String(localized: L10n.Songs.infoNoteFix), action: onEditNote)
                                 .font(.imasCaption.weight(.semibold))
-                                .accessibilityLabel("補足を直す")
+                                .accessibilityLabel(String(localized: L10n.Songs.noteFix))
                         }
                     }
                     Text(note)
@@ -115,8 +115,8 @@ struct SongInfoTab: View {
             Button(action: onEditNote) {
                 ImasEntryCard(
                     systemImage: "text.bubble",
-                    title: "補足を書く",
-                    preview: "「◯周年記念楽曲」「アニメ◯話の挿入歌」など、この曲の由来を 1 文で",
+                    title: String(localized: L10n.Songs.noteWrite),
+                    preview: String(localized: L10n.Songs.infoNotePrompt),
                     seed: seed
                 )
             }
@@ -192,7 +192,7 @@ struct SongInfoTab: View {
     /// ここが**唯一の到達手段**になる。関連楽曲 (別の曲) とは意味が違うので節を分ける。
     private var variantSongsSection: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader(title: "別バージョン", count: "\(vm.variantSongs.count)")
+            ImasSectionHeader(title: String(localized: L10n.Songs.infoVariants), count: "\(vm.variantSongs.count)")
             ImasCardList {
                 ForEach(Array(vm.variantSongs.enumerated()), id: \.element.id) { idx, s in
                     if idx > 0 { ImasRowDivider(inset: DS.sp5 + 44) }
@@ -208,7 +208,7 @@ struct SongInfoTab: View {
     /// 同じシリーズ・ユニット・歌唱アイドルでつながる曲 (ローカル算出)。
     private var relatedSongsSection: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader(title: "関連楽曲", count: "\(vm.relatedSongs.count)")
+            ImasSectionHeader(title: String(localized: L10n.Songs.infoRelated), count: "\(vm.relatedSongs.count)")
             ImasCardList {
                 ForEach(Array(vm.relatedSongs.enumerated()), id: \.element.id) { idx, s in
                     if idx > 0 { ImasRowDivider(inset: DS.sp5 + 44) }

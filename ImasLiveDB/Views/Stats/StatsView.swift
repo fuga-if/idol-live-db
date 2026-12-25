@@ -64,7 +64,7 @@ struct StatsView: View {
                 brandSongSection
             }
             .sideMenuRoot(isTabRoot)
-            .navigationTitle("回収ダッシュボード")
+            .navigationTitle(String(localized: L10n.Stats.title))
             .navigationDestination(item: $debugBrandList) { item in
                 UncollectedSongsView(scope: .brand(id: item.brandId, name: item.shortName, color: item.color))
             }
@@ -92,19 +92,19 @@ struct StatsView: View {
     // MARK: - 回収サマリー (全体リング + シェア導線)
 
     private var collectionSummarySection: some View {
-        ImasSection("あなたの回収率", style: .small) {
+        ImasSection(String(localized: L10n.Stats.collection), style: .small) {
             ImasCard {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     HStack(spacing: DS.Space.card) {
                         ImasProgressRing(fraction: overall.fraction, size: 92)
                         VStack(alignment: .leading, spacing: DS.Space.gap) {
                             ImasBoard(cells: [
-                                .init(value: "\(overall.collected) / \(overall.total)", unit: "曲", label: "現地ライブで聴けた曲"),
+                                .init(value: "\(overall.collected) / \(overall.total)", unit: String(localized: L10n.Stats.unitSongs), label: String(localized: L10n.Stats.collectionHeard)),
                             ])
                             Button {
                                 showCollectionShare = true
                             } label: {
-                                ImasChip(text: "カードでシェア", systemImage: "square.and.arrow.up", style: .selected)
+                                ImasChip(text: String(localized: L10n.Stats.collectionShare), systemImage: "square.and.arrow.up", style: .selected)
                             }
                             .buttonStyle(.plain)
                         }
@@ -112,11 +112,11 @@ struct StatsView: View {
                     }
                     // 披露済みの曲 (ライブで 1 回以上演られた原曲) のうち何割回収したか。
                     ImasStatBar(
-                        label: "披露済みの曲",
+                        label: String(localized: L10n.Stats.collectionPerformed),
                         value: "\(overall.performedCollected)/\(overall.performedTotal)",
                         percent: overall.performedFraction * 100,
                         valueWidth: 84,
-                        note: "ライブで披露された曲のうち \(Int((overall.performedFraction * 100).rounded()))% を回収"
+                        note: String(localized: L10n.Stats.collectionPerformedNote(percent: Int((overall.performedFraction * 100).rounded())))
                     )
                 }
             }
@@ -129,8 +129,8 @@ struct StatsView: View {
     private var brandProgressSection: some View {
         let rows = brandProgress.filter { $0.total > 0 }
         if !rows.isEmpty {
-            ImasSection("ブランド別の回収率", style: .small,
-                        footer: "ver違いは原曲にまとめて数えています。バーを押すと未回収の曲が見られます。") {
+            ImasSection(String(localized: L10n.Stats.byBrand), style: .small,
+                        footer: String(localized: L10n.Stats.byBrandFooter)) {
                 ImasCard {
                     VStack(spacing: 0) {
                         ForEach(rows) { item in
@@ -147,7 +147,7 @@ struct StatsView: View {
                                 )
                             }
                             .buttonStyle(.plain)
-                            .accessibilityHint("\(item.shortName)の未回収曲を見る")
+                            .accessibilityHint(String(localized: L10n.Stats.byBrandOpenA11y(brand: item.shortName)))
                         }
                     }
                 }
@@ -160,7 +160,7 @@ struct StatsView: View {
     @ViewBuilder
     private var catchChanceSection: some View {
         if !catchChances.isEmpty {
-            ImasSection("この公演で聴けるかも", style: .small) {
+            ImasSection(String(localized: L10n.Stats.chance), style: .small) {
                 VStack(spacing: DS.Space.gap) {
                     ForEach(catchChances) { chance in
                         ImasTicket(
@@ -172,7 +172,7 @@ struct StatsView: View {
                             metaIcon: "mappin.and.ellipse",
                             brand: chance.brandColor,
                             // 回収する根拠 (何回披露された曲が) まで読めるように。
-                            countdown: .init(prefix: "過去に披露", value: "\(chance.likelyCount)", unit: "曲"),
+                            countdown: .init(prefix: String(localized: L10n.Stats.chancePrefix), value: "\(chance.likelyCount)", unit: String(localized: L10n.Stats.unitSongs)),
                             onOpen: { selectedShow = chance.show }
                         )
                     }
@@ -186,8 +186,8 @@ struct StatsView: View {
     @ViewBuilder
     private var uncollectedSection: some View {
         ImasSection(
-            "まだ生で聴けていない曲",
-            count: (uncollectedScope == .myPick && myPickTotal > 0) ? "担当 \(myPickCollected)/\(myPickTotal)" : nil,
+            String(localized: L10n.Stats.uncollected),
+            count: (uncollectedScope == .myPick && myPickTotal > 0) ? String(localized: L10n.Stats.uncollectedMyPickCount(collected: myPickCollected, total: myPickTotal)) : nil,
             style: .small
         ) {
             VStack(alignment: .leading, spacing: DS.Space.gap) {
@@ -200,10 +200,10 @@ struct StatsView: View {
                     ImasCard {
                         ImasEmptyState(
                             systemImage: "checkmark.seal",
-                            title: uncollectedScope == .myPick ? "担当曲はコンプリート！" : "未回収曲はありません",
+                            title: uncollectedScope == .myPick ? String(localized: L10n.Stats.uncollectedCompleteMyPick) : String(localized: L10n.Stats.uncollectedNone),
                             message: uncollectedScope == .myPick
-                                ? "参加ライブを記録すると、担当のオリ曲の回収状況がここに出ます。"
-                                : "参加ライブを記録すると、未回収曲がここに並びます。"
+                                ? String(localized: L10n.Stats.uncollectedHintMyPick)
+                                : String(localized: L10n.Stats.uncollectedHintAll)
                         )
                     }
                 } else {
@@ -225,7 +225,7 @@ struct StatsView: View {
                         NavigationLink {
                             UncollectedSongsView(scope: uncollectedScope == .myPick ? .myPick : .all)
                         } label: {
-                            ImasNavRow(title: "すべて見る", value: "\(uncollectedSongs.count)曲")
+                            ImasNavRow(title: String(localized: L10n.Stats.seeAll), value: String(localized: L10n.Stats.songCount(songs: uncollectedSongs.count)))
                         }
                         .buttonStyle(.plain)
                     }
@@ -239,12 +239,12 @@ struct StatsView: View {
             get: { uncollectedScope.rawValue },
             set: { uncollectedScope = UncollectedScope(rawValue: $0) ?? .myPick }
         )
-        return ImasSegmented(labels: ["担当のオリ曲", "全体"], selection: binding)
+        return ImasSegmented(labels: [String(localized: L10n.Stats.scopeMyPick), String(localized: L10n.Stats.scopeAll)], selection: binding)
     }
 
     /// 未回収の行の副題: ブランド名 (+ ver違いの数)。
     private func uncollectedSubtitle(_ item: UncollectedSong) -> String? {
-        let parts = [brandShortName(for: item.song.brandId), item.variants.isEmpty ? nil : "ver違い \(item.variants.count)"]
+        let parts = [brandShortName(for: item.song.brandId), item.variants.isEmpty ? nil : String(localized: L10n.Stats.variantsCount(count: item.variants.count))]
         let line = parts.compactMap { $0 }.joined(separator: " ・ ")
         return line.isEmpty ? nil : line
     }
@@ -257,7 +257,7 @@ struct StatsView: View {
     @ViewBuilder
     private var latestSection: some View {
         if let show = latestShow {
-            ImasSection("最新の動き", style: .small) {
+            ImasSection(String(localized: L10n.Stats.latest), style: .small) {
                 NavigationLink {
                     SetlistView(show: show)
                 } label: {
@@ -272,7 +272,7 @@ struct StatsView: View {
         let venueLine: String = {
             var parts: [String] = []
             if let venue = show.venue, !venue.isEmpty { parts.append(venue) }
-            if latestShowSongCount > 0 { parts.append("セトリ \(latestShowSongCount)曲") }
+            if latestShowSongCount > 0 { parts.append(String(localized: L10n.Stats.latestSetlistCount(count: latestShowSongCount))) }
             return parts.joined(separator: " ・ ")
         }()
         return ImasShowRow(
@@ -280,11 +280,11 @@ struct StatsView: View {
             title: show.name,
             subtitle: venueLine.isEmpty ? nil : venueLine,
             brandHex: latestShowBrandColor,
-            badges: [ImasBadgeSpec(text: "最新公演", kind: .neutral)],
-            detailAccessibilityLabel: "セトリを見る",
+            badges: [ImasBadgeSpec(text: String(localized: L10n.Stats.latestBadge), kind: .neutral)],
+            detailAccessibilityLabel: String(localized: L10n.Stats.latestOpenSetlist),
             subtitleLineLimit: 2
         ) {
-            ImasChip(text: "セトリを見る", systemImage: "music.note.list", style: .themed, seed: latestShowBrandColor)
+            ImasChip(text: String(localized: L10n.Stats.latestOpenSetlist), systemImage: "music.note.list", style: .themed, seed: latestShowBrandColor)
         }
     }
 
@@ -292,7 +292,7 @@ struct StatsView: View {
 
     @ViewBuilder
     private var heatSection: some View {
-        ImasSection("コミュニティの熱量", style: .small) {
+        ImasSection(String(localized: L10n.Stats.heat), style: .small) {
             VStack(alignment: .leading, spacing: DS.Space.gap) {
                 ImasTabs(options: CommunityRankingKind.allCases, selection: $rankingKind) { $0.label }
                 CommunityBrandChips(brands: brands, selection: $favoriteBrandId)
@@ -302,7 +302,7 @@ struct StatsView: View {
                 NavigationLink {
                     CommunityRankingView(kind: rankingKind, brandId: favoriteBrandId)
                 } label: {
-                    ImasNavRow(title: "すべて見る")
+                    ImasNavRow(title: String(localized: L10n.Stats.seeAll))
                 }
                 .buttonStyle(.plain)
             }
@@ -318,7 +318,7 @@ struct StatsView: View {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     ImasCard {
                         VStack(alignment: .leading, spacing: DS.Space.gap) {
-                            ImasBoard(cells: [.init(value: "\(stats.tally.total)", unit: "本", label: stats.detail)])
+                            ImasBoard(cells: [.init(value: "\(stats.tally.total)", unit: String(localized: L10n.Stats.unitGlowsticks), label: stats.detail)])
                             ImasGlowstickTally(counts: stats.tally.counts,
                                                accessibilityLabel: stats.tally.accessibilityLabel, size: .large)
                         }
@@ -334,7 +334,7 @@ struct StatsView: View {
                                     title: item.title,
                                     sub: item.tally.label,
                                     metric: "\(item.tally.total)",
-                                    unit: "本",
+                                    unit: String(localized: L10n.Stats.unitGlowsticks),
                                     brand: brandHex(for: item.brandId)
                                 )
                             }
@@ -354,7 +354,7 @@ struct StatsView: View {
     @ViewBuilder
     private var songPlayRankingSection: some View {
         if !songPlayCounts.isEmpty {
-            ImasSection("活動量 ・ 披露回数", style: .small) {
+            ImasSection(String(localized: L10n.Stats.activitySongs), style: .small) {
                 ImasCardList {
                     ForEach(Array(songPlayCounts.enumerated()), id: \.offset) { index, item in
                         ImasRankingRow(
@@ -363,7 +363,7 @@ struct StatsView: View {
                             title: item.title,
                             sub: brandShortName(for: item.brandId),
                             metric: "\(item.playCount)",
-                            unit: "回",
+                            unit: String(localized: L10n.Stats.unitTimes),
                             brand: brandHex(for: item.brandId)
                         )
                         if index < songPlayCounts.count - 1 {
@@ -380,7 +380,7 @@ struct StatsView: View {
     @ViewBuilder
     private var castShowRankingSection: some View {
         if !castShowCounts.isEmpty {
-            ImasSection("活動量 ・ 出演回数", style: .small) {
+            ImasSection(String(localized: L10n.Stats.activityCast), style: .small) {
                 ImasCardList {
                     ForEach(Array(castShowCounts.enumerated()), id: \.offset) { index, item in
                         ImasRankingRow(
@@ -390,7 +390,7 @@ struct StatsView: View {
                                           imageURL: CustomImageService.shared.imageURL(for: item.id)),
                             title: item.name,
                             metric: "\(item.showCount)",
-                            unit: "公演",
+                            unit: String(localized: L10n.Stats.unitShows),
                             seed: item.color
                         )
                         if index < castShowCounts.count - 1 {
@@ -408,7 +408,7 @@ struct StatsView: View {
     private var brandSongSection: some View {
         if !brandCounts.isEmpty {
             let maxCount = brandCounts.map(\.songCount).max() ?? 1
-            ImasSection("マスタ規模 ・ ブランド別楽曲数", style: .small) {
+            ImasSection(String(localized: L10n.Stats.scaleBrandSongs), style: .small) {
                 ImasCard {
                     VStack(spacing: 0) {
                         ForEach(brandCounts) { item in

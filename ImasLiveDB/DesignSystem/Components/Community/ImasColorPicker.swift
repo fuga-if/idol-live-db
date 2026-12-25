@@ -44,19 +44,19 @@ struct ImasColorPicker: View {
                     noneSwatch(selected: selectedHex.isEmpty)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("色なし")
+                .accessibilityLabel(String(localized: L10n.Design.colorNoneA11y))
 
                 ForEach(Self.presets, id: \.self) { hex in
                     Button { selectedHex = hex } label: {
                         ImasSwatch(hex: hex, size: .large, isSelected: isSelected(hex))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("カラー: \(ColorAccessibilityName.of(hex))")
+                    .accessibilityLabel(String(localized: L10n.Design.colorA11y(name: ColorAccessibilityName.of(hex))))
                 }
             }
 
             ColorPicker(selection: $customColor, supportsOpacity: false) {
-                Text("カスタム色を選ぶ").imasText(.value)
+                Text(String(localized: L10n.Design.colorCustom)).imasText(.value)
             }
             .onChange(of: customColor) { _, newColor in
                 selectedHex = newColor.tagHexString()

@@ -210,19 +210,19 @@ enum PredictionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unauthorized:
-            return "投票にはApple Sign Inが必要です"
+            return String(localized: L10n.Errors.predictionUnauthorized)
         case .rateLimited:
-            return "投票の制限に達しました。明日またお試しください"
+            return String(localized: L10n.Errors.predictionRateLimited)
         case .tooManyPerformers:
-            return "1曲につき予想できるのは8人までです"
+            return String(localized: L10n.Errors.predictionTooManyPerformers)
         case .voteLimitReached:
-            return "1公演につき投票できるのは\(CommunityVoteLimit.perTarget)曲までです"
+            return String(localized: L10n.Errors.predictionVoteLimit(count: CommunityVoteLimit.perTarget))
         case .notFound:
-            return "対象が見つかりませんでした"
+            return String(localized: L10n.Errors.predictionNotFound)
         case .invalidResponse:
-            return "サーバーからの応答が不正です"
+            return String(localized: L10n.Errors.predictionInvalidResponse)
         case .serverError(let msg):
-            return "サーバーエラー: \(msg)"
+            return String(localized: L10n.Errors.predictionServer(detail: msg))
         }
     }
 }

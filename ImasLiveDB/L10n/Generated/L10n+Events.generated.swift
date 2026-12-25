@@ -96,6 +96,110 @@ extension L10n {
         static func creditUnnamed(count: Int) -> LocalizedStringResource {
             LocalizedStringResource("events.credit.unnamed", defaultValue: "\(count) 人", table: "Events", bundle: L10n.bundle)
         }
+        /// 日付は YYYY-MM-DD 形式で入力してください — 保存できない理由
+        static var editBadDate: LocalizedStringResource {
+            LocalizedStringResource("events.edit.bad_date", defaultValue: "日付は YYYY-MM-DD 形式で入力してください", table: "Events", bundle: L10n.bundle)
+        }
+        /// 基本情報 — 編集画面の見出し
+        static var editBasic: LocalizedStringResource {
+            LocalizedStringResource("events.edit.basic", defaultValue: "基本情報", table: "Events", bundle: L10n.bundle)
+        }
+        /// 削除する — 確かめのボタン
+        static var editDelete: LocalizedStringResource {
+            LocalizedStringResource("events.edit.delete", defaultValue: "削除する", table: "Events", bundle: L10n.bundle)
+        }
+        /// 削除失敗: {reason} — reason は OS のエラー文 — 引数: reason (string)
+        static func editDeleteFailed(reason: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.edit.delete_failed", defaultValue: "削除失敗: \(reason)", table: "Events", bundle: L10n.bundle)
+        }
+        /// イベント追加 — 画面の題
+        static var editEventCreate: LocalizedStringResource {
+            LocalizedStringResource("events.edit.event_create", defaultValue: "イベント追加", table: "Events", bundle: L10n.bundle)
+        }
+        /// イベント名 — 入力欄
+        static var editEventName: LocalizedStringResource {
+            LocalizedStringResource("events.edit.event_name", defaultValue: "イベント名", table: "Events", bundle: L10n.bundle)
+        }
+        /// イベント編集 — 画面の題
+        static var editEventUpdate: LocalizedStringResource {
+            LocalizedStringResource("events.edit.event_update", defaultValue: "イベント編集", table: "Events", bundle: L10n.bundle)
+        }
+        /// 合同ブランド (カンマ区切り) — 入力欄
+        static var editJointBrands: LocalizedStringResource {
+            LocalizedStringResource("events.edit.joint_brands", defaultValue: "合同ブランド (カンマ区切り)", table: "Events", bundle: L10n.bundle)
+        }
+        /// 変更しない ({kind}) — kind はサーバの種別の値 — 引数: kind (string)
+        static func editKeepKind(kind: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.edit.keep_kind", defaultValue: "変更しない (\(kind))", table: "Events", bundle: L10n.bundle)
+        }
+        /// 種別 — 入力欄
+        static var editKind: LocalizedStringResource {
+            LocalizedStringResource("events.edit.kind", defaultValue: "種別", table: "Events", bundle: L10n.bundle)
+        }
+        /// イベント名を入力してください — 保存できない理由
+        static var editNeedEventName: LocalizedStringResource {
+            LocalizedStringResource("events.edit.need_event_name", defaultValue: "イベント名を入力してください", table: "Events", bundle: L10n.bundle)
+        }
+        /// 公演名と日付は必須です — 保存できない理由
+        static var editNeedShowFields: LocalizedStringResource {
+            LocalizedStringResource("events.edit.need_show_fields", defaultValue: "公演名と日付は必須です", table: "Events", bundle: L10n.bundle)
+        }
+        /// 保存に失敗しました (ID 未確定) — 保存の失敗
+        static var editNoId: LocalizedStringResource {
+            LocalizedStringResource("events.edit.no_id", defaultValue: "保存に失敗しました (ID 未確定)", table: "Events", bundle: L10n.bundle)
+        }
+        /// 補足 — 入力欄
+        static var editNote: LocalizedStringResource {
+            LocalizedStringResource("events.edit.note", defaultValue: "補足", table: "Events", bundle: L10n.bundle)
+        }
+        /// 出演形態 — 入力欄
+        static var editPerformerType: LocalizedStringResource {
+            LocalizedStringResource("events.edit.performer_type", defaultValue: "出演形態", table: "Events", bundle: L10n.bundle)
+        }
+        /// 公演追加 — 画面の題
+        static var editShowCreate: LocalizedStringResource {
+            LocalizedStringResource("events.edit.show_create", defaultValue: "公演追加", table: "Events", bundle: L10n.bundle)
+        }
+        /// 日付 (YYYY-MM-DD) — 入力欄
+        static var editShowDate: LocalizedStringResource {
+            LocalizedStringResource("events.edit.show_date", defaultValue: "日付 (YYYY-MM-DD)", table: "Events", bundle: L10n.bundle)
+        }
+        /// 公演名 — 入力欄
+        static var editShowName: LocalizedStringResource {
+            LocalizedStringResource("events.edit.show_name", defaultValue: "公演名", table: "Events", bundle: L10n.bundle)
+        }
+        /// 公演編集 — 画面の題
+        static var editShowUpdate: LocalizedStringResource {
+            LocalizedStringResource("events.edit.show_update", defaultValue: "公演編集", table: "Events", bundle: L10n.bundle)
+        }
+        /// 並び順 — 並べる順番の数字
+        static var editSortOrder: LocalizedStringResource {
+            LocalizedStringResource("events.edit.sort_order", defaultValue: "並び順", table: "Events", bundle: L10n.bundle)
+        }
+        /// 開演時刻 (HH:mm) — 入力欄
+        static var editStartTime: LocalizedStringResource {
+            LocalizedStringResource("events.edit.start_time", defaultValue: "開演時刻 (HH:mm)", table: "Events", bundle: L10n.bundle)
+        }
+        /// チケット — 見出し
+        static var editTicket: LocalizedStringResource {
+            LocalizedStringResource("events.edit.ticket", defaultValue: "チケット", table: "Events", bundle: L10n.bundle)
+        }
+        /// 案内 URL (イベント全体) — 入力欄
+        static var editTicketUrl: LocalizedStringResource {
+            LocalizedStringResource("events.edit.ticket_url", defaultValue: "案内 URL (イベント全体)", table: "Events", bundle: L10n.bundle)
+        }
+        /// 未指定 — 選んでいないとき
+        static var editUnset: LocalizedStringResource {
+            LocalizedStringResource("events.edit.unset", defaultValue: "未指定", table: "Events", bundle: L10n.bundle)
+        }
+        /// 会場所在地 — 入力欄
+        static var editVenueCity: LocalizedStringResource {
+            LocalizedStringResource("events.edit.venue_city", defaultValue: "会場所在地", table: "Events", bundle: L10n.bundle)
+        }
+        /// 会場の形態 — 入力欄
+        static var editVenueMode: LocalizedStringResource {
+            LocalizedStringResource("events.edit.venue_mode", defaultValue: "会場の形態", table: "Events", bundle: L10n.bundle)
+        }
         /// 参加済み — 絞り込みの札
         static var filterAttended: LocalizedStringResource {
             LocalizedStringResource("events.filter.attended", defaultValue: "参加済み", table: "Events", bundle: L10n.bundle)
@@ -119,6 +223,14 @@ extension L10n {
         /// 未参加 — 絞り込みの札
         static var filterNotAttended: LocalizedStringResource {
             LocalizedStringResource("events.filter.not_attended", defaultValue: "未参加", table: "Events", bundle: L10n.bundle)
+        }
+        /// このセトリの「{title}」で折った本数です。この端末の中だけに残ります。 — サイリウムの本数を直すシートの説明 — 引数: title (string)
+        static func glowstickFooter(title: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.glowstick.footer", defaultValue: "このセトリの「\(title)」で折った本数です。この端末の中だけに残ります。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 本 — サイリウムの本数の単位 (数字の横)
+        static var glowstickUnit: LocalizedStringResource {
+            LocalizedStringResource("events.glowstick.unit", defaultValue: "本", table: "Events", bundle: L10n.bundle)
         }
         /// ブランド — 項目名
         static var infoBrand: LocalizedStringResource {
@@ -280,6 +392,78 @@ extension L10n {
         static var listUpcomingEmptyTitle: LocalizedStringResource {
             LocalizedStringResource("events.list.upcoming_empty.title", defaultValue: "今後の予定はありません", table: "Events", bundle: L10n.bundle)
         }
+        /// 反映する — 確かめのボタン
+        static var liveMemoApply: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.apply", defaultValue: "反映する", table: "Events", bundle: L10n.bundle)
+        }
+        /// {show} のセトリとして {songs} 曲を書き込みます。 — 確かめの説明 — 引数: show (string), songs (int)
+        static func liveMemoApplyConfirmMessage(show: String, songs: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.apply_confirm.message", defaultValue: "\(show) のセトリとして \(String(songs)) 曲を書き込みます。", table: "Events", bundle: L10n.bundle)
+        }
+        /// {show} のセトリとして {songs} 曲を書き込みます。歌った人が空の曲が {missing} 曲あります (あとから直せます)。 — 確かめの説明 (歌った人が空の曲があるとき) — 引数: show (string), songs (int), missing (int)
+        static func liveMemoApplyConfirmMessageMissing(show: String, songs: Int, missing: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.apply_confirm.message_missing", defaultValue: "\(show) のセトリとして \(String(songs)) 曲を書き込みます。歌った人が空の曲が \(String(missing)) 曲あります (あとから直せます)。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 本番のセトリに反映しますか？ — 確かめの題
+        static var liveMemoApplyConfirmTitle: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.apply_confirm.title", defaultValue: "本番のセトリに反映しますか？", table: "Events", bundle: L10n.bundle)
+        }
+        /// 反映できませんでした — 失敗の題
+        static var liveMemoApplyFailed: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.apply_failed", defaultValue: "反映できませんでした", table: "Events", bundle: L10n.bundle)
+        }
+        /// 反映しています… — 送っている間の表示
+        static var liveMemoApplying: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.applying", defaultValue: "反映しています…", table: "Events", bundle: L10n.bundle)
+        }
+        /// 保存できません — 失敗の題
+        static var liveMemoCannotSave: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.cannot_save", defaultValue: "保存できません", table: "Events", bundle: L10n.bundle)
+        }
+        /// 下書きを作れませんでした: {reason} — reason は OS のエラー文 — 引数: reason (string)
+        static func liveMemoDraftFailed(reason: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.draft_failed", defaultValue: "下書きを作れませんでした: \(reason)", table: "Events", bundle: L10n.bundle)
+        }
+        /// この公演にはもうセトリがあります。セトリ編集から直してください。 — ライブと公演の画面
+        static var liveMemoExists: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.exists", defaultValue: "この公演にはもうセトリがあります。セトリ編集から直してください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 運営のアカウントでログインしてください。 — ライブと公演の画面
+        static var liveMemoNeedAdmin: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.need_admin", defaultValue: "運営のアカウントでログインしてください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 曲がありません。 — ライブと公演の画面
+        static var liveMemoNoSongs: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.no_songs", defaultValue: "曲がありません。", table: "Events", bundle: L10n.bundle)
+        }
+        /// なし — 歌った人が 0 人
+        static var liveMemoNone: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.none", defaultValue: "なし", table: "Events", bundle: L10n.bundle)
+        }
+        /// 元の歌唱メンバー — 歌った人を選び直していないとき
+        static var liveMemoOriginalSingers: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.original_singers", defaultValue: "元の歌唱メンバー", table: "Events", bundle: L10n.bundle)
+        }
+        /// 運営の権限が無いため、修正リクエストとして送りました。 — ライブと公演の画面
+        static var liveMemoRequested: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.requested", defaultValue: "運営の権限が無いため、修正リクエストとして送りました。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 端末に保存できませんでした。空き容量を確かめてください。 — ライブと公演の画面
+        static var liveMemoSaveFailed: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.save_failed", defaultValue: "端末に保存できませんでした。空き容量を確かめてください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 歌った人 — 歌った人の欄
+        static var liveMemoSingers: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.singers", defaultValue: "歌った人", table: "Events", bundle: L10n.bundle)
+        }
+        /// やめる — 確かめのボタン
+        static var liveMemoStop: LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.stop", defaultValue: "やめる", table: "Events", bundle: L10n.bundle)
+        }
+        /// {number} 曲目の曲が分かりません。メモで選び直してください。 — ライブと公演の画面 — 引数: number (int)
+        static func liveMemoUnknownSong(number: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.live_memo.unknown_song", defaultValue: "\(String(number)) 曲目の曲が分かりません。メモで選び直してください。", table: "Events", bundle: L10n.bundle)
+        }
         /// 公演を追加 — 公演ページの右上のメニュー
         static var menuAddShow: LocalizedStringResource {
             LocalizedStringResource("events.menu.add_show", defaultValue: "公演を追加", table: "Events", bundle: L10n.bundle)
@@ -416,6 +600,186 @@ extension L10n {
         static var playlistTitle: LocalizedStringResource {
             LocalizedStringResource("events.playlist.title", defaultValue: "プレイリスト", table: "Events", bundle: L10n.bundle)
         }
+        /// コピー — ボタン
+        static var pollImageCopy: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.copy", defaultValue: "コピー", table: "Events", bundle: L10n.bundle)
+        }
+        /// 開催中のお題がありません — シェアする画像の画面
+        static var pollImageEmpty: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.empty", defaultValue: "開催中のお題がありません", table: "Events", bundle: L10n.bundle)
+        }
+        /// 読み込みに失敗しました — シェアする画像の画面
+        static var pollImageLoadFailed: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.load_failed", defaultValue: "読み込みに失敗しました", table: "Events", bundle: L10n.bundle)
+        }
+        /// 投稿の文 — 見出し
+        static var pollImagePostText: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.post_text", defaultValue: "投稿の文", table: "Events", bundle: L10n.bundle)
+        }
+        /// 外す — ボタン
+        static var pollImageRemove: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.remove", defaultValue: "外す", table: "Events", bundle: L10n.bundle)
+        }
+        /// {title}を外す — 読み上げ — 引数: title (string)
+        static func pollImageRemoveA11y(title: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.remove.a11y", defaultValue: "\(title)を外す", table: "Events", bundle: L10n.bundle)
+        }
+        /// もう一度 — ボタン
+        static var pollImageRetry: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.retry", defaultValue: "もう一度", table: "Events", bundle: L10n.bundle)
+        }
+        /// {title}を選ぶ — 読み上げ — 引数: title (string)
+        static func pollImageSelectA11y(title: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.select.a11y", defaultValue: "\(title)を選ぶ", table: "Events", bundle: L10n.bundle)
+        }
+        /// 載せるお題 — 見出し
+        static var pollImageSubjects: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.subjects", defaultValue: "載せるお題", table: "Events", bundle: L10n.bundle)
+        }
+        /// お題の画像 — 画面の題 (運営だけ)
+        static var pollImageTitle: LocalizedStringResource {
+            LocalizedStringResource("events.poll_image.title", defaultValue: "お題の画像", table: "Events", bundle: L10n.bundle)
+        }
+        /// 予想を追加 — ボタン
+        static var predictionAdd: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.add", defaultValue: "予想を追加", table: "Events", bundle: L10n.bundle)
+        }
+        /// {count}曲の追加に失敗しました — 投票の失敗 — 引数: count (count)
+        static func predictionAddFailed(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.add_failed", defaultValue: "\(count)曲の追加に失敗しました", table: "Events", bundle: L10n.bundle)
+        }
+        /// 「予想を追加」から、来そうな曲に投票しよう — 空の画面の説明。「予想を追加」は events.prediction.add
+        static var predictionEmptyMessage: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.empty.message", defaultValue: "「予想を追加」から、来そうな曲に投票しよう", table: "Events", bundle: L10n.bundle)
+        }
+        /// まだ予想がありません — 空の画面の題
+        static var predictionEmptyTitle: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.empty.title", defaultValue: "まだ予想がありません", table: "Events", bundle: L10n.bundle)
+        }
+        /// 残り{left}/{max} — 残りの票/上限 — 引数: left (int), max (int)
+        static func predictionLeft(left: Int, max: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.left", defaultValue: "残り\(String(left))/\(String(max))", table: "Events", bundle: L10n.bundle)
+        }
+        /// 機械予測 — 見出し
+        static var predictionMachine: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.machine", defaultValue: "機械予測", table: "Events", bundle: L10n.bundle)
+        }
+        /// 過去のセトリから推定 — 機械予測の説明
+        static var predictionMachineNote: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.machine_note", defaultValue: "過去のセトリから推定", table: "Events", bundle: L10n.bundle)
+        }
+        /// Appleプレイリスト作成 — メニュー
+        static var predictionMakePlaylist: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.make_playlist", defaultValue: "Appleプレイリスト作成", table: "Events", bundle: L10n.bundle)
+        }
+        /// 操作 — ⋯ ボタンの読み上げ
+        static var predictionMenuA11y: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.menu.a11y", defaultValue: "操作", table: "Events", bundle: L10n.bundle)
+        }
+        /// マイ予想 — 画面の題
+        static var predictionMine: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.mine", defaultValue: "マイ予想", table: "Events", bundle: L10n.bundle)
+        }
+        /// 未来公演のセトリ予想で投票すると、ここに表示されます — 空の画面の説明
+        static var predictionMineEmptyMessage: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.mine_empty.message", defaultValue: "未来公演のセトリ予想で投票すると、ここに表示されます", table: "Events", bundle: L10n.bundle)
+        }
+        /// まだ予想していません — 空の画面の題
+        static var predictionMineEmptyTitle: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.mine_empty.title", defaultValue: "まだ予想していません", table: "Events", bundle: L10n.bundle)
+        }
+        /// 出演キャスト情報がありません — 歌唱メンバー予想の候補が無い
+        static var predictionNoCast: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.no_cast", defaultValue: "出演キャスト情報がありません", table: "Events", bundle: L10n.bundle)
+        }
+        /// オリメン — オリジナルメンバー (その曲を元々歌った人) の略
+        static var predictionOriginalMembers: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.original_members", defaultValue: "オリメン", table: "Events", bundle: L10n.bundle)
+        }
+        /// ほかの出演者 — 見出し
+        static var predictionOtherCast: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.other_cast", defaultValue: "ほかの出演者", table: "Events", bundle: L10n.bundle)
+        }
+        /// 1公演{max}票までなので、{count}曲は投票できませんでした — 票の上限を超えた — 引数: max (int), count (count)
+        static func predictionOverLimit(max: Int, count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.over_limit", defaultValue: "1公演\(String(max))票までなので、\(count)曲は投票できませんでした", table: "Events", bundle: L10n.bundle)
+        }
+        /// 歌唱メンバー予想 — 開くボタン
+        static var predictionPerformers: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.performers", defaultValue: "歌唱メンバー予想", table: "Events", bundle: L10n.bundle)
+        }
+        /// 「{show} 予想セトリ」プレイリストを作成しました（{count}曲） — 作り終えたとき — 引数: show (string), count (count)
+        static func predictionPlaylistCreated(show: String, count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.playlist_created", defaultValue: "「\(show) 予想セトリ」プレイリストを作成しました（\(count)曲）", table: "Events", bundle: L10n.bundle)
+        }
+        /// プレイリスト作成中 — 作っている間の表示
+        static var predictionPlaylistCreating: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.playlist_creating", defaultValue: "プレイリスト作成中", table: "Events", bundle: L10n.bundle)
+        }
+        /// アイドルライブDB 予想セトリから作成 — Apple Music に作るプレイリストの説明
+        static var predictionPlaylistDescription: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.playlist_description", defaultValue: "アイドルライブDB 予想セトリから作成", table: "Events", bundle: L10n.bundle)
+        }
+        /// {show} 予想セトリ — Apple Music に作るプレイリストの名前 — 引数: show (string)
+        static func predictionPlaylistName(show: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.playlist_name", defaultValue: "\(show) 予想セトリ", table: "Events", bundle: L10n.bundle)
+        }
+        /// プレイリスト作成中 {done}/{all} — 作っている間の表示 — 引数: done (int), all (int)
+        static func predictionPlaylistProgress(done: Int, all: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.playlist_progress", defaultValue: "プレイリスト作成中 \(String(done))/\(String(all))", table: "Events", bundle: L10n.bundle)
+        }
+        /// 上位曲をプレビュー再生 — メニュー
+        static var predictionPreviewTop: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.preview_top", defaultValue: "上位曲をプレビュー再生", table: "Events", bundle: L10n.bundle)
+        }
+        /// 理由 — 機械予測の根拠の見出し
+        static var predictionReason: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.reason", defaultValue: "理由", table: "Events", bundle: L10n.bundle)
+        }
+        /// 予想をシェア — ボタン
+        static var predictionShare: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.share", defaultValue: "予想をシェア", table: "Events", bundle: L10n.bundle)
+        }
+        /// 自分のセトリ予想をシェア — 読み上げ
+        static var predictionShareA11y: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.share.a11y", defaultValue: "自分のセトリ予想をシェア", table: "Events", bundle: L10n.bundle)
+        }
+        /// Apple Sign In すると、投票した予想がここにまとまります — 空の画面の説明
+        static var predictionSignInMessage: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.sign_in.message", defaultValue: "Apple Sign In すると、投票した予想がここにまとまります", table: "Events", bundle: L10n.bundle)
+        }
+        /// ログインが必要です — 空の画面の題
+        static var predictionSignInTitle: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.sign_in.title", defaultValue: "ログインが必要です", table: "Events", bundle: L10n.bundle)
+        }
+        /// セトリ予想の投票にはログインが必要です — ログインの案内
+        static var predictionSignInPrompt: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.sign_in_prompt", defaultValue: "セトリ予想の投票にはログインが必要です", table: "Events", bundle: L10n.bundle)
+        }
+        /// セトリ予想 — 見出し
+        static var predictionTitle: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.title", defaultValue: "セトリ予想", table: "Events", bundle: L10n.bundle)
+        }
+        /// {name} の予想を取り消す (現在{count}票) — 読み上げ — 引数: name (string), count (count)
+        static func predictionUnvoteA11y(name: String, count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.unvote.a11y", defaultValue: "\(name) の予想を取り消す (現在\(count)票)", table: "Events", bundle: L10n.bundle)
+        }
+        /// {name} を予想 (現在{count}票) — 読み上げ — 引数: name (string), count (count)
+        static func predictionVoteA11y(name: String, count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.vote.a11y", defaultValue: "\(name) を予想 (現在\(count)票)", table: "Events", bundle: L10n.bundle)
+        }
+        /// {count}票 — 票数 — 引数: count (count)
+        static func predictionVotes(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.votes", defaultValue: "\(count)票", table: "Events", bundle: L10n.bundle)
+        }
+        /// 誰が歌う？ 押して予想 — 歌唱メンバー予想の見出し
+        static var predictionWhoSings: LocalizedStringResource {
+            LocalizedStringResource("events.prediction.who_sings", defaultValue: "誰が歌う？ 押して予想", table: "Events", bundle: L10n.bundle)
+        }
+        /// あなたの予想 {voted}/{max} — 自分が入れた票の数/上限 — 引数: voted (int), max (int)
+        static func predictionYours(voted: Int, max: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.prediction.yours", defaultValue: "あなたの予想 \(String(voted))/\(String(max))", table: "Events", bundle: L10n.bundle)
+        }
         /// {title} を所有に追加 — 読み上げ。title は円盤の題 — 引数: title (string)
         static func releasesAddA11y(title: String) -> LocalizedStringResource {
             LocalizedStringResource("events.releases.add.a11y", defaultValue: "\(title) を所有に追加", table: "Events", bundle: L10n.bundle)
@@ -472,9 +836,85 @@ extension L10n {
         static var reportWrite: LocalizedStringResource {
             LocalizedStringResource("events.report.write", defaultValue: "参戦レポを書く", table: "Events", bundle: L10n.bundle)
         }
+        /// 未選択 = 全公演が対象 — 対象公演の説明
+        static var saleEditAllShows: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.all_shows", defaultValue: "未選択 = 全公演が対象", table: "Events", bundle: L10n.bundle)
+        }
+        /// 日程 — 見出し
+        static var saleEditDates: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.dates", defaultValue: "日程", table: "Events", bundle: L10n.bundle)
+        }
+        /// YYYY-MM-DD、または時刻つき YYYY-MM-DD HH:MM。1 つも入力が無いと保存できません。 — 日程の説明
+        static var saleEditDatesFooter: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.dates_footer", defaultValue: "YYYY-MM-DD、または時刻つき YYYY-MM-DD HH:MM。1 つも入力が無いと保存できません。", table: "Events", bundle: L10n.bundle)
+        }
+        /// この受付を削除 — ボタン
+        static var saleEditDelete: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.delete", defaultValue: "この受付を削除", table: "Events", bundle: L10n.bundle)
+        }
+        /// 「{name}」を削除します。この操作は取り消せません。 — 確かめの説明 — 引数: name (string)
+        static func saleEditDeleteConfirmMessage(name: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.delete_confirm.message", defaultValue: "「\(name)」を削除します。この操作は取り消せません。", table: "Events", bundle: L10n.bundle)
+        }
+        /// この受付を削除しますか? — 確かめの題
+        static var saleEditDeleteConfirmTitle: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.delete_confirm.title", defaultValue: "この受付を削除しますか?", table: "Events", bundle: L10n.bundle)
+        }
+        /// 申込締切 — 入力欄
+        static var saleEditEnds: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.ends", defaultValue: "申込締切", table: "Events", bundle: L10n.bundle)
+        }
+        /// リンク・補足 — 見出し
+        static var saleEditLinks: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.links", defaultValue: "リンク・補足", table: "Events", bundle: L10n.bundle)
+        }
+        /// 受付名 (例: 最速先行抽選) — 入力欄
+        static var saleEditName: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.name", defaultValue: "受付名 (例: 最速先行抽選)", table: "Events", bundle: L10n.bundle)
+        }
+        /// 公演が未登録です — ライブと公演の画面
+        static var saleEditNoShows: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.no_shows", defaultValue: "公演が未登録です", table: "Events", bundle: L10n.bundle)
+        }
+        /// 当落発表 — 入力欄
+        static var saleEditResult: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.result", defaultValue: "当落発表", table: "Events", bundle: L10n.bundle)
+        }
+        /// {count} 公演を選択中 — 対象公演の説明 — 引数: count (count)
+        static func saleEditSelectedShows(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.selected_shows", defaultValue: "\(count) 公演を選択中", table: "Events", bundle: L10n.bundle)
+        }
+        /// 対象公演 — 見出し
+        static var saleEditShows: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.shows", defaultValue: "対象公演", table: "Events", bundle: L10n.bundle)
+        }
+        /// 出典 URL (必須) — 入力欄
+        static var saleEditSourceUrl: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.source_url", defaultValue: "出典 URL (必須)", table: "Events", bundle: L10n.bundle)
+        }
+        /// 受付開始 — 入力欄
+        static var saleEditStarts: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.starts", defaultValue: "受付開始", table: "Events", bundle: L10n.bundle)
+        }
+        /// 受付を編集 — 画面の題
+        static var saleEditUpdate: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.update", defaultValue: "受付を編集", table: "Events", bundle: L10n.bundle)
+        }
+        /// 申込 URL — 入力欄
+        static var saleEditUrl: LocalizedStringResource {
+            LocalizedStringResource("events.sale_edit.url", defaultValue: "申込 URL", table: "Events", bundle: L10n.bundle)
+        }
         /// 全員 — セトリの行の札。出演者の全員が歌った曲
         static var setlistAllCast: LocalizedStringResource {
             LocalizedStringResource("events.setlist.all_cast", defaultValue: "全員", table: "Events", bundle: L10n.bundle)
+        }
+        /// ダブルアンコール — セトリの区切り
+        static var setlistDoubleEncore: LocalizedStringResource {
+            LocalizedStringResource("events.setlist.double_encore", defaultValue: "ダブルアンコール", table: "Events", bundle: L10n.bundle)
+        }
+        /// アンコール — セトリの区切り
+        static var setlistEncore: LocalizedStringResource {
+            LocalizedStringResource("events.setlist.encore", defaultValue: "アンコール", table: "Events", bundle: L10n.bundle)
         }
         /// 折ったサイリウムの本数 — セトリの行
         static var setlistGlowsticks: LocalizedStringResource {
@@ -495,6 +935,210 @@ extension L10n {
         /// 歌唱表 — セトリの見せ方の切り替え。誰がどの曲を歌ったかの表
         static var setlistViewMatrix: LocalizedStringResource {
             LocalizedStringResource("events.setlist.view_matrix", defaultValue: "歌唱表", table: "Events", bundle: L10n.bundle)
+        }
+        /// 曲を追加 — 行を足すボタン
+        static var setlistEditAddSong: LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.add_song", defaultValue: "曲を追加", table: "Events", bundle: L10n.bundle)
+        }
+        /// この公演のセトリ {count} 件をすべて削除します。 この操作は取り消せません。 — 確かめの説明 — 引数: count (count)
+        static func setlistEditClearMessage(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.clear.message", defaultValue: "この公演のセトリ \(count) 件をすべて削除します。 この操作は取り消せません。", table: "Events", bundle: L10n.bundle)
+        }
+        /// セトリを全削除しますか? — 確かめの題
+        static var setlistEditClearTitle: LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.clear.title", defaultValue: "セトリを全削除しますか?", table: "Events", bundle: L10n.bundle)
+        }
+        /// セトリ読み込み失敗: {reason} — reason は OS のエラー文 — 引数: reason (string)
+        static func setlistEditLoadFailed(reason: String) -> LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.load_failed", defaultValue: "セトリ読み込み失敗: \(reason)", table: "Events", bundle: L10n.bundle)
+        }
+        /// (出演者なし — タップで追加) — 出演者をまだ選んでいない行
+        static var setlistEditNoPerformers: LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.no_performers", defaultValue: "(出演者なし — タップで追加)", table: "Events", bundle: L10n.bundle)
+        }
+        /// 出演者 — 選ぶ画面の題
+        static var setlistEditPerformers: LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.performers", defaultValue: "出演者", table: "Events", bundle: L10n.bundle)
+        }
+        /// (曲を選択) — 曲をまだ選んでいない行
+        static var setlistEditPickSong: LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.pick_song", defaultValue: "(曲を選択)", table: "Events", bundle: L10n.bundle)
+        }
+        /// {line} 行目: 曲が未選択 — 保存できない理由 — 引数: line (int)
+        static func setlistEditSongMissing(line: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.song_missing", defaultValue: "\(String(line)) 行目: 曲が未選択", table: "Events", bundle: L10n.bundle)
+        }
+        /// セトリ編集 — 画面の題
+        static var setlistEditTitle: LocalizedStringResource {
+            LocalizedStringResource("events.setlist_edit.title", defaultValue: "セトリ編集", table: "Events", bundle: L10n.bundle)
+        }
+        /// シェアする — ボタン
+        static var shareAction: LocalizedStringResource {
+            LocalizedStringResource("events.share.action", defaultValue: "シェアする", table: "Events", bundle: L10n.bundle)
+        }
+        /// 読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。 — 紙の P名刺の裏、QR の横に刷る案内
+        static var shareCardPrintNote: LocalizedStringResource {
+            LocalizedStringResource("events.share.card_print_note", defaultValue: "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 楽曲回収率 — 回収率カードの札
+        static var shareCollectionBadge: LocalizedStringResource {
+            LocalizedStringResource("events.share.collection.badge", defaultValue: "楽曲回収率", table: "Events", bundle: L10n.bundle)
+        }
+        /// ライブで聴けた曲 — 回収率カードの見出し
+        static var shareCollectionHeading: LocalizedStringResource {
+            LocalizedStringResource("events.share.collection.heading", defaultValue: "ライブで聴けた曲", table: "Events", bundle: L10n.bundle)
+        }
+        /// {collected}/{all}曲 — 回収率カードの担当の行 — 引数: collected (int), all (int)
+        static func shareCollectionIdol(collected: Int, all: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.share.collection.idol", defaultValue: "\(String(collected))/\(String(all))曲", table: "Events", bundle: L10n.bundle)
+        }
+        /// 回収率をシェア — シートの題
+        static var shareCollectionTitle: LocalizedStringResource {
+            LocalizedStringResource("events.share.collection.title", defaultValue: "回収率をシェア", table: "Events", bundle: L10n.bundle)
+        }
+        /// {collected} / {all} 曲を回収 — 回収率カード — 引数: collected (int), all (int)
+        static func shareCollectionTotal(collected: Int, all: Int) -> LocalizedStringResource {
+            LocalizedStringResource("events.share.collection.total", defaultValue: "\(String(collected)) / \(String(all)) 曲を回収", table: "Events", bundle: L10n.bundle)
+        }
+        /// セトリの感想 — 感想カードの見出し
+        static var shareCommentEyebrow: LocalizedStringResource {
+            LocalizedStringResource("events.share.comment.eyebrow", defaultValue: "セトリの感想", table: "Events", bundle: L10n.bundle)
+        }
+        /// この曲の感想 — 入力欄の見出し
+        static var shareCommentHeading: LocalizedStringResource {
+            LocalizedStringResource("events.share.comment.heading", defaultValue: "この曲の感想", table: "Events", bundle: L10n.bundle)
+        }
+        /// 最高だった！ 泣いた…など — 入力欄の例
+        static var shareCommentPlaceholder: LocalizedStringResource {
+            LocalizedStringResource("events.share.comment.placeholder", defaultValue: "最高だった！ 泣いた…など", table: "Events", bundle: L10n.bundle)
+        }
+        /// ここに感想が入ります — 感想を書く前のカードの見本
+        static var shareCommentSample: LocalizedStringResource {
+            LocalizedStringResource("events.share.comment.sample", defaultValue: "ここに感想が入ります", table: "Events", bundle: L10n.bundle)
+        }
+        /// その他でシェア — メニュー
+        static var shareOther: LocalizedStringResource {
+            LocalizedStringResource("events.share.other", defaultValue: "その他でシェア", table: "Events", bundle: L10n.bundle)
+        }
+        /// 写真への保存が許可されていません。設定アプリの「写真」から許可してください。 — シェアする画像の画面
+        static var sharePhotosDenied: LocalizedStringResource {
+            LocalizedStringResource("events.share.photos_denied", defaultValue: "写真への保存が許可されていません。設定アプリの「写真」から許可してください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// X にポスト — メニュー
+        static var sharePostToX: LocalizedStringResource {
+            LocalizedStringResource("events.share.post_to_x", defaultValue: "X にポスト", table: "Events", bundle: L10n.bundle)
+        }
+        /// 画像を準備中… — ボタン
+        static var sharePreparing: LocalizedStringResource {
+            LocalizedStringResource("events.share.preparing", defaultValue: "画像を準備中…", table: "Events", bundle: L10n.bundle)
+        }
+        /// P歴 — P名刺の画像の欄の名前。幅が狭い
+        static var shareProfileCareer: LocalizedStringResource {
+            LocalizedStringResource("events.share.profile.career", defaultValue: "P歴", table: "Events", bundle: L10n.bundle)
+        }
+        /// 連絡先 — P名刺の画像の欄の名前。幅が狭い
+        static var shareProfileContact: LocalizedStringResource {
+            LocalizedStringResource("events.share.profile.contact", defaultValue: "連絡先", table: "Events", bundle: L10n.bundle)
+        }
+        /// 月 — P名刺の画像の表の頭
+        static var shareProfileMonth: LocalizedStringResource {
+            LocalizedStringResource("events.share.profile.month", defaultValue: "月", table: "Events", bundle: L10n.bundle)
+        }
+        /// 氏名 — P名刺の画像 (履歴書の様式) の欄の名前。幅が狭い
+        static var shareProfileName: LocalizedStringResource {
+            LocalizedStringResource("events.share.profile.name", defaultValue: "氏名", table: "Events", bundle: L10n.bundle)
+        }
+        /// 写真をはる位置 — 証明写真の枠の中
+        static var shareProfilePhoto: LocalizedStringResource {
+            LocalizedStringResource("events.share.profile.photo", defaultValue: "写真をはる位置", table: "Events", bundle: L10n.bundle)
+        }
+        /// 縦 36〜40mm\n横 24〜30mm — 証明写真の枠の中
+        static var shareProfilePhotoSize: LocalizedStringResource {
+            LocalizedStringResource("events.share.profile.photo_size", defaultValue: "縦 36〜40mm\n横 24〜30mm", table: "Events", bundle: L10n.bundle)
+        }
+        /// 年 — P名刺の画像の表の頭
+        static var shareProfileYear: LocalizedStringResource {
+            LocalizedStringResource("events.share.profile.year", defaultValue: "年", table: "Events", bundle: L10n.bundle)
+        }
+        /// 1 位 — 年まとめの札
+        static var shareRankFirst: LocalizedStringResource {
+            LocalizedStringResource("events.share.rank_first", defaultValue: "1 位", table: "Events", bundle: L10n.bundle)
+        }
+        /// 縦長 — 画像の形
+        static var shareRatioPortrait: LocalizedStringResource {
+            LocalizedStringResource("events.share.ratio.portrait", defaultValue: "縦長", table: "Events", bundle: L10n.bundle)
+        }
+        /// 正方形 — 画像の形
+        static var shareRatioSquare: LocalizedStringResource {
+            LocalizedStringResource("events.share.ratio.square", defaultValue: "正方形", table: "Events", bundle: L10n.bundle)
+        }
+        /// ストーリーズ — 画像の形
+        static var shareRatioStory: LocalizedStringResource {
+            LocalizedStringResource("events.share.ratio.story", defaultValue: "ストーリーズ", table: "Events", bundle: L10n.bundle)
+        }
+        /// もう一度試すか、アプリを再起動してください。 — シェアする画像の画面
+        static var shareRenderFailedMessage: LocalizedStringResource {
+            LocalizedStringResource("events.share.render_failed.message", defaultValue: "もう一度試すか、アプリを再起動してください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// シェア画像の生成に失敗しました — 失敗の題
+        static var shareRenderFailedTitle: LocalizedStringResource {
+            LocalizedStringResource("events.share.render_failed.title", defaultValue: "シェア画像の生成に失敗しました", table: "Events", bundle: L10n.bundle)
+        }
+        /// 保存できませんでした。もう一度試してください。 — シェアする画像の画面
+        static var shareSaveFailed: LocalizedStringResource {
+            LocalizedStringResource("events.share.save_failed", defaultValue: "保存できませんでした。もう一度試してください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 画像を保存 — ボタン
+        static var shareSaveImage: LocalizedStringResource {
+            LocalizedStringResource("events.share.save_image", defaultValue: "画像を保存", table: "Events", bundle: L10n.bundle)
+        }
+        /// 写真に保存しました — シェアする画像の画面
+        static var shareSaved: LocalizedStringResource {
+            LocalizedStringResource("events.share.saved", defaultValue: "写真に保存しました", table: "Events", bundle: L10n.bundle)
+        }
+        /// 背景 — 画像の背景を選ぶ行
+        static var shareSetlistBackground: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.background", defaultValue: "背景", table: "Events", bundle: L10n.bundle)
+        }
+        /// 黒 — 画像の背景
+        static var shareSetlistDark: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.dark", defaultValue: "黒", table: "Events", bundle: L10n.bundle)
+        }
+        /// 白 — 画像の背景
+        static var shareSetlistLight: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.light", defaultValue: "白", table: "Events", bundle: L10n.bundle)
+        }
+        /// 画像の中身を読み込めませんでした。少し待ってから開き直してください。 — シェアする画像の画面
+        static var shareSetlistLoadFailed: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.load_failed", defaultValue: "画像の中身を読み込めませんでした。少し待ってから開き直してください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// 歌唱メンバー — 画像の種類
+        static var shareSetlistMatrix: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.matrix", defaultValue: "歌唱メンバー", table: "Events", bundle: L10n.bundle)
+        }
+        /// 名前 — 名前の出し方を選ぶ行
+        static var shareSetlistName: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.name", defaultValue: "名前", table: "Events", bundle: L10n.bundle)
+        }
+        /// 画像を作れませんでした。もう一度開き直してください。 — シェアする画像の画面
+        static var shareSetlistRenderFailed: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.render_failed", defaultValue: "画像を作れませんでした。もう一度開き直してください。", table: "Events", bundle: L10n.bundle)
+        }
+        /// セットリスト — 画像の種類
+        static var shareSetlistWide: LocalizedStringResource {
+            LocalizedStringResource("events.share.setlist.wide", defaultValue: "セットリスト", table: "Events", bundle: L10n.bundle)
+        }
+        /// タグを追加しました！ — カードの見出し
+        static var shareTagAdded: LocalizedStringResource {
+            LocalizedStringResource("events.share.tag.added", defaultValue: "タグを追加しました！", table: "Events", bundle: L10n.bundle)
+        }
+        /// タグを付けました！ — タグを付け終えた画面
+        static var shareTagDone: LocalizedStringResource {
+            LocalizedStringResource("events.share.tag.done", defaultValue: "タグを付けました！", table: "Events", bundle: L10n.bundle)
+        }
+        /// せっかくなのでカードでシェアしませんか？ — シェアする画像の画面
+        static var shareTagPrompt: LocalizedStringResource {
+            LocalizedStringResource("events.share.tag.prompt", defaultValue: "せっかくなのでカードでシェアしませんか？", table: "Events", bundle: L10n.bundle)
         }
         /// {count}公演 — 公演の数 — 引数: count (count)
         static func showCount(count: Int) -> LocalizedStringResource {

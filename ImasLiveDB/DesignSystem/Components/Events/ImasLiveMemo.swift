@@ -64,7 +64,7 @@ struct ImasLiveMemoRow: View {
                 line
             }
             .padding(.vertical, 10)
-            .accessibilityLabel("区切り \(label)")
+            .accessibilityLabel(String(localized: L10n.Design.memoSectionA11y(label: label)))
         } else {
             HStack(spacing: 12) {
                 Text(number.map(String.init) ?? "")
@@ -72,7 +72,7 @@ struct ImasLiveMemoRow: View {
                     .foregroundStyle(DS.ink3)
                     .frame(width: 26, alignment: .trailing)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(label.isEmpty ? "（見つからない曲）" : label)
+                    Text(label.isEmpty ? String(localized: L10n.Design.memoUnknownSong) : label)
                         .imasQuiet(16, .semibold, color: DS.ink)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -151,7 +151,7 @@ struct ImasLiveMemoCandidateRow: View {
             .overlay(alignment: .top) { Rectangle().fill(DS.sep).frame(height: ImasQuiet.hairline) }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title) を足す")
+        .accessibilityLabel(String(localized: L10n.Design.memoAddA11y(title: title)))
     }
 }
 
@@ -186,7 +186,7 @@ struct ImasLiveMemoSearchField: View {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(DS.ink3)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("消す")
+                .accessibilityLabel(String(localized: L10n.Design.memoClearA11y))
             }
         }
         .font(.imasBody)

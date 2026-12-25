@@ -50,17 +50,17 @@ struct MyEditsView: View {
             .padding(.vertical, DS.Space.gapLoose)
         }
         .background(DS.bg)
-        .navigationTitle("自分の編集")
+        .navigationTitle(String(localized: L10n.Mypage.editsTitle))
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("my_edits")
         .overlay {
             if isLoading && entries.isEmpty {
-                ImasLoadingState(title: "読み込み中...")
+                ImasLoadingState(title: String(localized: L10n.Mypage.loading))
             } else if entries.isEmpty && !isLoading {
                 ImasEmptyState(
                     systemImage: "square.and.pencil",
-                    title: "まだ編集がありません",
-                    message: "ライブ・楽曲・セトリを編集すると、ここに履歴が残り、後から取り消せます。"
+                    title: String(localized: L10n.Mypage.editsEmptyTitle),
+                    message: String(localized: L10n.Mypage.editsEmptyMessage)
                 )
             }
         }
@@ -69,7 +69,7 @@ struct MyEditsView: View {
             if entries.isEmpty { await reload() }
         }
         .confirmationDialog(
-            "この編集を取り消しますか？",
+            String(localized: L10n.Mypage.editsRevertTitle),
             isPresented: Binding(
                 get: { revertTarget != nil },
                 set: { if !$0 { revertTarget = nil } }
@@ -77,14 +77,14 @@ struct MyEditsView: View {
             titleVisibility: .visible,
             presenting: revertTarget
         ) { target in
-            Button("取り消す", role: .destructive) {
+            Button(String(localized: L10n.Mypage.editsRevertConfirm), role: .destructive) {
                 Task { await revert(target) }
             }
-            Button("やめる", role: .cancel) { revertTarget = nil }
+            Button(String(localized: L10n.Mypage.stop), role: .cancel) { revertTarget = nil }
         } message: { target in
             Text(revertMessage(for: target))
         }
-        .imasErrorAlert("エラー", message: $errorMessage)
+        .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
     }
 
     // MARK: - State resolution
@@ -95,7 +95,7 @@ struct MyEditsView: View {
 
     private func revertMessage(for entry: EditFeedEntry) -> String {
         let label = EditFeedFormat.recordTypeLabel(entry.recordType)
-        return "「\(entry.summary ?? label)」を編集前の状態に戻します。この操作も履歴に記録されます。"
+        return String(localized: L10n.Mypage.editsRevertMessage(name: entry.summary ?? label))
     }
 
     // MARK: - Loading
@@ -158,24 +158,24 @@ struct MyEditsView: View {
                 locallyReverted.insert(entry.id)
             case .skippedConflict:
                 // 後続編集があり巻き戻せなかった (本人 revert は競合スキップ固定)。状態は変えない。
-                errorMessage = "別のユーザーがこの後に編集したため取り消せませんでした。"
+                errorMessage = String(localized: L10n.Mypage.editsRevertConflict)
             default:
-                errorMessage = "取り消せませんでした (\(outcome.label))。"
+                errorMessage = String(localized: L10n.Mypage.editsRevertFailed(reason: outcome.label))
             }
         } catch {
             if case APIClientError.notAuthorized = error {
-                errorMessage = "認証の有効期限が切れています。再度サインインしてください。"
+                errorMessage = String(localized: L10n.Common.errorSessionExpired)
             } else {
-                errorMessage = "取り消しに失敗しました: \(error.localizedDescription)"
+                errorMessage = String(localized: L10n.Mypage.editsRevertError(reason: error.localizedDescription))
             }
         }
     }
 
     private func errorText(_ error: Error) -> String {
         if case APIClientError.rateLimited = error {
-            return "操作が多すぎます。しばらく待ってからお試しください。"
+            return String(localized: L10n.Mypage.tooManyRequests)
         }
-        return "読み込みに失敗しました: \(error.localizedDescription)"
+        return String(localized: L10n.Mypage.loadFailed(reason: error.localizedDescription))
     }
 }
 
@@ -198,7 +198,7 @@ private struct MyEditRow: View {
                     HStack(spacing: DS.Space.gapTight) {
                         OpBadge(op: entry.op)
                         if isReverted {
-                            ImasBadge(text: "差戻し済み", kind: .negative)
+                            ImasBadge(text: String(localized: L10n.Mypage.editsReverted), kind: .negative)
                         }
                         Spacer(minLength: DS.Space.gapTight)
                         Text(timeLabel).imasText(.meta)
@@ -224,7 +224,7 @@ private struct MyEditRow: View {
             }
             Spacer()
             if entry.isRevertable && !isReverted {
-                ImasButton(title: "取り消す", systemImage: "arrow.uturn.backward",
+                ImasButton(title: String(localized: L10n.Mypage.editsRevertConfirm), systemImage: "arrow.uturn.backward",
                            role: .destructive, size: .small, isLoading: isReverting) {
                     AppAnalytics.tap("my_edits.revert")
                     onRevert()

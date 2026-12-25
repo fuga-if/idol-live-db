@@ -76,7 +76,7 @@ struct SongNoteEditSheet: View {
             // 空にしたら null を送って消す (楽曲編集の clearable と同じ意味)。
             fields: ["note": newNote.map { AnyEncodable($0) } ?? .null]
         )
-        let summary = trimmedSource.isEmpty ? String(localized: L10n.Songs.noteEdit) : String(localized: L10n.Songs.noteEditSource(source: trimmedSource))
+        let summary = trimmedSource.isEmpty ? "補足を編集" : "補足を編集 (出典: \(trimmedSource))"
 
         do {
             switch try await EditService.shared.submitMaster(ops: [op], summary: summary) {

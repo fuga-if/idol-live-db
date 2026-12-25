@@ -21,11 +21,11 @@ struct IntroGameResultView: View {
     }
 
     private var modeLabel: String {
-        if session.isAllSongsChallenge { return "全曲チャレンジ" }
+        if session.isAllSongsChallenge { return String(localized: L10n.Introdon.modeAll) }
         switch session.settings.mode {
-        case .rush: return "ラッシュ \(Int(session.settings.rushTimeLimit))秒"
-        case .party: return "パーティ対戦"
-        case .allSongs, .normal: return "ノーマル"
+        case .rush: return String(localized: L10n.Introdon.resultRush(seconds: Int(session.settings.rushTimeLimit)))
+        case .party: return String(localized: L10n.Introdon.modeParty)
+        case .allSongs, .normal: return String(localized: L10n.Introdon.modeNormal)
         }
     }
 
@@ -37,9 +37,9 @@ struct IntroGameResultView: View {
             : session.records.enumerated().map { i, r in
                 QuizShareRow(number: i + 1, title: r.title, hex: nil, isCorrect: r.correct)
             }
-        QuizShareCard(title: "イントロドン", subtitle: modeLabel, result: result, rows: rows,
+        QuizShareCard(title: String(localized: L10n.Introdon.title), subtitle: modeLabel, result: result, rows: rows,
                       longestStreak: session.bestCombo, isNewBest: session.isNewBest,
-                      extraStat: session.isAllSongsChallenge ? ("タイム", timeString(session.elapsedTime)) : nil,
+                      extraStat: session.isAllSongsChallenge ? (String(localized: L10n.Introdon.resultTime), timeString(session.elapsedTime)) : nil,
                       footer: .introQuiz)
             .share(text: shareText)
     }
@@ -82,20 +82,20 @@ struct IntroGameResultView: View {
             .prefix(30)
             .map { i, r in
                 QuizMissItem(id: r.id + "-\(i)", number: i + 1, title: r.title, hex: nil,
-                             picked: r.selectedTitle ?? "スキップ")
+                             picked: r.selectedTitle ?? String(localized: L10n.Introdon.resultSkipped))
             }
     }
 
     var body: some View {
         NavigationStack {
-            QuizStageScaffold(title: "イントロドン · \(modeLabel)", header: .result(total: answered),
+            QuizStageScaffold(title: String(localized: L10n.Introdon.resultTitle(mode: modeLabel)), header: .result(total: answered),
                               onClose: {
                                   AppAnalytics.tap("intro_game_result.go_home")
                                   // ⚠️ ここで session.reset() を呼ばない (下の画面が空表示に化ける)。
                                   onHome()
                               },
                               trailing: {
-                                  QuizStageRoundButton(systemImage: "square.and.arrow.up", label: "結果を画像でシェア") {
+                                  QuizStageRoundButton(systemImage: "square.and.arrow.up", label: String(localized: L10n.Introdon.resultShareA11y)) {
                                       AppAnalytics.tap("intro_game_result.share")
                                       shareResultImage()
                                   }
@@ -125,11 +125,11 @@ struct IntroGameResultView: View {
     }
 
     private var timeTile: some View {
-        ImasStageStatTile(label: "タイム") {
+        ImasStageStatTile(label: String(localized: L10n.Introdon.resultTime)) {
             Text(timeString(session.elapsedTime)).font(QS.num(40))
         } trailing: {
             if session.newBestTimeAchieved {
-                ImasStageBadgeStamp(title: "ベストタイム更新")
+                ImasStageBadgeStamp(title: String(localized: L10n.Introdon.resultBestTime))
             }
         }
     }

@@ -1,0 +1,402 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "widget.intent.idol.type" : {
+      "comment" : "ウィジェットの編集で選ぶものの種類 (OshiEntity) (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "widget.intent.next_image.title" : {
+      "comment" : "ウィジェットのタップで次の画像にする操作の名前 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 이미지"
+          }
+        }
+      }
+    },
+    "widget.intent.select.description" : {
+      "comment" : "ウィジェットの編集 (SelectOshiIntent) の説明 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウィジェットに表示するアイドルを選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위젯에 보여 줄 아이돌을 골라요."
+          }
+        }
+      }
+    },
+    "widget.intent.select.idol" : {
+      "comment" : "ウィジェットの編集の項目の名前 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "widget.intent.select.title" : {
+      "comment" : "ウィジェットの編集 (SelectOshiIntent) の題 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 고르기"
+          }
+        }
+      }
+    },
+    "widget.next_live.days_left" : {
+      "comment" : "次のライブまでの残り (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと%1$@日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@일 남음"
+          }
+        }
+      }
+    },
+    "widget.next_live.description" : {
+      "comment" : "ウィジェットの選択画面の説明 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近のライブまでのカウントダウンを表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 라이브까지 남은 날을 보여 줘요."
+          }
+        }
+      }
+    },
+    "widget.next_live.empty" : {
+      "comment" : "次のライブが無いとき (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のライブ情報なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 라이브 정보 없음"
+          }
+        }
+      }
+    },
+    "widget.next_live.title" : {
+      "comment" : "次のライブのウィジェットの名前と見出し (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 라이브"
+          }
+        }
+      }
+    },
+    "widget.next_live.today" : {
+      "comment" : "次のライブまでの残り (当日) (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘!"
+          }
+        }
+      }
+    },
+    "widget.oshi.add_image" : {
+      "comment" : "担当の画像のウィジェットに画像が無いとき (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリで画像を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에서 이미지 추가"
+          }
+        }
+      }
+    },
+    "widget.oshi.choose" : {
+      "comment" : "担当の画像のウィジェットで担当を選んでいないとき (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当を選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 선택"
+          }
+        }
+      }
+    },
+    "widget.oshi.launch.description" : {
+      "comment" : "ウィジェットの選択画面の説明 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだアイドルの画像を表示。タップでアプリを開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 아이돌의 이미지를 보여 줘요. 탭하면 앱이 열려요."
+          }
+        }
+      }
+    },
+    "widget.oshi.launch.title" : {
+      "comment" : "ウィジェットの名前 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当の画像（タップでアプリ）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 이미지 (탭하면 앱 열기)"
+          }
+        }
+      }
+    },
+    "widget.oshi.switch.description" : {
+      "comment" : "ウィジェットの選択画面の説明 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだアイドルの画像を表示。タップで次の画像に切り替わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 아이돌의 이미지를 보여 줘요. 탭하면 다음 이미지로 바뀌어요."
+          }
+        }
+      }
+    },
+    "widget.oshi.switch.title" : {
+      "comment" : "ウィジェットの名前 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当の画像（タップで切替）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 이미지 (탭하면 전환)"
+          }
+        }
+      }
+    },
+    "widget.ticket.description" : {
+      "comment" : "ウィジェットの選択画面の説明 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット締切が近いイベントを最大3件表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓 마감이 가까운 이벤트를 최대 3건 보여 줘요."
+          }
+        }
+      }
+    },
+    "widget.ticket.empty" : {
+      "comment" : "チケット締切のウィジェットに出すものが無いとき (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "締切近いチケットなし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감이 가까운 티켓 없음"
+          }
+        }
+      }
+    },
+    "widget.ticket.title" : {
+      "comment" : "チケット締切のウィジェットの名前と見出し (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット締切"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓 마감"
+          }
+        }
+      }
+    },
+    "widget.today_song.description" : {
+      "comment" : "ウィジェットの選択画面の説明 (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日替わりで1曲をピックして表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 한 곡을 골라 보여 줘요."
+          }
+        }
+      }
+    },
+    "widget.today_song.preparing" : {
+      "comment" : "まだ曲が決まっていないとき (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の1曲を準備中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 한 곡 준비 중"
+          }
+        }
+      }
+    },
+    "widget.today_song.title" : {
+      "comment" : "今日の1曲のウィジェットの名前と見出し (i18n/catalog/widget.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の1曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 한 곡"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

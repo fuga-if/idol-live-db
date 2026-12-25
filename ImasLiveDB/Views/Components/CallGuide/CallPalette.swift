@@ -20,27 +20,28 @@ struct CallPaletteGroup: Identifiable {
 }
 
 enum CallPalette {
-    static let groups: [CallPaletteGroup] = [
-        CallPaletteGroup(id: "voice", title: "発声", items: [
+    /// 群の名前が言語で変わるので `static let` に置かない。`items` は保存して送る文言なので訳さない。
+    static var groups: [CallPaletteGroup] { [
+        CallPaletteGroup(id: "voice", title: String(localized: L10n.Songs.callGroupVoice), items: [
             "(Hi!)", "(Oi!)", "(Hey!!)", "(Fuu!)", "(FuFuu!)", "(Fuu--!)",
             "(u--)", "（ふぅっ）", "(Fuwa × 4)", "(Yeah!)", "(Wow)", "(Woooo,Yeah!!)",
         ]),
-        CallPaletteGroup(id: "clap", title: "クラップ", items: [
+        CallPaletteGroup(id: "clap", title: String(localized: L10n.Songs.callGroupClap), items: [
             "x　Pan! x Pan!", "Pan Pan Pan Pan!", "(Pan Pan Pan PaPan)",
             "Pan Pa Pan Hyu-!", "Oooo Hyu!",
         ]),
-        CallPaletteGroup(id: "oh", title: "オーイング / 警報", items: [
+        CallPaletteGroup(id: "oh", title: String(localized: L10n.Songs.callGroupOh), items: [
             "(o-- Hi!)", "(-- Hi!)", "（ハーイハーイハイハイハイハイ）", "（せーの！）",
         ]),
-        CallPaletteGroup(id: "count", title: "カウント", items: [
+        CallPaletteGroup(id: "count", title: String(localized: L10n.Songs.callGroupCount), items: [
             "3・2・1・GO!!",
             "（いち・にの・さん・レッツ・ゴー！）",
             "（いち・に・ついて・よ〜い・ドン！）",
         ]),
-        CallPaletteGroup(id: "section", title: "セクション", items: [
+        CallPaletteGroup(id: "section", title: String(localized: L10n.Songs.callGroupSection), items: [
             "（前奏）", "（間奏）",
         ]),
-    ]
+    ] }
 
     /// 「歌詞コール」= 選択した歌詞語をそのまま繰り返すコール。
     /// 固定文言では表現できないので、選択範囲から動的に組み立てる。

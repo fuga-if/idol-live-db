@@ -135,7 +135,7 @@ struct IdolEditView: View {
         )
 
         do {
-            let outcome = try await EditService.shared.submitMaster(ops: [op], summary: String(localized: L10n.Idols.editScreen))
+            let outcome = try await EditService.shared.submitMaster(ops: [op], summary: "アイドル編集")
             switch outcome {
             case .applied(let resp):
                 var saved = updated

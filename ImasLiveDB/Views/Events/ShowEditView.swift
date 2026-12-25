@@ -61,28 +61,28 @@ struct ShowEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection("基本情報") {
+                ImasListSection(String(localized: L10n.Events.editBasic)) {
                     if let original = mode.original {
                         ImasValueRow(key: "ID", value: original.id, expandable: true)
                     }
-                    ImasTextFieldRow(title: "公演名", text: $name)
-                    ImasTextFieldRow(title: "日付 (YYYY-MM-DD)", text: $date)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.editShowName), text: $name)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.editShowDate), text: $date)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
-                    ImasTextFieldRow(title: "会場", text: $venue)
-                    ImasTextFieldRow(title: "会場所在地", text: $venueCity)
-                    ImasTextFieldRow(title: "開演時刻 (HH:mm)", text: $startTime)
-                    ImasStepperRow(title: "並び順", value: $sortOrder, range: 0...999)
-                    ImasMenuRow(title: "出演形態", options: performerTypes, selection: $performerType) {
-                        $0.isEmpty ? "未指定" : $0
+                    ImasTextFieldRow(title: String(localized: L10n.Events.infoVenue), text: $venue)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.editVenueCity), text: $venueCity)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.editStartTime), text: $startTime)
+                    ImasStepperRow(title: String(localized: L10n.Events.editSortOrder), value: $sortOrder, range: 0...999)
+                    ImasMenuRow(title: String(localized: L10n.Events.editPerformerType), options: performerTypes, selection: $performerType) {
+                        $0.isEmpty ? String(localized: L10n.Events.editUnset) : $0
                     }
-                    ImasMenuRow(title: "会場の形態", options: venueModes.map(\.raw), selection: $venueMode) { raw in
+                    ImasMenuRow(title: String(localized: L10n.Events.editVenueMode), options: venueModes.map(\.raw), selection: $venueMode) { raw in
                         venueModes.first { $0.raw == raw }?.label ?? raw
                     }
                 }
             }
             .imasForm()
-            .navigationTitle(mode.isCreate ? "公演追加" : "公演編集")
+            .navigationTitle(mode.isCreate ? String(localized: L10n.Events.editShowCreate) : String(localized: L10n.Events.editShowUpdate))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(
                 canSave: !isSaving && canSave,
@@ -90,7 +90,7 @@ struct ShowEditView: View {
                 onSave: { AppAnalytics.tap("show_edit.save"); Task { await save() } }
             ))
             .imasSavingOverlay(isSaving)
-            .imasErrorAlert("エラー", message: $errorMessage)
+            .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .editRequestSentAlert(isPresented: $requestSent, onDismiss: { dismiss() })
             .trackScreen("show_edit")
         }
@@ -111,12 +111,12 @@ struct ShowEditView: View {
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         let trimmedDate = date.trimmingCharacters(in: .whitespaces)
         guard !trimmedName.isEmpty, !trimmedDate.isEmpty else {
-            errorMessage = "公演名と日付は必須です"
+            errorMessage = String(localized: L10n.Events.editNeedShowFields)
             return
         }
         // 日付フォーマットの軽い前段チェック (サーバ側でも検証されるが UX のため)。
         guard isValidDate(trimmedDate) else {
-            errorMessage = "日付は YYYY-MM-DD 形式で入力してください"
+            errorMessage = String(localized: L10n.Events.editBadDate)
             return
         }
 
@@ -150,7 +150,7 @@ struct ShowEditView: View {
             // ローカル upsert はサーバ確定 recordName を使う (create はサーバ採番 ID)。
             let resolvedId = resp.primaryRecordName(fallback: mode.original?.id)
             guard let id = resolvedId else {
-                errorMessage = "保存に失敗しました (ID 未確定)"
+                errorMessage = String(localized: L10n.Events.editNoId)
                 return
             }
             // venueId / hall / streamPlatform はフォームに無い列。元の行から引き継がないと
@@ -173,7 +173,7 @@ struct ShowEditView: View {
             Logger.database.notice("show_\(mode.isCreate ? "created" : "edited", privacy: .public) id=\(id, privacy: .public)")
             dismiss()
         } catch {
-            errorMessage = "保存失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSaveFailedShort(reason: error.localizedDescription))
         }
     }
 

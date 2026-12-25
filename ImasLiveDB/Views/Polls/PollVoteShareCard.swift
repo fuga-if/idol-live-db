@@ -13,7 +13,7 @@ struct PollVoteShareSheet: View {
     @State private var items: [String: PollResultShareItem] = [:]
 
     var body: some View {
-        ShareCardSheet(title: "投票をシェア", screenName: "poll_vote_share") {
+        ShareCardSheet(title: String(localized: L10n.Polls.voteShareTitle), screenName: "poll_vote_share") {
             ShareCardActionPane(card: { size in
                 if let card {
                     PollVoteShareCard(card: card, items: items, size: size)
@@ -138,7 +138,7 @@ struct PollVoteShareCard: View {
                         Text("\(pick.voteCount)")
                             .font(.system(size: 18, weight: .heavy).width(.compressed).monospacedDigit())
                             .foregroundStyle(.white.opacity(0.7))
-                        Text("票")
+                        Text(String(localized: L10n.Polls.unitVotes))
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.5))
                     }

@@ -43,10 +43,10 @@ struct ImasStagePlaybackControl: View {
     let isPlaying: Bool
     var style: Style = .tile
     /// 読み上げ: 再生中のラベル。
-    var playingLabel: String = "再生中"
+    var playingLabel: String = String(localized: L10n.Design.playing)
     /// 読み上げ: 止まっているときのラベル。タップで何が起きるか (続きから／頭から 等) を呼び出し側が渡す。
-    var pausedLabel: String = "続きから"
-    var accessibilityHintText: String = "タップで続きを流す。長押しの間は流し続けます"
+    var pausedLabel: String = String(localized: L10n.Design.stageResume)
+    var accessibilityHintText: String = String(localized: L10n.Design.stagePlayHintA11y)
     let onTap: () -> Void
     let onHoldBegin: () -> Void
     let onHoldEnd: () -> Void
@@ -84,7 +84,7 @@ struct ImasStagePlaybackControl: View {
     private var tileBody: some View {
         VStack(spacing: 2) {
             Image(systemName: isPlaying ? "waveform" : "play.fill").font(.system(size: 15, weight: .bold))
-            Text(isPlaying ? "再生中" : "続きから").font(QS.text(12, weight: .bold))
+            Text(isPlaying ? String(localized: L10n.Design.playing) : String(localized: L10n.Design.stageResume)).font(QS.text(12, weight: .bold))
         }
         .foregroundStyle(isPlaying ? QS.bg : QS.ink)
         .frame(maxWidth: .infinity, minHeight: 56)
@@ -101,7 +101,7 @@ struct ImasStagePlaybackControl: View {
                 .foregroundStyle(isPlaying ? QS.bg : QS.ink)
                 .frame(width: 40, height: 40)
                 .background(isPlaying ? QS.ink : QS.raised, in: Circle())
-            Text("長押しでもう少し").font(QS.text(10, weight: .semibold)).foregroundStyle(QS.faint)
+            Text(String(localized: L10n.Design.stageHoldMore)).font(QS.text(10, weight: .semibold)).foregroundStyle(QS.faint)
         }
         .contentShape(Rectangle())
     }

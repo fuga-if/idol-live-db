@@ -118,7 +118,7 @@ struct SongFilterView: View {
                     .padding(.vertical, DS.Space.gap)
 
                     if listMode == .songs {
-                        ImasSegmented(options: SongCollectFilter.allCases, selection: $collectFilter) { $0.rawValue }
+                        ImasSegmented(options: SongCollectFilter.allCases, selection: $collectFilter) { $0.displayName }
                             .padding(.horizontal, DS.Space.rowH)
                             .padding(.vertical, DS.Space.gap)
                     }

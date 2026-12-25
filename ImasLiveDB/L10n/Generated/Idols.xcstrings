@@ -374,7 +374,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "별명(쉼표로 구분)"
+            "value" : "별명 (쉼표로 구분)"
           }
         }
       }
@@ -392,7 +392,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "속성(cute/cool/passion 등)"
+            "value" : "속성 (cute/cool/passion 등)"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "생일(MM-DD)"
+            "value" : "생일 (MM-DD)"
           }
         }
       }
@@ -482,7 +482,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "컬러(#hex)"
+            "value" : "컬러 (#hex)"
           }
         }
       }
@@ -500,7 +500,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실장일(YYYY-MM-DD)"
+            "value" : "실장일 (YYYY-MM-DD)"
           }
         }
       }

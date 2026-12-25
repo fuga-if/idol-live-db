@@ -68,18 +68,18 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .collected: return "回収済"
-        case .favorite:  return "お気に入り"
-        case .myPick:    return "担当"
-        case .attended:  return "参加"
-        case .note:      return "メモ"
-        case .seat:      return "座席"
-        case .owned:     return "所有"
-        case .watched:   return "視聴"
-        case .mastery:   return "習熟度"
-        case .lyricLikes: return "ここ好き"
-        case .application: return "申込"
-        case .glowsticks: return "折ったサイリウム"
+        case .collected: return String(localized: L10n.Models.markCollected)
+        case .favorite:  return String(localized: L10n.Models.markFavorite)
+        case .myPick:    return String(localized: L10n.Common.myPick)
+        case .attended:  return String(localized: L10n.Models.markAttended)
+        case .note:      return String(localized: L10n.Models.markNote)
+        case .seat:      return String(localized: L10n.Models.markSeat)
+        case .owned:     return String(localized: L10n.Models.markOwned)
+        case .watched:   return String(localized: L10n.Models.markWatched)
+        case .mastery:   return String(localized: L10n.Models.markMastery)
+        case .lyricLikes: return String(localized: L10n.Models.markLyricLikes)
+        case .application: return String(localized: L10n.Models.markApplication)
+        case .glowsticks: return String(localized: L10n.Models.markGlowsticks)
         }
     }
 

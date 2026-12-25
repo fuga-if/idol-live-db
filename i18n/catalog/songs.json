@@ -18,6 +18,305 @@
       "ko": "편곡",
       "note": "楽曲の画面"
     },
+    "call.add": {
+      "ja": "コールを追加",
+      "ko": "콜 추가",
+      "note": "曲の詳細"
+    },
+    "call.add_line_end": {
+      "ja": "行末にコールを追加",
+      "ko": "줄 끝에 콜 추가",
+      "note": "曲の詳細"
+    },
+    "call.anchor": {
+      "ja": "アンカー",
+      "ko": "앵커",
+      "note": "コールを付ける歌詞の範囲"
+    },
+    "call.clap_set.a11y": {
+      "ja": "手拍子を指定",
+      "ko": "박수 지정",
+      "note": "読み上げ"
+    },
+    "call.color": {
+      "ja": "色",
+      "ko": "색",
+      "note": "ペンライトの色"
+    },
+    "call.delete": {
+      "ja": "このコールを削除",
+      "ko": "이 콜 삭제",
+      "note": "曲の詳細"
+    },
+    "call.edit": {
+      "ja": "コールを編集",
+      "ko": "콜 편집",
+      "note": "曲の詳細"
+    },
+    "call.finish": {
+      "ja": "編集を終了",
+      "ko": "편집 끝내기",
+      "note": "曲の詳細"
+    },
+    "call.from_image": {
+      "ja": "コール表の画像から下書き",
+      "ko": "콜 표 이미지로 초안 만들기",
+      "note": "ファンが作ったコール表の画像を読む"
+    },
+    "call.group_clap": {
+      "ja": "クラップ",
+      "ko": "박수",
+      "note": "パレットの群の名前"
+    },
+    "call.group_count": {
+      "ja": "カウント",
+      "ko": "카운트",
+      "note": "パレットの群の名前"
+    },
+    "call.group_oh": {
+      "ja": "オーイング / 警報",
+      "ko": "오잉 / 경보",
+      "note": "パレットの群の名前。「オー…ハイ!」と長く伸ばすコール"
+    },
+    "call.group_section": {
+      "ja": "セクション",
+      "ko": "섹션",
+      "note": "パレットの群の名前。前奏・間奏など"
+    },
+    "call.group_voice": {
+      "ja": "発声",
+      "ko": "구호",
+      "note": "パレットの群の名前"
+    },
+    "call.hint": {
+      "ja": "歌詞の語をタップすると、その語に被せるコールを付けられます。行末の ＋ は追っかけ、行頭の記号は手拍子。語をまたぐ範囲は長押しからなぞって選びます。",
+      "ko": "가사의 단어를 탭하면 그 단어에 겹치는 콜을 달 수 있어요. 줄 끝의 ＋는 후창, 줄 앞의 기호는 박수예요. 여러 단어에 걸친 범위는 길게 눌러 쓸어서 골라요.",
+      "note": "曲の詳細"
+    },
+    "call.imported": {
+      "args": [
+        {
+          "name": "summary",
+          "type": "core"
+        }
+      ],
+      "ja": "{summary}。保存する前に、場所と文言を確かめてください。",
+      "ko": "{summary}. 저장하기 전에 위치와 문구를 확인해 주세요.",
+      "note": "summary は読み取りの結果 (コアの文)"
+    },
+    "call.insert": {
+      "ja": "入れる",
+      "ko": "넣기",
+      "note": "預かっているコールを歌詞に入れる"
+    },
+    "call.kept": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "コール表から読んだコール {count} 件を預かっています。",
+      "ko": "콜 표에서 읽은 콜 {count}건을 보관하고 있어요.",
+      "note": "曲の詳細"
+    },
+    "call.kind": {
+      "ja": "コールの種類",
+      "ko": "콜 종류",
+      "note": "曲の詳細"
+    },
+    "call.kind_normal": {
+      "ja": "みんなで入れる基本のコール。",
+      "ko": "다 같이 넣는 기본 콜이에요.",
+      "note": "曲の詳細"
+    },
+    "call.kind_optional": {
+      "ja": "おこのみで（緑）。入れても入れなくてもよいコール。",
+      "ko": "자유롭게 (초록). 넣어도 되고 안 넣어도 되는 콜이에요.",
+      "note": "曲の詳細"
+    },
+    "call.kind_requested": {
+      "ja": "演者要望（赤）。演者から明示的に求められたもの。",
+      "ko": "출연자 요청 (빨강). 출연자가 직접 부탁한 콜이에요.",
+      "note": "曲の詳細"
+    },
+    "call.label.a11y": {
+      "args": [
+        {
+          "name": "place",
+          "type": "string"
+        },
+        {
+          "name": "call",
+          "type": "string"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "ja": "{place}のコール: {call}。{kind}",
+      "ko": "{place} 콜: {call}. {kind}",
+      "note": "place は同時・追っかけ・行末、kind はコールの種類。読み上げ"
+    },
+    "call.line_end": {
+      "ja": "行末",
+      "ko": "줄 끝",
+      "note": "行の終わりに付いたコールの札"
+    },
+    "call.line_end_note": {
+      "ja": "行末（追っかけ）— 歌詞に被せず、この行の後で返すコール",
+      "ko": "줄 끝 (후창) — 가사에 겹치지 않고 이 줄 뒤에 받아치는 콜",
+      "note": "曲の詳細"
+    },
+    "call.line_hint.a11y": {
+      "ja": "語をタップすると、その語に被せるコールを付けられます。長押しからなぞると語をまたいだ範囲を選べます",
+      "ko": "단어를 탭하면 그 단어에 겹치는 콜을 달 수 있어요. 길게 눌러 쓸면 여러 단어에 걸친 범위를 고를 수 있어요",
+      "note": "読み上げ"
+    },
+    "call.my_pick_color": {
+      "ja": "担当色",
+      "ko": "담당 컬러",
+      "note": "ペンライトを自分の担当の色にする"
+    },
+    "call.no_anchor": {
+      "ja": "（なし）",
+      "ko": "(없음)",
+      "note": "曲の詳細"
+    },
+    "call.old_anchor": {
+      "args": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "ja": "元のアンカー: {text}",
+      "ko": "원래 앵커: {text}",
+      "note": "曲の詳細"
+    },
+    "call.over_legend": {
+      "ja": "歌に被せる",
+      "ko": "노래에 겹치기",
+      "note": "凡例。「同時」のコールの説明"
+    },
+    "call.palette": {
+      "ja": "パレット（タップで末尾に追加）",
+      "ko": "팔레트 (탭하면 끝에 추가)",
+      "note": "よく使うコールの一覧"
+    },
+    "call.palette_lyric": {
+      "ja": "歌詞コール",
+      "ko": "가사 콜",
+      "note": "選んだ歌詞をそのまま叫ぶコール"
+    },
+    "call.penlight": {
+      "ja": "ペンライト",
+      "ko": "펜라이트",
+      "note": "曲の詳細"
+    },
+    "call.penlight_add": {
+      "ja": "ペンライトを追加",
+      "ko": "펜라이트 추가",
+      "note": "曲の詳細"
+    },
+    "call.penlight_delete": {
+      "ja": "このペンライトを削除",
+      "ko": "이 펜라이트 삭제",
+      "note": "曲の詳細"
+    },
+    "call.penlight_edit": {
+      "ja": "ペンライトを編集",
+      "ko": "펜라이트 편집",
+      "note": "曲の詳細"
+    },
+    "call.penlight_example": {
+      "ja": "2本持ち・サビ頭で一斉に など",
+      "ko": "예: 두 개 들기·후렴 시작에 다 같이",
+      "note": "曲の詳細"
+    },
+    "call.penlight_note": {
+      "ja": "語を選んで付けるとそのフレーズの指示、行末の ＋ から付けると歌い終わってからの指示になります。",
+      "ko": "단어를 골라 달면 그 구절에서, 줄 끝의 ＋로 달면 노래가 끝난 뒤에 하는 지시가 돼요.",
+      "note": "曲の詳細"
+    },
+    "call.reanchor": {
+      "ja": "選び直す",
+      "ko": "다시 고르기",
+      "note": "曲の詳細"
+    },
+    "call.reanchor_hint": {
+      "args": [
+        {
+          "name": "call",
+          "type": "string"
+        }
+      ],
+      "ja": "「{call}」の掛かる範囲を選び直しています。語をタップ、または長押しからなぞる。",
+      "ko": "“{call}” 콜의 범위를 다시 고르는 중이에요. 단어를 탭하거나 길게 눌러 쓸어 주세요.",
+      "note": "曲の詳細"
+    },
+    "call.reanchor_stop": {
+      "ja": "やめる",
+      "ko": "그만두기",
+      "note": "曲の詳細"
+    },
+    "call.stale": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "アンカーがズレたコール（{count} 件）",
+      "ko": "앵커가 어긋난 콜 ({count}건)",
+      "note": "曲の詳細"
+    },
+    "call.stale_badge": {
+      "ja": "ズレ",
+      "ko": "어긋남",
+      "note": "歌詞が変わって掛かる場所がずれたコールの札"
+    },
+    "call.start": {
+      "ja": "コールを付ける",
+      "ko": "콜 달기",
+      "note": "曲の詳細"
+    },
+    "call.text": {
+      "ja": "コール文言",
+      "ko": "콜 문구",
+      "note": "曲の詳細"
+    },
+    "call.text_example": {
+      "ja": "(Hi!) など",
+      "ko": "예: (Hi!)",
+      "note": "曲の詳細"
+    },
+    "call.text_note": {
+      "ja": "繰り返しは「× 26」のように文言へ直接書く。",
+      "ko": "반복은 ‘× 26’처럼 문구에 직접 적어요.",
+      "note": "曲の詳細"
+    },
+    "call.timing": {
+      "ja": "タイミング",
+      "ko": "타이밍",
+      "note": "同時か追っかけか"
+    },
+    "call.title": {
+      "ja": "コール",
+      "ko": "콜",
+      "note": "曲の詳細"
+    },
+    "call.unplaced": {
+      "ja": "場所が決まらなかったコール",
+      "ko": "위치를 정하지 못한 콜",
+      "note": "曲の詳細"
+    },
+    "call.unspecified": {
+      "ja": "指定なし",
+      "ko": "지정 안 함",
+      "note": "手拍子・ペンライトの色を指定しない"
+    },
     "collect_rate": {
       "args": [
         {
@@ -32,6 +331,113 @@
       "ja": "{rate}% / {total}回",
       "ko": "{rate}% / {total}회",
       "note": "楽曲の画面"
+    },
+    "colophon.note": {
+      "ja": "歌詞サイトや他のサービスから写した歌詞は、公開後でも削除します。",
+      "ko": "가사 사이트나 다른 서비스에서 옮겨 온 가사는 공개된 뒤에도 삭제해요.",
+      "note": "曲の詳細"
+    },
+    "colophon.publish": {
+      "ja": "公開する",
+      "ko": "공개하기",
+      "note": "曲の詳細"
+    },
+    "colophon.report": {
+      "ja": "この歌詞を報告",
+      "ko": "이 가사 신고",
+      "note": "曲の詳細"
+    },
+    "colophon.report_message": {
+      "ja": "運営が確認し、必要なら非公開にします。",
+      "ko": "운영진이 확인하고, 필요하면 비공개로 바꿔요.",
+      "note": "曲の詳細"
+    },
+    "colophon.restore": {
+      "ja": "1 つ前の版に戻す",
+      "ko": "이전 버전으로 되돌리기",
+      "note": "曲の詳細"
+    },
+    "colophon.send_failed": {
+      "ja": "送れませんでした",
+      "ko": "보내지 못했어요",
+      "note": "失敗の見出し"
+    },
+    "colophon.sent": {
+      "ja": "報告を送りました",
+      "ko": "신고를 보냈어요",
+      "note": "曲の詳細"
+    },
+    "colophon.sent_message": {
+      "ja": "ありがとうございます。運営が確認します。",
+      "ko": "고맙습니다. 운영진이 확인할게요.",
+      "note": "曲の詳細"
+    },
+    "colophon.unpublish": {
+      "ja": "非公開にする",
+      "ko": "비공개로 바꾸기",
+      "note": "曲の詳細"
+    },
+    "community.sign_in": {
+      "ja": "タグ・動画・投票にはログインが必要です",
+      "ko": "태그를 달거나 영상을 올리거나 투표하려면 로그인해야 해요",
+      "note": "曲の詳細"
+    },
+    "community.similar_caption": {
+      "ja": "つけられたタグが似ている楽曲",
+      "ko": "달린 태그가 비슷한 곡",
+      "note": "曲の詳細"
+    },
+    "community.similar_title": {
+      "ja": "この曲が好きな人にはこれも",
+      "ko": "이 곡을 좋아한다면 이 곡도",
+      "note": "曲の詳細"
+    },
+    "community.tag_article": {
+      "ja": "タグの記事を読む",
+      "ko": "태그 글 읽기",
+      "note": "曲の詳細"
+    },
+    "community.tag_article.a11y": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        }
+      ],
+      "ja": "「{tag}」の記事を読む",
+      "ko": "“{tag}” 글 읽기",
+      "note": "読み上げ"
+    },
+    "community.tags_empty": {
+      "ja": "この曲を一言で表すタグを付けてみませんか？",
+      "ko": "이 곡을 한마디로 표현하는 태그를 달아 볼까요?",
+      "note": "曲の詳細"
+    },
+    "community.unvote": {
+      "ja": "票を外す",
+      "ko": "투표 취소",
+      "note": "タグに入れた自分の票を消す"
+    },
+    "community.unvote_confirm": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        }
+      ],
+      "ja": "「{tag}」の票を外しますか？",
+      "ko": "“{tag}” 투표를 취소할까요?",
+      "note": "曲の詳細"
+    },
+    "community.unvote_hint.a11y": {
+      "ja": "押すと自分の票を外します",
+      "ko": "누르면 내 투표를 취소해요",
+      "note": "読み上げ"
+    },
+    "community.vote_hint.a11y": {
+      "ja": "押すとこのタグに 1 票入れます",
+      "ko": "누르면 이 태그에 1표를 넣어요",
+      "note": "読み上げ"
     },
     "composer": {
       "ja": "作曲",
@@ -49,6 +455,168 @@
       "ko": "{count}곡",
       "note": "楽曲の画面"
     },
+    "coverage.by_brand": {
+      "ja": "ブランド別の掲載率",
+      "ko": "브랜드별 게시율",
+      "note": "曲の詳細"
+    },
+    "coverage.by_brand_note": {
+      "ja": "歌詞のある曲 / 投稿できる曲。ブランドを押すと、歌詞のある曲の一覧が開きます。",
+      "ko": "가사가 있는 곡 / 올릴 수 있는 곡. 브랜드를 누르면 가사가 있는 곡 목록이 열려요.",
+      "note": "曲の詳細"
+    },
+    "coverage.eligible": {
+      "ja": "投稿できる曲",
+      "ko": "올릴 수 있는 곡",
+      "note": "曲の詳細"
+    },
+    "coverage.failed": {
+      "ja": "歌詞の投稿状況を取得できませんでした。",
+      "ko": "가사 게시 현황을 불러오지 못했어요.",
+      "note": "曲の詳細"
+    },
+    "coverage.note_eligible": {
+      "ja": "投稿できるのはアイドルマスターシリーズのオリジナル曲です (カバー曲と別バージョンは数えていません)。公開の反映は 30 分ほど遅れることがあります。",
+      "ko": "올릴 수 있는 건 아이돌마스터 시리즈의 오리지널 곡이에요 (커버곡과 다른 버전은 세지 않아요). 공개된 가사는 30분 정도 늦게 반영될 수 있어요.",
+      "note": "曲の詳細"
+    },
+    "coverage.note_post": {
+      "ja": "歌詞はみんなの投稿で増えています。曲の歌詞タブから、CD の歌詞カードなどを見て投稿できます。",
+      "ko": "가사는 모두가 올려서 늘어나고 있어요. 곡의 가사 탭에서 CD 가사집 등을 보고 올릴 수 있어요.",
+      "note": "曲の詳細"
+    },
+    "coverage.rate": {
+      "ja": "掲載率",
+      "ko": "게시율",
+      "note": "投稿できる曲のうち歌詞のある曲の割合"
+    },
+    "coverage.share": {
+      "ja": "公開された歌詞の内訳",
+      "ko": "공개된 가사의 브랜드 비율",
+      "note": "曲の詳細"
+    },
+    "coverage.share_note": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "ja": "歌詞のある {total} 曲のうち、そのブランドの曲の割合",
+      "ko": "가사가 있는 {total}곡 중 그 브랜드 곡의 비율",
+      "note": "曲の詳細"
+    },
+    "coverage.songs": {
+      "ja": "歌詞のある曲",
+      "ko": "가사가 있는 곡",
+      "note": "一覧の題"
+    },
+    "coverage.songs_brand": {
+      "args": [
+        {
+          "name": "brand",
+          "type": "string"
+        }
+      ],
+      "ja": "歌詞のある曲（{brand}）",
+      "ko": "가사가 있는 곡 ({brand})",
+      "note": "一覧の題"
+    },
+    "coverage.title": {
+      "ja": "歌詞の投稿状況",
+      "ko": "가사 등록 현황",
+      "note": "画面の題"
+    },
+    "coverage.with_lyrics": {
+      "ja": "歌詞あり",
+      "ko": "가사 있음",
+      "note": "曲の詳細"
+    },
+    "detail.card": {
+      "ja": "カード所持",
+      "ko": "카드 소장",
+      "note": "KAMISABI のカードを持っている印。幅が狭い"
+    },
+    "detail.card_add.a11y": {
+      "ja": "カード所持を記録",
+      "ko": "카드 소장 기록하기",
+      "note": "読み上げ"
+    },
+    "detail.card_owned.a11y": {
+      "ja": "カード所持済み",
+      "ko": "카드 소장함",
+      "note": "読み上げ"
+    },
+    "detail.copy_singers": {
+      "ja": "歌唱者をコピー",
+      "ko": "가창자 복사",
+      "note": "曲の詳細"
+    },
+    "detail.copy_title": {
+      "ja": "曲名をコピー",
+      "ko": "곡명 복사",
+      "note": "曲の詳細"
+    },
+    "detail.edit": {
+      "ja": "この楽曲を編集",
+      "ko": "이 곡 편집",
+      "note": "曲の詳細"
+    },
+    "detail.open_apple_music": {
+      "ja": "Apple Musicで開く",
+      "ko": "Apple Music에서 열기",
+      "note": "曲の詳細"
+    },
+    "detail.open_spotify": {
+      "ja": "Spotifyで開く",
+      "ko": "Spotify에서 열기",
+      "note": "曲の詳細"
+    },
+    "detail.play_counts": {
+      "args": [
+        {
+          "name": "preview",
+          "type": "string"
+        },
+        {
+          "name": "full",
+          "type": "string"
+        }
+      ],
+      "ja": "試聴 {preview} 回 ・ フル {full} 回",
+      "ko": "미리 듣기 {preview}회 ・ 전체 재생 {full}회",
+      "note": "再生された回数。数は書式済み"
+    },
+    "detail.singers.a11y": {
+      "args": [
+        {
+          "name": "artist",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{artist}、歌唱アイドル {count} 人を見る",
+      "ko": "{artist}, 가창 아이돌 {count}명 보기",
+      "note": "artist は歌唱者の表記。読み上げ"
+    },
+    "detail.spotify_failed": {
+      "ja": "Spotifyで開けませんでした",
+      "ko": "Spotify에서 열지 못했어요",
+      "note": "曲の詳細"
+    },
+    "detail.spotify_not_found": {
+      "ja": "Spotify でこの曲が見つかりませんでした。",
+      "ko": "Spotify에서 이 곡을 찾지 못했어요.",
+      "note": "曲の詳細"
+    },
+    "detail.tab_info": {
+      "ja": "情報・歌唱",
+      "ko": "정보·가창",
+      "note": "曲詳細のタブ"
+    },
     "edit.bad_date": {
       "args": [
         {
@@ -62,7 +630,7 @@
     },
     "edit.bad_duration": {
       "ja": "再生時間は秒数 (整数) で入力してください",
-      "ko": "재생 시간은 초(정수)로 입력해 주세요",
+      "ko": "재생 시간은 초 (정수)로 입력해 주세요",
       "note": "楽曲の画面"
     },
     "edit.basic": {
@@ -97,7 +665,7 @@
     },
     "edit.duration": {
       "ja": "再生時間 (秒)",
-      "ko": "재생 시간(초)",
+      "ko": "재생 시간 (초)",
       "note": "楽曲の画面"
     },
     "edit.first_appearance": {
@@ -122,7 +690,7 @@
     },
     "edit.need_artwork": {
       "ja": "Apple Music ID を設定する場合は artwork URL も必須です (一覧のジャケ写表示に使います)",
-      "ko": "Apple Music ID를 설정하려면 artwork URL도 필요해요(목록의 재킷 사진에 써요)",
+      "ko": "Apple Music ID를 설정하려면 artwork URL도 필요해요 (목록의 재킷 사진에 써요)",
       "note": "楽曲の画面"
     },
     "edit.need_singer": {
@@ -172,7 +740,7 @@
     },
     "edit.title_kana": {
       "ja": "タイトル (カナ)",
-      "ko": "제목(가나)",
+      "ko": "제목 (가나)",
       "note": "楽曲の画面"
     },
     "edit.type": {
@@ -303,7 +871,7 @@
     },
     "filter.hide_live_only_note": {
       "ja": "セトリにしか無い曲(カバー等)を一覧から隠します。既定 ON",
-      "ko": "세트리스트에만 있는 곡(커버 등)을 목록에서 숨겨요. 기본값은 켜짐",
+      "ko": "세트리스트에만 있는 곡 (커버 등)을 목록에서 숨겨요. 기본값은 켜짐",
       "note": "楽曲の画面"
     },
     "filter.kamisabi": {
@@ -333,7 +901,7 @@
     },
     "filter.lyrics_footer": {
       "ja": "歌詞が登録されている曲や、歌詞の行にコール・手拍子、再生に合わせて追いかけるための時刻、誰が歌うかが書き込まれている曲だけを表示します (通信が必要)。",
-      "ko": "가사가 등록된 곡, 가사에 콜·박수나 재생에 맞춰 따라가는 시각, 누가 부르는지가 적힌 곡만 표시해요(인터넷 연결 필요).",
+      "ko": "가사가 등록된 곡, 가사에 콜·박수나 재생에 맞춰 따라가는 시각, 누가 부르는지가 적힌 곡만 표시해요 (인터넷 연결 필요).",
       "note": "楽曲の画面"
     },
     "filter.lyrics_only": {
@@ -486,6 +1054,360 @@
       "ja": "未解禁",
       "ko": "미공개",
       "note": "楽曲の画面"
+    },
+    "history.collected": {
+      "ja": "回収",
+      "ko": "회수",
+      "note": "現地で聴いた公演の数の見出し"
+    },
+    "history.collected_live": {
+      "ja": "現地回収",
+      "ko": "현장 회수",
+      "note": "曲の詳細"
+    },
+    "history.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}回",
+      "ko": "{count}회",
+      "note": "曲の詳細"
+    },
+    "history.empty_message": {
+      "ja": "この曲がライブで披露されると、ここに記録されます。",
+      "ko": "이 곡이 라이브에서 공연되면 여기에 기록돼요.",
+      "note": "曲の詳細"
+    },
+    "history.empty_title": {
+      "ja": "披露履歴はまだありません",
+      "ko": "아직 공연 기록이 없어요",
+      "note": "曲の詳細"
+    },
+    "history.first": {
+      "ja": "初披露",
+      "ko": "첫 공연",
+      "note": "曲の詳細"
+    },
+    "history.last": {
+      "ja": "最終披露",
+      "ko": "마지막 공연",
+      "note": "曲の詳細"
+    },
+    "history.list": {
+      "ja": "ライブ披露履歴",
+      "ko": "라이브 공연 기록",
+      "note": "曲の詳細"
+    },
+    "history.performed": {
+      "ja": "披露",
+      "ko": "공연",
+      "note": "ライブで歌われた回数の見出し"
+    },
+    "history.register": {
+      "ja": "参加ライブを登録して現地回収",
+      "ko": "참가한 라이브 등록하고 현장 회수",
+      "note": "曲の詳細"
+    },
+    "history.shows_unit": {
+      "ja": "公演",
+      "ko": "회",
+      "note": "回収した公演の数の後ろに付く単位"
+    },
+    "history.singer_times": {
+      "args": [
+        {
+          "name": "times",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "ja": "{times}回 ／ 全{total}回",
+      "ko": "{times}회 / 전체 {total}회",
+      "note": "曲の詳細"
+    },
+    "history.singers": {
+      "ja": "この曲を歌った人",
+      "ko": "이 곡을 부른 사람",
+      "note": "曲の詳細"
+    },
+    "history.singers_note": {
+      "ja": "セトリに残っている歌唱の集計です。分母は上の「総披露」と同じ回数です。",
+      "ko": "세트리스트에 남은 가창을 집계했어요. 전체 횟수는 위의 ‘총 공연’과 같아요.",
+      "note": "曲の詳細"
+    },
+    "history.times": {
+      "ja": "披露回数",
+      "ko": "공연 횟수",
+      "note": "曲の詳細"
+    },
+    "history.together": {
+      "ja": "同じ公演で歌われた曲",
+      "ko": "같은 공연에서 부른 곡",
+      "note": "曲の詳細"
+    },
+    "history.together_count": {
+      "args": [
+        {
+          "name": "together",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "ja": "いっしょに{together}公演 ／ 全{total}公演",
+      "ko": "함께 부른 공연 {together}회 / 전체 {total}회",
+      "note": "曲の詳細"
+    },
+    "history.together_note": {
+      "ja": "同じ公演に両方あった公演数です (1 公演で 2 回歌っても 1 公演)。次のライブで一緒に来るとは限りません。",
+      "ko": "두 곡을 모두 부른 공연 수예요 (한 공연에서 두 번 불러도 1회). 다음 라이브에도 함께 나온다는 뜻은 아니에요.",
+      "note": "曲の詳細"
+    },
+    "history.total": {
+      "ja": "総披露",
+      "ko": "총 공연",
+      "note": "ライブで歌われた回数の合計"
+    },
+    "info.artist": {
+      "ja": "アーティスト",
+      "ko": "아티스트",
+      "note": "曲の詳細"
+    },
+    "info.composer_arranger": {
+      "ja": "作曲 / 編曲",
+      "ko": "작곡 / 편곡",
+      "note": "曲の詳細"
+    },
+    "info.duration": {
+      "ja": "再生時間",
+      "ko": "재생 시간",
+      "note": "曲の長さ"
+    },
+    "info.kana": {
+      "ja": "よみ",
+      "ko": "읽는 법",
+      "note": "曲名の読み"
+    },
+    "info.live_singers": {
+      "ja": "ライブ歌唱歴",
+      "ko": "라이브 가창 기록",
+      "note": "ライブでこの曲を歌ったアイドル"
+    },
+    "info.note": {
+      "ja": "この曲の補足",
+      "ko": "이 곡의 보충 설명",
+      "note": "曲の詳細"
+    },
+    "info.note_fix": {
+      "ja": "直す",
+      "ko": "수정",
+      "note": "補足を直すボタン"
+    },
+    "info.note_prompt": {
+      "ja": "「◯周年記念楽曲」「アニメ◯話の挿入歌」など、この曲の由来を 1 文で",
+      "ko": "‘◯주년 기념곡’, ‘애니메이션 ◯화 삽입곡’처럼 이 곡의 유래를 한 문장으로",
+      "note": "曲の詳細"
+    },
+    "info.related": {
+      "ja": "関連楽曲",
+      "ko": "관련 곡",
+      "note": "曲の詳細"
+    },
+    "info.title": {
+      "ja": "楽曲情報",
+      "ko": "곡 정보",
+      "note": "曲の詳細"
+    },
+    "info.type": {
+      "ja": "タイプ",
+      "ko": "종류",
+      "note": "ソロ・ユニットなどの曲の種類"
+    },
+    "info.variants": {
+      "ja": "別バージョン",
+      "ko": "다른 버전",
+      "note": "曲の詳細"
+    },
+    "karaoke.close": {
+      "ja": "カラオケモードを閉じる",
+      "ko": "노래방 모드 닫기",
+      "note": "曲の詳細"
+    },
+    "karaoke.hint": {
+      "ja": "行をタップ: いまこの行 ／ 左右スワイプ: 0.1秒ずらす",
+      "ko": "줄 탭: 지금 이 줄 / 좌우로 쓸기: 0.1초 옮기기",
+      "note": "曲の詳細"
+    },
+    "karaoke.listen_denied": {
+      "ja": "マイクが使えないので、タップで合わせます",
+      "ko": "마이크를 쓸 수 없어서 탭으로 맞춰요",
+      "note": "曲の詳細"
+    },
+    "karaoke.listen_done": {
+      "ja": "耳で合わせました",
+      "ko": "소리를 듣고 맞췄어요",
+      "note": "曲の詳細"
+    },
+    "karaoke.listen_failed": {
+      "ja": "聞き取れませんでした",
+      "ko": "소리를 알아듣지 못했어요",
+      "note": "曲の詳細"
+    },
+    "karaoke.listen_fixing": {
+      "ja": "聞いて直しています",
+      "ko": "들으면서 맞추고 있어요",
+      "note": "曲の詳細"
+    },
+    "karaoke.listen_not_yet": {
+      "ja": "まだ聞き取れません",
+      "ko": "아직 소리를 알아듣지 못했어요",
+      "note": "曲の詳細"
+    },
+    "karaoke.listen_other": {
+      "ja": "別の曲が聞こえます",
+      "ko": "다른 곡이 들려요",
+      "note": "曲の詳細"
+    },
+    "karaoke.listen_unavailable": {
+      "ja": "耳では合わせられません。タップで合わせます",
+      "ko": "소리로는 맞출 수 없어요. 탭으로 맞춰요",
+      "note": "曲の詳細"
+    },
+    "karaoke.listening": {
+      "ja": "耳で合わせています",
+      "ko": "소리를 듣고 맞추는 중이에요",
+      "note": "マイクで曲を聞いて位置を合わせる"
+    },
+    "karaoke.nudged": {
+      "args": [
+        {
+          "name": "offset",
+          "type": "string"
+        }
+      ],
+      "ja": "{offset}ずらしました",
+      "ko": "{offset} 옮겼어요",
+      "note": "offset は「+0.1秒」など"
+    },
+    "karaoke.part_lines": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}行",
+      "ko": "{count}줄",
+      "note": "その人が歌う行の数"
+    },
+    "karaoke.parts_note": {
+      "ja": "選んだ人の行に「あなた」が付き、歌い出しの前に秒数を数えます。",
+      "ko": "고른 사람의 줄에 ‘나’가 붙고, 노래가 시작되기 전에 초를 세요.",
+      "note": "曲の詳細"
+    },
+    "karaoke.parts_title": {
+      "ja": "誰のパートを歌う?",
+      "ko": "누구 파트를 부를까요?",
+      "note": "曲の詳細"
+    },
+    "karaoke.pause": {
+      "ja": "止める",
+      "ko": "멈추기",
+      "note": "曲の詳細"
+    },
+    "karaoke.paused": {
+      "ja": "止めています",
+      "ko": "멈춰 있어요",
+      "note": "曲の詳細"
+    },
+    "karaoke.pick_part": {
+      "ja": "歌うパートを選ぶ",
+      "ko": "부를 파트 고르기",
+      "note": "曲の詳細"
+    },
+    "karaoke.pin": {
+      "ja": "この行で合わせる",
+      "ko": "이 줄로 맞추기",
+      "note": "曲の詳細"
+    },
+    "karaoke.reset": {
+      "ja": "はじめから合わせ直す",
+      "ko": "처음부터 다시 맞추기",
+      "note": "曲の詳細"
+    },
+    "karaoke.resume": {
+      "ja": "続ける",
+      "ko": "계속하기",
+      "note": "曲の詳細"
+    },
+    "karaoke.resync.a11y": {
+      "ja": "いまこの行として合わせ直す",
+      "ko": "지금 이 줄로 다시 맞추기",
+      "note": "読み上げ"
+    },
+    "karaoke.synced": {
+      "ja": "この行に合わせました",
+      "ko": "이 줄에 맞췄어요",
+      "note": "曲の詳細"
+    },
+    "karaoke.synced_rate": {
+      "ja": "この行に合わせて、速さも直しました",
+      "ko": "이 줄에 맞추고 빠르기도 고쳤어요",
+      "note": "曲の詳細"
+    },
+    "karaoke.tap_subtitle": {
+      "ja": "選んだ行が始まった瞬間に",
+      "ko": "고른 줄이 시작되는 순간에",
+      "note": "曲の詳細"
+    },
+    "karaoke.tap_title": {
+      "ja": "歌い出しでタップ",
+      "ko": "노래가 시작될 때 탭",
+      "note": "曲の詳細"
+    },
+    "karaoke.title": {
+      "ja": "カラオケモード",
+      "ko": "노래방 모드",
+      "note": "曲の詳細"
+    },
+    "karaoke.you": {
+      "args": [
+        {
+          "name": "names",
+          "type": "string"
+        }
+      ],
+      "ja": "あなた: {names}",
+      "ko": "나: {names}",
+      "note": "自分が歌うパートのアイドル"
+    },
+    "like.add": {
+      "ja": "ここ好き",
+      "ko": "여기 좋아",
+      "note": "歌詞の好きな行に付ける印"
+    },
+    "like.everyone": {
+      "ja": "みんなのここ好き",
+      "ko": "모두의 ‘여기 좋아’",
+      "note": "行ごとの「ここ好き」の多さを表す帯の見出し"
+    },
+    "like.hint": {
+      "ja": "好きな行をダブルタップで「ここ好き」。長押しでその部分へのリンクを共有",
+      "ko": "좋아하는 줄을 두 번 탭하면 ‘여기 좋아’를 남겨요. 길게 눌러 그 부분의 링크를 공유할 수 있어요",
+      "note": "曲の詳細"
+    },
+    "like.remove": {
+      "ja": "ここ好きを外す",
+      "ko": "‘여기 좋아’ 해제",
+      "note": "歌詞の行に付けた「ここ好き」を外す"
     },
     "list.ask_chatgpt": {
       "ja": "ChatGPTに聞く",
@@ -646,6 +1568,16 @@
       "ko": "(해제해도 0곡)",
       "note": "楽曲の画面"
     },
+    "lyric.closed_message": {
+      "ja": "歌詞の投稿は、アイドルマスターシリーズのオリジナル曲だけ受け付けています。",
+      "ko": "아이돌마스터 시리즈의 오리지널 곡 가사만 올릴 수 있어요.",
+      "note": "曲の詳細"
+    },
+    "lyric.closed_title": {
+      "ja": "この曲は歌詞の投稿の対象外です",
+      "ko": "이 곡은 가사를 올릴 수 없어요",
+      "note": "曲の詳細"
+    },
     "lyric.confirm": {
       "ja": "確認",
       "ko": "확인",
@@ -665,6 +1597,16 @@
       "ja": "投稿できるもの・できないもの",
       "ko": "게시할 수 있는 것·없는 것",
       "note": "楽曲の画面"
+    },
+    "lyric.invite_message": {
+      "ja": "CD の歌詞カードなどを見て、この曲の歌詞を入力してください。送った歌詞はすぐに公開され、運営があとから確認します。",
+      "ko": "CD 가사집 등을 보고 이 곡의 가사를 입력해 주세요. 보낸 가사는 바로 공개되고 운영진이 나중에 확인해요.",
+      "note": "曲の詳細"
+    },
+    "lyric.invite_title": {
+      "ja": "歌詞を募集しています",
+      "ko": "가사를 모으고 있어요",
+      "note": "曲の詳細"
     },
     "lyric.line_footer": {
       "ja": "直した行はすぐに公開され、運営があとから確認します。この行のタイミング・パート分け・コールはそのまま残ります。",
@@ -764,7 +1706,7 @@
     },
     "lyric.scan_check": {
       "ja": "写真から読んだ字は、形の似た別の字 (嵐→風 など) になっていることがあります。送る前に 1 行ずつ見直してください。",
-      "ko": "사진에서 읽은 글자는 모양이 비슷한 다른 글자(嵐→風 등)로 바뀌어 있을 수 있어요. 보내기 전에 한 줄씩 확인해 주세요.",
+      "ko": "사진에서 읽은 글자는 모양이 비슷한 다른 글자 (嵐→風 등)로 바뀌어 있을 수 있어요. 보내기 전에 한 줄씩 확인해 주세요.",
       "note": "楽曲の画面"
     },
     "lyric.scan_failed": {
@@ -876,6 +1818,88 @@
       "ko": "가사",
       "note": "楽曲の画面"
     },
+    "lyrics_tab.draft": {
+      "ja": "下書き（未公開）。この表示は管理者のみ",
+      "ko": "초안 (비공개). 관리자에게만 보여요",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.empty_message": {
+      "ja": "この曲の歌詞はまだ登録されていません。",
+      "ko": "이 곡의 가사가 아직 등록되지 않았어요.",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.empty_title": {
+      "ja": "歌詞はまだありません",
+      "ko": "아직 가사가 없어요",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.extend_share": {
+      "ja": "ここまで範囲を広げる",
+      "ko": "여기까지 범위 넓히기",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.failed": {
+      "ja": "歌詞を表示できません",
+      "ko": "가사를 표시할 수 없어요",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.quiz_line.a11y": {
+      "ja": "クイズで出題された行",
+      "ko": "퀴즈에 출제된 줄",
+      "note": "読み上げ"
+    },
+    "lyrics_tab.quiz_part": {
+      "ja": "クイズで出題された箇所",
+      "ko": "퀴즈에 출제된 부분",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.section.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "セクション: {name}",
+      "ko": "섹션: {name}",
+      "note": "name は「サビ」など。読み上げ"
+    },
+    "lyrics_tab.share_line": {
+      "ja": "この行へのリンクを共有",
+      "ko": "이 줄 링크 공유",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.share_link": {
+      "ja": "この部分へのリンク",
+      "ko": "이 부분의 링크",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.share_more": {
+      "ja": "ほかの行をタップで範囲を広げる",
+      "ko": "다른 줄을 탭하면 범위가 넓어져요",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.sign_in": {
+      "ja": "歌詞の表示にはログインが必要です",
+      "ko": "가사를 보려면 로그인해야 해요",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.sign_in_message": {
+      "ja": "ログインすると、登録済みの曲の歌詞を表示できます。",
+      "ko": "로그인하면 등록된 곡의 가사를 볼 수 있어요.",
+      "note": "曲の詳細"
+    },
+    "lyrics_tab.source": {
+      "args": [
+        {
+          "name": "source",
+          "type": "string"
+        }
+      ],
+      "ja": "出典: {source}",
+      "ko": "출처: {source}",
+      "note": "曲の詳細"
+    },
     "note": {
       "ja": "補足",
       "ko": "보충 설명",
@@ -894,7 +1918,7 @@
         }
       ],
       "ja": "補足を編集 (出典: {source})",
-      "ko": "보충 설명 편집(출처: {source})",
+      "ko": "보충 설명 편집 (출처: {source})",
       "note": "編集の記録に残る題"
     },
     "note_example": {
@@ -917,10 +1941,211 @@
       "ko": "보충 설명 쓰기",
       "note": "楽曲の画面"
     },
+    "penlight.empty_message": {
+      "ja": "あなたが思うこの曲のペンライト色を投票しませんか？",
+      "ko": "이 곡에 어울리는 펜라이트 색에 투표해 볼까요?",
+      "note": "曲の詳細"
+    },
+    "penlight.empty_title": {
+      "ja": "まだ投票がありません",
+      "ko": "아직 투표가 없어요",
+      "note": "曲の詳細"
+    },
+    "penlight.mine": {
+      "ja": "自分の投票",
+      "ko": "내 투표",
+      "note": "曲の詳細"
+    },
+    "penlight.title": {
+      "ja": "ペンライト投票",
+      "ko": "펜라이트 투표",
+      "note": "曲の詳細"
+    },
+    "penlight.total": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "この曲のペンライト色 ・ {count}票",
+      "ko": "이 곡의 펜라이트 색 ・ {count}표",
+      "note": "曲の詳細"
+    },
+    "penlight.vote": {
+      "ja": "投票する",
+      "ko": "투표하기",
+      "note": "曲の詳細"
+    },
+    "penlight.vote_color": {
+      "ja": "ペンライト色を投票",
+      "ko": "펜라이트 색 투표",
+      "note": "曲の詳細"
+    },
+    "penlight.votes_unit": {
+      "ja": "票",
+      "ko": "표",
+      "note": "数の後ろに付く単位"
+    },
     "performers": {
       "ja": "出演者",
       "ko": "출연자",
       "note": "楽曲の画面"
+    },
+    "picker.search_prompt": {
+      "ja": "曲名で検索",
+      "ko": "곡명으로 검색",
+      "note": "検索欄の薄い文字"
+    },
+    "picker.title": {
+      "ja": "曲を選択",
+      "ko": "곡 선택",
+      "note": "曲の詳細"
+    },
+    "player.add_to_playlist": {
+      "ja": "プレイリストに追加",
+      "ko": "플레이리스트에 추가",
+      "note": "曲の詳細"
+    },
+    "player.back_10": {
+      "ja": "10 秒戻す",
+      "ko": "10초 뒤로",
+      "note": "曲の詳細"
+    },
+    "player.back_5": {
+      "ja": "5 秒戻す",
+      "ko": "5초 뒤로",
+      "note": "曲の詳細"
+    },
+    "player.bar_detail.a11y": {
+      "ja": "曲の詳細を開く。下に払うと閉じる",
+      "ko": "곡 상세를 열어요. 아래로 쓸면 닫혀요",
+      "note": "読み上げ"
+    },
+    "player.bar_lyrics.a11y": {
+      "ja": "歌詞プレイヤーを開く。下に払うと閉じる",
+      "ko": "가사 플레이어를 열어요. 아래로 쓸면 닫혀요",
+      "note": "読み上げ"
+    },
+    "player.forward_10": {
+      "ja": "10 秒進める",
+      "ko": "10초 앞으로",
+      "note": "曲の詳細"
+    },
+    "player.forward_5": {
+      "ja": "5 秒進める",
+      "ko": "5초 앞으로",
+      "note": "曲の詳細"
+    },
+    "player.haptics_off": {
+      "ja": "コールで震わせる: オフ",
+      "ko": "콜에 맞춰 진동: 꺼짐",
+      "note": "曲の詳細"
+    },
+    "player.haptics_on": {
+      "ja": "コールで震わせる: オン",
+      "ko": "콜에 맞춰 진동: 켜짐",
+      "note": "曲の詳細"
+    },
+    "player.lyrics": {
+      "ja": "歌詞プレイヤー",
+      "ko": "가사 플레이어",
+      "note": "歌詞を曲に合わせて出す画面"
+    },
+    "player.next": {
+      "ja": "次の曲",
+      "ko": "다음 곡",
+      "note": "曲の詳細"
+    },
+    "player.no_lyrics": {
+      "ja": "この曲の歌詞はまだありません",
+      "ko": "이 곡은 아직 가사가 없어요",
+      "note": "曲の詳細"
+    },
+    "player.no_timing": {
+      "ja": "この曲はまだ行の時刻が記録されていないので、追従できません。",
+      "ko": "이 곡은 아직 줄마다 시각이 기록되지 않아서 가사가 따라가지 않아요.",
+      "note": "曲の詳細"
+    },
+    "player.pause": {
+      "ja": "一時停止",
+      "ko": "일시 정지",
+      "note": "曲の詳細"
+    },
+    "player.pip_start": {
+      "ja": "ピクチャ・イン・ピクチャで歌詞を出す",
+      "ko": "화면 속 화면으로 가사 보기",
+      "note": "曲の詳細"
+    },
+    "player.pip_stop": {
+      "ja": "ピクチャ・イン・ピクチャを終える",
+      "ko": "화면 속 화면 끝내기",
+      "note": "曲の詳細"
+    },
+    "player.play": {
+      "ja": "再生",
+      "ko": "재생",
+      "note": "曲の詳細"
+    },
+    "player.previous": {
+      "ja": "前の曲",
+      "ko": "이전 곡",
+      "note": "曲の詳細"
+    },
+    "player.stop": {
+      "ja": "停止",
+      "ko": "정지",
+      "note": "曲の詳細"
+    },
+    "player.together": {
+      "ja": "一緒に",
+      "ko": "함께",
+      "note": "歌詞をそのまま一緒に歌うコール。小さい窓に出る"
+    },
+    "queue.autoplay": {
+      "ja": "自動再生",
+      "ko": "자동 재생",
+      "note": "曲の詳細"
+    },
+    "queue.autoplay_off": {
+      "ja": "自動再生: オフ",
+      "ko": "자동 재생: 꺼짐",
+      "note": "曲の詳細"
+    },
+    "queue.autoplay_off_note": {
+      "ja": "積んだ曲で終わります",
+      "ko": "대기 중인 곡까지만 재생해요",
+      "note": "曲の詳細"
+    },
+    "queue.autoplay_on": {
+      "ja": "自動再生: オン",
+      "ko": "자동 재생: 켜짐",
+      "note": "曲の詳細"
+    },
+    "queue.autoplay_on_note": {
+      "ja": "終わったら似た曲を続けて流します",
+      "ko": "끝나면 비슷한 곡을 이어서 재생해요",
+      "note": "曲の詳細"
+    },
+    "queue.skip_to.a11y": {
+      "ja": "この曲へ送る",
+      "ko": "이 곡으로 넘기기",
+      "note": "読み上げ"
+    },
+    "queue.title": {
+      "ja": "次に流れる曲",
+      "ko": "다음에 재생할 곡",
+      "note": "曲の詳細"
+    },
+    "save": {
+      "ja": "保存",
+      "ko": "저장",
+      "note": "曲の詳細"
+    },
+    "save_failed": {
+      "ja": "保存できませんでした",
+      "ko": "저장하지 못했어요",
+      "note": "失敗の見出し"
     },
     "search.examples": {
       "ja": "こんな探し方も",
@@ -931,6 +2156,17 @@
       "ja": "最近",
       "ko": "최근",
       "note": "楽曲の画面"
+    },
+    "singers_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count} 名",
+      "ko": "{count}명",
+      "note": "歌唱者の人数"
     },
     "song": {
       "ja": "曲",
@@ -952,6 +2188,92 @@
       "ko": "공식 사이트 URL 등",
       "note": "楽曲の画面"
     },
+    "structure.finish": {
+      "ja": "行の編集を終了",
+      "ko": "줄 편집 끝내기",
+      "note": "曲の詳細"
+    },
+    "structure.hint": {
+      "ja": "語をタップすると、その語の前で行を切り離します。行の右下の鎖のボタンで次の行とくっつけます。歌詞の文字は変わりません。",
+      "ko": "단어를 탭하면 그 단어 앞에서 줄을 나눠요. 줄 오른쪽 아래의 사슬 버튼을 누르면 다음 줄과 합쳐요. 가사의 글자는 바뀌지 않아요.",
+      "note": "曲の詳細"
+    },
+    "structure.join_next": {
+      "ja": "次の行とくっつける",
+      "ko": "다음 줄과 합치기",
+      "note": "曲の詳細"
+    },
+    "structure.ruby_base": {
+      "args": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "ja": "「{text}」",
+      "ko": "‘{text}’",
+      "note": "読み仮名を付ける字の候補"
+    },
+    "structure.ruby_base_now": {
+      "args": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "ja": "「{text}」(いま)",
+      "ko": "‘{text}’ (현재)",
+      "note": "いま読み仮名が付いている字"
+    },
+    "structure.ruby_base_title": {
+      "args": [
+        {
+          "name": "reading",
+          "type": "string"
+        }
+      ],
+      "ja": "「{reading}」を振る字",
+      "ko": "‘{reading}’ 달 글자",
+      "note": "読み仮名を付ける漢字を選ぶ窓の題"
+    },
+    "structure.ruby_off": {
+      "args": [
+        {
+          "name": "reading",
+          "type": "string"
+        }
+      ],
+      "ja": "「{reading}」をルビにしない",
+      "ko": "‘{reading}’ 루비 해제",
+      "note": "読み仮名を普通の文字に戻す"
+    },
+    "structure.ruby_on": {
+      "args": [
+        {
+          "name": "reading",
+          "type": "string"
+        }
+      ],
+      "ja": "「{reading}」をルビにする",
+      "ko": "‘{reading}’ 루비로 표시",
+      "note": "括弧の中の読みを漢字の上に出す"
+    },
+    "structure.ruby_pick": {
+      "args": [
+        {
+          "name": "reading",
+          "type": "string"
+        }
+      ],
+      "ja": "「{reading}」を振る字を選ぶ",
+      "ko": "‘{reading}’ 달 글자 고르기",
+      "note": "読み仮名を付ける漢字を選ぶ"
+    },
+    "structure.start": {
+      "ja": "歌詞の行を直す・区切る",
+      "ko": "가사 줄 고치기·나누기",
+      "note": "曲の詳細"
+    },
     "tag": {
       "ja": "タグ",
       "ko": "태그",
@@ -961,6 +2283,276 @@
       "ja": "回",
       "ko": "회",
       "note": "披露の回数の単位"
+    },
+    "timing.all_singers": {
+      "ja": "全員を選ぶ",
+      "ko": "전원 고르기",
+      "note": "曲の詳細"
+    },
+    "timing.brush.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}で塗る",
+      "ko": "{name} 파트로 칠하기",
+      "note": "読み上げ"
+    },
+    "timing.cursor_done": {
+      "ja": "最後まで記録しました。行をタップすると、そこから押し直せます。",
+      "ko": "끝까지 기록했어요. 줄을 탭하면 거기부터 다시 누를 수 있어요.",
+      "note": "曲の詳細"
+    },
+    "timing.cursor_empty": {
+      "ja": "まだ時刻がありません",
+      "ko": "아직 시각이 없어요",
+      "note": "曲の詳細"
+    },
+    "timing.cursor_next": {
+      "ja": "次の行にする",
+      "ko": "다음 줄로",
+      "note": "曲の詳細"
+    },
+    "timing.cursor_overwrite": {
+      "ja": "記録済み・押すと上書き",
+      "ko": "기록됨·누르면 덮어써요",
+      "note": "曲の詳細"
+    },
+    "timing.cursor_previous": {
+      "ja": "前の行にする",
+      "ko": "이전 줄로",
+      "note": "曲の詳細"
+    },
+    "timing.cursor_title": {
+      "ja": "次に記録する行",
+      "ko": "다음에 기록할 줄",
+      "note": "曲の詳細"
+    },
+    "timing.discard": {
+      "ja": "保存せずに閉じる",
+      "ko": "저장하지 않고 닫기",
+      "note": "曲の詳細"
+    },
+    "timing.discard_title": {
+      "ja": "保存せずに閉じますか？",
+      "ko": "저장하지 않고 닫을까요?",
+      "note": "曲の詳細"
+    },
+    "timing.done": {
+      "ja": "最後まで記録しました",
+      "ko": "끝까지 기록했어요",
+      "note": "曲の詳細"
+    },
+    "timing.earlier": {
+      "ja": "-0.1秒",
+      "ko": "-0.1초",
+      "note": "曲の詳細"
+    },
+    "timing.erase_aside.a11y": {
+      "args": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "ja": "括弧の中「{text}」を消す",
+      "ko": "괄호 안 “{text}” 지우기",
+      "note": "読み上げ"
+    },
+    "timing.erase_call.a11y": {
+      "args": [
+        {
+          "name": "call",
+          "type": "string"
+        }
+      ],
+      "ja": "コール「{call}」の所を消す",
+      "ko": "“{call}” 콜 부분 지우기",
+      "note": "読み上げ"
+    },
+    "timing.erase_line": {
+      "ja": "行まるごと消す",
+      "ko": "줄 전체 지우기",
+      "note": "曲の詳細"
+    },
+    "timing.eraser": {
+      "ja": "消しゴム",
+      "ko": "지우개",
+      "note": "曲の詳細"
+    },
+    "timing.hint_band": {
+      "ja": "帯をタップして選ぶと、前後に寄せられます。地をなぞって戻すと、そこから押し直せます。",
+      "ko": "띠를 탭해서 고르면 앞뒤로 옮길 수 있어요. 빈 곳을 쓸어 되돌리면 거기부터 다시 누를 수 있어요.",
+      "note": "曲の詳細"
+    },
+    "timing.hint_calls": {
+      "ja": "コールをタップして選ぶと、前後に寄せられます。",
+      "ko": "콜을 탭해서 고르면 앞뒤로 옮길 수 있어요.",
+      "note": "曲の詳細"
+    },
+    "timing.hint_lines": {
+      "ja": "行をタップすると、その行から記録します。押すたびに次の行へ進みます。",
+      "ko": "줄을 탭하면 그 줄부터 기록해요. 누를 때마다 다음 줄로 넘어가요.",
+      "note": "曲の詳細"
+    },
+    "timing.hint_parts_list": {
+      "ja": "行をタップして選び、語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。もう一度で外れます。",
+      "ko": "줄을 탭해서 고른 뒤 단어를 탭하거나 쓸고, 또는 괄호·콜 표시나 붓으로 칠해요. 한 번 더 하면 지워져요.",
+      "note": "曲の詳細"
+    },
+    "timing.hint_parts_live": {
+      "ja": "いま歌っている行を塗ります。過ぎた行はタップするとそこへ戻って聴き直せます。語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。",
+      "ko": "지금 부르는 줄을 칠해요. 지나간 줄은 탭하면 그곳으로 돌아가 다시 들을 수 있어요. 단어를 탭하거나 쓸고, 또는 괄호·콜 표시나 붓으로 칠해요.",
+      "note": "曲の詳細"
+    },
+    "timing.keep_editing": {
+      "ja": "編集を続ける",
+      "ko": "계속 편집하기",
+      "note": "曲の詳細"
+    },
+    "timing.lane_parts": {
+      "ja": "パート",
+      "ko": "파트",
+      "note": "誰が歌うかを塗る段"
+    },
+    "timing.later": {
+      "ja": "+0.1秒",
+      "ko": "+0.1초",
+      "note": "曲の詳細"
+    },
+    "timing.live": {
+      "ja": "リアルタイム",
+      "ko": "실시간",
+      "note": "再生に合わせて塗る見方"
+    },
+    "timing.main": {
+      "ja": "メインに戻す",
+      "ko": "메인으로 되돌리기",
+      "note": "被せの行を主の行に戻す"
+    },
+    "timing.next_mark": {
+      "ja": "次に記録",
+      "ko": "다음 기록",
+      "note": "次に時刻を記録する行の印"
+    },
+    "timing.one_singer": {
+      "ja": "1 人に戻す",
+      "ko": "1명으로 되돌리기",
+      "note": "曲の詳細"
+    },
+    "timing.overlay": {
+      "ja": "被せにする",
+      "ko": "겹치는 줄로 바꾸기",
+      "note": "主の歌に重なって歌う行にする"
+    },
+    "timing.paint_aside.a11y": {
+      "args": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "ja": "括弧の中「{text}」を塗る",
+      "ko": "괄호 안 “{text}” 칠하기",
+      "note": "読み上げ"
+    },
+    "timing.paint_call.a11y": {
+      "args": [
+        {
+          "name": "call",
+          "type": "string"
+        }
+      ],
+      "ja": "コール「{call}」の所を塗る",
+      "ko": "“{call}” 콜 부분 칠하기",
+      "note": "読み上げ"
+    },
+    "timing.paint_line": {
+      "ja": "行まるごと塗る",
+      "ko": "줄 전체 칠하기",
+      "note": "曲の詳細"
+    },
+    "timing.press_call": {
+      "ja": "コールの頭で押す",
+      "ko": "콜이 시작될 때 누르기",
+      "note": "曲の詳細"
+    },
+    "timing.press_call_again": {
+      "ja": "コールの頭で押し直す",
+      "ko": "콜이 시작될 때 다시 누르기",
+      "note": "曲の詳細"
+    },
+    "timing.press_line": {
+      "ja": "歌い出しで押す",
+      "ko": "노래가 시작될 때 누르기",
+      "note": "曲の詳細"
+    },
+    "timing.press_line_again": {
+      "ja": "歌い出しで押し直す",
+      "ko": "노래가 시작될 때 다시 누르기",
+      "note": "曲の詳細"
+    },
+    "timing.record": {
+      "ja": "タイミングを記録する",
+      "ko": "타이밍 기록하기",
+      "note": "曲の詳細"
+    },
+    "timing.record_from.a11y": {
+      "ja": "この行から記録します",
+      "ko": "이 줄부터 기록해요",
+      "note": "読み上げ"
+    },
+    "timing.redo": {
+      "ja": "やり直す",
+      "ko": "다시 실행",
+      "note": "戻した操作をもう一度行う"
+    },
+    "timing.retake": {
+      "ja": "この行から再生して押し直す",
+      "ko": "이 줄부터 재생해서 다시 누르기",
+      "note": "曲の詳細"
+    },
+    "timing.same_as_previous": {
+      "ja": "前の行と同じ人にする",
+      "ko": "이전 줄과 같은 사람으로",
+      "note": "曲の詳細"
+    },
+    "timing.sing_together": {
+      "ja": "一緒に歌う",
+      "ko": "함께 부르기",
+      "note": "2 人以上で歌う所を塗る"
+    },
+    "timing.start": {
+      "ja": "タイミング・パートを編集",
+      "ko": "타이밍·파트 편집",
+      "note": "曲の詳細"
+    },
+    "timing.title": {
+      "ja": "タイミング編集",
+      "ko": "타이밍 편집",
+      "note": "曲の詳細"
+    },
+    "timing.to_playhead": {
+      "ja": "再生位置に合わせる",
+      "ko": "재생 위치에 맞추기",
+      "note": "曲の詳細"
+    },
+    "timing.toggle_singer.a11y": {
+      "ja": "一緒に歌う人に足す・外す",
+      "ko": "함께 부르는 사람에 추가·제외",
+      "note": "読み上げ"
+    },
+    "timing.unavailable": {
+      "ja": "タイミングを記録できません",
+      "ko": "타이밍을 기록할 수 없어요",
+      "note": "曲の詳細"
+    },
+    "timing.undo": {
+      "ja": "取り消す",
+      "ko": "실행 취소",
+      "note": "直前の操作を 1 つ戻す"
     },
     "type.all": {
       "ja": "全体曲",
@@ -987,10 +2579,41 @@
       "ko": "참고 영상 추가",
       "note": "編集の記録に残る題"
     },
+    "video.add_short": {
+      "ja": "動画",
+      "ko": "영상",
+      "note": "参考動画を足すボタン。幅が狭い"
+    },
+    "video.author": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "投稿者: {name}",
+      "ko": "올린 사람: {name}",
+      "note": "曲の詳細"
+    },
+    "video.copy_link": {
+      "ja": "リンクをコピー",
+      "ko": "링크 복사",
+      "note": "曲の詳細"
+    },
     "video.edit": {
       "ja": "参考動画を編集",
       "ko": "참고 영상 편집",
       "note": "楽曲の画面"
+    },
+    "video.empty_message": {
+      "ja": "最初の1本を投稿しませんか？",
+      "ko": "첫 영상을 올려 볼까요?",
+      "note": "曲の詳細"
+    },
+    "video.empty_title": {
+      "ja": "参考動画はまだありません",
+      "ko": "아직 참고 영상이 없어요",
+      "note": "曲の詳細"
     },
     "video.need_url": {
       "ja": "YouTube の URL を入力してください",
@@ -999,7 +2622,7 @@
     },
     "video.note": {
       "ja": "メモ (任意)",
-      "ko": "메모(선택 사항)",
+      "ko": "메모 (선택 사항)",
       "note": "楽曲の画面"
     },
     "video.note_footer": {
@@ -1028,10 +2651,26 @@
       "ko": "메모는 {max}자 이내로 입력해 주세요",
       "note": "楽曲の画面"
     },
+    "video.play_small.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "ja": "{title} を小窓で再生",
+      "ko": "{title} 작은 창에서 재생",
+      "note": "読み上げ"
+    },
     "video.post": {
       "ja": "参考動画を投稿",
       "ko": "참고 영상 올리기",
       "note": "楽曲の画面"
+    },
+    "video.post_short": {
+      "ja": "動画を投稿",
+      "ko": "영상 올리기",
+      "note": "曲の詳細"
     },
     "video.title": {
       "ja": "動画タイトル",
@@ -1058,6 +2697,92 @@
       "ja": "YouTube の watch / youtu.be / shorts / embed URL に対応。",
       "ko": "YouTube의 watch / youtu.be / shorts / embed URL을 쓸 수 있어요.",
       "note": "楽曲の画面"
+    },
+    "write.card": {
+      "ja": "カード所持の記録",
+      "ko": "카드 소장 기록",
+      "note": "保存できなかった操作の名前"
+    },
+    "write.favorite": {
+      "ja": "お気に入りの切り替え",
+      "ko": "즐겨찾기 전환",
+      "note": "保存できなかった操作の名前"
+    },
+    "write.like": {
+      "ja": "ここ好きの記録",
+      "ko": "‘여기 좋아’ 기록",
+      "note": "保存できなかった操作の名前"
+    },
+    "writer.blog": {
+      "ja": "ブログ",
+      "ko": "블로그",
+      "note": "曲の詳細"
+    },
+    "writer.current.a11y": {
+      "args": [
+        {
+          "name": "id",
+          "type": "string"
+        }
+      ],
+      "ja": "書き手の ID、{id}",
+      "ko": "글쓴이 ID, {id}",
+      "note": "読み上げ"
+    },
+    "writer.failed": {
+      "ja": "ID を決められませんでした",
+      "ko": "ID를 정하지 못했어요",
+      "note": "曲の詳細"
+    },
+    "writer.id": {
+      "ja": "書き手の ID",
+      "ko": "작성자 ID",
+      "note": "曲の詳細"
+    },
+    "writer.message": {
+      "ja": "ブログを書くと、あなたのページができます。そのページの住所になる ID です。",
+      "ko": "블로그를 쓰면 내 페이지가 생겨요. 그 페이지의 주소가 되는 ID예요.",
+      "note": "曲の詳細"
+    },
+    "writer.message_publish": {
+      "ja": "ブログを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。",
+      "ko": "블로그를 공개하면 내 페이지가 생겨요. 그 페이지의 주소가 될 ID를 정해 주세요.",
+      "note": "曲の詳細"
+    },
+    "writer.none.a11y": {
+      "ja": "書き手の ID はまだありません",
+      "ko": "아직 글쓴이 ID가 없어요",
+      "note": "読み上げ"
+    },
+    "writer.point_change": {
+      "ja": "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です",
+      "ko": "정한 뒤 한 번은 바로 바꿀 수 있어요. 그다음부터는 30일에 한 번이에요",
+      "note": "曲の詳細"
+    },
+    "writer.point_later": {
+      "ja": "あとで決めてもかまいません。ブログを初めて公開するときに、もう一度聞きます",
+      "ko": "나중에 정해도 괜찮아요. 블로그를 처음 공개할 때 다시 물어봐요",
+      "note": "曲の詳細"
+    },
+    "writer.point_url": {
+      "ja": "あなたの書き手のページの住所 (URL) になり、ページの名前の下にも出ます",
+      "ko": "내 글쓴이 페이지의 주소 (URL)가 되고, 페이지 이름 아래에도 표시돼요",
+      "note": "曲の詳細"
+    },
+    "writer.title": {
+      "ja": "書き手の ID を決める",
+      "ko": "글쓴이 ID 정하기",
+      "note": "ブログを書く人の ID"
+    },
+    "writer.title_change": {
+      "ja": "書き手の ID を変える",
+      "ko": "글쓴이 ID 바꾸기",
+      "note": "曲の詳細"
+    },
+    "writer.title_publish": {
+      "ja": "公開の前に ID を決める",
+      "ko": "공개하기 전에 ID 정하기",
+      "note": "曲の詳細"
     }
   }
 }

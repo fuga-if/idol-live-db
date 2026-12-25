@@ -11,15 +11,15 @@ struct IntroDonHomeView: View {
     var body: some View {
         ImasPage {
             ImasMasthead("INTRO DON")
-            ImasSetupHeader(systemImage: "music.note.list", title: "イントロドン",
-                            message: "Apple Music のイントロを聴いて曲名をいち早く当てよう")
-            ImasButton(title: "ゲームをはじめる", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasSetupHeader(systemImage: "music.note.list", title: String(localized: L10n.Introdon.title),
+                            message: String(localized: L10n.Introdon.homeLead))
+            ImasButton(title: String(localized: L10n.Introdon.homeStart), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("intro_don_home.start_game")
                 showSetup = true
             }
             if authStatus != .authorized {
-                ImasNotice(kind: .warning, message: "Apple Music が未認証です",
-                           actionTitle: "Apple Music を許可する", actionSystemImage: "music.note") {
+                ImasNotice(kind: .warning, message: String(localized: L10n.Introdon.authNeeded),
+                           actionTitle: String(localized: L10n.Introdon.authAllow), actionSystemImage: "music.note") {
                     AppAnalytics.tap("intro_don_home.music_auth")
                     Task {
                         await MusicKitService.shared.requestAuthorization(includingMediaLibrary: true)
@@ -27,10 +27,10 @@ struct IntroDonHomeView: View {
                     }
                 }
             }
-            ImasSectionHeader(title: "対戦モード", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Introdon.homeBattle), tight: true)
             battleModeCard
         }
-        .navigationTitle("イントロドン")
+        .navigationTitle(String(localized: L10n.Introdon.title))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showSetup) {
             IntroGameSetupView()
@@ -48,9 +48,9 @@ struct IntroDonHomeView: View {
         ImasFeatureCard(
             eyebrow: "BATTLE MODE",
             eyebrowPenlight: false,
-            title: "友達と対戦したい方へ",
-            subtitle: "姉妹アプリ「イントロドン」でローカル・オンライン対戦ができます",
-            secondary: .init(title: "App Store で開く", systemImage: "arrow.up.right") {
+            title: String(localized: L10n.Introdon.homeBattleTitle),
+            subtitle: String(localized: L10n.Introdon.homeBattleNote),
+            secondary: .init(title: String(localized: L10n.Introdon.homeOpenStore), systemImage: "arrow.up.right") {
                 openURL(battleModeURL)
             }
         ) {

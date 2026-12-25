@@ -112,7 +112,7 @@ struct ImasQuietSingingMatrix: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(member.name)
-                .accessibilityValue("\(member.songCount) 曲")
+                .accessibilityValue(String(localized: L10n.Design.songsCountA11y(count: Int(member.songCount))))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }

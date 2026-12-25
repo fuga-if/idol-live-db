@@ -13,6 +13,7 @@
     <string name="articles_empty_title_tag">이 태그의 글이 아직 없어요</string>
     <string name="articles_empty_title_term">이 말의 글이 아직 없어요</string>
     <string name="articles_empty_title_unit">이 유닛의 글이 아직 없어요</string>
+    <string name="articles_glossary_unit_song">곡</string>
     <string name="articles_links_linked_from">여기로 연결된 글</string>
     <string name="articles_links_related">같은 말로 이어진 글</string>
     <string name="articles_load_error_action">다시 시도</string>

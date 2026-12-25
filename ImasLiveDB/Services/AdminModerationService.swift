@@ -24,13 +24,13 @@ enum RevertOutcome: String, Decodable, Sendable {
     /// 一覧 1 行のラベル。
     var label: String {
         switch self {
-        case .reverted: return "巻き戻し済み"
-        case .alreadyReverted: return "スキップ (revert 済み)"
-        case .skippedConflict: return "スキップ (後続編集あり)"
-        case .notFound: return "対象なし"
-        case .notApplied: return "未適用"
-        case .forbidden: return "権限なし"
-        case .failed: return "失敗"
+        case .reverted: return String(localized: L10n.Models.revertReverted)
+        case .alreadyReverted: return String(localized: L10n.Models.revertAlready)
+        case .skippedConflict: return String(localized: L10n.Models.revertConflict)
+        case .notFound: return String(localized: L10n.Models.revertNotFound)
+        case .notApplied: return String(localized: L10n.Models.revertNotApplied)
+        case .forbidden: return String(localized: L10n.Models.revertForbidden)
+        case .failed: return String(localized: L10n.Models.revertFailed)
         }
     }
 

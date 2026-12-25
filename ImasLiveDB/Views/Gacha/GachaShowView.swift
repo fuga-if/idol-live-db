@@ -70,12 +70,12 @@ struct GachaShowView: View {
                 .onTapGesture { if phase == .tour { start() } }
             VStack {
                 HStack {
-                    QuizStageRoundButton(systemImage: "xmark", label: "閉じる") { close(nil) }
+                    QuizStageRoundButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose)) { close(nil) }
                     Spacer()
-                    Text(items.count == 1 ? "称号ガチャ" : "\(items.count) DRAW").font(QS.mono(12)).tracking(1.4)
+                    Text(items.count == 1 ? String(localized: L10n.Gacha.title) : "\(items.count) DRAW").font(QS.mono(12)).tracking(1.4)
                         .foregroundStyle(QS.dim)
                     Spacer()
-                    Button("スキップ") { skip() }
+                    Button(String(localized: L10n.Gacha.showSkip)) { skip() }
                         .font(QS.text(14, weight: .bold)).foregroundStyle(QS.dim)
                         .frame(minWidth: 44, minHeight: 44)
                         .opacity(phase == .result ? 0 : 1)
@@ -83,7 +83,7 @@ struct GachaShowView: View {
                 .padding(.horizontal, DS.sp5)
                 Spacer()
                 if phase == .tour {
-                    ImasGachaCueText(text: "タップで開演", cue: cue)
+                    ImasGachaCueText(text: String(localized: L10n.Gacha.showTapToStart), cue: cue)
                         .padding(.bottom, DS.sp9)
                         .allowsHitTesting(false)
                 }
@@ -94,7 +94,7 @@ struct GachaShowView: View {
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                             .id(i)
                     }
-                    QuizStagePrimaryButton(title: items.count == 1 ? "めくる" : "\(items.count)枚めくる") {
+                    QuizStagePrimaryButton(title: items.count == 1 ? String(localized: L10n.Gacha.showFlip) : String(localized: L10n.Gacha.showFlipCount(count: items.count))) {
                         Task { await flipAll() }
                     }
                     .padding(.horizontal, DS.sp6).padding(.bottom, DS.sp5)
@@ -114,9 +114,9 @@ struct GachaShowView: View {
     private var result: some View {
         VStack(spacing: DS.sp5) {
             HStack {
-                QuizStageRoundButton(systemImage: "xmark", label: "閉じる") { close(nil) }
+                QuizStageRoundButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose)) { close(nil) }
                 Spacer()
-                Text("称号ガチャ").font(QS.text(15, weight: .bold)).foregroundStyle(QS.ink)
+                Text(String(localized: L10n.Gacha.title)).font(QS.text(15, weight: .bold)).foregroundStyle(QS.ink)
                 Spacer()
                 Color.clear.frame(width: 44, height: 44)
             }
@@ -159,15 +159,15 @@ struct GachaShowView: View {
                 if items.count == 1, let again {
                     ImasGachaDrawButtons(buttons: [again], surface: .stage, again: true) { close($0) }
                 }
-                QuizStageSecondaryButton(title: "称号を見る") { stopPreview(); showTitles = true }
+                QuizStageSecondaryButton(title: String(localized: L10n.Gacha.showSeeTitles)) { stopPreview(); showTitles = true }
                 if items.count != 1, let again {
                     ImasGachaDrawButtons(buttons: [again], surface: .stage, again: true) { close($0) }
                 }
             }
-            Text(items.count == 1 ? "残り \(request.response.draw.balance)pt" : "あと\(request.response.draw.balance)pt")
+            Text(items.count == 1 ? String(localized: L10n.Gacha.showBalanceOne(count: request.response.draw.balance)) : String(localized: L10n.Gacha.showBalanceMany(count: request.response.draw.balance)))
                 .font(QS.text(12)).foregroundStyle(QS.dim)
             if store.isWorn(items[0].ownedTitle), items.count == 1 {
-                Text("名刺に付けました").font(QS.text(12, weight: .bold)).foregroundStyle(QS.ink)
+                Text(String(localized: L10n.Gacha.showWorn)).font(QS.text(12, weight: .bold)).foregroundStyle(QS.ink)
             }
         }
     }

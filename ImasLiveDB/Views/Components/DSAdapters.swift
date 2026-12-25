@@ -20,7 +20,7 @@ extension ImasBrandPicker.Option {
 extension ImasBrandPicker {
     /// ブランドの並びから組む。
     @MainActor init(brands: [Brand], selection: Binding<Set<String>>, includesAll: Bool = true,
-                    allLabel: String = "全て", allowsMultiple: Bool = true, layout: Layout = .grid) {
+                    allLabel: String = String(localized: L10n.Components.all), allowsMultiple: Bool = true, layout: Layout = .grid) {
         self.init(options: brands.map { ImasBrandPicker.Option(brand: $0) }, selection: selection,
                   includesAll: includesAll, allLabel: allLabel, allowsMultiple: allowsMultiple, layout: layout)
     }

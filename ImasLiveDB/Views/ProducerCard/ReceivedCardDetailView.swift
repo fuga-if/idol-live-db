@@ -57,8 +57,8 @@ struct ReceivedCardDetailView: View {
                 photoSection(row)
             } else if loaded {
                 ImasCard {
-                    ImasEmptyState(.failed, title: "名刺を読めませんでした",
-                                   message: "新しい版のアプリで作られた名刺かもしれません。アプリを最新にすると読めることがあります。")
+                    ImasEmptyState(.failed, title: String(localized: L10n.ProducerCard.receiveFailed),
+                                   message: String(localized: L10n.ProducerCard.detailFailedMessage))
                 }
             } else {
                 ImasInlineLoading()
@@ -73,17 +73,17 @@ struct ReceivedCardDetailView: View {
         }
         #endif
       }
-        .navigationTitle(card?.name ?? "名刺")
+        .navigationTitle(card?.name ?? String(localized: L10n.ProducerCard.detailTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button { pickingShow = true } label: { Label("受け取った公演を変える", systemImage: "ticket") }
-                    Button(role: .destructive) { confirmDelete = true } label: { Label("この名刺を削除", systemImage: "trash") }
+                    Button { pickingShow = true } label: { Label(String(localized: L10n.ProducerCard.detailChangeShow), systemImage: "ticket") }
+                    Button(role: .destructive) { confirmDelete = true } label: { Label(String(localized: L10n.ProducerCard.detailDelete), systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
-                .accessibilityLabel("その他")
+                .accessibilityLabel(String(localized: L10n.ProducerCard.detailMoreA11y))
             }
         }
         .sheet(item: $sheet) { dest in
@@ -96,19 +96,19 @@ struct ReceivedCardDetailView: View {
                 Task { await changeShow(option) }
             }
         }
-        .imasConfirmDestructive("この名刺を削除しますか？", isPresented: $confirmDelete,
-                                message: "名刺入れから消えます。写真と受け取った画像も消えます。") {
+        .imasConfirmDestructive(String(localized: L10n.ProducerCard.detailDeleteConfirm), isPresented: $confirmDelete,
+                                message: String(localized: L10n.ProducerCard.detailDeleteMessage)) {
             Task { await delete() }
         }
-        .confirmationDialog("この時の名刺に戻しますか？", isPresented: Binding(
+        .confirmationDialog(String(localized: L10n.ProducerCard.detailRestoreConfirm), isPresented: Binding(
             get: { restoringMeeting != nil }, set: { if !$0 { restoringMeeting = nil } }
         ), titleVisibility: .visible, presenting: restoringMeeting) { meeting in
-            Button("この時の名刺に戻す") { Task { await restore(meeting) } }
-            Button("キャンセル", role: .cancel) {}
+            Button(String(localized: L10n.ProducerCard.detailRestore)) { Task { await restore(meeting) } }
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
         } message: { meeting in
-            Text("名前やリンクなどの中身を \(meeting.date) に受け取った名刺に戻します。写真と担当の画像は今のままです。")
+            Text(String(localized: L10n.ProducerCard.detailRestoreMessage(date: meeting.date)))
         }
-        .imasErrorAlert("名刺を直せませんでした", message: $error)
+        .imasErrorAlert(String(localized: L10n.ProducerCard.detailSaveFailed), message: $error)
         .task { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .producerCardsChanged)) { _ in
             Task { await load() }
@@ -124,20 +124,20 @@ struct ReceivedCardDetailView: View {
         let sharedShows = common?.sharedShowIds ?? []
         let first = sharedShows.first.flatMap { directory.shows[$0] }
         let received = row.showId.flatMap { directory.shows[$0] }
-        ImasSection("あなたとの共通点") {
+        ImasSection(String(localized: L10n.ProducerCard.commonTitle)) {
             ImasCardList {
-                ImasValueRow(key: "同じ担当", value: sharedNames.isEmpty ? "なし" : sharedNames.joined(separator: "・"))
+                ImasValueRow(key: String(localized: L10n.ProducerCard.commonOshi), value: sharedNames.isEmpty ? String(localized: L10n.ProducerCard.commonNone) : sharedNames.joined(separator: "・"))
                     .environment(\.imasRowPosition, .first)
-                ImasValueRow(key: "同じ公演にいた", value: "\(sharedShows.count)回", monospaced: true)
+                ImasValueRow(key: String(localized: L10n.ProducerCard.commonShows), value: String(localized: L10n.ProducerCard.commonTimes(count: sharedShows.count)), monospaced: true)
                     .environment(\.imasRowPosition, .following)
                 if let first {
-                    showRow(key: "はじめて同じ会場", show: first, value: "\(first.date.prefix(4)) · \(first.label)")
+                    showRow(key: String(localized: L10n.ProducerCard.commonFirstVenue), show: first, value: "\(first.date.prefix(4)) · \(first.label)")
                 }
                 if let received {
-                    showRow(key: "受け取った公演", show: received, value: received.label)
+                    showRow(key: String(localized: L10n.ProducerCard.receivedShow), show: received, value: received.label)
                 } else {
                     Button { pickingShow = true } label: {
-                        ImasValueRow(key: "受け取った公演", value: "選ぶ", isLink: true)
+                        ImasValueRow(key: String(localized: L10n.ProducerCard.receivedShow), value: String(localized: L10n.ProducerCard.detailPick), isLink: true)
                     }
                     .buttonStyle(.imasRow)
                     .environment(\.imasRowPosition, .following)
@@ -165,21 +165,21 @@ struct ReceivedCardDetailView: View {
     @ViewBuilder
     private var meetingsSection: some View {
         if !meetings.isEmpty, let row {
-            ImasSection("会った記録") {
+            ImasSection(String(localized: L10n.ProducerCard.detailMeetings)) {
                 ImasCardList {
                     ForEach(Array(meetings.enumerated()), id: \.element.id) { index, meeting in
                         let show = meeting.showId.flatMap { directory.shows[$0] }
                         if index > 0 { ImasRowDivider(inset: DS.sp4) }
                         ImasStubRow(
                             date: ImasStubDate(meeting.date),
-                            title: show?.label ?? "公演に紐づかない",
+                            title: show?.label ?? String(localized: L10n.ProducerCard.detailNoShow),
                             subtitle: meeting.viaLabel,
                             badges: [meeting.badge.map { ImasBadgeSpec(text: $0, kind: .positive) },
                                      meeting.ordinalLabel.map { ImasBadgeSpec(text: $0, kind: .neutral) }]
                                 .compactMap { $0 }
                         )
                         if cardMeetingRestorable(meetingPayload: meeting.payload, currentPayload: row.payload) {
-                            ImasActionRow(title: "この時の名刺に戻す", systemImage: "arrow.uturn.backward") {
+                            ImasActionRow(title: String(localized: L10n.ProducerCard.detailRestore), systemImage: "arrow.uturn.backward") {
                                 restoringMeeting = meeting
                             }
                             .environment(\.imasRowPosition, .following)
@@ -193,9 +193,9 @@ struct ReceivedCardDetailView: View {
     // MARK: - メモ
 
     private func memoSection(_ row: ReceivedProducerCard) -> some View {
-        ImasSection("メモ", actionTitle: "編集", actionSystemImage: "pencil", onAction: { editingMemo = row }) {
+        ImasSection(String(localized: L10n.ProducerCard.memo), actionTitle: String(localized: L10n.Common.actionEdit), actionSystemImage: "pencil", onAction: { editingMemo = row }) {
             ImasCard {
-                Text(row.memo ?? "どこで会ったか・何を話したかを残しておけます。")
+                Text(row.memo ?? String(localized: L10n.ProducerCard.detailMemoEmpty))
                     .imasText(row.memo == nil ? .note : .body)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -208,7 +208,7 @@ struct ReceivedCardDetailView: View {
     private func photoSection(_ row: ReceivedProducerCard) -> some View {
         let photos = ProducerCardFiles.Side.allCases.compactMap { ProducerCardFiles.photoURL(cardId: row.id, side: $0) }
         if !photos.isEmpty {
-            ImasSection("紙の名刺", footer: "写真は端末の中だけに置いています。") {
+            ImasSection(String(localized: L10n.ProducerCard.paper), footer: String(localized: L10n.ProducerCard.detailPhotoFooter)) {
                 VStack(spacing: DS.Space.gap) {
                     ForEach(photos, id: \.self) { url in
                         ImasCard(style: .inset) {
@@ -219,7 +219,7 @@ struct ReceivedCardDetailView: View {
                                     DS.surface2.aspectRatio(91.0 / 55.0, contentMode: .fit)
                                 }
                             }
-                            .accessibilityLabel("紙の名刺の写真")
+                            .accessibilityLabel(String(localized: L10n.ProducerCard.detailPhotoA11y))
                         }
                     }
                 }

@@ -35,7 +35,7 @@ struct PerformerDetailSheet: View {
                     absentSection
                 }
             }
-            .navigationTitle("歌唱者")
+            .navigationTitle(String(localized: L10n.Events.creditRolePerformers))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
         }
@@ -47,7 +47,7 @@ struct PerformerDetailSheet: View {
     /// 頭: 印字 (何の一覧か・何人か) と曲名。
     private var header: some View {
         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-            ImasMasthead("SINGERS", "\(performers.count) 名")
+            ImasMasthead("SINGERS", String(localized: L10n.Songs.singersCount(count: performers.count)))
             Text(songTitle)
                 .imasText(.sectionTitle)
                 .fixedSize(horizontal: false, vertical: true)

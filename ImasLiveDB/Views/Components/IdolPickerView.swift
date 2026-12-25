@@ -15,7 +15,7 @@ struct IdolPickerView: View {
 
     /// ナビバーのタイトル。ツールバー項目が最大 4 つ並ぶので **短く** すること
     /// (長いと iOS が「アイド…」のように省略する)。
-    var title: String = "アイドル"
+    var title: String = String(localized: L10n.Idols.listTabIdols)
     var mode: Mode = .multi
     /// 呼び出し元が既に持っているアイドル配列。空なら自力でロードする。
     var idols: [Idol] = []
@@ -38,7 +38,7 @@ struct IdolPickerView: View {
     @AppStorage("idol_picker_mode") private var displayModeRaw: String = IdolListMode.grid.rawValue
 
     init(
-        title: String = "アイドル",
+        title: String = String(localized: L10n.Idols.listTabIdols),
         mode: Mode = .multi,
         idols: [Idol] = [],
         selected: Set<String> = [],
@@ -158,7 +158,7 @@ struct IdolPickerView: View {
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .searchable(text: $query, prompt: "アイドル名 / CV名で検索")
+            .searchable(text: $query, prompt: String(localized: L10n.Components.idolPickerSearchPrompt))
             .sheet(isPresented: $showUnitPicker) {
                 UnitMemberAddPicker { addedIdolIds in
                     selection.formUnion(addedIdolIds)
@@ -179,7 +179,7 @@ struct IdolPickerView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("キャンセル") { dismiss() }
+            Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
@@ -188,7 +188,7 @@ struct IdolPickerView: View {
             } label: {
                 Image(systemName: displayMode == .grid ? "list.bullet" : "square.grid.3x2")
             }
-            .accessibilityLabel(displayMode == .grid ? "リスト表示" : "グリッド表示")
+            .accessibilityLabel(displayMode == .grid ? String(localized: L10n.Units.listViewModeListA11y) : String(localized: L10n.Units.listViewModeGridA11y))
         }
         if mode == .multi {
             if exactCount == nil {
@@ -198,11 +198,11 @@ struct IdolPickerView: View {
                     } label: {
                         Image(systemName: "person.3.fill")
                     }
-                    .accessibilityLabel("ユニットから追加")
+                    .accessibilityLabel(String(localized: L10n.Components.idolPickerAddFromUnit))
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("決定") {
+                Button(String(localized: L10n.Components.pickerCommit)) {
                     AppAnalytics.tap("idol_picker.commit")
                     onCommit(selection)
                     dismiss()
@@ -218,10 +218,10 @@ struct IdolPickerView: View {
             Spacer()
             ImasEmptyState(
                 systemImage: "magnifyingglass",
-                title: "見つかりません",
+                title: String(localized: L10n.Components.pickerEmpty),
                 message: query.isEmpty
-                    ? "このブランドに該当するアイドルがいません"
-                    : "「\(query)」に一致するアイドルがいません"
+                    ? String(localized: L10n.Components.idolPickerEmptyBrand)
+                    : String(localized: L10n.Idols.listSearchEmpty(query: query))
             )
             Spacer()
         }
@@ -403,14 +403,14 @@ private struct UnitMemberAddPicker: View {
                 // アイドルの側と同じ理由で、絞り込みを変えたら先頭から見せる。
                 .id(IdolPickerView.filterKey(brandIds: selectedBrandIds, query: query))
             }
-            .navigationTitle("ユニットから追加")
+            .navigationTitle(String(localized: L10n.Components.idolPickerAddFromUnit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
             }
-            .searchable(text: $query, prompt: "ユニット名で検索")
+            .searchable(text: $query, prompt: String(localized: L10n.Components.unitPickerSearchPrompt))
             .task {
                 brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
                 units = (try? await AppContainer.shared.unitReading.allUnits()) ?? []

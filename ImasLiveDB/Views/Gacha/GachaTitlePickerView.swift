@@ -8,13 +8,13 @@ struct GachaTitlePickerView: View {
     var body: some View {
         ImasPage {
             ImasCardList {
-                ImasSelectableRow(title: "付けない", isSelected: store.worn == nil) {
+                ImasSelectableRow(title: String(localized: L10n.Gacha.titlesNone), isSelected: store.worn == nil) {
                     Task { await store.wear(nil); dismiss() }
                 }
             }
             if store.titlesLoaded && store.titles.isEmpty {
-                ImasEmptyState(systemImage: "ticket", title: "まだ称号がありません",
-                               message: "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります")
+                ImasEmptyState(systemImage: "ticket", title: String(localized: L10n.Gacha.titlesEmpty),
+                               message: String(localized: L10n.Gacha.titlesEmptyNote))
             }
             ForEach(store.titleGroups, id: \.rarity) { group in
                 ImasGachaTitleGroupCard(group: group) { row in
@@ -26,7 +26,7 @@ struct GachaTitlePickerView: View {
                 }
             }
         }
-        .navigationTitle("称号")
+        .navigationTitle(String(localized: L10n.Gacha.titlesTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task { await store.refresh() }
         .imasErrorAlert(message: Binding(get: { store.errorMessage }, set: { store.errorMessage = $0 }))

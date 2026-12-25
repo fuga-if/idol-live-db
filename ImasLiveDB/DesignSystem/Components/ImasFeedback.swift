@@ -166,9 +166,9 @@ struct ImasStateContainer<Content: View, Empty: View>: View {
         case .empty:
             empty
         case .failed(let message):
-            ImasEmptyState(.failed, title: "読み込めませんでした",
-                           message: message ?? "通信状況を確かめて、もう一度試してください。",
-                           actionTitle: onRetry == nil ? nil : "もう一度", action: onRetry)
+            ImasEmptyState(.failed, title: String(localized: L10n.Design.loadFailedTitle),
+                           message: message ?? String(localized: L10n.Design.loadFailedMessage),
+                           actionTitle: onRetry == nil ? nil : String(localized: L10n.Design.loadFailedAction), action: onRetry)
         }
     }
 }
@@ -300,7 +300,7 @@ struct ImasSignInPrompt: View {
 /// 出し入れ (いつ消すか・動き) は呼び出し側が持つ。
 struct ImasUndoBar: View {
     let label: String
-    var actionTitle: String = "元に戻す"
+    var actionTitle: String = String(localized: L10n.Design.undo)
     let onUndo: () -> Void
 
     var body: some View {
@@ -326,7 +326,7 @@ extension View {
     /// (画像の一括インポートなど、割合が意味を持つ処理向け)。
     /// `blocksInteraction: false` で地を暗くせず、箱だけ浮かせる (長く走る一括処理の間も
     /// 後ろの一覧を触れたままにしたいとき。既定 (true) は今まで通り地を暗くして止める)。
-    func imasSavingOverlay(_ isSaving: Bool, label: String = "保存中", progress: Double? = nil,
+    func imasSavingOverlay(_ isSaving: Bool, label: String = String(localized: L10n.Common.statusSaving), progress: Double? = nil,
                            blocksInteraction: Bool = true) -> some View {
         overlay {
             if isSaving {
@@ -352,7 +352,7 @@ extension View {
     }
 
     /// 操作の失敗を知らせる。題は「〇〇できませんでした」、本文に理由。
-    func imasErrorAlert(_ title: String = "保存できませんでした", message: Binding<String?>) -> some View {
+    func imasErrorAlert(_ title: String = String(localized: L10n.Design.saveFailed), message: Binding<String?>) -> some View {
         alert(title, isPresented: Binding(
             get: { message.wrappedValue != nil },
             set: { if !$0 { message.wrappedValue = nil } }
@@ -365,7 +365,7 @@ extension View {
 
     /// 消す前の確認。題は「〇〇を削除しますか？」、破壊のボタンは「削除」。
     /// `style: .alert` で中央のアラートにする (アカウント削除など、取り消せない重い操作)。
-    func imasConfirmDestructive(_ title: String, isPresented: Binding<Bool>, actionTitle: String = "削除",
+    func imasConfirmDestructive(_ title: String, isPresented: Binding<Bool>, actionTitle: String = String(localized: L10n.Design.delete),
                                 message: String? = nil, style: ImasConfirmDestructiveStyle = .confirmationDialog,
                                 action: @escaping () -> Void) -> some View {
         Group {
@@ -373,14 +373,14 @@ extension View {
             case .confirmationDialog:
                 confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible) {
                     Button(actionTitle, role: .destructive, action: action)
-                    Button("キャンセル", role: .cancel) {}
+                    Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
                 } message: {
                     if let message { Text(message) }
                 }
             case .alert:
                 alert(title, isPresented: isPresented) {
                     Button(actionTitle, role: .destructive, action: action)
-                    Button("キャンセル", role: .cancel) {}
+                    Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
                 } message: {
                     if let message { Text(message) }
                 }

@@ -41,7 +41,7 @@ struct SetlistEditView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("セトリ編集")
+                .navigationTitle(String(localized: L10n.Events.setlistEditTitle))
                 .navigationBarTitleDisplayMode(.inline)
                 .imasSheetToolbar(.edit(
                     canSave: !isSaving,
@@ -63,11 +63,11 @@ struct SetlistEditView: View {
                     }
                 }
                 .imasSavingOverlay(isSaving)
-                .imasErrorAlert("エラー", message: $errorMessage)
+                .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
                 .editRequestSentAlert(isPresented: $requestSent, onDismiss: { dismiss() })
                 .imasConfirmDestructive(
-                    "セトリを全削除しますか?", isPresented: $showClearConfirm, actionTitle: "削除する",
-                    message: "この公演のセトリ \(initialItemIds.count) 件をすべて削除します。 この操作は取り消せません。"
+                    String(localized: L10n.Events.setlistEditClearTitle), isPresented: $showClearConfirm, actionTitle: String(localized: L10n.Events.editDelete),
+                    message: String(localized: L10n.Events.setlistEditClearMessage(count: initialItemIds.count))
                 ) {
                     Task { await save() }
                 }
@@ -84,7 +84,7 @@ struct SetlistEditView: View {
                 .sheet(item: $castPickerForRowId) { wrapper in
                     if let idx = rows.firstIndex(where: { $0.id == wrapper.id }) {
                         IdolPickerView(
-                            title: "出演者",
+                            title: String(localized: L10n.Events.setlistEditPerformers),
                             idols: allIdols,
                             selected: rows[idx].castIds
                         ) { newSelection in
@@ -122,11 +122,11 @@ struct SetlistEditView: View {
                 }
 
                 Section {
-                    ImasActionRow(title: "曲を追加", systemImage: "plus.circle.fill") {
+                    ImasActionRow(title: String(localized: L10n.Events.setlistEditAddSong), systemImage: "plus.circle.fill") {
                         AppAnalytics.tap("setlist_edit.add_song")
                         let newRow = EditableSetlistRow(
                             songId: "",
-                            songTitle: "(曲を選択)",
+                            songTitle: String(localized: L10n.Events.setlistEditPickSong),
                             section: nil,
                             castIds: []
                         )
@@ -168,7 +168,7 @@ struct SetlistEditView: View {
             idolById = Dictionary(uniqueKeysWithValues: allIdols.map { ($0.id, $0) })
             isLoading = false
         } catch {
-            errorMessage = "セトリ読み込み失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Events.setlistEditLoadFailed(reason: error.localizedDescription))
             isLoading = false
         }
     }
@@ -184,7 +184,7 @@ struct SetlistEditView: View {
         // 1. 検証
         for (i, row) in rows.enumerated() {
             if row.songId.isEmpty {
-                errorMessage = "\(i + 1) 行目: 曲が未選択"
+                errorMessage = String(localized: L10n.Events.setlistEditSongMissing(line: i + 1))
                 return
             }
         }
@@ -239,7 +239,7 @@ struct SetlistEditView: View {
             Logger.database.notice("setlist_edit_saved show=\(show.id, privacy: .public) items=\(newItems.count) performers=\(newPerformers.count) delItems=\(deletedItemNames.count) delPerf=\(deletedPerformerNames.count)")
             dismiss()
         } catch {
-            errorMessage = "保存失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSaveFailedShort(reason: error.localizedDescription))
         }
     }
 
@@ -350,13 +350,23 @@ private struct SetlistEditRow: View {
     let onPickSong: () -> Void
     let onPickCasts: () -> Void
 
+    /// 保存値 (日本語のまま)。画面に出す名前は `sectionLabels`。
     private let sections = ["本編", "アンコール", "MC", "ダブルアンコール"]
+    /// `sections` と同じ並び。
+    private var sectionLabels: [String] {
+        [
+            String(localized: L10n.Events.setlistMainSection),
+            String(localized: L10n.Events.setlistEncore),
+            "MC",
+            String(localized: L10n.Events.setlistDoubleEncore),
+        ]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
             Button(action: onPickSong) {
                 ImasRow(
-                    title: row.songId.isEmpty ? "(曲を選択)" : row.songTitle,
+                    title: row.songId.isEmpty ? String(localized: L10n.Events.setlistEditPickSong) : row.songTitle,
                     leading: .icon("music.note", tone: .neutral),
                     trailing: .chevron,
                     density: .compact,
@@ -367,14 +377,14 @@ private struct SetlistEditRow: View {
             }
             .buttonStyle(.imasRow)
 
-            ImasSegmented(labels: sections, selection: Binding(
+            ImasSegmented(labels: sectionLabels, selection: Binding(
                 get: { sections.firstIndex(of: row.section ?? "本編") ?? 0 },
                 set: { row.section = (sections[$0] == "本編") ? nil : sections[$0] }
             ))
 
             Button(action: onPickCasts) {
                 ImasRow(
-                    title: row.castIds.isEmpty ? "(出演者なし — タップで追加)" : performerNames(),
+                    title: row.castIds.isEmpty ? String(localized: L10n.Events.setlistEditNoPerformers) : performerNames(),
                     leading: .icon("person.2", tone: .neutral),
                     trailing: .chevron,
                     density: .compact,

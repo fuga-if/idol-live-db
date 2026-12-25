@@ -17,10 +17,9 @@ struct ForceUpdateView: View {
             ScrollView {
                 ImasEmptyState(
                     systemImage: "arrow.down.app",
-                    title: "アプリの更新が必要です",
-                    message: "このバージョンは使えなくなりました。App Store で最新版に更新してください。"
-                        + "端末に保存しているデータは、更新しても消えません。",
-                    actionTitle: "App Store を開く",
+                    title: String(localized: L10n.AppShell.forceUpdateTitle),
+                    message: String(localized: L10n.AppShell.forceUpdateMessage),
+                    actionTitle: String(localized: L10n.AppShell.forceUpdateOpenStore),
                     action: { UIApplication.shared.open(Self.storeURL) }
                 )
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)

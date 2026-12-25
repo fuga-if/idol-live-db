@@ -53,23 +53,23 @@ struct EventEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection("基本情報") {
+                ImasListSection(String(localized: L10n.Events.editBasic)) {
                     if let original = mode.original {
                         ImasValueRow(key: "ID", value: original.id, expandable: true, copyable: false)
                     }
-                    ImasTextFieldRow(title: "イベント名", text: $name)
-                    ImasMenuRow(title: "ブランド", options: [""] + allBrands.map(\.id), selection: $brandId) { id in
-                        id.isEmpty ? "未指定" : (allBrands.first { $0.id == id }?.name ?? id)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.editEventName), text: $name)
+                    ImasMenuRow(title: String(localized: L10n.Events.infoBrand), options: [""] + allBrands.map(\.id), selection: $brandId) { id in
+                        id.isEmpty ? String(localized: L10n.Events.editUnset) : (allBrands.first { $0.id == id }?.name ?? id)
                     }
-                    ImasMenuRow(title: "種別", options: kindOptions, selection: $kind) { k in
-                        k == .other ? "変更しない (\(unlistedKindRaw ?? ""))" : k.displayLabel
+                    ImasMenuRow(title: String(localized: L10n.Events.editKind), options: kindOptions, selection: $kind) { k in
+                        k == .other ? String(localized: L10n.Events.editKeepKind(kind: unlistedKindRaw ?? "")) : k.displayLabel
                     }
-                    ImasTextFieldRow(title: "合同ブランド (カンマ区切り)", text: $jointBrandIds)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.editJointBrands), text: $jointBrandIds)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
                 }
-                ImasListSection("チケット") {
-                    ImasTextFieldRow(title: "案内 URL (イベント全体)", text: $ticketUrl, keyboard: .URL)
+                ImasListSection(String(localized: L10n.Events.editTicket)) {
+                    ImasTextFieldRow(title: String(localized: L10n.Events.editTicketUrl), text: $ticketUrl, keyboard: .URL)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
                 }
@@ -77,9 +77,9 @@ struct EventEditView: View {
                 // 受付の日程・種別・対象公演は ticket_sales 側の個別編集 (TicketSaleEditView) に移った。
                 // 新規イベントは先に本体を保存してから (id が要る)、この画面には出さない。
                 if let original = mode.original {
-                    ImasListSection("チケット受付") {
+                    ImasListSection(String(localized: L10n.Events.infoSales)) {
                         if ticketSales.isEmpty {
-                            ImasNote("チケット受付は未登録です")
+                            ImasNote(String(localized: L10n.Events.infoSalesEmpty))
                         } else {
                             ForEach(ticketSales) { sale in
                                 Button {
@@ -109,7 +109,7 @@ struct EventEditView: View {
                                 .buttonStyle(.imasRow)
                             }
                         }
-                        ImasActionRow(title: "受付を追加", systemImage: "plus.circle") {
+                        ImasActionRow(title: String(localized: L10n.Events.infoSalesAdd), systemImage: "plus.circle") {
                             showTicketSaleCreate = true
                         }
                     }
@@ -117,7 +117,7 @@ struct EventEditView: View {
                 }
             }
             .imasForm()
-            .navigationTitle(mode.isCreate ? "イベント追加" : "イベント編集")
+            .navigationTitle(mode.isCreate ? String(localized: L10n.Events.editEventCreate) : String(localized: L10n.Events.editEventUpdate))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(
                 canSave: !isSaving && !name.trimmingCharacters(in: .whitespaces).isEmpty,
@@ -125,7 +125,7 @@ struct EventEditView: View {
                 onSave: { AppAnalytics.tap("event_edit.save"); Task { await save() } }
             ))
             .imasSavingOverlay(isSaving)
-            .imasErrorAlert("エラー", message: $errorMessage)
+            .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .editRequestSentAlert(isPresented: $requestSent, onDismiss: { dismiss() })
             .task {
                 allBrands = (try? await AppContainer.shared.brandReading.brands()) ?? []
@@ -174,7 +174,7 @@ struct EventEditView: View {
 
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         guard !trimmedName.isEmpty else {
-            errorMessage = "イベント名を入力してください"
+            errorMessage = String(localized: L10n.Events.editNeedEventName)
             return
         }
 
@@ -216,7 +216,7 @@ struct EventEditView: View {
             // ローカル upsert はサーバ確定 recordName を使う (create はサーバ採番 ID)。
             let resolvedId = resp.primaryRecordName(fallback: original?.id)
             guard let id = resolvedId else {
-                errorMessage = "保存に失敗しました (ID 未確定)"
+                errorMessage = String(localized: L10n.Events.editNoId)
                 return
             }
             let saved = Event(
@@ -234,7 +234,7 @@ struct EventEditView: View {
             Logger.database.notice("event_\(mode.isCreate ? "created" : "edited", privacy: .public) id=\(id, privacy: .public)")
             dismiss()
         } catch {
-            errorMessage = "保存失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSaveFailedShort(reason: error.localizedDescription))
         }
     }
 }

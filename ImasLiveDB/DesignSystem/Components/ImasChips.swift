@@ -154,7 +154,7 @@ struct ImasRemovableChip: View {
             .contentShape(shape)
         }
         .buttonStyle(.imasPress)
-        .accessibilityLabel("\(text) を外す")
+        .accessibilityLabel(String(localized: L10n.Design.chipRemoveA11y(name: text)))
     }
 }
 
@@ -278,7 +278,7 @@ struct ImasAwardChip: View {
     let rank: Int
 
     private var isWinner: Bool { rank == 1 }
-    private var rankLabel: String { isWinner ? "優勝" : "第\(rank)位" }
+    private var rankLabel: String { isWinner ? String(localized: L10n.Design.pollRankWinner) : String(localized: L10n.Design.pollRankPlace(rank: rank)) }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: DS.rControl(DS.Size.chip), style: .continuous)
@@ -295,7 +295,7 @@ struct ImasAwardChip: View {
         .foregroundStyle(isWinner ? DS.onSys : DS.ink)
         .background(isWinner ? DS.sys : Color.clear, in: shape)
         .overlay { if !isWinner { shape.strokeBorder(DS.line, lineWidth: 1) } }
-        .accessibilityLabel("\(title) で\(rankLabel)")
+        .accessibilityLabel(String(localized: L10n.Design.pollRankA11y(title: title, rank: rankLabel)))
     }
 }
 

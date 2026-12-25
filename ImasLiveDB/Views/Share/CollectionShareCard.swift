@@ -64,11 +64,11 @@ struct CollectionShareCard: View {
 
     var body: some View {
         let palette = self.palette
-        SoloShareScaffold(palette: palette, size: size, badge: "楽曲回収率") {
+        SoloShareScaffold(palette: palette, size: size, badge: String(localized: L10n.Events.shareCollectionBadge)) {
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 16)
 
-                Text("ライブで聴けた曲")
+                Text(String(localized: L10n.Events.shareCollectionHeading))
                     .font(.imasScaled( 18, weight: .semibold))
                     .tracking(1.0)
                     .foregroundStyle(ink2)
@@ -86,7 +86,7 @@ struct CollectionShareCard: View {
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
 
-                Text("\(stats.overallCollected) / \(stats.overallTotal) 曲を回収")
+                Text(String(localized: L10n.Events.shareCollectionTotal(collected: stats.overallCollected, all: stats.overallTotal)))
                     .font(.imasScaled( 17, weight: .medium).monospacedDigit())
                     .foregroundStyle(ink2)
                     .padding(.top, DS.sp2)
@@ -121,7 +121,7 @@ struct CollectionShareCard: View {
                     .foregroundStyle(ink)
                     .lineLimit(1)
                 Spacer()
-                Text("\(line.collected)/\(line.total)曲")
+                Text(String(localized: L10n.Events.shareCollectionIdol(collected: line.collected, all: line.total)))
                     .font(.imasScaled( 15, weight: .medium).monospacedDigit())
                     .foregroundStyle(ink2)
             }
@@ -148,7 +148,7 @@ struct CollectionShareSheet: View {
     @State private var stats: CollectionShareStats?
 
     var body: some View {
-        ShareCardSheet(title: "回収率をシェア", screenName: "collection_share") {
+        ShareCardSheet(title: String(localized: L10n.Events.shareCollectionTitle), screenName: "collection_share") {
             if let stats {
                 ShareCardActionPane { size in
                     CollectionShareCard(stats: stats, size: size)

@@ -1,0 +1,696 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "gacha.error.draw" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引けませんでした。通信を確かめてもう一度どうぞ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뽑지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "gacha.error.title" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "うまくいきませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제가 생겼어요"
+          }
+        }
+      }
+    },
+    "gacha.error.wear" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺に付けられませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함에 달지 못했어요"
+          }
+        }
+      }
+    },
+    "gacha.points.title" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポイントがつくこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포인트 얻는 방법"
+          }
+        }
+      }
+    },
+    "gacha.pool.all" : {
+      "comment" : "ブランドを絞らない (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "gacha.pool.brand" : {
+      "comment" : "見出し (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드"
+          }
+        }
+      }
+    },
+    "gacha.pool.count" : {
+      "comment" : "数の見出し (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当たる候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나올 수 있는 칭호"
+          }
+        }
+      }
+    },
+    "gacha.pool.counting" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数えています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세는 중…"
+          }
+        }
+      }
+    },
+    "gacha.pool.unit" : {
+      "comment" : "当たる候補の数に付く単位 (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개"
+          }
+        }
+      }
+    },
+    "gacha.rates.by_brand" : {
+      "comment" : "ブランドを絞って引くときの値段 (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランドを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드 선택"
+          }
+        }
+      }
+    },
+    "gacha.rates.cost" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回の値段"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1회 가격"
+          }
+        }
+      }
+    },
+    "gacha.rates.cost_value" : {
+      "comment" : "1 回と 10 回の値段 (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@pt　10回 %2$@pt"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@pt · 10회 %2$@pt"
+          }
+        }
+      }
+    },
+    "gacha.rates.kinds" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出るもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나오는 칭호"
+          }
+        }
+      }
+    },
+    "gacha.rates.rarity" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レア度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레어도"
+          }
+        }
+      }
+    },
+    "gacha.rates.title" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "値段と出る割合"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가격과 확률"
+          }
+        }
+      }
+    },
+    "gacha.show.balance_many" : {
+      "comment" : "残りの P ポイント (10 回引いたとき) (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "あと%argpt"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%argpt 남음"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gacha.show.balance_one" : {
+      "comment" : "残りの P ポイント (1 回引いたとき) (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "残り %argpt"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "잔여 %argpt"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gacha.show.flip" : {
+      "comment" : "当たりを見せるボタン (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "めくる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기"
+          }
+        }
+      }
+    },
+    "gacha.show.flip_count" : {
+      "comment" : "当たりをまとめて見せるボタン (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg枚めくる"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg장 열기"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gacha.show.see_titles" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "称号を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "칭호 보기"
+          }
+        }
+      }
+    },
+    "gacha.show.skip" : {
+      "comment" : "演出を飛ばすボタン (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰기"
+          }
+        }
+      }
+    },
+    "gacha.show.tap_to_start" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップで開演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭해서 개막"
+          }
+        }
+      }
+    },
+    "gacha.show.worn" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺に付けました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함에 달았어요"
+          }
+        }
+      }
+    },
+    "gacha.sign_in" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガチャを引くにはログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가챠를 뽑으려면 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "gacha.title" : {
+      "comment" : "機能名。ポイントで引いて称号を集める (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "称号ガチャ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "칭호 가챠"
+          }
+        }
+      }
+    },
+    "gacha.titles.cancel" : {
+      "comment" : "何もせず閉じる (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "gacha.titles.collected" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集めた称号"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모은 칭호"
+          }
+        }
+      }
+    },
+    "gacha.titles.empty" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ称号がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 칭호가 없어요"
+          }
+        }
+      }
+    },
+    "gacha.titles.empty_note" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가챠를 뽑으면 곡·아이돌·유닛·공연 칭호를 얻을 수 있어요"
+          }
+        }
+      }
+    },
+    "gacha.titles.none" : {
+      "comment" : "名刺に称号を付けない (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付けない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "달지 않기"
+          }
+        }
+      }
+    },
+    "gacha.titles.take_off" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺から外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함에서 떼기"
+          }
+        }
+      }
+    },
+    "gacha.titles.title" : {
+      "comment" : "画面の題 (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "称号"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "칭호"
+          }
+        }
+      }
+    },
+    "gacha.titles.wear" : {
+      "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺に付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함에 달기"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

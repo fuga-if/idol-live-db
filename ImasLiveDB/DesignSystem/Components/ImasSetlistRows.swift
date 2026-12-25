@@ -124,7 +124,7 @@ struct ImasSetlistRow: View {
                         ImasGlowstickTally(counts: glowsticks, accessibilityLabel: glowsticksAccessibilityLabel)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint("色ごとに直す")
+                    .accessibilityHint(String(localized: L10n.Design.penlightEditA11y))
                 } else {
                     ImasGlowstickTally(counts: glowsticks, accessibilityLabel: glowsticksAccessibilityLabel)
                 }
@@ -170,7 +170,7 @@ struct ImasSetlistRow: View {
         if performers.contains(where: { $0.iconLabel != nil || $0.imageURL != nil }) {
             ImasAvatarStack(people: performers, maxVisible: 5, size: avatarSize, onTap: onSelectPerformers)
         } else if performers.count > performerLimit || (performers.isEmpty && performerSummary != nil) {
-            Text(performerSummary ?? "\(performers.count) 人").imasText(.rowSubtitle)
+            Text(performerSummary ?? String(localized: L10n.Design.performersCount(count: performers.count))).imasText(.rowSubtitle)
         } else {
             FlowLayout(spacing: 10) {
                 ForEach(performers) { p in
@@ -219,7 +219,7 @@ struct ImasSetlistRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if showsDetail, let open = detailOpener {
                 Button(action: open) {
-                    (Text("詳しく") + Text(" ") + Text(Image(systemName: "chevron.right")).font(.imasCaption2.weight(.semibold)))
+                    (Text(String(localized: L10n.Design.setlistDetails)) + Text(" ") + Text(Image(systemName: "chevron.right")).font(.imasCaption2.weight(.semibold)))
                         .font(.imasCaption2.weight(.medium))
                         .foregroundStyle(DS.ink3)
                         .padding(.vertical, 4)
@@ -228,7 +228,7 @@ struct ImasSetlistRow: View {
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
-                .accessibilityHint("歌唱者の一覧を開く")
+                .accessibilityHint(String(localized: L10n.Design.setlistOpenSingersA11y))
             }
         }
     }
@@ -367,8 +367,8 @@ struct ImasForecastRow: View {
     /// 「予想する」の押し場所。nil なら出さない。
     var onVote: (() -> Void)? = nil
     /// 投票ボタンの文言 (お題の投票は「投票する」、予想は既定の「予想する」)。
-    var voteLabel: String = "予想する"
-    var votedLabel: String = "予想した"
+    var voteLabel: String = String(localized: L10n.Design.forecastVote)
+    var votedLabel: String = String(localized: L10n.Design.forecastVoted)
     /// 読み上げだけ見た目の文言と変えたいとき (お題の投票はトグルなので「投票」「投票を取消」)。
     /// nil なら見た目の文言 (`voteLabel`/`votedLabel`) をそのまま読む。
     var voteAccessibilityLabel: String? = nil
@@ -513,7 +513,7 @@ struct ImasForecastRow: View {
         case let .probability(p):
             ImasMetric(value: "\(Int((p * 100).rounded()))", unit: "%", size: .medium, emphasized: rank <= 3)
         case let .votes(n, _):
-            ImasMetric(value: "\(n)", unit: "票", size: .medium, emphasized: rank <= 3)
+            ImasMetric(value: "\(n)", unit: String(localized: L10n.Design.unitVotes), size: .medium, emphasized: rank <= 3)
         case .hidden:
             EmptyView()
         }
@@ -582,6 +582,6 @@ struct ImasPreviewOverlay: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isPlaying ? "試聴を止める" : "試聴する")
+        .accessibilityLabel(isPlaying ? String(localized: L10n.Design.previewStopA11y) : String(localized: L10n.Design.previewPlayA11y))
     }
 }

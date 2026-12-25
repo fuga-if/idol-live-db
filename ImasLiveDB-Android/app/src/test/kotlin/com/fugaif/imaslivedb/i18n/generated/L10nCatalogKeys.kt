@@ -48,6 +48,7 @@ object L10nCatalogKeys {
         L10nCatalogSample("articles.empty.title.tag", "articles_empty_title_tag", listOf("ja", "ko"), "", { L10n.Articles.emptyTitleTag }, mapOf("ja" to "このタグの記事はまだありません", "ko" to "이 태그의 글이 아직 없어요")),
         L10nCatalogSample("articles.empty.title.term", "articles_empty_title_term", listOf("ja", "ko"), "", { L10n.Articles.emptyTitleTerm }, mapOf("ja" to "この言葉の記事はまだありません", "ko" to "이 말의 글이 아직 없어요")),
         L10nCatalogSample("articles.empty.title.unit", "articles_empty_title_unit", listOf("ja", "ko"), "", { L10n.Articles.emptyTitleUnit }, mapOf("ja" to "このユニットの記事はまだありません", "ko" to "이 유닛의 글이 아직 없어요")),
+        L10nCatalogSample("articles.glossary.unit_song", "articles_glossary_unit_song", listOf("ja", "ko"), "", { L10n.Articles.glossaryUnitSong }, mapOf("ja" to "曲", "ko" to "곡")),
         L10nCatalogSample("articles.links.linked_from", "articles_links_linked_from", listOf("ja", "ko"), "", { L10n.Articles.linksLinkedFrom }, mapOf("ja" to "ここにリンクしている記事", "ko" to "여기로 연결된 글")),
         L10nCatalogSample("articles.links.related", "articles_links_related", listOf("ja", "ko"), "", { L10n.Articles.linksRelated }, mapOf("ja" to "同じ言葉につながる記事", "ko" to "같은 말로 이어진 글")),
         L10nCatalogSample("articles.load_error.action", "articles_load_error_action", listOf("ja", "ko"), "", { L10n.Articles.loadErrorAction }, mapOf("ja" to "もう一度", "ko" to "다시 시도")),

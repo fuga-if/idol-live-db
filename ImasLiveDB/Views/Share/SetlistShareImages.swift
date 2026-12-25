@@ -29,8 +29,8 @@ enum SetlistShareTheme: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .light: "白"
-        case .dark: "黒"
+        case .light: String(localized: L10n.Events.shareSetlistLight)
+        case .dark: String(localized: L10n.Events.shareSetlistDark)
         }
     }
 

@@ -203,7 +203,7 @@
     },
     "edit.aliases": {
       "ja": "別名 (カンマ区切り)",
-      "ko": "별명(쉼표로 구분)",
+      "ko": "별명 (쉼표로 구분)",
       "note": "アイドルの画面",
       "platforms": [
         "ios"
@@ -211,7 +211,7 @@
     },
     "edit.attribute": {
       "ja": "属性 (cute/cool/passion 等)",
-      "ko": "속성(cute/cool/passion 등)",
+      "ko": "속성 (cute/cool/passion 등)",
       "note": "アイドルの画面",
       "platforms": [
         "ios"
@@ -227,7 +227,7 @@
     },
     "edit.birthday": {
       "ja": "誕生日 (MM-DD)",
-      "ko": "생일(MM-DD)",
+      "ko": "생일 (MM-DD)",
       "note": "アイドルの画面",
       "platforms": [
         "ios"
@@ -251,7 +251,7 @@
     },
     "edit.color": {
       "ja": "カラー (#hex)",
-      "ko": "컬러(#hex)",
+      "ko": "컬러 (#hex)",
       "note": "アイドルの画面",
       "platforms": [
         "ios"
@@ -259,7 +259,7 @@
     },
     "edit.debut_date": {
       "ja": "実装日 (YYYY-MM-DD)",
-      "ko": "실장일(YYYY-MM-DD)",
+      "ko": "실장일 (YYYY-MM-DD)",
       "note": "ゲームに登場した日",
       "platforms": [
         "ios"

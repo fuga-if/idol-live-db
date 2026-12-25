@@ -73,21 +73,21 @@ struct TicketSaleEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection("基本情報") {
+                ImasListSection(String(localized: L10n.Events.editBasic)) {
                     if let original {
                         ImasValueRow(key: "ID", value: original.id, expandable: true)
                     }
-                    ImasTextFieldRow(title: "受付名 (例: 最速先行抽選)", text: $name)
-                    ImasMenuRow(title: "種別", options: Self.kinds, selection: $kind, label: kindLabel)
-                    ImasStepperRow(title: "並び順", value: $sortOrder, range: 0...999)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.saleEditName), text: $name)
+                    ImasMenuRow(title: String(localized: L10n.Events.editKind), options: Self.kinds, selection: $kind, label: kindLabel)
+                    ImasStepperRow(title: String(localized: L10n.Events.editSortOrder), value: $sortOrder, range: 0...999)
                 }
 
                 ImasListSection(
-                    "対象公演",
-                    footer: selectedShowIds.isEmpty ? "未選択 = 全公演が対象" : "\(selectedShowIds.count) 公演を選択中"
+                    String(localized: L10n.Events.saleEditShows),
+                    footer: selectedShowIds.isEmpty ? String(localized: L10n.Events.saleEditAllShows) : String(localized: L10n.Events.saleEditSelectedShows(count: selectedShowIds.count))
                 ) {
                     if eventShows.isEmpty {
-                        ImasNote("公演が未登録です")
+                        ImasNote(String(localized: L10n.Events.saleEditNoShows))
                     } else {
                         ForEach(eventShows) { show in
                             ImasSelectableRow(
@@ -100,26 +100,26 @@ struct TicketSaleEditView: View {
                     }
                 }
 
-                ImasListSection("日程", footer: "YYYY-MM-DD、または時刻つき YYYY-MM-DD HH:MM。1 つも入力が無いと保存できません。") {
-                    ImasTextFieldRow(title: "受付開始", text: $startsAt)
+                ImasListSection(String(localized: L10n.Events.saleEditDates), footer: String(localized: L10n.Events.saleEditDatesFooter)) {
+                    ImasTextFieldRow(title: String(localized: L10n.Events.saleEditStarts), text: $startsAt)
                         .autocapitalization(.none).autocorrectionDisabled()
-                    ImasTextFieldRow(title: "申込締切", text: $endsAt)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.saleEditEnds), text: $endsAt)
                         .autocapitalization(.none).autocorrectionDisabled()
-                    ImasTextFieldRow(title: "当落発表", text: $resultAt)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.saleEditResult), text: $resultAt)
                         .autocapitalization(.none).autocorrectionDisabled()
                 }
 
-                ImasListSection("リンク・補足") {
-                    ImasTextFieldRow(title: "申込 URL", text: $url, keyboard: .URL)
+                ImasListSection(String(localized: L10n.Events.saleEditLinks)) {
+                    ImasTextFieldRow(title: String(localized: L10n.Events.saleEditUrl), text: $url, keyboard: .URL)
                         .autocapitalization(.none).autocorrectionDisabled()
-                    ImasTextFieldRow(title: "出典 URL (必須)", text: $sourceUrl, keyboard: .URL)
+                    ImasTextFieldRow(title: String(localized: L10n.Events.saleEditSourceUrl), text: $sourceUrl, keyboard: .URL)
                         .autocapitalization(.none).autocorrectionDisabled()
-                    ImasTextAreaRow(text: $note, prompt: "補足")
+                    ImasTextAreaRow(text: $note, prompt: String(localized: L10n.Events.editNote))
                 }
 
                 if original != nil {
                     ImasListSection {
-                        ImasActionRow(title: "この受付を削除", kind: .destructive) {
+                        ImasActionRow(title: String(localized: L10n.Events.saleEditDelete), kind: .destructive) {
                             showDeleteConfirm = true
                         }
                         .disabled(isSaving)
@@ -127,7 +127,7 @@ struct TicketSaleEditView: View {
                 }
             }
             .imasForm()
-            .navigationTitle(isCreate ? "受付を追加" : "受付を編集")
+            .navigationTitle(isCreate ? String(localized: L10n.Events.infoSalesAdd) : String(localized: L10n.Events.saleEditUpdate))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(
                 canSave: !isSaving && !name.trimmingCharacters(in: .whitespaces).isEmpty,
@@ -135,10 +135,10 @@ struct TicketSaleEditView: View {
                 onSave: { AppAnalytics.tap("ticket_sale_edit.save"); Task { await save() } }
             ))
             .imasSavingOverlay(isSaving)
-            .imasErrorAlert("エラー", message: $errorMessage)
+            .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .imasConfirmDestructive(
-                "この受付を削除しますか?", isPresented: $showDeleteConfirm, actionTitle: "削除する",
-                message: "「\(name)」を削除します。この操作は取り消せません。"
+                String(localized: L10n.Events.saleEditDeleteConfirmTitle), isPresented: $showDeleteConfirm, actionTitle: String(localized: L10n.Events.editDelete),
+                message: String(localized: L10n.Events.saleEditDeleteConfirmMessage(name: name))
             ) {
                 Task { await delete() }
             }
@@ -239,7 +239,7 @@ struct TicketSaleEditView: View {
                 return
             }
             guard let id = resp.primaryRecordName(fallback: original?.id) else {
-                errorMessage = "保存に失敗しました (ID 未確定)"
+                errorMessage = String(localized: L10n.Events.editNoId)
                 return
             }
             let saved = TicketSaleRecord(
@@ -251,7 +251,7 @@ struct TicketSaleEditView: View {
             Logger.database.notice("ticket_sale_\(isCreate ? "created" : "edited", privacy: .public) id=\(id, privacy: .public)")
             dismiss()
         } catch {
-            errorMessage = "保存失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSaveFailedShort(reason: error.localizedDescription))
         }
     }
 
@@ -271,7 +271,7 @@ struct TicketSaleEditView: View {
             Logger.database.notice("ticket_sale_deleted id=\(original.id, privacy: .public)")
             dismiss()
         } catch {
-            errorMessage = "削除失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Events.editDeleteFailed(reason: error.localizedDescription))
         }
     }
 }

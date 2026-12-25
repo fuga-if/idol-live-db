@@ -41,6 +41,6 @@ struct TagSelectChip: View {
             action: action
         )
         .accessibilityLabel(tag.name)
-        .accessibilityHint(isApplied ? "追加済み" : (isSelected ? "選択中" : "タップで追加"))
+        .accessibilityHint(isApplied ? String(localized: L10n.Tags.chipAdded) : (isSelected ? String(localized: L10n.Tags.chipSelected) : String(localized: L10n.Tags.chipAddHint)))
     }
 }

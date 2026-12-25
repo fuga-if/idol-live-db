@@ -30,6 +30,8 @@ object L10nArticles {
     val emptyTitleTerm: DisplayText get() = DisplayText.Res(R.string.articles_empty_title_term)
     /** このユニットの記事はまだありません — 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) */
     val emptyTitleUnit: DisplayText get() = DisplayText.Res(R.string.articles_empty_title_unit)
+    /** 曲 — タグが付いた曲の数のすぐ後ろに付く単位 */
+    val glossaryUnitSong: DisplayText get() = DisplayText.Res(R.string.articles_glossary_unit_song)
     /** ここにリンクしている記事 — 記事の下の節 */
     val linksLinkedFrom: DisplayText get() = DisplayText.Res(R.string.articles_links_linked_from)
     /** 同じ言葉につながる記事 — 記事の下の節 */

@@ -1,0 +1,643 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "tags",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "activity.attached": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "「{name}」タグが付きました",
+      "ko": "“{name}” 태그가 달렸어요",
+      "note": "タグの画面"
+    },
+    "activity.empty.any": {
+      "ja": "タグを付けると、ここに反映されます。",
+      "ko": "태그를 달면 여기에 표시돼요.",
+      "note": "タグの画面"
+    },
+    "activity.empty.idol": {
+      "ja": "アイドルにタグを付けると、ここに反映されます。",
+      "ko": "아이돌에 태그를 달면 여기에 표시돼요.",
+      "note": "タグの画面"
+    },
+    "activity.empty.song": {
+      "ja": "曲にタグを付けると、ここに反映されます。",
+      "ko": "곡에 태그를 달면 여기에 표시돼요.",
+      "note": "タグの画面"
+    },
+    "activity.empty.title": {
+      "ja": "まだ動きがありません",
+      "ko": "아직 활동이 없어요",
+      "note": "タグの画面"
+    },
+    "activity.loading_idol": {
+      "ja": "アイドルを読み込み中",
+      "ko": "아이돌 불러오는 중",
+      "note": "タグの画面"
+    },
+    "activity.loading_song": {
+      "ja": "曲を読み込み中",
+      "ko": "곡 불러오는 중",
+      "note": "タグの画面"
+    },
+    "activity.recent": {
+      "ja": "最近つけられたタグ",
+      "ko": "최근 달린 태그",
+      "note": "タグの画面"
+    },
+    "activity.recent_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "直近{count}件",
+      "ko": "최근 {count}건",
+      "note": "タグの画面"
+    },
+    "activity.rise_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}件",
+      "ko": "{count}건",
+      "note": "タグの画面"
+    },
+    "activity.rise_name": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "「{name}」",
+      "ko": "“{name}”",
+      "note": "タグが急増中の行。name はタグの名前"
+    },
+    "activity.rising": {
+      "ja": "タグが急増中",
+      "ko": "태그 급증",
+      "note": "タグの画面"
+    },
+    "activity.tab_idol": {
+      "ja": "アイドル",
+      "ko": "아이돌",
+      "note": "切り替え (曲 / アイドル)"
+    },
+    "activity.tab_song": {
+      "ja": "曲",
+      "ko": "곡",
+      "note": "切り替え (曲 / アイドル)"
+    },
+    "activity.total_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "累計{count}",
+      "ko": "누적 {count}",
+      "note": "タグの画面"
+    },
+    "activity.trending": {
+      "ja": "伸びてるタグ",
+      "ko": "뜨는 태그",
+      "note": "タグの画面"
+    },
+    "attach.detach_failed": {
+      "ja": "外せなかったものがあります",
+      "ko": "떼지 못한 태그가 있어요",
+      "note": "タグの画面"
+    },
+    "attach.failed": {
+      "ja": "タグを付けられませんでした",
+      "ko": "태그를 달지 못했어요",
+      "note": "タグの画面"
+    },
+    "attach.title": {
+      "ja": "タグを付ける",
+      "ko": "태그 달기",
+      "note": "タグを付ける相手を選ぶ画面の題"
+    },
+    "attach.undo": {
+      "ja": "元に戻す",
+      "ko": "되돌리기",
+      "note": "タグの画面"
+    },
+    "chip.add_hint": {
+      "ja": "タップで追加",
+      "ko": "탭해서 추가",
+      "note": "タグの札の読み上げ"
+    },
+    "chip.added": {
+      "ja": "追加済み",
+      "ko": "이미 추가됨",
+      "note": "タグの札の読み上げ"
+    },
+    "chip.selected": {
+      "ja": "選択中",
+      "ko": "선택됨",
+      "note": "タグの札の読み上げ"
+    },
+    "create.failed": {
+      "ja": "作成に失敗しました",
+      "ko": "만들지 못했어요",
+      "note": "タグの画面"
+    },
+    "create.failed_reason": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "作成に失敗しました: {reason}",
+      "ko": "만들지 못했어요: {reason}",
+      "note": "reason は OS のエラー文"
+    },
+    "create.limit": {
+      "ja": "1日10件まで作成できます。明日試してください",
+      "ko": "하루에 10개까지 만들 수 있어요. 내일 다시 시도해 주세요",
+      "note": "タグの画面"
+    },
+    "create.title": {
+      "ja": "新規タグ作成",
+      "ko": "새 태그 만들기",
+      "note": "タグの画面"
+    },
+    "detail.attach_idol": {
+      "ja": "アイドルに付ける",
+      "ko": "아이돌에 달기",
+      "note": "このタグをアイドルに付けるボタンの読み上げ"
+    },
+    "detail.attach_song": {
+      "ja": "曲に付ける",
+      "ko": "곡에 달기",
+      "note": "このタグを曲に付けるボタンの読み上げ"
+    },
+    "detail.attach_unit": {
+      "ja": "ユニットに付ける",
+      "ko": "유닛에 달기",
+      "note": "このタグをユニットに付けるボタンの読み上げ"
+    },
+    "detail.edit": {
+      "ja": "タグの説明を編集",
+      "ko": "태그 설명 편집",
+      "note": "タグの画面"
+    },
+    "detail.empty_idols": {
+      "ja": "まだこのタグが付いたアイドルはいません",
+      "ko": "아직 이 태그가 달린 아이돌이 없어요",
+      "note": "タグの画面"
+    },
+    "detail.empty_songs": {
+      "ja": "まだこのタグが付いた曲はありません",
+      "ko": "아직 이 태그가 달린 곡이 없어요",
+      "note": "タグの画面"
+    },
+    "detail.empty_units": {
+      "ja": "まだこのタグが付いたユニットはいません",
+      "ko": "아직 이 태그가 달린 유닛이 없어요",
+      "note": "タグの画面"
+    },
+    "detail.find_idol": {
+      "ja": "アイドルを探して付ける",
+      "ko": "아이돌을 찾아서 달기",
+      "note": "タグの画面"
+    },
+    "detail.find_song": {
+      "ja": "曲を探して付ける",
+      "ko": "곡을 찾아서 달기",
+      "note": "タグの画面"
+    },
+    "detail.find_unit": {
+      "ja": "ユニットを探して付ける",
+      "ko": "유닛을 찾아서 달기",
+      "note": "タグの画面"
+    },
+    "detail.history": {
+      "ja": "タグの説明の編集履歴",
+      "ko": "태그 설명 편집 기록",
+      "note": "タグの画面"
+    },
+    "detail.ranking_idols": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "「{tag}」なアイドルランキング（{count}人）",
+      "ko": "“{tag}” 아이돌 랭킹 ({count}명)",
+      "note": "タグの画面"
+    },
+    "detail.ranking_songs": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "「{tag}」な曲ランキング（{n}曲）",
+      "ko": "“{tag}” 곡 랭킹 ({n}곡)",
+      "note": "タグの画面"
+    },
+    "detail.ranking_units": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "「{tag}」なユニットランキング（{count}組）",
+      "ko": "“{tag}” 유닛 랭킹 ({count}팀)",
+      "note": "タグの画面"
+    },
+    "detail.report": {
+      "ja": "不適切なタグを通報",
+      "ko": "부적절한 태그 신고",
+      "note": "タグの画面"
+    },
+    "detail.tab_idols": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "付いたアイドル {n}",
+      "ko": "태그된 아이돌 {n}",
+      "note": "タグ詳細の切り替え (記事 / 付いたアイドル)"
+    },
+    "detail.tab_songs": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "付いた曲 {n}",
+      "ko": "태그된 곡 {n}",
+      "note": "タグ詳細の切り替え (記事 / 付いた曲)"
+    },
+    "detail.tab_units": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "付いたユニット {n}",
+      "ko": "태그된 유닛 {n}",
+      "note": "タグ詳細の切り替え (記事 / 付いたユニット)"
+    },
+    "edit.failed": {
+      "ja": "保存に失敗しました",
+      "ko": "저장하지 못했어요",
+      "note": "タグの画面"
+    },
+    "edit.title": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "「{name}」を編集",
+      "ko": "“{name}” 편집",
+      "note": "タグの画面"
+    },
+    "filter.empty": {
+      "ja": "タグがありません",
+      "ko": "태그가 없어요",
+      "note": "タグの画面"
+    },
+    "filter.popular": {
+      "ja": "人気タグランキング",
+      "ko": "인기 태그 랭킹",
+      "note": "タグの画面"
+    },
+    "filter.results": {
+      "ja": "検索結果",
+      "ko": "검색 결과",
+      "note": "タグの画面"
+    },
+    "filter.search": {
+      "ja": "タグ名で検索",
+      "ko": "태그 이름으로 검색",
+      "note": "タグの画面"
+    },
+    "filter.selected": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "選択中 ({count}) — すべてを含む曲に絞り込み",
+      "ko": "선택 중 ({count}) — 모두 달린 곡만 필터",
+      "note": "タグの画面"
+    },
+    "filter.uses": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "{n}曲",
+      "ko": "{n}곡",
+      "note": "そのタグが付いた曲の数"
+    },
+    "form.category": {
+      "ja": "カテゴリ（任意）",
+      "ko": "카테고리 (선택)",
+      "note": "タグの画面"
+    },
+    "form.color": {
+      "ja": "色（任意）",
+      "ko": "색 (선택)",
+      "note": "タグの画面"
+    },
+    "form.description": {
+      "ja": "説明文（任意）",
+      "ko": "설명 (선택)",
+      "note": "タグの画面"
+    },
+    "form.description_prompt": {
+      "ja": "どんな時に使うタグか（任意）",
+      "ko": "어떨 때 쓰는 태그인지 (선택)",
+      "note": "タグの画面"
+    },
+    "form.description_prompt_edit": {
+      "ja": "どんな時に使うタグか",
+      "ko": "어떨 때 쓰는 태그인지",
+      "note": "タグの画面"
+    },
+    "form.name": {
+      "ja": "タグ名",
+      "ko": "태그 이름",
+      "note": "タグの画面"
+    },
+    "form.name_prompt": {
+      "ja": "例: エモい",
+      "ko": "예: 뭉클함",
+      "note": "タグの画面"
+    },
+    "history.edited": {
+      "ja": "説明を編集",
+      "ko": "설명 편집",
+      "note": "履歴の 1 行の題"
+    },
+    "history.empty": {
+      "ja": "編集履歴はありません",
+      "ko": "편집 기록이 없어요",
+      "note": "タグの画面"
+    },
+    "history.no_description": {
+      "ja": "（説明なし）",
+      "ko": "(설명 없음)",
+      "note": "タグの画面"
+    },
+    "history.title": {
+      "ja": "編集履歴",
+      "ko": "편집 기록",
+      "note": "タグの画面"
+    },
+    "list.category_all": {
+      "ja": "全て",
+      "ko": "전체",
+      "note": "タグのカテゴリの絞り込み"
+    },
+    "list.category_free": {
+      "ja": "フリー",
+      "ko": "자유",
+      "note": "タグのカテゴリ"
+    },
+    "list.category_mood": {
+      "ja": "ムード",
+      "ko": "무드",
+      "note": "タグのカテゴリ"
+    },
+    "list.category_scene": {
+      "ja": "シーン",
+      "ko": "상황",
+      "note": "タグのカテゴリ (どんな場面で聴くか)"
+    },
+    "list.category_special": {
+      "ja": "特別",
+      "ko": "특별",
+      "note": "タグのカテゴリ"
+    },
+    "list.create": {
+      "ja": "タグを作成",
+      "ko": "태그 만들기",
+      "note": "タグの画面"
+    },
+    "list.empty.title": {
+      "ja": "タグはまだありません",
+      "ko": "아직 태그가 없어요",
+      "note": "タグの画面"
+    },
+    "list.layout_category": {
+      "ja": "カテゴリ別",
+      "ko": "카테고리별",
+      "note": "見せ方の切り替え"
+    },
+    "list.layout_flat": {
+      "ja": "一覧",
+      "ko": "목록",
+      "note": "見せ方の切り替え"
+    },
+    "list.name_filter": {
+      "ja": "タグ名で絞り込み",
+      "ko": "태그 이름으로 찾기",
+      "note": "タグの画面"
+    },
+    "list.no_match.message": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "ja": "「{query}」に一致するタグがありません",
+      "ko": "“{query}”에 맞는 태그가 없어요",
+      "note": "タグの画面"
+    },
+    "list.no_match.title": {
+      "ja": "絞り込み結果がありません",
+      "ko": "필터 결과가 없어요",
+      "note": "タグの画面"
+    },
+    "list.row.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "タグ: {name}",
+      "ko": "태그: {name}",
+      "note": "タグの画面"
+    },
+    "list.sort": {
+      "ja": "並び順",
+      "ko": "정렬",
+      "note": "タグの画面"
+    },
+    "list.sort_name": {
+      "ja": "名前",
+      "ko": "이름",
+      "note": "並び順"
+    },
+    "list.sort_popular": {
+      "ja": "人気",
+      "ko": "인기",
+      "note": "並び順"
+    },
+    "list.sort_recent": {
+      "ja": "新着",
+      "ko": "최신",
+      "note": "並び順"
+    },
+    "list.title": {
+      "ja": "タグ",
+      "ko": "태그",
+      "note": "タグの画面"
+    },
+    "list.uses": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}曲",
+      "ko": "{count}곡",
+      "note": "そのタグが付いた曲の数"
+    },
+    "picker.candidates": {
+      "ja": "候補",
+      "ko": "후보",
+      "note": "検索に合ったタグ"
+    },
+    "picker.create_full": {
+      "ja": "色やカテゴリを付けて新規作成",
+      "ko": "색과 카테고리를 정해 새로 만들기",
+      "note": "タグの画面"
+    },
+    "picker.create_named": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "「{name}」を作成",
+      "ko": "“{name}” 만들기",
+      "note": "検索した言葉で新しいタグを作る"
+    },
+    "picker.failed": {
+      "ja": "タグの追加に失敗しました",
+      "ko": "태그를 추가하지 못했어요",
+      "note": "タグの画面"
+    },
+    "picker.no_results": {
+      "ja": "タグが見つかりません",
+      "ko": "태그를 찾을 수 없어요",
+      "note": "タグの画面"
+    },
+    "picker.popular": {
+      "ja": "よく使われるタグ",
+      "ko": "자주 쓰는 태그",
+      "note": "タグの画面"
+    },
+    "picker.search": {
+      "ja": "タグを検索 / 新規作成",
+      "ko": "태그 검색 / 새로 만들기",
+      "note": "タグの画面"
+    },
+    "picker.this_song": {
+      "ja": "この曲",
+      "ko": "이 곡",
+      "note": "曲名が引けないときの代わり"
+    },
+    "picker.title": {
+      "ja": "タグを追加",
+      "ko": "태그 추가",
+      "note": "タグの画面"
+    },
+    "report.action": {
+      "ja": "通報する",
+      "ko": "신고하기",
+      "note": "タグの画面"
+    },
+    "report.done.message": {
+      "ja": "ご報告ありがとうございます。内容を確認します。",
+      "ko": "알려 주셔서 고맙습니다. 내용을 확인할게요.",
+      "note": "タグの画面"
+    },
+    "report.done.title": {
+      "ja": "通報しました",
+      "ko": "신고했어요",
+      "note": "タグの画面"
+    },
+    "report.error.limit": {
+      "ja": "本日通報上限です。明日また試してください。",
+      "ko": "오늘은 더 신고할 수 없어요. 내일 다시 시도해 주세요.",
+      "note": "タグの画面"
+    },
+    "report.error.title": {
+      "ja": "通報エラー",
+      "ko": "신고 오류",
+      "note": "タグの画面"
+    },
+    "report.error.unknown": {
+      "ja": "エラーが発生しました",
+      "ko": "오류가 발생했어요",
+      "note": "タグの画面"
+    },
+    "report.message": {
+      "ja": "不適切なコンテンツとして通報します",
+      "ko": "부적절한 콘텐츠로 신고해요",
+      "note": "タグの画面"
+    },
+    "report.title": {
+      "ja": "タグを通報",
+      "ko": "태그 신고",
+      "note": "タグの画面"
+    },
+    "unit.votes": {
+      "ja": "票",
+      "ko": "표",
+      "note": "票数の数字のすぐ後ろに付く単位"
+    }
+  }
+}

@@ -231,7 +231,7 @@ enum TagDetailTab: Hashable, CaseIterable {
 
     func label(ranking: String) -> String {
         switch self {
-        case .article: "記事"
+        case .article: String(localized: L10n.Articles.tab)
         case .ranking: ranking
         }
     }

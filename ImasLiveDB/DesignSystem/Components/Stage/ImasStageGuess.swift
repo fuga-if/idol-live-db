@@ -68,11 +68,11 @@ struct ImasStageHatch: View {
 extension SongGuessClueKind {
     var label: String {
         switch self {
-        case .brand: "ブランド"
-        case .singers: "歌唱"
-        case .year: "初出年"
-        case .composer: "作曲"
-        case .lyricist: "作詞"
+        case .brand: String(localized: L10n.Design.guessBrand)
+        case .singers: String(localized: L10n.Design.guessSingers)
+        case .year: String(localized: L10n.Design.guessYear)
+        case .composer: String(localized: L10n.Design.guessComposer)
+        case .lyricist: String(localized: L10n.Design.guessLyricist)
         }
     }
 }
@@ -80,10 +80,10 @@ extension SongGuessClueKind {
 extension SongGuessVerdict {
     var spokenLabel: String {
         switch self {
-        case .match: "一致"
-        case .partial: "一部一致"
-        case .miss: "不一致"
-        case .unknown: "情報なし"
+        case .match: String(localized: L10n.Design.guessMatchA11y)
+        case .partial: String(localized: L10n.Design.guessPartialA11y)
+        case .miss: String(localized: L10n.Design.guessMissA11y)
+        case .unknown: String(localized: L10n.Design.guessUnknownA11y)
         }
     }
 }
@@ -100,7 +100,7 @@ struct ImasStageGuessClueRow: View {
                 Text(tokens).font(QS.text(15, weight: .bold))
                     .fixedSize(horizontal: false, vertical: true)
                 if let direction = clue.direction {
-                    Label(direction == .later ? "正解はもっと後" : "正解はもっと前",
+                    Label(direction == .later ? String(localized: L10n.Design.guessLater) : String(localized: L10n.Design.guessEarlier),
                           systemImage: direction == .later ? "arrow.up" : "arrow.down")
                         .labelStyle(QuizTightLabelStyle())
                         .font(QS.text(12, weight: .black))
@@ -134,7 +134,7 @@ struct ImasStageGuessClueRow: View {
 
     private var accessibilityText: String {
         var text = "\(clue.kind.label) \(clue.verdict.spokenLabel) \(clue.tokens.map(\.label).joined(separator: "、"))"
-        if let direction = clue.direction { text += direction == .later ? " 正解はもっと後" : " 正解はもっと前" }
+        if let direction = clue.direction { text += " " + (direction == .later ? String(localized: L10n.Design.guessLater) : String(localized: L10n.Design.guessEarlier)) }
         return text
     }
 }
@@ -233,7 +233,7 @@ struct ImasStageGuessRow: View {
                         Text(row.title).font(QS.text(14, weight: .bold)).foregroundStyle(QS.ink).lineLimit(1)
                         Spacer(minLength: 4)
                         if row.isCorrect {
-                            Text("正解")
+                            Text(String(localized: L10n.Design.guessCorrect))
                                 .font(QS.text(11, weight: .black)).foregroundStyle(QS.bg)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(QS.ink, in: RoundedRectangle(cornerRadius: 4))
@@ -253,7 +253,7 @@ struct ImasStageGuessRow: View {
             .buttonStyle(.imasPress)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText)
-            .accessibilityHint(isOpen ? "内訳を閉じる" : "内訳を開く")
+            .accessibilityHint(isOpen ? String(localized: L10n.Design.guessCloseCluesA11y) : String(localized: L10n.Design.guessOpenCluesA11y))
 
             if isOpen {
                 VStack(spacing: 0) {
@@ -274,7 +274,8 @@ struct ImasStageGuessRow: View {
 
     private var accessibilityText: String {
         let clues = row.clues.map { "\($0.kind.label) \($0.verdict.spokenLabel) \($0.summary)" }.joined(separator: "、")
-        return "\(row.title)\(row.isCorrect ? " 正解" : "")。\(clues)"
+        let title = row.isCorrect ? String(localized: L10n.Design.guessCorrectTitleA11y(title: row.title)) : row.title
+        return "\(title)。\(clues)"
     }
 }
 
@@ -284,7 +285,9 @@ struct ImasStageGuessBoard: View {
     let opening: SongGuessRow?
     @Binding var openId: String?
 
-    private static let columns = ["ブランド", "歌唱", "初出年", "作曲", "作詞"]
+    private static var columns: [String] {
+        [SongGuessClueKind.brand, .singers, .year, .composer, .lyricist].map(\.label)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -331,20 +334,20 @@ struct ImasStageGuessMemo: View {
     var body: some View {
         QuizTicket {
             HStack(alignment: .center, spacing: 14) {
-                QuizTicketHeading(label: "MEMO", question: "答えの曲は…")
+                QuizTicketHeading(label: "MEMO", question: String(localized: L10n.Design.guessAnswerIs))
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("残り").font(QS.mono(11)).tracking(1.2).foregroundStyle(QS.paperSub)
+                    Text(String(localized: L10n.Design.guessRemaining)).font(QS.mono(11)).tracking(1.2).foregroundStyle(QS.paperSub)
                     HStack(alignment: .lastTextBaseline, spacing: 3) {
                         Text(remaining.map { $0.formatted() } ?? "—")
                             .font(QS.num(30)).foregroundStyle(QS.paperInk)
                             .contentTransition(.numericText(countsDown: true))
-                        Text("曲").font(QS.text(12, weight: .bold)).foregroundStyle(QS.paperSub)
+                        Text(String(localized: L10n.Design.unitSongs)).font(QS.text(12, weight: .bold)).foregroundStyle(QS.paperSub)
                     }
                 }
                 .padding(.trailing, 18)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(remaining.map { "候補は残り\($0)曲" } ?? "候補を数えています")
+                .accessibilityLabel(remaining.map { String(localized: L10n.Design.guessRemainingA11y(number: $0)) } ?? String(localized: L10n.Design.guessCountingA11y))
                 .animation(.spring(response: 0.5, dampingFraction: 0.8), value: remaining)
             }
             QuizTicketNotch()
@@ -419,7 +422,7 @@ struct ImasStageTurnMeter: View {
                     HStack(spacing: DS.sp2) {
                         Image(systemName: "timer")
                         Text("\(secondsLeft)").font(QS.num(15)).contentTransition(.numericText())
-                        Text("秒")
+                        Text(String(localized: L10n.Design.unitSeconds))
                     }
                     .foregroundStyle(urgent ? QS.stamp : QS.dim)
                 }
@@ -433,8 +436,8 @@ struct ImasStageTurnMeter: View {
     }
 
     private var caption: String {
-        if let total { return "あと \(max(0, total - used)) 回" }
-        return used == 0 ? "回数の上限はありません" : "\(used) 曲答えました"
+        if let total { return String(localized: L10n.Design.guessTurnsLeft(count: max(0, total - used))) }
+        return used == 0 ? String(localized: L10n.Design.guessNoLimit) : String(localized: L10n.Design.guessAnswered(count: used))
     }
 }
 
@@ -464,7 +467,7 @@ struct ImasStageSearchField: View {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(QS.faint)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("入力を消す")
+                .accessibilityLabel(String(localized: L10n.Design.clearInputA11y))
             }
             if isBusy { ProgressView().tint(QS.dim) }
         }
@@ -641,7 +644,7 @@ struct ImasStageShareButton: View {
                 .frame(width: 40, height: 40)
                 .background(QS.raised, in: Circle())
         }
-        .accessibilityLabel("結果をシェア")
+        .accessibilityLabel(String(localized: L10n.Design.guessShareA11y))
     }
 }
 

@@ -1,0 +1,82 @@
+# 日本語のまま残すと決めた文字列 (パス・文字列・理由)。* はファイル全部。tools/i18n/leftover.py が読む
+ImasLiveDB/Database/AppDatabase.swift	*	SQL・ログ・DB の ID
+ImasLiveDB/Database/DatabaseMigrations.swift	*	SQL・ログ・DB の ID
+ImasLiveDB/Database/QueryTypes.swift	すべて	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	リリース日順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	五十音順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	回収済のみ	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	回収率順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	披露回数順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	未回収のみ	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	現地回収回数順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/DesignSystem/Components/ImasContainers.swift	面	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/DesignSystem/Components/ImasMeishi.swift	*	縦書きのための文字の判定表
+ImasLiveDB/DesignSystem/Components/ImasProducerCard.swift	ふがP	見本の名前
+ImasLiveDB/DesignSystem/Components/ImasSetlistRows.swift	初披露	渡された値との比較
+ImasLiveDB/Domain/Ports/TimelineReading.swift	その他	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/Ports/TimelineReading.swift	ライブ	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/Ports/TimelineReading.swift	楽曲	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/Ports/TimelineReading.swift	節目	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	CV名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	アイドル名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	デビュー日	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	五十音順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	体重	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	公式順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	年齢	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	誕生日	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	身長	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/InputLimits.swift	文字	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Models/Announcement.swift	*	更新履歴の本文 (日本語だけで書いている)
+ImasLiveDB/Services/LyricsFeature.swift	*	規約・許諾の表記
+ImasLiveDB/Services/ProducerCard/NearbyCardExchange.swift	P名刺	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/About/AboutView.swift	アイマスDB	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/About/JASRACLicenseNotice.swift	*	規約・許諾の表記
+ImasLiveDB/Views/About/PrivacyPolicyView.swift	*	規約・許諾の表記
+ImasLiveDB/Views/About/TermsOfServiceView.swift	*	規約・許諾の表記
+ImasLiveDB/Views/CallGuideDashboard/CallGuideDashboardViewModel.swift	call_guide_dashboard: 未解決の曲 \(self.droppedCount) 件を非表示	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/Components/CallGuide/CallPalette.swift	*	コールの本文として保存する文字
+ImasLiveDB/Views/Components/CallGuide/PenlightLook.swift	*	コールの本文として保存する文字
+ImasLiveDB/Views/Events/EventCastPanel.swift	欠席	渡された値との比較
+ImasLiveDB/Views/Events/EventEditView.swift	イベント編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/EventEditView.swift	イベント追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/LiveMemo/LiveMemoReviewView.swift	セトリ入力 (ライブ中のメモ)	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	アンコール	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	セトリ編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	ダブルアンコール	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	本編	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/ShowEditView.swift	公演編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/ShowEditView.swift	公演追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/TicketSaleEditView.swift	チケット受付削除	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/TicketSaleEditView.swift	チケット受付編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/TicketSaleEditView.swift	チケット受付追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Games/QuizShareCard.swift	アイドル当てクイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	セトリ当てクイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	ソロ曲クイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	メンバーカラー合わせ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	歌詞クイズ（曲名当て）	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	歌詞クイズ（続きはどれ）	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/SongGuessSetupView.swift	アイマス楽曲当てクイズ	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/Idols/IdolEditView.swift	アイドル編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Idols/IdolListView.swift	CV名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Views/Idols/IdolListView.swift	アイドル名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Views/MyPage/MyPageView.swift	下田麻美	見本の名前
+ImasLiveDB/Views/MyPage/MyPageView.swift	双海亜美	見本の名前
+ImasLiveDB/Views/MyPage/MyPageViewModel.swift	不明	見本の名前
+ImasLiveDB/Views/Share/DailyPollImageRenderer.swift	*	X に出す日本語の画像
+ImasLiveDB/Views/Share/SetlistShareImages.swift	#アイドルライブDB	ハッシュタグ
+ImasLiveDB/Views/Share/ShareCardScaffold.swift	#アイドルライブDB	ハッシュタグ
+ImasLiveDB/Views/Share/YearReportShareCard.swift	♪ #アイドルライブDB	ハッシュタグ
+ImasLiveDB/Views/Songs/SongEditView.swift	曲を追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Songs/SongEditView.swift	曲編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Songs/SongNoteEditSheet.swift	補足を編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Songs/SongNoteEditSheet.swift	補足を編集 (出典: \(trimmedSource))	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/SortMaker/SortMakerSession.swift	好きなアイドルソート	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/SortMaker/SortMakerSession.swift	好きな曲ソート	コアが日本語で組む共有文に渡す名前
+ImasLiveDBWidget/InfoWidgets.swift	アイマス サマーライブ 2026	見本の名前
+ImasLiveDBWidget/InfoWidgets.swift	ミリオン 10th アニバーサリー	見本の名前
+ImasLiveDBWidget/OshiImageWidget.swift	アイドル	AppIntent の defaultValue (韓国語はカタログから出る)
+ImasLiveDBWidget/OshiImageWidget.swift	ウィジェットに表示するアイドルを選びます。	AppIntent の defaultValue (韓国語はカタログから出る)
+ImasLiveDBWidget/OshiImageWidget.swift	担当を選ぶ	AppIntent の defaultValue (韓国語はカタログから出る)
+ImasLiveDBWidget/OshiImageWidget.swift	次の画像	AppIntent の defaultValue (韓国語はカタログから出る)
+ImasLiveDB/Database/AppDatabase+UserMarks.swift	*	SQL の中の注

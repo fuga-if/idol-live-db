@@ -10,8 +10,8 @@ struct BrandFilterSection: View {
     @Binding var selectedBrandIds: Set<String>
 
     var body: some View {
-        ImasListSection("ブランド", footer: "複数選択可能") {
-            ImasBrandPicker(brands: brands, selection: $selectedBrandIds, allLabel: "全て")
+        ImasListSection(String(localized: L10n.Events.infoBrand), footer: String(localized: L10n.Components.filterMulti)) {
+            ImasBrandPicker(brands: brands, selection: $selectedBrandIds, allLabel: String(localized: L10n.Components.all))
                 .padding(.horizontal, DS.Space.rowH)
                 .padding(.vertical, DS.Space.gap)
         }
@@ -54,19 +54,19 @@ struct EventFilterSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ImasListSection("会場", footer: "その会場で公演があったライブに絞ります") {
+                ImasListSection(String(localized: L10n.Events.infoVenue), footer: String(localized: L10n.Components.filterVenueFooter)) {
                     NavigationLink {
                         VenuePickerView(directory: venueDirectory, selected: $localVenue)
                     } label: {
-                        ImasNavRow(title: "会場", value: selectedVenueLabel, showsChevron: false)
+                        ImasNavRow(title: String(localized: L10n.Events.infoVenue), value: selectedVenueLabel, showsChevron: false)
                     }
                 }
 
                 BrandFilterSection(brands: brands, selectedBrandIds: $localBrandIds)
 
-                ImasListSection("種別", footer: localExcluded.isEmpty
-                                ? "全て表示中"
-                                : "除外: \(localExcluded.map(\.displayLabel).sorted().joined(separator: " / "))") {
+                ImasListSection(String(localized: L10n.Songs.editType), footer: localExcluded.isEmpty
+                                ? String(localized: L10n.Components.filterKindsAll)
+                                : String(localized: L10n.Events.filterExcluded(kind: localExcluded.map(\.displayLabel).sorted().joined(separator: " / ")))) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: DS.sp3)], spacing: DS.sp3) {
                         ForEach(EventKind.allCases, id: \.rawValue) { kind in
                             EventKindChip(
@@ -85,25 +85,25 @@ struct EventFilterSheet: View {
                     .padding(.vertical, DS.Space.gap)
                 }
 
-                ImasListSection("参加状態") {
+                ImasListSection(String(localized: L10n.Components.filterAttendance)) {
                     ImasSegmented(options: ["all", "attended", "not_attended"], selection: $localAttendance) {
                         switch $0 {
-                        case "attended": "参加済み"
-                        case "not_attended": "未参加"
-                        default: "すべて"
+                        case "attended": String(localized: L10n.Events.filterAttended)
+                        case "not_attended": String(localized: L10n.Events.filterNotAttended)
+                        default: String(localized: L10n.Songs.filterAll)
                         }
                     }
                     .padding(.horizontal, DS.Space.rowH)
                     .padding(.vertical, DS.Space.gap)
                 }
 
-                ImasListSection("マイマーク") {
-                    ImasToggleRow(title: "お気に入りのみ", systemImage: "star.fill", isOn: $localFavorite)
-                    ImasToggleRow(title: "メモがあるイベントのみ", systemImage: "note.text", isOn: $localNote)
+                ImasListSection(String(localized: L10n.Songs.filterMyMarks)) {
+                    ImasToggleRow(title: String(localized: L10n.Songs.filterFavoriteOnly), systemImage: "star.fill", isOn: $localFavorite)
+                    ImasToggleRow(title: String(localized: L10n.Components.filterEventNoteOnly), systemImage: "note.text", isOn: $localNote)
                 }
 
-                ImasListSection("表示設定") {
-                    ImasToggleRow(title: "セトリ情報がないイベントも表示", isOn: $localShowEmpty)
+                ImasListSection(String(localized: L10n.Components.filterDisplay)) {
+                    ImasToggleRow(title: String(localized: L10n.Components.filterShowEmpty), isOn: $localShowEmpty)
                 }
             }
             .imasFilterSheetChrome()
@@ -139,7 +139,7 @@ struct EventFilterSheet: View {
 
     /// 選択中の会場ラベル。ID から現行名 + 都道府県を引く。
     private var selectedVenueLabel: String {
-        guard let localVenue, let v = venueDirectory.venue(id: localVenue) else { return "選択なし" }
+        guard let localVenue, let v = venueDirectory.venue(id: localVenue) else { return String(localized: L10n.Components.pickerNone) }
         return v.displayNameWithArea
     }
 
@@ -185,7 +185,7 @@ struct EventKindChip: View {
             fillsWidth: true,
             action: action
         )
-        .accessibilityLabel("\(kind.displayLabel) \(isOn ? "表示" : "除外")")
+        .accessibilityLabel(isOn ? String(localized: L10n.Components.filterKindShownA11y(kind: kind.displayLabel)) : String(localized: L10n.Components.filterKindExcludedA11y(kind: kind.displayLabel)))
     }
 }
 
@@ -240,19 +240,19 @@ struct IdolFilterSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ImasListSection("表示形式") {
+                ImasListSection(String(localized: L10n.Songs.filterListMode)) {
                     ImasSegmented(options: IdolDisplayMode.allCases, selection: $localDisplayMode) { $0.displayName }
                         .padding(.horizontal, DS.Space.rowH)
                         .padding(.vertical, DS.Space.gap)
 
                     // アイドル名表示のとき、CV 名を別行で併記するか。CV 名表示中は CV がタイトルなので無効。
-                    ImasToggleRow(title: "CV名を併記", isOn: $localShowCV)
+                    ImasToggleRow(title: String(localized: L10n.Components.filterShowCv), isOn: $localShowCV)
                         .disabled(localDisplayMode == .cvName)
                 }
 
-                ImasListSection("並び順", footer: localSortOrder.keepsBrandGrouping
-                                ? nil : "ブランドの区切りを外して通しで並べます") {
-                    ImasMenuRow(title: "並び順", options: IdolSortOrder.allCases, selection: $localSortOrder) {
+                ImasListSection(String(localized: L10n.Songs.filterSort), footer: localSortOrder.keepsBrandGrouping
+                                ? nil : String(localized: L10n.Components.filterNoBrandGroups)) {
+                    ImasMenuRow(title: String(localized: L10n.Songs.filterSort), options: IdolSortOrder.allCases, selection: $localSortOrder) {
                         $0.displayName
                     }
                     sortDirectionRow
@@ -269,9 +269,9 @@ struct IdolFilterSheet: View {
                     }
 
                 if !attributesForBrand.isEmpty {
-                    ImasListSection("属性") {
+                    ImasListSection(String(localized: L10n.Components.filterAttribute)) {
                         ImasChipRow {
-                            attributeChip(value: nil, label: "全て")
+                            attributeChip(value: nil, label: String(localized: L10n.Components.all))
                             ForEach(attributesForBrand, id: \.value) { item in
                                 attributeChip(value: item.value, label: item.label)
                             }
@@ -279,7 +279,7 @@ struct IdolFilterSheet: View {
                         // 属性を選ぶと、その属性を 2 つに分けたサブ属性で更に絞れる。
                         if !subAttributesForAttribute.isEmpty {
                             ImasChipRow {
-                                subAttributeChip(value: nil, label: "全て")
+                                subAttributeChip(value: nil, label: String(localized: L10n.Components.all))
                                 ForEach(subAttributesForAttribute, id: \.value) { item in
                                     subAttributeChip(value: item.value, label: item.label)
                                 }
@@ -288,10 +288,10 @@ struct IdolFilterSheet: View {
                     }
                 }
 
-                ImasListSection("マイマーク") {
-                    ImasToggleRow(title: "担当のみ", systemImage: "heart.fill", isOn: $localMyPick)
-                    ImasToggleRow(title: "お気に入りのみ", systemImage: "star.fill", isOn: $localFavorite)
-                    ImasToggleRow(title: "メモがあるアイドルのみ", systemImage: "note.text", isOn: $localNote)
+                ImasListSection(String(localized: L10n.Songs.filterMyMarks)) {
+                    ImasToggleRow(title: String(localized: L10n.Components.filterMyPickOnly), systemImage: "heart.fill", isOn: $localMyPick)
+                    ImasToggleRow(title: String(localized: L10n.Songs.filterFavoriteOnly), systemImage: "star.fill", isOn: $localFavorite)
+                    ImasToggleRow(title: String(localized: L10n.Components.filterIdolNoteOnly), systemImage: "note.text", isOn: $localNote)
                 }
             }
             .imasFilterSheetChrome()
@@ -329,7 +329,7 @@ struct IdolFilterSheet: View {
     /// 軸の既定文言をそのままセグメントのラベルに使う。
     private var sortDirectionRow: some View {
         HStack {
-            Text("方向").imasText(.rowLabel)
+            Text(String(localized: L10n.Songs.filterDirection)).imasText(.rowLabel)
             Spacer(minLength: DS.Space.gap)
             ImasSegmented(options: [true, false], selection: Binding(
                 get: { localSortAscending ?? localSortOrder.defaultAscending },
@@ -410,7 +410,7 @@ struct TagFilterSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ImasListSection("カテゴリ") {
+                ImasListSection(String(localized: L10n.Components.filterCategory)) {
                     ImasChipRow {
                         ForEach(categories, id: \.value) { cat in
                             categoryChip(value: cat.value, label: cat.label)
@@ -418,7 +418,7 @@ struct TagFilterSheet: View {
                     }
                 }
 
-                ImasListSection("並び順") {
+                ImasListSection(String(localized: L10n.Songs.filterSort)) {
                     ImasSegmented(options: sortOptions.map(\.value), selection: $localSort) { value in
                         sortOptions.first { $0.value == value }?.label ?? value
                     }
@@ -475,7 +475,7 @@ struct FilterBarButton: View {
     var body: some View {
         ImasToolbarButton(
             systemImage: activeCount > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle",
-            label: "絞り込み",
+            label: String(localized: L10n.Songs.filterTitle),
             badge: activeCount,
             action: action
         )

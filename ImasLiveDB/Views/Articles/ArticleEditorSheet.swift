@@ -41,15 +41,15 @@ struct ArticleEditorSheet: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if resumedDraft {
-                    ImasNotice(kind: .info, message: "書きかけの下書きから続けています。")
+                    ImasNotice(kind: .info, message: String(localized: L10n.Articles.editorResumed))
                         .padding(.horizontal, DS.Space.screen)
                         .padding(.top, DS.Space.gap)
                 }
                 ArticleEditorWebView(bridge: editor)
                     .background(DS.surface)
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
-                    ImasFormTextField(label: "変えたところ（任意）", text: $summary, prompt: "例: 由来を書き足した")
-                    Text("他のサイト（百科事典・Wiki・ブログ）からの写しと、歌詞の引用は書けません。編集はあなたの名前で履歴に残ります。")
+                    ImasFormTextField(label: String(localized: L10n.Articles.editorSummary), text: $summary, prompt: String(localized: L10n.Articles.editorSummaryPrompt))
+                    Text(String(localized: L10n.Articles.editorRule))
                         .imasText(.note)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -59,22 +59,22 @@ struct ArticleEditorSheet: View {
             }
             .background(DS.bg)
             .safeAreaInset(edge: .bottom) { toolbar }
-            .navigationTitle("「\(request.title)」の記事")
+            .navigationTitle(String(localized: L10n.Articles.editorTitle(name: request.title)))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.submit(canSubmit: editor.hasText && !isSaving, isSubmitting: isSaving,
                                       onCancel: { cancel() }, onSubmit: { Task { await save(force: false) } }))
-            .imasSavingOverlay(isSaving, label: "公開中")
-            .imasErrorAlert("公開できませんでした", message: $errorMessage)
+            .imasSavingOverlay(isSaving, label: String(localized: L10n.Articles.editorPublishing))
+            .imasErrorAlert(String(localized: L10n.Articles.editorFailedTitle), message: $errorMessage)
             .imasDiscardConfirmation(isPresented: $showsDiscard) { dismiss() }
-            .alert("先にほかの人が書き換えていました", isPresented: $showsConflict, presenting: conflict) { current in
-                Button("今の版を読み込み直す") { load(markdown: current.markdown, base: current.revisionId) }
-                Button("自分の文で上書きする") {
+            .alert(String(localized: L10n.Articles.editorConflictTitle), isPresented: $showsConflict, presenting: conflict) { current in
+                Button(String(localized: L10n.Articles.editorConflictReload)) { load(markdown: current.markdown, base: current.revisionId) }
+                Button(String(localized: L10n.Articles.editorConflictOverwrite)) {
                     baseRevisionId = current.revisionId
                     Task { await save(force: true) }
                 }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: { _ in
-                Text("あなたの文は下書きに残っています。今の版を読み込み直すと、書いた文は消えます。")
+                Text(String(localized: L10n.Articles.editorConflictMessage))
             }
             .sheet(item: Binding(get: { linkText.map { LinkPick(text: $0) } }, set: { linkText = $0?.text })) { pick in
                 ArticleLinkPicker(text: pick.text) { kind, id, display in
@@ -93,18 +93,18 @@ struct ArticleEditorSheet: View {
 
     private var toolbar: some View {
         HStack(spacing: DS.Space.gap) {
-            blockButton("小見出し", kind: "h")
-            blockButton("本文", kind: "p")
-            blockButton("箇条書き", kind: "ul")
+            blockButton(String(localized: L10n.Articles.editorHeading), kind: "h")
+            blockButton(String(localized: L10n.Articles.editorBody), kind: "p")
+            blockButton(String(localized: L10n.Articles.editorList), kind: "ul")
             Spacer()
             if editor.inLink {
-                Button("リンクを外す") { editor.run("editor.removeLink()") }
+                Button(String(localized: L10n.Articles.editorUnlink)) { editor.run("editor.removeLink()") }
                     .buttonStyle(.imas(.plain, size: .small))
             } else {
                 Button {
                     editor.run("editor.beginLink()")
                 } label: {
-                    Label("リンク", systemImage: "link")
+                    Label(String(localized: L10n.Articles.editorLink), systemImage: "link")
                 }
                 .buttonStyle(.imas(.plain, size: .small))
             }
@@ -176,10 +176,10 @@ struct ArticleEditorSheet: View {
             outcome = articleSaveOutcome(status: 200, responseJson: json)
         } catch let failure as ArticleFailure {
             outcome = failure.status == 0
-                ? .rejected(message: "通信できませんでした。電波のよいところでもう一度試してください。")
+                ? .rejected(message: String(localized: L10n.Articles.editorFailedOffline))
                 : articleSaveOutcome(status: UInt16(clamping: failure.status), responseJson: failure.body)
         } catch {
-            outcome = .rejected(message: "公開できませんでした。もう一度試してください。")
+            outcome = .rejected(message: String(localized: L10n.Articles.editorFailedRetry))
         }
         switch outcome {
         case .saved(let article):
@@ -193,7 +193,7 @@ struct ArticleEditorSheet: View {
                 conflict = current
                 showsConflict = true
             } else {
-                errorMessage = "ほかの人の書き換えと重なりました。もう一度開き直してください。"
+                errorMessage = String(localized: L10n.Articles.editorConflictReopen)
             }
         case .rejected(let message):
             errorMessage = message

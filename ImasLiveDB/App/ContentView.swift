@@ -167,20 +167,20 @@ struct ContentView: View {
         .sheet(item: $incomingCard) { incoming in
             ProducerCardReceiveSheet(incoming: incoming).environment(database)
         }
-        .alert("名刺ファイルを開けませんでした", isPresented: $showCardFileFailed) {
+        .alert(String(localized: L10n.AppShell.cardFileTitle), isPresented: $showCardFileFailed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("P名刺のファイルではないか、壊れています。もう一度送ってもらってください。")
+            Text(String(localized: L10n.AppShell.cardFileMessage))
         }
-        .alert("リンク先が見つかりません", isPresented: $showDeeplinkNotFound) {
+        .alert(String(localized: L10n.AppShell.linkMissingTitle), isPresented: $showDeeplinkNotFound) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("このイベント・公演はまだ同期されていない可能性があります。しばらくしてからもう一度お試しください。")
+            Text(String(localized: L10n.AppShell.linkMissingMessage))
         }
-        .alert("読み込みに失敗しました", isPresented: $showDeeplinkLoadFailed) {
+        .alert(String(localized: L10n.AppShell.linkFailedTitle), isPresented: $showDeeplinkLoadFailed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("リンク先の読み込み中にエラーが発生しました。もう一度お試しください。")
+            Text(String(localized: L10n.AppShell.linkFailedMessage))
         }
     }
 

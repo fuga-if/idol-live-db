@@ -9,11 +9,11 @@ enum BackupTransferError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notFoundOrExpired:
-            return "コードが無効か期限切れです"
+            return String(localized: L10n.Errors.transferNotFound)
         case .notAuthorized:
-            return "ログインが必要です"
+            return String(localized: L10n.Errors.transferUnauthorized)
         case .network:
-            return "通信エラーが発生しました"
+            return String(localized: L10n.Errors.transferNetwork)
         case .server(let message):
             return message
         }
@@ -77,7 +77,7 @@ enum BackupTransferClient {
         case .notAuthorized:
             return .notAuthorized
         default:
-            return .server(error.errorDescription ?? "サーバーエラー")
+            return .server(error.errorDescription ?? String(localized: L10n.Errors.apiServer))
         }
     }
 }

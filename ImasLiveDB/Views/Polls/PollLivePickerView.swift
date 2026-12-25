@@ -39,15 +39,15 @@ struct PollLivePickerView: View {
                 if isLoading {
                     ImasLoadingState()
                 } else if shown.isEmpty {
-                    ImasEmptyState(.noResults, title: "見つかりません")
+                    ImasEmptyState(.noResults, title: String(localized: L10n.Polls.liveNoResults))
                 } else {
                     List {
                         if !attended.isEmpty {
-                            ImasListSection(mode == .event ? "参加したライブ" : "参加した公演", count: "\(attended.count)") {
+                            ImasListSection(mode == .event ? String(localized: L10n.Polls.liveAttendedEvents) : String(localized: L10n.Polls.liveAttendedShows), count: "\(attended.count)") {
                                 ForEach(attended) { row($0) }
                             }
                         }
-                        ImasListSection(mode == .event ? "すべてのライブ" : "すべての公演", count: "\(shown.count)") {
+                        ImasListSection(mode == .event ? String(localized: L10n.Polls.liveAllEvents) : String(localized: L10n.Polls.liveAllShows), count: "\(shown.count)") {
                             ForEach(shown) { row($0) }
                         }
                     }
@@ -55,12 +55,12 @@ struct PollLivePickerView: View {
                 }
             }
             .background(DS.bg)
-            .navigationTitle(mode == .event ? "ライブ" : "公演")
+            .navigationTitle(mode == .event ? String(localized: L10n.Polls.liveEvents) : String(localized: L10n.Polls.liveShows))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, prompt: mode == .event ? "ライブ名・会場で検索" : "公演名・ライブ名・会場で検索")
+            .searchable(text: $query, prompt: mode == .event ? String(localized: L10n.Polls.liveSearchEvents) : String(localized: L10n.Polls.liveSearchShows))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    ImasToolbarButton(systemImage: "xmark", label: "キャンセル") { dismiss() }
+                    ImasToolbarButton(systemImage: "xmark", label: String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
             }
             .task { await load() }
@@ -70,7 +70,7 @@ struct PollLivePickerView: View {
 
     @ViewBuilder
     private func row(_ item: Item) -> some View {
-        let badges = selectedIds.contains(item.id) ? [ImasBadgeSpec(text: "選択中", kind: .positive)] : []
+        let badges = selectedIds.contains(item.id) ? [ImasBadgeSpec(text: String(localized: L10n.Polls.selected), kind: .positive)] : []
         Button {
             AppAnalytics.tap("poll_live_picker.pick")
             onPick(item.id)
@@ -138,10 +138,10 @@ struct PollPerformancePickerView: View {
                 if isLoading {
                     ImasLoadingState()
                 } else if history.isEmpty {
-                    ImasEmptyState(.empty, title: "まだ披露がありません")
+                    ImasEmptyState(.empty, title: String(localized: L10n.Polls.performanceEmpty))
                 } else {
                     List {
-                        ImasListSection("\(song.title) の披露", count: "\(history.count)") {
+                        ImasListSection(String(localized: L10n.Polls.performanceSection(title: song.title)), count: "\(history.count)") {
                             ForEach(history, id: \.showId) { row in
                                 Button {
                                     AppAnalytics.tap("poll_performance_picker.pick")
@@ -160,11 +160,11 @@ struct PollPerformancePickerView: View {
                 }
             }
             .background(DS.bg)
-            .navigationTitle("披露")
+            .navigationTitle(String(localized: L10n.Polls.performanceTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    ImasToolbarButton(systemImage: "xmark", label: "キャンセル") { dismiss() }
+                    ImasToolbarButton(systemImage: "xmark", label: String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
             }
             .task(id: song.id) {

@@ -75,13 +75,13 @@ struct IdolQuizView: View {
     }
 
     var body: some View {
-        QuizStageScaffold(title: "アイドル当て", header: header, onClose: { dismiss() }, trailing: {
+        QuizStageScaffold(title: String(localized: L10n.Games.idolShortTitle), header: header, onClose: { dismiss() }, trailing: {
             if let result {
-                QuizStageRoundButton(systemImage: "square.and.arrow.up", label: "結果を画像でシェア") {
+                QuizStageRoundButton(systemImage: "square.and.arrow.up", label: String(localized: L10n.Games.shareImageA11y)) {
                     AppAnalytics.tap("idol_quiz.share_image")
-                    QuizShareCard(title: "アイドル当て", result: result, rows: plays.shareRows,
+                    QuizShareCard(title: String(localized: L10n.Games.idolShortTitle), result: result, rows: plays.shareRows,
                                   longestStreak: plays.longestStreak, isNewBest: isNewBest)
-                        .share(text: QuizShareCard.text("アイドル当てクイズ", result))
+                        .share(text: QuizShareCard.text(QuizShareGameName.idolQuiz, result))
                 }
             }
         }) {
@@ -122,13 +122,13 @@ struct IdolQuizView: View {
                     }
                     .padding(.top, DS.sp2)
                 case .hard:
-                    QuizStagePrimaryButton(title: "アイドルを選ぶ", systemImage: "magnifyingglass") {
+                    QuizStagePrimaryButton(title: String(localized: L10n.Games.idolPick), systemImage: "magnifyingglass") {
                         AppAnalytics.tap("idol_quiz.open_picker")
                         showPicker = true
                     }
                     .padding(.top, DS.sp2)
                     .sheet(isPresented: $showPicker) {
-                        IdolPickerView(title: "答える", mode: .single, idols: choices(q)) { selection in
+                        IdolPickerView(title: String(localized: L10n.Games.idolAnswer), mode: .single, idols: choices(q)) { selection in
                             if let id = selection.first, let idol = idols.first(where: { $0.id == id }) { pick(idol) }
                         }
                         .environment(database)
@@ -136,12 +136,12 @@ struct IdolQuizView: View {
                 }
             }
         } else {
-            ImasEmptyState(systemImage: "person.fill.questionmark", title: "出題できる候補が不足しています")
+            ImasEmptyState(systemImage: "person.fill.questionmark", title: String(localized: L10n.Games.idolEmpty))
         }
     }
 
     private var meterNote: String {
-        opened.isEmpty ? "ヒントを開くと減ります" : "ヒント \(opened.count) 枚で −\(baseValue - Int(hint.currentValue))"
+        opened.isEmpty ? String(localized: L10n.Games.hintMeterNote) : String(localized: L10n.Games.hintMeterUsed(count: opened.count, points: baseValue - Int(hint.currentValue)))
     }
 
     // MARK: - チケット (無料の事実 + ヒント)
@@ -151,7 +151,7 @@ struct IdolQuizView: View {
         let free = hint.shownFactIndices.filter { !opened.contains($0) }
         let hintTotal = opened.count + hint.hints.count
         return QuizTicket {
-            QuizTicketHeading(label: "PROFILE", question: "このアイドルはだれ？")
+            QuizTicketHeading(label: "PROFILE", question: String(localized: L10n.Games.idolQuestion))
             LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.sp3), GridItem(.flexible(), spacing: DS.sp3)], spacing: DS.sp3) {
                 ForEach(free, id: \.self) { idx in
                     let f = q.facts[Int(idx)]

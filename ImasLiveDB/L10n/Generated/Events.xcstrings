@@ -32,7 +32,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요(스트리밍·라이브 뷰잉은 진행된 공연만). 회수율에는 현장 참가만 집계돼요."
+            "value" : "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요 (스트리밍·라이브 뷰잉은 진행된 공연만). 회수율에는 현장 참가만 집계돼요."
           }
         }
       }
@@ -607,6 +607,474 @@
         }
       }
     },
+    "events.edit.bad_date" : {
+      "comment" : "保存できない理由 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付は YYYY-MM-DD 形式で入力してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜는 YYYY-MM-DD 형식으로 입력해 주세요"
+          }
+        }
+      }
+    },
+    "events.edit.basic" : {
+      "comment" : "編集画面の見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基本情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 정보"
+          }
+        }
+      }
+    },
+    "events.edit.delete" : {
+      "comment" : "確かめのボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "events.edit.delete_failed" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除失敗: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제 실패: %1$@"
+          }
+        }
+      }
+    },
+    "events.edit.event_create" : {
+      "comment" : "画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 추가"
+          }
+        }
+      }
+    },
+    "events.edit.event_name" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 이름"
+          }
+        }
+      }
+    },
+    "events.edit.event_update" : {
+      "comment" : "画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 편집"
+          }
+        }
+      }
+    },
+    "events.edit.joint_brands" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合同ブランド (カンマ区切り)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합동 브랜드 (쉼표로 구분)"
+          }
+        }
+      }
+    },
+    "events.edit.keep_kind" : {
+      "comment" : "kind はサーバの種別の値 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更しない (%1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 안 함 (%1$@)"
+          }
+        }
+      }
+    },
+    "events.edit.kind" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종류"
+          }
+        }
+      }
+    },
+    "events.edit.need_event_name" : {
+      "comment" : "保存できない理由 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント名を入力してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 이름을 입력해 주세요"
+          }
+        }
+      }
+    },
+    "events.edit.need_show_fields" : {
+      "comment" : "保存できない理由 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演名と日付は必須です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 이름과 날짜를 입력해 주세요"
+          }
+        }
+      }
+    },
+    "events.edit.no_id" : {
+      "comment" : "保存の失敗 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存に失敗しました (ID 未確定)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요 (ID 미확정)"
+          }
+        }
+      }
+    },
+    "events.edit.note" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補足"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보충 설명"
+          }
+        }
+      }
+    },
+    "events.edit.performer_type" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演形態"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연 형태"
+          }
+        }
+      }
+    },
+    "events.edit.show_create" : {
+      "comment" : "画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 추가"
+          }
+        }
+      }
+    },
+    "events.edit.show_date" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付 (YYYY-MM-DD)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 (YYYY-MM-DD)"
+          }
+        }
+      }
+    },
+    "events.edit.show_name" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 이름"
+          }
+        }
+      }
+    },
+    "events.edit.show_update" : {
+      "comment" : "画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 편집"
+          }
+        }
+      }
+    },
+    "events.edit.sort_order" : {
+      "comment" : "並べる順番の数字 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "순서"
+          }
+        }
+      }
+    },
+    "events.edit.start_time" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開演時刻 (HH:mm)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작 시각 (HH:mm)"
+          }
+        }
+      }
+    },
+    "events.edit.ticket" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓"
+          }
+        }
+      }
+    },
+    "events.edit.ticket_url" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "案内 URL (イベント全体)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안내 URL (이벤트 전체)"
+          }
+        }
+      }
+    },
+    "events.edit.unset" : {
+      "comment" : "選んでいないとき (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未指定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지정 안 함"
+          }
+        }
+      }
+    },
+    "events.edit.venue_city" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会場所在地"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연장 소재지"
+          }
+        }
+      }
+    },
+    "events.edit.venue_mode" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会場の形態"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연장 형태"
+          }
+        }
+      }
+    },
     "events.filter.attended" : {
       "comment" : "絞り込みの札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
@@ -711,6 +1179,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "미참가"
+          }
+        }
+      }
+    },
+    "events.glowstick.footer" : {
+      "comment" : "サイリウムの本数を直すシートの説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このセトリの「%1$@」で折った本数です。この端末の中だけに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 세트리스트의 ‘%1$@’에서 꺾은 개수예요. 이 기기에만 남아요."
+          }
+        }
+      }
+    },
+    "events.glowstick.unit" : {
+      "comment" : "サイリウムの本数の単位 (数字の横) (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개"
           }
         }
       }
@@ -1070,7 +1574,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "곡(누적)"
+            "value" : "곡 (누적)"
           }
         }
       }
@@ -1431,6 +1935,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정된 라이브가 없어요"
+          }
+        }
+      }
+    },
+    "events.live_memo.apply" : {
+      "comment" : "確かめのボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反映する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반영"
+          }
+        }
+      }
+    },
+    "events.live_memo.apply_confirm.message" : {
+      "comment" : "確かめの説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ のセトリとして %2$@ 曲を書き込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 세트리스트로 %2$@곡을 등록해요."
+          }
+        }
+      }
+    },
+    "events.live_memo.apply_confirm.message_missing" : {
+      "comment" : "確かめの説明 (歌った人が空の曲があるとき) (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ のセトリとして %2$@ 曲を書き込みます。歌った人が空の曲が %3$@ 曲あります (あとから直せます)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 세트리스트로 %2$@곡을 등록해요. 부른 사람이 비어 있는 곡이 %3$@곡 있어요 (나중에 고칠 수 있어요)."
+          }
+        }
+      }
+    },
+    "events.live_memo.apply_confirm.title" : {
+      "comment" : "確かめの題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本番のセトリに反映しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 세트리스트에 반영할까요?"
+          }
+        }
+      }
+    },
+    "events.live_memo.apply_failed" : {
+      "comment" : "失敗の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反映できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반영하지 못했어요"
+          }
+        }
+      }
+    },
+    "events.live_memo.applying" : {
+      "comment" : "送っている間の表示 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反映しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반영하는 중…"
+          }
+        }
+      }
+    },
+    "events.live_memo.cannot_save" : {
+      "comment" : "失敗の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장할 수 없어요"
+          }
+        }
+      }
+    },
+    "events.live_memo.draft_failed" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを作れませんでした: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초안을 만들지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "events.live_memo.exists" : {
+      "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この公演にはもうセトリがあります。セトリ編集から直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 공연에는 이미 세트리스트가 있어요. 세트리스트 편집에서 고쳐 주세요."
+          }
+        }
+      }
+    },
+    "events.live_memo.need_admin" : {
+      "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運営のアカウントでログインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운영 계정으로 로그인해 주세요."
+          }
+        }
+      }
+    },
+    "events.live_memo.no_songs" : {
+      "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡이 없어요."
+          }
+        }
+      }
+    },
+    "events.live_memo.none" : {
+      "comment" : "歌った人が 0 人 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        }
+      }
+    },
+    "events.live_memo.original_singers" : {
+      "comment" : "歌った人を選び直していないとき (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元の歌唱メンバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원래 가창 멤버"
+          }
+        }
+      }
+    },
+    "events.live_memo.requested" : {
+      "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運営の権限が無いため、修正リクエストとして送りました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운영 권한이 없어서 수정 요청으로 보냈어요."
+          }
+        }
+      }
+    },
+    "events.live_memo.save_failed" : {
+      "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末に保存できませんでした。空き容量を確かめてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기에 저장하지 못했어요. 저장 공간을 확인해 주세요."
+          }
+        }
+      }
+    },
+    "events.live_memo.singers" : {
+      "comment" : "歌った人の欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌った人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부른 사람"
+          }
+        }
+      }
+    },
+    "events.live_memo.stop" : {
+      "comment" : "確かめのボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그만두기"
+          }
+        }
+      }
+    },
+    "events.live_memo.unknown_song" : {
+      "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 曲目の曲が分かりません。メモで選び直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@번째 곡을 알 수 없어요. 메모에서 다시 골라 주세요."
           }
         }
       }
@@ -1943,7 +2771,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "‘%1$@’ 플레이리스트를 만들었어요(%arg곡)"
+                      "value" : "‘%1$@’ 플레이리스트를 만들었어요 (%arg곡)"
                     }
                   }
                 }
@@ -2075,6 +2903,1008 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트"
+          }
+        }
+      }
+    },
+    "events.poll_image.copy" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사"
+          }
+        }
+      }
+    },
+    "events.poll_image.empty" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開催中のお題がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 중인 주제가 없어요"
+          }
+        }
+      }
+    },
+    "events.poll_image.load_failed" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込みに失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "events.poll_image.post_text" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿の文"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게시할 글"
+          }
+        }
+      }
+    },
+    "events.poll_image.remove" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빼기"
+          }
+        }
+      }
+    },
+    "events.poll_image.remove.a11y" : {
+      "comment" : "読み上げ (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@を外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 빼기"
+          }
+        }
+      }
+    },
+    "events.poll_image.retry" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        }
+      }
+    },
+    "events.poll_image.select.a11y" : {
+      "comment" : "読み上げ (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 고르기"
+          }
+        }
+      }
+    },
+    "events.poll_image.subjects" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せるお題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 주제"
+          }
+        }
+      }
+    },
+    "events.poll_image.title" : {
+      "comment" : "画面の題 (運営だけ) (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제 이미지"
+          }
+        }
+      }
+    },
+    "events.prediction.add" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予想を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 추가"
+          }
+        }
+      }
+    },
+    "events.prediction.add_failed" : {
+      "comment" : "投票の失敗 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg曲の追加に失敗しました"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡을 추가하지 못했어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.prediction.empty.message" : {
+      "comment" : "空の画面の説明。「予想を追加」は events.prediction.add (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「予想を追加」から、来そうな曲に投票しよう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘예상 추가’에서 나올 것 같은 곡에 투표해 보세요"
+          }
+        }
+      }
+    },
+    "events.prediction.empty.title" : {
+      "comment" : "空の画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ予想がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 예상이 없어요"
+          }
+        }
+      }
+    },
+    "events.prediction.left" : {
+      "comment" : "残りの票/上限 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り%1$@/%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@표 남음"
+          }
+        }
+      }
+    },
+    "events.prediction.machine" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機械予測"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기계 예측"
+          }
+        }
+      }
+    },
+    "events.prediction.machine_note" : {
+      "comment" : "機械予測の説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去のセトリから推定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 세트리스트로 추정했어요"
+          }
+        }
+      }
+    },
+    "events.prediction.make_playlist" : {
+      "comment" : "メニュー (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appleプレイリスト作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 플레이리스트 만들기"
+          }
+        }
+      }
+    },
+    "events.prediction.menu.a11y" : {
+      "comment" : "⋯ ボタンの読み上げ (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴"
+          }
+        }
+      }
+    },
+    "events.prediction.mine" : {
+      "comment" : "画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイ予想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 예상"
+          }
+        }
+      }
+    },
+    "events.prediction.mine_empty.message" : {
+      "comment" : "空の画面の説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来公演のセトリ予想で投票すると、ここに表示されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로 열릴 공연의 세트리스트 예상에 투표하면 여기에 표시돼요"
+          }
+        }
+      }
+    },
+    "events.prediction.mine_empty.title" : {
+      "comment" : "空の画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ予想していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 예상하지 않았어요"
+          }
+        }
+      }
+    },
+    "events.prediction.no_cast" : {
+      "comment" : "歌唱メンバー予想の候補が無い (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演キャスト情報がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연자 정보가 없어요"
+          }
+        }
+      }
+    },
+    "events.prediction.original_members" : {
+      "comment" : "オリジナルメンバー (その曲を元々歌った人) の略 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリメン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오리지널 멤버"
+          }
+        }
+      }
+    },
+    "events.prediction.other_cast" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの出演者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 출연자"
+          }
+        }
+      }
+    },
+    "events.prediction.over_limit" : {
+      "comment" : "票の上限を超えた (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "1公演%1$@票までなので、%arg曲は投票できませんでした"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "공연 하나에 %1$@표까지라서 %arg곡은 투표하지 못했어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.prediction.performers" : {
+      "comment" : "開くボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌唱メンバー予想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가창 멤버 예상"
+          }
+        }
+      }
+    },
+    "events.prediction.playlist_created" : {
+      "comment" : "作り終えたとき (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "「%1$@ 予想セトリ」プレイリストを作成しました（%arg曲）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "‘%1$@ 예상 세트리스트’ 플레이리스트를 만들었어요 (%arg곡)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.prediction.playlist_creating" : {
+      "comment" : "作っている間の表示 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト作成中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 만드는 중"
+          }
+        }
+      }
+    },
+    "events.prediction.playlist_description" : {
+      "comment" : "Apple Music に作るプレイリストの説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルライブDB 予想セトリから作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 라이브 DB 예상 세트리스트에서 만듦"
+          }
+        }
+      }
+    },
+    "events.prediction.playlist_name" : {
+      "comment" : "Apple Music に作るプレイリストの名前 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 予想セトリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 예상 세트리스트"
+          }
+        }
+      }
+    },
+    "events.prediction.playlist_progress" : {
+      "comment" : "作っている間の表示 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト作成中 %1$@/%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 만드는 중 %1$@/%2$@"
+          }
+        }
+      }
+    },
+    "events.prediction.preview_top" : {
+      "comment" : "メニュー (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上位曲をプレビュー再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상위 곡 미리 듣기"
+          }
+        }
+      }
+    },
+    "events.prediction.reason" : {
+      "comment" : "機械予測の根拠の見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "理由"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이유"
+          }
+        }
+      }
+    },
+    "events.prediction.share" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予想をシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 공유하기"
+          }
+        }
+      }
+    },
+    "events.prediction.share.a11y" : {
+      "comment" : "読み上げ (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のセトリ予想をシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 세트리스트 예상 공유하기"
+          }
+        }
+      }
+    },
+    "events.prediction.sign_in.message" : {
+      "comment" : "空の画面の説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sign In すると、投票した予想がここにまとまります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple로 로그인하면 투표한 예상이 여기에 모여요"
+          }
+        }
+      }
+    },
+    "events.prediction.sign_in.title" : {
+      "comment" : "空の画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인이 필요해요"
+          }
+        }
+      }
+    },
+    "events.prediction.sign_in_prompt" : {
+      "comment" : "ログインの案内 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ予想の投票にはログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 예상에 투표하려면 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "events.prediction.title" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ予想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 예상"
+          }
+        }
+      }
+    },
+    "events.prediction.unvote.a11y" : {
+      "comment" : "読み上げ (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ の予想を取り消す (現在%arg票)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ 예상 취소 (현재 %arg표)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.prediction.vote.a11y" : {
+      "comment" : "読み上げ (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ を予想 (現在%arg票)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ 예상하기 (현재 %arg표)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.prediction.votes" : {
+      "comment" : "票数 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg票"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg표"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.prediction.who_sings" : {
+      "comment" : "歌唱メンバー予想の見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰が歌う？ 押して予想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누가 부를까요? 눌러서 예상해 보세요"
+          }
+        }
+      }
+    },
+    "events.prediction.yours" : {
+      "comment" : "自分が入れた票の数/上限 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの予想 %1$@/%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 예상 %1$@/%2$@"
           }
         }
       }
@@ -2331,6 +4161,344 @@
         }
       }
     },
+    "events.sale_edit.all_shows" : {
+      "comment" : "対象公演の説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未選択 = 全公演が対象"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택하지 않으면 모든 공연이 대상이에요"
+          }
+        }
+      }
+    },
+    "events.sale_edit.dates" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日程"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정"
+          }
+        }
+      }
+    },
+    "events.sale_edit.dates_footer" : {
+      "comment" : "日程の説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YYYY-MM-DD、または時刻つき YYYY-MM-DD HH:MM。1 つも入力が無いと保存できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YYYY-MM-DD 또는 시각을 붙여 YYYY-MM-DD HH:MM. 하나도 입력하지 않으면 저장할 수 없어요."
+          }
+        }
+      }
+    },
+    "events.sale_edit.delete" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この受付を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 접수 삭제"
+          }
+        }
+      }
+    },
+    "events.sale_edit.delete_confirm.message" : {
+      "comment" : "確かめの説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」を削除します。この操作は取り消せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ 접수를 삭제해요. 이 작업은 되돌릴 수 없어요."
+          }
+        }
+      }
+    },
+    "events.sale_edit.delete_confirm.title" : {
+      "comment" : "確かめの題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この受付を削除しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 접수를 삭제할까요?"
+          }
+        }
+      }
+    },
+    "events.sale_edit.ends" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "申込締切"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신청 마감"
+          }
+        }
+      }
+    },
+    "events.sale_edit.links" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンク・補足"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크·보충 설명"
+          }
+        }
+      }
+    },
+    "events.sale_edit.name" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受付名 (例: 最速先行抽選)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접수 이름 (예: 최속 선행 추첨)"
+          }
+        }
+      }
+    },
+    "events.sale_edit.no_shows" : {
+      "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演が未登録です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "등록된 공연이 없어요"
+          }
+        }
+      }
+    },
+    "events.sale_edit.result" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当落発表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추첨 결과 발표"
+          }
+        }
+      }
+    },
+    "events.sale_edit.selected_shows" : {
+      "comment" : "対象公演の説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 公演を選択中"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "공연 %arg회 선택함"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.sale_edit.shows" : {
+      "comment" : "見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대상 공연"
+          }
+        }
+      }
+    },
+    "events.sale_edit.source_url" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典 URL (必須)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출처 URL (필수)"
+          }
+        }
+      }
+    },
+    "events.sale_edit.starts" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受付開始"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접수 시작"
+          }
+        }
+      }
+    },
+    "events.sale_edit.update" : {
+      "comment" : "画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受付を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접수 편집"
+          }
+        }
+      }
+    },
+    "events.sale_edit.url" : {
+      "comment" : "入力欄 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "申込 URL"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신청 URL"
+          }
+        }
+      }
+    },
     "events.setlist.all_cast" : {
       "comment" : "セトリの行の札。出演者の全員が歌った曲 (i18n/catalog/events.json)",
       "extractionState" : "manual",
@@ -2345,6 +4513,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전원"
+          }
+        }
+      }
+    },
+    "events.setlist.double_encore" : {
+      "comment" : "セトリの区切り (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダブルアンコール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더블 앙코르"
+          }
+        }
+      }
+    },
+    "events.setlist.encore" : {
+      "comment" : "セトリの区切り (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アンコール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앙코르"
           }
         }
       }
@@ -2435,6 +4639,956 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가창표"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.add_song" : {
+      "comment" : "行を足すボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 추가"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.clear.message" : {
+      "comment" : "確かめの説明 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "この公演のセトリ %arg 件をすべて削除します。 この操作は取り消せません。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "이 공연의 세트리스트 %arg건을 모두 삭제해요. 이 작업은 되돌릴 수 없어요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events.setlist_edit.clear.title" : {
+      "comment" : "確かめの題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリを全削除しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트를 모두 삭제할까요?"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.load_failed" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ読み込み失敗: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트를 불러오지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.no_performers" : {
+      "comment" : "出演者をまだ選んでいない行 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(出演者なし — タップで追加)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(출연자 없음 — 탭해서 추가)"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.performers" : {
+      "comment" : "選ぶ画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연자"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.pick_song" : {
+      "comment" : "曲をまだ選んでいない行 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(曲を選択)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(곡 선택)"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.song_missing" : {
+      "comment" : "保存できない理由 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 行目: 曲が未選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@번째 줄: 곡을 고르지 않았어요"
+          }
+        }
+      }
+    },
+    "events.setlist_edit.title" : {
+      "comment" : "画面の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 편집"
+          }
+        }
+      }
+    },
+    "events.share.action" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェアする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유하기"
+          }
+        }
+      }
+    },
+    "events.share.card_print_note" : {
+      "comment" : "紙の P名刺の裏、QR の横に刷る案内 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스캔하면 앱의 명함첩에 들어가요. 앱이 없으면 웹에서 열려요."
+          }
+        }
+      }
+    },
+    "events.share.collection.badge" : {
+      "comment" : "回収率カードの札 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲回収率"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 회수율"
+          }
+        }
+      }
+    },
+    "events.share.collection.heading" : {
+      "comment" : "回収率カードの見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブで聴けた曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브에서 들은 곡"
+          }
+        }
+      }
+    },
+    "events.share.collection.idol" : {
+      "comment" : "回収率カードの担当の行 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@곡"
+          }
+        }
+      }
+    },
+    "events.share.collection.title" : {
+      "comment" : "シートの題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収率をシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수율 공유하기"
+          }
+        }
+      }
+    },
+    "events.share.collection.total" : {
+      "comment" : "回収率カード (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ 曲を回収"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@곡 회수"
+          }
+        }
+      }
+    },
+    "events.share.comment.eyebrow" : {
+      "comment" : "感想カードの見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリの感想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 감상"
+          }
+        }
+      }
+    },
+    "events.share.comment.heading" : {
+      "comment" : "入力欄の見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲の感想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡의 감상"
+          }
+        }
+      }
+    },
+    "events.share.comment.placeholder" : {
+      "comment" : "入力欄の例 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高だった！ 泣いた…など"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고였다! 울었다… 등"
+          }
+        }
+      }
+    },
+    "events.share.comment.sample" : {
+      "comment" : "感想を書く前のカードの見本 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに感想が入ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 감상이 들어가요"
+          }
+        }
+      }
+    },
+    "events.share.other" : {
+      "comment" : "メニュー (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他でシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 앱으로 공유"
+          }
+        }
+      }
+    },
+    "events.share.photos_denied" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真への保存が許可されていません。設定アプリの「写真」から許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장할 권한이 없어요. 설정 앱의 “사진”에서 허용해 주세요."
+          }
+        }
+      }
+    },
+    "events.share.post_to_x" : {
+      "comment" : "メニュー (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X にポスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X에 게시"
+          }
+        }
+      }
+    },
+    "events.share.preparing" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を準備中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 준비 중…"
+          }
+        }
+      }
+    },
+    "events.share.profile.career" : {
+      "comment" : "P名刺の画像の欄の名前。幅が狭い (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 경력"
+          }
+        }
+      }
+    },
+    "events.share.profile.contact" : {
+      "comment" : "P名刺の画像の欄の名前。幅が狭い (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連絡先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연락처"
+          }
+        }
+      }
+    },
+    "events.share.profile.month" : {
+      "comment" : "P名刺の画像の表の頭 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월"
+          }
+        }
+      }
+    },
+    "events.share.profile.name" : {
+      "comment" : "P名刺の画像 (履歴書の様式) の欄の名前。幅が狭い (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "氏名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
+          }
+        }
+      }
+    },
+    "events.share.profile.photo" : {
+      "comment" : "証明写真の枠の中 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真をはる位置"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 붙이는 곳"
+          }
+        }
+      }
+    },
+    "events.share.profile.photo_size" : {
+      "comment" : "証明写真の枠の中 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦 36〜40mm\n横 24〜30mm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세로 36~40mm\n가로 24~30mm"
+          }
+        }
+      }
+    },
+    "events.share.profile.year" : {
+      "comment" : "P名刺の画像の表の頭 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "년"
+          }
+        }
+      }
+    },
+    "events.share.rank_first" : {
+      "comment" : "年まとめの札 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 位"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1위"
+          }
+        }
+      }
+    },
+    "events.share.ratio.portrait" : {
+      "comment" : "画像の形 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦長"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세로형"
+          }
+        }
+      }
+    },
+    "events.share.ratio.square" : {
+      "comment" : "画像の形 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正方形"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정사각형"
+          }
+        }
+      }
+    },
+    "events.share.ratio.story" : {
+      "comment" : "画像の形 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ストーリーズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스토리"
+          }
+        }
+      }
+    },
+    "events.share.render_failed.message" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度試すか、アプリを再起動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도하거나 앱을 다시 실행해 주세요."
+          }
+        }
+      }
+    },
+    "events.share.render_failed.title" : {
+      "comment" : "失敗の題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェア画像の生成に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 이미지를 만들지 못했어요"
+          }
+        }
+      }
+    },
+    "events.share.save_failed" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できませんでした。もう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요. 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "events.share.save_image" : {
+      "comment" : "ボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 저장"
+          }
+        }
+      }
+    },
+    "events.share.saved" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真に保存しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장했어요"
+          }
+        }
+      }
+    },
+    "events.share.setlist.background" : {
+      "comment" : "画像の背景を選ぶ行 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배경"
+          }
+        }
+      }
+    },
+    "events.share.setlist.dark" : {
+      "comment" : "画像の背景 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검은색"
+          }
+        }
+      }
+    },
+    "events.share.setlist.light" : {
+      "comment" : "画像の背景 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "흰색"
+          }
+        }
+      }
+    },
+    "events.share.setlist.load_failed" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像の中身を読み込めませんでした。少し待ってから開き直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지에 넣을 내용을 불러오지 못했어요. 잠시 후 다시 열어 주세요."
+          }
+        }
+      }
+    },
+    "events.share.setlist.matrix" : {
+      "comment" : "画像の種類 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌唱メンバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가창 멤버"
+          }
+        }
+      }
+    },
+    "events.share.setlist.name" : {
+      "comment" : "名前の出し方を選ぶ行 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
+          }
+        }
+      }
+    },
+    "events.share.setlist.render_failed" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を作れませんでした。もう一度開き直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 만들지 못했어요. 다시 열어 주세요."
+          }
+        }
+      }
+    },
+    "events.share.setlist.wide" : {
+      "comment" : "画像の種類 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットリスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트"
+          }
+        }
+      }
+    },
+    "events.share.tag.added" : {
+      "comment" : "カードの見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを追加しました！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 추가했어요!"
+          }
+        }
+      }
+    },
+    "events.share.tag.done" : {
+      "comment" : "タグを付け終えた画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを付けました！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 달았어요!"
+          }
+        }
+      }
+    },
+    "events.share.tag.prompt" : {
+      "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "せっかくなのでカードでシェアしませんか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드로 공유해 볼까요?"
           }
         }
       }
