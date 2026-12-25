@@ -190,8 +190,13 @@ jobs:
               xcrun simctl io "$U" screenshot "shots/$look-$feed.png"
             done
           done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots
-          path: shots
+      # 撮った画面を小さくしてログに出す (ログから読む)。
+      - name: Print shots
+        run: |
+          for f in shots/*.png; do
+            n="$(basename "$f" .png)"
+            sips -Z 1300 -s format jpeg -s formatOptions 60 "$f" --out "shots/$n.jpg" >/dev/null
+            echo "SHOT-BEGIN $n"
+            base64 -i "shots/$n.jpg" | fold -w 4000
+            echo "SHOT-END"
+          done
