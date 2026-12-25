@@ -109,6 +109,18 @@ struct PollListView: View {
                     await vm.loadPickSubjects(keys: await Self.pickSubjectKeys())
                 }
             }
+            #if DEBUG
+            .task {
+                try? await Task.sleep(for: .seconds(3))
+                switch ProcessInfo.processInfo.environment["POLL_PREVIEW_FEED"] {
+                case "ranking": await vm.changeFeed(.ranking)
+                case "new": await vm.changeFeed(.new)
+                case "endingToday": await vm.changeFeed(.endingToday)
+                case "past": segmentIndex = 1
+                default: break
+                }
+            }
+            #endif
             .task {
                 let brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
                 brandsById = Dictionary(brands.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
