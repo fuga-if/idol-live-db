@@ -26,6 +26,7 @@
 //! - SQL が未規定だった同順位の並びは添字や名前で決定化する (プラットフォーム間で
 //!   同一結果を返すのが共有コアの目的なので、非決定性は残さない)。
 
+use crate::domain::name_translations::NameKind;
 use crate::domain::credit_names::{canonical_credit_key, split_credits};
 use crate::domain::date_display::year_range;
 use crate::domain::display_join::non_empty;
@@ -264,7 +265,7 @@ pub fn search_songs(snap: &Snapshot, query: &str, limit: u32) -> Vec<SongDetailR
     let exact: Vec<SongDetailRecord> = snap
         .songs
         .iter()
-        .filter(|s| s.title == trimmed)
+        .filter(|s| s.title == trimmed || snap.original_names.get(NameKind::Song, &s.id) == Some(trimmed))
         .map(SongDetailRecord::from)
         .collect();
     if !exact.is_empty() {

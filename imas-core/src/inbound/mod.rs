@@ -31,6 +31,7 @@ pub mod kamisabi_cards;
 pub mod layout_audit;
 pub mod ledger;
 pub mod lyrics_quiz;
+pub mod name_translations;
 pub mod mastery;
 pub mod now_playing;
 pub mod spotify;

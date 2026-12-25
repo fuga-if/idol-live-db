@@ -20,6 +20,7 @@
 //! 1 つ以上ある**ものだけを採る。手がかりが無ければ「見つからない」と返す
 //! (間違った曲がプレイリストに入るより、入らない方がまし)。
 
+use crate::domain::name_translations::NameKind;
 use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::Snapshot;
 
@@ -237,15 +238,17 @@ pub struct SongClues {
 impl SongClues {
     pub fn from_snapshot(snap: &Snapshot, song_id: &str) -> Option<Self> {
         let song = snap.song(song_id)?;
+        // 配信サービスには日本語の名前で登録されているので、韓国語で出していても元の表記で探す。
+        let originals = &snap.original_names;
         Some(Self {
-            title: song.title.clone(),
+            title: originals.get(NameKind::Song, song_id).unwrap_or(&song.title).to_string(),
             performers: snap
                 .song_artists(song_id, Some("original"))
                 .iter()
-                .map(|i| i.name.clone())
+                .map(|i| originals.get(NameKind::Idol, &i.id).unwrap_or(&i.name).to_string())
                 .collect(),
-            unit_name: song.unit_name.clone(),
-            singer_label: song.singer_label.clone(),
+            unit_name: originals.song_unit(song_id).map(str::to_string).or_else(|| song.unit_name.clone()),
+            singer_label: originals.song_singers(song_id).map(str::to_string).or_else(|| song.singer_label.clone()),
             cd_title: song.cd_title.clone(),
         })
     }

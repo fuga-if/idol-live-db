@@ -3,10 +3,12 @@
 アイドル・声優・ユニット・曲・ライブなど、データの名前を他の言語で出すための表。
 画面の文言 (`i18n/catalog`) とは別に、`i18n/names/<言語>/<種類>.tsv` に置く。
 
-アイドル・声優・ブランド・ユニットの表は、imas-core がスナップショットを組むときに読む
-(`imas-core/src/domain/name_translations.rs`)。DB は日本語のままで、表に無い名前は日本語で出る。
+表は imas-core がスナップショットを組むときに読む (`imas-core/src/domain/name_translations.rs`)。
+DB は日本語のままで、表に無い名前は日本語で出る。DB を直に読む画面は、読んだ行を
+`withDisplayNames()` (iOS `DisplayNames.swift` / Android `DisplayNames.kt`) に通す。
 
-⚠️ 名前を直す画面が、置き換わった名前をそのまま DB やサーバーへ送らないことを確かめるまでは develop に入れない。
+⚠️ 訳した名前を DB やサーバーへ書き戻さない。名前を直す画面は DB の行から始める
+(iOS `masterRow` / Android `rememberMasterRow` と DAO の `master…`)。
 
 | 列 | 中身 |
 |---|---|

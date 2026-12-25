@@ -7,7 +7,7 @@
 
 /// 落とす作品名。**長いものを先に**置く — 「THE IDOLM@STER 」が先に当たると
 /// 「THE IDOLM@STER SideM 」を落とし切れない。上から順に 1 つだけ適用する。
-pub const EVENT_NAME_PREFIXES: [&str; 12] = [
+pub const EVENT_NAME_PREFIXES: [&str; 18] = [
     "THE IDOLM@STER CINDERELLA GIRLS ",
     "THE IDOLM@STER MILLION LIVE! ",
     "THE IDOLM@STER MILLION LIVE!",
@@ -20,6 +20,13 @@ pub const EVENT_NAME_PREFIXES: [&str; 12] = [
     "アイドルマスター SideM ",
     "学園アイドルマスター ",
     "アイドルマスター ",
+    // 韓国語で出しているとき (i18n/names/ko/event.tsv の書き方)
+    "아이돌마스터 신데렐라 걸즈 ",
+    "아이돌마스터 밀리언 라이브! ",
+    "아이돌마스터 샤이니 컬러즈 ",
+    "아이돌마스터 SideM ",
+    "학원 아이돌마스터 ",
+    "아이돌마스터 ",
 ];
 
 /// 落とした後がこれより短くなるなら落とさない (作品名だけのライブ名を空の行にしない)。

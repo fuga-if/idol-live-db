@@ -30,6 +30,7 @@
 //!   idol の sort_order を最終キーにして決定的にする (プラットフォーム間で同一結果を
 //!   返すのが共有コアの目的なので、非決定性は残さない)。
 
+use crate::domain::name_translations::NameKind;
 use crate::domain::display_language::tr;
 use crate::domain::setlist_notes::display_notes;
 use crate::domain::snapshot::Snapshot;
@@ -789,7 +790,11 @@ pub fn search_shows_with_event_name(
         .into_iter()
         .filter(|&s| {
             let show = &snap.shows[s as usize];
-            needle.matches(&show.name) || needle.matches(&snap.events[show.event as usize].name)
+            let event = &snap.events[show.event as usize];
+            needle.matches(&show.name)
+                || needle.matches(&event.name)
+                || needle.matches_opt(snap.original_names.get(NameKind::Show, &show.id))
+                || needle.matches_opt(snap.original_names.get(NameKind::Event, &event.id))
         })
         .take(limit as usize)
         .map(|s| show_with_event_name_at(snap, s))

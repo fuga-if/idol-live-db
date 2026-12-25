@@ -22,6 +22,7 @@
 //! 名前の切れは、どれか 1 種類の中で**完全一致**するか、**1 件だけに当たる** (2 文字以上) ときに取る。
 //! 「千早」は 如月千早 1 人にしか当たらないので取り、「10th」はライブが多すぎるので取らない。
 
+use crate::domain::name_translations::NameKind;
 use crate::domain::cd_series_picker::cd_display_name;
 use crate::domain::display_language::{tr, trf};
 use crate::domain::phonetic::{PhoneticName, PhoneticNeedle};
@@ -476,7 +477,8 @@ impl<'a> Lookup<'a> {
                 &|i| s.event_search[i].matches(b) || n.sounds_like(&self.event_sounds[i]),
                 &|i| {
                     let e = &s.events[i];
-                    let t = tier(&[Some(&e.name), e.name_kana.as_deref(), Some(event_short_name(&e.name))]);
+                    let original = s.original_names.get(NameKind::Event, &e.id);
+                    let t = tier(&[Some(&e.name), e.name_kana.as_deref(), Some(event_short_name(&e.name)), original, original.map(event_short_name)]);
                     sound(&self.event_sounds[i], words_tier(event_short_name(&e.name), t))
                 },
                 &|i| Name::Event(i as u32),
@@ -646,7 +648,10 @@ pub fn parse_song_sentence(snap: &Snapshot, text: &str, dismissed: &[String], to
 /// 曲名・読みそのものか (畳んだうえで)。
 fn is_exact_title(snap: &Snapshot, text: &str) -> bool {
     let needle = FoldedNeedle::new(text);
-    snap.songs.iter().any(|s| needle.tier(&[Some(&s.title), s.title_kana.as_deref()]) == MatchTier::Exact)
+    snap.songs.iter().any(|s| {
+        let original = snap.original_names.get(NameKind::Song, &s.id);
+        needle.tier(&[Some(&s.title), s.title_kana.as_deref(), original]) == MatchTier::Exact
+    })
 }
 
 /// 曲名・読みの一部か (畳んだうえで)。

@@ -1,37 +1,75 @@
-//! データの名前 (アイドル・声優・ユニット・ブランド) を、表示する言語の表記に置き換える。
+//! データの名前 (アイドル・声優・ユニット・曲・ライブ・公演・会場・衣装・作家など) を、表示する言語の表記に置き換える。
 //!
 //! 訳の表は `i18n/names/<言語>/<種類>.tsv` (検査は `tools/i18n/names.py`)。DB は日本語のままで、
 //! スナップショットを組む直前の行だけを書き換える。だから画面ごとに訳を引く必要が無く、
 //! 表に無い名前は日本語のまま出る。
 //!
-//! 日本語の名前でも検索できるように、元の表記は別名の列に残す (`Idol::aliases`・`Unit::name_alt`)。
+//! 元の表記が要る所のために、置き換えた行の原文を [`OriginalNames`] に残す:
+//! - 検索。日本語の名前でも当たる ([`add_original_spellings`])
+//! - Spotify などの外のサービスでの曲探し
+//! - 編集画面。サーバーへ送るのは原文 (`SnapshotStore::original_name`)
 //!
-//! ⚠️ 作家 (`creators`) と曲のクレジット欄は触らない。クレジットの文字列から人を引き当てる鍵なので、
-//! 片方だけ変えると結び付きが切れる。
+//! ⚠️ 作家 (`creators`) と曲のクレジット欄はここでは触らない。クレジットの文字列から人を引き当てる鍵なので、
+//! 片方だけ変えると結び付きが切れる。画面に出す直前に [`display_name`] を通す。
 
+use crate::domain::display_language::{self, DisplayLanguage};
+use crate::domain::snapshot::Snapshot;
 use crate::domain::snapshot_build::RawTables;
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
 /// 原文 → 訳。
 type Table = HashMap<&'static str, &'static str>;
+
+/// 名前の種類。
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum NameKind {
+    Idol,
+    Cast,
+    Brand,
+    Unit,
+    Song,
+    Event,
+    Show,
+    Venue,
+    Costume,
+    Creator,
+}
 
 struct Tables {
     idol: Table,
     cast: Table,
     brand: Table,
     unit: Table,
+    song: Table,
+    event: Table,
+    show: Table,
+    venue: Table,
+    /// 公演の会場欄の生文字列・ホール・改名前の名前・都道府県。
+    place: Table,
+    costume: Table,
+    creator: Table,
 }
 
-fn tables(language: &str) -> Option<Tables> {
-    // 言語タグの先頭だけで選ぶ (`ko-KR` も `ko`)。
-    match language.split(['-', '_']).next()? {
-        "ko" => Some(Tables {
-            idol: parse(include_str!("../../../i18n/names/ko/idol.tsv")),
-            cast: parse(include_str!("../../../i18n/names/ko/cast.tsv")),
-            brand: parse(include_str!("../../../i18n/names/ko/brand.tsv")),
-            unit: parse(include_str!("../../../i18n/names/ko/unit.tsv")),
-        }),
-        _ => None,
+fn tables(language: DisplayLanguage) -> Option<&'static Tables> {
+    match language {
+        DisplayLanguage::Japanese => None,
+        DisplayLanguage::Korean => {
+            static KOREAN: OnceLock<Tables> = OnceLock::new();
+            Some(KOREAN.get_or_init(|| Tables {
+                idol: parse(include_str!("../../../i18n/names/ko/idol.tsv")),
+                cast: parse(include_str!("../../../i18n/names/ko/cast.tsv")),
+                brand: parse(include_str!("../../../i18n/names/ko/brand.tsv")),
+                unit: parse(include_str!("../../../i18n/names/ko/unit.tsv")),
+                song: parse(include_str!("../../../i18n/names/ko/song.tsv")),
+                event: parse(include_str!("../../../i18n/names/ko/event.tsv")),
+                show: parse(include_str!("../../../i18n/names/ko/show.tsv")),
+                venue: parse(include_str!("../../../i18n/names/ko/venue.tsv")),
+                place: parse(include_str!("../../../i18n/names/ko/place.tsv")),
+                costume: parse(include_str!("../../../i18n/names/ko/costume.tsv")),
+                creator: parse(include_str!("../../../i18n/names/ko/creator.tsv")),
+            }))
+        }
     }
 }
 
@@ -47,55 +85,266 @@ fn parse(tsv: &'static str) -> Table {
         .collect()
 }
 
-/// 名前を置き換える。訳の表が無い言語 (日本語を含む) では何もしない。
-pub fn translate_names(raw: &mut RawTables, language: &str) {
-    let Some(tables) = tables(language) else { return };
+impl Tables {
+    fn of(&self, kind: NameKind) -> &Table {
+        match kind {
+            NameKind::Idol => &self.idol,
+            NameKind::Cast => &self.cast,
+            NameKind::Brand => &self.brand,
+            NameKind::Unit => &self.unit,
+            NameKind::Song => &self.song,
+            NameKind::Event => &self.event,
+            NameKind::Show => &self.show,
+            NameKind::Venue => &self.venue,
+            NameKind::Costume => &self.costume,
+            NameKind::Creator => &self.creator,
+        }
+    }
 
-    for idol in &mut raw.idols {
-        let Some(&name) = tables.idol.get(idol.name.as_str()) else { continue };
-        let original = std::mem::replace(&mut idol.name, name.to_string());
-        // アイコンの丸に入れる短い名前。日本語のあだ名は訳が無いので外し、名前だけにする。
-        idol.nickname = None;
-        if let Some((family, given)) = name.split_once(' ') {
-            idol.family_name = Some(family.to_string());
-            idol.given_name = Some(given.to_string());
-        } else {
-            idol.family_name = None;
-            idol.given_name = Some(name.to_string());
+    /// 会場の表記 (会場マスタの名前か、公演の会場欄の生文字列)。
+    fn place(&self, name: &str) -> Option<&'static str> {
+        self.venue.get(name).or_else(|| self.place.get(name)).copied()
+    }
+
+    /// 歌唱者の表記 (「ユニット名（A、B）」「A・B」)。知っている名前だけを置き換え、区切りはそのまま残す。
+    fn singers(&self, label: &str) -> String {
+        let known = |name: &str| {
+            self.unit.get(name).or_else(|| self.idol.get(name)).or_else(|| self.cast.get(name)).copied()
+        };
+        if let Some(to) = known(label) {
+            return to.to_string();
         }
-        push_line(&mut idol.aliases, &original);
-    }
-    for actor in &mut raw.idol_voice_actors {
-        replace(&tables.cast, &mut actor.name);
-    }
-    for (_, _, performer) in &mut raw.show_cast_performers {
-        replace(&tables.cast, performer);
-    }
-    for brand in &mut raw.brands {
-        replace(&tables.brand, &mut brand.name);
-        replace(&tables.brand, &mut brand.short_name);
-    }
-    for unit in &mut raw.units {
-        let original = unit.name.clone();
-        if replace(&tables.unit, &mut unit.name) {
-            push_line(&mut unit.name_alt, &original);
-        }
-    }
-    // 曲と披露は、ユニットを表記の文字列で持っている。ユニットの表と同じ訳にそろえる。
-    let song_units = raw.songs.iter_mut().map(|s| &mut s.unit_name);
-    let sung_units = raw.setlist_items.iter_mut().map(|i| &mut i.unit_name);
-    for name in song_units.chain(sung_units).flatten() {
-        replace(&tables.unit, name);
+        // 中黒は名前の一部のことがある (「キャシー・グラハム」) ので、まずそれ以外の区切りで割って引く。
+        split_keeping(label, &['（', '）', '(', ')', '、', '，', ',', '/', '／', '&', '＆', '×'])
+            .into_iter()
+            .map(|part| match known(part.trim()) {
+                Some(to) => part.replace(part.trim(), to),
+                None => split_keeping(part, &['・'])
+                    .into_iter()
+                    .map(|p| match known(p.trim()) {
+                        Some(to) => p.replace(p.trim(), to),
+                        None => p.to_string(),
+                    })
+                    .collect(),
+            })
+            .collect()
     }
 }
 
-fn replace(table: &Table, name: &mut String) -> bool {
-    match table.get(name.as_str()) {
-        Some(&to) => {
-            *name = to.to_string();
-            true
+/// 区切りの文字も 1 つの切れとして残したまま割る。
+fn split_keeping<'a>(text: &'a str, separators: &[char]) -> Vec<&'a str> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    for (i, c) in text.char_indices().filter(|(_, c)| separators.contains(c)) {
+        if start < i {
+            out.push(&text[start..i]);
         }
-        None => false,
+        out.push(&text[i..i + c.len_utf8()]);
+        start = i + c.len_utf8();
+    }
+    if start < text.len() {
+        out.push(&text[start..]);
+    }
+    out
+}
+
+/// 置き換えた行の原文 (行の id → DB の表記)。置き換えていない行は入らない。
+#[derive(Debug, Default, Clone)]
+pub struct OriginalNames {
+    by_kind: HashMap<NameKind, HashMap<String, String>>,
+    /// 曲の id → `songs.unit_name` / `songs.singer_label` の原文。
+    song_unit: HashMap<String, String>,
+    song_singers: HashMap<String, String>,
+    /// セトリの行の id → `setlist_items.unit_name` の原文。
+    item_unit: HashMap<String, String>,
+    /// 公演の id → 会場欄の原文。
+    show_venue: HashMap<String, String>,
+}
+
+impl OriginalNames {
+    pub fn get(&self, kind: NameKind, id: &str) -> Option<&str> {
+        self.by_kind.get(&kind)?.get(id).map(String::as_str)
+    }
+
+    pub fn song_unit(&self, song_id: &str) -> Option<&str> {
+        self.song_unit.get(song_id).map(String::as_str)
+    }
+
+    pub fn song_singers(&self, song_id: &str) -> Option<&str> {
+        self.song_singers.get(song_id).map(String::as_str)
+    }
+
+    pub fn item_unit(&self, item_id: &str) -> Option<&str> {
+        self.item_unit.get(item_id).map(String::as_str)
+    }
+
+    pub fn show_venue(&self, show_id: &str) -> Option<&str> {
+        self.show_venue.get(show_id).map(String::as_str)
+    }
+
+    /// 表で置き換え、原文を残す。
+    fn swap(&mut self, tables: &Tables, kind: NameKind, id: &str, name: &mut String) -> Option<String> {
+        let to = tables.of(kind).get(name.as_str())?;
+        let original = std::mem::replace(name, to.to_string());
+        self.by_kind.entry(kind).or_default().insert(id.to_string(), original.clone());
+        Some(original)
+    }
+}
+
+/// 名前を置き換え、原文を返す。訳の表が無い言語 (日本語を含む) では何もしない。
+pub fn translate_names(raw: &mut RawTables, language: &str) -> OriginalNames {
+    let mut originals = OriginalNames::default();
+    let Some(t) = tables(DisplayLanguage::from_tag(language)) else { return originals };
+
+    for idol in &mut raw.idols {
+        let Some(original) = originals.swap(t, NameKind::Idol, &idol.id, &mut idol.name) else { continue };
+        let parts = name_parts(&idol.name);
+        // アイコンの丸に入れる短い名前。日本語のあだ名は訳が無いので外し、名前だけにする。
+        idol.nickname = None;
+        idol.family_name = parts.family_name;
+        idol.given_name = Some(parts.given_name);
+        push_line(&mut idol.aliases, &original);
+    }
+    for actor in &mut raw.idol_voice_actors {
+        replace(&t.cast, &mut actor.name);
+    }
+    for (_, _, performer) in &mut raw.show_cast_performers {
+        replace(&t.cast, performer);
+    }
+    for brand in &mut raw.brands {
+        replace(&t.brand, &mut brand.name);
+        replace(&t.brand, &mut brand.short_name);
+    }
+    for unit in &mut raw.units {
+        if let Some(original) = originals.swap(t, NameKind::Unit, &unit.id, &mut unit.name) {
+            push_line(&mut unit.name_alt, &original);
+        }
+    }
+    for song in &mut raw.songs {
+        originals.swap(t, NameKind::Song, &song.id, &mut song.title);
+        // 曲と披露は、ユニットを表記の文字列で持っている。ユニットの表と同じ訳にそろえる。
+        if let Some(to) = song.unit_name.as_deref().and_then(|n| t.unit.get(n)) {
+            let original = song.unit_name.replace(to.to_string()).unwrap_or_default();
+            originals.song_unit.insert(song.id.clone(), original);
+        }
+        if let Some(label) = &song.singer_label {
+            let to = t.singers(label);
+            if to != *label {
+                let original = song.singer_label.replace(to).unwrap_or_default();
+                originals.song_singers.insert(song.id.clone(), original);
+            }
+        }
+    }
+    for item in &mut raw.setlist_items {
+        if let Some(to) = item.unit_name.as_deref().and_then(|n| t.unit.get(n)) {
+            let original = item.unit_name.replace(to.to_string()).unwrap_or_default();
+            originals.item_unit.insert(item.id.clone(), original);
+        }
+    }
+    for event in &mut raw.events {
+        originals.swap(t, NameKind::Event, &event.id, &mut event.name);
+    }
+    for show in &mut raw.shows {
+        // 公演名がライブ名そのもののこともあるので、公演の表に無ければライブの表を見る。
+        if originals.swap(t, NameKind::Show, &show.id, &mut show.name).is_none() {
+            if let Some(to) = t.event.get(show.name.as_str()) {
+                let original = std::mem::replace(&mut show.name, to.to_string());
+                originals.by_kind.entry(NameKind::Show).or_default().insert(show.id.clone(), original);
+            }
+        }
+        if let Some(to) = show.venue.as_deref().and_then(|v| t.place(v)) {
+            let original = show.venue.replace(to.to_string()).unwrap_or_default();
+            originals.show_venue.insert(show.id.clone(), original);
+        }
+        translate_place(t, &mut show.hall);
+    }
+    for venue in &mut raw.venues {
+        if let Some(original) = originals.swap(t, NameKind::Venue, &venue.id, &mut venue.name) {
+            push_line(&mut venue.aliases, &original);
+        }
+        translate_place(t, &mut venue.prefecture);
+    }
+    for name in raw.venue_names.iter_mut().map(|v| &mut v.name).chain(raw.venue_halls.iter_mut().map(|h| &mut h.name)) {
+        if let Some(to) = t.place(name) {
+            *name = to.to_string();
+        }
+    }
+    for costume in &mut raw.costumes {
+        originals.swap(t, NameKind::Costume, &costume.id, &mut costume.name);
+    }
+    originals
+}
+
+fn translate_place(tables: &Tables, name: &mut Option<String>) {
+    if let Some(to) = name.as_deref().and_then(|n| tables.place(n)) {
+        *name = Some(to.to_string());
+    }
+}
+
+/// 曲・ライブ・公演の会場欄の検索に、原文の綴りを足す (アイドル・ユニット・会場は別名の列に入っている)。
+pub fn add_original_spellings(snap: &mut Snapshot, originals: OriginalNames) {
+    for (song, index) in snap.songs.iter().zip(&mut snap.song_search) {
+        if let Some(original) = originals.get(NameKind::Song, &song.id) {
+            index.add(original);
+        }
+    }
+    for (idol, index) in snap.idols.iter().zip(&mut snap.idol_search) {
+        if let Some(original) = originals.get(NameKind::Idol, &idol.id) {
+            index.add(original);
+        }
+    }
+    for (event, index) in snap.events.iter().zip(&mut snap.event_search) {
+        if let Some(original) = originals.get(NameKind::Event, &event.id) {
+            index.add(original);
+        }
+    }
+    for (show, index) in snap.shows.iter().zip(&mut snap.show_venue_search) {
+        if let Some(original) = originals.show_venue(&show.id) {
+            index.add(original);
+        }
+    }
+    snap.original_names = originals;
+}
+
+/// アプリが DB から直に読んだ名前を、表示言語の表記にする (スナップショットを通らない所のため)。
+pub fn display_name(kind: NameKind, name: &str) -> String {
+    let found = tables(display_language::current()).and_then(|t| match kind {
+        NameKind::Show => t.show.get(name).or_else(|| t.event.get(name)).copied(),
+        NameKind::Venue => t.place(name),
+        _ => t.of(kind).get(name).copied(),
+    });
+    found.map_or_else(|| name.to_string(), str::to_string)
+}
+
+/// 歌唱者の表記 (`songs.singer_label`) を、表示言語の表記にする。
+pub fn display_singers(label: &str) -> String {
+    tables(display_language::current()).map_or_else(|| label.to_string(), |t| t.singers(label))
+}
+
+/// 名字と名前。訳した名前は間を空けて書いてある。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NameParts {
+    pub name: String,
+    pub family_name: Option<String>,
+    pub given_name: String,
+}
+
+fn name_parts(name: &str) -> NameParts {
+    let (family_name, given_name) = match name.split_once(' ') {
+        Some((family, given)) => (Some(family.to_string()), given.to_string()),
+        None => (None, name.to_string()),
+    };
+    NameParts { name: name.to_string(), family_name, given_name }
+}
+
+/// DB から直に読んだアイドルの名前。訳が無ければ (日本語で出すなら) `None` で、行の値をそのまま使う。
+pub fn idol_name_parts(name: &str) -> Option<NameParts> {
+    tables(display_language::current())?.idol.get(name).map(|to| name_parts(to))
+}
+
+fn replace(table: &Table, name: &mut String) {
+    if let Some(&to) = table.get(name.as_str()) {
+        *name = to.to_string();
     }
 }
 
@@ -131,6 +380,64 @@ mod tests {
         assert!(snap.idol_voice_actors.iter().any(|a| a.name == "이소베 카린"));
         assert!(snap.songs.iter().any(|s| s.unit_name.as_deref() == Some("안티카")));
         assert!(snap.brands.iter().any(|b| b.short_name == "샤이니 컬러즈"));
+    }
+
+    fn korean() -> Snapshot {
+        let mut raw = load_raw_tables(bundle_path()).unwrap();
+        let originals = translate_names(&mut raw, "ko");
+        let mut snap = snapshot_build::build(raw);
+        add_original_spellings(&mut snap, originals);
+        snap
+    }
+
+    #[test]
+    fn 韓国語で出した曲とライブは日本語の名前でも見つかる() {
+        let snap = korean();
+        let find = |index: &[crate::domain::text_search_index::TextSearchIndex], word: &str| {
+            let needle = crate::domain::text_search_index::prepare_needle(word);
+            index.iter().filter(|i| i.matches(&needle)).count()
+        };
+        assert!(snap.songs.iter().any(|s| s.title == "바벨 시티 그레이스"));
+        assert_eq!(find(&snap.song_search, "バベルシティ・グレイス"), 1);
+        assert_eq!(find(&snap.song_search, "바벨 시티 그레이스"), 1);
+        assert!(find(&snap.show_venue_search, "日本武道館") > 0);
+        assert!(find(&snap.show_venue_search, "일본 무도관") > 0);
+    }
+
+    #[test]
+    fn 原文は行のidで引ける() {
+        let raw = load_raw_tables(bundle_path()).unwrap();
+        let snap = korean();
+        for (before, after) in raw.songs.iter().zip(&snap.songs) {
+            let title = snap.original_names.get(NameKind::Song, &after.id).unwrap_or(&after.title);
+            assert_eq!(title, before.title);
+            let unit = snap.original_names.song_unit(&after.id).or(after.unit_name.as_deref());
+            assert_eq!(unit, before.unit_name.as_deref());
+            let singers = snap.original_names.song_singers(&after.id).or(after.singer_label.as_deref());
+            assert_eq!(singers, before.singer_label.as_deref());
+        }
+        for (before, after) in raw.shows.iter().zip(&snap.shows) {
+            assert_eq!(snap.original_names.get(NameKind::Show, &after.id).unwrap_or(&after.name), before.name);
+        }
+    }
+
+    #[test]
+    fn 歌唱者の表記は知っている名前だけ置き換える() {
+        let t = tables(DisplayLanguage::Korean).unwrap();
+        assert_eq!(t.singers("月岡恋鐘、だれか"), "츠키오카 코가네、だれか");
+        assert_eq!(t.singers("アンティーカ（月岡恋鐘、田中摩美々）"), "안티카（츠키오카 코가네、타나카 마미미）");
+    }
+
+    #[test]
+    fn dbから直に読んだ名前も同じ表で置き換わる() {
+        use crate::domain::display_language::tests::in_korean;
+        assert_eq!(display_name(NameKind::Unit, "アンティーカ"), "アンティーカ");
+        assert_eq!(idol_name_parts("月岡恋鐘"), None);
+        in_korean(|| {
+            assert_eq!(display_name(NameKind::Unit, "アンティーカ"), "안티카");
+            let parts = idol_name_parts("月岡恋鐘").unwrap();
+            assert_eq!((parts.family_name.as_deref(), parts.given_name.as_str()), (Some("츠키오카"), "코가네"));
+        });
     }
 
     #[test]

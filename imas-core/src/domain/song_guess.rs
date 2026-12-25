@@ -35,6 +35,7 @@
 
 use std::collections::HashSet;
 
+use crate::domain::name_translations::NameKind;
 use crate::domain::credit_names::{canonical_credit_key, split_credits};
 use crate::domain::display_language::{tr, trf};
 use crate::domain::prng::SplitMix64;
@@ -538,7 +539,8 @@ pub fn candidates(snap: &Snapshot, query: &str, exclude_song_ids: &[String]) -> 
         .filter(|&i| is_playable(snap, i))
         .map(|i| {
             let s = &snap.songs[i as usize];
-            (needle.tier(&[Some(s.title.as_str()), s.title_kana.as_deref()]), s.reading(), i)
+            let original = snap.original_names.get(NameKind::Song, &s.id);
+            (needle.tier(&[Some(s.title.as_str()), s.title_kana.as_deref(), original]), s.reading(), i)
         })
         .collect();
     hits.sort_unstable();

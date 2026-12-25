@@ -15,6 +15,7 @@
 //! [`SongSearchQuery::from_json`] はどちらの形も読む (旧い形は [`SongSearchQuery::from_legacy`]
 //! で読み替える)。
 
+use crate::domain::name_translations::NameKind;
 use crate::domain::display_join::non_empty;
 use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::show_indexes_at_venue;
@@ -455,7 +456,14 @@ impl SongSearchQuery {
         if let Some(live) = non_empty(&q.live_name) {
             let needle = FoldedNeedle::new(live);
             let lives: Vec<String> =
-                snap.events.iter().filter(|e| needle.matches(&e.name)).map(|e| e.id.clone()).collect();
+                snap
+                    .events
+                    .iter()
+                    .filter(|e| {
+                        needle.matches(&e.name) || needle.matches_opt(snap.original_names.get(NameKind::Event, &e.id))
+                    })
+                    .map(|e| e.id.clone())
+                    .collect();
             out.performed.push(PerformedCondition {
                 // 1 件も当たらなければ、当たらない id を置いて 0 件にする (条件が消えて全件に戻らないように)。
                 lives: if lives.is_empty() { vec![String::new()] } else { lives },
