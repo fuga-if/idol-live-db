@@ -3,6 +3,7 @@ package com.fugaif.imaslivedb.data.community
 import java.util.TimeZone
 import uniffi.imas_core.CommunityStats
 import uniffi.imas_core.PollDeadline
+import uniffi.imas_core.PollFeedOption
 import uniffi.imas_core.pollDeadline
 import uniffi.imas_core.pollStatusLabel
 import uniffi.imas_core.PollCardTarget
@@ -61,11 +62,20 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val category: String? = null,
         /** 呼び出した人がこのお題を通報したか。一覧では外して出す (コアの `pollListShows`)。 */
         val reportedByMe: Boolean = false,
+        /** お題を作った日時 (epoch millis)。無ければ null。 */
+        val createdAtMs: Long? = null,
+        /** 自分が最初に入れた候補の entity_id。順位を伏せたお題の行の絵に使う (本人にだけ返る)。未投票・匿名・古いサーバは null。 */
+        val myFirstEntityId: String? = null,
+        /** 直近 48 時間に初めて投票した人数。急上昇の並びで読んだときだけ入る。 */
+        val recentVoters: Int? = null,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
 
-        /** 一覧の札 (「残り3日」「本日締切」「終了」、コアの `pollStatusLabel`)。 */
+        /** 順位を伏せている最中か。 */
+        val hidesRanking: Boolean get() = hideInterim && isActive
+
+        /** 一覧の札 (「残り3日」「明日締切」「本日締切」「終了」。日本時間の日付で決める。コアの `pollStatusLabel`)。 */
         val statusLabel: String get() = statusLabel(System.currentTimeMillis(), precise = false)
 
         /** 状態の札。詳細は [precise] で分まで (「残り 5時間12分」)。 */
@@ -111,22 +121,27 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
 
     /** お題一覧の並びの軸 (`GET /polls` の `sort`、iOS PollSortKey の移植)。 */
     enum class PollSortKey(val apiValue: String) {
-        /** 締切。開催中では「残り日数」と呼ぶ。 */
+        /** 締切。 */
         DEADLINE("ends"),
         /** お題を作った日時。 */
         CREATED("created"),
         /** 票の合計。 */
-        VOTES("votes");
+        VOTES("votes"),
+        /** この 2 日の伸び (開催中だけ。終了したお題には無い)。 */
+        HOT("hot");
 
-        /** メニューと並び替えボタンの文言。締切は開催中だと行の「残りN日」と結び付く残り日数で呼ぶ。 */
-        fun label(active: Boolean): String = when (this) {
-            DEADLINE -> if (active) "残り日数順" else "締切日順"
+        /** 終了タブのメニューと並び替えボタンの文言。 */
+        val label: String get() = when (this) {
+            DEADLINE -> "締切日順"
             CREATED -> "作成日順"
             VOTES -> "票数順"
+            HOT -> "急上昇"
         }
 
-        /** 軸を選んだ直後の向き。開催中の締切は近い順 (昇順)、終了の締切は新しい順 (降順)、作成日・票数は降順。 */
-        fun defaultAscending(active: Boolean): Boolean = this == DEADLINE && active
+        companion object {
+            /** 終了タブの並び替えのメニューに並べる軸。開催中は 4 つの切り替え (`PollFeed`) で選ぶ。 */
+            val pastOptions = listOf(DEADLINE, CREATED, VOTES)
+        }
     }
 
     /** お題一覧の並び (軸と向き)。 */
@@ -135,8 +150,15 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val query: String get() = "sort=${key.apiValue}&order=${if (ascending) "asc" else "desc"}"
 
         companion object {
-            /** 今までと同じ並び (開催中 = 締切の近い順、終了 = 新しい順)。 */
-            fun standard(active: Boolean) = PollListSort(PollSortKey.DEADLINE, PollSortKey.DEADLINE.defaultAscending(active))
+            /** 開催中を締切の近い順に。 */
+            val endingSoonest = PollListSort(PollSortKey.DEADLINE, ascending = true)
+            /** 終了タブの既定 (締切の新しい順)。 */
+            val pastDefault = PollListSort(PollSortKey.DEADLINE, ascending = false)
+
+            /** 開催中の 4 つの切り替えの並び。`sort` の値と向きはコア (`pollFeedOptions`)。 */
+            fun of(option: PollFeedOption) = PollListSort(
+                PollSortKey.entries.firstOrNull { it.apiValue == option.sort } ?: PollSortKey.DEADLINE, option.ascending
+            )
         }
     }
     /**
@@ -861,7 +883,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
     suspend fun activePolls(
         offset: Int,
         limit: Int = 20,
-        sort: PollListSort = PollListSort.standard(active = true),
+        sort: PollListSort = PollListSort.endingSoonest,
         category: String? = null
     ): List<PollSummary>? = withContext(Dispatchers.IO) {
         val arr = getArray(
@@ -888,7 +910,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
     /** GET /polls?status=past&month=&sort=&order= — 締切がその月 (日本時間、"YYYY-MM") の終了したお題を `sort` の並びで (既定は新しい順)。 */
     suspend fun pastPolls(
         month: String,
-        sort: PollListSort = PollListSort.standard(active = false),
+        sort: PollListSort = PollListSort.pastDefault,
         category: String? = null
     ): List<PollSummary>? = withContext(Dispatchers.IO) {
         val arr = getArray(
@@ -1020,6 +1042,9 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             hideInterim = o.optBoolean("hide_interim", false),
             category = o.strOrNull("category"),
             reportedByMe = o.optBoolean("reported_by_me", false),
+            createdAtMs = if (o.isNull("created_at")) null else epochSecToMs(o.optLong("created_at")),
+            myFirstEntityId = o.strOrNull("my_first_entity_id"),
+            recentVoters = if (o.isNull("recent_voters")) null else o.optInt("recent_voters"),
         )
     }
 

@@ -13,6 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import uniffi.imas_core.PollFeed
 
 /**
  * 投票のお題の一覧は `GET /polls` を 1 回呼ぶだけで作る (お題ごとに詳細を取りに行かない)。
@@ -142,11 +143,11 @@ class PollsViewModelTest {
     }
 
     /**
-     * 並び替え: 軸を変えると向きはその軸の既定 (票数は多い順) に戻り、読み進めた続きを捨てて先頭の 20 件から
-     * 読み直す。続きのページも同じ並びで読む。既定の並び (締切の近い順) も明示して送る。
+     * 開催中の切り替え: 急上昇で開く。替えると読み進めた続きを捨てて先頭の 20 件から読み直し、
+     * 続きのページも同じ並びで読む。順位の数字はランキングだけに付く。
      */
     @Test
-    fun changingSortReloadsFromTheTopInThatOrder() {
+    fun changingFeedReloadsFromTheTopInThatOrder() {
         val all = (1..45).map { "a$it" }
         val transport = FakeWorkerTransport { request ->
             if (request.url.contains("/polls/counts")) return@FakeWorkerTransport WorkerResponse(200, COUNTS)
@@ -159,32 +160,96 @@ class PollsViewModelTest {
 
         viewModel.refresh()
         idleUntil { !viewModel.uiState.value.isLoading }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=ends&order=asc&kinds=v2"))
+        assertEquals(listOf("ランキング", "急上昇", "新着", "本日締切"), viewModel.uiState.value.feedOptions.map { it.label })
+        assertEquals(PollFeed.HOT, viewModel.uiState.value.feed)
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=hot&order=desc&kinds=v2"))
+        assertTrue(viewModel.uiState.value.ranks(viewModel.uiState.value.cards).isEmpty())
         viewModel.loadMoreActive()
         idleUntil { !viewModel.uiState.value.isLoadingMore }
         assertEquals(40, viewModel.uiState.value.cards.size)
 
-        viewModel.setSortKey(CommunityApi.PollSortKey.VOTES)
-        assertEquals(CommunityApi.PollListSort(CommunityApi.PollSortKey.VOTES, ascending = false), viewModel.uiState.value.sort)
-        idleUntil { transport.listRequests().size >= 3 }
-        idleUntil { viewModel.uiState.value.cards.size == 20 }
+        viewModel.setFeed(PollFeed.RANKING)
+        idleUntil { viewModel.uiState.value.shownFeed == PollFeed.RANKING }
+        assertEquals(20, viewModel.uiState.value.cards.size)
         assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=desc&kinds=v2"))
-
-        viewModel.setSortAscending(true)
-        idleUntil { transport.listRequests().size >= 4 }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=asc&kinds=v2"))
-        idleUntil { transport.listRequests().size >= 4 && !viewModel.uiState.value.isLoading }
-        shadowOf(Looper.getMainLooper()).idle()
+        val ranks = viewModel.uiState.value.ranks(viewModel.uiState.value.cards)
+        assertEquals(1, ranks["a1"])
+        assertEquals(20, ranks["a20"])
 
         viewModel.loadMoreActive()
         idleUntil { !viewModel.uiState.value.isLoadingMore }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=20&sort=votes&order=asc&kinds=v2"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=20&sort=votes&order=desc&kinds=v2"))
 
         // 同じ並びを選び直しても読み直さない。
         val before = transport.listRequests().size
-        viewModel.setSortAscending(true)
+        viewModel.setFeed(PollFeed.RANKING)
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(before, transport.listRequests().size)
+    }
+
+    /** 読めなかった切り替えは、出ている一覧の並びに戻す (名前と中身を食い違わせない)。 */
+    @Test
+    fun failedFeedChangeGoesBackToTheShownFeed() {
+        val transport = FakeWorkerTransport { request ->
+            when {
+                request.url.contains("/polls/counts") -> WorkerResponse(200, COUNTS)
+                request.url.contains("sort=votes") -> WorkerResponse(500, "")
+                else -> WorkerResponse(200, POLLS)
+            }
+        }
+        val api = CommunityApi(WorkerHttpClient(app, { null }, transport))
+        val viewModel = PollsViewModel(app, api) { type, id -> "$type:$id" }
+        viewModel.refresh()
+        idleUntil { !viewModel.uiState.value.isLoading }
+
+        viewModel.setFeed(PollFeed.RANKING)
+        idleUntil { viewModel.uiState.value.loadError != null }
+
+        assertEquals(PollFeed.HOT, viewModel.uiState.value.feed)
+        assertEquals(PollFeed.HOT, viewModel.uiState.value.shownFeed)
+        assertEquals(listOf("p1", "p2"), viewModel.uiState.value.cards.map { it.poll.id })
+    }
+
+    /** 「本日締切」は日本時間の日付で今日と明日以降に分け、件数は今日のぶんだけを数える。 */
+    @Test
+    fun endingTodaySplitsByCalendarDayInJapan() {
+        val now = 1_798_167_600_000 // 2026-12-25 12:00 JST
+        fun card(id: String, hours: Long) =
+            PollCard(CommunityApi.PollSummary(id = id, title = id, targetType = "song", endsAtMs = now + hours * 3_600_000), null)
+        // 11 時間後は 23:00 (今日)、13 時間後は翌 1:00 (24 時間を切っていても明日)。
+        val state = PollsUiState(
+            cards = listOf(card("a", 1), card("b", 11), card("c", 13), card("d", 60)),
+            shownFeed = PollFeed.ENDING_TODAY, totalCount = 205
+        )
+        val (today, later) = state.splitByToday(state.cards, now)
+        assertEquals(listOf("a", "b"), today.map { it.poll.id })
+        assertEquals(listOf("c", "d"), later.map { it.poll.id })
+        assertEquals(2 to false, state.activeCount(now))
+        assertEquals(205 to false, state.copy(shownFeed = PollFeed.HOT).activeCount(now))
+    }
+
+    /** 行の絵と添える言葉に使う値を読む。古いサーバ (値が無い) では null。 */
+    @Test
+    fun parsesFirstVoteAndRecentVoters() {
+        val transport = FakeWorkerTransport { request ->
+            if (request.url.contains("/polls/counts")) return@FakeWorkerTransport WorkerResponse(200, COUNTS)
+            WorkerResponse(
+                200,
+                """[{"id":"new","title":"n","target_type":"idol","status":"active","ends_at":$FAR,"created_at":1000,
+                    "hide_interim":true,"my_vote_count":1,"my_first_entity_id":"i1","recent_voters":14},
+                   {"id":"old","title":"o","target_type":"idol","status":"active","ends_at":$FAR}]"""
+            )
+        }
+        val api = CommunityApi(WorkerHttpClient(app, { null }, transport))
+        val viewModel = PollsViewModel(app, api) { type, id -> "$type:$id" }
+        viewModel.refresh()
+        idleUntil { !viewModel.uiState.value.isLoading }
+
+        val polls = viewModel.uiState.value.cards.map { it.poll }
+        assertEquals(listOf("i1", null), polls.map { it.myFirstEntityId })
+        assertEquals(listOf(14, null), polls.map { it.recentVoters })
+        assertEquals(listOf(1_000_000L, null), polls.map { it.createdAtMs })
+        assertEquals(listOf(true, false), polls.map { it.hidesRanking })
     }
 
     /** 終了したお題は 1 位の票数 (top_vote_count) を読む。無投票・古いサーバでは null。 */

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -69,6 +70,7 @@ import uniffi.imas_core.unitStripeColors
 //                  未満は「縞」(メンバー色の縦縞の円)。どちらにするか・並べ方・縞の色はコア
 //                  (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。
 // ImasPairAvatar   ペア (アイドル 2 人) の顔。2 人のアイコン (写真か判子) を斜めに重ねる。
+// ImasFaceStack    顔を 3 つ重ねたもの。締切まで順位を伏せるお題の行で、選べる候補を見せる。
 // ImasSubjectPlate 主役の名札。お題の頭に置き、押すと主役の詳細へ。
 // ImasHeaderMenu   区画の見出しの右に置く絞り込みのメニュー (記号 + 今の値)。
 // =============================================================================
@@ -300,6 +302,68 @@ fun ImasPairAvatar(first: ImasFaceMember, second: ImasFaceMember, modifier: Modi
                 reservesPickRing = false
             )
         }
+    }
+}
+
+// MARK: - 重ねた顔
+
+/** [ImasFaceStack] の顔の形。 */
+enum class ImasFaceStackShape { ROUND, SQUARE }
+
+/**
+ * 顔を 3 つまで重ねる。1 つだけの顔 (1 位・主役) と見分けがつくので、順位を伏せたお題の行で
+ * 「この中から選ぶ」を見せるのに使う。
+ *
+ * - 用途: 締切まで順位を伏せるお題の一覧の行 (投票する前)。
+ * - 構成: 円い顔は上に 1 つ・下に 2 つ、四角い絵 (ジャケ) は左上から右下へずらす。手前ほど若い番号で、
+ *   重なる境に紙の色の縁を付ける。1 つか 2 つしか無いときは、そのぶん大きくする。
+ * - 使わない: 2 人の組そのもの ([ImasPairAvatar])・ユニット ([ImasUnitFace])。
+ *
+ * @param face 何番目の顔を、一辺いくつで描くか。
+ */
+@Composable
+fun ImasFaceStack(
+    count: Int,
+    modifier: Modifier = Modifier,
+    shape: ImasFaceStackShape = ImasFaceStackShape.ROUND,
+    face: @Composable (index: Int, size: Dp) -> Unit
+) {
+    val slots = faceStackSlots(count, shape)
+    Box(modifier.size(DS.Size.Face.stack).clearAndSetSemantics { }) {
+        for (index in slots.indices.reversed()) {
+            val slot = slots[index]
+            // いちばん奥の顔には縁が要らない (下に何も無い)。
+            val rim = if (index < slots.size - 1) 2.dp else 0.dp
+            val rimShape = when (shape) {
+                ImasFaceStackShape.ROUND -> CircleShape
+                ImasFaceStackShape.SQUARE -> RoundedCornerShape(DS.rArtwork(slot.size) + rim)
+            }
+            Box(
+                Modifier
+                    .offset(x = slot.x - rim, y = slot.y - rim)
+                    .size(slot.size + rim * 2)
+                    .background(if (rim > 0.dp) DS.surface else Color.Transparent, rimShape)
+            ) {
+                Box(Modifier.offset(x = rim, y = rim).size(slot.size)) { face(index, slot.size) }
+            }
+        }
+    }
+}
+
+private data class FaceStackSlot(val x: Dp, val y: Dp, val size: Dp)
+
+private fun faceStackSlots(count: Int, shape: ImasFaceStackShape): List<FaceStackSlot> = when (shape) {
+    ImasFaceStackShape.ROUND -> when {
+        count < 1 -> emptyList()
+        count == 1 -> listOf(FaceStackSlot(4.dp, 4.dp, 40.dp))
+        count == 2 -> listOf(FaceStackSlot(2.dp, 2.dp, 30.dp), FaceStackSlot(16.dp, 16.dp, 30.dp))
+        else -> listOf(FaceStackSlot(11.5.dp, 0.5.dp, 25.dp), FaceStackSlot(0.dp, 22.dp, 25.dp), FaceStackSlot(23.dp, 22.dp, 25.dp))
+    }
+    ImasFaceStackShape.SQUARE -> when {
+        count < 1 -> emptyList()
+        count == 1 -> listOf(FaceStackSlot(0.dp, 0.dp, 48.dp))
+        count == 2 -> listOf(FaceStackSlot(0.dp, 0.dp, 36.dp), FaceStackSlot(12.dp, 12.dp, 36.dp))
+        else -> listOf(FaceStackSlot(0.dp, 0.dp, 30.dp), FaceStackSlot(9.dp, 9.dp, 30.dp), FaceStackSlot(18.dp, 18.dp, 30.dp))
     }
 }
 

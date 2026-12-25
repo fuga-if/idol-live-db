@@ -7,9 +7,14 @@ import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.community.pollTargetOrSong
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollCategoryOption
+import uniffi.imas_core.PollFeed
+import uniffi.imas_core.PollFeedOption
 import uniffi.imas_core.PollSubjectKind
 import uniffi.imas_core.pollCategory
 import uniffi.imas_core.pollCategoryOptions
+import uniffi.imas_core.pollEndsToday
+import uniffi.imas_core.pollFeedDefault
+import uniffi.imas_core.pollFeedOptions
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
 import uniffi.imas_core.pollSubjectQueryKey
@@ -79,8 +84,19 @@ data class PollsUiState(
     val kindFilter: PollCardTarget? = null,
     /** カテゴリの絞り込み (`wire`)。null = すべて。読み込みごとサーバで絞る (`category=`)。 */
     val categoryFilter: String? = null,
-    /** 表示中のセグメントの並び (軸と向き)。 */
-    val sort: CommunityApi.PollListSort = CommunityApi.PollListSort.standard(active = true),
+    /** 開催中の 4 つの切り替え (並べる順・名前・API の並びはコア)。 */
+    val feedOptions: List<PollFeedOption> = pollFeedOptions(),
+    /** 開催中で選んでいる切り替え。 */
+    val feed: PollFeed = pollFeedDefault(),
+    /**
+     * いま一覧に出ている並び。切り替えた直後は次の一覧が届くまで前の並びのまま
+     * (前の一覧に、次の並びの順位や「明日以降」を付けないため)。
+     */
+    val shownFeed: PollFeed = pollFeedDefault(),
+    /** 作った直後に先頭へ差し込んだお題 (並びの位置ではないので順位を付けない)。次の読み直しで消す。 */
+    val insertedIds: Set<String> = emptySet(),
+    /** 終了タブの並び (軸と向き)。 */
+    val sort: CommunityApi.PollListSort = CommunityApi.PollListSort.pastDefault,
     /**
      * 表示中のセグメントのお題の総数。開催中は `GET /polls/counts`、終了は月ごとの件数の合計。
      * 取れていなければ null (読んだ件数を総数のように見せない)。
@@ -94,6 +110,31 @@ data class PollsUiState(
     fun filtered(cards: List<PollCard>): List<PollCard> = cards.filter {
         pollListShows(it.poll.reportedByMe) &&
             (kindFilter == null || it.poll.target == kindFilter) && (categoryFilter == null || it.poll.category == categoryFilter)
+    }
+
+    /** ランキングの行の頭に出す順位 (お題の id → 順位)。ほかの並びでは空。 */
+    fun ranks(cards: List<PollCard>): Map<String, Int> {
+        if (feedOptions.none { it.feed == shownFeed && it.showsRank }) return emptyMap()
+        return cards.filter { it.poll.id !in insertedIds }.withIndex().associate { (i, card) -> card.poll.id to i + 1 }
+    }
+
+    /** 「本日締切」の一覧を、今日 (日本時間) のぶんと明日以降に分ける。 */
+    fun splitByToday(cards: List<PollCard>, nowMs: Long): Pair<List<PollCard>, List<PollCard>> =
+        cards.partition { pollEndsToday(it.poll.endsAtMs, nowMs) }
+
+    /**
+     * 開催中の一覧の頭に出す件数と、まだ続きがあって「件以上」になるか。
+     * 「本日締切」は今日のぶんの数。種類で絞っているときは、読んだ中の件数 (種類は端末で絞るため)。
+     */
+    fun activeCount(nowMs: Long): Pair<Int, Boolean> {
+        val visible = filtered(cards)
+        if (shownFeed == PollFeed.ENDING_TODAY) {
+            // 締切の近い順なので、明日以降のお題まで読んでいれば今日のぶんは読み切っている。
+            val readAllToday = !hasMoreActive || cards.any { !pollEndsToday(it.poll.endsAtMs, nowMs) }
+            return splitByToday(visible, nowMs).first.size to !readAllToday
+        }
+        if (kindFilter == null && totalCount != null) return totalCount to false
+        return visible.size to hasMoreActive
     }
 
     /** 絞り込みのメニューに並べるカテゴリの組。種類を選んでいればその種類の組だけ、選んでいなければ両方。 */
@@ -129,8 +170,8 @@ data class PollsUiState(
  * 終了タブは `status=past` の件数既定 20 で古いお題が切れるため、月 (日本時間) ごとに読む。
  * 最初は新しい月だけ取り、末尾まで見たら 1 か月ずつさかのぼる (iOS PollListViewModel と同じ契約)。
  *
- * 並び (残り日数・作成日・票数 × 昇順 / 降順) はセグメントごとに持ち、サーバが並べる
- * (開催中は 20 件ずつしか読まないので、手元で並べ直すと続きのページと食い違う)。
+ * 開催中の並びは 4 つの切り替え (ランキング / 急上昇 / 新着 / 本日締切、[PollFeed])、終了は締切日・作成日・票数 ×
+ * 昇順 / 降順。どちらもサーバが並べる (開催中は 20 件ずつしか読まないので、手元で並べ直すと続きのページと食い違う)。
  * 終了タブでは月の区切りは新しい月からのままで、月の中が選んだ並びになる。
  */
 class PollsViewModel internal constructor(
@@ -154,9 +195,19 @@ class PollsViewModel internal constructor(
     /** 終了したお題がある月 (新しい月から)。`pastSections` の先頭から順に埋まる。 */
     private var pastMonths: List<CommunityApi.PollMonth>? = null
     private var pastSections: List<PollMonthSection>? = null
-    /** セグメントごとの並び。締切の既定の向きがセグメントで逆なので別々に持つ。 */
-    private var activeSort = CommunityApi.PollListSort.standard(active = true)
-    private var pastSort = CommunityApi.PollListSort.standard(active = false)
+    private val feedOptions = pollFeedOptions()
+    /** 開催中で選んでいる切り替えと、いま一覧に出ている並び。 */
+    private var feed: PollFeed = pollFeedDefault()
+    private var shownFeed: PollFeed = pollFeedDefault()
+    /** 開催中の並びごとに最後に読んだ先頭のページ。切り替えたときに先に出しておき、読み直して差し替える。 */
+    private val firstPages = HashMap<PollFeed, List<PollCard>>()
+    private var insertedIds: Set<String> = emptySet()
+    /** 開催中の並び (選んでいる切り替えのもの)。 */
+    private val activeSort: CommunityApi.PollListSort
+        get() = feedOptions.firstOrNull { it.feed == feed }?.let { CommunityApi.PollListSort.of(it) }
+            ?: CommunityApi.PollListSort.endingSoonest
+    /** 終了タブの並び。 */
+    private var pastSort = CommunityApi.PollListSort.pastDefault
     /** 開催中のお題の総数 (開催中を読むたびに取り直す)。 */
     private var activeTotal: Int? = null
 
@@ -176,7 +227,10 @@ class PollsViewModel internal constructor(
                 hasMoreActive = cached != null && activeHasMore,
                 isLoading = cached == null,
                 showActive = true,
-                sort = activeSort,
+                feed = feed,
+                shownFeed = shownFeed,
+                insertedIds = insertedIds,
+                sort = pastSort,
                 totalCount = activeTotalShown()
             )
             if (cached == null) loadActive()
@@ -190,6 +244,8 @@ class PollsViewModel internal constructor(
                 hasMorePast = hasMorePast(pastMonths, cachedSections),
                 isLoading = cachedSections == null,
                 showActive = false,
+                feed = feed,
+                shownFeed = shownFeed,
                 sort = pastSort,
                 totalCount = pastTotalShown()
             )
@@ -231,6 +287,7 @@ class PollsViewModel internal constructor(
     fun setCategoryFilter(wire: String?) {
         if (wire == categoryFilter) return
         categoryFilter = wire
+        firstPages.clear()
         _uiState.value = _uiState.value.copy(categoryFilter = wire)
         // 読んだ一覧は前のカテゴリのもの。表示中でない側は捨てて、次に開いたときに読み直す。
         if (_uiState.value.showActive) {
@@ -265,38 +322,47 @@ class PollsViewModel internal constructor(
     }
 
     /**
-     * 並びの軸を変える (表示中のセグメント)。向きはその軸の既定に戻す。前の軸で選んだ向きを持ち越すと、
-     * 「票数順」が少ない順から始まるような、選んだ直後に意図と逆の並びになる (曲一覧と同じ)。
+     * 開催中の切り替えを変えて、先頭から読み直す。前に読んだ並びなら先にその一覧を出す。初めての並びは、
+     * 届くまで今の一覧を出しておく (空にすると読み込み中の表示に切り替わって画面が跳ねる)。
      */
-    fun setSortKey(key: CommunityApi.PollSortKey) {
-        val active = _uiState.value.showActive
-        applySort(CommunityApi.PollListSort(key, key.defaultAscending(active)))
-    }
-
-    /** 並びの向き (昇順 / 降順) を変える (表示中のセグメント)。 */
-    fun setSortAscending(ascending: Boolean) {
-        applySort(_uiState.value.sort.copy(ascending = ascending))
+    fun setFeed(next: PollFeed) {
+        if (next == feed) return
+        feed = next
+        val page = firstPages[next]
+        if (page != null) {
+            activeCards = page
+            activeHasMore = page.size >= ACTIVE_PAGE_SIZE
+            shownFeed = next
+        }
+        _uiState.value = _uiState.value.copy(
+            feed = next, shownFeed = shownFeed, cards = activeCards.orEmpty(), hasMoreActive = activeHasMore
+        )
+        loadActive(resetPaging = true)
     }
 
     /**
-     * 読み進めた続きは古い並びのものなので捨て、先頭 (開催中は 20 件、終了は新しい月だけ) から読み直す。
+     * 終了タブの並びの軸を変える。向きは新しい順・多い順に戻す。前の軸で選んだ向きを持ち越すと、
+     * 「票数順」が少ない順から始まるような、選んだ直後に意図と逆の並びになる (曲一覧と同じ)。
+     */
+    fun setPastSortKey(key: CommunityApi.PollSortKey) = applyPastSort(CommunityApi.PollListSort(key, ascending = false))
+
+    /** 終了タブの並びの向き (昇順 / 降順) を変える。 */
+    fun setPastSortAscending(ascending: Boolean) = applyPastSort(pastSort.copy(ascending = ascending))
+
+    /**
+     * さかのぼった月は古い並びのものなので捨て、新しい月から読み直す。
      * 読み直すまでは今の一覧を出しておく (空にすると読み込み中の表示に切り替わって画面が跳ねる)。
      */
-    private fun applySort(sort: CommunityApi.PollListSort) {
-        if (sort == _uiState.value.sort) return
-        if (_uiState.value.showActive) {
-            activeSort = sort
-            _uiState.value = _uiState.value.copy(sort = sort)
-            loadActive(resetPaging = true)
-        } else {
-            pastSort = sort
-            _uiState.value = _uiState.value.copy(sort = sort)
-            loadPast(resetPaging = true)
-        }
+    private fun applyPastSort(sort: CommunityApi.PollListSort) {
+        if (sort == pastSort) return
+        pastSort = sort
+        _uiState.value = _uiState.value.copy(sort = sort)
+        loadPast(resetPaging = true)
     }
 
     private fun loadActive(resetPaging: Boolean = false) {
         viewModelScope.launch {
+            val requested = feed
             val sort = activeSort
             val category = categoryFilter
             // 既に読んだ件数 (最低 1 ページ、上限はサーバの 100) ぶんを先頭から読み直す。並びを変えたときは 1 ページだけ。
@@ -307,22 +373,29 @@ class PollsViewModel internal constructor(
             val polls = runCatching { api.activePolls(offset = 0, limit = limit, sort = sort, category = category) }.getOrNull()
             counts.await()?.let { activeTotal = it.active }
             // 待っている間に並び・カテゴリを変えられていたら、古い結果は捨てる。
-            if (sort != activeSort || category != categoryFilter) return@launch
+            if (requested != feed || category != categoryFilter) return@launch
             // 読み込み中に利用者がセグメントを切り替えていたら、こちらの結果は捨てる
             // (遅れて届いた前のセグメントの一覧で上書きしないため)。
             val stillCurrent = { _uiState.value.showActive }
             if (polls == null) {
                 // 取得失敗。表示中の一覧はそのまま残す (一度の通信エラーで全消えにしない)。
-                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = "通信エラー")
+                // 切り替えも、出ている一覧の並びに戻す (名前と中身を食い違わせない)。
+                feed = shownFeed
+                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = "通信エラー", feed = feed)
                 return@launch
             }
             val cards = polls.map { buildCard(it) }
             activeCards = cards
             activeHasMore = polls.size >= limit
+            shownFeed = requested
+            insertedIds = emptySet()
+            firstPages[requested] = cards.take(ACTIVE_PAGE_SIZE)
             if (stillCurrent()) {
                 _uiState.value = _uiState.value.copy(
                     cards = cards,
                     hasMoreActive = activeHasMore,
+                    shownFeed = shownFeed,
+                    insertedIds = insertedIds,
                     isLoading = false,
                     loadError = null,
                     totalCount = activeTotalShown()
@@ -337,6 +410,7 @@ class PollsViewModel internal constructor(
         if (!activeHasMore) return
         if (_uiState.value.isLoadingMore || _uiState.value.isLoading) return
         _uiState.value = _uiState.value.copy(isLoadingMore = true)
+        val requested = feed
         val sort = activeSort
         val category = categoryFilter
         viewModelScope.launch {
@@ -344,7 +418,7 @@ class PollsViewModel internal constructor(
                 api.activePolls(offset = cards.size, limit = ACTIVE_PAGE_SIZE, sort = sort, category = category)
             }.getOrNull()
             // 待っている間に読み直し・作成・並び替えで中身が入れ替わっていたら付け足さない。
-            if (activeCards !== cards || sort != activeSort || category != categoryFilter) {
+            if (activeCards !== cards || requested != feed || category != categoryFilter) {
                 _uiState.value = _uiState.value.copy(isLoadingMore = false)
                 return@launch
             }
@@ -445,7 +519,7 @@ class PollsViewModel internal constructor(
 
     /**
      * 作成直後のお題を一覧の先頭へ差し込む (開催中セグメントのみ)。iOS insertCreated の移植。
-     * どの並びでも先頭に出す (作った直後に自分のお題が見えることを優先する。次の読み直しで並びの位置に戻る)。
+     * どの切り替えでも先頭に出す (作った直後に自分のお題が見えることを優先する。次の読み直しで並びの位置に戻る)。
      */
     fun insertCreated(poll: CommunityApi.PollSummary) {
         if (!poll.isActive) return
@@ -454,8 +528,12 @@ class PollsViewModel internal constructor(
             val card = buildCard(poll)
             activeCards = listOf(card) + activeCards.orEmpty()
             activeTotal = activeTotal?.plus(1)
+            insertedIds = insertedIds + poll.id
+            firstPages.clear()
             if (_uiState.value.showActive) {
-                _uiState.value = _uiState.value.copy(cards = activeCards.orEmpty(), isLoading = false, totalCount = activeTotalShown())
+                _uiState.value = _uiState.value.copy(
+                    cards = activeCards.orEmpty(), insertedIds = insertedIds, isLoading = false, totalCount = activeTotalShown()
+                )
             }
         }
     }
