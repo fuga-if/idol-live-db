@@ -6,7 +6,7 @@ struct IntroDonHomeView: View {
     @State private var authStatus: MusicAuthorization.Status = MusicKitService.shared.authorizationStatus
     @Environment(\.openURL) private var openURL
 
-    private let battleModeURL = URL(string: "https://apps.apple.com/jp/app/intro-%E3%82%A4%E3%83%B3%E3%83%88%E3%83%AD%E3%82%AF%E3%82%A4%E3%82%BA/id6760829877")!
+    private let battleModeURL = URL(string: "https://apps.apple.com/app/id6760829877")!
 
     var body: some View {
         ImasPage {
