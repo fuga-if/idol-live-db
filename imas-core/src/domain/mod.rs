@@ -17,6 +17,7 @@ pub mod brand_label;
 pub mod cd_series_picker;
 pub mod live_picker;
 pub mod name_spellings;
+pub mod name_translations;
 pub mod phonetic;
 pub mod brand_role;
 pub mod brand_theme;

@@ -9,6 +9,7 @@ on:
     paths:
       - "imas-core/**"
       - "imas-text-fold/**"
+      - "i18n/names/**"
       - "web/wasm/imas-query-wasm/**"
       - "web/wasm/imas-sync-wasm/**"
       - "db/master.sql"
@@ -22,6 +23,7 @@ on:
     paths:
       - "imas-core/**"
       - "imas-text-fold/**"
+      - "i18n/names/**"
       - "web/wasm/imas-query-wasm/**"
       - "web/wasm/imas-sync-wasm/**"
       - "db/master.sql"

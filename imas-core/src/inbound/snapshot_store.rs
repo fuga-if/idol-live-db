@@ -42,8 +42,12 @@ impl SnapshotStore {
 
     /// DB を読み切って新スナップショットへ差し替える。失敗時は現行を維持する
     /// (呼び出し側は旧スナップショット or SQL 経路で継続できる)。
-    pub fn load(&self, db_path: String) -> Result<SnapshotStats, SnapshotError> {
-        let snapshot = crate::outbound::sqlite_loader::load_snapshot(&db_path)
+    ///
+    /// `name_language` は名前を出す言語のタグ (`ko` など)。省くと DB の表記 (日本語) のまま。
+    #[uniffi::method(default(name_language = None))]
+    pub fn load(&self, db_path: String, name_language: Option<String>) -> Result<SnapshotStats, SnapshotError> {
+        let language = name_language.as_deref().unwrap_or("ja");
+        let snapshot = crate::outbound::sqlite_loader::load_snapshot_in(&db_path, language)
             .map_err(SnapshotError::LoadFailed)?;
         let stats = SnapshotStats {
             songs: snapshot.songs.len() as u32,

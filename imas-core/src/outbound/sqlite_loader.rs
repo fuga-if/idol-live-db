@@ -35,6 +35,13 @@ pub fn load_snapshot(db_path: &str) -> Result<Snapshot, String> {
     Ok(snapshot_build::build(load_raw_tables(db_path)?))
 }
 
+/// 名前を表示する言語の表記にした `Snapshot` を組む。訳の表が無い言語では [`load_snapshot`] と同じ。
+pub fn load_snapshot_in(db_path: &str, language: &str) -> Result<Snapshot, String> {
+    let mut raw = load_raw_tables(db_path)?;
+    crate::domain::name_translations::translate_names(&mut raw, language);
+    Ok(snapshot_build::build(raw))
+}
+
 /// DB から生テーブルだけを読む。
 ///
 /// Web 出面がこれをそのまま JSON にして配り、ブラウザが `snapshot_build::build` で

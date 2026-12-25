@@ -71,7 +71,7 @@ jobs:
         id: core
         run: |
           set -euo pipefail
-          KEY="$( { git rev-parse HEAD:imas-core HEAD:imas-text-fold HEAD:imas-article HEAD:data/personas \
+          KEY="$( { git rev-parse HEAD:imas-core HEAD:imas-text-fold HEAD:imas-article HEAD:data/personas HEAD:i18n/names \
                       HEAD:imas-data-api/schema.sql HEAD:imas-live-api/src HEAD:tools/apply_data.py
                     rustc -V; xcodebuild -version; } | shasum -a 256 | cut -c1-24 )"
           echo "key=ios-sim-core-$KEY" >> "$GITHUB_OUTPUT"

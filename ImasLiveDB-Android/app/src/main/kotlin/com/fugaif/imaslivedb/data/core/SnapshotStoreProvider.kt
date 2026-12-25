@@ -3,6 +3,7 @@ package com.fugaif.imaslivedb.data.core
 import android.content.Context
 import android.util.Log
 import com.fugaif.imaslivedb.data.sync.CloudKitSyncEngine
+import com.fugaif.imaslivedb.i18n.DisplayLocale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -124,7 +125,7 @@ class SnapshotStoreProvider(
             return
         }
         try {
-            val stats = withContext(Dispatchers.IO) { store.load(dbFile.absolutePath) }
+            val stats = withContext(Dispatchers.IO) { store.load(dbFile.absolutePath, DisplayLocale.of(appContext).languageTag) }
             lastLoadFailure = null
             generation++
             Log.i(TAG, "snapshot loaded: songs=${stats.songs} idols=${stats.idols}")
