@@ -29,6 +29,7 @@ import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 import { ensurePublicId, newId } from "./notes";
+import { queuePoints } from "../points";
 
 export const MAX_COMMENT_CHARS = 140;
 export const MAX_COMMENT_LINES = 4;
@@ -316,6 +317,8 @@ async function pollComments(ctx: RouteContext, rawPollId: string, sub: PollSub):
         `お題のコメント 確認待ち (注意語「${flagged}」): お題「${poll.title}」 comment=${id}\n> ${body.replace(/\n/g, "\n> ")}\n通す: PUT /admin/poll-comments/${id} {"status":"published"}`
       );
     }
+    // 確認待ち (注意語あり) の間はつけない。
+    if (status === "published") await queuePoints(ctx, uid, "comment", pollId);
     const row = await readComment(ctx, id);
     return json({ comment: row ? present(row, false) : null }, existing ? 200 : 201, PRIVATE);
   }

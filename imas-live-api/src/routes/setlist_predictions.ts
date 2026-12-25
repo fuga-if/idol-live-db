@@ -22,6 +22,7 @@ import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
 import { authUser, optionalUser, pathParam } from "./steps";
 import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+import { queuePoints } from "../points";
 
 /** 出演者予想の 1 曲あたりの上限 (1 人が選べるアイドルの数)。 */
 const PERFORMER_VOTE_LIMIT = 8;
@@ -366,6 +367,7 @@ async function postPrediction(ctx: RouteContext, { showId, user }: { showId: str
   ]);
   if (countResult.results.length === 0) return error("vote limit", 409);
   const voteCount = countResult.results[0].vote_count;
+  await queuePoints(ctx, user.uid, "prediction", showId);
 
   return json(
     { song_id, vote_count: voteCount, already_voted: false, my_vote_count: myVoteCount + 1 },
