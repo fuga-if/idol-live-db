@@ -1,0 +1,201 @@
+name: lang-shots
+
+on:
+  push:
+    branches: ['tmp/ko-shots-2']
+
+permissions:
+  contents: read
+
+# 分けずに 1 本で回す。2 つか 3 つに分けると画面の巡回の分だけ短くなるが、GitHub の Mac が混んでいると
+# 片方だけ借りられず、15〜20 分待って「cancelled」になる (2026-12-24 の試しで 8 回のうち 4 回)。
+# 時間は、コアとコンパイル結果の使い回しで縮める。
+# 目標は、成功した回の 90 パーセンタイルで 40 分 (変える前は 51 分)。
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # 既定の Xcode 16.4 ではなく、イメージに入っている一番新しい 26 系を使う。配るビルドは Xcode 27 で
+      # 作るので、16.4 だけで出る型検査の時間切れや並行性のエラーで落ちても、直す意味が無い。
+      # xcode-27 のランナーは台数が少なく、3 本とも借りられなかった (2026-12-24)。
+      - name: Select Xcode 26
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      # xcodegen が build/imas-core/swift/imas_core.swift を sources に要求するので、
+      # プロジェクト生成の前にコアをビルドする。これが無いと
+      # 「Target "ImasLiveDB" has a missing source directory」で落ちる。
+      # --ios-only で Android 側 (NDK が要る) を飛ばす。
+      # コアが変わっていなければ、前に作ったものを使う (作ると 4〜5 分かかる)。
+      # コアは自分の外のファイルも include_str! で取り込むので、鍵はそれを含むディレクトリごとの
+      # 中身から作る。新しい場所から取り込むようにしたら、ここにも足す。
+      - name: Core key
+        id: core
+        run: |
+          set -euo pipefail
+          KEY="$( { git rev-parse HEAD:imas-core HEAD:imas-text-fold HEAD:imas-article HEAD:data/personas \
+                      HEAD:imas-data-api/schema.sql HEAD:imas-live-api/src HEAD:tools/apply_data.py
+                    rustc -V; xcodebuild -version; } | shasum -a 256 | cut -c1-24 )"
+          echo "key=ios-sim-core-$KEY" >> "$GITHUB_OUTPUT"
+
+      - name: Restore built core
+        id: built
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: build/imas-core
+          key: ${{ steps.core.outputs.key }}
+
+      - name: Install Rust iOS targets
+        if: steps.built.outputs.cache-hit != 'true'
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+
+      - name: Cache cargo
+        if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            imas-core/target
+          key: ${{ runner.os }}-imas-core-${{ hashFiles('imas-core/Cargo.lock', 'imas-core/apple/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-imas-core-
+
+      - name: Build imas-core (iOS only)
+        if: steps.built.outputs.cache-hit != 'true'
+        run: bash imas-core/build.sh --ios-only
+
+      # tools/ の Python スクリプトは uv (pyproject.toml / uv.lock) で実行する。
+      # runner の system python に依存しないので、Python の入れ替えで CI が壊れない。
+      #
+      # setup-uv は他の action と違い浮動 major タグ (v10) が打たれていないので、
+      # 実在するフルバージョンで固定する (v10 を指すと action の解決自体で落ちる)。
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+
+      - name: Install Python deps
+        run: uv sync --frozen
+
+      # 同梱 master.sqlite は gitignore で各自生成する運用 (docs/DATA_PIPELINE.md)。
+      # FK 整合性ゲートも兼ねるので CI でも同じ手順で作る。
+      - name: Build master.sqlite from db/master.sql
+        env:
+          PYTHON: uv run --frozen python
+        run: bash tools/build_db.sh
+
+      # GoogleService-Info.plist は Firebase の秘匿ファイルで gitignore 対象。
+      # CI には存在しないが、バンドルへの参照は project.yml に残るためビルドが落ちる。
+      # 解析を有効化しないダミーを置いて通す (AppAnalytics は値が不正なら no-op)。
+      - name: Place placeholder GoogleService-Info.plist
+        run: |
+          PLIST=ImasLiveDB/Resources/GoogleService-Info.plist
+          if [ ! -f "$PLIST" ]; then
+            cat > "$PLIST" <<'PLISTEOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>API_KEY</key><string>ci-placeholder</string>
+            <key>GCM_SENDER_ID</key><string>000000000000</string>
+            <key>BUNDLE_ID</key><string>com.fugaif.ImasLiveDB</string>
+            <key>PROJECT_ID</key><string>ci-placeholder</string>
+            <key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
+            <key>IS_ANALYTICS_ENABLED</key><false/>
+          </dict>
+          </plist>
+          PLISTEOF
+          fi
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # 利用可能なシミュレータは runner イメージによって変わるので、
+      # 名前を決め打ちせず実在する iPhone を 1 台選ぶ。
+      - name: Pick a simulator
+        id: sim
+        run: |
+          xcrun simctl list devices available --json > /tmp/sims.json
+          uv run --frozen python tools/pick_simulator.py /tmp/sims.json >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      # Swift と C のコンパイル結果をコミットをまたいで使い回す (Xcode 26 の compilation cache)。
+      # 中身から引くキャッシュなので、変わっていないファイルだけが当たる。
+      # 保存は 1 日 1 回にする (push のたびに保存すると、リポジトリの 10GB の枠から他のキャッシュを追い出す)。
+      - name: Compile cache key
+        id: day
+        run: echo "key=ios-compile-xc26-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore compile cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/compile-cache
+          key: ${{ steps.day.outputs.key }}
+          restore-keys: ios-compile-xc26-
+
+      # シミュレータを先に起動しきっておく。冷えた状態で `xcodebuild test` を始めると、
+      # シミュレータの初期化とアプリの起動が重なり、テストホストが
+      # 「Early unexpected exit, operation never finished bootstrapping」で落ちることがある。
+      # runner は開発機より遅いぶんこの窓が広い。
+      - name: Boot the simulator first
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+
+      # 署名はアドホック ("-") にする。runner に Apple Developer の証明書は無いので
+      # DEVELOPMENT_TEAM を空にして自動プロビジョニングを止める。
+      # ⚠️ CODE_SIGNING_ALLOWED=NO は使えない。署名が無いと Keychain (KeychainStore /
+      #    Firebase Installations) が SecItemCopyMatching -34018 で失敗しテストが落ちる。
+      # ⚠️ `| tail -60` にしない。テストが途中でアプリごと落ちたとき、原因は
+      #    クラッシュログ側にあって末尾 60 行には出てこない。結果は xcresult に
+      #    入るので、落ちたときだけ artifact に上げて中身を見られるようにする。
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild build-for-testing \
+            -scheme ImasLiveDB \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            COMPILATION_CACHE_CAS_PATH="$RUNNER_TEMP/compile-cache" \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            > build.log 2>&1 || {
+              echo "::group::コンパイルエラー"
+              grep -nE "error:" build.log | sort -u | tail -80
+              echo "::endgroup::"
+              tail -60 build.log
+              exit 1
+            }
+          tail -3 build.log
+          du -sh "$RUNNER_TEMP/compile-cache" || true
+
+      - name: Shots
+        run: |
+          xcodebuild test-without-building \
+            -scheme ImasLiveDB \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:ImasLiveDBUITests/LanguageShotsUITests \
+            -resultBundlePath Shots.xcresult \
+            CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            > shots.log 2>&1 || true
+          grep -E "Test Case .* (passed|failed)|error:" shots.log | tail -20
+          mkdir -p shots
+          xcrun xcresulttool export attachments --path Shots.xcresult --output-path shots
+          ls shots | head -40
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shots
+          path: shots
+          retention-days: 30
