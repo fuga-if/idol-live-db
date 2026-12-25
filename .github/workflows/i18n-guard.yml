@@ -18,6 +18,7 @@ on:
       - 'ImasLiveDB/**/*.swift'
       - 'ImasLiveDBWidget/**/*.swift'
       - 'ImasLiveDB-Android/app/src/main/kotlin/**'
+      - 'imas-core/src/**'
       - 'db/master.sql'
       - 'ImasLiveDB/Shared/L10n/Generated/**'
       - 'ImasLiveDB/L10n/Generated/**'
@@ -35,6 +36,7 @@ on:
       - 'ImasLiveDB/**/*.swift'
       - 'ImasLiveDBWidget/**/*.swift'
       - 'ImasLiveDB-Android/app/src/main/kotlin/**'
+      - 'imas-core/src/**'
       - 'db/master.sql'
       - 'ImasLiveDB/Shared/L10n/Generated/**'
       - 'ImasLiveDB/L10n/Generated/**'
@@ -70,6 +72,10 @@ jobs:
         run: |
           python3 tools/i18n/leftover.py >> "$GITHUB_STEP_SUMMARY"
           python3 tools/i18n/leftover.py check
+
+      # imas-core が作る文言の訳 (i18n/core)。tr / trf に書いた文言が表にあるか
+      - name: Check strings made by the core
+        run: python3 tools/i18n/core_strings.py check
 
       # 名前の訳 (i18n/names) の誤り。訳がまだ無い名前は数えるだけ
       - name: Check translated names

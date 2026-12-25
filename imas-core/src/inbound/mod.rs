@@ -13,6 +13,7 @@ pub mod color_quiz;
 pub mod contribution_feedback;
 pub mod costume_queries;
 pub mod daily_pick;
+pub mod display_language;
 pub mod edit_permission_rules;
 pub mod event_detail_queries;
 pub mod event_grouping;

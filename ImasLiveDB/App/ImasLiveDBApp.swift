@@ -37,6 +37,9 @@ struct ImasLiveDBApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        // コア (Rust) が作る文言の言語。どの画面よりも先に決める。
+        setDisplayLanguage(tag: DisplayLocale.current.languageTag)
+
         // アナリティクス起動 (GoogleService-Info.plist がある時だけ Firebase 有効化。無ければ no-op)。
         AppAnalytics.start()
 

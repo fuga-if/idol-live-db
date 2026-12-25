@@ -178,10 +178,20 @@ def read_keep(root):
     return keep
 
 
+def read_core_table(root):
+    """訳の表 (i18n/core/ko.tsv) にある、コアの文言。"""
+    path = os.path.join(root, "i18n/core/ko.tsv")
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return set(row.split("\t", 1)[0] for row in f)
+
+
 def scan(root):
     """{相対パス: [(行, 文字列)]}。日本語が無いファイルも空の表で入れる。"""
     result = OrderedDict()
     keep = read_keep(root)
+    core = read_core_table(root)
     for _, base, ext in ROOTS:
         for folder, dirs, files in sorted(os.walk(os.path.join(root, base))):
             dirs.sort()
@@ -193,7 +203,8 @@ def scan(root):
                 with open(path, encoding="utf-8") as f:
                     kept = keep.get(rel, ())
                     result[rel] = [] if "*" in kept else [
-                        (line, body) for line, body in scan_text(f.read(), ext[1:]) if body.strip('"') not in kept]
+                        (line, body) for line, body in scan_text(f.read(), ext[1:]) if body.strip('"') not in kept
+                        and not (ext == ".rs" and body.strip('"') in core)]
     return result
 
 

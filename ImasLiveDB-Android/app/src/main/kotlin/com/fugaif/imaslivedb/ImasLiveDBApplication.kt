@@ -2,7 +2,9 @@ package com.fugaif.imaslivedb
 
 import android.app.Application
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.DisplayLocale
 import com.fugaif.imaslivedb.player.AudioPreviewManager
+import uniffi.imas_core.setDisplayLanguage
 
 /**
  * プロセスはウィジェット・通知の Receiver・設定 Activity からも起動するので、ここでは
@@ -17,6 +19,8 @@ class ImasLiveDBApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // コア (Rust) が作る文言の言語。どの画面よりも先に決める。
+        setDisplayLanguage(DisplayLocale.of(this).languageTag)
         appModule = AppModule.from(this)
         // Apple Music の再生器は「いま前に出ている Activity」を Activity のライフサイクルで覚える。
         // 歌詞を開いた時点で初めて作ると最初の Activity を取り逃がすので、起動時に作っておく。
