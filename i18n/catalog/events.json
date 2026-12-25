@@ -1,0 +1,818 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "events",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "attendance.all_live": {
+      "ja": "全公演に現地参加",
+      "ko": "모든 공연 현장 참가",
+      "note": "全公演にまとめて現地参加を付ける行"
+    },
+    "attendance.footer": {
+      "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます（配信・ライブビューイングは開催があった公演のみ）。回収率には現地参加だけが数えられます。",
+      "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요(스트리밍·라이브 뷰잉은 진행된 공연만). 회수율에는 현장 참가만 집계돼요.",
+      "note": "参加の記録のシートの説明"
+    },
+    "attendance.per_show": {
+      "ja": "公演ごとに選ぶ",
+      "ko": "공연마다 고르기",
+      "note": "見出し"
+    },
+    "attendance.title": {
+      "ja": "参加した公演",
+      "ko": "참가한 공연",
+      "note": "シートの題"
+    },
+    "cast.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}名",
+      "ko": "{count}명",
+      "note": "人数"
+    },
+    "cast.full": {
+      "ja": "全員集合！",
+      "ko": "전원 집합!",
+      "note": "ブランドの全員が出演したとき"
+    },
+    "cast.guest": {
+      "ja": "ゲスト",
+      "ko": "게스트",
+      "note": "出演者の役割"
+    },
+    "cast.lead": {
+      "ja": "主演",
+      "ko": "주연",
+      "note": "出演者の役割"
+    },
+    "cast.ratio": {
+      "args": [
+        {
+          "name": "present",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "ja": "{present}/{all} 名",
+      "ko": "{present}/{all}명",
+      "note": "出演した人数/ブランドの人数"
+    },
+    "cast.ratio_total": {
+      "args": [
+        {
+          "name": "present",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "ja": "全 {present}/{all} 名",
+      "ko": "전체 {present}/{all}명",
+      "note": "出演した人数/ブランドの人数"
+    },
+    "cast.units": {
+      "ja": "披露ユニット",
+      "ko": "공연한 유닛",
+      "note": "出演したユニットの見出し"
+    },
+    "costume.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count} 着",
+      "ko": "{count}벌",
+      "note": "衣装の数"
+    },
+    "costume.header": {
+      "ja": "衣装",
+      "ko": "의상",
+      "note": "見出し"
+    },
+    "costume.individual": {
+      "ja": "個別衣装",
+      "ko": "개별 의상",
+      "note": "1 人だけの衣装をまとめた行"
+    },
+    "costume.show_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count} 公演で着用",
+      "ko": "{count}회 공연에서 착용",
+      "note": "衣装を着た公演の数"
+    },
+    "count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}件",
+      "ko": "{count}건",
+      "note": "件数"
+    },
+    "credit.footer": {
+      "ja": "名前は、入れた人がマイページで「公演ページに名前を載せる」を選んだときだけ出ます。",
+      "ko": "입력한 사람이 마이페이지에서 ‘공연 페이지에 이름 표시’를 골랐을 때만 이름이 나와요.",
+      "note": "公演ページの、セトリを入れた人の節"
+    },
+    "credit.names_and": {
+      "args": [
+        {
+          "name": "names",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{names} ほか {count} 人",
+      "ko": "{names} 외 {count}명",
+      "note": "名前を載せる人と、載せない人の数"
+    },
+    "credit.role_lyrics": {
+      "ja": "歌詞入力",
+      "ko": "가사 입력",
+      "note": "公演ページの、セトリを入れた人の節"
+    },
+    "credit.role_performers": {
+      "ja": "歌唱者",
+      "ko": "가창자",
+      "note": "公演ページの、セトリを入れた人の節"
+    },
+    "credit.role_setlist": {
+      "ja": "セトリ入力",
+      "ko": "세트리스트 입력",
+      "note": "公演ページの、セトリを入れた人の節"
+    },
+    "credit.title": {
+      "ja": "このセトリを入れた人",
+      "ko": "이 세트리스트를 입력한 사람",
+      "note": "見出し"
+    },
+    "credit.unnamed": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count} 人",
+      "ko": "{count}명",
+      "note": "名前を載せない人だけのとき"
+    },
+    "filter.attended": {
+      "ja": "参加済み",
+      "ko": "참가함",
+      "note": "絞り込みの札"
+    },
+    "filter.clear": {
+      "ja": "フィルタを解除",
+      "ko": "필터 해제",
+      "note": "絞り込みを全部外すボタン"
+    },
+    "filter.excluded": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "ja": "除外: {kind}",
+      "ko": "제외: {kind}",
+      "note": "絞り込みの札。kind は種類の名前"
+    },
+    "filter.favorite": {
+      "ja": "お気に入り",
+      "ko": "즐겨찾기",
+      "note": "絞り込みの札"
+    },
+    "filter.has_note": {
+      "ja": "メモあり",
+      "ko": "메모 있음",
+      "note": "絞り込みの札"
+    },
+    "filter.not_attended": {
+      "ja": "未参加",
+      "ko": "미참가",
+      "note": "絞り込みの札"
+    },
+    "info.brand": {
+      "ja": "ブランド",
+      "ko": "브랜드",
+      "note": "項目名"
+    },
+    "info.capacity": {
+      "ja": "キャパ",
+      "ko": "수용 인원",
+      "note": "項目名"
+    },
+    "info.capacity_value": {
+      "args": [
+        {
+          "name": "count",
+          "type": "string"
+        }
+      ],
+      "ja": "{count}人",
+      "ko": "{count}명",
+      "note": "会場に入る人数 (桁区切り済み)"
+    },
+    "info.cast": {
+      "ja": "キャスト",
+      "ko": "출연자",
+      "note": "数の札"
+    },
+    "info.date": {
+      "ja": "日付",
+      "ko": "날짜",
+      "note": "項目名"
+    },
+    "info.lottery_result": {
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "ja": "当落発表 {date}",
+      "ko": "추첨 결과 발표 {date}",
+      "note": "date は日時"
+    },
+    "info.open_official_ticket": {
+      "ja": "公式チケットページを開く",
+      "ko": "공식 티켓 페이지 열기",
+      "note": "公演ページの公演情報"
+    },
+    "info.open_sale": {
+      "ja": "申込ページを開く",
+      "ko": "신청 페이지 열기",
+      "note": "公演ページの公演情報"
+    },
+    "info.owns_disc": {
+      "ja": "このライブの円盤を持っている",
+      "ko": "이 라이브의 영상 디스크가 있어요",
+      "note": "印を付ける行"
+    },
+    "info.price_estimated": {
+      "ja": "推定含む",
+      "ko": "추정 포함",
+      "note": "価格の注記"
+    },
+    "info.record_add": {
+      "ja": "申込を記録",
+      "ko": "신청 기록하기",
+      "note": "公演ページの公演情報"
+    },
+    "info.record_change": {
+      "ja": "記録を変える",
+      "ko": "기록 바꾸기",
+      "note": "公演ページの公演情報"
+    },
+    "info.record_remove": {
+      "ja": "記録を外す",
+      "ko": "기록 지우기",
+      "note": "公演ページの公演情報"
+    },
+    "info.sale_target": {
+      "args": [
+        {
+          "name": "shows",
+          "type": "string"
+        }
+      ],
+      "ja": "対象: {shows}",
+      "ko": "대상: {shows}",
+      "note": "受付の対象の公演"
+    },
+    "info.sales": {
+      "ja": "チケット受付",
+      "ko": "티켓 접수",
+      "note": "見出し"
+    },
+    "info.sales_add": {
+      "ja": "受付を追加",
+      "ko": "접수 추가",
+      "note": "公演ページの公演情報"
+    },
+    "info.sales_empty": {
+      "ja": "チケット受付は未登録です",
+      "ko": "등록된 티켓 접수가 없어요",
+      "note": "公演ページの公演情報"
+    },
+    "info.stream": {
+      "ja": "配信",
+      "ko": "스트리밍",
+      "note": "項目名"
+    },
+    "info.ticket_estimated": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name} (推定)",
+      "ko": "{name} (추정)",
+      "note": "name は券の名前"
+    },
+    "info.total_songs": {
+      "ja": "曲（延べ）",
+      "ko": "곡(누적)",
+      "note": "数の札"
+    },
+    "info.unique_songs": {
+      "ja": "ユニーク曲",
+      "ko": "곡 종류",
+      "note": "数の札。重なりを除いた曲数"
+    },
+    "info.venue": {
+      "ja": "会場",
+      "ko": "공연장",
+      "note": "項目名"
+    },
+    "info.year": {
+      "ja": "年度",
+      "ko": "연도",
+      "note": "項目名"
+    },
+    "info.year_value": {
+      "args": [
+        {
+          "name": "year",
+          "type": "string"
+        }
+      ],
+      "ja": "{year}年",
+      "ko": "{year}년",
+      "note": "公演ページの公演情報"
+    },
+    "list.add": {
+      "ja": "イベントを追加",
+      "ko": "이벤트 추가",
+      "note": "追加のボタン"
+    },
+    "list.collapse": {
+      "ja": "畳む",
+      "ko": "접기",
+      "note": "広げた一覧を戻す行"
+    },
+    "list.filter_empty.message": {
+      "ja": "フィルタ条件に合うライブが見つかりませんでした。",
+      "ko": "필터 조건에 맞는 라이브를 찾지 못했어요.",
+      "note": "ライブの一覧"
+    },
+    "list.more_archives": {
+      "ja": "ほかのアーカイブ",
+      "ko": "다른 아카이브",
+      "note": "隠れているアーカイブを広げる行"
+    },
+    "list.more_sales": {
+      "ja": "ほかの受付",
+      "ko": "다른 접수",
+      "note": "隠れている受付を広げる行"
+    },
+    "list.open_sales": {
+      "ja": "受付中のチケット",
+      "ko": "접수 중인 티켓",
+      "note": "見出し"
+    },
+    "list.past": {
+      "ja": "開催済み",
+      "ko": "지난 라이브",
+      "note": "ライブの一覧の切り替え"
+    },
+    "list.past_empty.message": {
+      "ja": "開催済みのライブはまだ登録されていません。",
+      "ko": "지난 라이브가 아직 등록되지 않았어요.",
+      "note": "ライブの一覧"
+    },
+    "list.past_empty.title": {
+      "ja": "開催済みのライブがありません",
+      "ko": "지난 라이브가 없어요",
+      "note": "ライブの一覧"
+    },
+    "list.search_empty.action": {
+      "ja": "絞り込みを解除",
+      "ko": "필터 해제",
+      "note": "打った語を消すボタン"
+    },
+    "list.search_empty.message": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "ja": "「{query}」に一致するライブがありません",
+      "ko": "“{query}”에 해당하는 라이브가 없어요",
+      "note": "query は打った語"
+    },
+    "list.search_empty.title": {
+      "ja": "絞り込み結果がありません",
+      "ko": "필터 결과가 없어요",
+      "note": "検索で 1 件も残らなかったとき"
+    },
+    "list.search_prompt": {
+      "ja": "ライブ名・会場",
+      "ko": "라이브 이름·공연장",
+      "note": "検索欄の薄い文字"
+    },
+    "list.upcoming": {
+      "ja": "今後の予定",
+      "ko": "예정",
+      "note": "ライブの一覧の切り替え"
+    },
+    "list.upcoming_empty.message": {
+      "ja": "現在、登録されている今後のライブはありません。「開催済み」タブもご確認ください。",
+      "ko": "지금 등록된 예정 라이브가 없어요. ‘지난 라이브’ 탭도 확인해 주세요.",
+      "note": "ライブの一覧"
+    },
+    "list.upcoming_empty.title": {
+      "ja": "今後の予定はありません",
+      "ko": "예정된 라이브가 없어요",
+      "note": "ライブの一覧"
+    },
+    "menu.add_show": {
+      "ja": "公演を追加",
+      "ko": "공연 추가",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.apple_music": {
+      "ja": "Apple Musicプレイリストに追加",
+      "ko": "Apple Music 플레이리스트에 추가",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.copy_name": {
+      "ja": "ライブ名をコピー",
+      "ko": "라이브 이름 복사",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.display": {
+      "ja": "表示",
+      "ko": "표시",
+      "note": "メニューの区分。セトリの見せ方"
+    },
+    "menu.edit_event": {
+      "ja": "ライブを編集",
+      "ko": "라이브 편집",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.edit_setlist": {
+      "ja": "セトリを編集",
+      "ko": "세트리스트 편집",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.edit_show": {
+      "ja": "公演を編集",
+      "ko": "공연 편집",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.event_history": {
+      "ja": "ライブの編集履歴",
+      "ko": "라이브 편집 기록",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.make_poll": {
+      "ja": "この公演の披露で投票を作る",
+      "ko": "이 공연의 무대로 투표 만들기",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.open_official": {
+      "ja": "公式ページを開く",
+      "ko": "공식 페이지 열기",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.play_previews": {
+      "ja": "全曲プレビュー再生",
+      "ko": "모든 곡 미리 듣기",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.setlist_history": {
+      "ja": "セトリの編集履歴",
+      "ko": "세트리스트 편집 기록",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.setlist_image": {
+      "ja": "セトリ画像",
+      "ko": "세트리스트 이미지",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.share_link": {
+      "ja": "リンクをシェア",
+      "ko": "링크 공유하기",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.share_show": {
+      "ja": "この公演をシェア",
+      "ko": "이 공연 공유하기",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.spotify": {
+      "ja": "Spotifyプレイリストに追加",
+      "ko": "Spotify 플레이리스트에 추가",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.stop": {
+      "ja": "再生停止",
+      "ko": "재생 중지",
+      "note": "公演ページの右上のメニュー"
+    },
+    "page.add_setlist": {
+      "ja": "セトリを追加",
+      "ko": "세트리스트 추가",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.before_show.message": {
+      "ja": "セトリは公演後に登録されます",
+      "ko": "세트리스트는 공연 후에 등록돼요",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.before_show.title": {
+      "ja": "公演前です",
+      "ko": "공연 전이에요",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.no_cast.message": {
+      "ja": "セトリ・出演者が登録されると表示されます",
+      "ko": "세트리스트나 출연자가 등록되면 표시돼요",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.no_cast.title": {
+      "ja": "出演情報がありません",
+      "ko": "출연 정보가 없어요",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.no_setlist.message": {
+      "ja": "このライブのセトリはまだ登録されていません。ログインして編集に参加できます",
+      "ko": "이 라이브의 세트리스트가 아직 등록되지 않았어요. 로그인하면 함께 편집할 수 있어요",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.no_setlist.title": {
+      "ja": "セトリ未登録",
+      "ko": "세트리스트 미등록",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.no_show.message": {
+      "ja": "「追加」から公演を登録できます",
+      "ko": "‘추가’에서 공연을 등록할 수 있어요",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.no_show.title": {
+      "ja": "公演がまだありません",
+      "ko": "아직 공연이 없어요",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "playlist.created": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "「{name}」プレイリストを作成しました（{count}曲）",
+      "ko": "‘{name}’ 플레이리스트를 만들었어요({count}곡)",
+      "note": "セトリから作るプレイリストの知らせ"
+    },
+    "playlist.creating": {
+      "ja": "プレイリスト作成中…",
+      "ko": "플레이리스트 만드는 중…",
+      "note": "セトリから作るプレイリストの知らせ"
+    },
+    "playlist.description": {
+      "ja": "アイドルライブDB から作成",
+      "ko": "아이돌 라이브 DB에서 만듦",
+      "note": "作ったプレイリストの説明に入る"
+    },
+    "playlist.failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "プレイリスト作成に失敗しました: {reason}",
+      "ko": "플레이리스트를 만들지 못했어요: {reason}",
+      "note": "reason は OS のエラー文"
+    },
+    "playlist.need_subscription": {
+      "ja": "Apple Musicのサブスクリプションが必要です",
+      "ko": "Apple Music 구독이 필요해요",
+      "note": "セトリから作るプレイリストの知らせ"
+    },
+    "playlist.no_songs": {
+      "ja": "Apple Music IDが登録されている曲がありません",
+      "ko": "Apple Music ID가 등록된 곡이 없어요",
+      "note": "セトリから作るプレイリストの知らせ"
+    },
+    "playlist.progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "ja": "プレイリスト作成中… {done}/{all}",
+      "ko": "플레이리스트 만드는 중… {done}/{all}",
+      "note": "セトリから作るプレイリストの知らせ"
+    },
+    "playlist.title": {
+      "ja": "プレイリスト",
+      "ko": "플레이리스트",
+      "note": "知らせの見出し"
+    },
+    "releases.add.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "ja": "{title} を所有に追加",
+      "ko": "{title} 소장에 추가",
+      "note": "読み上げ。title は円盤の題"
+    },
+    "releases.buy": {
+      "ja": "購入ページ",
+      "ko": "구매 페이지",
+      "note": "映像円盤の節"
+    },
+    "releases.footer": {
+      "ja": "持っている円盤に印を付けられます。",
+      "ko": "가지고 있는 디스크를 표시할 수 있어요.",
+      "note": "映像円盤の節"
+    },
+    "releases.header": {
+      "ja": "映像円盤",
+      "ko": "영상 디스크",
+      "note": "Blu-ray・DVD の見出し"
+    },
+    "releases.not_owned": {
+      "ja": "未所有",
+      "ko": "미소장",
+      "note": "映像円盤の節"
+    },
+    "releases.owned": {
+      "ja": "所有",
+      "ko": "소장",
+      "note": "映像円盤の節"
+    },
+    "releases.owned_ratio": {
+      "args": [
+        {
+          "name": "owned",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "ja": "{owned}/{all} 所有",
+      "ko": "{owned}/{all} 소장",
+      "note": "持っている円盤の数/全部"
+    },
+    "releases.remove.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "ja": "{title} を所有から外す",
+      "ko": "{title} 소장 해제",
+      "note": "読み上げ。title は円盤の題"
+    },
+    "report.edit": {
+      "ja": "直す",
+      "ko": "수정",
+      "note": "公演ページの参戦レポ"
+    },
+    "report.mine": {
+      "ja": "自分の参戦レポ",
+      "ko": "내 참전 후기",
+      "note": "見出し"
+    },
+    "report.open_failed": {
+      "ja": "開けませんでした",
+      "ko": "열지 못했어요",
+      "note": "公演ページの参戦レポ"
+    },
+    "report.others": {
+      "ja": "みんなの参戦レポ",
+      "ko": "모두의 참전 후기",
+      "note": "見出し・画面の題"
+    },
+    "report.show_all": {
+      "ja": "すべて見る",
+      "ko": "모두 보기",
+      "note": "公演ページの参戦レポ"
+    },
+    "report.write": {
+      "ja": "参戦レポを書く",
+      "ko": "참전 후기 쓰기",
+      "note": "公演ページの参戦レポ"
+    },
+    "setlist.all_cast": {
+      "ja": "全員",
+      "ko": "전원",
+      "note": "セトリの行の札。出演者の全員が歌った曲"
+    },
+    "setlist.glowsticks": {
+      "ja": "折ったサイリウムの本数",
+      "ko": "꺾은 사이리움 개수",
+      "note": "セトリの行"
+    },
+    "setlist.main_section": {
+      "ja": "本編",
+      "ko": "본편",
+      "note": "アンコールの前の部"
+    },
+    "setlist.make_card": {
+      "ja": "感想カードを作る",
+      "ko": "감상 카드 만들기",
+      "note": "セトリの行"
+    },
+    "setlist.view_list": {
+      "ja": "一覧",
+      "ko": "목록",
+      "note": "セトリの見せ方の切り替え"
+    },
+    "setlist.view_matrix": {
+      "ja": "歌唱表",
+      "ko": "가창표",
+      "note": "セトリの見せ方の切り替え。誰がどの曲を歌ったかの表"
+    },
+    "show_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}公演",
+      "ko": "공연 {count}회",
+      "note": "公演の数"
+    },
+    "write.attendance": {
+      "ja": "参加の記録",
+      "ko": "참가 기록",
+      "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前"
+    },
+    "write.favorite": {
+      "ja": "お気に入りの記録",
+      "ko": "즐겨찾기 기록",
+      "note": "同上"
+    },
+    "write.owned": {
+      "ja": "所有の記録",
+      "ko": "소장 기록",
+      "note": "同上"
+    },
+    "write.owned_disc": {
+      "ja": "円盤の記録",
+      "ko": "영상 디스크 기록",
+      "note": "同上"
+    },
+    "write.seat": {
+      "ja": "座席の記録",
+      "ko": "좌석 기록",
+      "note": "同上"
+    },
+    "write.seen": {
+      "ja": "見た記録",
+      "ko": "관람 기록",
+      "note": "同上。会場や配信で見た記録"
+    }
+  }
+}

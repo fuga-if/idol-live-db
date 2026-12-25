@@ -22,9 +22,9 @@ struct EventReleasesSection: View {
                 let t = ImasTheme.derive(seed: seed, brand: brand, scheme: scheme)
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     HStack(spacing: DS.Space.gapTight) {
-                        ImasSectionHeader("映像円盤", style: .small)
+                        ImasSectionHeader(String(localized: L10n.Events.releasesHeader), style: .small)
                         Spacer()
-                        Text("\(ownedIds.count)/\(releases.count) 所有").imasText(.eyebrow)
+                        Text(String(localized: L10n.Events.releasesOwnedRatio(owned: ownedIds.count, all: releases.count))).imasText(.eyebrow)
                     }
                     .padding(.horizontal, DS.Space.screen)
 
@@ -36,7 +36,7 @@ struct EventReleasesSection: View {
                     }
                     .padding(.horizontal, DS.Space.screen)
 
-                    ImasNote("持っている円盤に印を付けられます。")
+                    ImasNote(String(localized: L10n.Events.releasesFooter))
                         .padding(.horizontal, DS.Space.screen)
                 }
             }
@@ -66,7 +66,7 @@ struct EventReleasesSection: View {
                     Button { openURL(url) } label: {
                         HStack(spacing: DS.Space.gapTight) {
                             Image(systemName: "cart")
-                            Text("購入ページ")
+                            Text(String(localized: L10n.Events.releasesBuy))
                         }
                         .font(ImasTextRole.badge.font)
                         .foregroundStyle(t.accent)
@@ -83,12 +83,12 @@ struct EventReleasesSection: View {
                 VStack(spacing: DS.Space.gapTight) {
                     Image(systemName: owned ? UserMarkKind.owned.activeIcon : UserMarkKind.owned.icon)
                         .font(.imasTitle3)
-                    Text(owned ? "所有" : "未所有").imasText(.badge, color: owned ? t.accent : DS.ink3)
+                    Text(owned ? String(localized: L10n.Events.releasesOwned) : String(localized: L10n.Events.releasesNotOwned)).imasText(.badge, color: owned ? t.accent : DS.ink3)
                 }
                 .foregroundStyle(owned ? t.accent : DS.ink3)
                 .frame(width: 52)
                 .contentShape(Rectangle())
-                .accessibilityLabel(owned ? "\(release.title) を所有から外す" : "\(release.title) を所有に追加")
+                .accessibilityLabel(owned ? String(localized: L10n.Events.releasesRemoveA11y(title: release.title)) : String(localized: L10n.Events.releasesAddA11y(title: release.title)))
             }
             .buttonStyle(.borderless)
         }
@@ -108,7 +108,7 @@ struct EventReleasesSection: View {
         do {
             try markService.setBool(.owned, entity: .release, id: release.id, value: now)
         } catch {
-            LocalWriteFailure.report(error, action: "所有の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeOwned))
         }
         if now { ownedIds.insert(release.id) } else { ownedIds.remove(release.id) }
     }

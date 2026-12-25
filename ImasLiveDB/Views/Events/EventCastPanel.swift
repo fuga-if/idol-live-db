@@ -61,7 +61,7 @@ struct EventCastPanel: View {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
         if let date = cal.date(from: DateComponents(year: y, month: m, day: d)) {
-            let wd = ["日", "月", "火", "水", "木", "金", "土"][cal.component(.weekday, from: date) - 1]
+            let wd = DisplayLocale.current.weekdaySymbols[cal.component(.weekday, from: date) - 1]
             return "\(m)/\(d)(\(wd))"
         }
         return "\(m)/\(d)"
@@ -76,8 +76,8 @@ struct EventCastPanel: View {
                 roleSection(
                     byShow: attendance.leadByShow,
                     allIdols: leadIdols,
-                    titleBase: "主演",
-                    chipText: "主演",
+                    titleBase: String(localized: L10n.Events.castLead),
+                    chipText: String(localized: L10n.Events.castLead),
                     chipKind: .lead,
                     ringAccent: true
                 )
@@ -88,8 +88,8 @@ struct EventCastPanel: View {
                 roleSection(
                     byShow: attendance.guestByShow,
                     allIdols: guestIdols,
-                    titleBase: "ゲスト",
-                    chipText: "ゲスト",
+                    titleBase: String(localized: L10n.Events.castGuest),
+                    chipText: String(localized: L10n.Events.castGuest),
                     chipKind: .guest,
                     ringAccent: false
                 )
@@ -99,9 +99,9 @@ struct EventCastPanel: View {
                 ImasCard {
                     HStack(spacing: DS.Space.gapTight) {
                         Image(systemName: "sparkles").foregroundStyle(DS.warning)
-                        Text("全員集合！").imasText(.cardTitle)
+                        Text(String(localized: L10n.Events.castFull)).imasText(.cardTitle)
                         Spacer(minLength: DS.Space.gap)
-                        Text("\(attendance.brandIdols.count)/\(attendance.brandIdols.count) 名").imasText(.note)
+                        Text(String(localized: L10n.Events.castRatio(present: attendance.brandIdols.count, all: attendance.brandIdols.count))).imasText(.note)
                     }
                 }
             }
@@ -109,7 +109,7 @@ struct EventCastPanel: View {
             // 1) 披露ユニット (披露曲を unit 完全一致で歌った unit のみ)
             if !coveredUnits.isEmpty {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
-                    ImasSectionHeader("披露ユニット", count: "全 \(attendance.presentIdols.count)/\(attendance.brandIdols.count) 名", style: .small)
+                    ImasSectionHeader(String(localized: L10n.Events.castUnits), count: String(localized: L10n.Events.castRatioTotal(present: attendance.presentIdols.count, all: attendance.brandIdols.count)), style: .small)
                     VStack(spacing: DS.Space.gap) {
                         ForEach(coveredUnits) { unit in
                             unitBlock(unit: unit)
@@ -149,7 +149,7 @@ struct EventCastPanel: View {
         ringAccent: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
-            ImasSectionHeader(titleBase, count: allIdols.count > 1 ? "\(allIdols.count)名" : nil, style: .small)
+            ImasSectionHeader(titleBase, count: allIdols.count > 1 ? String(localized: L10n.Events.castCount(count: allIdols.count)) : nil, style: .small)
             if attendance.shows.count > 1 {
                 VStack(alignment: .leading, spacing: DS.Space.card) {
                     ForEach(roleShows, id: \.element.id) { idx, show in
@@ -238,10 +238,10 @@ struct EventCastPanel: View {
                let index = attendance.shows.firstIndex(where: { $0.id == showId }) {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapTight) {
                     dayHeader(index: index, show: attendance.shows[index])
-                    Text("\(group.idols.count)名").imasText(.meta)
+                    Text(String(localized: L10n.Events.castCount(count: group.idols.count))).imasText(.meta)
                 }
             } else {
-                ImasSectionHeader(group.label, count: "\(group.idols.count)名", style: .small)
+                ImasSectionHeader(group.label, count: String(localized: L10n.Events.castCount(count: group.idols.count)), style: .small)
             }
             ImasCard {
                 avatarGrid(idols: group.idols, isAbsent: { _ in group.label == "欠席" })

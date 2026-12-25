@@ -20,6 +20,17 @@ ImasLiveDB/Views/Calendar/PersonalEventDetailView.swift
 ImasLiveDB/Views/Calendar/TicketBoardView.swift
 ImasLiveDB/Views/Calendar/WeekTimeGridView.swift
 ImasLiveDB/Views/Components/GallerySectionView.swift
+ImasLiveDB/Views/Events/CostumeShowsView.swift
+ImasLiveDB/Views/Events/EventAttendanceSheet.swift
+ImasLiveDB/Views/Events/EventCostumesSection.swift
+ImasLiveDB/Views/Events/EventListView.swift
+ImasLiveDB/Views/Events/EventReleasesSection.swift
+ImasLiveDB/Views/Events/SetlistRowView.swift
+ImasLiveDB/Views/Events/ShowPageInfoPanel.swift
+ImasLiveDB/Views/Events/ShowPageReport.swift
+ImasLiveDB/Views/Events/ShowPageSetlistView.swift
+ImasLiveDB/Views/Events/ShowPageSongRow.swift
+ImasLiveDB/Views/Events/ShowPageView.swift
 ImasLiveDB/Views/Units/UnitDetailView.swift
 ImasLiveDB/Views/Units/UnitDetailViewModel.swift
 ImasLiveDB/Views/Units/UnitListView.swift
