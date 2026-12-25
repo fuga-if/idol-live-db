@@ -588,7 +588,7 @@ mod tests {
     #[test]
     fn 日本語と訳の表が無い言語では変わらない() {
         let before = load_raw_tables(bundle_path()).unwrap();
-        for language in ["ja", "en", ""] {
+        for language in ["ja", "xx", ""] {
             let mut raw = load_raw_tables(bundle_path()).unwrap();
             translate_names(&mut raw, language);
             assert!(raw.idols.iter().zip(&before.idols).all(|(a, b)| a.name == b.name && a.aliases == b.aliases));
