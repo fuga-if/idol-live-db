@@ -609,6 +609,9 @@ describe("作るページの見本とセトリ", () => {
     expect(main).toContain("&quot;7&quot;");
     expect(main).toContain("&quot;14&quot;");
     expect(main).not.toContain("&quot;30&quot;");
+    // 締切は N 日後の、次の朝 4 時 (12/16 12:00 に作るところ)。
+    expect(main).toContain("2026.12.24 04:00");
+    expect(main).toContain("2026.12.31 04:00");
   });
 
   it("公演で歌った曲を、曲順で披露の候補にする", () => {

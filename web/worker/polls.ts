@@ -190,6 +190,15 @@ export function endsDisplay(epoch: number): string {
   return `${d.getUTCFullYear()}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
+/**
+ * `nowMs` に作るお題の締切 (epoch 秒)。`days` 日後の時刻から、次の日本時間の朝 4 時まで延ばす。
+ * 決めるのは API (imas-live-api/src/poll_deadline.ts)。作るページの見本のために同じ計算をする。
+ */
+export function newPollEndsAt(nowMs: number, days: number): number {
+  const shift = 5 * 3600; // 日本時間の朝 4 時を UTC の 0 時に重ねる
+  return Math.ceil((nowMs / 1000 + days * 86400 + shift) / 86400) * 86400 - shift;
+}
+
 export function isOpen(status: string, endsAt: number, nowMs: number): boolean {
   return status === "active" && endsAt * 1000 > nowMs;
 }
@@ -255,7 +264,7 @@ export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boo
  */
 export function createPage(nowMs: number, days: number[] = CREATE_DAYS_FALLBACK): Page {
   // 見本の締切の行は、いまの時刻から Worker が組んで置く (島は src/ に new Date を書かない)。
-  const ends = Object.fromEntries(days.map((d) => [String(d), endsLine(true, Math.floor(nowMs / 1000) + d * 86400)]));
+  const ends = Object.fromEntries(days.map((d) => [String(d), endsLine(true, newPollEndsAt(nowMs, d))]));
   const main =
     `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "みんなのお題", path: "/polls/" }, { name: "お題を作る" }])}` +
     `<div class="list-head__title"><h1>お題を作る</h1></div>` +
