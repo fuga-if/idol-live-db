@@ -299,7 +299,7 @@ function internalError(ctx: RouteContext, e: unknown): Response {
   return addRequestId(error(`Internal error (request id: ${requestId})`, 500), requestId);
 }
 
-/** 登録する全ルート (関所を除く、登録の順)。OpenAPI の spec はここから作る (test/openapi.node.test.ts)。 */
+/** 登録する全ルート (関所を除く、登録の順)。OpenAPI の spec はここから作る (openapi/spec.ts)。 */
 export const routeTable: readonly Route[] = ROUTES.flatMap((entry) => ("gate" in entry ? [] : entry));
 
 export const app = new Hono<AppEnv>(HONO_OPTIONS);

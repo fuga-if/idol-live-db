@@ -1,6 +1,7 @@
 // route_doc.ts — ルート表に添える API の説明 (OpenAPI の spec の元)。
 //
-// spec はテストで作る (test/openapi.node.test.ts が openapi.json に書き出し、ずれていたら落ちる)。
+// spec は `npm run openapi` で作り、openapi.json に書き出す (openapi/spec.ts)。
+// ずれていたら test/openapi.node.test.ts が落ちる。
 // 本番の Worker は spec を作らないので、ここで使うのは valibot のスキーマだけ。
 // spec を作る hono-openapi と @valibot/to-json-schema は devDependencies にあり、バンドルに入らない。
 //

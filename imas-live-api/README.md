@@ -78,7 +78,7 @@ spec はリポジトリの `openapi.json` を同梱している。手で書き�
 (ずれていると `npm test` が落ちる)。
 
 ```bash
-npx vitest run test/openapi.node.test.ts -u
+npm run openapi
 ```
 
 Swagger UI 本体は CDN (jsDelivr) から読む。版は `src/docs.ts` の `SWAGGER_UI_VERSION` で固定してあり、

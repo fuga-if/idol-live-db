@@ -1,6 +1,6 @@
 // docs.ts — API の説明の画面 (GET /docs の Swagger UI) と、その元の spec (GET /openapi.json)。
 //
-// spec はテストがルート表の説明から作った openapi.json をそのまま同梱する (route_doc.ts)。
+// spec は、ルート表の説明から作った openapi.json をそのまま同梱する (openapi/spec.ts)。
 // ここで作り直さないので、hono-openapi はバンドルに入らない。
 //
 // ルート表 (Route[]) には載せない。API ではないので spec にも parity の比較にも出さない。
