@@ -19,6 +19,11 @@ function documented(routes: readonly Route[]): Documented[] {
   return routes.filter((r): r is Documented => r.doc !== undefined && r.method !== "ALL");
 }
 
+/** 公開する spec に出すか。運営だけの操作は出さない。 */
+function isPublic(route: Documented): boolean {
+  return !route.doc.adminOnly && !route.path.startsWith("/admin/");
+}
+
 function methodsOf(route: Documented): Method[] {
   const m: Method | readonly Method[] = route.method;
   return typeof m === "string" ? [m] : [...m];
@@ -82,10 +87,10 @@ function describe(route: Documented): Parameters<typeof describeRoute>[0] {
   };
 }
 
-/** 説明のあるルートから OpenAPI 3.1 の spec を作る。 */
+/** 説明のあるルートから OpenAPI 3.1 の spec を作る (運営だけの操作は除く)。 */
 export async function buildSpec(routes: readonly Route[] = routeTable) {
   const app = new Hono();
-  for (const route of documented(routes)) {
+  for (const route of documented(routes).filter(isPublic)) {
     app.on(methodsOf(route), route.path, describeRoute(describe(route)), (c) => c.body(null));
   }
   return generateSpecs(app, {

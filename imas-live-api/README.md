@@ -72,6 +72,7 @@ npx wrangler dev
 
 `GET /docs` で Swagger UI を、`GET /openapi.json` でその元の spec を返す (手元なら <http://localhost:8787/docs>)。
 出るのは、ルート表に説明 (`Route.doc`) を書いたルートだけ。「Try it out」は GET だけ使える。
+運営だけの操作は出さない (`/admin/` のルートと、説明に `adminOnly: true` を書いたルート)。
 
 spec はリポジトリの `openapi.json` を同梱している。手で書き換えず、ルートの説明を変えたら作り直す
 (ずれていると `npm test` が落ちる)。

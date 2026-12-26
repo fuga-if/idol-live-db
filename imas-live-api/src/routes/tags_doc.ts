@@ -114,6 +114,7 @@ export function tagDocs(pool: TagPool) {
     },
     remove: {
       summary: `${what}のタグを消す (運営だけ)`,
+      adminOnly: true,
       description: "status を removed にするだけで、付いた記録は残す。消し済みでも同じ応答。",
       tags,
       responses: {
