@@ -335,7 +335,7 @@ export function pollCardSvg(p: PollShare): string {
     svg += text(L, y, l, t.size, "k", C.ink);
   }
   if (p.scopeNote) {
-    y += 40;
+    y += 46;
     svg += text(L, y, ellipsize(p.scopeNote, colW, 24, "b"), 24, "b", C.sub);
   }
   if (p.description) {
@@ -384,7 +384,7 @@ export function pollPostSvg(p: PollShare, logo?: string): { svg: string; height:
     body += text(L, y, l, t.size, "k", C.ink);
   }
   if (p.scopeNote) {
-    y += 46;
+    y += 54;
     body += text(L, y, ellipsize(p.scopeNote, w, 28, "b"), 28, "b", C.sub);
   }
   if (p.description) {
