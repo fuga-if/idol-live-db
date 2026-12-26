@@ -35,7 +35,7 @@
 
 use crate::domain::name_translations::display_profile;
 use crate::domain::display_language::{tr, trf};
-use crate::domain::snapshot::{Idol, Snapshot};
+use crate::domain::snapshot::{Brand, Idol, Snapshot};
 use std::collections::{HashMap, HashSet};
 use crate::domain::screen_composition::IdolProfileInput;
 use crate::domain::text_search_index::FoldedNeedle;
@@ -643,20 +643,24 @@ fn handedness_label(handedness: &str) -> String {
 
 /// `ORDER BY sort_order` は brand_order に前計算済み (同値は添字で決定的)。
 pub fn brand_records(snap: &Snapshot) -> Vec<BrandRecord> {
-    snap.brand_order
-        .iter()
-        .map(|&b| {
-            let brand = &snap.brands[b as usize];
-            BrandRecord {
-                id: brand.id.clone(),
-                name: brand.name.clone(),
-                short_name: brand.short_name.clone(),
-                color: brand.color.clone(),
-                sort_order: brand.sort_order,
-                icon_url: brand.icon_url.clone(),
-            }
-        })
-        .collect()
+    snap.brand_order.iter().map(|&b| brand_record(snap.brands[b as usize].clone())).collect()
+}
+
+/// 曲の画面で使うブランド。[`brand_records`] の最後に、シリーズ全体の合同曲の「合同」を足したもの。
+/// アイドル・ライブ・クイズなどの並びには [`brand_records`] を使う (「合同」のアイドルは居ない)。
+pub fn song_brand_records(snap: &Snapshot) -> Vec<BrandRecord> {
+    snap.song_brands().into_iter().map(brand_record).collect()
+}
+
+fn brand_record(brand: Brand) -> BrandRecord {
+    BrandRecord {
+        id: brand.id,
+        name: brand.name,
+        short_name: brand.short_name,
+        color: brand.color,
+        sort_order: brand.sort_order,
+        icon_url: brand.icon_url,
+    }
 }
 
 // =============================================================================

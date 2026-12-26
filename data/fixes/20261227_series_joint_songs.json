@@ -1,0 +1,135 @@
+{
+ "title": "シリーズ全体の合同曲を 765AS の曲から外す",
+ "source": "derived:songs.singer_label と song_artists (参加アイドルのブランド)",
+ "unconfirmed": "合同曲に対応した版 (iOS / Android) の公開後に入れる。前の版の Android は、お題の曲選びで brands 表に無いブランドの曲を落とす",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "765as_idol_power_rainbow",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_アイ_must_go",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_なんどでも笑おう",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sidem,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_poplinks_tune",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sidem,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_voyger",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sidem,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_session",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_grtitude",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_夏のbang",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_アイシテの呪縛je_vous_aime",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_ダンスダンスダンス",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,961,cg,ml,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_kawaii_ウォーズ",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,961,cg,ml,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_全力ドリーミングガールズ",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,961,cg,ml,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_crystloud",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sidem,sc"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_アイ_need_youfor_wonderful_story",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sidem,sc,gakuen"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_→→→sp",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml,sidem,sc,gakuen"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_symphony",
+   "fields": {
+    "brand_id": "joint",
+    "joint_brand_ids": "765as,cg,ml"
+   }
+  }
+ ]
+}

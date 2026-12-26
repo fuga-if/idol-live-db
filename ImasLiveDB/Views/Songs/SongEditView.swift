@@ -204,7 +204,7 @@ struct SongEditView: View {
                 .environment(database)
             }
             .task {
-                allBrands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+                allBrands = (try? await AppContainer.shared.brandReading.songBrands()) ?? []
                 if mode.isCreate {
                     allIdols = (try? await AppContainer.shared.idolReading.allIdolsForPicker()) ?? []
                     idolById = Dictionary(uniqueKeysWithValues: allIdols.map { ($0.id, $0) })
