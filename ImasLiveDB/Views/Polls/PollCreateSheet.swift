@@ -243,13 +243,19 @@ struct PollCreateSheet: View {
 
     // MARK: - 見本
 
+    /// いま作ったときの締切 (サーバと同じ計算。N 日後の、次の朝 4 時)。
+    private var previewEndsAt: Date {
+        let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+        return Date(timeIntervalSince1970: Double(pollEndsAtMs(days: UInt32(days), nowMs: nowMs)) / 1000)
+    }
+
     /// 一覧での見え方 (題の上の印字・主役の顔)。
     private var preview: some View {
         ImasCardList {
             PollRowView(poll: Poll(
                 id: "preview", title: trimmedTitle.isEmpty ? String(localized: L10n.Polls.createSampleTitle) : trimmedTitle, description: nil,
                 targetType: targetType ?? .song, createdBy: nil, createdAt: Date(),
-                endsAt: Date().addingTimeInterval(TimeInterval(days * 86_400)), status: "active",
+                endsAt: previewEndsAt, status: "active",
                 totalVotes: nil, entryCount: nil, candidateScope: scope,
                 scopeBrandIds: scope == .brand ? Array(selectedBrandIds) : nil,
                 scopeEntityIds: scope == .manual ? manualIds : nil, topEntityId: nil,

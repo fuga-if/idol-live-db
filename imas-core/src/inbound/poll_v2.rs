@@ -189,6 +189,12 @@ pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise:
     poll_v2::poll_status_label(is_active, ends_at_ms, now_ms, precise)
 }
 
+/// 作る画面の見本に出す締切 (`days` 日後の、次の日本時間の朝 4 時)。
+#[uniffi::export]
+pub fn poll_ends_at_ms(days: u32, now_ms: i64) -> i64 {
+    poll_v2::poll_ends_at_ms(days, now_ms)
+}
+
 /// 締切の日付と時刻 (端末の暦)。
 #[uniffi::export]
 pub fn poll_deadline(ends_at_ms: i64, tz_offset_seconds: i32) -> PollDeadline {

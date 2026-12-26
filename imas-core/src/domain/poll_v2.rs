@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 use serde::{Deserialize, Serialize};
 
 use crate::domain::display_language::{tr, trf};
+use crate::domain::jst_day::JST_OFFSET_SECONDS;
 use crate::domain::poll_result_card::{competition_ranks, PollCardTarget};
 
 // ---------------------------------------------------------------------------
@@ -855,6 +856,24 @@ pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray
 // 締切
 // ---------------------------------------------------------------------------
 
+/// お題を締め切る時刻 (日本時間)。2026-12-26 に fuga が決めた。
+const POLL_CLOSE_HOUR_JST: i64 = 4;
+
+/// `at_ms` 以後で最初の朝 4 時 (日本時間)。ちょうど 4 時ならその時刻。
+pub fn poll_close_at_or_after(at_ms: i64) -> i64 {
+    const HOUR: i64 = 3_600_000;
+    const DAY: i64 = 24 * HOUR;
+    // 日本時間の朝 4 時を UTC の 0 時に重ねる。
+    let shift = JST_OFFSET_SECONDS as i64 * 1000 - POLL_CLOSE_HOUR_JST * HOUR;
+    -(-(at_ms + shift)).div_euclid(DAY) * DAY - shift
+}
+
+/// `now_ms` に作るお題の締切。`days` 日後の時刻から、次の朝 4 時まで延ばす (短くはしない)。
+/// 決めるのはサーバ (imas-live-api/src/poll_deadline.ts)。これは作る画面の見本用で、同じ計算をする。
+pub fn poll_ends_at_ms(days: u32, now_ms: i64) -> i64 {
+    poll_close_at_or_after(now_ms + i64::from(days) * 86_400_000)
+}
+
 /// お題の状態の札。一覧は日単位 (`precise = false`: 「残り3日」「本日締切」)、
 /// 詳細は分まで (`precise = true`: 「残り 2日5時間」「残り 5時間12分」「残り 12分」)。
 /// 締切を過ぎた・サーバが閉じたお題は「終了」。
@@ -1178,6 +1197,24 @@ mod tests {
         assert_eq!(full.used, 3);
         assert_eq!(full.remaining_label, "投票済み");
         assert!(!full.can_add_candidate);
+    }
+
+    /// 同じ組を imas-live-api の test/poll_deadline.node.test.ts も見ている。
+    #[test]
+    fn polls_close_at_four_in_the_morning() {
+        let ms = |t: &str| chrono::DateTime::parse_from_rfc3339(t).unwrap().timestamp_millis();
+        for (now, days, ends) in [
+            ("2026-12-26T12:01:12+09:00", 7, "2027-01-03T04:00:00+09:00"),
+            ("2026-12-27T01:30:00+09:00", 7, "2027-01-03T04:00:00+09:00"),
+            ("2026-12-26T04:00:00+09:00", 7, "2027-01-02T04:00:00+09:00"),
+            ("2026-12-26T04:00:00.001+09:00", 7, "2027-01-03T04:00:00+09:00"),
+            ("2026-12-26T23:59:59+09:00", 1, "2026-12-28T04:00:00+09:00"),
+        ] {
+            assert_eq!(poll_ends_at_ms(days, ms(now)), ms(ends), "{now} + {days}日");
+        }
+        // 作った直後の一覧の札は、選んだ日数のとおりに出る。
+        let now = ms("2026-12-26T12:01:12+09:00");
+        assert_eq!(poll_status_label(true, poll_ends_at_ms(7, now), now, false), "残り7日");
     }
 
     #[test]

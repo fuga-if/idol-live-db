@@ -650,6 +650,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_unit_stripe_colors,
     uniffi_imas_core_checksum_func_poll_vote_tray,
     uniffi_imas_core_checksum_func_poll_status_label,
+    uniffi_imas_core_checksum_func_poll_ends_at_ms,
     uniffi_imas_core_checksum_func_poll_deadline,
     uniffi_imas_core_checksum_func_note_kinds,
     uniffi_imas_core_checksum_func_note_kind_label,

@@ -50,7 +50,7 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
 ### 3.4 エンドポイント
 - `GET /polls?status&month&limit&offset&kinds=v2` — 上の通り。
 - `GET /polls/subjects?keys=idol:ID,unit:ID&status=active|all&kinds=v2` — 主役で引く (keys は 20 個まで、`種類:id`)。`active` は開催中を締切の近い順、`all` は開催中→終了 (締切の新しい順) で 30 件まで。形は一覧の行と同じ (自分の票数入り)。共有部分は 30 秒キャッシュ。
-- `POST /polls` — `target_type` に新しい 4 種、`subject_type`+`subject_id` (両方か両方なし、id は不透明キー 200 文字まで)、`hide_interim` (bool)。
+- `POST /polls` — `target_type` に新しい 4 種、`subject_type`+`subject_id` (両方か両方なし、id は不透明キー 200 文字まで)、`hide_interim` (bool)。締切は `days` 日後の時刻から、次の日本時間の朝 4 時まで延ばす (短くはしない。2026-12-26 に決定、`src/poll_deadline.ts`)。それより前に作ったお題の締切は、作った時刻のちょうど N 日後のまま。
 - `POST /polls/:id/votes` — entity_id の形を種類ごとに確かめる (pair は §2 の形でないと 400、performance は `|` で 2 つに割れないと 400)。本文に任意の `attrs`:
   `{ "gender": "male"|"female", "age": "10s"|"20s"|"30s"|"40s"|"50s+", "career": "lt1"|"1-3"|"3-5"|"5-10"|"10+", "brands": ["283", ...] }`
   知らない値は 400。無いキーは NULL (答えない)。brands は 16 個・各 32 文字まで。投票した時点の値を票の行に写す。
@@ -103,7 +103,7 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
   - event / show: 半券の行 (`ImasEventRow` / `ImasShowRow` に票と投票ボタン)。選ぶ画面は新設の `PollLivePickerView` (参加したライブ/公演が先頭、名前・会場で絞る、照合は `TextSearchCatalog`)。
   - performance: 曲の行 + 副題「2026.03.01 初星音楽祭 DAY2 · M18」。選ぶのは 曲 (`SongSearchPickerView`) → その曲の披露の一覧 の 2 段。主役が公演のときはセトリ全曲を manual の候補として作る。
 - 主役の詳細: アイドル詳細にタブ「お題」、ユニット・曲・ライブ (公演) の詳細に区画「このお題」(`/polls/subjects?keys=…&status=all`)。
-- 作る画面: 種類を `ImasChoiceCards` で先に (曲/アイドル/ユニット/ペア/ライブ/公演/披露)、題・説明・主役 (任意)・候補の範囲・期間・「締切まで順位を伏せる」。上に一覧での見え方の見本を固定 (`.imasPinnedPreview`)。
+- 作る画面: 種類を `ImasChoiceCards` で先に (曲/アイドル/ユニット/ペア/ライブ/公演/披露)、題・説明・主役 (任意)・候補の範囲・期間・「締切まで順位を伏せる」。上に一覧での見え方の見本を固定 (`.imasPinnedPreview`)。見本の締切はサーバと同じ計算 (コアの `poll_ends_at_ms`)。
 - 属性の設定: 設定のアカウントに「投票に添える属性」。はじめて投票したときに 1 度だけ `.prompt` のシートで聞き (アカウント単位。別の端末でも聞き直さない)、以後は聞かずにすべての票に添える。年代の見直しは聞かない (2026-12-02 に廃止)。担当ブランドは設定のまま添えるかのスイッチだけ。
 - 結果画像: 新しい種類の表彰台の顔 (ペアは 2 人を重ねる・ライブ/公演は半券の日付・披露はジャケ)。区分のタブを開いているときは「女性P の 1 位」の 1 枚も作れる。
 
