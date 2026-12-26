@@ -5,6 +5,7 @@
 // (docs: Hono 移行案の第 1 節)。
 
 import { Hono } from "hono";
+import { registerDocs } from "./docs";
 import { toRouteContext, type AppEnv } from "./hono_context";
 import { addRequestId } from "./responders";
 import type { RouteContext } from "./routes/context";
@@ -312,6 +313,8 @@ for (const entry of ROUTES) {
   if ("gate" in entry) registerGate(app, entry.gate);
   else registerRoutes(app, entry);
 }
+
+registerDocs(app);
 
 app.notFound((c) => {
   const ctx = c.get("route");
