@@ -948,19 +948,6 @@
       "note": "ガチャのポイントの残り。下に「120pt」",
       "zh-Hans": "持有"
     },
-    "gacha.flip.a11y": {
-      "args": [
-        {
-          "name": "number",
-          "type": "int"
-        }
-      ],
-      "en": "Flip card {number}",
-      "ja": "{number}枚目をめくる",
-      "ko": "{number}번째 카드 뒤집기",
-      "note": "共通の部品",
-      "zh-Hans": "翻开第{number}张"
-    },
     "gacha.row.a11y": {
       "args": [
         {

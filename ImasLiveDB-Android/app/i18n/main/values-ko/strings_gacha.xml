@@ -23,10 +23,6 @@
     <plurals name="gacha_show_balance_one">
         <item quantity="other">잔여 %1$,dpt</item>
     </plurals>
-    <string name="gacha_show_flip">열기</string>
-    <plurals name="gacha_show_flip_count">
-        <item quantity="other">%1$,d장 열기</item>
-    </plurals>
     <string name="gacha_show_see_titles">칭호 보기</string>
     <string name="gacha_show_skip">건너뛰기</string>
     <string name="gacha_show_start_a11y">개막하기</string>

@@ -72,14 +72,6 @@ extension L10n {
         static func showBalanceOne(count: Int) -> LocalizedStringResource {
             LocalizedStringResource("gacha.show.balance_one", defaultValue: "残り \(count)pt", table: "Gacha", bundle: L10n.bundle)
         }
-        /// めくる — 当たりを見せるボタン
-        static var showFlip: LocalizedStringResource {
-            LocalizedStringResource("gacha.show.flip", defaultValue: "めくる", table: "Gacha", bundle: L10n.bundle)
-        }
-        /// {count}枚めくる — 当たりをまとめて見せるボタン — 引数: count (count)
-        static func showFlipCount(count: Int) -> LocalizedStringResource {
-            LocalizedStringResource("gacha.show.flip_count", defaultValue: "\(count)枚めくる", table: "Gacha", bundle: L10n.bundle)
-        }
         /// 称号を見る — 称号ガチャ
         static var showSeeTitles: LocalizedStringResource {
             LocalizedStringResource("gacha.show.see_titles", defaultValue: "称号を見る", table: "Gacha", bundle: L10n.bundle)

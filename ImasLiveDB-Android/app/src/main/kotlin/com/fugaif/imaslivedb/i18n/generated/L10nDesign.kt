@@ -186,8 +186,6 @@ object L10nDesign {
     fun gachaAgainCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.design_gacha_again_count, count, listOf(count))
     /** 持っている — ガチャのポイントの残り。下に「120pt」 */
     val gachaBalance: DisplayText get() = DisplayText.Res(R.string.design_gacha_balance)
-    /** {number}枚目をめくる — 共通の部品 — 引数: number (int) */
-    fun gachaFlipA11y(number: Int): DisplayText = DisplayText.Res(R.string.design_gacha_flip_a11y, listOf(number))
     /** {title} {rarity} — 称号の一覧の行の読み上げ (名刺に付けていないとき) — 引数: title (string), rarity (string) */
     fun gachaRowA11y(title: String, rarity: String): DisplayText = DisplayText.Res(R.string.design_gacha_row_a11y, listOf(title, rarity))
     /** 称号 — ガチャで当てた称号の数 */

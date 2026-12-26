@@ -41,12 +41,6 @@
     <plurals name="gacha_show_balance_one">
         <item quantity="other">残り %1$,dpt</item>
     </plurals>
-    <!-- gacha.show.flip: 当たりを見せるボタン -->
-    <string name="gacha_show_flip">めくる</string>
-    <!-- gacha.show.flip_count: 当たりをまとめて見せるボタン -->
-    <plurals name="gacha_show_flip_count">
-        <item quantity="other">%1$,d枚めくる</item>
-    </plurals>
     <!-- gacha.show.see_titles: 称号ガチャ -->
     <string name="gacha_show_see_titles">称号を見る</string>
     <!-- gacha.show.skip: 演出を飛ばすボタン -->
