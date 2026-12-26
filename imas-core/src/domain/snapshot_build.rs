@@ -667,6 +667,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         song_profile_search: std::sync::OnceLock::new(),
         unit_search,
         brand_search,
+        original_names: Default::default(),
         songs,
         idols,
         events,

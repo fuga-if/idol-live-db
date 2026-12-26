@@ -65,14 +65,14 @@ struct LiveMemoReviewView: View {
         }
         .navigationTitle(texts.reviewTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .imasSavingOverlay(isSubmitting, label: "反映しています…")
-        .imasErrorAlert("反映できませんでした", message: $errorMessage)
+        .imasSavingOverlay(isSubmitting, label: String(localized: L10n.Events.liveMemoApplying))
+        .imasErrorAlert(String(localized: L10n.Events.liveMemoApplyFailed), message: $errorMessage)
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK") {}
         }
-        .alert("本番のセトリに反映しますか？", isPresented: $confirming) {
-            Button("反映する") { Task { await submit() } }
-            Button("やめる", role: .cancel) {}
+        .alert(String(localized: L10n.Events.liveMemoApplyConfirmTitle), isPresented: $confirming) {
+            Button(String(localized: L10n.Events.liveMemoApply)) { Task { await submit() } }
+            Button(String(localized: L10n.Events.liveMemoStop), role: .cancel) {}
         } message: {
             Text(confirmMessage)
         }
@@ -97,11 +97,12 @@ struct LiveMemoReviewView: View {
     }
 
     private var confirmMessage: String {
-        var message = "\(show.name) のセトリとして \(songRows.count) 曲を書き込みます。"
         if missingSingers > 0 {
-            message += "歌った人が空の曲が \(missingSingers) 曲あります (あとから直せます)。"
+            return String(localized: L10n.Events.liveMemoApplyConfirmMessageMissing(
+                show: show.name, songs: songRows.count, missing: missingSingers
+            ))
         }
-        return message
+        return String(localized: L10n.Events.liveMemoApplyConfirmMessage(show: show.name, songs: songRows.count))
     }
 
     // MARK: - 読み込み
@@ -116,7 +117,7 @@ struct LiveMemoReviewView: View {
             units = try await AppContainer.shared.coreSnapshot.withStore { @Sendable store in try store.liveMemoUnits(showId: showId) }
         } catch {
             Logger.database.error("live_memo_draft_failed: \(error.localizedDescription)")
-            errorMessage = "下書きを作れませんでした: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Events.liveMemoDraftFailed(reason: error.localizedDescription))
         }
         await refreshLines()
     }
@@ -155,7 +156,7 @@ struct LiveMemoReviewView: View {
                 onApplied()
             case .requested:
                 // 運営でなくなっていた (権限が外れた) とき。メモは残す。
-                notice = "運営の権限が無いため、修正リクエストとして送りました。"
+                notice = String(localized: L10n.Events.liveMemoRequested)
             }
         } catch let error as LiveMemoSubmitter.Failure {
             errorMessage = error.message
@@ -181,16 +182,16 @@ enum LiveMemoSubmitter {
     @MainActor
     static func submit(show: Show, rows: [LiveMemoDraftRow]) async throws -> EditService.MasterEditOutcome {
         guard AuthService.shared.isAdmin else {
-            throw Failure(message: "運営のアカウントでログインしてください。")
+            throw Failure(message: String(localized: L10n.Events.liveMemoNeedAdmin))
         }
-        guard !rows.isEmpty else { throw Failure(message: "曲がありません。") }
+        guard !rows.isEmpty else { throw Failure(message: String(localized: L10n.Events.liveMemoNoSongs)) }
         if let missing = rows.first(where: { $0.songId.isEmpty }) {
-            throw Failure(message: "\(missing.number) 曲目の曲が分かりません。メモで選び直してください。")
+            throw Failure(message: String(localized: L10n.Events.liveMemoUnknownSong(number: Int(missing.number))))
         }
         // メモの間に誰かがセトリを入れていたら、重ねて作らない (セトリ編集で直してもらう)。
         let existing = try await AppContainer.shared.showReading.setlist(showId: show.id)
         guard existing.isEmpty else {
-            throw Failure(message: "この公演にはもうセトリがあります。セトリ編集から直してください。")
+            throw Failure(message: String(localized: L10n.Events.liveMemoExists))
         }
 
         let items: [SetlistItem] = rows.enumerated().map { index, row in

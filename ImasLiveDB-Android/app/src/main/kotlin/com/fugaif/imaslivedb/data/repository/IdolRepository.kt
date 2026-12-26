@@ -33,6 +33,12 @@ class IdolRepository(
     suspend fun fetchIdols(): List<Idol> =
         hydrateIdols(snapshots.query { store -> store.allIdolsForPicker().map { it.id } })
 
+    /** [fetchIdols] の DB の行 (名前を表示言語に置き換えない)。画像の一括インポートの名前解決用。 */
+    suspend fun fetchMasterIdols(): List<Idol> {
+        val ids = snapshots.query { store -> store.allIdolsForPicker().map { it.id } }
+        return hydrateInOrder(ids, Idol::id) { db.idolDao().masterIdolsByIds(it) }
+    }
+
     /** 一覧画面用。外部ゲスト演者 (is_external) を除外する (iOS `idols(brandId:)` と同一条件)。 */
     suspend fun fetchIdolsForList(brandId: String? = null): List<Idol> {
         // コアの idolList は brand 指定時に idol_brands JOIN + is_external 除外 + sort_order 順で、

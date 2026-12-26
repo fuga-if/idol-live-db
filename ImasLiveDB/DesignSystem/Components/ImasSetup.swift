@@ -39,14 +39,14 @@ struct ImasCandidateCount: View {
     /// 2 つ目の指標 (「曲 + 歌手」のように軸が 2 つある出題のとき)。
     struct Metric {
         let count: Int?
-        var unit: String = "曲"
+        var unit: String = String(localized: L10n.Design.unitSongs)
     }
 
     let count: Int?
-    var unit: String = "曲"
+    var unit: String = String(localized: L10n.Design.unitSongs)
     /// 足りるための数。下回ると注意の色にする。
     var minimum: Int? = nil
-    var label: String = "出題できる候補"
+    var label: String = String(localized: L10n.Design.quizSetupCandidates)
     /// 2 つ目の指標。渡すと「37 曲 / 12 歌手」のように並べる。
     var secondary: Metric? = nil
     /// 数値の下に添える一言 (「4択の選択肢は歌手数が基準です」)。読み込み中は出さない。
@@ -123,7 +123,7 @@ struct ImasMeter: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("\(total) 段中 \(value) 段")
+        .accessibilityLabel(String(localized: L10n.Design.stepsA11y(total: total, value: value)))
     }
 }
 

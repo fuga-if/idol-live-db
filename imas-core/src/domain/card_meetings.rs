@@ -21,6 +21,7 @@
 
 use std::collections::HashMap;
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::producer_card::{
     card_link_view, card_qr_link_view, decode_producer_card, CardLinkView, ProducerCard,
 };
@@ -75,12 +76,12 @@ pub fn card_receive_via_from_key(key: &str) -> Option<CardReceiveVia> {
 /// 受け取り方の短い言い方 (会った記録の行に添える)。
 pub fn card_receive_via_label(via: CardReceiveVia) -> String {
     match via {
-        CardReceiveVia::Nearby => "近くの端末で受け取り",
-        CardReceiveVia::CameraQr => "QR を読んで受け取り",
-        CardReceiveVia::File => "名刺ファイルで受け取り",
-        CardReceiveVia::Link => "リンクで受け取り",
-        CardReceiveVia::Paper => "紙の名刺を取り込み",
-        CardReceiveVia::StreetPass => "すれちがいで受け取り",
+        CardReceiveVia::Nearby => tr("近くの端末で受け取り"),
+        CardReceiveVia::CameraQr => tr("QR を読んで受け取り"),
+        CardReceiveVia::File => tr("名刺ファイルで受け取り"),
+        CardReceiveVia::Link => tr("リンクで受け取り"),
+        CardReceiveVia::Paper => tr("紙の名刺を取り込み"),
+        CardReceiveVia::StreetPass => tr("すれちがいで受け取り"),
     }
     .to_string()
 }
@@ -98,9 +99,9 @@ pub fn card_met_in_person(via: Option<CardReceiveVia>, show_id: Option<&str>) ->
 /// 会場で交換した名刺の札 (会場で交換していなければ None)。すれちがいは「すれちがい」の札。
 pub fn card_meeting_badge(via: Option<CardReceiveVia>, show_id: Option<&str>) -> Option<String> {
     if via == Some(CardReceiveVia::StreetPass) {
-        return Some(CARD_STREET_PASS_LABEL.to_string());
+        return Some(tr(CARD_STREET_PASS_LABEL).to_string());
     }
-    card_met_in_person(via, show_id).then(|| CARD_MET_IN_PERSON_LABEL.to_string())
+    card_met_in_person(via, show_id).then(|| tr(CARD_MET_IN_PERSON_LABEL).to_string())
 }
 
 /// 会った記録 1 つ (端末の `received_card_meetings` の行)。
@@ -170,7 +171,7 @@ pub fn card_meeting_views(meetings: &[CardMeetingRecord]) -> Vec<CardMeetingView
                 via_label: via.map(card_receive_via_label),
                 badge: card_meeting_badge(via, non_empty(&m.show_id)),
                 ordinal: *n,
-                ordinal_label: (*n >= 2).then(|| format!("{n}回目")),
+                ordinal_label: (*n >= 2).then(|| trf("{n}回目", &[("n", &n)])),
                 payload: m.payload.clone(),
             }
         })
@@ -446,23 +447,20 @@ pub fn card_same_person_confirm(
     let after = decode_producer_card(incoming_payload)?;
     let same_id = before.card_id.is_some() && before.card_id == after.card_id;
     let reason = if same_id {
-        "名刺 id が同じで、名前が違います。名前を変えた同じ人か、ほかの人の名刺 id を名乗った名刺です。"
+        tr("名刺 id が同じで、名前が違います。名前を変えた同じ人か、ほかの人の名刺 id を名乗った名刺です。")
     } else {
-        "名前と担当が同じで、中身が違います。名刺を作り直した同じ人か、同じ名前の別の人です。"
+        tr("名前と担当が同じで、中身が違います。名刺を作り直した同じ人か、同じ名前の別の人です。")
     };
     Some(CardSamePersonConfirm {
-        title: format!(
-            "すでにある {} さんの名刺と同じ人として受け取ろうとしています",
-            before.name
-        ),
+        title: trf("すでにある {name} さんの名刺と同じ人として受け取ろうとしています", &[("name", &before.name)]),
         reason: reason.to_string(),
-        before: confirm_side("今ある名刺", &before),
-        after: confirm_side("届いた名刺", &after),
-        same_person_label: "同じ人として更新".to_string(),
-        same_person_note: "今ある名刺の中身と画像を届いた名刺に替え、会った記録を積みます。前の中身は会った記録から戻せます。"
+        before: confirm_side(tr("今ある名刺"), &before),
+        after: confirm_side(tr("届いた名刺"), &after),
+        same_person_label: tr("同じ人として更新").to_string(),
+        same_person_note: tr("今ある名刺の中身と画像を届いた名刺に替え、会った記録を積みます。前の中身は会った記録から戻せます。")
             .to_string(),
-        separate_label: "別の名刺として残す".to_string(),
-        separate_note: "今ある名刺はそのままにして、届いた名刺を新しく名刺入れに入れます。".to_string(),
+        separate_label: tr("別の名刺として残す").to_string(),
+        separate_note: tr("今ある名刺はそのままにして、届いた名刺を新しく名刺入れに入れます。").to_string(),
     })
 }
 
@@ -503,6 +501,7 @@ mod tests {
             qr_url: None,
             show_brand_labels: false,
             ink: None,
+            title: None,
             card_id: card_id.map(str::to_string),
         });
         producer_card_payload(&enc.card)
@@ -545,6 +544,7 @@ mod tests {
             qr_url: None,
             show_brand_labels: false,
             ink: None,
+            title: None,
             card_id: card_id.map(str::to_string),
         });
         producer_card_payload(&enc.card)

@@ -43,6 +43,20 @@ actor ArticleNameBook {
     }
 }
 
+extension L10n.Articles {
+    /// 記事が無いときの見出し。日本語はコアの `articleEmptyTitle` と同じ (CoreLabelParityTests が見る)。
+    static func emptyTitle(targetType: String) -> LocalizedStringResource {
+        switch targetType {
+        case "song": emptyTitleSong
+        case "idol": emptyTitleIdol
+        case "unit": emptyTitleUnit
+        case "event": emptyTitleEvent
+        case "song_tag", "idol_tag", "unit_tag": emptyTitleTag
+        default: emptyTitleTerm
+        }
+    }
+}
+
 /// 記事 1 本の区画 (List の中に置く)。記事が無ければ「最初に書く」の入口。
 ///
 /// タグ詳細の「記事」タブと、言葉のページ (`ArticleScreen`) で同じものを使う。
@@ -68,8 +82,8 @@ struct ArticleSections: View {
             } else if model.failed {
                 Section {
                     ImasCard {
-                        ImasEmptyState(.failed, title: "記事を読み込めませんでした",
-                                       actionTitle: "もう一度") { Task { await model.load() } }
+                        ImasEmptyState(.failed, title: String(localized: L10n.Articles.loadErrorTitle),
+                                       actionTitle: String(localized: L10n.Articles.loadErrorAction)) { Task { await model.load() } }
                     }
                     .imasArticleRow()
                 }
@@ -77,11 +91,11 @@ struct ArticleSections: View {
                 Section {
                     VStack(alignment: .leading, spacing: DS.Space.gap) {
                         ImasCard {
-                            ImasEmptyState(systemImage: "doc.text", title: articleEmptyTitle(targetType: model.target.targetType),
-                                           message: "最初の一文を書いてみませんか。",
-                                           actionTitle: "最初に書く") { startEditing() }
+                            ImasEmptyState(systemImage: "doc.text", title: String(localized: L10n.Articles.emptyTitle(targetType: model.target.targetType)),
+                                           message: String(localized: L10n.Articles.emptyMessage),
+                                           actionTitle: String(localized: L10n.Articles.emptyAction)) { startEditing() }
                         }
-                        ImasNote("書くにはユーザー登録が要ります。")
+                        ImasNote(String(localized: L10n.Articles.emptySignUpNote))
                     }
                     .imasArticleRow()
                 }
@@ -115,13 +129,13 @@ struct ArticleSections: View {
                     Task { if let d = await ArticleLinkRouting.destination(kind: kind, id: id, text: text) { navigate(d) } }
                 }
                 HStack {
-                    Button("記事を編集") { startEditing() }
+                    Button(L10n.Articles.bodyActionEdit) { startEditing() }
                         .buttonStyle(.imas(.plain, size: .small))
                     Spacer()
-                    Button("編集履歴") { showsHistory = true }
+                    Button(L10n.Articles.bodyActionHistory) { showsHistory = true }
                         .buttonStyle(.imas(.plain, size: .small))
                 }
-                ImasNote("\(article.revisionCount) 版・\(article.editorCount) 人が書いています。他のサイトからの写しは載せません。")
+                ImasNote(String(localized: L10n.Articles.bodyCredit(revisions: Int(article.revisionCount), editors: Int(article.editorCount))))
             }
             .imasArticleRow()
         }
@@ -130,12 +144,12 @@ struct ArticleSections: View {
     @ViewBuilder
     private var linksSections: some View {
         if let links = model.links, !links.linkedFrom.isEmpty {
-            ImasListSection("ここにリンクしている記事", count: "\(links.linkedFrom.count)") {
+            ImasListSection(String(localized: L10n.Articles.linksLinkedFrom), count: "\(links.linkedFrom.count)") {
                 ForEach(links.linkedFrom, id: \.targetId) { linkRow($0) }
             }
         }
         if let links = model.links, !links.related.isEmpty {
-            ImasListSection("同じ言葉につながる記事", count: "\(links.related.count)") {
+            ImasListSection(String(localized: L10n.Articles.linksRelated), count: "\(links.related.count)") {
                 ForEach(links.related, id: \.targetId) { linkRow($0) }
             }
         }
@@ -217,7 +231,7 @@ enum TagDetailTab: Hashable, CaseIterable {
 
     func label(ranking: String) -> String {
         switch self {
-        case .article: "記事"
+        case .article: String(localized: L10n.Articles.tab)
         case .ranking: ranking
         }
     }
@@ -249,7 +263,7 @@ struct ArticleReadingSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
-            ImasSectionHeader("読みもの", style: .large)
+            ImasSectionHeader(String(localized: L10n.Articles.readingHeader), style: .large)
             ArticleSections(model: model, title: title, navigate: navigate)
         }
         .task { await model.load() }

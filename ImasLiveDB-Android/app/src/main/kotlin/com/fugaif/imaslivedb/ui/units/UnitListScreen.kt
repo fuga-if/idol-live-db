@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.ImasUnit
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasGridSkeleton
@@ -116,7 +118,7 @@ fun UnitListBody(
 
     Column(modifier = Modifier.fillMaxSize()) {
         NameFilterField(
-            prompt = "ユニット名で絞り込み",
+            prompt = L10n.Units.listNameFilterPrompt.resolve(),
             value = state.searchText,
             onValueChange = viewModel::setSearchText
         )
@@ -130,15 +132,15 @@ fun UnitListBody(
             q.isNotEmpty() && filteredUnits.isEmpty() -> {
                 ImasEmptyState(
                     icon = Icons.Filled.Groups,
-                    title = "見つかりませんでした",
-                    message = "「${state.searchText}」に一致するユニットはいません。"
+                    title = L10n.Units.listFilterEmptyTitleAndroid.resolve(),
+                    message = L10n.Units.listFilterEmptyMessageAndroid(query = state.searchText).resolve()
                 )
             }
             filteredUnits.isEmpty() -> {
                 ImasEmptyState(
                     icon = Icons.Filled.Groups,
-                    title = "ユニットがありません",
-                    message = "登録されているユニットがまだありません。"
+                    title = L10n.Units.listEmptyTitle.resolve(),
+                    message = L10n.Units.listEmptyMessage.resolve()
                 )
             }
             state.listMode == UnitListMode.GRID -> {
@@ -187,16 +189,18 @@ fun UnitListBody(
 /** ブランドの区切り見出し (iOS `BrandSectionHeader` + 開閉シェブロン)。見た目は [ImasSectionHeader] (小)。 */
 @Composable
 private fun BrandSectionHeader(brand: Brand, count: Int, expanded: Boolean, onToggle: () -> Unit) {
+    val toggleLabel = (if (expanded) L10n.Common.actionCollapse else L10n.Common.actionExpand).resolve()
+    val stateLabel = (if (expanded) L10n.Common.stateExpanded else L10n.Common.stateCollapsed).resolve()
     Row(
         modifier = Modifier.fillMaxWidth()
-            .imasRowPress(onClickLabel = if (expanded) "折りたたむ" else "展開", onClick = onToggle)
+            .imasRowPress(onClickLabel = toggleLabel, onClick = onToggle)
             // 「ブランド名 人数」と開閉を 1 つの押せる項目として読ませる (前の Android と同じ)。
             .clearAndSetSemantics {
                 contentDescription = "${brand.shortName} $count"
-                stateDescription = if (expanded) "展開中" else "折りたたみ中"
+                stateDescription = stateLabel
                 role = Role.Button
                 heading()
-                onClick(label = if (expanded) "折りたたむ" else "展開") { onToggle(); true }
+                onClick(label = toggleLabel) { onToggle(); true }
             }
             .padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
         verticalAlignment = Alignment.CenterVertically

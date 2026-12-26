@@ -41,6 +41,9 @@ import com.fugaif.imaslivedb.data.model.Expense
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.data.repository.LedgerShowOption
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasNote
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.designsystem.ImasSelectionMark
@@ -129,7 +132,7 @@ fun TicketBackfillSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = DS.bg) {
         Column(Modifier.padding(horizontal = DS.Space.screen).padding(bottom = DS.Space.section)) {
-            Text("チケット代を取り込む", style = ImasType.heading(17.sp, FontWeight.Bold), color = DS.ink)
+            Text(L10n.Ledger.backfillTitle.resolve(), style = ImasType.heading(17.sp, FontWeight.Bold), color = DS.ink)
             Spacer(Modifier.height(DS.Space.card))
             val shape = RoundedCornerShape(DS.rCard)
             LazyColumn(
@@ -146,10 +149,10 @@ fun TicketBackfillSheet(
                     if (row != rows.last()) ImasRowDivider(inset = DS.Space.rowH)
                 }
             }
-            ImasNote("券種が複数ある公演は、選んだものだけ記録します。金額はあとから明細で直せます。")
+            ImasNote(L10n.Ledger.backfillFooter.resolve())
             Spacer(Modifier.height(DS.Space.gapLoose))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss) { Text("キャンセル") }
+                TextButton(onClick = onDismiss) { Text(L10n.Common.actionCancel.resolve()) }
                 Spacer(Modifier.width(DS.Space.gap))
                 Button(
                     onClick = {
@@ -157,7 +160,7 @@ fun TicketBackfillSheet(
                         onSave(rows.mapNotNull { row -> selection[row.id]?.let { TicketBackfill.expense(row, it) } })
                     },
                     enabled = selection.isNotEmpty() && !saving
-                ) { Text("${selection.size}件を記録") }
+                ) { Text(L10n.Ledger.recordCount(count = selection.size).resolve()) }
             }
         }
     }
@@ -176,7 +179,7 @@ private fun BackfillRow(row: TicketBackfillRow, chosen: ShowTicket?, onChoose: (
         Box(
             Modifier
                 .clickable(enabled = toggleEnabled) { onChoose(if (chosen != null) null else row.item.preselected) }
-                .semantics { contentDescription = if (chosen != null) "記録しない" else "記録する" }
+                .semantics { contentDescription = if (chosen != null) L10n.Ledger.backfillSkip.text() else L10n.Ledger.backfillIncludeA11y.text() }
         ) {
             ImasSelectionMark(isSelected = chosen != null)
         }
@@ -187,7 +190,7 @@ private fun BackfillRow(row: TicketBackfillRow, chosen: ShowTicket?, onChoose: (
         if (row.item.tickets.size > 1) {
             Box {
                 Text(
-                    chosen?.let(::ticketLabel) ?: "券種を選ぶ",
+                    chosen?.let(::ticketLabel) ?: L10n.Ledger.backfillPickTicket.resolve(),
                     style = ImasType.text(12.sp, FontWeight.SemiBold),
                     textAlign = TextAlign.End,
                     color = if (chosen != null) DS.ink else DS.ink2,
@@ -202,7 +205,7 @@ private fun BackfillRow(row: TicketBackfillRow, chosen: ShowTicket?, onChoose: (
                     }
                     if (chosen != null) {
                         DropdownMenuItem(
-                            text = { Text("記録しない", color = DS.danger) },
+                            text = { Text(L10n.Ledger.backfillSkip.resolve(), color = DS.danger) },
                             onClick = { onChoose(null); menuOpen = false }
                         )
                     }

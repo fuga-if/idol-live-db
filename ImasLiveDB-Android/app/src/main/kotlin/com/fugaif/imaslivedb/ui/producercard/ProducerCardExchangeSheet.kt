@@ -40,6 +40,9 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardInbox
 import com.fugaif.imaslivedb.data.producercard.ProducerCardIncoming
 import com.fugaif.imaslivedb.data.model.ReceivedProducerCard
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCameraFrame
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -104,12 +107,12 @@ fun ProducerCardExchangeSheet(
         scope.launch {
             val data = myFile ?: ProducerCardAssembler.myCardFile(context, module, card)
             if (data == null) {
-                shareError = "名刺の中身を組み立てられませんでした。"
+                shareError = L10n.ProducerCard.exchangeBuildFailed.text()
                 return@launch
             }
             runCatching { ProducerCardAssembler.writeShareFile(context, data, card.card) }
                 .onSuccess { ProducerCardAssembler.shareFile(context, it) }
-                .onFailure { shareError = it.message ?: "名刺の中身を組み立てられませんでした。" }
+                .onFailure { shareError = it.message ?: L10n.ProducerCard.exchangeBuildFailed.text() }
         }
     }
 
@@ -224,8 +227,8 @@ fun ProducerCardExchangeSheet(
                 path = IncomingProducerCard(code.payload, emptyList(), CardReceiveVia.CAMERA_QR)
             }
             is ScannedCode.Link ->
-                scanNotice = "P名刺の QR ではありません。紙の名刺に刷られた QR は、名刺入れの「紙の名刺を取り込む」から読めます。"
-            is ScannedCode.Text -> scanNotice = "P名刺の QR ではありません。"
+                scanNotice = L10n.ProducerCard.exchangeNotCardLink.text()
+            is ScannedCode.Text -> scanNotice = L10n.ProducerCard.exchangeNotCard.text()
         }
     }
 
@@ -241,7 +244,7 @@ fun ProducerCardExchangeSheet(
                 nearby = if (incoming.via == CardReceiveVia.CAMERA_QR) nearby else null
             ) { saved ->
                 if (saved != null) {
-                    savedNotice = "${saved.first}さんの名刺を名刺入れに入れました"
+                    savedNotice = L10n.ProducerCard.exchangeSaved(name = saved.first).text()
                     // 近くの相手との受け渡しは、画像が届くか待ち時間が過ぎるまで続ける。
                     savedIds[incoming.payload] = saved.second
                     if (incoming.via == CardReceiveVia.CAMERA_QR) nearby.allowSending()
@@ -253,12 +256,12 @@ fun ProducerCardExchangeSheet(
             return@ModalBottomSheet
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "名刺交換")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.ProducerCard.exchangeTitle.text())
             Column(
                 Modifier.padding(horizontal = DS.Space.screen),
                 verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
             ) {
-                ImasTabs(labels = listOf("見せる", "読む"), selection = if (reading) 1 else 0, onSelect = { reading = it == 1 })
+                ImasTabs(labels = listOf(L10n.ProducerCard.exchangeShow.text(), L10n.ProducerCard.exchangeRead.text()), selection = if (reading) 1 else 0, onSelect = { reading = it == 1 })
                 if (!reading) {
                     ShowSection(myCard, lastReceived, onShareFile = { card -> shareCardFile(card) })
                 } else {
@@ -274,7 +277,7 @@ fun ProducerCardExchangeSheet(
             }
         }
     }
-    ImasErrorAlert(message = shareError, onDismiss = { shareError = null }, title = "名刺ファイルを作れませんでした")
+    ImasErrorAlert(message = shareError, onDismiss = { shareError = null }, title = L10n.ProducerCard.exchangeFileFailed.text())
 }
 
 @Composable
@@ -283,20 +286,20 @@ private fun ShowSection(myCard: EncodedProducerCard?, lastReceived: String?, onS
         ImasCard {
             ImasEmptyState(
                 icon = Icons.Filled.Badge,
-                title = "まだ P名刺がありません",
-                message = "プロデュースの「P名刺」から作ると、ここで QR を見せられます。"
+                title = L10n.ProducerCard.mineEmptyTitle.resolve(),
+                message = L10n.ProducerCard.exchangeNoCard.resolve()
             )
         }
         return
     }
     ImasQRCode(text = myCard.url, caption = caption(myCard))
     if (lastReceived != null) {
-        ImasNotice(kind = ImasNoticeKind.SUCCESS, title = "${lastReceived}さんの名刺を受け取りました", message = "名刺入れに入れました。")
+        ImasNotice(kind = ImasNoticeKind.SUCCESS, title = L10n.ProducerCard.exchangeReceived(name = lastReceived).resolve(), message = L10n.ProducerCard.exchangeReceivedMessage.resolve())
     }
-    ImasNote("相手のアプリで読むと、近くの Android どうしなら担当の画像も元の画質のまま届き、相手の名刺も受け取れます。アプリが無い人がカメラで読むと、Web の名刺ページが開きます。")
+    ImasNote(L10n.ProducerCard.exchangeNoteAndroid.resolve())
     ImasCardList {
         ImasNavRow(
-            title = "名刺ファイルで送る", subtitle = "AirDrop や Quick Share で写真と担当の画像ごと渡す",
+            title = L10n.ProducerCard.exchangeSendFile.resolve(), subtitle = L10n.ProducerCard.exchangeSendFileDetail.resolve(),
             icon = Icons.Filled.Share, position = ImasRowPosition.FIRST, onClick = { onShareFile(myCard) }
         )
     }
@@ -304,8 +307,8 @@ private fun ShowSection(myCard: EncodedProducerCard?, lastReceived: String?, onS
 
 private fun caption(myCard: EncodedProducerCard): String {
     val parts = mutableListOf(myCard.card.name)
-    if (myCard.card.oshiIdolIds.isNotEmpty()) parts += "担当 ${myCard.card.oshiIdolIds.size}"
-    myCard.card.showCount?.let { parts += "${ProducerCardDisplay.number(it.toLong())} 公演" }
+    if (myCard.card.oshiIdolIds.isNotEmpty()) parts += L10n.ProducerCard.exchangeOshiCount(count = myCard.card.oshiIdolIds.size).text()
+    myCard.card.showCount?.let { parts += L10n.ProducerCard.statShowsValue(shows = ProducerCardDisplay.number(it.toLong())).text() }
     return parts.joinToString(" · ")
 }
 
@@ -320,14 +323,14 @@ private fun ReadSection(
 ) {
     if (cameraAvailable && cameraPermitted) {
         ImasCameraFrame { CardQRScanner(onScan = onScan) }
-        ImasNote("相手の P名刺の QR を枠に入れてください。")
+        ImasNote(L10n.ProducerCard.exchangeScanNote.resolve())
     } else {
         ImasCard {
             ImasEmptyState(
                 icon = Icons.Filled.PhotoCamera,
-                title = "この端末ではカメラで読めません",
-                message = "相手に「名刺ファイルで送る」で送ってもらうか、カメラアプリで QR を読むと、受け取りの確認が開きます。",
-                actionTitle = if (cameraAvailable) "カメラを許可する" else null,
+                title = L10n.ProducerCard.exchangeNoCamera.resolve(),
+                message = L10n.ProducerCard.exchangeNoCameraMessage.resolve(),
+                actionTitle = if (cameraAvailable) L10n.ProducerCard.exchangeAllowCamera.resolve() else null,
                 onAction = if (cameraAvailable) onRequestCamera else null
             )
         }

@@ -1,5 +1,8 @@
 package com.fugaif.imaslivedb.ui.edit
 
+import com.fugaif.imaslivedb.data.db.AppDatabase
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,6 +44,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.fugaif.imaslivedb.data.edit.EditApi
 import com.fugaif.imaslivedb.data.edit.friendlyMessage
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormField
@@ -99,7 +105,7 @@ fun MasterEditScaffold(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             ImasFormPage(content = content)
-            ImasSavingOverlay(isSaving, label = "保存中…")
+            ImasSavingOverlay(isSaving, label = L10n.Events.editSaving.resolve())
         }
     }
 }
@@ -139,7 +145,7 @@ fun EditTextField(
     // isError を欄まで渡さないと、見出しが朱にならずスクリーンリーダーにも誤りが伝わらない
     // (前の OutlinedTextField.isError は枠の色とアクセシビリティの両方を兼ねていた)。
     val errorModifier = if (isError) {
-        Modifier.semantics { error(supportingText ?: "入力エラー") }
+        Modifier.semantics { error(supportingText ?: L10n.Events.editInputErrorA11y.text()) }
     } else {
         Modifier
     }
@@ -270,7 +276,7 @@ fun EditReadonlyRow(label: String, value: String) {
 /** 保存に失敗した時のダイアログ (iOS の `.alert("エラー")`)。 */
 @Composable
 fun EditErrorDialog(message: String, onDismiss: () -> Unit) {
-    ImasErrorAlert(message = message, onDismiss = onDismiss, title = "エラー")
+    ImasErrorAlert(message = message, onDismiss = onDismiss, title = L10n.Common.errorTitle.resolve())
 }
 
 /**
@@ -282,13 +288,13 @@ fun EditRequestSentDialog(issueUrl: String?, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("編集リクエストを送信しました") },
+        title = { Text(L10n.Community.editRequestTitle.resolve()) },
         text = {
             Column {
-                Text("この編集はすぐには反映されず、承認後に反映されます。")
+                Text(L10n.Community.editRequestMessage.resolve())
                 if (issueUrl != null) {
                     Text(
-                        "進捗を見る",
+                        L10n.Community.editRequestProgress.resolve(),
                         color = DS.pick,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(top = DS.Space.gapTight).clickable { uriHandler.openUri(issueUrl) }
@@ -339,7 +345,7 @@ suspend fun submitMasterEdit(
         when (val outcome = module.editApi.submitMaster(ops, summary)) {
             is EditApi.MasterEditOutcome.Applied -> {
                 val resolved = outcome.response.primaryRecordName(fallbackRecordName)
-                    ?: return MasterEditSubmitResult.Failed("保存に失敗しました (ID 未確定)")
+                    ?: return MasterEditSubmitResult.Failed(L10n.Events.editNoId.text())
                 // 端末の DB への反映 (と、スナップショットの作り直し) は MasterEditRepository が行う。
                 applyLocally(resolved)
                 MasterEditSubmitResult.Applied(resolved)
@@ -350,7 +356,7 @@ suspend fun submitMasterEdit(
     } catch (e: EditApi.ApiException) {
         MasterEditSubmitResult.Failed(e.friendlyMessage())
     } catch (e: Exception) {
-        MasterEditSubmitResult.Failed("保存失敗: ${e.message}")
+        MasterEditSubmitResult.Failed(L10n.Common.errorSaveFailedShort(reason = e.message.toString()).text())
     }
 }
 
@@ -393,4 +399,18 @@ fun isValidShowDate(s: String): Boolean {
     if (m !in 1..12) return false
     val d = parts[2].toIntOrNull() ?: return false
     return d in 1..31
+}
+
+/**
+ * 直す行を DB から読み直す。画面に出している行の名前は表示言語の表記のことがあり、そのままフォームに入れると
+ * 訳した名前がサーバーと DB に入る。読み終わるまでは null (フォームを出さない)。DB に無ければ [shown] のまま。
+ */
+@Composable
+internal fun <T : Any> rememberMasterRow(shown: T, id: String, fetch: suspend (AppDatabase, String) -> T?): T? {
+    val context = LocalContext.current
+    var row by remember(id) { mutableStateOf<T?>(null) }
+    LaunchedEffect(id) {
+        row = runCatching { fetch(AppModule.from(context).database, id) }.getOrNull() ?: shown
+    }
+    return row
 }

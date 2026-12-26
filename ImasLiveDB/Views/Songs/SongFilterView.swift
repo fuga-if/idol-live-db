@@ -64,87 +64,87 @@ struct SongFilterView: View {
         NavigationStack(path: $path) {
             List {
                 if listMode == .songs {
-                    ImasListSection("曲タイプ") {
+                    ImasListSection(String(localized: L10n.Songs.filterType)) {
                         songTypeChips
                             .padding(.horizontal, DS.Space.rowH)
                             .padding(.vertical, DS.Space.gap)
                     }
-                    ImasListSection("サブスク") {
+                    ImasListSection(String(localized: L10n.Songs.filterStreaming)) {
                         ImasSegmented(options: [StreamingState.any, .available, .unreleased],
                                       selection: $local.streaming.state) { state in
                             switch state {
-                            case .any: "すべて"
-                            case .available: "配信中"
-                            case .unreleased: "未解禁"
+                            case .any: String(localized: L10n.Songs.filterAll)
+                            case .available: String(localized: L10n.Songs.filterAvailable)
+                            case .unreleased: String(localized: L10n.Songs.filterUnreleased)
                             }
                         }
                         .padding(.horizontal, DS.Space.rowH)
                         .padding(.vertical, DS.Space.gap)
                     }
-                    ImasListSection("サービス") {
+                    ImasListSection(String(localized: L10n.Songs.filterService)) {
                         serviceChips
                             .padding(.horizontal, DS.Space.rowH)
                             .padding(.vertical, DS.Space.gap)
                     }
-                    ImasListSection("名前で選ぶ") {
+                    ImasListSection(String(localized: L10n.Songs.filterByName)) {
                         Button { showIdolPicker = true } label: {
-                            ImasNavRow(title: "歌唱", value: singerValue)
+                            ImasNavRow(title: String(localized: L10n.Songs.filterSinger), value: singerValue)
                         }
                         .buttonStyle(.imasRow)
                         NavigationLink(value: Page.creators) {
-                            ImasNavRow(title: "作詞・作曲・編曲", value: creatorValue, showsChevron: false)
+                            ImasNavRow(title: String(localized: L10n.Songs.filterCreators), value: creatorValue, showsChevron: false)
                         }
                         NavigationLink(value: Page.cd) {
-                            ImasNavRow(title: "CDシリーズ", value: cdValue, showsChevron: false)
+                            ImasNavRow(title: String(localized: L10n.Songs.filterCdSeries), value: cdValue, showsChevron: false)
                         }
                         NavigationLink(value: Page.live) {
-                            ImasNavRow(title: "ライブ", value: liveValue, showsChevron: false)
+                            ImasNavRow(title: String(localized: L10n.Nav.destinationEvents), value: liveValue, showsChevron: false)
                         }
                         NavigationLink(value: Page.venue) {
-                            ImasNavRow(title: "会場", value: venueValue, showsChevron: false)
+                            ImasNavRow(title: String(localized: L10n.Events.infoVenue), value: venueValue, showsChevron: false)
                         }
                     }
                 }
 
-                ImasListSection("表示形式") {
+                ImasListSection(String(localized: L10n.Songs.filterListMode)) {
                     ImasSegmented(options: SongListMode.allCases, selection: $listMode) { mode in
                         switch mode {
-                        case .songs: "楽曲"
-                        case .albums: "アルバム"
-                        case .series: "シリーズ"
+                        case .songs: String(localized: L10n.Nav.destinationSongs)
+                        case .albums: String(localized: L10n.Songs.filterAlbums)
+                        case .series: String(localized: L10n.Songs.filterSeries)
                         }
                     }
                     .padding(.horizontal, DS.Space.rowH)
                     .padding(.vertical, DS.Space.gap)
 
                     if listMode == .songs {
-                        ImasSegmented(options: SongCollectFilter.allCases, selection: $collectFilter) { $0.rawValue }
+                        ImasSegmented(options: SongCollectFilter.allCases, selection: $collectFilter) { $0.displayName }
                             .padding(.horizontal, DS.Space.rowH)
                             .padding(.vertical, DS.Space.gap)
                     }
                 }
 
                 if listMode == .songs {
-                    ImasListSection("マイマーク", footer: "チェック ON で AND 条件絞り込み") {
-                        ImasToggleRow(title: "担当アイドルの曲のみ", systemImage: "heart.fill", isOn: $myMarkFilter.requireMyPick)
-                        ImasToggleRow(title: "お気に入りのみ", systemImage: "star.fill", isOn: $myMarkFilter.requireFavorite)
-                        ImasToggleRow(title: "メモがある曲のみ", systemImage: "note.text", isOn: $myMarkFilter.requireNote)
+                    ImasListSection(String(localized: L10n.Songs.filterMyMarks), footer: String(localized: L10n.Songs.filterMyMarksFooter)) {
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterMyPickOnly), systemImage: "heart.fill", isOn: $myMarkFilter.requireMyPick)
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterFavoriteOnly), systemImage: "star.fill", isOn: $myMarkFilter.requireFavorite)
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterNoteOnly), systemImage: "note.text", isOn: $myMarkFilter.requireNote)
                     }
                 }
 
                 if listMode == .songs, LyricsFeature.isAvailable {
-                    ImasListSection("歌詞",
-                                    footer: "歌詞が登録されている曲や、歌詞の行にコール・手拍子、再生に合わせて追いかけるための時刻、誰が歌うかが書き込まれている曲だけを表示します (通信が必要)。") {
-                        ImasToggleRow(title: "歌詞がある曲のみ", systemImage: "text.quote", isOn: $lyricsOnly)
-                        ImasToggleRow(title: "コールガイドがある曲のみ", systemImage: "hands.clap.fill", isOn: $callGuideOnly)
-                        ImasToggleRow(title: "歌詞のタイミングがある曲のみ", systemImage: "metronome", isOn: $lyricTimingOnly)
-                        ImasToggleRow(title: "パート分けがある曲のみ", systemImage: "person.2.fill", isOn: $partsOnly)
+                    ImasListSection(String(localized: L10n.Songs.lyrics),
+                                    footer: String(localized: L10n.Songs.filterLyricsFooter)) {
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterLyricsOnly), systemImage: "text.quote", isOn: $lyricsOnly)
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterCallOnly), systemImage: "hands.clap.fill", isOn: $callGuideOnly)
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterTimingOnly), systemImage: "metronome", isOn: $lyricTimingOnly)
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterPartsOnly), systemImage: "person.2.fill", isOn: $partsOnly)
                     }
                 }
 
-                ImasListSection("並び順") {
-                    ImasMenuRow(title: "並び順", options: [""] + Self.sortOptions.map(\.key), selection: $sortKey) { key in
-                        key.isEmpty ? "おまかせ" : (Self.sortOptions.first { $0.key == key }?.label ?? key)
+                ImasListSection(String(localized: L10n.Songs.filterSort)) {
+                    ImasMenuRow(title: String(localized: L10n.Songs.filterSort), options: [""] + Self.sortOptions.map(\.key), selection: $sortKey) { key in
+                        key.isEmpty ? String(localized: L10n.Songs.filterSortAuto) : (Self.sortOptions.first { $0.key == key }?.label ?? key)
                     }
                     if !sortKey.isEmpty { sortDirectionRow }
                 }
@@ -152,39 +152,39 @@ struct SongFilterView: View {
                 BrandFilterSection(brands: brands, selectedBrandIds: $localBrandIds)
 
                 ImasListSection {
-                    ImasToggleRow(title: "ライブ限定曲を隠す",
-                                 subtitle: "セトリにしか無い曲(カバー等)を一覧から隠します。既定 ON",
+                    ImasToggleRow(title: String(localized: L10n.Songs.filterHideLiveOnly),
+                                 subtitle: String(localized: L10n.Songs.filterHideLiveOnlyNote),
                                  isOn: $excludeLiveOnly)
-                    ImasToggleRow(title: "「その他」を表示",
-                                 subtitle: "歌枠で歌っただけのカバー等。既定では隠しています",
+                    ImasToggleRow(title: String(localized: L10n.Songs.filterShowOther),
+                                 subtitle: String(localized: L10n.Songs.filterShowOtherNote),
                                  isOn: $showOtherBrand)
                 }
 
                 if listMode == .songs {
                     ImasListSection("KAMISABI",
-                                    footer: "音楽カードゲーム「KAMISABI」にカードが収録されている曲だけを表示します。") {
+                                    footer: String(localized: L10n.Songs.filterKamisabiFooter)) {
                         // 収録はカタログの事実、所持 (UserMarkKind.owned) はユーザーのマーク。
                         // 別物なので同じ記号 (shippingbox) を流用しない。
-                        ImasToggleRow(title: "KAMISABI収録曲のみ", systemImage: "suit.club.fill", isOn: $kamisabiOnly)
+                        ImasToggleRow(title: String(localized: L10n.Songs.filterKamisabiOnly), systemImage: "suit.club.fill", isOn: $kamisabiOnly)
                     }
                 }
 
                 if hasActiveFilters {
                     ImasListSection {
-                        ImasActionRow(title: "すべてリセット", systemImage: "arrow.counterclockwise", kind: .destructive) {
+                        ImasActionRow(title: String(localized: L10n.Songs.filterReset), systemImage: "arrow.counterclockwise", kind: .destructive) {
                             resetAll()
                         }
                     }
                 }
             }
-            .imasFilterSheetChrome(title: "絞り込み")
+            .imasFilterSheetChrome(title: String(localized: L10n.Songs.filterTitle))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         AppAnalytics.tap("song_filter.close")
                         dismiss()
                     } label: { Image(systemName: "xmark") }
-                    .accessibilityLabel("閉じる")
+                    .accessibilityLabel(String(localized: L10n.Common.actionClose))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -192,7 +192,7 @@ struct SongFilterView: View {
                         applyFilter()
                         dismiss()
                     } label: { Image(systemName: "checkmark").fontWeight(.bold) }
-                    .accessibilityLabel("適用")
+                    .accessibilityLabel(String(localized: L10n.Common.actionApply))
                 }
             }
             .navigationDestination(for: Page.self) { page in
@@ -200,7 +200,7 @@ struct SongFilterView: View {
             }
             .sheet(isPresented: $showIdolPicker) {
                 IdolPickerView(
-                    title: "歌唱",
+                    title: String(localized: L10n.Songs.filterSinger),
                     idols: idols,
                     selected: Set(local.singers.map(\.id))
                 ) { ids in
@@ -270,7 +270,7 @@ struct SongFilterView: View {
     /// 曲タイプは 1 つ選ぶ (「すべて」= 絞らない)。
     private var songTypeChips: some View {
         ImasChipRow {
-            ImasFilterChip(text: "すべて", isSelected: local.songTypes.isEmpty) { local.songTypes = [] }
+            ImasFilterChip(text: String(localized: L10n.Songs.filterAll), isSelected: local.songTypes.isEmpty) { local.songTypes = [] }
             ForEach([SongTypeFilter.solo, .unit, .all], id: \.self) { type in
                 ImasFilterChip(text: Self.songTypeLabel(type), isSelected: local.songTypes == [type]) {
                     local.songTypes = local.songTypes == [type] ? [] : [type]
@@ -281,11 +281,11 @@ struct SongFilterView: View {
 
     private static func songTypeLabel(_ type: SongTypeFilter) -> String {
         switch type {
-        case .solo: "ソロ"
-        case .unit: "ユニット"
-        case .all: "全体曲"
-        case .cover: "カバー"
-        case .tieIn: "タイアップ"
+        case .solo: String(localized: L10n.Songs.typeSolo)
+        case .unit: String(localized: L10n.Idols.listTabUnits)
+        case .all: String(localized: L10n.Songs.typeAll)
+        case .cover: String(localized: L10n.Songs.typeCover)
+        case .tieIn: String(localized: L10n.Songs.typeTieIn)
         }
     }
 
@@ -333,27 +333,27 @@ struct SongFilterView: View {
 
     private var singerValue: String {
         let names = local.singers.compactMap { s in idols.first { $0.id == s.id }?.name }
-        return names.isEmpty ? "なし" : names.joined(separator: "・")
+        return names.isEmpty ? String(localized: L10n.Songs.filterNone) : names.joined(separator: "・")
     }
 
     private var creatorValue: String {
-        local.creators.isEmpty ? "なし" : local.creators.map(\.name).joined(separator: "・")
+        local.creators.isEmpty ? String(localized: L10n.Songs.filterNone) : local.creators.map(\.name).joined(separator: "・")
     }
 
     private var cdValue: String {
         if let g = local.seriesGroups.first { return g }
-        guard let first = local.cdSeries.first else { return "なし" }
+        guard let first = local.cdSeries.first else { return String(localized: L10n.Songs.filterNone) }
         let name = labels[first] ?? first
-        return local.cdSeries.count > 1 ? "\(name) ほか" : name
+        return local.cdSeries.count > 1 ? String(localized: L10n.Songs.filterAndMore(name: name)) : name
     }
 
     private var liveValue: String {
-        guard let id = performed.lives.first else { return "なし" }
+        guard let id = performed.lives.first else { return String(localized: L10n.Songs.filterNone) }
         return labels[id] ?? id
     }
 
     private var venueValue: String {
-        performed.venues.first ?? "なし"
+        performed.venues.first ?? String(localized: L10n.Songs.filterNone)
     }
 
     /// いま一覧で 1 つだけ選んでいるブランド (CD・ライブのピッカーで最初から選んでおく)。
@@ -363,12 +363,12 @@ struct SongFilterView: View {
 
     private var sortDirectionRow: some View {
         HStack {
-            Text("方向").imasText(.rowLabel)
+            Text(String(localized: L10n.Songs.filterDirection)).imasText(.rowLabel)
             Spacer(minLength: DS.Space.gap)
             ImasSegmented(options: [true, false], selection: Binding(
                 get: { sortAscending ?? (Self.sortOptions.first { $0.key == sortKey }?.defaultAscending ?? false) },
                 set: { sortAscending = $0 }
-            )) { $0 ? "昇順" : "降順" }
+            )) { $0 ? String(localized: L10n.Songs.filterAscending) : String(localized: L10n.Songs.filterDescending) }
         }
         .padding(.horizontal, DS.Space.rowH)
         .padding(.vertical, DS.Space.rowVCompact)
@@ -428,21 +428,21 @@ private struct SongCreatorFilterPage: View {
 
     var body: some View {
         List {
-            ImasListSection(footer: "読みや別名でも探せます") {
-                ImasTextFieldRow(title: "名前", text: $name, prompt: "名前を入力")
+            ImasListSection(footer: String(localized: L10n.Songs.filterCreatorFooter)) {
+                ImasTextFieldRow(title: String(localized: L10n.Songs.filterName), text: $name, prompt: String(localized: L10n.Songs.filterNamePrompt))
                 ImasSegmented(options: [CreatorRole.any, .lyricist, .composer, .arranger], selection: $role) { r in
                     switch r {
-                    case .any: "すべて"
-                    case .lyricist: "作詞"
-                    case .composer: "作曲"
-                    case .arranger: "編曲"
+                    case .any: String(localized: L10n.Songs.filterAll)
+                    case .lyricist: String(localized: L10n.Songs.lyricist)
+                    case .composer: String(localized: L10n.Songs.composer)
+                    case .arranger: String(localized: L10n.Songs.arranger)
                     }
                 }
                 .padding(.horizontal, DS.Space.rowH)
                 .padding(.vertical, DS.Space.gap)
             }
         }
-        .imasFilterSheetChrome(title: "作詞・作曲・編曲")
+        .imasFilterSheetChrome(title: String(localized: L10n.Songs.filterCreators))
         .onAppear {
             name = creators.first?.name ?? ""
             role = creators.first?.role ?? .any

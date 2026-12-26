@@ -25,6 +25,8 @@ import uniffi.imas_core.SimilarIdolCandidate
 import uniffi.imas_core.nextShowIndex
 import uniffi.imas_core.similarIdolsFetchLimit
 import com.fugaif.imaslivedb.data.local.localWrite
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 data class IdolDetailUiState(
     val idol: Idol? = null,
@@ -106,7 +108,7 @@ class IdolDetailViewModel(app: Application, private val idolId: String) : Androi
     /** 個人用タグを追加。サーバーには送信しない。足せたときだけ [onAdded] (入力欄を空にする)。 */
     fun addPersonalTag(name: String, onAdded: () -> Unit) {
         viewModelScope.launch {
-            localWrite("マイタグの追加") { personalTagRepo.addTag(PersonalTag.IDOL, idolId, name) }
+            localWrite(L10n.Models.writeAddTag.text()) { personalTagRepo.addTag(PersonalTag.IDOL, idolId, name) }
                 ?: return@launch
             onAdded()
             loadPersonalTags()
@@ -116,7 +118,7 @@ class IdolDetailViewModel(app: Application, private val idolId: String) : Androi
     /** 個人用タグを削除。 */
     fun removePersonalTag(name: String) {
         viewModelScope.launch {
-            localWrite("マイタグの削除") { personalTagRepo.removeTag(PersonalTag.IDOL, idolId, name) }
+            localWrite(L10n.Models.writeRemoveTag.text()) { personalTagRepo.removeTag(PersonalTag.IDOL, idolId, name) }
             loadPersonalTags()
         }
     }

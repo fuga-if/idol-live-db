@@ -49,7 +49,7 @@ final class AppDatabase: Sendable {
     /// マイページ診断や起動アラートから読まれるため、`OSAllocatedUnfairLock` で保護する
     /// (旧 `nonisolated(unsafe) static var` のデータ競合対策)。
     private struct ReseedState: Sendable {
-        var summary: String = "未実行"
+        var summary: String = String(localized: L10n.Models.reseedNone)
         /// non-nil の間はユーザー可視のアラート対象 (reseed が失敗した)。
         var failureDetail: String?
     }
@@ -170,10 +170,10 @@ final class AppDatabase: Sendable {
         } catch {
             let detail = "\(error.localizedDescription) | \(String(describing: error))"
             reseedState.withLock {
-                $0.summary = "失敗: \(detail)"
+                $0.summary = String(localized: L10n.Models.reseedFailed(detail: detail))
                 // ユーザーには「マスタ更新が反映されず旧データで動作している」ことを伝える。
                 // 再インストールは勧めない。マイタグと家計簿は iCloud に無く、消えると戻せない。
-                $0.failureDetail = "最新のデータ更新を取り込めませんでした。これまでのデータのまま使えます (次に起動したときにもう一度試します)。\n(詳細: \(error.localizedDescription))"
+                $0.failureDetail = String(localized: L10n.Errors.reseedMessage(reason: error.localizedDescription))
             }
             Logger.database.error("reseedMasterTablesIfNeeded failed: \(detail, privacy: .public)")
         }

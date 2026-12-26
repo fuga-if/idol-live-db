@@ -7,6 +7,7 @@
 //! `singer_label` と個人名の並びは [`compact_singer_label`] で畳んでから出す
 //! (`765 MILLION ALLSTARS 天海春香、…` → `765 MILLION ALLSTARS`)。
 
+use crate::domain::display_language::tr;
 use crate::domain::singer_compact::compact_singer_label;
 
 /// 行に出す名義。どれも無ければ空文字。
@@ -94,7 +95,7 @@ pub fn song_artist_line(
             return Some(SongArtistLine { text: full_text.clone(), full_text, is_compact: false });
         }
         let credit = song_credit_label(unit_name, singer_label, "");
-        let text = if credit.is_empty() || credit.contains(" ほか ") {
+        let text = if credit.is_empty() || credit.contains(tr(" ほか ")) {
             // 名義が無い (か名義も名前の列) なら、原唱者の並びを畳む。
             cap_names(&names).unwrap_or_else(|| full_text.clone())
         } else {

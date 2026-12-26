@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/playlists.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="playlists_add_create">만들어서 추가</string>
+    <string name="playlists_add_title">플레이리스트에 추가</string>
+    <string name="playlists_community_alert_title">모두의 플레이리스트</string>
+    <string name="playlists_community_empty_message">내 플레이리스트를 열고 “더 보기”에서 공개할 수 있어요.</string>
+    <string name="playlists_community_empty_title">아직 공개된 플레이리스트가 없어요</string>
+    <string name="playlists_community_hide">숨기기 (운영자)</string>
+    <plurals name="playlists_community_missing">
+        <item quantity="other">이 기기에 아직 없는 %1$,d곡은 표시하지 않아요.</item>
+    </plurals>
+    <string name="playlists_community_remove_failed_short">내리지 못했어요.</string>
+    <string name="playlists_community_save_copy">내 플레이리스트에 저장</string>
+    <string name="playlists_community_save_failed">저장하지 못했어요.</string>
+    <string name="playlists_community_saved">내 플레이리스트에 저장했어요.</string>
+    <string name="playlists_create_action">만들기</string>
+    <string name="playlists_create_subtitle">이름을 정해 만들고 곡을 검색해 추가</string>
+    <string name="playlists_create_title">새 플레이리스트</string>
+    <string name="playlists_detail_add_song">곡 추가</string>
+    <string name="playlists_detail_empty_message">곡을 검색해 추가해 보세요. 곡 상세나 곡 목록에서 왼쪽으로 밀어서도 추가할 수 있어요.</string>
+    <string name="playlists_detail_empty_title">아직 곡이 없어요</string>
+    <string name="playlists_detail_remove_a11y">빼기</string>
+    <string name="playlists_list_hint">곡 상세, 곡 목록에서 왼쪽으로 밀기, 가사 플레이어에서도 추가할 수 있어요.</string>
+    <string name="playlists_list_published_count">%1$d곡 · 공개 중</string>
+    <string name="playlists_load_failed">불러오지 못했어요</string>
+    <string name="playlists_more">더 보기</string>
+    <string name="playlists_play">재생</string>
+    <string name="playlists_play_need_subscription">플레이리스트를 재생하려면 Apple Music을 구독해야 해요.</string>
+    <plurals name="playlists_play_skips">
+        <item quantity="other">Apple Music에서 들을 수 없는 %1$,d곡은 건너뛰어요.</item>
+    </plurals>
+    <string name="playlists_publish_action">공개하기</string>
+    <string name="playlists_publish_comment_prompt">한마디 (없어도 돼요)</string>
+    <string name="playlists_publish_done">공개했어요. 몇 분 뒤 모두의 플레이리스트에 표시돼요.</string>
+    <string name="playlists_publish_failed_short">공개하지 못했어요.</string>
+    <string name="playlists_publish_message">제목·한마디·곡 순서가 “모두의 플레이리스트”에 표시돼요. 내 이름은 나오지 않아요.</string>
+    <string name="playlists_publish_need_title">제목을 입력해 주세요.</string>
+    <string name="playlists_publish_sign_in">플레이리스트를 공개하려면 로그인해야 해요.</string>
+    <string name="playlists_publish_start">모두에게 공개</string>
+    <string name="playlists_publish_stop">공개 중단</string>
+    <string name="playlists_publish_stop_failed_short">공개를 중단하지 못했어요.</string>
+    <string name="playlists_publish_stopped">공개를 중단했어요.</string>
+    <string name="playlists_publish_title_prompt">제목 (40자까지)</string>
+    <string name="playlists_publish_update">공개한 내용 업데이트</string>
+    <string name="playlists_publish_update_action">업데이트</string>
+    <string name="playlists_rename_action">바꾸기</string>
+    <string name="playlists_rename_title">이름 바꾸기</string>
+    <string name="playlists_song_unplayable">들을 수 없음</string>
+    <string name="playlists_songs">%1$d곡</string>
+    <string name="playlists_spotify_client_note">내 Spotify 계정으로 만든 “앱”의 Client ID를 사용해요. 처음 한 번만 설정하면 돼요.</string>
+    <string name="playlists_spotify_connect">Spotify 연결</string>
+    <string name="playlists_spotify_failed">내보내지 못했어요</string>
+    <string name="playlists_spotify_missing">찾지 못한 곡</string>
+    <string name="playlists_spotify_missing_note">Spotify에 없거나 아티스트 명의가 달라 구별하지 못한 곡이에요.</string>
+    <string name="playlists_spotify_name">플레이리스트 이름</string>
+    <string name="playlists_spotify_open">Spotify에서 열기</string>
+    <string name="playlists_spotify_private_note">비공개 플레이리스트로 만들어요.</string>
+    <plurals name="playlists_spotify_progress">
+        <item quantity="other">%1$d / %2$,d곡</item>
+    </plurals>
+    <string name="playlists_spotify_reconnect">Spotify에 다시 로그인</string>
+    <string name="playlists_spotify_searching">Spotify에서 곡을 찾고 있어요</string>
+    <string name="playlists_spotify_song_count">%1$d곡</string>
+    <string name="playlists_spotify_songs">곡</string>
+    <string name="playlists_spotify_title">Spotify로 내보내기</string>
+    <string name="playlists_tab_everyone">모두</string>
+    <string name="playlists_tab_mine">내 플레이리스트</string>
+    <string name="playlists_title">플레이리스트</string>
+    <string name="playlists_unit_items">개</string>
+</resources>

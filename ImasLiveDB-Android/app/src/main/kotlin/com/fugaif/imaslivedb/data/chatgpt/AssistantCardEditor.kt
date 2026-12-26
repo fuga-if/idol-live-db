@@ -9,6 +9,8 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.data.producercard.StickerCutout
 import com.fugaif.imaslivedb.data.producercard.XAvatarFetcher
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeishi
 import com.fugaif.imaslivedb.ui.designsystem.ImasPortraitCrop
 import com.fugaif.imaslivedb.ui.producercard.PaperCardRectifier
@@ -89,13 +91,13 @@ class AssistantCardEditor(
             edit.photoXHandle != null -> when (val outcome = XAvatarFetcher.fetch(edit.photoXHandle!!)) {
                 is XAvatarFetcher.Outcome.Image -> outcome.bitmap to CardPhotoSource.X_ICON
                 is XAvatarFetcher.Outcome.Failed ->
-                    throw AssistantExecutor.Failure(outcome.message.ifEmpty { "X のアイコンを取れませんでした" })
+                    throw AssistantExecutor.Failure(outcome.message.ifEmpty { L10n.Errors.assistantXIcon.text() })
             }
             else -> null
         }
         val face = if (edit.faceGenerated) {
             val drawn = generated.lastOrNull()
-                ?: throw AssistantExecutor.Failure("名刺の絵が描かれていませんでした。もう一度「名刺の絵を描いて」と頼んでください")
+                ?: throw AssistantExecutor.Failure(L10n.Errors.assistantNoCardArt.text())
             // 描いた絵は名刺と形が違う (3:2) ので、名刺の形に真ん中で切る。
             cropped(drawn, ImasMeishi.ASPECT)
         } else {
@@ -111,13 +113,13 @@ class AssistantCardEditor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    throw AssistantExecutor.Failure("素材の背景を切り抜けませんでした。切り抜かずに置くか、別の画像で試してください")
+                    throw AssistantExecutor.Failure(L10n.Errors.assistantCutout.text())
                 }
             }
-            val png = ProducerCardFiles.stickerPng(image) ?: throw AssistantExecutor.Failure("素材の画像を読み込めませんでした")
+            val png = ProducerCardFiles.stickerPng(image) ?: throw AssistantExecutor.Failure(L10n.Errors.assistantStickerImage.text())
             val id = UUID.randomUUID().toString().take(8).lowercase()
             val next = cardStickersAdd(stickers, id)
-            if (next.size <= stickers.size) throw AssistantExecutor.Failure("素材はこれ以上置けません")
+            if (next.size <= stickers.size) throw AssistantExecutor.Failure(L10n.Errors.assistantStickerLimit.text())
             stickers = next
             stickerData[id] = png
         }
@@ -126,7 +128,7 @@ class AssistantCardEditor(
 
     private fun attached(number: UInt, images: List<Bitmap>): Bitmap =
         images.getOrNull(number.toInt() - 1)
-            ?: throw AssistantExecutor.Failure("添えた画像が見つかりませんでした。画像を添えて、もう一度頼んでください")
+            ?: throw AssistantExecutor.Failure(L10n.Errors.assistantAttachmentMissing.text())
 
     /** 真ん中を、横 / 縦 = [aspect] の形に切る。 */
     private fun cropped(image: Bitmap, aspect: Float): Bitmap {

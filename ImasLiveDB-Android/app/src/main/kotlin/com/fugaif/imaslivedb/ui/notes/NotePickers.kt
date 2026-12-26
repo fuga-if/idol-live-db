@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.lyrics.LyricsResult
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasNameFilterField
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -83,20 +85,20 @@ fun NoteShowPickerSheet(
         Column(Modifier.fillMaxWidth()) {
             ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = title)
             ImasNameFilterField(
-                prompt = "公演を探す", text = query, onTextChange = { query = it },
+                prompt = L10n.Notes.reportSearch.resolve(), text = query, onTextChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
             )
             val loaded = candidates
             LazyColumn(Modifier.padding(bottom = DS.Space.section)) {
                 if (allowsNone) {
                     item(key = "none") {
-                        ImasListSection { ImasActionRow(title = "公演を選ばずに書く", icon = Icons.Filled.Edit, onClick = { onPick(null) }) }
+                        ImasListSection { ImasActionRow(title = L10n.Notes.reportNoShow.resolve(), icon = Icons.Filled.Edit, onClick = { onPick(null) }) }
                     }
                 }
                 if (loaded != null && loaded.isEmpty()) {
                     item(key = "empty") {
                         ImasNote(
-                            "参加を付けた公演で、セトリが入っているものがまだありません。ライブの公演で「参加」を付けると、セトリが入ったあとにここから選べます。",
+                            L10n.Notes.reportEmpty.resolve(),
                             modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
                         )
                     }
@@ -124,7 +126,7 @@ fun NoteStartSheet(onDismiss: () -> Unit, onStart: (NoteEditorRequest) -> Unit) 
     val forShow = pickingShowFor
     if (forShow != null) {
         NoteShowPickerSheet(
-            title = "どの公演のレポ？", allowsNone = true, groups = true,
+            title = L10n.Notes.reportShowTitle.resolve(), allowsNone = true, groups = true,
             onDismiss = { pickingShowFor = null },
             onPick = { choice -> onStart(NoteEditorRequest(kind = forShow.wire, showIds = choice?.showIds.orEmpty())) }
         )
@@ -132,7 +134,7 @@ fun NoteStartSheet(onDismiss: () -> Unit, onStart: (NoteEditorRequest) -> Unit) 
     }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = DS.bg) {
         Column(Modifier.fillMaxWidth().padding(bottom = DS.Space.section)) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "なにを書く？")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Notes.startTitle.resolve())
             ImasListSection {
                 noteKinds().forEach { option ->
                     ImasRow(
@@ -176,20 +178,20 @@ fun NoteSetlistSongPickerSheet(showId: String, showName: String, onDismiss: () -
                         onDismiss()
                     }
                 ),
-                title = "差し込む曲"
+                title = L10n.Notes.setlistTitle.resolve()
             )
             when {
-                loaded == null -> ImasLoadingState(title = "セトリを読み込んでいます")
+                loaded == null -> ImasLoadingState(title = L10n.Notes.setlistLoading.resolve())
                 loaded.isEmpty() -> ImasEmptyState(
-                    icon = Icons.Filled.FormatListNumbered, title = "セトリがまだありません",
-                    message = "この公演はセトリが登録されていないので、曲を差し込めません。"
+                    icon = Icons.Filled.FormatListNumbered, title = L10n.Notes.setlistEmptyTitle.resolve(),
+                    message = L10n.Notes.setlistEmptyMessage.resolve()
                 )
                 else -> ImasFormPage(Modifier.weight(1f, fill = false)) {
                     val allPicked = picked.size == loaded.size
                     ImasSectionHeader(
-                        title = if (picked.isEmpty()) showName else "${picked.size} 曲を選んでいます",
+                        title = if (picked.isEmpty()) showName else L10n.Notes.setlistPicked(count = picked.size).resolve(),
                         style = ImasSectionHeaderStyle.SMALL,
-                        actionTitle = if (allPicked) "全部外す" else "全部選ぶ",
+                        actionTitle = if (allPicked) L10n.Notes.setlistDeselectAll.resolve() else L10n.Notes.setlistSelectAll.resolve(),
                         onAction = { picked = if (allPicked) emptySet() else loaded.map { it.position }.toSet() }
                     )
                     noteSetlistPickSections(loaded).forEach { section ->
@@ -198,7 +200,7 @@ fun NoteSetlistSongPickerSheet(showId: String, showName: String, onDismiss: () -
                         if (section.title.isNotEmpty()) {
                             ImasSectionHeader(
                                 title = section.title, style = ImasSectionHeaderStyle.SMALL,
-                                actionTitle = if (all) "外す" else "まとめて選ぶ",
+                                actionTitle = if (all) L10n.Notes.setlistDeselect.resolve() else L10n.Notes.setlistSelect.resolve(),
                                 onAction = { picked = if (all) picked - positions else picked + positions }
                             )
                         }
@@ -213,7 +215,7 @@ fun NoteSetlistSongPickerSheet(showId: String, showName: String, onDismiss: () -
                             }
                         }
                     }
-                    ImasNote("選んだ曲は 1 曲ずつのカードで入ります。カードの間に感想を書けます。何も書かなければ、つながった 1 つの表に見えます。")
+                    ImasNote(L10n.Notes.setlistNote.resolve())
                 }
             }
         }
@@ -264,22 +266,22 @@ fun NoteLyricsQuoteSheet(songId: String, songTitle: String, onDismiss: () -> Uni
                 title = songTitle
             )
             when (val loaded = result) {
-                null -> ImasLoadingState(title = "歌詞を読み込んでいます")
+                null -> ImasLoadingState(title = L10n.Notes.lyricsLoading.resolve())
                 is LyricsResult.NeedsLogin -> ImasEmptyState(
-                    icon = Icons.Filled.FormatQuote, title = "ログインが必要です", message = "歌詞を見るにはログインしてください。"
+                    icon = Icons.Filled.FormatQuote, title = L10n.Errors.transferUnauthorized.resolve(), message = L10n.Notes.lyricsSignIn.resolve()
                 )
                 is LyricsResult.Failed -> ImasEmptyState(
-                    icon = Icons.Filled.WifiOff, title = "歌詞を読み込めませんでした", message = "電波のよいところで、もう一度開いてください。"
+                    icon = Icons.Filled.WifiOff, title = L10n.Notes.lyricsFailedTitle.resolve(), message = L10n.Notes.lyricsFailedMessage.resolve()
                 )
                 else -> if (loaded !is LyricsResult.Loaded || lines.isEmpty()) {
                     ImasEmptyState(
-                        icon = Icons.Filled.FormatQuote, title = "歌詞がまだありません",
-                        message = "この曲は歌詞が登録されていないので、引用できません。"
+                        icon = Icons.Filled.FormatQuote, title = L10n.Notes.lyricsEmptyTitle.resolve(),
+                        message = L10n.Notes.lyricsEmptyMessage.resolve()
                     )
                 } else {
                     ImasFormPage(Modifier.weight(1f, fill = false)) {
                         ImasSectionHeader(
-                            title = picked?.let { "${(it.to - it.from + 1u)} / $maxLines 行を選んでいます" } ?: "引用する行を選んでください",
+                            title = picked?.let { L10n.Notes.lyricsPicked(lines = (it.to - it.from + 1u).toInt(), max = maxLines).resolve() } ?: L10n.Notes.lyricsPick.resolve(),
                             tight = true
                         )
                         ImasCardList {
@@ -292,7 +294,7 @@ fun NoteLyricsQuoteSheet(songId: String, songTitle: String, onDismiss: () -> Uni
                                 )
                             }
                         }
-                        ImasNote("続いた行を $maxLines 行まで選べます。ブログには曲と行の場所だけが入り、読む人の画面で歌詞を表示します。")
+                        ImasNote(L10n.Notes.lyricsNote(max = maxLines).resolve())
                     }
                 }
             }

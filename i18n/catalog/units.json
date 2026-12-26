@@ -1,0 +1,472 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "units",
+  "strings": {
+    "detail.calls.direction": {
+      "en": "Row → Column",
+      "ja": "行の人 → 列の人",
+      "ko": "왼쪽 사람 → 위쪽 사람",
+      "note": "呼称表の見方。左に並ぶ人 (行) が、上に並ぶ人 (列) を呼ぶ。見出しの右に小さく出る",
+      "zh-Hans": "行的人 → 列的人"
+    },
+    "detail.calls.header": {
+      "en": "Who calls whom what",
+      "ja": "誰が誰をどう呼ぶか",
+      "ko": "누가 누구를 어떻게 부르는지",
+      "note": "呼称表タブの見出し",
+      "zh-Hans": "谁怎么称呼谁"
+    },
+    "detail.calls.source": {
+      "en": "Names come from sources such as the Nico Nico Pedia name chart and im@sparql (MIT License).",
+      "ja": "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。",
+      "ko": "호칭 출처: 니코니코 대백과의 호칭표, im@sparql (MIT License) 등",
+      "note": "呼称表の下の出典。im@sparql と MIT License はそのまま残す",
+      "zh-Hans": "称呼来自 NicoNico 大百科的称呼表、im@sparql (MIT License) 等。"
+    },
+    "detail.community.login_dialog": {
+      "en": "Sign in to tag and vote.",
+      "ja": "タグ付け・投票にはログインが必要です。",
+      "ko": "태그를 달거나 투표하려면 로그인해야 해요.",
+      "note": "未ログインでタグを付けようとしたときのダイアログの本文 (Android)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "添加标签和投票需要登录。"
+    },
+    "detail.community.login_prompt": {
+      "en": "Sign in to tag and vote",
+      "ja": "タグ付け・投票にはログインが必要です",
+      "ko": "태그를 달거나 투표하려면 로그인해야 해요",
+      "note": "コミュニティの節の先頭に出す、未ログインの人への案内",
+      "zh-Hans": "添加标签和投票需要登录"
+    },
+    "detail.copy.name": {
+      "en": "Copy unit name",
+      "ja": "ユニット名をコピー",
+      "ko": "유닛 이름 복사",
+      "note": "ユニット名の長押しメニュー",
+      "zh-Hans": "复制组合名称"
+    },
+    "detail.copy.name_alt": {
+      "en": "Copy alternate name",
+      "ja": "別名をコピー",
+      "ko": "다른 이름 복사",
+      "note": "ユニット名の長押しメニュー (別名 = 英字表記など)",
+      "zh-Hans": "复制别名"
+    },
+    "detail.load_error.message": {
+      "en": "Couldn't load. Check your connection and try again.",
+      "ja": "読み込みに失敗しました。通信状況を確認してもう一度お試しください。",
+      "ko": "불러오지 못했어요. 통신 상태를 확인하고 다시 시도해 주세요.",
+      "note": "詳細の読み込みに失敗したときの説明",
+      "zh-Hans": "未能加载。请检查网络后重试。"
+    },
+    "detail.load_error.title": {
+      "en": "Couldn't load",
+      "ja": "読み込みに失敗しました",
+      "ko": "불러오지 못했어요",
+      "note": "詳細の読み込みに失敗したときの空状態の見出し",
+      "zh-Hans": "未能加载"
+    },
+    "detail.members.empty.message": {
+      "en": "No member info has been added yet.",
+      "ja": "メンバー情報はまだ登録されていません。",
+      "ko": "멤버 정보가 아직 등록되지 않았어요.",
+      "note": "メンバーが 1 人も無いときの空状態の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "成员信息尚未登记。"
+    },
+    "detail.members.empty.title": {
+      "en": "No members",
+      "ja": "メンバーがいません",
+      "ko": "멤버가 없어요",
+      "note": "メンバーが 1 人も無いときの空状態の見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有成员"
+    },
+    "detail.members.empty.title_android": {
+      "en": "No member info",
+      "ja": "メンバー情報がありません",
+      "ko": "멤버 정보가 없어요",
+      "note": "Android の文言。iOS の detail.members.empty.title と ja が違う (統一はオーナーが別 PR で)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "没有成员信息"
+    },
+    "detail.members.header": {
+      "en": "Members",
+      "ja": "メンバー",
+      "ko": "멤버",
+      "note": "メンバーの節の見出し (右に人数)",
+      "zh-Hans": "成员"
+    },
+    "detail.not_found.message": {
+      "en": "Couldn't find this unit.",
+      "ja": "ユニットが見つかりませんでした。",
+      "ko": "유닛을 찾지 못했어요.",
+      "note": "開こうとしたユニットがデータに無いとき (Android)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未找到该组合。"
+    },
+    "detail.personal_tags.action.remove": {
+      "en": "Delete My tag",
+      "ja": "マイタグを削除",
+      "ko": "마이 태그 삭제",
+      "note": "マイタグの長押しメニュー",
+      "zh-Hans": "删除我的标签"
+    },
+    "detail.personal_tags.add.a11y": {
+      "en": "Add to My tags",
+      "ja": "マイタグを追加",
+      "ko": "마이 태그 추가",
+      "note": "マイタグの入力欄の右の ＋ ボタンの読み上げ",
+      "zh-Hans": "添加我的标签"
+    },
+    "detail.personal_tags.caption": {
+      "en": "Only you can see these (they aren't shared with the community)",
+      "ja": "自分だけに表示されます (コミュニティには公開されません)",
+      "ko": "나에게만 보여요 (커뮤니티에는 공개되지 않아요)",
+      "note": "マイタグの節の見出しの下の説明",
+      "zh-Hans": "仅自己可见（不会公开到社区）"
+    },
+    "detail.personal_tags.empty": {
+      "en": "No My tags yet",
+      "ja": "マイタグはまだありません",
+      "ko": "아직 마이 태그가 없어요",
+      "note": "マイタグが 1 つも無いとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "还没有我的标签"
+    },
+    "detail.personal_tags.header": {
+      "en": "My tags",
+      "ja": "マイタグ",
+      "ko": "마이 태그",
+      "note": "マイタグ (自分だけのタグ) の節の見出し。Android は共通部品 PersonalTagsSection にある",
+      "zh-Hans": "我的标签"
+    },
+    "detail.personal_tags.placeholder": {
+      "en": "Add to My tags (example: Listened)",
+      "ja": "マイタグを追加 (例: 聞いた)",
+      "ko": "마이 태그 추가 (예: 들었음)",
+      "note": "マイタグの入力欄のプレースホルダ。例の語も訳す",
+      "zh-Hans": "添加我的标签（例：听过）"
+    },
+    "detail.personal_tags.remove_hint": {
+      "en": "Touch and hold to delete",
+      "ja": "長押しで削除",
+      "ko": "길게 눌러 삭제",
+      "note": "マイタグの下の操作の案内",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "长按可删除"
+    },
+    "detail.similar.caption": {
+      "en": "Units with similar tags",
+      "ja": "つけられたタグが似ているユニット",
+      "ko": "달린 태그가 비슷한 유닛",
+      "note": "タグが似ているユニットの節の見出しの下の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "被添加了相似标签的组合"
+    },
+    "detail.similar.header": {
+      "en": "Similar units by tag",
+      "ja": "タグが似ているユニット",
+      "ko": "태그가 비슷한 유닛",
+      "note": "タグが似ているユニット (サーバ算出のおすすめ) の節の見出し",
+      "zh-Hans": "标签相似的组合"
+    },
+    "detail.similar.shared_tags": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} tag in common",
+        "other": "{count} tags in common"
+      },
+      "ja": "タグ{count}個一致",
+      "ko": "태그 {count}개 일치",
+      "note": "おすすめのユニットの下に出す、共通するタグの数",
+      "zh-Hans": "{count}个标签相同"
+    },
+    "detail.songs.collected": {
+      "en": "Heard live",
+      "ja": "回収済",
+      "ko": "회수함",
+      "note": "楽曲の行のバッジ。ライブでその曲を聴いた (現地回収した)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已回收"
+    },
+    "detail.songs.empty.message": {
+      "en": "No songs have been added for this unit yet.",
+      "ja": "このユニットの楽曲情報はまだ登録されていません。",
+      "ko": "이 유닛의 곡 정보가 아직 등록되지 않았어요.",
+      "note": "楽曲が 1 曲も無いときの空状態の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "这个组合的歌曲信息尚未登记。"
+    },
+    "detail.songs.empty.title": {
+      "en": "No songs",
+      "ja": "楽曲がありません",
+      "ko": "곡이 없어요",
+      "note": "楽曲が 1 曲も無いときの空状態の見出し",
+      "zh-Hans": "没有歌曲"
+    },
+    "detail.songs.header": {
+      "en": "Songs",
+      "ja": "楽曲",
+      "ko": "곡",
+      "note": "楽曲の節の見出し (右に件数)",
+      "zh-Hans": "歌曲"
+    },
+    "detail.tab.calls": {
+      "en": "Names",
+      "ja": "呼称表",
+      "ko": "호칭표",
+      "note": "詳細のタブ。メンバーどうしの呼び方の表 (呼び方のデータがあるユニットだけに出る)",
+      "zh-Hans": "称呼表"
+    },
+    "detail.tab.community": {
+      "en": "Community",
+      "ja": "コミュニティ",
+      "ko": "커뮤니티",
+      "note": "詳細の中のセグメント (楽曲 / メンバー / コミュニティ)",
+      "zh-Hans": "社区"
+    },
+    "detail.tab.members": {
+      "en": "Members",
+      "ja": "メンバー",
+      "ko": "멤버",
+      "note": "詳細の中のセグメント (楽曲 / メンバー / コミュニティ)",
+      "zh-Hans": "成员"
+    },
+    "detail.tab.songs": {
+      "en": "Songs",
+      "ja": "楽曲",
+      "ko": "곡",
+      "note": "詳細の中のセグメント (楽曲 / メンバー / コミュニティ)",
+      "zh-Hans": "歌曲"
+    },
+    "detail.tags.action.add": {
+      "en": "Add tag",
+      "ja": "タグを追加",
+      "ko": "태그 추가",
+      "note": "タグを付ける操作。iOS はタグが無いときの空状態のボタン、Android は ＋ ボタンの読み上げ",
+      "zh-Hans": "添加标签"
+    },
+    "detail.tags.action.remove": {
+      "en": "Remove tag",
+      "ja": "タグを外す",
+      "ko": "태그 떼기",
+      "note": "自分が付けたタグの長押しメニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "移除标签"
+    },
+    "detail.tags.action.show_detail": {
+      "en": "View tag details",
+      "ja": "タグ詳細を見る",
+      "ko": "태그 상세 보기",
+      "note": "タグの長押しメニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "查看标签详情"
+    },
+    "detail.tags.add_button": {
+      "en": "Tag",
+      "ja": "タグ",
+      "ko": "태그",
+      "note": "タグの節の見出し右の ＋ 付きボタン (短い形)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "标签"
+    },
+    "detail.tags.empty.message": {
+      "en": "Add a tag that sums up this unit?",
+      "ja": "このユニットを一言で表すタグを付けてみませんか？",
+      "ko": "이 유닛을 한마디로 표현하는 태그를 달아 볼까요?",
+      "note": "タグが 1 つも無いときの誘い文句",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "要不要给这个组合添加一个一句话概括的标签？"
+    },
+    "detail.tags.empty.title": {
+      "en": "No tags yet",
+      "ja": "タグはまだありません",
+      "ko": "아직 태그가 없어요",
+      "note": "タグが 1 つも無いとき",
+      "zh-Hans": "还没有标签"
+    },
+    "detail.tags.header": {
+      "en": "Tags",
+      "ja": "タグ",
+      "ko": "태그",
+      "note": "コミュニティタグの節の見出し",
+      "zh-Hans": "标签"
+    },
+    "list.brand_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} unit",
+        "other": "{count} units"
+      },
+      "ja": "{count}組",
+      "ko": "{count}팀",
+      "note": "ユニット一覧のブランドの区切り見出しの右のユニット数。1000 以上は桁区切りが付く (従来どおり)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{count}组"
+    },
+    "list.empty.message": {
+      "en": "No units have been added yet.",
+      "ja": "登録されているユニットがまだありません。",
+      "ko": "등록된 유닛이 아직 없어요.",
+      "note": "ユニットが 1 件も無いときの空状態の説明",
+      "zh-Hans": "还没有登记的组合。"
+    },
+    "list.empty.title": {
+      "en": "No units",
+      "ja": "ユニットがありません",
+      "ko": "유닛이 없어요",
+      "note": "ユニットが 1 件も無いときの空状態の見出し",
+      "zh-Hans": "没有组合"
+    },
+    "list.filter_empty.action.clear": {
+      "en": "Clear filter",
+      "ja": "絞り込みを解除",
+      "ko": "필터 해제",
+      "note": "絞り込みの語を消すボタン。ko は名前の絞り込みを「찾기」、フィルタ (条件) を「필터」と分ける (idols.list.filter_empty.* と同じ)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "取消筛选"
+    },
+    "list.filter_empty.message": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "en": "No units match “{query}”",
+      "ja": "「{query}」に一致するユニットがありません",
+      "ko": "“{query}”에 해당하는 유닛이 없어요",
+      "note": "絞り込みで 1 件も残らなかったときの説明。query は利用者が打った語",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有与“{query}”匹配的组合"
+    },
+    "list.filter_empty.message_android": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "en": "No units match “{query}”.",
+      "ja": "「{query}」に一致するユニットはいません。",
+      "ko": "“{query}”에 해당하는 유닛이 없어요.",
+      "note": "Android の文言。iOS の list.filter_empty.message と ja が違う (統一はオーナーが別 PR で)。query は利用者が打った語",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "没有与“{query}”匹配的组合。"
+    },
+    "list.filter_empty.title": {
+      "en": "No results for this filter",
+      "ja": "絞り込み結果がありません",
+      "ko": "필터 결과가 없어요",
+      "note": "絞り込みで 1 件も残らなかったときの空状態の見出し。ko は名前の絞り込みを「찾기」、フィルタ (条件) を「필터」と分ける (idols.list.filter_empty.* と同じ)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有筛选结果"
+    },
+    "list.filter_empty.title_android": {
+      "en": "Not found",
+      "ja": "見つかりませんでした",
+      "ko": "찾지 못했어요",
+      "note": "Android の文言。iOS の list.filter_empty.title と ja が違う (統一はオーナーが別 PR で)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未找到"
+    },
+    "list.name_filter.prompt": {
+      "en": "Filter by unit name",
+      "ja": "ユニット名で絞り込み",
+      "ko": "유닛 이름으로 찾기",
+      "note": "一覧の先頭の絞り込み欄のプレースホルダ (Android)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "按组合名称筛选"
+    },
+    "list.search_field.prompt": {
+      "en": "Unit name",
+      "ja": "ユニット名",
+      "ko": "유닛 이름",
+      "note": "ナビバーの中の絞り込み欄のプレースホルダ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "组合名称"
+    },
+    "list.title": {
+      "en": "Units",
+      "ja": "ユニット",
+      "ko": "유닛",
+      "note": "ユニット一覧のナビゲーションタイトル。Android の同じ見出しは IdolListScreen (idols スライス) の TopAppBar にある",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "组合"
+    },
+    "list.view_mode.grid.a11y": {
+      "en": "Grid view",
+      "ja": "グリッド表示",
+      "ko": "그리드로 보기",
+      "note": "一覧/グリッド切替ボタンの読み上げ (今はリスト表示で、押すとグリッド表示になる)",
+      "zh-Hans": "网格显示"
+    },
+    "list.view_mode.list.a11y": {
+      "en": "List view",
+      "ja": "リスト表示",
+      "ko": "목록으로 보기",
+      "note": "一覧/グリッド切替ボタンの読み上げ (今はグリッド表示で、押すとリスト表示になる)。Android の同じボタンは IdolListScreen (idols スライス) にある",
+      "zh-Hans": "列表显示"
+    }
+  }
+}

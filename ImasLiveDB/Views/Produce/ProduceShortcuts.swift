@@ -11,12 +11,12 @@ struct DiscordRoleRow: View {
         Button {
             Task { await openDiscordLink() }
         } label: {
-            ImasNavRow(title: isLinking ? "Discord を開いています" : "Discord のロールを受け取る",
-                       subtitle: "編集の協力者のロール", showsChevron: false)
+            ImasNavRow(title: isLinking ? String(localized: L10n.Produce.discordLinking) : String(localized: L10n.Produce.discordLink),
+                       subtitle: String(localized: L10n.Produce.discordLinkDetail), showsChevron: false)
         }
         .buttonStyle(.imasRow)
         .disabled(isLinking)
-        .imasErrorAlert("Discord と連携できませんでした", message: $errorMessage)
+        .imasErrorAlert(String(localized: L10n.Produce.discordLinkFailed), message: $errorMessage)
     }
 
     /// Worker から 1 回限りの Discord 認可 URL をもらってブラウザで開く。
@@ -43,36 +43,36 @@ struct ResearchShortcutGroup: View {
     let onGlossary: () -> Void
 
     var body: some View {
-        ImasShortcutGroup("しらべる") {
+        ImasShortcutGroup(String(localized: L10n.Produce.explore)) {
             NavigationLink { StatsView() } label: {
-                ImasShortcutTile(systemImage: "chart.bar.xaxis", label: "統計", seed: seed)
+                ImasShortcutTile(systemImage: "chart.bar.xaxis", label: String(localized: L10n.Produce.exploreStats), seed: seed)
             }
             NavigationLink { BrandTimelineView(initialBrandId: timelineBrandId) } label: {
-                ImasShortcutTile(systemImage: "calendar.day.timeline.left", label: "年表", seed: seed)
+                ImasShortcutTile(systemImage: "calendar.day.timeline.left", label: String(localized: L10n.Produce.exploreTimeline), seed: seed)
             }
             Button {
                 AppAnalytics.tap("produce.glossary")
                 onGlossary()
             } label: {
-                ImasShortcutTile(systemImage: "text.book.closed", label: "用語辞典", seed: seed)
+                ImasShortcutTile(systemImage: "text.book.closed", label: String(localized: L10n.Produce.exploreGlossary), seed: seed)
             }
             // 歌詞タブと同じ根拠 (JASRAC 許諾) で出し分ける。歌詞が出ないビルドでは
             // コールガイドを書く場所そのものが無いので、入口も出さない。
             if LyricsFeature.isAvailable {
                 NavigationLink { CallGuideDashboardView() } label: {
-                    ImasShortcutTile(systemImage: "hands.clap", label: "コールガイド", seed: seed)
+                    ImasShortcutTile(systemImage: "hands.clap", label: String(localized: L10n.Produce.exploreCallGuide), seed: seed)
                 }
             }
             if LyricsFeature.acceptsSubmissions {
                 NavigationLink { LyricCoverageView() } label: {
-                    ImasShortcutTile(systemImage: "text.quote", label: "歌詞の投稿状況", seed: seed)
+                    ImasShortcutTile(systemImage: "text.quote", label: String(localized: L10n.Produce.exploreLyricCoverage), seed: seed)
                 }
             }
             NavigationLink { TagActivityView() } label: {
-                ImasShortcutTile(systemImage: "number", label: "タグ", seed: seed)
+                ImasShortcutTile(systemImage: "number", label: String(localized: L10n.Produce.exploreTags), seed: seed)
             }
             NavigationLink { RecentEditsView() } label: {
-                ImasShortcutTile(systemImage: "person.2", label: "編集の動き", seed: seed)
+                ImasShortcutTile(systemImage: "person.2", label: String(localized: L10n.Produce.exploreEdits), seed: seed)
             }
         }
     }

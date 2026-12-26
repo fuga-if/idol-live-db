@@ -27,8 +27,8 @@ struct IdolCallListView: View {
                     if hasLoaded && groups.isEmpty {
                         ImasEmptyState(
                             systemImage: "text.bubble",
-                            title: query.isEmpty ? "呼び方がありません" : "見つかりません",
-                            message: query.isEmpty ? "この向きの呼び方はまだ登録されていません。" : "名前・読み・呼び方を変えてみてください。"
+                            title: query.isEmpty ? String(localized: L10n.Idols.callsEmptyTitle) : String(localized: L10n.Idols.callsSearchEmptyTitle),
+                            message: query.isEmpty ? String(localized: L10n.Idols.callsEmptyMessage) : String(localized: L10n.Idols.callsSearchEmptyMessage)
                         )
                     }
                     ForEach(groups, id: \.title) { group in
@@ -43,7 +43,7 @@ struct IdolCallListView: View {
                         }
                     }
                     if !groups.isEmpty {
-                        ImasNote("呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。")
+                        ImasNote(String(localized: L10n.Idols.callsCredit))
                     }
                 } header: {
                     controls
@@ -55,7 +55,7 @@ struct IdolCallListView: View {
         .background(DS.bg)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("\(idol.name)の呼び方")
+        .navigationTitle(String(localized: L10n.Idols.callsScreenTitle(name: idol.name)))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: "\(query)|\(String(describing: direction))") { await load() }
         .trackScreen("idol_calls")
@@ -64,15 +64,15 @@ struct IdolCallListView: View {
     /// 検索・向きの切り替え・列の題。上に貼り付ける。
     private var controls: some View {
         VStack(spacing: DS.Space.gap) {
-            ImasSearchField(prompt: "名前・呼び方で探す", text: $query)
+            ImasSearchField(prompt: String(localized: L10n.Idols.callsSearchPrompt), text: $query)
             ImasSegmented(options: [CallDirection.both, .outgoing, .incoming], selection: $direction) { d in
                 switch d {
-                case .both: "両方"
-                case .outgoing: "\(selfLabel)が呼ぶ"
-                case .incoming: "\(selfLabel)を呼ぶ"
+                case .both: String(localized: L10n.Idols.callsBoth)
+                case .outgoing: String(localized: L10n.Idols.callsOutgoing(name: selfLabel))
+                case .incoming: String(localized: L10n.Idols.callsIncoming(name: selfLabel))
                 }
             }
-            ImasCallPairHeader(outgoingTitle: "\(selfLabel) → 相手", incomingTitle: "相手 → \(selfLabel)")
+            ImasCallPairHeader(outgoingTitle: String(localized: L10n.Idols.callsOutgoingHeader(name: selfLabel)), incomingTitle: String(localized: L10n.Idols.callsIncomingHeader(name: selfLabel)))
         }
         .padding(.top, DS.Space.gap)
         .background(DS.bg)
@@ -97,9 +97,9 @@ struct IdolCallListView: View {
         .contextMenu {
             Button {
                 UIPasteboard.general.string = pair.copyText
-            } label: { Label("呼び方をコピー", systemImage: "doc.on.doc") }
+            } label: { Label(String(localized: L10n.Idols.callsCopy), systemImage: "doc.on.doc") }
             if let other {
-                Button { navigate?(.idol(other)) } label: { Label("\(other.name)を見る", systemImage: "person") }
+                Button { navigate?(.idol(other)) } label: { Label(String(localized: L10n.Idols.callsOpen(name: other.name)), systemImage: "person") }
             }
         }
     }

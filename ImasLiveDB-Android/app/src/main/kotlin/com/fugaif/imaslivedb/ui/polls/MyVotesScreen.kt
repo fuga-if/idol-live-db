@@ -22,6 +22,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
@@ -48,9 +50,9 @@ fun MyVotesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("マイ投票") },
+                title = { Text(L10n.Polls.myVotesTitle.resolve()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -63,8 +65,8 @@ fun MyVotesScreen(
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     ImasEmptyState(
                         Icons.Filled.HowToVote,
-                        "まだ投票していません",
-                        "みんなの投票でお題に投票すると、ここに履歴が残ります"
+                        L10n.Polls.myVotesEmptyTitle.resolve(),
+                        L10n.Polls.myVotesEmptyMessage.resolve()
                     )
                 }
             }

@@ -67,7 +67,7 @@ struct ImasCommentRow: View {
             if canLike, !liked { onLike?() }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAction(named: liked ? "♥ を外す" : "♥ を付ける") {
+        .accessibilityAction(named: liked ? String(localized: L10n.Design.likeRemoveA11y) : String(localized: L10n.Design.likeAddA11y)) {
             if canLike { onLike?() }
         }
     }
@@ -88,7 +88,7 @@ struct ImasCommentRow: View {
         .buttonStyle(.borderless)
         .disabled(!canLike)
         .sensoryFeedback(.impact(weight: .light), trigger: liked)
-        .accessibilityLabel(liked ? "♥ を外す \(likeCount)" : "♥ \(likeCount)")
+        .accessibilityLabel(liked ? String(localized: L10n.Design.likeRemoveCountA11y(number: likeCount)) : "♥ \(likeCount)")
     }
 }
 
@@ -176,7 +176,7 @@ struct ImasCommentField: View {
                 Text(counter)
                     .font(ImasNumeralSize.small.font)
                     .foregroundStyle(isOver ? DS.danger : DS.ink3)
-                    .accessibilityLabel("字数 \(counter)")
+                    .accessibilityLabel(String(localized: L10n.Design.charCountA11y(counter: counter)))
             }
             .padding(DS.Space.gapLoose)
             .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.rInner, style: .continuous))
@@ -212,7 +212,7 @@ private struct CommentTextView: UIViewRepresentable {
         view.textContainerInset = .zero
         view.textContainer.lineFragmentPadding = 0
         view.adjustsFontForContentSizeCategory = true
-        view.accessibilityLabel = "コメント"
+        view.accessibilityLabel = String(localized: L10n.Design.commentA11y)
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         view.text = text
         if autofocus {

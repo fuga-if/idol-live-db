@@ -20,6 +20,9 @@ import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.model.SongArtist
 import com.fugaif.imaslivedb.data.model.Vocab
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasNote
@@ -48,6 +51,19 @@ private val SONG_TYPES: List<Pair<String, String>>
 fun SongEditScreen(
     original: Song? = null,
     initialBrandId: String? = null,
+    onDismiss: () -> Unit,
+    onSaved: (String) -> Unit
+) {
+    val master = original?.let { shown ->
+        rememberMasterRow(shown, shown.id) { db, id -> db.songDao().masterSong(id) } ?: return
+    }
+    SongEditForm(master, initialBrandId, onDismiss, onSaved)
+}
+
+@Composable
+private fun SongEditForm(
+    original: Song?,
+    initialBrandId: String?,
     onDismiss: () -> Unit,
     onSaved: (String) -> Unit
 ) {
@@ -104,7 +120,7 @@ fun SongEditScreen(
     }
 
     // ブランドは「未指定」を許す (iOS の Picker 先頭の空タグと同じ)。
-    val brandOptions = remember(brands) { listOf("" to "未指定") + brands.map { it.id to it.name } }
+    val brandOptions = remember(brands) { listOf("" to L10n.Songs.editUnset.text()) + brands.map { it.id to it.name } }
 
     fun save() {
         // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
@@ -119,23 +135,23 @@ fun SongEditScreen(
 
         // --- 以下のバリデーションは iOS SongEditView.save() と 1:1 で同条件にすること ---
         if (trimmedTitle.isEmpty()) {
-            errorMessage = "タイトルを入力してください"; return
+            errorMessage = L10n.Songs.editNeedTitle.text(); return
         }
         // appleMusicId を入れるなら artworkUrl も必須。一覧のジャケ写は songs.artwork_url を
         // 直接見るので、ID だけ入ると「音は鳴るが絵が出ない曲」ができる。
         if (trimmedAmId.isNotEmpty() && artworkUrl.trim().isEmpty()) {
-            errorMessage = "Apple Music ID を設定する場合は artwork URL も必須です (一覧のジャケ写表示に使います)"
+            errorMessage = L10n.Songs.editNeedArtwork.text()
             return
         }
         if (isCreate && artistIdolIds.isEmpty()) {
-            errorMessage = "歌唱アイドルを 1 名以上選択してください"; return
+            errorMessage = L10n.Songs.editNeedSinger.text(); return
         }
-        listOf("初出" to trimmedReleaseDate, "CD 発売日" to trimmedCdReleaseDate, "配信開始日" to trimmedStreamingDate)
+        listOf(L10n.Songs.editFirstAppearance.text() to trimmedReleaseDate, L10n.Songs.editCdDate.text() to trimmedCdReleaseDate, L10n.Songs.editStreamingDate.text() to trimmedStreamingDate)
             .firstOrNull { (_, value) -> value.isNotEmpty() && !isValidIsoDate(value) }
-            ?.let { (label, _) -> errorMessage = "${label}は YYYY-MM-DD 形式で入力してください"; return }
+            ?.let { (label, _) -> errorMessage = L10n.Songs.editBadDate(label = label).text(); return }
         // 非数値は toIntOrNull() が null になるので、iOS の `(parsedDuration ?? -1) < 0` と同じく弾く。
         if (trimmedDuration.isNotEmpty() && (parsedDuration ?: -1) < 0) {
-            errorMessage = "再生時間は秒数 (整数) で入力してください"; return
+            errorMessage = L10n.Songs.editBadDuration.text(); return
         }
 
         val songId = original?.id ?: "song_${UUID.randomUUID().toString().lowercase()}"
@@ -249,46 +265,46 @@ fun SongEditScreen(
     }
 
     MasterEditScaffold(
-        title = if (isCreate) "曲を追加" else "曲編集",
+        title = if (isCreate) L10n.Songs.add.resolve() else L10n.Songs.editScreen.resolve(),
         canSave = title.trim().isNotEmpty(),
         isSaving = isSaving,
         onCancel = onDismiss,
         onSave = { save() }
     ) {
-        EditSection("基本情報") {
+        EditSection(L10n.Songs.editBasic.resolve()) {
             if (original != null) EditReadonlyRow("ID", original.id)
-            EditTextField("タイトル", title, { title = it })
-            EditTextField("タイトル (カナ)", titleKana, { titleKana = it })
-            EditDropdownField("ブランド", brandOptions, brandId) { brandId = it }
-            EditDropdownField("種別", SONG_TYPES, songType) { songType = it }
-            EditTextField("ユニット名", unitName, { unitName = it })
+            EditTextField(L10n.Songs.editTitle.resolve(), title, { title = it })
+            EditTextField(L10n.Songs.editTitleKana.resolve(), titleKana, { titleKana = it })
+            EditDropdownField(L10n.Events.infoBrand.resolve(), brandOptions, brandId) { brandId = it }
+            EditDropdownField(L10n.Songs.editType.resolve(), SONG_TYPES, songType) { songType = it }
+            EditTextField(L10n.Songs.editUnitName.resolve(), unitName, { unitName = it })
         }
 
         if (isCreate) {
             EditSection(
-                "歌唱アイドル",
-                footer = "一覧でアイコンを出すために必要です。ソロ曲なら 1 名、ユニット曲なら全員を選んでください。"
+                L10n.Songs.editSingers.resolve(),
+                footer = L10n.Songs.editSingersFooter.resolve()
             ) {
                 EditNavRow(
-                    label = "歌唱アイドル (${artistIdolIds.size})",
+                    label = L10n.Songs.editSingersCount(count = artistIdolIds.size).resolve(),
                     value = artistIdolIds.mapNotNull { idolById[it]?.name }.sorted().joinToString(" / "),
-                    placeholder = "歌唱アイドルを選択",
+                    placeholder = L10n.Songs.editSingersPick.resolve(),
                     onClick = { showArtistPicker = true }
                 )
             }
         }
 
-        EditSection("制作情報") {
-            EditTextField("作詞", lyricist, { lyricist = it })
-            EditTextField("作曲", composer, { composer = it })
-            EditTextField("編曲", arranger, { arranger = it })
-            EditTextField("初出 (YYYY-MM-DD)", releaseDate, { releaseDate = it })
-            EditTextField("初出の補足 (例: TVアニメ第14話 新OP)", firstAppearanceNote, { firstAppearanceNote = it })
-            EditTextField("CD 発売日 (YYYY-MM-DD)", cdReleaseDate, { cdReleaseDate = it })
-            EditTextField("配信開始日 (YYYY-MM-DD)", streamingDate, { streamingDate = it })
-            EditTextField("歌唱表記 (例: 春香・千早)", singerLabel, { singerLabel = it })
-            EditTextField("補足 (例: ミリシタ 1 周年記念楽曲)", note, { note = it })
-            EditTextField("再生時間 (秒)", durationSecText, { durationSecText = it }, numeric = true)
+        EditSection(L10n.Songs.editCredits.resolve()) {
+            EditTextField(L10n.Songs.lyricist.resolve(), lyricist, { lyricist = it })
+            EditTextField(L10n.Songs.composer.resolve(), composer, { composer = it })
+            EditTextField(L10n.Songs.arranger.resolve(), arranger, { arranger = it })
+            EditTextField(L10n.Songs.editFirstAppearanceDate.resolve(), releaseDate, { releaseDate = it })
+            EditTextField(L10n.Songs.editFirstAppearanceNoteField.resolve(), firstAppearanceNote, { firstAppearanceNote = it })
+            EditTextField(L10n.Songs.editCdDateField.resolve(), cdReleaseDate, { cdReleaseDate = it })
+            EditTextField(L10n.Songs.editStreamingDateField.resolve(), streamingDate, { streamingDate = it })
+            EditTextField(L10n.Songs.editSingerLabelField.resolve(), singerLabel, { singerLabel = it })
+            EditTextField(L10n.Songs.editNoteField.resolve(), note, { note = it })
+            EditTextField(L10n.Songs.editDuration.resolve(), durationSecText, { durationSecText = it }, numeric = true)
         }
 
         EditSection("Apple Music") {
@@ -298,20 +314,20 @@ fun SongEditScreen(
             EditTextField("preview URL", previewUrl, { previewUrl = it })
         }
 
-        EditSection("CD / その他") {
+        EditSection(L10n.Songs.editCdOther.resolve()) {
             EditTextField("cd_series", cdSeries, { cdSeries = it })
             EditTextField("cd_title", cdTitle, { cdTitle = it })
             EditTextField("ISRC", isrc, { isrc = it })
-            EditTextField("歌詞 URL", lyricsUrl, { lyricsUrl = it })
+            EditTextField(L10n.Songs.editLyricsUrl.resolve(), lyricsUrl, { lyricsUrl = it })
         }
 
         if (!isCreate) {
             EditSection(
-                "誤紐付けの修正",
-                footer = "誤紐付けで他の曲が再生されるときに使う。サブスク未配信の曲はクリアすべき。"
+                L10n.Songs.editClearAppleHeader.resolve(),
+                footer = L10n.Songs.editClearAppleFooter.resolve()
             ) {
                 ImasActionRow(
-                    title = "Apple Music 関連を全て空にする",
+                    title = L10n.Songs.editClearApple.resolve(),
                     kind = ImasActionRowKind.DESTRUCTIVE,
                     onClick = {
                         appleMusicId = ""
@@ -324,7 +340,7 @@ fun SongEditScreen(
         }
 
         ImasNote(
-            "保存すると、この編集は「最近の編集」に記録されます。",
+            L10n.Songs.editRecordedFooter.resolve(),
             modifier = Modifier.padding(horizontal = DS.Space.screen)
         )
     }
@@ -334,7 +350,7 @@ fun SongEditScreen(
             selected = artistIdolIds,
             onDismiss = { showArtistPicker = false },
             onConfirm = { artistIdolIds = it; showArtistPicker = false },
-            title = "歌唱アイドル"
+            title = L10n.Songs.editSingers.resolve()
         )
     }
 

@@ -26,6 +26,10 @@ interface ShowTicketDao {
     @Query("SELECT * FROM show_tickets WHERE show_id IN (:showIds)")
     suspend fun forShows(showIds: List<String>): List<ShowTicket>
 
+    /** チケット受付の名前の DB の表記。直す画面はこれから始める。 */
+    @Query("SELECT name FROM ticket_sales WHERE id = :id")
+    suspend fun masterSaleName(id: String): String?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(ticket: ShowTicket)
 }

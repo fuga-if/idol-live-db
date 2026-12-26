@@ -14,6 +14,7 @@
 
 use chrono::NaiveDate;
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::share_text::WEB_ORIGIN;
 
 /// 名刺ページのパス。Web (`web/src/pages/p/`) と Universal Link の受け口がこれを見る。
@@ -169,6 +170,30 @@ pub struct ProducerCard {
     /// `CardInk::Sumi` は墨一色。描く色は `producer_card_face` の `accent_idol_id`。
     #[uniffi(default = None)]
     pub ink: Option<CardInk>,
+    /// 付けている称号 (称号ガチャ)。None は載せない (中身に書かない)。
+    #[uniffi(default = None)]
+    pub title: Option<CardTitle>,
+}
+
+/// 名刺に付けた称号 (称号ガチャで当てたもの)。`kind` は song / idol / unit / event、
+/// `rarity` は N / R / SR / SSR / UR。`label` は称号の文字 (曲名・アイドル名など)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct CardTitle {
+    pub kind: String,
+    pub label: String,
+    pub rarity: String,
+}
+
+/// 称号の文字の上限 (曲名・公演名が長くても QR に収める)。
+const MAX_TITLE_CHARS: usize = 60;
+const TITLE_KINDS: [&str; 4] = ["song", "idol", "unit", "event"];
+const TITLE_RARITIES: [&str; 5] = ["N", "R", "SR", "SSR", "UR"];
+
+/// 名刺に載せられる形の称号にする (知らない種類・レア度・空の文字は載せない。長い文字は切る)。
+pub fn normalize_card_title(t: &CardTitle) -> Option<CardTitle> {
+    let label = truncate_chars(t.label.trim(), MAX_TITLE_CHARS);
+    (TITLE_KINDS.contains(&t.kind.as_str()) && TITLE_RARITIES.contains(&t.rarity.as_str()) && !label.is_empty())
+        .then(|| CardTitle { kind: t.kind.clone(), label, rarity: t.rarity.clone() })
 }
 
 /// 自分の名刺を作るときの材料。数や公演はアプリの記録から、名前などは編集画面から。
@@ -198,6 +223,9 @@ pub struct ProducerCardInput {
     /// 刷る色 ([`ProducerCard::ink`])。名刺に載せない担当・先頭の担当を指したものは既定 (None) に揃える。
     #[uniffi(default = None)]
     pub ink: Option<CardInk>,
+    /// 付けている称号 ([`ProducerCard::title`])。
+    #[uniffi(default = None)]
+    pub title: Option<CardTitle>,
 }
 
 /// 組み上がった名刺と QR に入れる URL。
@@ -333,19 +361,19 @@ pub fn validate_producer_card(input: &ProducerCardInput) -> Option<ProducerCardI
 
 pub fn producer_card_input_error_message(error: ProducerCardInputError) -> String {
     match error {
-        ProducerCardInputError::NameEmpty => "名前を入れてください".into(),
-        ProducerCardInputError::NameTooLong => format!("名前は{MAX_NAME_CHARS}文字までです"),
+        ProducerCardInputError::NameEmpty => tr("名前を入れてください").into(),
+        ProducerCardInputError::NameTooLong => trf("名前は{max}文字までです", &[("max", &MAX_NAME_CHARS)]),
         ProducerCardInputError::MessageTooLong => {
-            format!("ひとことは{MAX_MESSAGE_CHARS}文字までです")
+            trf("ひとことは{max}文字までです", &[("max", &MAX_MESSAGE_CHARS)])
         }
-        ProducerCardInputError::TooManyOshi => format!("担当は{}人まで載せられます", max_oshi()),
-        ProducerCardInputError::TooManyLinks => format!("リンクは{MAX_LINKS}本までです"),
-        ProducerCardInputError::LinkInvalid => "リンクの書き方を確かめてください".into(),
+        ProducerCardInputError::TooManyOshi => trf("担当は{max}人まで載せられます", &[("max", &max_oshi())]),
+        ProducerCardInputError::TooManyLinks => trf("リンクは{max}本までです", &[("max", &MAX_LINKS)]),
+        ProducerCardInputError::LinkInvalid => tr("リンクの書き方を確かめてください").into(),
         ProducerCardInputError::QrUrlInvalid => {
-            "QR にする URL は http:// か https:// から始まるページの URL にしてください".into()
+            tr("QR にする URL は http:// か https:// から始まるページの URL にしてください").into()
         }
         ProducerCardInputError::TooLong => {
-            "名刺が長すぎて QR に収まりません。担当かリンクを減らすか、自分の QR を短くしてください"
+            tr("名刺が長すぎて QR に収まりません。担当かリンクを減らすか、自分の QR を短くしてください")
                 .into()
         }
     }
@@ -396,6 +424,7 @@ pub fn encode_producer_card(input: &ProducerCardInput) -> EncodedProducerCard {
             .clone()
             .filter(|id| card_id_bytes(id).is_some()),
         ink: None,
+        title: input.title.as_ref().and_then(normalize_card_title),
     };
     card.ink = card_ink_normalize(input.ink.as_ref(), &card.oshi_idol_ids);
 
@@ -893,12 +922,12 @@ pub fn card_name_font_info(font: CardNameFont) -> CardNameFontInfo {
     let (key, label, postscript, family) = match font {
         CardNameFont::Gothic => (
             "gothic",
-            "ゴシック",
+            tr("ゴシック"),
             "ZenKakuGothicNew-Black",
             "Zen Kaku Gothic New",
         ),
-        CardNameFont::Mincho => ("mincho", "明朝", "ZenOldMincho-Black", "Zen Old Mincho"),
-        CardNameFont::Pop => ("pop", "ポップ", "MochiyPopOne-Regular", "Mochiy Pop One"),
+        CardNameFont::Mincho => ("mincho", tr("明朝"), "ZenOldMincho-Black", "Zen Old Mincho"),
+        CardNameFont::Pop => ("pop", tr("ポップ"), "MochiyPopOne-Regular", "Mochiy Pop One"),
     };
     CardNameFontInfo {
         font,
@@ -922,18 +951,18 @@ pub fn card_designs() -> Vec<CardDesignInfo> {
 
 pub fn card_design_info(design: CardDesign) -> CardDesignInfo {
     let (key, label, font) = match design {
-        CardDesign::Pass => ("pass", "入場証", CardNameFont::Gothic),
-        CardDesign::Ticket => ("ticket", "チケット", CardNameFont::Gothic),
-        CardDesign::Formal => ("formal", "かしこまった名刺", CardNameFont::Mincho),
-        CardDesign::Vertical => ("vertical", "縦書き", CardNameFont::Mincho),
-        CardDesign::Pop => ("pop", "ポップ", CardNameFont::Pop),
-        CardDesign::Sumi => ("sumi", "墨一色", CardNameFont::Mincho),
-        CardDesign::Night => ("night", "夜公演", CardNameFont::Gothic),
-        CardDesign::Cheki => ("cheki", "チェキ", CardNameFont::Pop),
-        CardDesign::Trading => ("trading", "トレカ", CardNameFont::Gothic),
-        CardDesign::Stripes => ("stripes", "推しの色の縞", CardNameFont::Gothic),
-        CardDesign::Oshi => ("oshi", "担当を大きく", CardNameFont::Gothic),
-        CardDesign::Custom => ("custom", "自作の画像", CardNameFont::Gothic),
+        CardDesign::Pass => ("pass", tr("入場証"), CardNameFont::Gothic),
+        CardDesign::Ticket => ("ticket", tr("チケット"), CardNameFont::Gothic),
+        CardDesign::Formal => ("formal", tr("かしこまった名刺"), CardNameFont::Mincho),
+        CardDesign::Vertical => ("vertical", tr("縦書き"), CardNameFont::Mincho),
+        CardDesign::Pop => ("pop", tr("ポップ"), CardNameFont::Pop),
+        CardDesign::Sumi => ("sumi", tr("墨一色"), CardNameFont::Mincho),
+        CardDesign::Night => ("night", tr("夜公演"), CardNameFont::Gothic),
+        CardDesign::Cheki => ("cheki", tr("チェキ"), CardNameFont::Pop),
+        CardDesign::Trading => ("trading", tr("トレカ"), CardNameFont::Gothic),
+        CardDesign::Stripes => ("stripes", tr("推しの色の縞"), CardNameFont::Gothic),
+        CardDesign::Oshi => ("oshi", tr("担当を大きく"), CardNameFont::Gothic),
+        CardDesign::Custom => ("custom", tr("自作の画像"), CardNameFont::Gothic),
     };
     CardDesignInfo {
         design,
@@ -1100,7 +1129,7 @@ pub fn card_ink_choices(ink: Option<&CardInk>, oshi_idol_ids: &[String]) -> Vec<
     out.push(CardInkChoice {
         ink: Some(CardInk::Sumi),
         idol_id: None,
-        label: "墨".into(),
+        label: tr("墨").into(),
         selected: current == Some(CardInk::Sumi) || ids.is_empty(),
     });
     out
@@ -1244,6 +1273,9 @@ const FLAG_DESIGN: u8 = 1 << 5;
 const FLAG_QR_URL: u8 = 1 << 6;
 const FLAG_EXT: u8 = 1 << 7;
 const EXT_CARD_ID: u8 = 1;
+/// 称号 (レア度 1 バイト・種類 1 バイト・文字)。
+const EXT_TITLE: u8 = 1 << 1;
+const EXT_KNOWN: u8 = EXT_CARD_ID | EXT_TITLE;
 /// 名刺 id のバイト数 (64 ビット。端末の数より十分に大きく、ぶつからない)。
 const CARD_ID_BYTES: usize = 8;
 
@@ -1294,6 +1326,21 @@ pub fn producer_card_new_id(seed: &str) -> String {
 /// - 編集画面の「古い版のアプリでは読めません」と「名刺 id を作り直す」は `producer_card_embeds_card_id` で切り替える。
 pub const PRODUCER_CARD_EMBEDS_CARD_ID: bool = false;
 
+/// 称号 (称号ガチャ) を名刺の中身 (QR・名刺ファイル) に載せるか。
+///
+/// 名刺 id と同じく続きの旗 (`EXT_TITLE`) に書くので、称号を読めない版 (2.3.0 まで) は称号の付いた名刺を
+/// 「読めない名刺」として扱う (誤読はしない)。読める版が行き渡ってから `true` にする。
+/// 載せない間も、自分の名刺の表示 (`producer_card_title_to_embed` を通さない手元の表示) には出してよい。
+pub const PRODUCER_CARD_EMBEDS_TITLE: bool = false;
+
+/// 自分の名刺を組むときに載せる称号。載せない間は None ([`PRODUCER_CARD_EMBEDS_TITLE`])。
+pub fn producer_card_title_to_embed(title: Option<&CardTitle>) -> Option<CardTitle> {
+    if !PRODUCER_CARD_EMBEDS_TITLE {
+        return None;
+    }
+    title.and_then(normalize_card_title)
+}
+
 /// 名刺 id を名刺に載せるか ([`PRODUCER_CARD_EMBEDS_CARD_ID`])。
 pub fn producer_card_embeds_card_id() -> bool {
     PRODUCER_CARD_EMBEDS_CARD_ID
@@ -1342,7 +1389,8 @@ fn write_card(card: &ProducerCard) -> Vec<u8> {
         flags |= FLAG_QR_URL;
     }
     let card_id = card.card_id.as_deref().and_then(card_id_bytes);
-    if card_id.is_some() {
+    let title = card.title.as_ref().and_then(normalize_card_title);
+    if card_id.is_some() || title.is_some() {
         flags |= FLAG_EXT;
     }
     w.push(flags);
@@ -1389,9 +1437,25 @@ fn write_card(card: &ProducerCard) -> Vec<u8> {
     if let Some(url) = &card.qr_url {
         put_str(&mut w, url);
     }
+    if card_id.is_some() || title.is_some() {
+        let mut ext = 0u8;
+        if card_id.is_some() {
+            ext |= EXT_CARD_ID;
+        }
+        if title.is_some() {
+            ext |= EXT_TITLE;
+        }
+        w.push(ext);
+    }
     if let Some(id) = card_id {
-        w.push(EXT_CARD_ID);
         w.extend_from_slice(&id);
+    }
+    if let Some(t) = &title {
+        let rarity = TITLE_RARITIES.iter().position(|r| *r == t.rarity).unwrap_or(0) as u8;
+        let kind = TITLE_KINDS.iter().position(|k| *k == t.kind).unwrap_or(0) as u8;
+        w.push(rarity);
+        w.push(kind);
+        put_str(&mut w, &t.label);
     }
     w
 }
@@ -1461,10 +1525,11 @@ fn read_card(bytes: &[u8]) -> Option<ProducerCard> {
         None
     };
     let mut card_id = None;
+    let mut title = None;
     if flags & FLAG_EXT != 0 {
         let ext = r.u8()?;
         // 知らない続きの旗が立っている名刺は、知らない項目が続いているはずなので読まない。
-        if ext & !EXT_CARD_ID != 0 {
+        if ext & !EXT_KNOWN != 0 {
             return None;
         }
         if ext & EXT_CARD_ID != 0 {
@@ -1473,6 +1538,15 @@ fn read_card(bytes: &[u8]) -> Option<ProducerCard> {
                 *b = r.u8()?;
             }
             card_id = Some(base64url_encode(&id));
+        }
+        if ext & EXT_TITLE != 0 {
+            let rarity = *TITLE_RARITIES.get(r.u8()? as usize)?;
+            let kind = *TITLE_KINDS.get(r.u8()? as usize)?;
+            let label = r.str()?;
+            if char_len(&label) > MAX_TITLE_CHARS || label.trim().is_empty() {
+                return None;
+            }
+            title = Some(CardTitle { kind: kind.into(), label, rarity: rarity.into() });
         }
     }
     if r.pos != bytes.len() || name.trim().is_empty() {
@@ -1517,6 +1591,7 @@ fn read_card(bytes: &[u8]) -> Option<ProducerCard> {
         show_brand_labels,
         card_id,
         ink,
+        title,
     })
 }
 
@@ -1699,7 +1774,7 @@ pub fn producer_card_record_summary(today: &str, attended: &[CardShowRef]) -> Ca
 /// 紙に刷る名刺の日付 (`2026.10.06 時点`)。記録の数がその日のものだと分かるように刷る。
 pub fn card_issued_label(issued_on: &str) -> String {
     match parse_date(issued_on) {
-        Some(d) => format!("{} 時点", d.format("%Y.%m.%d")),
+        Some(d) => trf("{date} 時点", &[("date", &d.format("%Y.%m.%d"))]),
         None => String::new(),
     }
 }
@@ -1972,15 +2047,15 @@ pub fn card_oshi_choice_from_json(json: &str) -> Option<Vec<String>> {
 /// 担当も含めた人数 (枠より多いときは名前を並べきれないので、いつも数で言う)。
 fn card_face_caption(groups: &[CardFaceOshiGroup], names: &[&str], total: usize) -> Option<String> {
     let [group] = groups else { return None };
-    let caption = format!("{} 担当", names.join("・"));
+    let caption = trf("{names} 担当", &[("names", &names.join(tr("・")))]);
     if total <= names.len() && caption.chars().count() <= CARD_FACE_CAPTION_MAX_CHARS {
         return Some(caption);
     }
     let count = total.max(group.idol_ids.len());
     Some(if group.brand_label.is_empty() {
-        format!("{count}人 担当")
+        trf("{n}人 担当", &[("n", &count)])
     } else {
-        format!("{} {count}人 担当", group.brand_label)
+        trf("{brand} {n}人 担当", &[("brand", &group.brand_label), ("n", &count)])
     })
 }
 
@@ -1989,29 +2064,27 @@ fn card_face_more_line(folded: &[&CardOshiEntry]) -> Option<String> {
     if folded.is_empty() {
         return None;
     }
-    let head = "ほかに ";
     let mut names: Vec<&str> = Vec::new();
     for (i, o) in folded.iter().enumerate() {
         let mut trial = names.clone();
         trial.push(&o.name);
         let rest = folded.len() - (i + 1);
-        let line = format!("{head}{}", trial.join("・"));
-        let tail = if rest > 0 {
-            format!(" など{}人", folded.len())
+        let line = if rest > 0 {
+            trf("ほかに {names} など{n}人", &[("names", &trial.join(tr("・"))), ("n", &folded.len())])
         } else {
-            String::new()
+            trf("ほかに {names}", &[("names", &trial.join(tr("・")))])
         };
-        if char_len(&line) + char_len(&tail) > CARD_FACE_MORE_LINE_MAX_CHARS {
+        if char_len(&line) > CARD_FACE_MORE_LINE_MAX_CHARS {
             break;
         }
         names = trial;
     }
     Some(if names.is_empty() {
-        format!("ほかに {}人", folded.len())
+        trf("ほかに {n}人", &[("n", &folded.len())])
     } else if names.len() == folded.len() {
-        format!("{head}{}", names.join("・"))
+        trf("ほかに {names}", &[("names", &names.join(tr("・")))])
     } else {
-        format!("{head}{} など{}人", names.join("・"), folded.len())
+        trf("ほかに {names} など{n}人", &[("names", &names.join(tr("・"))), ("n", &folded.len())])
     })
 }
 
@@ -2347,9 +2420,9 @@ pub fn card_file_name(card: &ProducerCard) -> String {
         .collect();
     let ext = card_file_type_info().extension;
     if name.is_empty() {
-        format!("P名刺.{ext}")
+        trf("P名刺.{ext}", &[("ext", &ext)])
     } else {
-        format!("{name}のP名刺.{ext}")
+        trf("{name}のP名刺.{ext}", &[("name", &name), ("ext", &ext)])
     }
 }
 
@@ -3058,6 +3131,26 @@ mod tests {
         );
     }
 
+    #[test]
+    fn title_round_trips_and_is_optional() {
+        let mut inp = input();
+        inp.title = Some(CardTitle { kind: "song".into(), label: " Thank You! ".into(), rarity: "SR".into() });
+        let enc = encode_producer_card(&inp);
+        let back = decode_producer_card(&enc.url).unwrap();
+        assert_eq!(back.title, Some(CardTitle { kind: "song".into(), label: "Thank You!".into(), rarity: "SR".into() }));
+        assert_eq!(back, enc.card);
+        // 名刺 id と一緒でも読める。
+        inp.card_id = Some(producer_card_new_id("seed"));
+        let enc = encode_producer_card(&inp);
+        assert_eq!(decode_producer_card(&enc.url).unwrap().title.unwrap().rarity, "SR");
+        // 知らないレア度は載せない (中身に書かない = 古いアプリでも読める)。
+        inp.card_id = None;
+        inp.title = Some(CardTitle { kind: "song".into(), label: "x".into(), rarity: "LR".into() });
+        let enc = encode_producer_card(&inp);
+        assert_eq!(enc.card.title, None);
+        assert_eq!(base64url_decode(&producer_card_payload(&enc.card)).unwrap()[1] & FLAG_EXT, 0);
+    }
+
     fn input() -> ProducerCardInput {
         ProducerCardInput {
             name: "ふがP".into(),
@@ -3092,6 +3185,7 @@ mod tests {
             qr_url: None,
             show_brand_labels: false,
             ink: None,
+            title: None,
             card_id: None,
         }
     }

@@ -1,0 +1,29 @@
+{
+ "title": "曲「戴冠式は滅びの朝に」(アンティーカ) の追加",
+ "author": "Claude",
+ "source": [
+  "https://x.com/imassc_official/status/2126255208908935550 (2026-11-27 アンティーカの新曲としてゲーム内に追加)",
+  "derived:歌唱者はアンティーカの 5 人。release_date はゲーム実装日。title_kana は曲名から起こした読み (公式未確認)。作詞・作曲・編曲は公式に見つからず空欄"
+ ],
+ "songs": [
+  {
+   "id": "sc_戴冠式は滅びの朝に",
+   "title": "戴冠式は滅びの朝に",
+   "title_kana": "たいかんしきはほろびのあさに",
+   "brand_id": "sc",
+   "song_type": "unit",
+   "release_date": "2026-11-27",
+   "unit_id": "unit_アンティーカ",
+   "unit_name": "アンティーカ",
+   "singer_label": "アンティーカ（月岡恋鐘、田中摩美々、白瀬咲耶、三峰結華、幽谷霧子）",
+   "first_appearance_note": "シャイニーカラーズのゲーム内に追加",
+   "original_singers": [
+    "sc_月岡恋鐘",
+    "sc_田中摩美々",
+    "sc_白瀬咲耶",
+    "sc_三峰結華",
+    "sc_幽谷霧子"
+   ]
+  }
+ ]
+}

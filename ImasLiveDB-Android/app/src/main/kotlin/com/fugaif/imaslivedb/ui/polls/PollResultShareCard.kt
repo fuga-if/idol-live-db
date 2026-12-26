@@ -15,6 +15,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasFitText
 import com.fugaif.imaslivedb.ui.designsystem.ImasSelectionMark
 import com.fugaif.imaslivedb.ui.share.ShareCardCanvas
 import com.fugaif.imaslivedb.ui.share.ShareCardCapture
@@ -26,6 +27,7 @@ import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollEntryBrand
 import uniffi.imas_core.PollShareSet
 import uniffi.imas_core.PollShareImage
+import uniffi.imas_core.PollBrandTop
 import uniffi.imas_core.PollDigestBrand
 import uniffi.imas_core.PollShareSetInput
 import uniffi.imas_core.PollShareCommentPick
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,7 +68,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -78,6 +84,9 @@ import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.share.PosterShareScaffold
 import com.fugaif.imaslivedb.ui.share.ShareCardArtwork
 import com.fugaif.imaslivedb.ui.share.ShareCardRatio
@@ -168,10 +177,12 @@ fun PollShareSheet(
         // 名前を引く候補は、コメントを載せないとき (行の多い方) で集める。
         val built = pollShareSet(input)
         val rows = built.images.flatMap { it.card.podium + it.card.rest + it.digest.orEmpty().flatMap { b -> b.rows } }
+        // ブランド別 1 位は全員の絵を並べる (名前と絵は、そのブランドの画像の表彰台と同じ候補)。
+        val topIds = built.images.flatMap { it.brandTops.orEmpty().flatten() }.flatMap { it.entityIds }
         items = resolvePollShareItems(
             context = context,
-            ids = (rows.map { it.entityId } + listOfNotNull(pick?.comment?.entityId)).distinct(),
-            imageIds = built.images.flatMap { it.card.podium }.map { it.entityId }.toSet(),
+            ids = (rows.map { it.entityId } + topIds + listOfNotNull(pick?.comment?.entityId)).distinct(),
+            imageIds = (built.images.flatMap { it.card.podium }.map { it.entityId } + topIds).toSet(),
             candidates = candidates
         )
         selected = built.images.filter { it.selectedByDefault }.map { it.key }.toSet()
@@ -181,7 +192,7 @@ fun PollShareSheet(
         set = if (includesComment) pollShareSet(input.copy(comment = pick?.comment)) else built
     }
 
-    ShareCardSheet(title = "シェア", onDismiss = onDismiss) {
+    ShareCardSheet(title = L10n.Polls.share.resolve(), onDismiss = onDismiss) {
         val ready = set
         if (ready == null) {
             Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -217,7 +228,7 @@ fun PollShareSheet(
             }
         }
         ImasButton(
-            title = if (ready == null) "画像を準備中…" else pollShareButtonLabel(selected.size.toUInt()),
+            title = if (ready == null) L10n.Polls.resultSharePreparing.resolve() else pollShareButtonLabel(selected.size.toUInt()),
             onClick = {
                 val images = ready?.images?.filter { it.key in selected } ?: return@ImasButton
                 scope.launch {
@@ -225,7 +236,7 @@ fun PollShareSheet(
                     val bitmaps = images.mapNotNull { captures[it.key]?.toBitmap() }
                     isBusy = false
                     if (bitmaps.size != images.size) {
-                        Toast.makeText(context, "シェア画像の生成に失敗しました", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.Polls.resultShareFailedTitle.text(), Toast.LENGTH_SHORT).show()
                         return@launch
                     }
                     when (bitmaps.size) {
@@ -276,7 +287,7 @@ private fun PollShareTile(
 ) {
     Column(
         modifier
-            .clickable(onClickLabel = "$label の画像", onClick = onToggle)
+            .clickable(onClickLabel = L10n.Polls.resultShareImageA11y(label = label).resolve(), onClick = onToggle)
             .semantics { selected = isSelected },
         verticalArrangement = Arrangement.spacedBy(DS.sp2)
     ) {
@@ -352,12 +363,163 @@ private fun stubParts(ymd: String): Pair<String, String>? {
  * 画像: 投票結果のポスター。骨格は [PosterShareScaffold]、中身は 1〜3 位の表彰台 (2 位・1 位・3 位の順) と
  * 4 位以降の 2 列。票数は表彰台の名前の下と行末に刷る。焼き込む固定キャンバスなので色は固定色、文字は固定 sp。
  */
-/** シェアの画像 1 枚の絵。ブランド別のまとめはまとめの組み、ほかは表彰台のポスター。 */
+/** シェアの画像 1 枚の絵。ブランド別 1 位・ブランド別のまとめはそれぞれの組み、ほかは表彰台のポスター。 */
 @Composable
 private fun PollShareImageCard(image: PollShareImage, items: Map<String, PollResultShareItem>, size: ShareCardSize) {
     val digest = image.digest
-    if (digest != null) PollBrandDigestShareCard(image.card, digest, items, size)
+    val tops = image.brandTops
+    if (tops != null) PollBrandTopsShareCard(image.card, tops, items, size)
+    else if (digest != null) PollBrandDigestShareCard(image.card, digest, items, size)
     else PollResultShareCard(image.card, items, size)
+}
+
+/** ブランド別 1 位の字の大きさ。1 段に並ぶ数 (いちばん多い段) で決める。iOS と同じ値。 */
+private class BrandTopMetrics(columns: Int) {
+    val labelSize: Float
+    val nameSize: Float
+    val votesSize: Float
+
+    init {
+        val (label, name, votes) = when {
+            columns <= 2 -> Triple(15f, 20f, 36f)
+            columns == 3 -> Triple(13f, 16f, 30f)
+            columns == 4 -> Triple(12f, 14f, 26f)
+            else -> Triple(10f, 12f, 22f)
+        }
+        labelSize = label
+        nameSize = name
+        votesSize = votes
+    }
+
+    val labelHeight: Dp get() = (labelSize * 1.3f).dp
+    val votesHeight: Dp get() = (votesSize * 1.15f).dp
+    fun namesHeight(lines: Int): Dp = (nameSize * 1.25f * lines).dp
+
+    /** 絵を除いた枠の高さ (札・名前・票と、その間)。 */
+    fun textHeight(lines: Int): Dp = labelHeight + 16.dp + namesHeight(lines) + 2.dp + votesHeight
+}
+
+private val BRAND_TOP_SLOT_SPACING = 12.dp
+private val BRAND_TOP_ROW_SPACING = 18.dp
+
+/**
+ * 画像: ブランド別 1 位。ブランドの札・1 位の絵・名前・票を 1 つの枠にして、コアの決めた段で並べる。
+ * 絵は表彰台と同じ ([PollShareVisual])。同票の 1 位は 2 つの絵を斜めに重ね、名前を 2 行で出す。iOS と同じ組み。
+ */
+@Composable
+private fun PollBrandTopsShareCard(
+    card: PollResultCard,
+    /** 外側が段、内側が左からの並び。 */
+    rows: List<List<PollBrandTop>>,
+    items: Map<String, PollResultShareItem>,
+    size: ShareCardSize
+) {
+    val columns = (rows.maxOfOrNull { it.size } ?: 1).coerceAtLeast(1)
+    val metrics = remember(columns) { BrandTopMetrics(columns) }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    PosterShareScaffold(
+        palette = rememberShareCardPalette(seed = null),
+        width = size.widthUnits.dp,
+        height = size.heightUnits.dp,
+        kicker = card.kicker,
+        trailingKicker = card.imprint,
+        title = card.title,
+        titleSize = 38.sp,
+        subtitle = card.subtitle
+    ) {
+        // 題が 1 行か 2 行かで残りの高さが変わるので、測ってから絵の大きさを決める。
+        // 足の上の Spacer (重み 1) に余りを取られないよう重みを大きくし、足との間は下の余白で空ける。
+        BoxWithConstraints(
+            Modifier.weight(1000f).fillMaxWidth().padding(top = 20.dp, bottom = 22.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            val slotWidth = (maxWidth - BRAND_TOP_SLOT_SPACING * (columns - 1)) / columns
+            // その段の名前に要る行数。同票か、少し縮めても 1 行に収まらない名前があれば 2 行。
+            val lines = rows.map { row ->
+                val needsTwo = row.any { top ->
+                    top.entityIds.size > 1 || measurer.measure(
+                        items[top.entityIds.firstOrNull()]?.name.orEmpty(),
+                        style = TextStyle(fontSize = (metrics.nameSize * 0.9f).sp, fontWeight = FontWeight.Bold),
+                        maxLines = 1, softWrap = false, density = density
+                    ).size.width > with(density) { slotWidth.toPx() }
+                }
+                if (needsTwo) 2 else 1
+            }
+            val textHeight = lines.fold(0.dp) { sum, n -> sum + metrics.textHeight(n) }
+            val free = maxHeight - BRAND_TOP_ROW_SPACING * (rows.size - 1) - textHeight
+            val side = minOf(200.dp, slotWidth - 4.dp, free / rows.size.coerceAtLeast(1)).coerceAtLeast(40.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(BRAND_TOP_ROW_SPACING), horizontalAlignment = Alignment.CenterHorizontally) {
+                rows.forEachIndexed { index, row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(BRAND_TOP_SLOT_SPACING), verticalAlignment = Alignment.Top) {
+                        row.forEach { BrandTopSlot(it, items, slotWidth, side, lines[index], metrics) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrandTopSlot(
+    top: PollBrandTop,
+    items: Map<String, PollResultShareItem>,
+    width: Dp,
+    side: Dp,
+    lines: Int,
+    metrics: BrandTopMetrics
+) {
+    val empty = PollResultShareItem("", null)
+    val found = top.entityIds.map { items[it] ?: empty }
+    // 同票の 2 つはペアと同じ重ね方で描く。
+    val visual = if (found.size == 2) empty.copy(partners = found) else found.firstOrNull()
+    // 名前の行。同票の 2 つは 1 行ずつ、3 つ以上は 1 つ目と残りの数。
+    val names = if (found.size > 1) listOf(found[0].name, top.moreLabel ?: found[1].name) else listOf(found.firstOrNull()?.name.orEmpty())
+    Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(
+            Modifier.height(metrics.labelHeight),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                Modifier.width(4.dp).height((metrics.labelSize + 1f).dp)
+                    .background(rememberShareCardPalette(seed = BrandColors.hex(top.brandId)).accent)
+            )
+            ImasFitText(
+                top.label, style = TextStyle(fontSize = metrics.labelSize.sp, fontWeight = FontWeight.ExtraBold),
+                color = Color.White, maxLines = 1, minScale = 0.7f
+            )
+        }
+        Box(Modifier.padding(vertical = 8.dp)) { PollShareVisual(visual, side) }
+        Column(
+            Modifier.width(width).height(metrics.namesHeight(lines)),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            names.forEach { text ->
+                ImasFitText(
+                    text,
+                    style = TextStyle(
+                        fontSize = metrics.nameSize.sp, lineHeight = (metrics.nameSize * 1.25f).sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = Color.White, maxLines = if (names.size > 1) 1 else lines, minScale = 0.75f,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        Row(
+            Modifier.padding(top = 2.dp).height(metrics.votesHeight),
+            verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                "${top.voteCount}", fontSize = metrics.votesSize.sp, lineHeight = (metrics.votesSize * 1.15f).sp,
+                fontWeight = FontWeight.ExtraBold, color = Color.White
+            )
+            Text(
+                L10n.Polls.unitVotes.resolve(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 3.dp)
+            )
+        }
+    }
 }
 
 /** 画像: ブランド別のまとめ。ブランドごとに上位 3 つを 2 列に詰める (ブランドの印はブランド色の棒)。iOS と同じ組み。 */
@@ -493,7 +655,7 @@ private fun CommentBlock(comment: PollCardComment, items: Map<String, PollResult
             )
             if (voted != null) {
                 Text(
-                    "・ ${voted.name}に投票", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    L10n.Polls.resultShareVotedFor(name = voted.name).resolve(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                     color = Color.White.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
@@ -520,7 +682,7 @@ private fun PodiumSlot(row: PollCardRow, item: PollResultShareItem?, isFirst: Bo
         )
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${row.voteCount}", fontSize = if (isFirst) 26.sp else 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-            Text("票", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 3.dp))
+            Text(L10n.Polls.unitVotes.resolve(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 3.dp))
         }
     }
 }

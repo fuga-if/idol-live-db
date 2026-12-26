@@ -38,6 +38,9 @@ import com.fugaif.imaslivedb.ui.share.ProducerCardPrintImage
 import com.fugaif.imaslivedb.ui.share.ProducerCardPrintOshi
 import com.fugaif.imaslivedb.ui.share.ProducerCardPrintOshiGroup
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.ProducerCard
 import uniffi.imas_core.producerCardFace
 import com.fugaif.imaslivedb.ui.share.ProducerCardPrintPreview
@@ -82,8 +85,8 @@ fun ProducerCardPrintSheet(card: EncodedProducerCard, directory: ProducerCardDir
     // 裏の QR の中身と案内。
     val own = if (back == Back.OWN) c.qrUrl else null
     val backText = own ?: card.url
-    val backNote = own?.let { "読み取ると ${cardQrLinkView(it).display} が開きます。" }
-        ?: "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。"
+    val backNote = own?.let { L10n.ProducerCard.qrOpens(url = cardQrLinkView(it).display).resolve() }
+        ?: L10n.ProducerCard.printExchangeNote.resolve()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -91,12 +94,12 @@ fun ProducerCardPrintSheet(card: EncodedProducerCard, directory: ProducerCardDir
         containerColor = DS.bg
     ) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "紙に刷る")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.ProducerCard.printTitle.resolve())
             Column(
                 Modifier.padding(horizontal = DS.Space.screen),
                 verticalArrangement = Arrangement.spacedBy(DS.Space.section)
             ) {
-                ImasSection("表", style = ImasSectionHeaderStyle.SMALL) {
+                ImasSection(L10n.ProducerCard.sideFront.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                     ProducerCardPrintPreview(front) {
                         val image = faceFront
                         if (image != null) {
@@ -131,9 +134,9 @@ fun ProducerCardPrintSheet(card: EncodedProducerCard, directory: ProducerCardDir
                     }
                 }
                 ImasSection(
-                    "裏",
+                    L10n.ProducerCard.sideBack.resolve(),
                     style = ImasSectionHeaderStyle.SMALL,
-                    footer = "日付を刷るのは、記録の数がその時点のものだからです。書き出した画像はそのまま名刺の印刷に使えます (1638×990px)。"
+                    footer = L10n.ProducerCard.printFooter.resolve()
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                         if (backOptions.size > 1) {
@@ -143,9 +146,9 @@ fun ProducerCardPrintSheet(card: EncodedProducerCard, directory: ProducerCardDir
                                 onSelect = { back = it },
                                 label = {
                                     when (it) {
-                                        Back.FACE_BACK -> "自作の裏"
-                                        Back.EXCHANGE -> "交換用の QR"
-                                        Back.OWN -> "自分の QR"
+                                        Back.FACE_BACK -> L10n.ProducerCard.printFaceBack.text()
+                                        Back.EXCHANGE -> L10n.ProducerCard.qrExchange.text()
+                                        Back.OWN -> L10n.ProducerCard.qrOwn.text()
                                     }
                                 }
                             )
@@ -165,7 +168,7 @@ fun ProducerCardPrintSheet(card: EncodedProducerCard, directory: ProducerCardDir
                     }
                 }
                 ImasButton(
-                    title = "画像を書き出す", icon = Icons.Filled.Share, role = ImasButtonRole.PRIMARY,
+                    title = L10n.ProducerCard.imageExport.resolve(), icon = Icons.Filled.Share, role = ImasButtonRole.PRIMARY,
                     size = ImasButtonSize.LARGE, fillsWidth = true, isLoading = exporting,
                     onClick = {
                         exporting = true

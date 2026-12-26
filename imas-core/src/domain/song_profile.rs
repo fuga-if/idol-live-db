@@ -63,8 +63,15 @@ pub fn profile_texts(snap: &Snapshot, i: usize) -> Vec<String> {
     push(s.lyricist.as_deref());
     push(s.composer.as_deref());
     push(s.arranger.as_deref());
-    push(s.note.as_deref());
-    push(s.first_appearance_note.as_deref());
+    // 補足とメモは「ミリシタ 7 周年記念楽曲」のように数字の前後に空白があるので、空白を詰めた
+    // 綴りも足す (打つ人は「7周年」と詰めて打つ。畳み込みは空白を詰めない)。
+    for v in [s.note.as_deref(), s.first_appearance_note.as_deref()] {
+        push(v);
+        if let Some(v) = v.filter(|v| v.contains(char::is_whitespace)) {
+            let packed: String = v.chars().filter(|c| !c.is_whitespace()).collect();
+            push(Some(packed.as_str()));
+        }
+    }
     out
 }
 

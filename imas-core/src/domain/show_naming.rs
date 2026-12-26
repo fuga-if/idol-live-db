@@ -10,6 +10,7 @@
 /// ライブ名を丸ごと含む場合には効かない。効くのは末尾だけが重なる場合で、
 /// 「〜」「!!」「2nd」のような短い一致で公演名の頭を削らないための下限。
 use crate::domain::date_display::short_with_weekday;
+use crate::domain::display_language::{tr, trf};
 
 pub const MIN_OVERLAP_CHARS: usize = 4;
 
@@ -165,9 +166,9 @@ pub fn shows_group_title(event_name: &str, shows: &[(&str, &str)]) -> String {
             let days: Vec<String> = shows.iter().filter_map(|(name, _)| day_token(name)).collect();
             let distinct: std::collections::HashSet<&String> = days.iter().collect();
             let label = if days.len() == shows.len() && distinct.len() == days.len() {
-                days.join("・")
+                days.join(tr("・"))
             } else {
-                format!("{} 公演", shows.len())
+                trf("{n} 公演", &[("n", &shows.len())])
             };
             format!("{event_name} {label}")
         }

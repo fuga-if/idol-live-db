@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.data.db.dao
 
+import com.fugaif.imaslivedb.data.core.withDisplayNames
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
@@ -267,5 +268,8 @@ interface ProducerCardDao {
         WHERE s.id IN (:ids)
         """
     )
-    suspend fun showRows(ids: List<String>): List<ProducerCardShowRow>
+    suspend fun masterShowRows(ids: List<String>): List<ProducerCardShowRow>
+
+    /** 表示言語の名前にして返す。書き戻す画面では [masterShowRows] を使う。 */
+    suspend fun showRows(ids: List<String>): List<ProducerCardShowRow> = masterShowRows(ids).withDisplayNames()
 }

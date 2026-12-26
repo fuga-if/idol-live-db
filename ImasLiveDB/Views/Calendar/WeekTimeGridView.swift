@@ -17,7 +17,8 @@ struct WeekTimeGridView: View {
 
     private let cal = Calendar.current
     private let today = Calendar.current.startOfDay(for: Date())
-    private let weekdaySymbols = ["日", "月", "火", "水", "木", "金", "土"]
+    /// 日曜始まりの曜日 (表示する言語の 1 文字)。
+    private let weekdaySymbols = DisplayLocale.current.weekdaySymbols
 
     // MARK: - レイアウト定数
 
@@ -84,13 +85,13 @@ struct WeekTimeGridView: View {
 
     private var weekHeader: some View {
         HStack {
-            navButton(systemImage: "chevron.left", label: "前の週") { advanceWeek(-1) }
+            navButton(systemImage: "chevron.left", label: String(localized: L10n.Calendar.previousWeek)) { advanceWeek(-1) }
             Spacer()
             Text(weekRangeTitle)
                 .font(.imasDisplay(15, weight: .bold))
                 .foregroundStyle(DS.ink)
             Spacer()
-            navButton(systemImage: "chevron.right", label: "次の週") { advanceWeek(1) }
+            navButton(systemImage: "chevron.right", label: String(localized: L10n.Calendar.nextWeek)) { advanceWeek(1) }
         }
         .padding(.horizontal, DS.sp2)
     }
@@ -156,7 +157,7 @@ struct WeekTimeGridView: View {
 
     private func allDayLane(dayWidth: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            Text("終日")
+            Text(String(localized: L10n.Calendar.allDay))
                 .imasText(.micro)
                 .frame(width: Metric.gutterWidth)
             ForEach(weekDays, id: \.self) { date in
@@ -337,7 +338,7 @@ struct WeekTimeGridView: View {
     private func blockTitle(_ entry: CalendarEntry) -> String {
         switch entry {
         case .show(let row): return row.eventName
-        case .release(_, let songs): return songs.first?.title ?? "リリース"
+        case .release(_, let songs): return songs.first?.title ?? String(localized: L10n.Calendar.filterRelease)
         case .birthday(let idol, _): return idol.name
         case .staffBirthday(let staff, _): return staff.name
         case .anniversary(let ann, _): return ann.label

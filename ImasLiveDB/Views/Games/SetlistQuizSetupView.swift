@@ -20,29 +20,29 @@ struct SetlistQuizSetupView: View {
 
     var body: some View {
         ImasPage {
-            ImasSetupHeader(systemImage: "list.number", title: "セトリ当て",
-                            message: "公演のセトリの空欄に入る曲を 4 択で当てよう")
-            ImasSection("出題ブランド", style: .small, footer: "複数選択可 · 空=全ブランド対象",
-                       actionTitle: selectedBrandIds.isEmpty ? nil : "全てに戻す",
+            ImasSetupHeader(systemImage: "list.number", title: String(localized: L10n.Games.setlistTitle),
+                            message: String(localized: L10n.Games.setlistLead))
+            ImasSection(String(localized: L10n.Games.setupBrands), style: .small, footer: String(localized: L10n.Games.setupBrandsFooter),
+                       actionTitle: selectedBrandIds.isEmpty ? nil : String(localized: L10n.Games.setupBrandsReset),
                        onAction: selectedBrandIds.isEmpty ? nil : {
                            withAnimation(.easeInOut(duration: 0.15)) { selectedBrandIds = [] }
                        }) {
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds)
             }
-            ImasCandidateCount(count: Int(estimate.showCount), unit: "公演", label: "出題候補",
-                               note: "セトリが 6 曲以上ある公演から出します",
-                               isLoading: isEstimating, loadingText: "候補を計算中…")
+            ImasCandidateCount(count: Int(estimate.showCount), unit: String(localized: L10n.Games.unitShows), label: String(localized: L10n.Games.setupPool),
+                               note: String(localized: L10n.Games.setlistPoolNote),
+                               isLoading: isEstimating, loadingText: String(localized: L10n.Games.setupCounting))
             if !isEstimating && !canStart {
                 ImasNotice(kind: .warning,
-                           message: "このブランドには出題できる公演がありません。ブランドの選択を増やしてください。")
+                           message: String(localized: L10n.Games.setlistNeedMore))
             }
-            ImasButton(title: "スタート", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Games.setupStart), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("setlist_quiz_setup.start")
                 navigateToGame = true
             }
             .disabled(!canStart)
         }
-        .navigationTitle("セトリ当て")
+        .navigationTitle(String(localized: L10n.Games.setlistTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $navigateToGame) {
             SetlistQuizView(selectedBrandIds: selectedBrandIds)

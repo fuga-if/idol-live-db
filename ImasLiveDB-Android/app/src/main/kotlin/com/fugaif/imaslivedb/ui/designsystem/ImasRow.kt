@@ -80,6 +80,9 @@ import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.theme.penlight
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
 import androidx.compose.ui.text.font.FontWeight
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 
 // =============================================================================
 // 行 (docs/DESIGN_SYSTEM.md §5)。iOS `ImasRow.swift` の移植。
@@ -457,7 +460,7 @@ private fun ImasRowLeadingView(leading: ImasRowLeading, density: ImasRowDensity,
         }
         is ImasRowLeading.CardFace -> Box(Modifier.width(cardFaceLeadingWidth(density))) {
             ImasCardFace(
-                front = leading.url, label = "名刺の画像",
+                front = leading.url, label = L10n.Design.cardImageA11y.resolve(),
                 modifier = Modifier.width(density.avatarSize * 1.7f).padding(bottom = density.avatarSize * 0.2f)
             )
             leading.oshi?.let { oshi ->
@@ -615,7 +618,7 @@ fun ImasRankNumber(rank: Int, modifier: Modifier = Modifier) {
         maxLines = 1,
         modifier = modifier
             .width(ImasRankNumberWidth)
-            .semantics { contentDescription = "${rank}位" }
+            .semantics { contentDescription = L10n.Design.rankA11y(rank = rank).text() }
     )
 }
 
@@ -902,7 +905,7 @@ fun <T> ImasMenuRow(
                         { ImasSwatch(hex = seedOf(option), size = ImasSwatchSize.DOT, isDecorative = true) }
                     },
                     trailingIcon = if (option == selection) {
-                        { Icon(Icons.Filled.Check, contentDescription = "選択中", tint = DS.ink) }
+                        { Icon(Icons.Filled.Check, contentDescription = L10n.Design.selectedA11y.resolve(), tint = DS.ink) }
                     } else null,
                     onClick = {
                         open = false
@@ -970,9 +973,9 @@ fun ImasStepper(label: String, value: Int, onValueChange: (Int) -> Unit, range: 
         Modifier.background(DS.fill, RoundedCornerShape(DS.rControl(DS.Size.chip))),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StepperHalf(Icons.Filled.Remove, "$label を減らす", enabled = value > range.first) { change(value - step) }
+        StepperHalf(Icons.Filled.Remove, L10n.Design.stepperMinusA11y(label = label).resolve(), enabled = value > range.first) { change(value - step) }
         Box(Modifier.width(1.dp).height(18.dp).background(DS.line))
-        StepperHalf(Icons.Filled.Add, "$label を増やす", enabled = value < range.last) { change(value + step) }
+        StepperHalf(Icons.Filled.Add, L10n.Design.stepperPlusA11y(label = label).resolve(), enabled = value < range.last) { change(value + step) }
     }
 }
 
@@ -1022,7 +1025,7 @@ fun ImasActionRow(
             .fillMaxWidth()
             .imasRowTopDivider(DS.Space.rowH, position ?: LocalImasRowPosition.current)
             .imasRowPress(enabled = !isLoading, onClick = onClick)
-            .then(if (isLoading) Modifier.semantics { stateDescription = "処理中" } else Modifier)
+            .then(if (isLoading) Modifier.semantics { stateDescription = L10n.Design.buttonLoadingA11y.text() } else Modifier)
             .heightIn(min = DS.Size.touch)
             .padding(horizontal = DS.Space.rowH),
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
@@ -1071,9 +1074,9 @@ enum class ImasMarkKind {
 
     /** 読み上げ (押したら何が起きるか)。 */
     fun accessibilityLabel(isOn: Boolean): String = when (this) {
-        PICK -> if (isOn) "担当解除" else "担当に追加"
-        FAVORITE -> if (isOn) "お気に入りから外す" else "お気に入りにする"
-        OWNED -> if (isOn) "所有から外す" else "所有を記録"
+        PICK -> if (isOn) L10n.Design.markPickReleaseA11y.text() else L10n.Design.markPickAddA11y.text()
+        FAVORITE -> if (isOn) L10n.Design.markFavoriteOffA11y.text() else L10n.Design.markFavoriteOnA11y.text()
+        OWNED -> if (isOn) L10n.Design.markOwnedOffA11y.text() else L10n.Design.markOwnedOnA11y.text()
     }
 }
 
@@ -1110,7 +1113,8 @@ fun ImasMarkButton(
             bounce.animateTo(1f, ImasMotion.standard())
         }
     }
-    val label = kind.accessibilityLabel(isOn) + (count?.let { "、$it 人" } ?: "")
+    val action = kind.accessibilityLabel(isOn)
+    val label = count?.let { L10n.Design.markCountA11y(label = action, count = it.toInt()).resolve() } ?: action
     val tint = if (isOn) onColor else DS.ink3
     Row(
         modifier

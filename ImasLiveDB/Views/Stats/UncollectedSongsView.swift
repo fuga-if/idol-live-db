@@ -30,26 +30,26 @@ struct UncollectedSongsView: View {
                 summary(list)
                 if list.uncollectedCount == 0 {
                     ImasCard {
-                        ImasEmptyState(systemImage: "checkmark.seal", title: "コンプリート！",
-                                       message: "ここにある曲はすべて生で聴けています。")
+                        ImasEmptyState(systemImage: "checkmark.seal", title: String(localized: L10n.Stats.uncollectedComplete),
+                                       message: String(localized: L10n.Stats.uncollectedCompleteMessage))
                     }
                 } else {
                     if !list.performed.isEmpty {
-                        ImasSection("回収できる曲", count: "\(list.performed.count)曲", style: .small,
-                                    footer: "ライブで披露されたことのある曲です。披露の多い順。") {
+                        ImasSection(String(localized: L10n.Stats.uncollectedPerformed), count: String(localized: L10n.Stats.songCount(songs: list.performed.count)), style: .small,
+                                    footer: String(localized: L10n.Stats.uncollectedPerformedFooter)) {
                             songList(list.performed)
                         }
                     }
                     if !list.unperformed.isEmpty {
-                        ImasSection("まだ披露されていない曲", count: "\(list.unperformed.count)曲", style: .small,
-                                    footer: "リアルライブでまだ一度も披露されていない曲です。") {
+                        ImasSection(String(localized: L10n.Stats.uncollectedUnperformed), count: String(localized: L10n.Stats.songCount(songs: list.unperformed.count)), style: .small,
+                                    footer: String(localized: L10n.Stats.uncollectedUnperformedFooter)) {
                             songList(list.unperformed)
                         }
                     }
                 }
             } else if failed {
                 ImasCard {
-                    ImasEmptyState(.failed, title: "未回収曲を読み込めませんでした", message: "もう一度開いてください。")
+                    ImasEmptyState(.failed, title: String(localized: L10n.Stats.uncollectedFailed), message: String(localized: L10n.Stats.uncollectedFailedMessage))
                 }
             } else {
                 ImasInlineLoading()
@@ -71,14 +71,14 @@ struct UncollectedSongsView: View {
         let p = list.progress
         return VStack(alignment: .leading, spacing: DS.Space.gap) {
             ImasBoard(cells: [
-                .init(value: "\(p.collected)/\(p.total)", unit: "曲", label: "全曲（\(Self.percent(p.fraction))%）"),
-                .init(value: "\(p.performedCollected)/\(p.performedTotal)", unit: "曲",
-                      label: "披露済み（\(Self.percent(p.performedFraction))%）"),
+                .init(value: "\(p.collected)/\(p.total)", unit: String(localized: L10n.Stats.unitSongs), label: String(localized: L10n.Stats.uncollectedAllPercent(percent: Self.percent(p.fraction)))),
+                .init(value: "\(p.performedCollected)/\(p.performedTotal)", unit: String(localized: L10n.Stats.unitSongs),
+                      label: String(localized: L10n.Stats.uncollectedPerformedPercent(percent: Self.percent(p.performedFraction)))),
             ])
-            ImasNote("ユニットVer.・Game Size などの ver 違いは原曲にまとめて数えます。どれか 1 つを生で聴けば回収です。")
+            ImasNote(String(localized: L10n.Stats.uncollectedVariantsNote))
             if scope == .myPick {
                 // 担当のオリ曲の線引きはコア (`collection_dashboard` の pick_roots)。
-                ImasNote("担当がその曲の原曲を歌っているものを数えます。ソロVer. などの ver 違いだけで歌っている曲は入りません。")
+                ImasNote(String(localized: L10n.Stats.uncollectedMyPickNote))
             }
         }
     }
@@ -117,7 +117,7 @@ struct UncollectedSongsView: View {
             }
         )
         ImasRowDivider(inset: DS.Space.rowH)
-        ImasDisclosureRow(title: "ver違い", count: "\(item.variants.count)曲・すべて未回収", isExpanded: isExpanded)
+        ImasDisclosureRow(title: String(localized: L10n.Stats.variants), count: String(localized: L10n.Stats.variantsUncollected(count: item.variants.count)), isExpanded: isExpanded)
         if isExpanded.wrappedValue {
             ForEach(item.variants) { variant in
                 Button {
@@ -127,8 +127,8 @@ struct UncollectedSongsView: View {
                         song: variant.song,
                         playsPreview: false,
                         trailing: variant.playCount > 0
-                            ? .metric("\(variant.playCount)", unit: "回披露")
-                            : .badge(ImasBadge(text: "未披露", kind: .negative)),
+                            ? .metric("\(variant.playCount)", unit: String(localized: L10n.Stats.unitPerformed))
+                            : .badge(ImasBadge(text: String(localized: L10n.Stats.unperformed), kind: .negative)),
                         density: .compact
                     )
                 }
@@ -148,12 +148,12 @@ struct UncollectedSongsView: View {
     private var title: String {
         let name: String
         switch scope {
-        case .all: name = "全ブランド"
+        case .all: name = String(localized: L10n.Stats.scopeAllBrands)
         case let .brand(_, brandName, _): name = brandName
-        case .myPick: name = "担当のオリ曲"
+        case .myPick: name = String(localized: L10n.Stats.scopeMyPick)
         }
-        guard let list else { return "\(name)の未回収" }
-        return "\(name)の未回収 \(list.uncollectedCount)曲"
+        guard let list else { return String(localized: L10n.Stats.uncollectedTitle(name: name)) }
+        return String(localized: L10n.Stats.uncollectedTitleCount(name: name, count: list.uncollectedCount))
     }
 
     // MARK: - 読み込み
@@ -193,7 +193,7 @@ struct UncollectedFrequencyBadge: View {
         VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
             ImasBadge(text: item.frequencyLabel, kind: kind)
             if item.playCount > 0 {
-                ImasMetric(value: "\(item.playCount)", unit: "回披露", size: .small)
+                ImasMetric(value: "\(item.playCount)", unit: String(localized: L10n.Stats.unitPerformed), size: .small)
             }
         }
     }

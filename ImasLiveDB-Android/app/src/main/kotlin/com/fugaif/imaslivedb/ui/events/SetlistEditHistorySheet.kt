@@ -26,6 +26,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.edit.EditApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeSpec
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
@@ -68,7 +71,7 @@ fun SetlistEditHistorySheet(showId: String, showName: String, onDismiss: () -> U
             history = page.entries
             next = page.next
         } catch (e: Exception) {
-            error = "変更履歴の取得に失敗しました"
+            error = L10n.Community.recordHistoryFailed.text()
         }
     }
 
@@ -95,7 +98,7 @@ fun SetlistEditHistorySheet(showId: String, showName: String, onDismiss: () -> U
             verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
         ) {
             Text(
-                "セトリの編集履歴",
+                L10n.Events.menuSetlistHistory.resolve(),
                 style = ImasType.heading(17.sp, FontWeight.Bold),
                 color = DS.ink
             )
@@ -111,7 +114,7 @@ fun SetlistEditHistorySheet(showId: String, showName: String, onDismiss: () -> U
                 entries == null -> ImasInlineLoading()
                 entries.isEmpty() -> ImasEmptyState(
                     icon = Icons.Filled.History,
-                    title = "まだ編集されていません"
+                    title = L10n.Events.historyEmpty.resolve()
                 )
                 else -> {
                     // 相対時刻の言い回しはコア。一覧ぶんを 1 回で引く。
@@ -136,7 +139,7 @@ fun SetlistEditHistorySheet(showId: String, showName: String, onDismiss: () -> U
 @Composable
 private fun HistoryRow(h: EditApi.RecordHistoryEntry, time: String) {
     val badges = buildList {
-        if (h.reverted) add(ImasBadgeSpec("(差戻し済み)", kind = ImasBadgeKind.NEGATIVE))
+        if (h.reverted) add(ImasBadgeSpec(L10n.Community.recordHistoryReverted.resolve(), kind = ImasBadgeKind.NEGATIVE))
     }
     ImasCard {
         ImasRecordRow(
@@ -158,10 +161,10 @@ private fun HistoryRow(h: EditApi.RecordHistoryEntry, time: String) {
  * 色は操作ごとに変えない (§10.1)。差し戻しだけ `ImasBadgeKind.NEGATIVE` に当てる (iOS `EditFeedFormat.opBadgeKind` と同じ)。
  */
 private fun opLabel(op: String): String = when (op) {
-    "create" -> "追加"
-    "update", "replace" -> "更新"
-    "delete" -> "削除"
-    "revert" -> "差戻し"
-    "snapshot" -> "セトリ更新"
+    "create" -> L10n.Community.opCreate.text()
+    "update", "replace" -> L10n.Community.opUpdate.text()
+    "delete" -> L10n.Community.opDelete.text()
+    "revert" -> L10n.Community.opRevert.text()
+    "snapshot" -> L10n.Community.opSnapshot.text()
     else -> op
 }

@@ -38,7 +38,7 @@ struct PollShareSheet: View {
     private var cardSize: ShareCard.Size { ShareCard.portrait }
 
     var body: some View {
-        ShareCardSheet(title: "シェア", screenName: "poll_share") {
+        ShareCardSheet(title: String(localized: L10n.Polls.share), screenName: "poll_share") {
             VStack(alignment: .leading, spacing: DS.sp4) {
                 if let set {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.sp4), count: 2),
@@ -67,7 +67,7 @@ struct PollShareSheet: View {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 240)
                 }
                 ImasButton(
-                    title: set == nil ? "画像を準備中…" : pollShareButtonLabel(selectedCount: UInt32(selected.count)),
+                    title: set == nil ? String(localized: L10n.Polls.resultSharePreparing) : pollShareButtonLabel(selectedCount: UInt32(selected.count)),
                     systemImage: set == nil ? nil : "square.and.arrow.up",
                     role: .primary, size: .large
                 ) { share() }
@@ -75,10 +75,10 @@ struct PollShareSheet: View {
             }
         }
         .task { await load() }
-        .alert("シェア画像の生成に失敗しました", isPresented: $showRenderError) {
+        .alert(String(localized: L10n.Polls.resultShareFailedTitle), isPresented: $showRenderError) {
             Button("OK") {}
         } message: {
-            Text("もう一度試すか、アプリを再起動してください。")
+            Text(String(localized: L10n.Polls.resultShareFailedMessage))
         }
     }
 
@@ -95,9 +95,9 @@ struct PollShareSheet: View {
             return
         }
         AppAnalytics.tap("poll_share.share")
-        // 本文はお題名とタグだけ (URL は付けない。画像に結果が刷ってある)。
+        // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
         let brandsById = Dictionary(brands.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let text = sharePollResultText(title: poll.title, scopeBrandNames: poll.scopeBrandNames(brandsById))
+        let text = sharePollResultText(title: poll.title, description: poll.description, scopeBrandNames: poll.scopeBrandNames(brandsById))
         SystemShare.present(items: images.map { ShareCardImageSource($0) } + [text])
     }
 
@@ -139,6 +139,11 @@ struct PollShareSheet: View {
             let rows = image.card.podium + image.card.rest + (image.digest ?? []).flatMap(\.rows)
             for row in rows where !ids.contains(row.entityId) { ids.append(row.entityId) }
             imageIds.formUnion(image.card.podium.map(\.entityId))
+            // ブランド別 1 位は全員の絵を並べる (名前と絵は、そのブランドの画像の表彰台と同じ候補)。
+            for id in (image.brandTops ?? []).flatMap({ $0 }).flatMap(\.entityIds) {
+                if !ids.contains(id) { ids.append(id) }
+                imageIds.insert(id)
+            }
         }
         if let id = pick?.comment.entityId, !ids.contains(id) { ids.append(id) }
         items = await PollShareItems.resolve(ids: ids, imageIds: imageIds, target: poll.targetType)
@@ -187,23 +192,166 @@ private struct PollShareCommentToggle: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(pick.label)
-        .accessibilityValue(isOn ? "選択中" : "未選択")
+        .accessibilityValue(isOn ? String(localized: L10n.Polls.selected) : String(localized: L10n.Polls.unselected))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
-/// シェアの画像 1 枚の絵。ブランド別のまとめはまとめの組み、ほかは表彰台のポスター。
+/// シェアの画像 1 枚の絵。ブランド別 1 位・ブランド別のまとめはそれぞれの組み、ほかは表彰台のポスター。
 struct PollShareImageCard: View {
     let image: PollShareImage
     let items: [String: PollResultShareItem]
     var size: ShareCard.Size = ShareCard.portrait
 
     var body: some View {
-        if let digest = image.digest {
+        if let tops = image.brandTops {
+            PollBrandTopsShareCard(card: image.card, rows: tops, items: items, size: size)
+        } else if let digest = image.digest {
             PollBrandDigestShareCard(card: image.card, brands: digest, items: items, size: size)
         } else {
             PollResultShareCard(card: image.card, items: items, size: size)
         }
+    }
+}
+
+/// 画像: ブランド別 1 位。ブランドの札・1 位の絵・名前・票を 1 つの枠にして、コアの決めた段で並べる。
+/// 絵は表彰台と同じ (`PollShareVisual`)。同票の 1 位は 2 つの絵を斜めに重ね、名前を 2 行で出す。
+struct PollBrandTopsShareCard: View {
+    let card: PollResultCard
+    /// 外側が段、内側が左からの並び。
+    let rows: [[PollBrandTop]]
+    let items: [String: PollResultShareItem]
+    var size: ShareCard.Size = ShareCard.portrait
+
+    private static let slotSpacing: CGFloat = 12
+    private static let rowSpacing: CGFloat = 18
+
+    /// 1 段に並ぶ数 (いちばん多い段) で字の大きさを決める。
+    private struct Metrics {
+        let labelSize: CGFloat
+        let nameSize: CGFloat
+        let votesSize: CGFloat
+
+        init(columns: Int) {
+            switch columns {
+            case ...2: (labelSize, nameSize, votesSize) = (15, 20, 36)
+            case 3: (labelSize, nameSize, votesSize) = (13, 16, 30)
+            case 4: (labelSize, nameSize, votesSize) = (12, 14, 26)
+            default: (labelSize, nameSize, votesSize) = (10, 12, 22)
+            }
+        }
+
+        var labelHeight: CGFloat { (labelSize * 1.3).rounded(.up) }
+        var votesHeight: CGFloat { (votesSize * 1.15).rounded(.up) }
+        func namesHeight(lines: Int) -> CGFloat { (nameSize * 1.25 * CGFloat(lines)).rounded(.up) }
+        /// 絵を除いた枠の高さ (札・名前・票と、その間)。
+        func textHeight(lines: Int) -> CGFloat { labelHeight + 8 + 8 + namesHeight(lines: lines) + 2 + votesHeight }
+    }
+
+    private var columns: Int { max(rows.map(\.count).max() ?? 1, 1) }
+
+    var body: some View {
+        PosterShareScaffold(
+            palette: ShareCardPalette(seed: nil),
+            width: size.width, height: size.height,
+            kicker: card.kicker,
+            trailingKicker: card.imprint,
+            title: card.title,
+            titleSize: 38,
+            subtitle: card.subtitle
+        ) {
+            // 題が 1 行か 2 行かで残りの高さが変わるので、測ってから絵の大きさを決める。
+            GeometryReader { geo in
+                grid(in: geo.size)
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
+            .padding(.top, 20)
+            .layoutPriority(1)
+        }
+    }
+
+    private func grid(in area: CGSize) -> some View {
+        let metrics = Metrics(columns: columns)
+        let slotWidth = (area.width - Self.slotSpacing * CGFloat(columns - 1)) / CGFloat(columns)
+        let lines = rows.map { nameLines($0, width: slotWidth, metrics: metrics) }
+        let textHeight = lines.reduce(0) { $0 + metrics.textHeight(lines: $1) }
+        let free = area.height - Self.rowSpacing * CGFloat(rows.count - 1) - textHeight
+        let side = max(40, min(200, slotWidth - 4, free / CGFloat(max(rows.count, 1))))
+        return VStack(spacing: Self.rowSpacing) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                HStack(alignment: .top, spacing: Self.slotSpacing) {
+                    ForEach(row, id: \.brandId) { top in
+                        slot(top, width: slotWidth, side: side, lines: lines[index], metrics: metrics)
+                    }
+                }
+            }
+        }
+    }
+
+    /// その段の名前に要る行数。同票か、少し縮めても 1 行に収まらない名前があれば 2 行。
+    private func nameLines(_ row: [PollBrandTop], width: CGFloat, metrics: Metrics) -> Int {
+        let font = UIFont.systemFont(ofSize: metrics.nameSize * 0.9, weight: .bold)
+        let needsTwo = row.contains { top in
+            top.entityIds.count > 1 || (name(top.entityIds.first) as NSString).size(withAttributes: [.font: font]).width > width
+        }
+        return needsTwo ? 2 : 1
+    }
+
+    private func name(_ id: String?) -> String { id.flatMap { items[$0]?.name } ?? "" }
+
+    /// 名前の行。同票の 2 つは 1 行ずつ、3 つ以上は 1 つ目と残りの数。
+    private func nameTexts(_ top: PollBrandTop) -> [String] {
+        guard top.entityIds.count > 1 else { return [name(top.entityIds.first)] }
+        return [name(top.entityIds[0]), top.moreLabel ?? name(top.entityIds[1])]
+    }
+
+    private func visual(_ top: PollBrandTop) -> PollResultShareItem? {
+        let found = top.entityIds.map { items[$0] ?? PollResultShareItem(name: "", seed: nil) }
+        guard found.count == 2 else { return found.first }
+        var pair = PollResultShareItem(name: "", seed: nil)
+        pair.partners = found
+        return pair
+    }
+
+    private func slot(_ top: PollBrandTop, width: CGFloat, side: CGFloat, lines: Int, metrics: Metrics) -> some View {
+        let names = nameTexts(top)
+        return VStack(spacing: 0) {
+            HStack(spacing: 5) {
+                Rectangle()
+                    .fill(ShareCardPalette(seed: BrandColors.hex(for: top.brandId)).accent)
+                    .frame(width: 4, height: metrics.labelSize + 1)
+                Text(top.label)
+                    .font(.system(size: metrics.labelSize, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(height: metrics.labelHeight)
+            PollShareVisual(item: visual(top), side: side)
+                .padding(.vertical, 8)
+            VStack(spacing: 0) {
+                ForEach(Array(names.enumerated()), id: \.offset) { _, text in
+                    Text(text)
+                        .font(.system(size: metrics.nameSize, weight: .bold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(names.count > 1 ? 1 : lines)
+                        .minimumScaleFactor(0.75)
+                }
+            }
+            .frame(width: width, height: metrics.namesHeight(lines: lines), alignment: .top)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text("\(top.voteCount)")
+                    .font(.system(size: metrics.votesSize, weight: .heavy).width(.compressed).monospacedDigit())
+                    .foregroundStyle(.white)
+                Text(String(localized: L10n.Polls.unitVotes))
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            .padding(.top, 2)
+            .frame(height: metrics.votesHeight + 2)
+        }
+        .frame(width: width)
     }
 }
 
@@ -299,8 +447,8 @@ private struct PollShareTile<Card: View>: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(label) の画像")
-        .accessibilityValue(isSelected ? "選択中" : "未選択")
+        .accessibilityLabel(String(localized: L10n.Polls.resultShareImageA11y(label: label)))
+        .accessibilityValue(isSelected ? String(localized: L10n.Polls.selected) : String(localized: L10n.Polls.unselected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -420,7 +568,7 @@ struct PollResultShareCard: View {
                     .foregroundStyle(.white.opacity(0.7))
                     .lineLimit(1)
                 if let voted {
-                    Text("・ \(voted.name)に投票")
+                    Text(String(localized: L10n.Polls.resultShareVotedFor(name: voted.name)))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.5))
                         .lineLimit(1)
@@ -479,7 +627,7 @@ struct PollResultShareCard: View {
             Text("\(count)")
                 .font(.system(size: size, weight: .heavy).width(.compressed).monospacedDigit())
                 .foregroundStyle(.white)
-            Text("票")
+            Text(String(localized: L10n.Polls.unitVotes))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.6))
         }

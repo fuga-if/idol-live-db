@@ -38,6 +38,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -61,8 +64,14 @@ import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import uniffi.imas_core.relativeTimes
 
-private enum class ActivityTab(val label: String) {
-    SONG("曲"), IDOL("アイドル")
+private enum class ActivityTab {
+    SONG, IDOL;
+
+    val label: String
+        get() = when (this) {
+            SONG -> L10n.Tags.activityTabSong
+            IDOL -> L10n.Tags.activityTabIdol
+        }.text()
 }
 
 /** タグ付けの盛り上がり。「伸びてるタグ」「タグが急増中」「最近つけられたタグ」を
@@ -92,7 +101,7 @@ fun TagActivityScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("タグの動き") },
+                title = { Text(L10n.Nav.destinationTagActivity.resolve()) },
                 navigationIcon = { BackOrMeButton(onBack) }
             )
         }
@@ -104,7 +113,7 @@ fun TagActivityScreen(
             Box(Modifier.fillMaxSize().padding(padding)) {
                 ImasEmptyState(
                     icon = Icons.Filled.LocalFireDepartment,
-                    title = "まだ動きがありません",
+                    title = L10n.Tags.activityEmptyTitle.resolve(),
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
@@ -128,18 +137,18 @@ fun TagActivityScreen(
                     item {
                         ImasEmptyState(
                             icon = Icons.Filled.LocalFireDepartment,
-                            title = "まだ動きがありません",
+                            title = L10n.Tags.activityEmptyTitle.resolve(),
                             message = if (selectedDomain == CommunityApi.TagActivityDomain.SONG) {
-                                "曲にタグを付けると、ここに反映されます。"
+                                L10n.Tags.activityEmptySong.resolve()
                             } else {
-                                "アイドルにタグを付けると、ここに反映されます。"
+                                L10n.Tags.activityEmptyIdol.resolve()
                             }
                         )
                     }
                 } else {
                     if (trends.isNotEmpty()) {
                         item {
-                            ImasSection(title = "伸びてるタグ", style = ImasSectionHeaderStyle.SMALL) {
+                            ImasSection(title = L10n.Tags.activityTrending.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                                 ImasCardList(style = ImasCardListStyle.PANEL) {
                                     trends.forEachIndexed { idx, trend ->
                                         if (idx > 0) ImasRowDivider(inset = DS.sp4)
@@ -157,7 +166,7 @@ fun TagActivityScreen(
                     }
                     if (rises.isNotEmpty()) {
                         item {
-                            ImasSection(title = "タグが急増中", style = ImasSectionHeaderStyle.SMALL) {
+                            ImasSection(title = L10n.Tags.activityRising.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                                 ImasCardList(style = ImasCardListStyle.PANEL) {
                                     rises.forEachIndexed { idx, rise ->
                                         if (idx > 0) ImasRowDivider(inset = DS.sp4)
@@ -177,7 +186,7 @@ fun TagActivityScreen(
                     }
                     if (events.isNotEmpty()) {
                         item {
-                            ImasSection(title = "最近つけられたタグ", style = ImasSectionHeaderStyle.SMALL) {
+                            ImasSection(title = L10n.Tags.activityRecent.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                                 ImasCardList(style = ImasCardListStyle.PANEL) {
                                     events.forEachIndexed { index, event ->
                                         if (index > 0) ImasRowDivider(inset = DS.sp4)
@@ -215,8 +224,8 @@ private fun TrendRow(trend: CommunityApi.TagActivityTrend, rank: Int, onClick: (
             trailing = ImasRowTrailing.Custom {
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = Alignment.CenterVertically) {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-                        Text("直近${trend.recentCount}件", style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink)
-                        Text("累計${trend.totalCount}", style = ImasTextRole.META.style, color = ImasTextRole.META.color)
+                        Text(L10n.Tags.activityRecentCountPlain(n = trend.recentCount).resolve(), style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink)
+                        Text(L10n.Tags.activityTotalCountPlain(n = trend.totalCount).resolve(), style = ImasTextRole.META.style, color = ImasTextRole.META.color)
                     }
                     ImasRowChevron()
                 }
@@ -250,7 +259,7 @@ private fun RiseRow(
                         tint = DS.favorite,
                         modifier = Modifier.size(with(LocalDensity.current) { 11.sp.toDp() })
                     )
-                    Text("${rise.recentCount}件", style = ImasTextRole.BADGE.style, color = DS.favorite)
+                    Text(L10n.Tags.activityRiseCount(count = rise.recentCount).resolve(), style = ImasTextRole.BADGE.style, color = DS.favorite)
                 }
                 ImasRowChevron()
             }
@@ -274,7 +283,7 @@ private fun RecentRow(
             .imasRowPress(enabled = resolved, onClick = onClick)
             .alpha(if (resolved) 1f else 0.45f),
         leading = ImasRowLeading.Custom(width = 40.dp) { EntityLead(domain = event.domain, song = song, idol = idol) },
-        subtitle = "「${event.tagName}」タグが付きました",
+        subtitle = L10n.Tags.activityAttached(name = event.tagName).resolve(),
         trailing = ImasRowTrailing.Value(timeText)
     )
 }
@@ -290,6 +299,6 @@ private fun EntityLead(domain: CommunityApi.TagActivityDomain, song: Song?, idol
 }
 
 private fun entityName(domain: CommunityApi.TagActivityDomain, song: Song?, idol: Idol?): String = when (domain) {
-    CommunityApi.TagActivityDomain.SONG -> song?.title ?: "曲を読み込み中"
-    CommunityApi.TagActivityDomain.IDOL -> idol?.name ?: "アイドルを読み込み中"
+    CommunityApi.TagActivityDomain.SONG -> song?.title ?: L10n.Tags.activityLoadingSong.text()
+    CommunityApi.TagActivityDomain.IDOL -> idol?.name ?: L10n.Tags.activityLoadingIdol.text()
 }

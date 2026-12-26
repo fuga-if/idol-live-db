@@ -26,6 +26,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -67,7 +70,7 @@ fun ImasSetupHeader(icon: ImageVector, title: String, modifier: Modifier = Modif
 
 /** 候補の数の 2 つ目の指標 (「曲 + 歌手」のように軸が 2 つある出題のとき)。null の数は数えている途中。 */
 @Immutable
-data class ImasCandidateMetric(val count: Int?, val unit: String = "曲")
+data class ImasCandidateMetric(val count: Int?, val unit: String = L10n.Design.unitSongs.text())
 
 /**
  * 出題できる候補の数 (iOS `ImasCandidateCount`)。数えている間はくるくる、足りないときは注意の色。
@@ -83,9 +86,9 @@ data class ImasCandidateMetric(val count: Int?, val unit: String = "曲")
 fun ImasCandidateCount(
     count: Int?,
     modifier: Modifier = Modifier,
-    unit: String = "曲",
+    unit: String = L10n.Design.unitSongs.resolve(),
     minimum: Int? = null,
-    label: String = "出題できる候補",
+    label: String = L10n.Design.quizSetupCandidates.resolve(),
     secondary: ImasCandidateMetric? = null,
     note: String? = null,
     isLoading: Boolean = false,
@@ -157,7 +160,7 @@ fun ImasMeter(value: Int, total: Int, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = "$total 段中 $value 段" },
+            .clearAndSetSemantics { contentDescription = L10n.Design.stepsA11y(total = total, value = value).text() },
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         repeat(maxOf(total, 1)) { i ->

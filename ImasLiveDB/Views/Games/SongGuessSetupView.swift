@@ -18,17 +18,17 @@ enum SongGuessModeSetting: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .standard:  return "10回まで"
-        case .unlimited: return "回数なし"
-        case .timed:     return "30秒"
+        case .standard:  return String(localized: L10n.Games.songModeStandard)
+        case .unlimited: return String(localized: L10n.Games.songModeUnlimited)
+        case .timed:     return String(localized: L10n.Games.songModeTimed)
         }
     }
 
     var blurb: String {
         switch self {
-        case .standard:  return "10回のうちに当てる"
-        case .unlimited: return "当たるまで何回でも"
-        case .timed:     return "1回30秒。切れたら適当な曲で答える"
+        case .standard:  return String(localized: L10n.Games.songModeStandardNote)
+        case .unlimited: return String(localized: L10n.Games.songModeUnlimitedNote)
+        case .timed:     return String(localized: L10n.Games.songModeTimedNote)
         }
     }
 
@@ -45,7 +45,7 @@ enum SongGuessModeSetting: String, CaseIterable, Identifiable {
 /// 設定画面と結果画面に必ず出す。
 enum SongGuessCredit {
     static let title = "アイマス楽曲当てクイズ"
-    static let author = "famiellie さん"
+    static let author = "famiellie"
     static let url = URL(string: "https://famiellie.github.io/imas-song-quiz/")!
 }
 
@@ -73,31 +73,31 @@ struct SongGuessSetupView: View {
 
     var body: some View {
         ImasPage {
-            ImasSetupHeader(systemImage: "checklist", title: "曲当て",
-                            message: "曲名で答えると、正解と合っている項目が点灯します。ブランド・歌唱・初出年・作曲・作詞から当てよう")
+            ImasSetupHeader(systemImage: "checklist", title: String(localized: L10n.Games.songTitle),
+                            message: String(localized: L10n.Games.songLead))
             modeSection
-            ImasSection("出題ブランド", style: .small, footer: "正解に選ぶ曲のブランド · 答えるときは全曲から選べます",
-                        actionTitle: selectedBrandIds.isEmpty ? nil : "全てに戻す",
+            ImasSection(String(localized: L10n.Games.setupBrands), style: .small, footer: String(localized: L10n.Games.songBrandsFooter),
+                        actionTitle: selectedBrandIds.isEmpty ? nil : String(localized: L10n.Games.setupBrandsReset),
                         onAction: selectedBrandIds.isEmpty ? nil : {
                             withAnimation(.easeInOut(duration: 0.15)) { selectedBrandIds = [] }
                         }) {
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds)
             }
-            ImasCandidateCount(count: Int(estimate.songCount), unit: "曲", label: "出題候補",
-                               note: "カバー・リミックスは出しません",
-                               isLoading: isEstimating, loadingText: "候補を計算中…")
+            ImasCandidateCount(count: Int(estimate.songCount), unit: String(localized: L10n.Games.unitSongs), label: String(localized: L10n.Games.setupPool),
+                               note: String(localized: L10n.Games.songPoolNote),
+                               isLoading: isEstimating, loadingText: String(localized: L10n.Games.setupCounting))
             if !isEstimating && !canStart {
                 ImasNotice(kind: .warning,
-                           message: "このブランドには出題できる曲がありません。ブランドの選択を増やしてください。")
+                           message: String(localized: L10n.Games.songNeedMore))
             }
-            ImasButton(title: "スタート", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Games.setupStart), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("song_guess_setup.start_\(mode.rawValue)")
                 navigateToGame = true
             }
             .disabled(!canStart)
             creditSection
         }
-        .navigationTitle("曲当て")
+        .navigationTitle(String(localized: L10n.Games.songTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $navigateToGame) {
             SongGuessView(selectedBrandIds: selectedBrandIds, mode: mode)
@@ -116,7 +116,7 @@ struct SongGuessSetupView: View {
 
     private var modeSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
-            ImasSectionHeader(title: "遊び方", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Games.setupHowToPlay), tight: true)
             ImasChoiceCards(
                 choices: SongGuessModeSetting.allCases.map {
                     .init(value: $0, title: $0.label, systemImage: $0.systemImage, subtitle: $0.blurb)
@@ -135,14 +135,14 @@ struct SongGuessSetupView: View {
 
     /// 着想元のクレジット (押すと元のクイズを開く)。
     private var creditSection: some View {
-        ImasSection("着想元", style: .small) {
+        ImasSection(String(localized: L10n.Games.songCredit), style: .small) {
             ImasCardList {
                 Button {
                     AppAnalytics.tap("song_guess_setup.credit")
                     openURL(SongGuessCredit.url)
                 } label: {
                     ImasNavRow(title: SongGuessCredit.title,
-                               subtitle: "\(SongGuessCredit.author)のクイズを参考に作りました",
+                               subtitle: String(localized: L10n.Games.songCreditNote(name: SongGuessCredit.author)),
                                systemImage: "safari",
                                subtitleLineLimit: 2)
                 }

@@ -14,11 +14,13 @@ import UIKit
 
 extension SharePayload {
     /// お題そのもののシェア。開催中は誘い、終了後は結果の知らせ。締切を載せるかも書き方もコアが決める。
+    /// お題を立てた人の説明文も本文に添える。
     /// `scopeBrandNames` はブランド限定のお題の候補ブランドの略称で、終了後の文面の頭に付く。
     static func pollInvite(poll: Poll, scopeBrandNames: [String] = []) -> SharePayload {
         sharePollInvitePayload(
             pollId: poll.id,
             title: poll.title,
+            description: poll.description,
             endsAtEpochMs: Int64((poll.endsAt.timeIntervalSince1970 * 1000).rounded()),
             isActive: poll.isActive,
             // 締切の日付は端末の時刻帯で読む (その時点の UTC からのずれを渡す)。
@@ -90,7 +92,7 @@ struct SocialShareMenuItems: View {
             AppAnalytics.tap("\(analyticsKey).x")
             XPost.open(payload)
         } label: {
-            Label("X にポスト", systemImage: "paperplane")
+            Label(String(localized: L10n.Events.sharePostToX), systemImage: "paperplane")
         }
 
         if let imageURL {
@@ -99,11 +101,11 @@ struct SocialShareMenuItems: View {
                 let text = sharePayloadPlainText(payload: payload)
                 Task { await RemoteImageShare.present(imageURL: imageURL, text: text) }
             } label: {
-                Label("その他でシェア", systemImage: "square.and.arrow.up")
+                Label(String(localized: L10n.Events.shareOther), systemImage: "square.and.arrow.up")
             }
         } else {
             ShareLink(item: sharePayloadPlainText(payload: payload)) {
-                Label("その他でシェア", systemImage: "square.and.arrow.up")
+                Label(String(localized: L10n.Events.shareOther), systemImage: "square.and.arrow.up")
             }
         }
     }

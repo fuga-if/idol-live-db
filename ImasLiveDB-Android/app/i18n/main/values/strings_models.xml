@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/models.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- models.author.anonymous: 書いた人の名前が無いとき (ノート・コールガイドの編集) -->
+    <string name="models_author_anonymous">匿名</string>
+    <!-- models.banner.done: ライブのバナーの取り込みの結果 -->
+    <string name="models_banner_done">%1$d 件</string>
+    <!-- models.banner.done_added: ライブのバナーの取り込みの結果 -->
+    <string name="models_banner_done_added">%1$d 件 (新しく %2$d 件)</string>
+    <!-- models.banner.done_added_failed: ライブのバナーの取り込みの結果 -->
+    <string name="models_banner_done_added_failed">%1$d 件 (新しく %2$d 件)・取り込めなかった %3$d 件</string>
+    <!-- models.banner.done_failed: ライブのバナーの取り込みの結果 -->
+    <string name="models_banner_done_failed">%1$d 件・取り込めなかった %2$d 件</string>
+    <!-- models.banner.loading: ライブのバナーの取り込みの状態 -->
+    <string name="models_banner_loading">読み込み中…</string>
+    <!-- models.birthday: アイドルの誕生日 -->
+    <string name="models_birthday">%1$d月%2$d日</string>
+    <!-- models.call_emphasis.normal: コールの強さ -->
+    <string name="models_call_emphasis_normal">通常</string>
+    <!-- models.call_emphasis.optional: コールの強さ -->
+    <string name="models_call_emphasis_optional">おこのみで</string>
+    <!-- models.call_emphasis.performer_request: コールの強さ -->
+    <string name="models_call_emphasis_performer_request">演者要望</string>
+    <!-- models.call_sheet.checking: コール表の画像を読んでいる間 -->
+    <string name="models_call_sheet_checking">画像の字を確かめています…</string>
+    <!-- models.call_sheet.transcribing: コール表の画像を読んでいる間 -->
+    <string name="models_call_sheet_transcribing">ChatGPT が書き写しています…</string>
+    <!-- models.call_timing.after: コールのタイミング -->
+    <string name="models_call_timing_after">追っかけ</string>
+    <!-- models.call_timing.over: コールのタイミング -->
+    <string name="models_call_timing_over">同時</string>
+    <!-- models.card_field.attended: P名刺に載せる項目 -->
+    <string name="models_card_field_attended">参加した公演の一覧</string>
+    <!-- models.card_field.brand_labels: P名刺に載せる項目 -->
+    <string name="models_card_field_brand_labels">ブランド名</string>
+    <!-- models.card_field.links: P名刺に載せる項目 -->
+    <string name="models_card_field_links">リンク</string>
+    <!-- models.card_field.message: P名刺に載せる項目 -->
+    <string name="models_card_field_message">ひとこと</string>
+    <!-- models.card_field.next: P名刺に載せる項目 (次に行く公演) -->
+    <string name="models_card_field_next">次の現場</string>
+    <!-- models.card_field.show_count: P名刺に載せる項目 -->
+    <string name="models_card_field_show_count">参加公演数</string>
+    <!-- models.card_field.since: P名刺に載せる項目 (プロデューサー歴) -->
+    <string name="models_card_field_since">P歴</string>
+    <!-- models.card_field.song_count: P名刺に載せる項目 -->
+    <string name="models_card_field_song_count">回収曲数</string>
+    <!-- models.clap.back_beat: コールガイドの手拍子 -->
+    <string name="models_clap_back_beat">裏拍</string>
+    <!-- models.clap.four_on_floor: コールガイドの手拍子 -->
+    <string name="models_clap_four_on_floor">4つ打ち</string>
+    <!-- models.clap.no_call: コールガイドの手拍子 (声を出さない所) -->
+    <string name="models_clap_no_call">コールなし</string>
+    <!-- models.collect_filter.collected: 楽曲の絞り込みの「現地回収」 -->
+    <string name="models_collect_filter_collected">回収済のみ</string>
+    <!-- models.collect_filter.uncollected: 楽曲の絞り込みの「現地回収」 -->
+    <string name="models_collect_filter_uncollected">未回収のみ</string>
+    <!-- models.collection.performed: ライブで披露された曲のうち回収した数 -->
+    <string name="models_collection_performed">披露済み %1$d/%2$d（%3$d%%）</string>
+    <!-- models.edit.anonymous: 編集した人の表示名が無いとき -->
+    <string name="models_edit_anonymous">名無しのプロデューサー</string>
+    <!-- models.filter_title.events: 絞り込んだ一覧の題。label はブランド -->
+    <string name="models_filter_title_events">%1$sのライブ</string>
+    <!-- models.filter_title.events_year: 絞り込んだ一覧の題 -->
+    <string name="models_filter_title_events_year">%1$d年のライブ</string>
+    <!-- models.filter_title.idols: 絞り込んだ一覧の題。label はブランド・星座・属性・髪型 -->
+    <string name="models_filter_title_idols">%1$sのアイドル</string>
+    <!-- models.filter_title.idols_blood: 絞り込んだ一覧の題 (血液型) -->
+    <string name="models_filter_title_idols_blood">%1$s型のアイドル</string>
+    <!-- models.filter_title.idols_month: 絞り込んだ一覧の題 -->
+    <string name="models_filter_title_idols_month">%1$d月生まれのアイドル</string>
+    <!-- models.filter_title.idols_place: 絞り込んだ一覧の題 -->
+    <string name="models_filter_title_idols_place">%1$s出身のアイドル</string>
+    <!-- models.filter_title.shows_date: 絞り込んだ一覧の題 -->
+    <string name="models_filter_title_shows_date">%1$sの公演</string>
+    <!-- models.filter_title.shows_venue: 絞り込んだ一覧の題 -->
+    <string name="models_filter_title_shows_venue">%1$sでの公演</string>
+    <!-- models.filter_title.songs: 絞り込んだ一覧の題。label はブランド・曲の種類 -->
+    <string name="models_filter_title_songs">%1$sの楽曲</string>
+    <!-- models.filter_title.songs_creator: 絞り込んだ一覧の題。name は作詞・作曲・編曲した人 -->
+    <string name="models_filter_title_songs_creator">%1$sが関わった楽曲</string>
+    <!-- models.filter_title.songs_year: 絞り込んだ一覧の題 -->
+    <string name="models_filter_title_songs_year">%1$s年リリースの楽曲</string>
+    <!-- models.image_import.brand: 画像の一括取り込みの対象の種類 -->
+    <string name="models_image_import_brand">ブランド</string>
+    <!-- models.image_import.cleared: 画像の一括取り込みの状態 -->
+    <string name="models_image_import_cleared">カスタム画像を全削除しました</string>
+    <!-- models.image_import.fetching: 画像の一括取り込みの状態 -->
+    <string name="models_image_import_fetching">データ取得中...</string>
+    <!-- models.image_import.finished: 画像の一括取り込みの結果 -->
+    <string name="models_image_import_finished">完了: %1$d件成功, %2$d件失敗</string>
+    <!-- models.image_import.idol: 画像の一括取り込みの対象の種類 -->
+    <string name="models_image_import_idol">アイドル</string>
+    <!-- models.image_import.progress: 画像の一括取り込みの状態 -->
+    <string name="models_image_import_progress">%1$d/%2$d ダウンロード中...</string>
+    <!-- models.image_import.unit: 画像の一括取り込みの対象の種類 -->
+    <string name="models_image_import_unit">ユニット</string>
+    <!-- models.lyric_joiner.full: 歌詞の 2 行をつなぐときのメニュー -->
+    <string name="models_lyric_joiner_full">全角空白でくっつける</string>
+    <!-- models.lyric_joiner.half: 歌詞の 2 行をつなぐときのメニュー -->
+    <string name="models_lyric_joiner_half">半角空白でくっつける</string>
+    <!-- models.lyric_joiner.none: 歌詞の 2 行をつなぐときのメニュー -->
+    <string name="models_lyric_joiner_none">空白なしでくっつける</string>
+    <!-- models.lyrics_report.copied: 歌詞を報告する理由 -->
+    <string name="models_lyrics_report_copied">歌詞サイト・他サービスからの転載</string>
+    <!-- models.lyrics_report.other: 歌詞を報告する理由 -->
+    <string name="models_lyrics_report_other">その他</string>
+    <!-- models.lyrics_report.rights: 歌詞を報告する理由 -->
+    <string name="models_lyrics_report_rights">権利者としての削除の求め</string>
+    <!-- models.lyrics_report.wrong: 歌詞を報告する理由 -->
+    <string name="models_lyrics_report_wrong">歌詞の誤り</string>
+    <!-- models.mark.favorite: 自分の記録の印 -->
+    <string name="models_mark_favorite">お気に入り</string>
+    <!-- models.mark.note: 自分の記録の印 -->
+    <string name="models_mark_note">メモ</string>
+    <!-- models.mark.seat: 自分の記録の印 -->
+    <string name="models_mark_seat">座席</string>
+    <!-- models.mastery.heard: 習熟度の段の名前 (4 文字以内) -->
+    <string name="models_mastery_heard">聞いた</string>
+    <!-- models.mastery.learned: 習熟度の段の名前 (4 文字以内) -->
+    <string name="models_mastery_learned">覚えた</string>
+    <!-- models.mastery.mostly: 習熟度の段の名前 (4 文字以内) -->
+    <string name="models_mastery_mostly">だいたい</string>
+    <!-- models.mastery.perfect: 習熟度の段の名前 (4 文字以内) -->
+    <string name="models_mastery_perfect">完璧</string>
+    <!-- models.mastery.preset: 習熟度の段数を選ぶボタン -->
+    <string name="models_mastery_preset">%1$d段</string>
+    <!-- models.mastery.unset: 習熟度の段が付いていない -->
+    <string name="models_mastery_unset">未設定</string>
+    <!-- models.poll_rank.place: お題の順位 -->
+    <string name="models_poll_rank_place">第%1$d位</string>
+    <!-- models.poll_rank.winner: お題の順位 -->
+    <string name="models_poll_rank_winner">優勝</string>
+    <!-- models.poll_sort.created: お題の一覧の並び -->
+    <string name="models_poll_sort_created">作成日順</string>
+    <!-- models.poll_sort.deadline: お題の一覧の並び -->
+    <string name="models_poll_sort_deadline">締切日順</string>
+    <!-- models.poll_sort.remaining: お題の一覧の並び -->
+    <string name="models_poll_sort_remaining">残り日数順</string>
+    <!-- models.poll_sort.votes: お題の一覧の並び -->
+    <string name="models_poll_sort_votes">票数順</string>
+    <!-- models.reseed.failed: マイページの診断の「reseed 結果」 -->
+    <string name="models_reseed_failed">失敗: %1$s</string>
+    <!-- models.revert.already: 編集の差戻しの結果 -->
+    <string name="models_revert_already">スキップ (revert 済み)</string>
+    <!-- models.revert.conflict: 編集の差戻しの結果 -->
+    <string name="models_revert_conflict">スキップ (後続編集あり)</string>
+    <!-- models.revert.failed: 編集の差戻しの結果 -->
+    <string name="models_revert_failed">失敗</string>
+    <!-- models.revert.forbidden: 編集の差戻しの結果 -->
+    <string name="models_revert_forbidden">権限なし</string>
+    <!-- models.revert.not_applied: 編集の差戻しの結果 -->
+    <string name="models_revert_not_applied">未適用</string>
+    <!-- models.revert.not_found: 編集の差戻しの結果 -->
+    <string name="models_revert_not_found">対象なし</string>
+    <!-- models.revert.reverted: 編集の差戻しの結果 -->
+    <string name="models_revert_reverted">巻き戻し済み</string>
+    <!-- models.series.counts: CD シリーズの枚数と曲数 -->
+    <string name="models_series_counts">%1$d枚 / %2$d曲</string>
+    <!-- models.sync.idle: データの同期の状態 -->
+    <string name="models_sync_idle">待機中</string>
+    <!-- models.ticket_date.archive_end: 配信アーカイブを見られる最後の日 -->
+    <string name="models_ticket_date_archive_end">アーカイブ終了</string>
+    <!-- models.timeline_lane.live: 年表の段の名前 -->
+    <string name="models_timeline_lane_live">ライブ</string>
+    <!-- models.timeline_lane.milestone: 年表の段の名前 (サービス開始・アニメ放送など) -->
+    <string name="models_timeline_lane_milestone">節目</string>
+    <!-- models.timeline_lane.music: 年表の段の名前 -->
+    <string name="models_timeline_lane_music">楽曲</string>
+    <!-- models.timeline_lane.other: 年表の段の名前 (リリイベ・ラジオ・配信番組など) -->
+    <string name="models_timeline_lane_other">その他</string>
+    <!-- models.write.add_tag: 書き込みに失敗した操作の名前 -->
+    <string name="models_write_add_tag">マイタグの追加</string>
+    <!-- models.write.remove_tag: 書き込みに失敗した操作の名前 -->
+    <string name="models_write_remove_tag">マイタグの削除</string>
+</resources>

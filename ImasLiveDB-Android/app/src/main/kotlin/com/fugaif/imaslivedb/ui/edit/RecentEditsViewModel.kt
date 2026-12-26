@@ -8,6 +8,8 @@ import com.fugaif.imaslivedb.data.auth.shouldPromptLogin
 import com.fugaif.imaslivedb.data.edit.EditApi
 import com.fugaif.imaslivedb.data.edit.friendlyMessage
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -167,7 +169,7 @@ class RecentEditsViewModel(app: Application) : AndroidViewModel(app) {
                         )
                     EditApi.RevertOutcome.SKIPPED_CONFLICT ->
                         _uiState.value = _uiState.value.copy(
-                            errorMessage = "別のユーザーがこの後に編集したため取り消せませんでした。"
+                            errorMessage = L10n.Mypage.editsRevertConflict.text()
                         )
                     else -> {}
                 }
@@ -204,9 +206,9 @@ class RecentEditsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun errorText(e: Exception): String = when (e) {
-        is EditApi.ApiException.RateLimited -> "操作が多すぎます。しばらく待ってからお試しください。"
-        is EditApi.ApiException.NotAuthorized -> "ログインが必要です。"
-        is EditApi.ApiException.Banned -> "この操作は利用できません。"
-        else -> "読み込みに失敗しました。"
+        is EditApi.ApiException.RateLimited -> L10n.Community.editsTooMany.text()
+        is EditApi.ApiException.NotAuthorized -> L10n.Community.editsNeedSignIn.text()
+        is EditApi.ApiException.Banned -> L10n.Community.editsBanned.text()
+        else -> L10n.Community.editsLoadFailedShort.text()
     }
 }

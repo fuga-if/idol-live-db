@@ -215,18 +215,18 @@ final class NoteEditorWKWebView: WKWebView {
             }
         }
         let kinds = UIMenu(options: .displayInline, children: [
-            item("本文", "text.alignleft", on: bridge.block == "p") { $0.setBlock("p") },
-            item("大見出し", "textformat.size.larger", on: bridge.block == "h1") { $0.setBlock("h1") },
-            item("小見出し", "textformat.size.smaller", on: bridge.block == "h") { $0.setBlock("h") },
+            item(String(localized: L10n.Notes.formatBody), "text.alignleft", on: bridge.block == "p") { $0.setBlock("p") },
+            item(String(localized: L10n.Notes.formatHeadingLarge), "textformat.size.larger", on: bridge.block == "h1") { $0.setBlock("h1") },
+            item(String(localized: L10n.Notes.formatHeading), "textformat.size.smaller", on: bridge.block == "h") { $0.setBlock("h") },
         ])
         let canAlign = ["p", "h1", "h"].contains(bridge.block)
         let aligns = UIMenu(options: .displayInline, children: canAlign ? [
-            item("左寄せ", "text.alignleft", on: bridge.align.isEmpty) { $0.setAlign("") },
-            item("中央寄せ", "text.aligncenter", on: bridge.align == "center") { $0.setAlign("center") },
-            item("右寄せ", "text.alignright", on: bridge.align == "right") { $0.setAlign("right") },
+            item(String(localized: L10n.Notes.formatAlignLeft), "text.alignleft", on: bridge.align.isEmpty) { $0.setAlign("") },
+            item(String(localized: L10n.Notes.formatAlignCenter), "text.aligncenter", on: bridge.align == "center") { $0.setAlign("center") },
+            item(String(localized: L10n.Notes.formatAlignRight), "text.alignright", on: bridge.align == "right") { $0.setAlign("right") },
         ] : [])
-        let bold = item("太字", "bold", on: bridge.bold) { $0.toggleBold() }
-        return UIMenu(title: "書式", image: UIImage(systemName: "textformat"), children: [bold, kinds, aligns])
+        let bold = item(String(localized: L10n.Notes.formatBold), "bold", on: bridge.bold) { $0.toggleBold() }
+        return UIMenu(title: String(localized: L10n.Notes.formatTitle), image: UIImage(systemName: "textformat"), children: [bold, kinds, aligns])
     }
 }
 

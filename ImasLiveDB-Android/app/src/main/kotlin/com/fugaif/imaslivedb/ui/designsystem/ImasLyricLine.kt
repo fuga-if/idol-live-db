@@ -64,6 +64,9 @@ import com.fugaif.imaslivedb.data.lyrics.LyricClap
 import com.fugaif.imaslivedb.data.lyrics.LyricPartCast
 import com.fugaif.imaslivedb.data.lyrics.LyricPartMark
 import com.fugaif.imaslivedb.data.lyrics.colorsAt
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.LocalImasColors
@@ -128,7 +131,7 @@ fun ImasLyricLikeMark(seed: String?, modifier: Modifier = Modifier) {
     val theme = imasTheme(seed = seed)
     Icon(
         Icons.Filled.Favorite,
-        contentDescription = "ここ好き",
+        contentDescription = L10n.Songs.likeAdd.resolve(),
         tint = theme.accent,
         modifier = modifier.size(13.dp)
     )
@@ -142,7 +145,7 @@ fun ImasLyricTimeLabel(ms: Int?, isEmphasized: Boolean = false, modifier: Modifi
         style = ImasType.mono(12.sp, FontWeight.Medium),
         color = if (isEmphasized) DS.ink else DS.ink3,
         maxLines = 1,
-        modifier = modifier.semantics { contentDescription = ms?.let { "${format(it)} から" } ?: "時刻なし" }
+        modifier = modifier.semantics { contentDescription = ms?.let { L10n.Design.lyricFromA11y(time = format(it)).text() } ?: L10n.Design.lyricNoTimeA11y.text() }
     )
 }
 
@@ -182,7 +185,7 @@ fun ImasLikeHeatSeekBar(
         modifier
             .fillMaxWidth()
             .height(height)
-            .semantics { contentDescription = "ここ好きの多い場所" }
+            .semantics { contentDescription = L10n.Design.previewPeakA11y.text() }
     ) {
         val widthDp = maxWidth
         val widthPx = with(androidx.compose.ui.platform.LocalDensity.current) { widthDp.toPx() }
@@ -233,7 +236,7 @@ fun ImasLikeHeatSeekBar(
             peak?.let { p ->
                 Icon(
                     Icons.Filled.Favorite,
-                    contentDescription = "おすすめ地点",
+                    contentDescription = L10n.Design.previewPeakMarkA11y.resolve(),
                     tint = theme.accent,
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -474,7 +477,7 @@ fun ImasPlayerCallLine(
             .fillMaxWidth()
             .padding(start = DS.sp3)
             .semantics {
-                contentDescription = "コール $text"
+                contentDescription = L10n.Design.callA11y(text = text).text()
                 selected = isActive
             },
         horizontalArrangement = Arrangement.spacedBy(DS.sp2),
@@ -548,7 +551,8 @@ fun ImasPartNames(groups: List<List<String>>, modifier: Modifier = Modifier) {
     val shown = groups.filter { it.isNotEmpty() }
     if (shown.isEmpty()) return
     val text = shown.joinToString(" → ") { it.joinToString("・") }
-    val description = "歌唱 " + shown.joinToString("、つづいて ") { it.joinToString("、") }
+    val then = L10n.Design.partThenA11y.resolve()
+    val description = L10n.Design.partNamesA11y(names = shown.joinToString(then) { it.joinToString("、") }).resolve()
     Text(
         text,
         style = ImasType.text(12.sp),
@@ -669,7 +673,7 @@ fun ImasClapGlyph(clap: LyricClap?, modifier: Modifier = Modifier, isPlaceholder
             )
             isPlaceholderVisible -> Icon(
                 Icons.Filled.Add,
-                contentDescription = "手拍子を指定",
+                contentDescription = L10n.Songs.callClapSetA11y.resolve(),
                 tint = DS.ink3,
                 modifier = Modifier.size(12.dp)
             )
@@ -741,12 +745,12 @@ fun ImasCallRows(
                     )
                 }
                 if (call.isOverlapping && !call.isPenlight) {
-                    ImasBadge(text = "同時", kind = ImasBadgeKind.NEUTRAL)
+                    ImasBadge(text = L10n.Models.callTimingOver.resolve(), kind = ImasBadgeKind.NEUTRAL)
                 } else if (isMixed && !call.hasAnchor) {
-                    ImasBadge(text = "行末", kind = ImasBadgeKind.NEUTRAL)
+                    ImasBadge(text = L10n.Songs.callLineEnd.resolve(), kind = ImasBadgeKind.NEUTRAL)
                 }
                 if (call.stale) {
-                    ImasBadge(text = "ズレ", kind = ImasBadgeKind.ATTENTION)
+                    ImasBadge(text = L10n.Songs.callStaleBadge.resolve(), kind = ImasBadgeKind.ATTENTION)
                 }
             }
         }
@@ -780,7 +784,7 @@ fun ImasCallLegend(
             ImasChip(text = "${clap.symbol} ${clap.label}", style = ImasChipStyle.NEUTRAL)
         }
         if (showsOverTiming) {
-            ImasChip(text = "${CallTiming.OVER.label} 歌に被せる", style = ImasChipStyle.NEUTRAL)
+            ImasChip(text = L10n.Design.callOverLegend(label = CallTiming.OVER.label).resolve(), style = ImasChipStyle.NEUTRAL)
         }
     }
 }
@@ -943,7 +947,7 @@ private fun timelineBlock(
                         .width(6.dp)
                         .height(height - 12.dp)
                         .background(accent)
-                        .semantics { contentDescription = "歌い出しのつまみ" }
+                        .semantics { contentDescription = L10n.Design.timelineHandleA11y.text() }
                 )
             }
         }

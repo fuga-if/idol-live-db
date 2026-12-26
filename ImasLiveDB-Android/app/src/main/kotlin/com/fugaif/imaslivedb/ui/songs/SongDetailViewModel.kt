@@ -27,6 +27,8 @@ import uniffi.imas_core.SongDateRow
 import uniffi.imas_core.SongStreamLink
 import uniffi.imas_core.ShowWithEventNameRecord
 import com.fugaif.imaslivedb.data.local.localWrite
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 data class SongDetailUiState(
     val isLoading: Boolean = true,
@@ -246,7 +248,7 @@ class SongDetailViewModel : ViewModel() {
         val songId = currentSongId ?: return
         val module = appModule ?: return
         viewModelScope.launch {
-            val now = localWrite("お気に入りの切り替え") {
+            val now = localWrite(L10n.Songs.writeFavorite.text()) {
                 module.userMarkRepository.toggle(UserMark.SONG, songId, UserMark.FAVORITE)
             } ?: return@launch
             _uiState.value = _uiState.value.copy(isFavorite = now)
@@ -265,7 +267,7 @@ class SongDetailViewModel : ViewModel() {
         val module = appModule ?: return
         val brandId = _uiState.value.song?.brandId
         viewModelScope.launch {
-            val now = localWrite("カード所持の記録") {
+            val now = localWrite(L10n.Songs.writeCard.text()) {
                 module.userMarkRepository.toggle(UserMark.SONG, songId, UserMark.OWNED)
             } ?: return@launch
             val ownedIds = module.userMarkRepository.ownedSongIds()

@@ -54,6 +54,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.components.signInWithFeedback
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -253,9 +255,9 @@ fun ImasStateContainer(
             ImasContentState.Empty -> empty()
             is ImasContentState.Failed -> ImasEmptyState(
                 ImasEmptyStateKind.FAILED,
-                title = "読み込めませんでした",
-                message = state.message ?: "通信状況を確かめて、もう一度試してください。",
-                actionTitle = if (onRetry == null) null else "もう一度",
+                title = L10n.Design.loadFailedTitle.resolve(),
+                message = state.message ?: L10n.Design.loadFailedMessage.resolve(),
+                actionTitle = if (onRetry == null) null else L10n.Design.loadFailedAction.resolve(),
                 onAction = onRetry
             )
         }
@@ -344,8 +346,8 @@ fun ImasNotice(
 @Composable
 fun ImasSignInPrompt(
     modifier: Modifier = Modifier,
-    message: String = "投稿・投票にはログインが必要です",
-    buttonTitle: String = "ログイン"
+    message: String = L10n.Common.signInPromptMessage.resolve(),
+    buttonTitle: String = L10n.Common.actionLogin.resolve()
 ) {
     val context = LocalContext.current
     val auth = remember(context) { AppModule.from(context).authService }
@@ -393,7 +395,7 @@ fun ImasSignInPrompt(
  * Scaffold の bottomBar などに置く。文言は 1 行、右に [actionTitle] の押せる語。
  */
 @Composable
-fun ImasUndoBar(label: String, onUndo: () -> Unit, actionTitle: String = "元に戻す") {
+fun ImasUndoBar(label: String, onUndo: () -> Unit, actionTitle: String = L10n.Design.undo.resolve()) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = DS.sp5).padding(bottom = DS.sp4)
             .background(DS.sys, RoundedCornerShape(DS.rMD))
@@ -420,7 +422,7 @@ fun ImasUndoBar(label: String, onUndo: () -> Unit, actionTitle: String = "元に
 @Composable
 fun ImasSavingOverlay(
     isSaving: Boolean,
-    label: String = "保存中",
+    label: String = L10n.Common.statusSaving.resolve(),
     progress: Double? = null,
     blocksInteraction: Boolean = true
 ) {
@@ -466,7 +468,7 @@ fun ImasSavingOverlay(
  * [message] が null の間は出ない。閉じると [onDismiss] (呼び出し側が message を null に戻す)。
  */
 @Composable
-fun ImasErrorAlert(message: String?, onDismiss: () -> Unit, title: String = "保存できませんでした") {
+fun ImasErrorAlert(message: String?, onDismiss: () -> Unit, title: String = L10n.Design.saveFailed.resolve()) {
     if (message == null) return
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -509,7 +511,7 @@ fun ImasChoiceDialog(
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
     message: String? = null,
-    dismissTitle: String = "キャンセル"
+    dismissTitle: String = L10n.Common.actionCancel.resolve()
 ) {
     if (!isPresented) return
     AlertDialog(
@@ -547,9 +549,9 @@ fun ImasTwoFieldTextInputDialog(
     message: String? = null,
     initialValue1: String = "",
     initialValue2: String = "",
-    label1: String = "タイトル",
-    label2: String = "ひとこと (なくてもよい)",
-    dismissTitle: String = "やめる"
+    label1: String = L10n.Songs.editTitle.resolve(),
+    label2: String = L10n.Playlists.publishCommentPrompt.resolve(),
+    dismissTitle: String = L10n.Design.tierCancel.resolve()
 ) {
     var text1 by remember(title) { mutableStateOf(initialValue1) }
     var text2 by remember(title) { mutableStateOf(initialValue2) }
@@ -600,9 +602,9 @@ fun ImasConfirmDestructive(
     isPresented: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    actionTitle: String = "削除",
+    actionTitle: String = L10n.Design.delete.resolve(),
     message: String? = null,
-    dismissTitle: String = "キャンセル",
+    dismissTitle: String = L10n.Common.actionCancel.resolve(),
     @Suppress("UNUSED_PARAMETER") style: ImasConfirmDestructiveStyle = ImasConfirmDestructiveStyle.CONFIRMATION_DIALOG
 ) {
     if (!isPresented) return
@@ -634,8 +636,8 @@ fun ImasTextInputDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
     initialValue: String = "",
-    label: String = "名前",
-    dismissTitle: String = "やめる"
+    label: String = L10n.Songs.filterName.resolve(),
+    dismissTitle: String = L10n.Design.tierCancel.resolve()
 ) {
     var text by remember(title) { mutableStateOf(initialValue) }
     AlertDialog(

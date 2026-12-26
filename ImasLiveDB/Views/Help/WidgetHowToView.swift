@@ -14,8 +14,8 @@ struct WidgetHowToView: View {
 
             ImasCard {
                 ImasStepList(steps: [
-                    .init(title: "アプリで担当に画像を追加",
-                          detail: "アイドル詳細 → プロフィール下の「ギャラリー」→「追加」から、好きな画像を何枚でも入れられます。先頭の1枚がアイコンになります。") {
+                    .init(title: String(localized: L10n.Help.widgetStepImageTitle),
+                          detail: String(localized: L10n.Help.widgetStepImageDetail)) {
                         addImageArt
                     },
                 ], startIndex: 1)
@@ -23,8 +23,8 @@ struct WidgetHowToView: View {
 
             ImasCard {
                 ImasStepList(steps: [
-                    .init(title: "ホーム画面にウィジェットを追加",
-                          detail: "ホーム画面の何もない所を長押し → 左上の「＋」をタップ。") {
+                    .init(title: String(localized: L10n.Help.widgetStepAddTitle),
+                          detail: String(localized: L10n.Help.widgetStepAddDetail)) {
                         homeAddArt
                     },
                 ], startIndex: 2)
@@ -32,8 +32,8 @@ struct WidgetHowToView: View {
 
             ImasCard {
                 ImasStepList(steps: [
-                    .init(title: "「担当」で検索して選ぶ",
-                          detail: "ウィジェット一覧で「担当」と検索。「担当の画像（タップで切替）」と「（タップでアプリ）」の2種類があります。好きな方を追加。") {
+                    .init(title: String(localized: L10n.Help.widgetStepSearchTitle),
+                          detail: String(localized: L10n.Help.widgetStepSearchDetail)) {
                         searchArt
                     },
                 ], startIndex: 3)
@@ -41,8 +41,8 @@ struct WidgetHowToView: View {
 
             ImasCard {
                 ImasStepList(steps: [
-                    .init(title: "どのアイドルを出すか選ぶ",
-                          detail: "置いたウィジェットを長押し →「ウィジェットを編集」→ アイドルを選択。画像を入れた担当が候補に出ます。") {
+                    .init(title: String(localized: L10n.Help.widgetStepPickTitle),
+                          detail: String(localized: L10n.Help.widgetStepPickDetail)) {
                         editArt
                     },
                 ], startIndex: 4)
@@ -50,8 +50,8 @@ struct WidgetHowToView: View {
 
             ImasCard {
                 ImasStepList(steps: [
-                    .init(title: "タップで次の画像へ",
-                          detail: "「タップで切替」版はタップするたびに次の画像にローテーション。放っておいても30分ごとに自動で切り替わります。「タップでアプリ」版はタップでアプリが開きます。") {
+                    .init(title: String(localized: L10n.Help.widgetStepTapTitle),
+                          detail: String(localized: L10n.Help.widgetStepTapDetail)) {
                         tapArt
                     },
                 ], startIndex: 5)
@@ -59,7 +59,7 @@ struct WidgetHowToView: View {
 
             tips
         }
-        .navigationTitle("担当ウィジェットの使い方")
+        .navigationTitle(String(localized: L10n.Help.widgetTitle))
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("widget_how_to")
     }
@@ -70,8 +70,8 @@ struct WidgetHowToView: View {
         VStack(spacing: DS.Space.gap) {
             phoneFrame { imageFill }
                 .frame(width: 120, height: 120)
-            Text("推しの画像をホーム画面に").imasText(.cardTitle)
-            Text("自分でアプリに入れた画像だけを表示します。版権画像は使いません。")
+            Text(String(localized: L10n.Help.widgetLead)).imasText(.cardTitle)
+            Text(String(localized: L10n.Help.widgetLeadDetail))
                 .imasText(.note)
                 .multilineTextAlignment(.center)
         }
@@ -82,8 +82,8 @@ struct WidgetHowToView: View {
     private var tips: some View {
         ImasCard {
             VStack(alignment: .leading, spacing: DS.Space.gap) {
-                Label("画像を足した・消した時は、アプリを一度開くとウィジェットも更新されます。", systemImage: "arrow.triangle.2.circlepath")
-                Label("ロック画面ウィジェットは仕様上フルカラー写真を出せません（ホーム画面向けの機能です）。", systemImage: "lock.iphone")
+                Label(String(localized: L10n.Help.widgetTipRefresh), systemImage: "arrow.triangle.2.circlepath")
+                Label(String(localized: L10n.Help.widgetTipLock), systemImage: "lock.iphone")
             }
             .imasText(.note)
         }
@@ -148,7 +148,7 @@ struct WidgetHowToView: View {
         VStack(spacing: DS.Space.rowGap) {
             HStack(spacing: DS.Space.gap) {
                 Image(systemName: "magnifyingglass").foregroundStyle(DS.ink2)
-                Text("担当").imasText(.value)
+                Text(String(localized: L10n.Common.myPick)).imasText(.value)
                 Spacer()
             }
             // 検索欄の実形状を模した図解。
@@ -167,7 +167,7 @@ struct WidgetHowToView: View {
             Image(systemName: "arrow.right").foregroundStyle(DS.ink3)
             HStack(spacing: DS.Space.gap) {
                 Image(systemName: "slider.horizontal.3")
-                Text("編集").imasText(.chip)
+                Text(String(localized: L10n.Common.actionEdit)).imasText(.chip)
             }
             // 編集ボタンの実形状を模した図解。
             .padding(.horizontal, DS.Space.rowGap).padding(.vertical, DS.Space.gap)

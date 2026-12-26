@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import com.fugaif.imaslivedb.data.spotify.SpotifyException
 import com.fugaif.imaslivedb.data.spotify.SpotifyService
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
@@ -102,18 +104,18 @@ fun SpotifyExportSheet(name: String, songs: List<SpotifyExportSong>, onDismiss: 
     ) {
         ImasFormBackdrop {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
-                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { job?.cancel(); onDismiss() }), title = "Spotify に書き出す")
+                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { job?.cancel(); onDismiss() }), title = L10n.Playlists.spotifyTitle.resolve())
                 when (val p = phase) {
                     ExportPhase.Idle -> if (state.isConnected) {
-                        ImasListSection(footer = "非公開のプレイリストとして作ります。") {
-                            ImasValueRow(key = "プレイリスト名", value = name)
-                            ImasValueRow(key = "曲", value = "${songs.size} 曲", monospaced = true)
+                        ImasListSection(footer = L10n.Playlists.spotifyPrivateNote.resolve()) {
+                            ImasValueRow(key = L10n.Playlists.spotifyName.resolve(), value = name)
+                            ImasValueRow(key = L10n.Playlists.spotifySongs.resolve(), value = L10n.Playlists.spotifySongCount(n = songs.size).resolve(), monospaced = true)
                             StartButton { start() }
                         }
                     } else {
-                        ImasListSection(footer = "自分の Spotify アカウントで作った「アプリ」の Client ID を使います。最初の 1 回だけ設定が要ります。") {
+                        ImasListSection(footer = L10n.Playlists.spotifyClientNote.resolve()) {
                             ImasNavRow(
-                                title = "Spotify と連携する",
+                                title = L10n.Playlists.spotifyConnect.resolve(),
                                 icon = Icons.AutoMirrored.Filled.QueueMusic,
                                 onClick = { phase = ExportPhase.Setup },
                             )
@@ -121,20 +123,20 @@ fun SpotifyExportSheet(name: String, songs: List<SpotifyExportSong>, onDismiss: 
                     }
                     // 連携の案内をシートの中で出す。ログインを終えて戻ると、ここで始められる。
                     ExportPhase.Setup -> if (state.isConnected) {
-                        ImasListSection(footer = "非公開のプレイリストとして作ります。") {
-                            ImasValueRow(key = "プレイリスト名", value = name)
+                        ImasListSection(footer = L10n.Playlists.spotifyPrivateNote.resolve()) {
+                            ImasValueRow(key = L10n.Playlists.spotifyName.resolve(), value = name)
                             StartButton { start() }
                         }
                     } else {
                         SpotifySettingsContent()
                     }
-                    is ExportPhase.Running -> ImasListSection("Spotify で曲を探しています") {
+                    is ExportPhase.Running -> ImasListSection(L10n.Playlists.spotifySearching.resolve()) {
                         Column(
                             Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapLoose),
                             verticalArrangement = Arrangement.spacedBy(DS.Space.gap),
                         ) {
                             ImasProgressBar(fraction = if (p.total == 0) 0.0 else p.done.toDouble() / p.total)
-                            ImasText("${p.done} / ${p.total} 曲", role = ImasTextRole.META)
+                            ImasText(L10n.Playlists.spotifyProgress(done = p.done, total = p.total).resolve(), role = ImasTextRole.META)
                         }
                     }
                     is ExportPhase.Finished -> Finished(p.result, songs) { url ->
@@ -143,7 +145,7 @@ fun SpotifyExportSheet(name: String, songs: List<SpotifyExportSong>, onDismiss: 
                     is ExportPhase.Failed -> ImasListSection {
                         ImasNotice(
                             kind = ImasNoticeKind.ERROR,
-                            title = "書き出せませんでした",
+                            title = L10n.Playlists.spotifyFailed.resolve(),
                             message = p.message,
                             modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
                         )
@@ -151,7 +153,7 @@ fun SpotifyExportSheet(name: String, songs: List<SpotifyExportSong>, onDismiss: 
                             StartButton { start() }
                         } else {
                             ImasNavRow(
-                                title = "Spotify にログインし直す",
+                                title = L10n.Playlists.spotifyReconnect.resolve(),
                                 icon = Icons.AutoMirrored.Filled.QueueMusic,
                                 onClick = { phase = ExportPhase.Setup },
                             )
@@ -166,7 +168,7 @@ fun SpotifyExportSheet(name: String, songs: List<SpotifyExportSong>, onDismiss: 
 @Composable
 private fun StartButton(onClick: () -> Unit) {
     ImasButton(
-        title = "Spotify に書き出す",
+        title = L10n.Playlists.spotifyTitle.resolve(),
         onClick = onClick,
         modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
         icon = Icons.Filled.IosShare,
@@ -184,7 +186,7 @@ private fun Finished(result: SpotifyService.ExportResult, songs: List<SpotifyExp
         )
         result.playlistUrl?.let { url ->
             ImasButton(
-                title = "Spotify で開く",
+                title = L10n.Playlists.spotifyOpen.resolve(),
                 onClick = { open(url) },
                 modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
                 icon = Icons.AutoMirrored.Filled.OpenInNew,
@@ -197,9 +199,9 @@ private fun Finished(result: SpotifyService.ExportResult, songs: List<SpotifyExp
         val missing = result.missingSongIds.toSet()
         val titles = songs.filter { it.songId in missing }.distinctBy { it.songId }
         ImasListSection(
-            "見つからなかった曲",
+            L10n.Playlists.spotifyMissing.resolve(),
             count = "${titles.size}",
-            footer = "Spotify で配信されていないか、名義が違って見分けられなかった曲です。",
+            footer = L10n.Playlists.spotifyMissingNote.resolve(),
         ) {
             titles.forEach {
                 ImasText(it.title, role = ImasTextRole.ROW_LABEL, modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap))

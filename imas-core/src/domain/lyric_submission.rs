@@ -14,6 +14,8 @@
 //! - 半角カナ (U+FF61〜U+FF9F) は整えるときに全角へ直す ([`fold_halfwidth_kana`])。表記どおりの
 //!   歌詞に半角カナは無く、入ってくるのは入力や読み取りの癖なので、弾かずに直す (2026-10-11 オーナー判断)。
 
+use crate::domain::display_language::{tr, trf};
+
 /// 1 曲の本文の上限 (UTF-16)。長い全体曲でも 3,000 字ほど。
 pub const MAX_CHARS: u32 = 8000;
 /// 1 曲の行数の上限 (空行を含む)。
@@ -47,16 +49,16 @@ pub fn blocks_submit(issue: &LyricSubmissionIssue) -> bool {
 
 pub fn issue_message(issue: &LyricSubmissionIssue) -> String {
     match issue {
-        LyricSubmissionIssue::Empty => "歌詞を入力してください。".into(),
-        LyricSubmissionIssue::TooLong { max } => format!("{max} 字までです。"),
-        LyricSubmissionIssue::TooManyLines { max } => format!("{max} 行までです。"),
+        LyricSubmissionIssue::Empty => tr("歌詞を入力してください。").into(),
+        LyricSubmissionIssue::TooLong { max } => trf("{max} 字までです。", &[("max", max)]),
+        LyricSubmissionIssue::TooManyLines { max } => trf("{max} 行までです。", &[("max", max)]),
         LyricSubmissionIssue::CreditLines => {
-            "作詞・作曲などのクレジットは本文に入れないでください。曲の情報から出します。".into()
+            tr("作詞・作曲などのクレジットは本文に入れないでください。曲の情報から出します。").into()
         }
-        LyricSubmissionIssue::Doubled => "同じ歌詞が 2 回続けて入っているようです。".into(),
-        LyricSubmissionIssue::RubyLikeLines { lines } => format!(
-            "読み仮名 (ルビ) を読み取ったらしい行があります: {}。歌詞カードに振られた読み仮名なら、親字《よみ》の形 (例: 視界《せかい》) で本文に入れ直してから、この行を消してください。",
-            lines.iter().map(|l| format!("「{l}」")).collect::<Vec<_>>().join("")
+        LyricSubmissionIssue::Doubled => tr("同じ歌詞が 2 回続けて入っているようです。").into(),
+        LyricSubmissionIssue::RubyLikeLines { lines } => trf(
+            "読み仮名 (ルビ) を読み取ったらしい行があります: {lines}。歌詞カードに振られた読み仮名なら、親字《よみ》の形 (例: 視界《せかい》) で本文に入れ直してから、この行を消してください。",
+            &[("lines", &lines.iter().map(|l| trf("「{line}」", &[("line", l)])).collect::<Vec<_>>().join(""))],
         ),
     }
 }
@@ -457,9 +459,9 @@ pub enum LyricGuideBlock {
 /// 投稿ガイドライン。両 OS の読みもの画面はこれを並べるだけ。
 pub fn guideline() -> Vec<LyricGuideBlock> {
     use LyricGuideBlock::*;
-    let h = |t: &str| Heading { text: t.into() };
-    let p = |t: &str| Paragraph { text: t.into() };
-    let b = |items: &[&str]| Bullets { items: items.iter().map(|s| s.to_string()).collect() };
+    let h = |t: &'static str| Heading { text: tr(t).into() };
+    let p = |t: &'static str| Paragraph { text: tr(t).into() };
+    let b = |items: &[&'static str]| Bullets { items: items.iter().map(|s| tr(s).to_string()).collect() };
     vec![
         h("投稿できる曲"),
         p("アイドルマスターシリーズのオリジナル曲で、歌詞が CD の歌詞カードや公式サイトで公表されているものです。歌詞は JASRAC と NexTone の許諾のもとで配信するため、どちらかが管理していて、歌詞の配信が認められている曲に限ります。管理の状況は、公開の前に運営が確かめます。"),

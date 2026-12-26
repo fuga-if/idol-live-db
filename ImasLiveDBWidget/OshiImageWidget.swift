@@ -12,7 +12,9 @@ struct OshiEntity: AppEntity {
     /// ブランド名 (副題に出して同名・大量候補の判別を助ける)。
     let brandName: String?
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "アイドル"
+    // AppIntent のメタデータはビルド時に読まれるので、カタログのキーを直に書く (i18n/README.md の intent_metadata)。
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(
+        name: LocalizedStringResource("widget.intent.idol.type", defaultValue: "アイドル", table: "Widget"))
     var displayRepresentation: DisplayRepresentation {
         if let brandName, !brandName.isEmpty {
             DisplayRepresentation(title: "\(name)", subtitle: "\(brandName)")
@@ -60,16 +62,19 @@ struct OshiEntityQuery: EntityQuery, EntityStringQuery {
 }
 
 struct SelectOshiIntent: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "担当を選ぶ"
-    static let description = IntentDescription("ウィジェットに表示するアイドルを選びます。")
+    static let title: LocalizedStringResource =
+        LocalizedStringResource("widget.intent.select.title", defaultValue: "担当を選ぶ", table: "Widget")
+    static let description = IntentDescription(
+        LocalizedStringResource("widget.intent.select.description", defaultValue: "ウィジェットに表示するアイドルを選びます。", table: "Widget"))
 
-    @Parameter(title: "アイドル")
+    @Parameter(title: LocalizedStringResource("widget.intent.select.idol", defaultValue: "アイドル", table: "Widget"))
     var oshi: OshiEntity?
 }
 
 /// ウィジェットをタップすると次の画像へ進めるインタラクティブ Intent。
 struct NextOshiImageIntent: AppIntent {
-    static let title: LocalizedStringResource = "次の画像"
+    static let title: LocalizedStringResource =
+        LocalizedStringResource("widget.intent.next_image.title", defaultValue: "次の画像", table: "Widget")
 
     @Parameter(title: "idolId")
     var idolId: String
@@ -186,7 +191,7 @@ struct OshiPlaceholder: View {
         ImasWidgetScaffold(alignment: .center) {
             ImasWidgetPlaceholder(
                 systemImage: "photo.on.rectangle.angled",
-                text: name == nil ? "アプリで画像を追加" : "担当を選択"
+                text: name == nil ? String(localized: L10n.Widget.oshiAddImage) : String(localized: L10n.Widget.oshiChoose)
             )
         }
     }
@@ -202,8 +207,8 @@ struct OshiImageWidget: Widget {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) { ImasWidgetColor.paper }
         }
-        .configurationDisplayName("担当の画像（タップで切替）")
-        .description("選んだアイドルの画像を表示。タップで次の画像に切り替わります。")
+        .configurationDisplayName(String(localized: L10n.Widget.oshiSwitchTitle))
+        .description(String(localized: L10n.Widget.oshiSwitchDescription))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
@@ -216,8 +221,8 @@ struct OshiLauncherWidget: Widget {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) { ImasWidgetColor.paper }
         }
-        .configurationDisplayName("担当の画像（タップでアプリ）")
-        .description("選んだアイドルの画像を表示。タップでアプリを開きます。")
+        .configurationDisplayName(String(localized: L10n.Widget.oshiLaunchTitle))
+        .description(String(localized: L10n.Widget.oshiLaunchDescription))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }

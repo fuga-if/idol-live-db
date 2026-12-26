@@ -46,12 +46,12 @@ struct LiveMemoItemEditor: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("補足") {
+                Section(String(localized: L10n.Events.editNote)) {
                     TextField(texts.notePlaceholder, text: $note)
                         .submitLabel(.done)
                 }
                 Section {
-                    ImasValueRow(key: "歌った人", value: singersSummary)
+                    ImasValueRow(key: String(localized: L10n.Events.liveMemoSingers), value: singersSummary)
                     Button {
                         AppAnalytics.tap("live_memo.editor.individual")
                         showsIdolPicker = true
@@ -90,7 +90,7 @@ struct LiveMemoItemEditor: View {
                 dismiss()
             }))
             .sheet(isPresented: $showsIdolPicker) {
-                IdolPickerView(title: "歌った人", idols: allIdols, selected: Set(singerIds ?? [])) { selection in
+                IdolPickerView(title: String(localized: L10n.Events.liveMemoSingers), idols: allIdols, selected: Set(singerIds ?? [])) { selection in
                     // 元の並びを保ち、足した人は後ろに続ける。
                     let kept = (singerIds ?? []).filter(selection.contains)
                     singerIds = kept + selection.subtracting(kept).sorted()
@@ -103,8 +103,8 @@ struct LiveMemoItemEditor: View {
     }
 
     private var singersSummary: String {
-        guard let singerIds else { return "元の歌唱メンバー" }
-        return singerIds.isEmpty ? "なし" : memberNames(singerIds)
+        guard let singerIds else { return String(localized: L10n.Events.liveMemoOriginalSingers) }
+        return singerIds.isEmpty ? String(localized: L10n.Events.liveMemoNone) : memberNames(singerIds)
     }
 
     private func memberNames(_ ids: [String]) -> String {

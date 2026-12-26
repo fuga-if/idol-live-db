@@ -16,6 +16,7 @@
 //! シングルパックは同じ 50 曲それぞれにノーマル版とレア版があり、1 商品 100 種になる。
 //! 収録は曲の単位でしか決まらないので、数え方も曲で言い切る。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::Snapshot;
 
 /// 所持コンプの状態。`total` が分母 (= その商品の収録曲数)。
@@ -72,12 +73,17 @@ pub fn completion(
     KamisabiCompletion { owned: have as u32, total: indexes.len() as u32 }
 }
 
-/// 収録の札。曲一覧の行にも曲詳細にも、どの OS でもこの語を出す。
+/// 収録の札。曲一覧の行にも曲詳細にも、どの OS でもこの語を出す ([`card_label`] で表示言語にして渡す)。
 pub const CARD_LABEL: &str = "KAMISABI 収録";
+
+/// [`CARD_LABEL`] を表示言語で。
+pub fn card_label() -> &'static str {
+    tr(CARD_LABEL)
+}
 
 /// 「7 / 50 曲所持」。コンプ率の言い回しも 1 箇所で決める。
 pub fn completion_label(c: &KamisabiCompletion) -> String {
-    format!("{} / {} 曲所持", c.owned, c.total)
+    trf("{owned} / {total} 曲所持", &[("owned", &c.owned), ("total", &c.total)])
 }
 
 #[cfg(test)]

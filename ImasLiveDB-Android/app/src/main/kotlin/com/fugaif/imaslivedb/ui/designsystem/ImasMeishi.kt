@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTheme
 import com.google.zxing.common.BitMatrix
@@ -274,7 +276,9 @@ fun ImasMeishiFront(
     portraitRound: Boolean = false,
     stickers: List<ImasMeishiSticker> = emptyList(),
     stats: List<ImasMeishiStat> = emptyList(),
-    scale: Float = 1f
+    scale: Float = 1f,
+    /** 付けている称号 (称号ガチャ)。表の右上に小さな札で刷る。 */
+    title: uniffi.imas_core.CardTitle? = null
 ) {
     val p = rememberMeishiScale(scale)
     // 夜公演は渡された墨から黒い紙を組む。
@@ -293,6 +297,11 @@ fun ImasMeishiFront(
             ImasMeishiLook.CHEKI -> ChekiFront(parts)
             ImasMeishiLook.TRADING -> TradingFront(parts)
             ImasMeishiLook.STRIPES -> StripesFront(parts)
+        }
+        if (title != null) {
+            Box(Modifier.align(Alignment.TopEnd).padding(p.dp(8f))) {
+                ImasMeishiTitlePlate(title.label, title.rarity, drawn.paper, drawn.ink, drawn.line, scale = p.scale)
+            }
         }
         ImasMeishiStickerLayer(stickers, Modifier.fillMaxSize())
     }
@@ -502,7 +511,7 @@ private fun VerticalFront(m: MeishiFrontParts) {
         Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(p.dp(8f)), verticalAlignment = Alignment.Top) {
             sinceYear(m)?.let { year ->
                 ImasMeishiVerticalText(
-                    text = "${kanjiDigits(year)}年就任",
+                    text = L10n.Design.cardSinceVertical(year = kanjiDigits(year)).resolve(),
                     style = meishiText(p, 7.5f, FontWeight.Normal, MeishiFace.SERIF),
                     color = m.ink.sub, step = p.dp(9.5f), modifier = Modifier.padding(top = p.dp(4f))
                 )
@@ -916,8 +925,8 @@ fun ImasMeishiBack(
     ) {
         Canvas(Modifier.size(p.dp(164f))) { if (qr != null) drawQr(qr, ink.ink) }
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(p.dp(8f))) {
-            showCount?.let { BackMetric(p, ink, it, "参加公演") }
-            songCount?.let { BackMetric(p, ink, it, "回収曲") }
+            showCount?.let { BackMetric(p, ink, it, L10n.Design.cardShows.resolve()) }
+            songCount?.let { BackMetric(p, ink, it, L10n.Design.cardSongs.resolve()) }
             Spacer(Modifier.weight(1f))
             Text(note, style = TextStyle(fontSize = p.sp(6.5f)), color = ink.sub)
             Text(issuedLabel, style = meishiText(p, 6.5f, FontWeight.Medium, MeishiFace.MONO), color = ink.sub, maxLines = 1)

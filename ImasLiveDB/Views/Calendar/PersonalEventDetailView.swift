@@ -35,7 +35,7 @@ struct PersonalEventDetailView: View {
                     .font(.imasTitle3.weight(.bold))
                     .foregroundStyle(DS.ink)
                     .lineLimit(3)
-                Text("マイ予定")
+                Text(String(localized: L10n.Calendar.filterPersonal))
                     .font(.imasFootnote)
                     .foregroundStyle(DS.ink2)
             }
@@ -52,12 +52,12 @@ struct PersonalEventDetailView: View {
     private var infoRows: some View {
         ImasCard(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                infoRow(systemImage: "clock", title: "日時", value: dateRangeText)
+                infoRow(systemImage: "clock", title: String(localized: L10n.Calendar.personalDate), value: dateRangeText)
                 ImasRowDivider(inset: 48)
-                infoRow(systemImage: "calendar", title: "カレンダー", value: event.calendarTitle)
+                infoRow(systemImage: "calendar", title: String(localized: L10n.Calendar.calendarLabel), value: event.calendarTitle)
                 if let location = event.location {
                     ImasRowDivider(inset: 48)
-                    infoRow(systemImage: "mappin.and.ellipse", title: "場所", value: location)
+                    infoRow(systemImage: "mappin.and.ellipse", title: String(localized: L10n.Calendar.personalPlace), value: location)
                 }
             }
             .padding(.vertical, DS.sp2)
@@ -91,9 +91,9 @@ struct PersonalEventDetailView: View {
             // EKEvent の終日予定は end が翌日 0:00 になることがあるため 1 秒戻して最終日を求める
             let lastDay = max(event.start, event.end.addingTimeInterval(-1))
             if cal.isDate(event.start, inSameDayAs: lastDay) {
-                return "\(event.start.formatted(.dateTime.year().month().day().weekday(.short))) 終日"
+                return String(localized: L10n.Calendar.personalAllDay(date: event.start.formatted(.dateTime.year().month().day().weekday(.short))))
             }
-            return "\(event.start.formatted(.dateTime.month().day())) 〜 \(lastDay.formatted(.dateTime.month().day())) 終日"
+            return String(localized: L10n.Calendar.personalAllDayRange(from: event.start.formatted(.dateTime.month().day()), to: lastDay.formatted(.dateTime.month().day())))
         }
         if cal.isDate(event.start, inSameDayAs: event.end) {
             let day = event.start.formatted(.dateTime.year().month().day().weekday(.short))

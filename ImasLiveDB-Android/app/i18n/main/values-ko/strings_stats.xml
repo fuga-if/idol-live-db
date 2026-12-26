@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/stats.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="stats_activity_cast">활동량 · 출연 횟수</string>
+    <string name="stats_activity_songs">활동량 · 공연 횟수</string>
+    <string name="stats_by_brand">브랜드별 회수율</string>
+    <string name="stats_by_brand_footer">다른 버전은 원곡에 합쳐서 집계해요. 막대를 누르면 미회수 곡을 볼 수 있어요.</string>
+    <string name="stats_chance">이 공연에서 들을 수 있을지도</string>
+    <string name="stats_chance_prefix">공연한 적 있는</string>
+    <string name="stats_collection">나의 회수율</string>
+    <string name="stats_collection_heard">현장에서 들은 곡</string>
+    <string name="stats_collection_performed">공연된 곡</string>
+    <string name="stats_collection_performed_note">라이브에서 공연된 곡 중 %1$d%% 회수</string>
+    <string name="stats_collection_share">카드로 공유</string>
+    <string name="stats_db_events">이벤트</string>
+    <string name="stats_db_shows_by_year">연도별 공연 수</string>
+    <string name="stats_heat">커뮤니티 열기</string>
+    <string name="stats_latest">최신 소식</string>
+    <string name="stats_latest_badge">최신 공연</string>
+    <string name="stats_latest_open_setlist">세트리스트 보기</string>
+    <plurals name="stats_latest_setlist_count">
+        <item quantity="other">세트리스트 %1$,d곡</item>
+    </plurals>
+    <string name="stats_ranking_empty">아직 데이터가 없어요</string>
+    <string name="stats_ranking_empty_message_short">즐겨찾기나 재생이 늘어나면 여기에 랭킹이 표시돼요.</string>
+    <string name="stats_ranking_failed_combined">랭킹을 불러오지 못했어요. 통신 상태를 확인하고 다시 열어 주세요.</string>
+    <string name="stats_ranking_favorites">즐겨찾기</string>
+    <string name="stats_ranking_full">전곡 재생</string>
+    <string name="stats_ranking_popular">인기</string>
+    <string name="stats_ranking_preview">미리 듣기</string>
+    <string name="stats_ranking_section">곡 랭킹</string>
+    <string name="stats_ranking_since">%1$s년 %2$d월 %3$d일부터 집계</string>
+    <string name="stats_ranking_this_week">이번 주</string>
+    <string name="stats_ranking_title">모두의 곡 랭킹</string>
+    <string name="stats_ranking_trending">급상승</string>
+    <string name="stats_scale_brand_songs">데이터 규모 · 브랜드별 곡 수</string>
+    <string name="stats_scope_all">전체</string>
+    <string name="stats_scope_all_brands">전체 브랜드</string>
+    <string name="stats_scope_my_pick">담당의 오리지널 곡</string>
+    <string name="stats_see_all">모두 보기</string>
+    <string name="stats_song_count">%1$d곡</string>
+    <string name="stats_title">회수 대시보드</string>
+    <string name="stats_uncollected">아직 라이브에서 듣지 못한 곡</string>
+    <string name="stats_uncollected_all_percent">모든 곡 (%1$d%%)</string>
+    <string name="stats_uncollected_complete">컴플리트!</string>
+    <string name="stats_uncollected_complete_message">여기 있는 곡을 모두 라이브에서 들었어요.</string>
+    <string name="stats_uncollected_complete_my_pick">담당 곡 컴플리트!</string>
+    <string name="stats_uncollected_failed">미회수 곡을 불러오지 못했어요</string>
+    <string name="stats_uncollected_failed_message">다시 열어 주세요.</string>
+    <string name="stats_uncollected_hint_all">참가한 라이브를 기록하면 미회수 곡이 여기에 나와요.</string>
+    <string name="stats_uncollected_hint_my_pick">참가한 라이브를 기록하면 담당의 오리지널 곡 회수 현황이 여기에 나와요.</string>
+    <string name="stats_uncollected_my_pick_count">담당 %1$d/%2$d</string>
+    <string name="stats_uncollected_my_pick_note">담당이 원곡을 부른 곡만 집계해요. 솔로Ver. 등 다른 버전으로만 부른 곡은 들어가지 않아요.</string>
+    <string name="stats_uncollected_none">미회수 곡이 없어요</string>
+    <string name="stats_uncollected_performed">회수할 수 있는 곡</string>
+    <string name="stats_uncollected_performed_footer">라이브에서 공연된 적이 있는 곡이에요. 공연 횟수가 많은 순.</string>
+    <string name="stats_uncollected_performed_percent">공연된 곡 (%1$d%%)</string>
+    <string name="stats_uncollected_title">%1$s 미회수</string>
+    <string name="stats_uncollected_title_count">%1$s 미회수 %2$d곡</string>
+    <string name="stats_uncollected_unperformed">아직 공연되지 않은 곡</string>
+    <string name="stats_uncollected_unperformed_footer">오프라인 라이브에서 아직 한 번도 공연되지 않은 곡이에요.</string>
+    <string name="stats_uncollected_variants_note">유닛Ver.·Game Size 등 다른 버전은 원곡에 합쳐서 집계해요. 그중 하나만 라이브에서 들어도 회수로 쳐요.</string>
+    <string name="stats_unit_glowsticks">개</string>
+    <string name="stats_unit_performed">회 공연</string>
+    <string name="stats_unit_shows">회</string>
+    <string name="stats_unit_songs">곡</string>
+    <string name="stats_unit_times">회</string>
+    <string name="stats_unperformed">미공연</string>
+    <string name="stats_variants">다른 버전</string>
+    <string name="stats_variants_count">다른 버전 %1$d</string>
+    <plurals name="stats_variants_uncollected">
+        <item quantity="other">%1$,d곡·모두 미회수</item>
+    </plurals>
+</resources>

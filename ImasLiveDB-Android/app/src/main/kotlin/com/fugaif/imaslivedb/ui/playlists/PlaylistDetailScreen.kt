@@ -52,6 +52,9 @@ import com.fugaif.imaslivedb.data.community.CommunityPlaylistApi
 import com.fugaif.imaslivedb.data.model.Playlist
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.PlaylistPlayback
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -162,10 +165,10 @@ class PlaylistDetailViewModel(app: Application) : AndroidViewModel(app) {
 
     /** みんなに公開する / 公開中の中身を更新する。 */
     suspend fun publish(title: String, description: String?): PublishOutcome {
-        val id = playlistId ?: return PublishOutcome.Error("公開できませんでした。")
-        val current = _uiState.value.playlist ?: return PublishOutcome.Error("公開できませんでした。")
+        val id = playlistId ?: return PublishOutcome.Error(L10n.Playlists.publishFailedShort.text())
+        val current = _uiState.value.playlist ?: return PublishOutcome.Error(L10n.Playlists.publishFailedShort.text())
         val trimmedTitle = title.trim().take(40)
-        if (trimmedTitle.isEmpty()) return PublishOutcome.Error("タイトルを入れてください。")
+        if (trimmedTitle.isEmpty()) return PublishOutcome.Error(L10n.Playlists.publishNeedTitle.text())
         val trimmedDescription = description?.trim()?.take(200)?.ifEmpty { null }
         val input = CommunityPlaylistApi.Input(trimmedTitle, trimmedDescription, _uiState.value.songs.map { it.id })
         val result = if (current.publishedId != null) {
@@ -177,21 +180,21 @@ class PlaylistDetailViewModel(app: Application) : AndroidViewModel(app) {
             is CommunityPlaylistApi.SaveResult.Success -> {
                 repository.setPublishedId(id, result.playlist.id)
                 _uiState.value = _uiState.value.copy(playlist = current.copy(publishedId = result.playlist.id))
-                PublishOutcome.Success("公開しました。みんなのプレイリストに数分で並びます。")
+                PublishOutcome.Success(L10n.Playlists.publishDone.text())
             }
-            is CommunityPlaylistApi.SaveResult.Error -> PublishOutcome.Error(result.message ?: "公開できませんでした。")
+            is CommunityPlaylistApi.SaveResult.Error -> PublishOutcome.Error(result.message ?: L10n.Playlists.publishFailedShort.text())
         }
     }
 
     /** 公開をやめる。 */
     suspend fun unpublish(): PublishOutcome {
-        val id = playlistId ?: return PublishOutcome.Error("公開をやめられませんでした。")
-        val current = _uiState.value.playlist ?: return PublishOutcome.Error("公開をやめられませんでした。")
-        val publishedId = current.publishedId ?: return PublishOutcome.Error("公開をやめられませんでした。")
-        if (!communityApi.remove(publishedId)) return PublishOutcome.Error("公開をやめられませんでした。")
+        val id = playlistId ?: return PublishOutcome.Error(L10n.Playlists.publishStopFailedShort.text())
+        val current = _uiState.value.playlist ?: return PublishOutcome.Error(L10n.Playlists.publishStopFailedShort.text())
+        val publishedId = current.publishedId ?: return PublishOutcome.Error(L10n.Playlists.publishStopFailedShort.text())
+        if (!communityApi.remove(publishedId)) return PublishOutcome.Error(L10n.Playlists.publishStopFailedShort.text())
         repository.setPublishedId(id, null)
         _uiState.value = _uiState.value.copy(playlist = current.copy(publishedId = null))
-        return PublishOutcome.Success("公開をやめました。")
+        return PublishOutcome.Success(L10n.Playlists.publishStopped.text())
     }
 }
 
@@ -229,39 +232,39 @@ fun PlaylistDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(state.playlist?.name ?: "プレイリスト") },
+                title = { Text(state.playlist?.name ?: L10n.Playlists.title.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 },
                 actions = {
                     IconButton(onClick = { showMenu = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "そのほか")
+                        Icon(Icons.Filled.MoreVert, contentDescription = L10n.Playlists.more.resolve())
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
-                            text = { Text("名前を変える") },
+                            text = { Text(L10n.Playlists.renameTitle.resolve()) },
                             leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                             onClick = { showMenu = false; isRenaming = true }
                         )
                         if (state.songs.isNotEmpty()) {
                             DropdownMenuItem(
-                                text = { Text("Spotify に書き出す") },
+                                text = { Text(L10n.Playlists.spotifyTitle.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.IosShare, contentDescription = null) },
                                 onClick = { showMenu = false; showsSpotifyExport = true }
                             )
                         }
                         if (state.songs.isNotEmpty()) {
                             DropdownMenuItem(
-                                text = { Text(if (state.playlist?.publishedId == null) "みんなに公開する" else "公開中の中身を更新する") },
+                                text = { Text(if (state.playlist?.publishedId == null) L10n.Playlists.publishStart.resolve() else L10n.Playlists.publishUpdate.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.Group, contentDescription = null) },
                                 onClick = { showMenu = false; beginPublish() }
                             )
                         }
                         if (state.playlist?.publishedId != null) {
                             DropdownMenuItem(
-                                text = { Text("公開をやめる") },
+                                text = { Text(L10n.Playlists.publishStop.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.VisibilityOff, contentDescription = null) },
                                 onClick = {
                                     showMenu = false
@@ -288,11 +291,11 @@ fun PlaylistDetailScreen(
                     Spacer(Modifier.height(DS.Space.section))
                     ImasEmptyState(
                         icon = Icons.Filled.MusicNote,
-                        title = "曲がまだありません",
-                        message = "曲を検索して足しましょう。曲の詳細や曲一覧の左スワイプからも足せます。"
+                        title = L10n.Playlists.detailEmptyTitle.resolve(),
+                        message = L10n.Playlists.detailEmptyMessage.resolve()
                     )
                     ImasButton(
-                        title = "曲を足す",
+                        title = L10n.Playlists.detailAddSong.resolve(),
                         icon = Icons.Filled.Add,
                         role = ImasButtonRole.PRIMARY,
                         onClick = { showsPicker = true },
@@ -305,7 +308,7 @@ fun PlaylistDetailScreen(
                         item {
                             Column(Modifier.padding(DS.Space.card)) {
                                 ImasButton(
-                                    title = "再生",
+                                    title = L10n.Playlists.play.resolve(),
                                     icon = Icons.Filled.PlayArrow,
                                     role = ImasButtonRole.PRIMARY,
                                     size = ImasButtonSize.LARGE,
@@ -315,23 +318,23 @@ fun PlaylistDetailScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 if (playFailed) {
-                                    ImasNote("プレイリストの再生には Apple Music の契約が要ります。", modifier = Modifier.padding(top = DS.Space.header))
+                                    ImasNote(L10n.Playlists.playNeedSubscription.resolve(), modifier = Modifier.padding(top = DS.Space.header))
                                 }
                                 if (unplayable > 0) {
-                                    ImasNote("Apple Music で聴けない $unplayable 曲は飛ばします。", modifier = Modifier.padding(top = DS.Space.header))
+                                    ImasNote(L10n.Playlists.playSkips(count = unplayable).resolve(), modifier = Modifier.padding(top = DS.Space.header))
                                 }
                             }
                         }
                         item(key = "add") {
                             ImasNavRow(
-                                title = "曲を足す",
+                                title = L10n.Playlists.detailAddSong.resolve(),
                                 icon = Icons.Filled.Add,
                                 showsChevron = false,
                                 modifier = Modifier.padding(horizontal = DS.Space.screen),
                                 onClick = { showsPicker = true }
                             )
                         }
-                        item(key = "count") { ImasListSummary<Unit>(count = state.songs.size, unit = "曲") }
+                        item(key = "count") { ImasListSummary<Unit>(count = state.songs.size, unit = L10n.Playlists.spotifySongs.resolve()) }
                         itemsIndexed(state.songs, key = { _, song -> song.id }) { index, song ->
                             PlaylistSongRow(
                                 song = song,
@@ -353,15 +356,15 @@ fun PlaylistDetailScreen(
 
     if (showsSpotifyExport) {
         SpotifyExportSheet(
-            name = state.playlist?.name ?: "プレイリスト",
+            name = state.playlist?.name ?: L10n.Playlists.title.resolve(),
             songs = state.songs.map { SpotifyExportSong(it.id, it.title) },
             onDismiss = { showsSpotifyExport = false },
         )
     }
     if (isRenaming) {
         ImasTextInputDialog(
-            title = "名前を変える",
-            confirmLabel = "変える",
+            title = L10n.Playlists.renameTitle.resolve(),
+            confirmLabel = L10n.Playlists.renameAction.resolve(),
             initialValue = state.playlist?.name.orEmpty(),
             onDismiss = { isRenaming = false },
             onConfirm = { name -> viewModel.rename(name); isRenaming = false }
@@ -370,12 +373,12 @@ fun PlaylistDetailScreen(
 
     if (isPublishing) {
         ImasTwoFieldTextInputDialog(
-            title = if (state.playlist?.publishedId == null) "みんなに公開する" else "公開中の中身を更新する",
-            message = "タイトル・ひとこと・曲の並びが「みんなのプレイリスト」に載ります。名前は出ません。",
-            confirmLabel = if (state.playlist?.publishedId == null) "公開する" else "更新する",
+            title = if (state.playlist?.publishedId == null) L10n.Playlists.publishStart.resolve() else L10n.Playlists.publishUpdate.resolve(),
+            message = L10n.Playlists.publishMessage.resolve(),
+            confirmLabel = if (state.playlist?.publishedId == null) L10n.Playlists.publishAction.resolve() else L10n.Playlists.publishUpdateAction.resolve(),
             initialValue1 = state.playlist?.name.orEmpty(),
-            label1 = "タイトル (40 文字まで)",
-            label2 = "ひとこと (なくてもよい)",
+            label1 = L10n.Playlists.publishTitlePrompt.resolve(),
+            label2 = L10n.Playlists.publishCommentPrompt.resolve(),
             onDismiss = { isPublishing = false },
             onConfirm = { title, description ->
                 isPublishing = false
@@ -391,12 +394,12 @@ fun PlaylistDetailScreen(
 
     if (showsLoginPrompt) {
         CommunityLoginPromptDialog(
-            message = "プレイリストの公開にはログインが必要です。",
+            message = L10n.Playlists.publishSignIn.resolve(),
             onDismiss = { showsLoginPrompt = false }
         )
     }
 
-    ImasErrorAlert(message = publishMessage, onDismiss = { publishMessage = null }, title = "みんなのプレイリスト")
+    ImasErrorAlert(message = publishMessage, onDismiss = { publishMessage = null }, title = L10n.Playlists.communityAlertTitle.resolve())
 
     if (showsPicker) {
         SongPollCandidatePicker(
@@ -427,20 +430,20 @@ private fun PlaylistSongRow(
     Row(verticalAlignment = Alignment.CenterVertically) {
         ImasSongRow(
             song = song,
-            trailing = if (skips) ImasRowTrailing.Value("聴けない") else ImasRowTrailing.None,
+            trailing = if (skips) ImasRowTrailing.Value(L10n.Playlists.songUnplayable.resolve()) else ImasRowTrailing.None,
             density = ImasRowDensity.COMPACT,
             emphasis = if (skips) ImasRowEmphasis.DIMMED else ImasRowEmphasis.NORMAL,
             modifier = Modifier.weight(1f),
             onClick = onPlay
         )
         IconButton(onClick = onMoveUp, enabled = !isFirst) {
-            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "上へ")
+            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = L10n.Design.noteUp.resolve())
         }
         IconButton(onClick = onMoveDown, enabled = !isLast) {
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "下へ")
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = L10n.Design.noteDown.resolve())
         }
         IconButton(onClick = onRemove) {
-            Icon(Icons.Filled.Close, contentDescription = "外す")
+            Icon(Icons.Filled.Close, contentDescription = L10n.Playlists.detailRemoveA11y.resolve())
         }
     }
 }

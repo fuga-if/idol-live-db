@@ -53,6 +53,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatarCropState
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatarCropper
@@ -107,7 +110,7 @@ internal fun ProfileSection(accountViewModel: AccountViewModel) {
         ProfileAvatarButton(size = 88.dp)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
             Text(
-                authState.displayName?.takeIf { it.isNotBlank() } ?: "ユーザー",
+                authState.displayName?.takeIf { it.isNotBlank() } ?: L10n.Mypage.accountNoName.resolve(),
                 style = ImasTextRole.CARD_TITLE.style, color = ImasTextRole.CARD_TITLE.color, maxLines = 2
             )
             authState.writerHandle?.let {
@@ -115,7 +118,7 @@ internal fun ProfileSection(accountViewModel: AccountViewModel) {
             }
         }
         ImasButton(
-            title = "プロフィールを編集",
+            title = L10n.Mypage.profileEdit.resolve(),
             icon = Icons.Filled.Edit,
             role = ImasButtonRole.SECONDARY,
             size = ImasButtonSize.SMALL,
@@ -153,7 +156,7 @@ internal fun ProfileEditDialog(viewModel: AccountViewModel, onClose: () -> Unit)
                     onCancel = { viewModel.cancelEditingName(); onClose() },
                     onSave = { saving = true; viewModel.saveName() }
                 ),
-                title = "プロフィールを編集"
+                title = L10n.Mypage.profileEdit.resolve()
             )
             ImasFormBackdrop(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -161,12 +164,12 @@ internal fun ProfileEditDialog(viewModel: AccountViewModel, onClose: () -> Unit)
                         ProfileAvatarButton(size = 96.dp)
                     }
                     ImasListSection(
-                        "表示名",
-                        footer = "ブログ・お題・公演ページのクレジットに出る名前です (${inputLimitMax(InputField.DISPLAY_NAME)} 文字まで)"
+                        L10n.Mypage.profileName.resolve(),
+                        footer = L10n.Mypage.profileNameNote(max = inputLimitMax(InputField.DISPLAY_NAME).toInt()).resolve()
                     ) {
-                        ImasTextFieldRow(title = "表示名", text = name, onTextChange = viewModel::setEditingName)
+                        ImasTextFieldRow(title = L10n.Mypage.profileName.resolve(), text = name, onTextChange = viewModel::setEditingName)
                     }
-                    ImasListSection("書き手の ID") {
+                    ImasListSection(L10n.Mypage.profileHandle.resolve()) {
                         WriterHandleRow(handle = authState.writerHandle)
                     }
                 }
@@ -174,7 +177,7 @@ internal fun ProfileEditDialog(viewModel: AccountViewModel, onClose: () -> Unit)
         }
     }
     state.nameError?.let { message ->
-        ImasErrorAlert(message, onDismiss = viewModel::dismissNameError, title = "表示名の保存に失敗")
+        ImasErrorAlert(message, onDismiss = viewModel::dismissNameError, title = L10n.Mypage.profileNameFailed.resolve())
     }
 }
 
@@ -205,7 +208,7 @@ internal fun ProfileAvatarButton(size: androidx.compose.ui.unit.Dp) {
         Box(
             Modifier
                 .imasPress(onClick = { if (!isSaving) menuOpen = true })
-                .semantics { contentDescription = "プロフィール画像を変える" }
+                .semantics { contentDescription = L10n.Mypage.profileChangeImageA11y.text() }
         ) {
             ImasMeAvatar(monogram = authState.avatarMonogram, imageUrl = authState.avatarUrl, size = size)
             ImasIconBadge(Icons.Filled.CameraAlt, modifier = Modifier.align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
@@ -287,20 +290,20 @@ internal fun OshiSection(idols: List<Idol>, onOpenIdol: ((String) -> Unit)?, onO
         Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap),
         verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
     ) {
-        ImasSectionHeader("担当", style = ImasSectionHeaderStyle.SMALL)
+        ImasSectionHeader(L10n.Common.myPick.resolve(), style = ImasSectionHeaderStyle.SMALL)
         if (idols.isEmpty()) {
             ImasCard {
                 ImasEmptyState(
                     icon = Icons.Filled.Favorite,
-                    title = "担当アイドルがいません",
-                    message = "アイドル詳細の「担当」マークを付けると、ここに並びます"
+                    title = L10n.Mypage.oshiEmptyTitle.resolve(),
+                    message = L10n.Mypage.oshiEmptyMessageMark.resolve()
                 )
             }
         } else {
             ImasCarousel(items = idols, key = { it.id }) { idol ->
                 ImasPass(
                     leftImprint = "PRODUCER PASS",
-                    rightImprint = "担当",
+                    rightImprint = L10n.Common.myPick.resolve(),
                     title = idol.name,
                     subtitle = idol.currentVoiceActor?.let { "CV $it" },
                     seed = idol.color,
@@ -323,9 +326,9 @@ internal fun OshiSection(idols: List<Idol>, onOpenIdol: ((String) -> Unit)?, onO
         if (onOpenProducerCard != null) {
             // 担当の入場証を 1 枚に広げた P名刺へ (会場での名刺交換)。
             ImasTicketRow(
-                title = "P名刺",
+                title = L10n.Mypage.menuCard.resolve(),
                 icon = Icons.Filled.Badge,
-                subtitle = "担当と参加の記録を 1 枚にして、会場で交換する",
+                subtitle = L10n.Mypage.cardEntryNote.resolve(),
                 onClick = onOpenProducerCard
             )
         }
@@ -344,7 +347,7 @@ fun MyOshiScreen(onBack: () -> Unit, onOpenIdol: (String) -> Unit) {
     androidx.compose.material3.Scaffold(
         topBar = {
             androidx.compose.material3.TopAppBar(
-                title = { Text("担当アイドル") },
+                title = { Text(L10n.Mypage.oshiTitle.resolve()) },
                 navigationIcon = { BackOrMeButton(onBack) }
             )
         }
@@ -355,8 +358,8 @@ fun MyOshiScreen(onBack: () -> Unit, onOpenIdol: (String) -> Unit) {
                 ImasCard {
                     ImasEmptyState(
                         icon = Icons.Filled.Favorite,
-                        title = "担当アイドルがいません",
-                        message = "アイドル詳細の「担当」マークを付けると、ここに並びます"
+                        title = L10n.Mypage.oshiEmptyTitle.resolve(),
+                        message = L10n.Mypage.oshiEmptyMessageMark.resolve()
                     )
                 }
             } else {
@@ -364,7 +367,7 @@ fun MyOshiScreen(onBack: () -> Unit, onOpenIdol: (String) -> Unit) {
                     list.forEach { idol ->
                         ImasPass(
                             leftImprint = "PRODUCER PASS",
-                            rightImprint = "担当",
+                            rightImprint = L10n.Common.myPick.resolve(),
                             title = idol.name,
                             subtitle = idol.currentVoiceActor?.let { "CV $it" },
                             seed = idol.color,

@@ -22,6 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
 import com.fugaif.imaslivedb.ui.designsystem.ImasNotice
@@ -85,12 +88,12 @@ fun LyricCoverageScreen(
         scope.launch {
             val ids = runCatching { module.songRepository.lyricSongIds(publishedIds, brand?.brandId) }.getOrNull()
             if (ids.isNullOrEmpty()) return@launch
-            onOpenSongs(if (brand == null) "歌詞のある曲" else "歌詞のある曲（${brand.shortName}）", ids)
+            onOpenSongs(if (brand == null) L10n.Songs.coverageSongs.text() else L10n.Songs.coverageSongsBrand(brand = brand.shortName).text(), ids)
         }
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("歌詞の投稿状況") }, navigationIcon = { BackOrMeButton(onBack) }) }
+        topBar = { TopAppBar(title = { Text(L10n.Songs.coverageTitle.resolve()) }, navigationIcon = { BackOrMeButton(onBack) }) }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             val c = coverage
@@ -99,8 +102,8 @@ fun LyricCoverageScreen(
             } else if (c != null) {
                 Summary(c) { openSongs(null) }
                 ImasSection(
-                    title = "ブランド別の掲載率", style = ImasSectionHeaderStyle.SMALL,
-                    footer = "歌詞のある曲 / 投稿できる曲。ブランドを押すと、歌詞のある曲の一覧が開きます。"
+                    title = L10n.Songs.coverageByBrand.resolve(), style = ImasSectionHeaderStyle.SMALL,
+                    footer = L10n.Songs.coverageByBrandNote.resolve()
                 ) {
                     ImasCard {
                         c.brands.forEach { b ->
@@ -115,8 +118,8 @@ fun LyricCoverageScreen(
                 }
                 if (c.published > 0u) {
                     ImasSection(
-                        title = "公開された歌詞の内訳", style = ImasSectionHeaderStyle.SMALL,
-                        footer = "歌詞のある ${c.published} 曲のうち、そのブランドの曲の割合"
+                        title = L10n.Songs.coverageShare.resolve(), style = ImasSectionHeaderStyle.SMALL,
+                        footer = L10n.Songs.coverageShareNote(total = c.published.toInt()).resolve()
                     ) {
                         ImasCard {
                             c.brands.filter { it.published > 0u }.forEach { b ->
@@ -132,8 +135,8 @@ fun LyricCoverageScreen(
             }
             if (!isLoading && loadFailed) {
                 ImasNotice(
-                    kind = ImasNoticeKind.ERROR, message = "歌詞の投稿状況を取得できませんでした。",
-                    actionTitle = "再試行", actionIcon = Icons.Filled.Refresh, onAction = { reloadToken++ }
+                    kind = ImasNoticeKind.ERROR, message = L10n.Songs.coverageFailed.resolve(),
+                    actionTitle = L10n.Common.actionRetry.resolve(), actionIcon = Icons.Filled.Refresh, onAction = { reloadToken++ }
                 )
             }
         }
@@ -145,15 +148,15 @@ private fun Summary(c: LyricCoverageRecord, onOpenAll: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasStatGrid(columns = 3) {
             ImasStatTile(
-                icon = Icons.Filled.FormatQuote, value = "${c.published}", unit = "曲", label = "歌詞あり",
+                icon = Icons.Filled.FormatQuote, value = "${c.published}", unit = L10n.Songs.song.resolve(), label = L10n.Songs.coverageWithLyrics.resolve(),
                 onClick = if (c.published > 0u) onOpenAll else null
             )
-            ImasStatTile(icon = Icons.AutoMirrored.Filled.QueueMusic, value = "${c.eligible}", unit = "曲", label = "投稿できる曲")
-            ImasStatTile(icon = Icons.Filled.BarChart, value = percent(c.coverage), label = "掲載率")
+            ImasStatTile(icon = Icons.AutoMirrored.Filled.QueueMusic, value = "${c.eligible}", unit = L10n.Songs.song.resolve(), label = L10n.Songs.coverageEligible.resolve())
+            ImasStatTile(icon = Icons.Filled.BarChart, value = percent(c.coverage), label = L10n.Songs.coverageRate.resolve())
         }
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-            MetaText("歌詞はみんなの投稿で増えています。曲の歌詞タブから、CD の歌詞カードなどを見て投稿できます。")
-            MetaText("投稿できるのはアイドルマスターシリーズのオリジナル曲です (カバー曲と別バージョンは数えていません)。公開の反映は 30 分ほど遅れることがあります。")
+            MetaText(L10n.Songs.coverageNotePost.resolve())
+            MetaText(L10n.Songs.coverageNoteEligible.resolve())
         }
     }
 }

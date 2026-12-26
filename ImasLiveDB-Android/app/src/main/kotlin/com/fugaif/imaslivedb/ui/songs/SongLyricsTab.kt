@@ -73,6 +73,9 @@ import com.fugaif.imaslivedb.data.lyrics.StructureChange
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.LyricsSession
 import com.fugaif.imaslivedb.ui.designsystem.ImasAsideStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
@@ -263,7 +266,7 @@ fun SongLyricsTab(
                 module.lyricsApi.editStructure(song.id, change)
                 onReload()
             } catch (e: Exception) {
-                structureError = e.message ?: "行の区切りを変えられませんでした"
+                structureError = e.message ?: L10n.Songs.structureFailed.text()
             } finally {
                 structureBusyLineId = null
             }
@@ -274,26 +277,26 @@ fun SongLyricsTab(
         when {
             isLyricsLoading || lyricsResult == null -> ImasInlineLoading()
             lyricsResult is LyricsResult.Failed -> ImasEmptyState(
-                ImasEmptyStateKind.FAILED, title = "歌詞を表示できません",
-                message = lyricsResult.message, actionTitle = "再試行", onAction = onReload
+                ImasEmptyStateKind.FAILED, title = L10n.Songs.lyricsTabFailed.resolve(),
+                message = lyricsResult.message, actionTitle = L10n.Common.actionRetry.resolve(), onAction = onReload
             )
             lyricsResult is LyricsResult.NotLicensed -> ImasEmptyState(
-                icon = Icons.Filled.VisibilityOff, title = "この曲の歌詞は Android ではまだ表示できません"
+                icon = Icons.Filled.VisibilityOff, title = L10n.Songs.lyricsTabUnsupported.resolve()
             )
             lyricsResult is LyricsResult.NeedsLogin -> ImasEmptyState(
-                ImasEmptyStateKind.SIGN_IN_REQUIRED, title = "歌詞の表示にはログインが必要です",
-                message = "ログインすると、登録済みの曲の歌詞を表示できます。"
+                ImasEmptyStateKind.SIGN_IN_REQUIRED, title = L10n.Songs.lyricsTabSignIn.resolve(),
+                message = L10n.Songs.lyricsTabSignInMessage.resolve()
             )
             lyricsResult is LyricsResult.NotFound || lyrics == null || !lyrics.hasContent -> ImasEmptyState(
-                icon = Icons.Filled.FormatQuote, title = "歌詞はまだありません",
-                message = "この曲の歌詞はまだ登録されていません。",
-                actionTitle = if (onSubmitLyrics == null) null else "歌詞を投稿",
+                icon = Icons.Filled.FormatQuote, title = L10n.Songs.lyricsTabEmptyTitle.resolve(),
+                message = L10n.Songs.lyricsTabEmptyMessage.resolve(),
+                actionTitle = if (onSubmitLyrics == null) null else L10n.Songs.lyricSubmitTitle.resolve(),
                 onAction = onSubmitLyrics
             )
             else -> {
                 if (lyrics.isDraft) {
                     ImasBadge(
-                        text = "下書き（未公開）。この表示は管理者のみ", kind = ImasBadgeKind.ATTENTION,
+                        text = L10n.Songs.lyricsTabDraft.resolve(), kind = ImasBadgeKind.ATTENTION,
                         modifier = Modifier.padding(bottom = DS.sp2)
                     )
                 }
@@ -306,7 +309,7 @@ fun SongLyricsTab(
                 when {
                     isEditingStructure -> {
                         ImasNote(
-                            "語をタップすると、その語の前で行を切り離します。行の右下の鎖のボタンで次の行とくっつけます。歌詞の文字は変わりません。",
+                            L10n.Songs.structureHint.resolve(),
                             modifier = Modifier.padding(vertical = DS.sp2)
                         )
                         LyricsCard(song.title, artistLine) {
@@ -358,7 +361,7 @@ fun SongLyricsTab(
                     }
                 }
                 if (!lyrics.source.isNullOrEmpty()) {
-                    ImasNote("出典: ${lyrics.source}", modifier = Modifier.padding(top = DS.sp2))
+                    ImasNote(L10n.Songs.lyricsTabSource(source = lyrics.source).resolve(), modifier = Modifier.padding(top = DS.sp2))
                 }
                 LyricsColophon(
                     songId = song.id,
@@ -402,10 +405,10 @@ fun SongLyricsTab(
             )
         }
     }
-    ImasErrorAlert(message = structureError, onDismiss = { structureError = null }, title = "保存できませんでした")
+    ImasErrorAlert(message = structureError, onDismiss = { structureError = null }, title = L10n.Songs.saveFailed.resolve())
     ImasErrorAlert(
         message = if (recordUnavailable) uniffi.imas_core.fullPlaybackFailedNote(null, uniffi.imas_core.FullPlaybackNeed.RECORD_TIMINGS) else null,
-        onDismiss = { recordUnavailable = false }, title = "タイミングを記録できません"
+        onDismiss = { recordUnavailable = false }, title = L10n.Songs.timingUnavailable.resolve()
     )
 }
 
@@ -431,13 +434,13 @@ private fun EditBar(
         Spacer(Modifier.weight(1f))
         when {
             isEditingStructure -> {
-                ImasButton(title = "行の編集を終了", role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL, onClick = onToggleStructureEdit)
+                ImasButton(title = L10n.Songs.structureFinish.resolve(), role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL, onClick = onToggleStructureEdit)
             }
             else -> {
-                ImasIconButton(icon = Icons.Filled.Edit, label = "歌詞の行を直す・区切る", size = ImasIconButtonSize.SMALL, onClick = onToggleStructureEdit)
-                ImasIconButton(icon = Icons.Filled.QueueMusic, label = "歌詞プレイヤー", size = ImasIconButtonSize.SMALL, onClick = onOpenPlayer)
+                ImasIconButton(icon = Icons.Filled.Edit, label = L10n.Songs.structureStart.resolve(), size = ImasIconButtonSize.SMALL, onClick = onToggleStructureEdit)
+                ImasIconButton(icon = Icons.Filled.QueueMusic, label = L10n.Songs.playerLyrics.resolve(), size = ImasIconButtonSize.SMALL, onClick = onOpenPlayer)
                 // 歌詞の時刻・コールの時刻・パート分けは、どれもこの 1 つの入口から (段を切り替える)。
-                ImasIconButton(icon = Icons.Filled.Speed, label = "タイミング・パートを編集", size = ImasIconButtonSize.SMALL, onClick = onBeginRecording)
+                ImasIconButton(icon = Icons.Filled.Speed, label = L10n.Songs.timingStart.resolve(), size = ImasIconButtonSize.SMALL, onClick = onBeginRecording)
             }
         }
     }
@@ -471,7 +474,7 @@ private fun ViewingBody(
     }
     LikeHeatBar(lyrics = lyrics, seed = seed, song = song, heatTick = heatTick)
     if (likes.isEmpty()) {
-        ImasNote("好きな行をダブルタップで「ここ好き」。長押しでその部分へのリンクを共有", modifier = Modifier.padding(bottom = DS.sp3))
+        ImasNote(L10n.Songs.likeHint.resolve(), modifier = Modifier.padding(bottom = DS.sp3))
     }
     val theme = imasTheme(seed = seed)
     val firstFocus = remember(lyrics, focusLineIds) { lyrics.lines.firstOrNull { it.id in focusLineIds }?.id }
@@ -523,8 +526,8 @@ private fun ViewingRow(
                         onClick = onTap,
                         onDoubleClick = { onToggleLike(line) },
                         onLongClick = onLongPress,
-                        onLongClickLabel = if (isSharing) "ここから選び直す" else "この行へのリンクを共有",
-                        onClickLabel = if (isSharing) "ここまで範囲を広げる" else null,
+                        onLongClickLabel = if (isSharing) L10n.Songs.lyricsTabReselectShare.resolve() else L10n.Songs.lyricsTabShareLine.resolve(),
+                        onClickLabel = if (isSharing) L10n.Songs.lyricsTabExtendShare.resolve() else null,
                     ),
                 horizontalArrangement = Arrangement.spacedBy(DS.sp2),
                 verticalAlignment = Alignment.Top
@@ -604,7 +607,7 @@ private fun LikeHeatBar(lyrics: Lyrics, seed: String?, song: Song, heatTick: Int
     @Suppress("UNUSED_EXPRESSION") heatTick
     if (!isFullLoaded && heat.levels.isEmpty()) return
     Column(Modifier.padding(bottom = DS.sp4)) {
-        if (heat.levels.isNotEmpty()) ImasText("みんなのここ好き", ImasTextRole.META)
+        if (heat.levels.isNotEmpty()) ImasText(L10n.Songs.likeEveryone.resolve(), ImasTextRole.META)
         ImasLikeHeatSeekBar(
             levels = heat.levels,
             progress = if (isFullLoaded) playback.positionMs()?.let { it.toDouble() / duration } else null,
@@ -660,14 +663,14 @@ private fun StructureBody(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         // 文字を直す (この 1 行だけ。行の数は変わらないので注釈は残る)。
                         ImasIconButton(
-                            icon = Icons.Filled.Edit, label = "この行を直す",
+                            icon = Icons.Filled.Edit, label = L10n.Songs.lyricLineTitle.resolve(),
                             size = ImasIconButtonSize.SMALL, enabled = busyLineId == null,
                             onClick = { onEditLine(line) }
                         )
                         if (nextIsLyric) {
                             Box {
                                 ImasIconButton(
-                                    icon = Icons.Filled.Link, label = "次の行とくっつける",
+                                    icon = Icons.Filled.Link, label = L10n.Songs.structureJoinNext.resolve(),
                                     size = ImasIconButtonSize.SMALL, enabled = busyLineId == null,
                                     onClick = { onOpenMenu(line.id) }
                                 )
@@ -714,14 +717,14 @@ private fun RubyToggles(
             val at = choice.open.toInt()
             if (choice.isRuby) {
                 ImasButton(
-                    title = "「${choice.reading}」をルビにしない", icon = Icons.Filled.TextFields,
+                    title = L10n.Songs.structureRubyOff(reading = choice.reading).resolve(), icon = Icons.Filled.TextFields,
                     role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL, enabled = !busy,
                     onClick = { onToggle(at, true) }
                 )
                 if (choice.bases.size > 1) {
                     Box {
                         ImasButton(
-                            title = "「${choice.reading}」を振る字を選ぶ", icon = Icons.Filled.Superscript,
+                            title = L10n.Songs.structureRubyPick(reading = choice.reading).resolve(), icon = Icons.Filled.Superscript,
                             role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL, enabled = !busy,
                             onClick = { pickerOpen = choice.open }
                         )
@@ -735,7 +738,7 @@ private fun RubyToggles(
             } else {
                 Box {
                     ImasButton(
-                        title = "「${choice.reading}」をルビにする", icon = Icons.Filled.Superscript,
+                        title = L10n.Songs.structureRubyOn(reading = choice.reading).resolve(), icon = Icons.Filled.Superscript,
                         role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL, enabled = !busy,
                         onClick = {
                             // 漢字の直後なら漢字のまとまりに振る (違えば「振る字を選ぶ」で直す)。当て字は選んでもらう。
@@ -767,7 +770,7 @@ private fun RubyBasePickerMenu(
             val label = "「${rubyBaseText(text, base, choice.open)}」"
             val isCurrent = choice.isRuby && choice.base == base
             DropdownMenuItem(
-                text = { Text(if (isCurrent) "$label (いま)" else label) },
+                text = { Text(if (isCurrent) L10n.Songs.structureRubyCurrent(label = label).resolve() else label) },
                 onClick = { onSelect(base) }
             )
         }

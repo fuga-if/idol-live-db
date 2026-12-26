@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.ui.introdon
 
 import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlin.random.Random
 import uniffi.imas_core.IntroQuizSongRef
 import uniffi.imas_core.IntroSessionKind
@@ -10,11 +12,27 @@ import uniffi.imas_core.introQuizChoicesBatch
  * イントロドンのゲームモード。iOS IntroGameMode の移植。
  * Android には音声判定 (SpeechRecognizer 基盤なし) が無いため回答方式は常に 4択。
  */
-enum class IntroDonMode(val label: String, val icon: String) {
-    NORMAL("ノーマル", "決めた問題数で挑戦"),
-    RUSH("ラッシュ", "制限時間内に何問正解できるか"),
-    ALL_SONGS("全曲チャレンジ", "全曲出し切るまで・タイムと正答率を競う"),
-    PARTY("パーティ対戦", "1台2人・分割画面で早押し")
+enum class IntroDonMode {
+    NORMAL,
+    RUSH,
+    ALL_SONGS,
+    PARTY;
+
+    val label: String
+        get() = when (this) {
+            NORMAL -> L10n.Introdon.modeNormal.text()
+            RUSH -> L10n.Introdon.modeRush.text()
+            ALL_SONGS -> L10n.Introdon.modeAll.text()
+            PARTY -> L10n.Introdon.modeParty.text()
+        }
+
+    val note: String
+        get() = when (this) {
+            NORMAL -> L10n.Introdon.modeNormalNote.text()
+            RUSH -> L10n.Introdon.modeRushNote.text()
+            ALL_SONGS -> L10n.Introdon.modeAllNote.text()
+            PARTY -> L10n.Introdon.modePartyNote.text()
+        }
 }
 
 /** 高速形式 (押すまで流す・選択肢常時・即次へ)。Rush と 全曲チャレンジ。 */

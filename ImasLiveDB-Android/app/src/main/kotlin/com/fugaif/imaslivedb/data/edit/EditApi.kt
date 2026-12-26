@@ -3,6 +3,8 @@ package com.fugaif.imaslivedb.data.edit
 import android.util.Log
 import com.fugaif.imaslivedb.data.auth.AuthService
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -87,8 +89,8 @@ class EditApi(private val http: WorkerHttpClient, private val authService: AuthS
         val editorDisplayLabel: String
             get() {
                 val name = editorDisplayName
-                if (name.isNullOrEmpty()) return "名無しのプロデューサー"
-                if (name.contains("@")) return "名無しのプロデューサー"
+                if (name.isNullOrEmpty()) return L10n.Models.editAnonymous.text()
+                if (name.contains("@")) return L10n.Models.editAnonymous.text()
                 return name
             }
 
@@ -112,13 +114,13 @@ class EditApi(private val http: WorkerHttpClient, private val authService: AuthS
 
         val label: String
             get() = when (this) {
-                REVERTED -> "巻き戻し済み"
-                ALREADY_REVERTED -> "スキップ (revert 済み)"
-                SKIPPED_CONFLICT -> "スキップ (後続編集あり)"
-                NOT_FOUND -> "対象なし"
-                NOT_APPLIED -> "未適用"
-                FORBIDDEN -> "権限なし"
-                FAILED -> "失敗"
+                REVERTED -> L10n.Models.revertReverted.text()
+                ALREADY_REVERTED -> L10n.Models.revertAlready.text()
+                SKIPPED_CONFLICT -> L10n.Models.revertConflict.text()
+                NOT_FOUND -> L10n.Models.revertNotFound.text()
+                NOT_APPLIED -> L10n.Models.revertNotApplied.text()
+                FORBIDDEN -> L10n.Models.revertForbidden.text()
+                FAILED -> L10n.Models.revertFailed.text()
             }
 
         companion object {
@@ -350,9 +352,9 @@ fun MutableMap<String, Any?>.putClearable(key: String, raw: String, original: St
 
 /** [EditApi.ApiException] をユーザー向け文言に変換する共通ヘルパー。 */
 fun EditApi.ApiException.friendlyMessage(): String = when (this) {
-    is EditApi.ApiException.NotAuthorized -> "認証の有効期限が切れています。再度サインインしてください。"
-    is EditApi.ApiException.Banned -> "この操作は制限されています。"
-    is EditApi.ApiException.RateLimited -> "投稿が多すぎます。しばらく待ってからお試しください。"
-    is EditApi.ApiException.Server -> "保存に失敗しました (${status})"
-    is EditApi.ApiException.Transport -> "通信に失敗しました: ${message}"
+    is EditApi.ApiException.NotAuthorized -> L10n.Common.errorSessionExpired.text()
+    is EditApi.ApiException.Banned -> L10n.Errors.apiBanned.text()
+    is EditApi.ApiException.RateLimited -> L10n.Common.errorTooManyPosts.text()
+    is EditApi.ApiException.Server -> L10n.Errors.editSaveFailed(status = status).text()
+    is EditApi.ApiException.Transport -> L10n.Errors.editTransport(reason = message).text()
 }

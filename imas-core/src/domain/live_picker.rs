@@ -8,6 +8,7 @@
 //! 出すのはセトリが 1 行でもあるライブだけ (曲を絞る画面なので、セトリの無いライブを
 //! 選ぶと必ず 0 件になる)。
 
+use crate::domain::display_language::trf;
 use crate::domain::event_list_queries::event_indexes_matching_search;
 use crate::domain::event_naming::event_short_name;
 use crate::domain::snapshot::{split_csv, Snapshot};
@@ -62,7 +63,7 @@ pub fn live_picker(snap: &Snapshot, brand_ids: &[String], query: &str) -> Vec<Li
     for (e, s) in events {
         let show = &snap.shows[s as usize];
         let year = show.date.get(..4).unwrap_or("").to_string();
-        let title = format!("{year}年");
+        let title = trf("{y}年", &[("y", &year)]);
         if sections.last().is_none_or(|sec| sec.title != title) {
             sections.push(LivePickerSection { title, count_label: String::new(), rows: Vec::new() });
         }
@@ -75,7 +76,7 @@ pub fn live_picker(snap: &Snapshot, brand_ids: &[String], query: &str) -> Vec<Li
         });
     }
     for sec in &mut sections {
-        sec.count_label = format!("{} ライブ", sec.rows.len());
+        sec.count_label = trf("{n} ライブ", &[("n", &sec.rows.len())]);
     }
     sections
 }

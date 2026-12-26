@@ -22,7 +22,7 @@ struct AttendedEventsListView: View {
 
     private var segmentLabels: [String] {
         let types: [AttendanceType] = showsLiveViewingTab ? [.live, .stream, .liveViewing] : [.live, .stream]
-        return ["すべて"] + types.map(\.label)
+        return [String(localized: L10n.Mypage.all)] + types.map(\.label)
     }
 
     private var filteredEvents: [EventWithDate] {
@@ -44,9 +44,9 @@ struct AttendedEventsListView: View {
 
     private var emptyStateTitle: String {
         switch filter {
-        case .stream:      return "配信参加のライブがありません"
-        case .liveViewing: return "ライブビューイング参加のライブがありません"
-        default:           return "現地参加のライブがありません"
+        case .stream:      return String(localized: L10n.Mypage.attendedEmptyStream)
+        case .liveViewing: return String(localized: L10n.Mypage.attendedEmptyLiveViewing)
+        default:           return String(localized: L10n.Mypage.attendedEmptyLive)
         }
     }
 
@@ -57,7 +57,7 @@ struct AttendedEventsListView: View {
                 .padding(.vertical, DS.Space.gap)
 
             List {
-                ImasListSection("\(filteredEvents.count)件") {
+                ImasListSection(String(localized: L10n.Mypage.itemCount(count: filteredEvents.count))) {
                     ForEach(filteredEvents) { ew in
                         NavigationLink(value: ew.event) {
                             ImasEventRow(event: ew.event, date: ew.firstDate, subtitle: ew.dateRange)
@@ -77,7 +77,7 @@ struct AttendedEventsListView: View {
             }
         }
         .background(DS.bg)
-        .navigationTitle("参加したライブ")
+        .navigationTitle(String(localized: L10n.Mypage.attendedTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             let sets = (try? await AppContainer.shared.eventReading.attendedEventTypeSets()) ?? (live: [], stream: [], liveViewing: [])

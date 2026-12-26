@@ -118,8 +118,8 @@ extension AppDatabase {
             """
         return try Row.fetchAll(db, sql: sql).map { row in
             let date: String = row["date"] ?? ""
-            let eventName: String = row["event_name"] ?? ""
-            let showName: String = row["show_name"] ?? ""
+            let eventName = displayName(.event, row["event_name"] ?? "")
+            let showName = displayName(.show, row["show_name"] ?? "")
             return LedgerShowOption(
                 id: row["show_id"],
                 eventId: row["event_id"],

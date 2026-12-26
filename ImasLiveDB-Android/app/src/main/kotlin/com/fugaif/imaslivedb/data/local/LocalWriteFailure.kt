@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.local
 
 import android.util.Log
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -40,8 +42,8 @@ object LocalWriteFailure {
      * 書き込みは 1 トランザクションなので、失敗したら何も変わっていない。それをそのまま伝える。
      */
     fun notice(action: String): Notice = Notice(
-        title = "保存できませんでした",
-        message = "${action}に失敗しました。変更は保存されていません。もう一度お試しください。"
+        title = L10n.Errors.localWriteTitle.text(),
+        message = L10n.Errors.localWriteMessage(action = action).text()
     )
 }
 

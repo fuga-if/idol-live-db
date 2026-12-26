@@ -7,8 +7,8 @@ enum ShowPageSetlistView: String, CaseIterable, Hashable {
 
     var label: String {
         switch self {
-        case .list: "一覧"
-        case .matrix: "歌唱表"
+        case .list: String(localized: L10n.Events.setlistViewList)
+        case .matrix: String(localized: L10n.Events.setlistViewMatrix)
         }
     }
 }

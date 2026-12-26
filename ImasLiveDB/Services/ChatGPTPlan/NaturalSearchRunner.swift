@@ -12,7 +12,7 @@ enum NaturalSearchRunner {
         let store = try await AppContainer.shared.coreSnapshot.loadedStore()
         // 楽曲一覧の検索欄と同じ読み取り (札と拾えなかった語) をコアが添える。
         guard let request = try store.naturalSearchChatRequest(query: query, history: history, todayKey: today) else {
-            throw ChatGPTPlanTaskRunner.RunnerError(message: "この長さの文は探せません")
+            throw ChatGPTPlanTaskRunner.RunnerError(message: String(localized: L10n.Errors.chatgptSearchLength))
         }
         return try await ChatGPTPlanTaskRunner.run(request: request, onProgress: onProgress) { input, items, text in
             let step = try store.naturalSearchStep(input: input, outputItems: items, text: text, todayKey: today)

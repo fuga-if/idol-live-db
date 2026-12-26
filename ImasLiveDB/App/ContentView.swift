@@ -101,6 +101,14 @@ struct ContentView: View {
                     .environment(database)
                     .environment(syncEngine)
             }
+        #if DEBUG
+        // 称号ガチャの演出の見た目確認 (GACHA_DEMO。GachaDemo.swift)。
+        .fullScreenCover(isPresented: .constant(GachaDemo.mode != nil)) {
+            if let demo = GachaDemo.mode {
+                GachaShowView(request: GachaShowRequest(response: GachaDemo.response(demo)), brand: nil) { _ in }
+            }
+        }
+        #endif
         .tint(themeTint)
         // 再生中バーの引き直し。View ごとに持たせると 5 タブで 5 回引くので、
         // 状態が変わったとき 1 回だけここで回す。
@@ -159,20 +167,20 @@ struct ContentView: View {
         .sheet(item: $incomingCard) { incoming in
             ProducerCardReceiveSheet(incoming: incoming).environment(database)
         }
-        .alert("名刺ファイルを開けませんでした", isPresented: $showCardFileFailed) {
+        .alert(String(localized: L10n.AppShell.cardFileTitle), isPresented: $showCardFileFailed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("P名刺のファイルではないか、壊れています。もう一度送ってもらってください。")
+            Text(String(localized: L10n.AppShell.cardFileMessage))
         }
-        .alert("リンク先が見つかりません", isPresented: $showDeeplinkNotFound) {
+        .alert(String(localized: L10n.AppShell.linkMissingTitle), isPresented: $showDeeplinkNotFound) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("このイベント・公演はまだ同期されていない可能性があります。しばらくしてからもう一度お試しください。")
+            Text(String(localized: L10n.AppShell.linkMissingMessage))
         }
-        .alert("読み込みに失敗しました", isPresented: $showDeeplinkLoadFailed) {
+        .alert(String(localized: L10n.AppShell.linkFailedTitle), isPresented: $showDeeplinkLoadFailed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("リンク先の読み込み中にエラーが発生しました。もう一度お試しください。")
+            Text(String(localized: L10n.AppShell.linkFailedMessage))
         }
     }
 
@@ -201,7 +209,7 @@ struct ContentView: View {
             TabView(selection: $selection) {
                 ForEach(primaryItems, id: \.destination) { item in
                     DestinationScreen(destination: item.destination)
-                        .tabItem { Label(item.label, systemImage: item.destination.systemImage) }
+                        .tabItem { Label(item.destination.label, systemImage: item.destination.systemImage) }
                         .badge(item.destination == .produce ? PDeskModel.shared.unreadCount : 0)
                         .tag(item.destination)
                 }
@@ -212,7 +220,7 @@ struct ContentView: View {
     /// ハードウェアキーボードの ⌘1〜⌘5。番号の割り当てはコアが決める。
     private var destinationShortcuts: some View {
         ForEach(navSections.flatMap(\.items).filter { $0.shortcutDigit != nil }, id: \.destination) { item in
-            Button(item.label) { selection = item.destination }
+            Button(item.destination.label) { selection = item.destination }
                 .keyboardShortcut(KeyEquivalent(Character(String(item.shortcutDigit!))), modifiers: .command)
         }
         .opacity(0)
@@ -389,7 +397,7 @@ private struct AdaptiveRootTabs: View {
     }
 
     private func tab(_ item: NavItem) -> some TabContent<AppDestination> {
-        Tab(item.label, systemImage: item.destination.systemImage, value: item.destination) {
+        Tab(item.destination.label, systemImage: item.destination.systemImage, value: item.destination) {
             DestinationScreen(destination: item.destination)
         }
         // Pデスクの未読の数 (開く前から出す。ContentView が起動時に読む)。

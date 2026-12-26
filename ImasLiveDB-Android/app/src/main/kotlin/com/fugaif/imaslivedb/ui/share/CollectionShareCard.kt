@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
 import com.fugaif.imaslivedb.ui.theme.hexToColor
 import java.util.Locale
@@ -108,11 +110,11 @@ data class CollectionShareStats(
 fun CollectionShareCard(stats: CollectionShareStats, size: ShareCardSize) {
     val palette = rememberShareCardPalette(stats.seed)
 
-    SoloShareScaffold(palette = palette, size = size, badge = "楽曲回収率") {
+    SoloShareScaffold(palette = palette, size = size, badge = L10n.Events.shareCollectionBadge.resolve()) {
         Spacer(Modifier.height(16.dp))
 
         Text(
-            "ライブで聴けた曲",
+            L10n.Events.shareCollectionHeading.resolve(),
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 1.0.sp,
@@ -143,7 +145,7 @@ fun CollectionShareCard(stats: CollectionShareStats, size: ShareCardSize) {
 
         Spacer(Modifier.height(4.dp))
         Text(
-            "${stats.overallCollected} / ${stats.overallTotal} 曲を回収",
+            L10n.Events.shareCollectionTotal(collected = stats.overallCollected, all = stats.overallTotal).resolve(),
             fontSize = 17.sp,
             fontWeight = FontWeight.Medium,
             color = ShareInk.ink2
@@ -181,7 +183,7 @@ private fun IdolRow(line: CollectionShareStats.IdolLine, palette: ShareCardPalet
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                "${line.collected}/${line.total}曲",
+                L10n.Events.shareCollectionIdol(collected = line.collected, all = line.total).resolve(),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 color = ShareInk.ink2
@@ -219,7 +221,7 @@ fun CollectionShareSheet(collected: Int, total: Int, onDismiss: () -> Unit) {
         stats = CollectionShareStats.load(context, collected, total)
     }
 
-    ShareCardSheet(title = "回収率をシェア", onDismiss = onDismiss) {
+    ShareCardSheet(title = L10n.Events.shareCollectionTitle.resolve(), onDismiss = onDismiss) {
         val current = stats
         if (current == null) {
             ImasInlineLoading()

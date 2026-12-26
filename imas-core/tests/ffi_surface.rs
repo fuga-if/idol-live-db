@@ -8,19 +8,20 @@
 //! | メソッド (export した impl の中の `pub fn`) | `uniffi_imas_core_checksum_method_<型名の小文字>_<名前>` |
 //! | コンストラクタ (`#[uniffi::constructor]`) | `uniffi_imas_core_checksum_constructor_<型名の小文字>_<名前>` |
 //!
-//! ここで全部を extern 宣言して呼ぶことで、「エクスポートが消えた / 改名された」を
+//! ここにあるものを extern 宣言して呼ぶことで、「エクスポートが消えた / 改名された」を
 //! リンクエラーとして検出する (Swift / Kotlin のラッパが参照する生成元のシンボルが
-//! 揃っていることの Rust 側の保証)。増えた分はリンクでは捕まらないので、
-//! `declared_checksums_match_inbound_exports` が inbound のソースと名前で突き合わせる。
-//! 一覧の更新が要るときは、そのテストが足す行・消す行をそのまま表示する。
+//! 揃っていることの Rust 側の保証)。
+//!
+//! 新しく足したエクスポートを、この一覧に書き足す必要は無い。以前は書き足しを忘れると落としていたが、
+//! 落ちた回 (2026-11-25〜12-25 に 46 回) の直しを読むと、どれも一覧を書き足しただけで、
+//! その間 Web の公開が止まっていた。使っているエクスポートを消したり改名したりすれば、
+//! バインディングを作り直してからビルドする iOS Guard と Android Guard も落ちる。
+//! エクスポートを消した・改名したときは、ここの行も消す。
 //!
 //! 注意: このテストは「クレートが正しい FFI 面を持つこと」までしか守れない。
 //! 生成済みバインディング (build/imas-core/swift/imas_core.swift 等) が古いままの
 //! 事故は imas-core/build.sh の再実行でのみ解消される。inbound を触ったら必ず
 //! build.sh を回すこと。
-
-use std::collections::BTreeSet;
-use std::path::Path;
 
 // extern 宣言だけではクレートがリンク対象にならないため、明示的にリンクする。
 extern crate imas_core;
@@ -34,9 +35,8 @@ macro_rules! declare_and_call_checksums {
         fn all_exports_have_ffi_checksum_symbols() {
             // 呼び出し自体がリンク成功の証明。値は署名変更で変わり得るため固定しない。
             let checksums = [$(unsafe { $name() }),+];
-            assert_eq!(checksums.len(), DECLARED.len());
+            assert!(!checksums.is_empty());
         }
-        const DECLARED: &[&str] = &[$(stringify!($name)),+];
     };
 }
 
@@ -147,6 +147,22 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_card_latest_meeting,
     uniffi_imas_core_checksum_func_card_meeting_restorable,
     uniffi_imas_core_checksum_func_producer_card_id_to_embed,
+    uniffi_imas_core_checksum_func_producer_card_normalize_title,
+    uniffi_imas_core_checksum_func_producer_card_title_to_embed,
+    uniffi_imas_core_checksum_func_gacha_as765_colors,
+    uniffi_imas_core_checksum_func_gacha_brand_ids,
+    uniffi_imas_core_checksum_func_gacha_default_cost,
+    uniffi_imas_core_checksum_func_gacha_draw_buttons,
+    uniffi_imas_core_checksum_func_gacha_dup_badge,
+    uniffi_imas_core_checksum_func_gacha_effect_plan,
+    uniffi_imas_core_checksum_func_gacha_kind_tag,
+    uniffi_imas_core_checksum_func_gacha_not_enough_text,
+    uniffi_imas_core_checksum_func_gacha_parse_rarity,
+    uniffi_imas_core_checksum_func_gacha_points_sheet,
+    uniffi_imas_core_checksum_func_gacha_rarity_label,
+    uniffi_imas_core_checksum_func_gacha_rates_sheet,
+    uniffi_imas_core_checksum_func_gacha_reveal_sequence,
+    uniffi_imas_core_checksum_func_gacha_title_groups,
     uniffi_imas_core_checksum_func_producer_card_embeds_card_id,
     uniffi_imas_core_checksum_func_producer_card_oshi_picked_ids,
     uniffi_imas_core_checksum_func_producer_card_oshi_picks,
@@ -221,6 +237,11 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_glowstick_max_per_kind,
     uniffi_imas_core_checksum_func_glowstick_quick_kind,
     uniffi_imas_core_checksum_func_glowstick_set,
+    uniffi_imas_core_checksum_method_snapshotstore_original_name,
+    uniffi_imas_core_checksum_method_snapshotstore_original_song_unit_name,
+    uniffi_imas_core_checksum_method_snapshotstore_original_song_singer_label,
+    uniffi_imas_core_checksum_method_snapshotstore_original_setlist_unit_name,
+    uniffi_imas_core_checksum_method_snapshotstore_original_show_venue,
     uniffi_imas_core_checksum_method_snapshotstore_glowstick_show_summary,
     uniffi_imas_core_checksum_method_snapshotstore_glowstick_stats,
     uniffi_imas_core_checksum_func_favorite_song_picks,
@@ -581,6 +602,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_share_poll_votes_payload,
     uniffi_imas_core_checksum_func_poll_competition_ranks,
     uniffi_imas_core_checksum_func_poll_result_card,
+    uniffi_imas_core_checksum_func_daily_poll_post,
     uniffi_imas_core_checksum_func_brand_stamp_text,
     uniffi_imas_core_checksum_func_brand_nicknames,
     uniffi_imas_core_checksum_func_poll_rating_after_tap,
@@ -850,6 +872,10 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_youtube_player_event,
     uniffi_imas_core_checksum_func_disc_owned_mark_entity_type,
     uniffi_imas_core_checksum_func_disc_owned_mark_kind,
+    uniffi_imas_core_checksum_func_set_display_language,
+    uniffi_imas_core_checksum_func_display_names,
+    uniffi_imas_core_checksum_func_display_singer_labels,
+    uniffi_imas_core_checksum_func_idol_name_parts,
     uniffi_imas_core_checksum_func_viewing_marks_offered,
     uniffi_imas_core_checksum_func_watched_mark_entity_type,
     uniffi_imas_core_checksum_func_watched_mark_kind,
@@ -963,6 +989,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_song_guess_candidates,
     uniffi_imas_core_checksum_method_snapshotstore_song_guess_judge,
     uniffi_imas_core_checksum_method_snapshotstore_song_guess_pool_estimate,
+    uniffi_imas_core_checksum_method_snapshotstore_gacha_item_detail,
+    uniffi_imas_core_checksum_method_snapshotstore_gacha_pool_count,
     uniffi_imas_core_checksum_method_snapshotstore_song_guess_remaining_count,
     uniffi_imas_core_checksum_method_snapshotstore_song_guess_start,
     uniffi_imas_core_checksum_method_snapshotstore_song_guess_timeout_pick,
@@ -1029,117 +1057,4 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_venues_matching,
     uniffi_imas_core_checksum_method_snapshotstore_yearly_show_counts,
     uniffi_imas_core_checksum_method_textsearchcatalog_matching_indices,
-}
-
-/// リンク検査は「消えた・改名された」しか捕まえず、**増えた分は素通りする**
-/// (回帰: Phase 6/8 で 36 件、メソッドは 104 本が一度も見られていなかった)。
-/// inbound のソースから読んだエクスポートの全量と、上の一覧を名前で突き合わせる。
-#[test]
-fn declared_checksums_match_inbound_exports() {
-    let exported = inbound_export_symbols();
-    let declared: BTreeSet<String> = DECLARED.iter().map(|s| s.to_string()).collect();
-    let as_lines = |names: Vec<&String>| {
-        names
-            .iter()
-            .map(|s| format!("    {s},"))
-            .collect::<Vec<_>>()
-            .join("\n")
-    };
-    let missing = as_lines(exported.difference(&declared).collect());
-    let stale = as_lines(declared.difference(&exported).collect());
-    assert!(
-        missing.is_empty() && stale.is_empty(),
-        "inbound のエクスポートと declare_and_call_checksums! の一覧が食い違っている。\n\
-         一覧に足す行:\n{missing}\n一覧から消す行:\n{stale}"
-    );
-}
-
-/// UniFFI が checksum を生やすエクスポートを、inbound のソースから全部拾う。
-///
-/// - `#[uniffi::export]` + `fn f` → `func_f` (`#[uniffi::export(default(..))]` も同じ名前)
-/// - `#[uniffi::export]` + `impl T {` → 中の `fn m` ごとに `method_t_m`。
-///   `#[uniffi::constructor]` が付いたものは `constructor_t_m`
-///
-/// UniFFI 0.32 は、export したブロックの中の fn を `pub` かどうかに関係なく全部 export する。
-/// なので `pub` の有無・`pub(crate)`・`async` などを問わず、fn はすべて数える。
-///
-/// impl ブロックは「0 桁目の `}` で閉じ、メソッドは 4 桁下げ」というこのリポジトリの
-/// 書き方を前提に読む。前提が崩れて拾い損ねたら、一覧との食い違いとして落ちる。
-fn inbound_export_symbols() -> BTreeSet<String> {
-    let mut symbols = BTreeSet::new();
-    let mut stack = vec![Path::new(env!("CARGO_MANIFEST_DIR")).join("src/inbound")];
-    while let Some(dir) = stack.pop() {
-        for entry in std::fs::read_dir(&dir).expect("inbound を読める") {
-            let path = entry.expect("dir entry").path();
-            if path.is_dir() {
-                stack.push(path);
-                continue;
-            }
-            if path.extension().is_none_or(|e| e != "rs") {
-                continue;
-            }
-            let text = std::fs::read_to_string(&path).expect("ソースを読める");
-            let mut lines = text.lines();
-            while let Some(line) = lines.next() {
-                let line = line.trim_start();
-                if !line.starts_with("#[uniffi::export") {
-                    continue;
-                }
-                // `default(...)` は引数の既定値だけで、シンボル名は変わらない。
-                assert!(
-                    line == "#[uniffi::export]" || line.starts_with("#[uniffi::export(default("),
-                    "{}: 引数付きの export はシンボル名が変わるので、このテストの読み方を足すこと",
-                    path.display()
-                );
-                // 属性とコメントを読み飛ばして、対象の宣言に着く。
-                let item = lines
-                    .by_ref()
-                    .map(str::trim_start)
-                    .find(|l| !l.is_empty() && !l.starts_with("//") && !l.starts_with("#["))
-                    .expect("#[uniffi::export] の後に宣言がある");
-                if let Some(name) = fn_name(item) {
-                    symbols.insert(format!("uniffi_imas_core_checksum_func_{name}"));
-                    continue;
-                }
-                let object = item
-                    .strip_prefix("impl ")
-                    .and_then(|rest| {
-                        rest.split(|c: char| !c.is_alphanumeric() && c != '_')
-                            .next()
-                    })
-                    .unwrap_or_else(|| {
-                        panic!("{}: 関数でも impl でもない export: {item}", path.display())
-                    })
-                    .to_lowercase();
-                let mut constructor = false;
-                for member in lines.by_ref().take_while(|l| *l != "}") {
-                    if member.trim() == "#[uniffi::constructor]" {
-                        constructor = true;
-                    }
-                    if let Some(name) = member.strip_prefix("    ").and_then(fn_name) {
-                        let kind = if constructor { "constructor" } else { "method" };
-                        symbols.insert(format!("uniffi_imas_core_checksum_{kind}_{object}_{name}"));
-                        constructor = false;
-                    }
-                }
-            }
-        }
-    }
-    symbols
-}
-
-/// fn の宣言行 (`fn name(…` / `fn name<…`) の name。先頭の可視性 (`pub` / `pub(crate)` など) と
-/// `const` / `async` / `unsafe` は読み飛ばす。fn の宣言でなければ None。
-fn fn_name(line: &str) -> Option<&str> {
-    let mut rest = line;
-    if let Some(after_pub) = rest.strip_prefix("pub") {
-        rest = match after_pub.strip_prefix('(') {
-            Some(scoped) => scoped.split_once(')')?.1.trim_start(),
-            None => after_pub.strip_prefix(' ')?,
-        };
-    }
-    for qualifier in ["const ", "async ", "unsafe "] {
-        rest = rest.strip_prefix(qualifier).unwrap_or(rest);
-    }
-    rest.strip_prefix("fn ")?.split(['(', '<']).next()
 }

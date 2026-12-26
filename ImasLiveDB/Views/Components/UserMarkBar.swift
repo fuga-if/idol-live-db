@@ -58,8 +58,8 @@ struct UserMarkBar: View {
             let hasNote = !(markService.note(entity: entity, id: entityId) ?? "").isEmpty
             markCell(
                 icon: hasNote ? "note.text.badge.plus" : "note.text",
-                label: "メモ", isOn: hasNote, theme: t,
-                a11y: hasNote ? "メモあり" : "メモ"
+                label: String(localized: L10n.Components.note), isOn: hasNote, theme: t,
+                a11y: hasNote ? String(localized: L10n.Events.filterHasNote) : String(localized: L10n.Components.note)
             ) {
                 noteDraft = markService.note(entity: entity, id: entityId) ?? ""
                 showingNote = true
@@ -69,8 +69,8 @@ struct UserMarkBar: View {
             let hasSeat = !seat.isEmpty
             markCell(
                 icon: hasSeat ? UserMarkKind.seat.activeIcon : UserMarkKind.seat.icon,
-                label: "座席", isOn: hasSeat, theme: t,
-                a11y: hasSeat ? "座席: \(seat)" : "座席を記録"
+                label: String(localized: L10n.Components.seatTitle), isOn: hasSeat, theme: t,
+                a11y: hasSeat ? String(localized: L10n.Components.seatValueA11y(seat: seat)) : String(localized: L10n.Components.seatAddA11y)
             ) {
                 seatDraft = seat
                 showingSeat = true
@@ -80,7 +80,7 @@ struct UserMarkBar: View {
             markCell(
                 icon: attendedIsOn ? UserMarkKind.attended.activeIcon : UserMarkKind.attended.icon,
                 label: UserMarkKind.attended.label, isOn: attendedIsOn, theme: t,
-                a11y: attendedIsOn ? "参加した公演を編集" : "参加した公演を選ぶ"
+                a11y: attendedIsOn ? String(localized: L10n.Components.attendanceEditShowsA11y) : String(localized: L10n.Components.attendancePickShowsA11y)
             ) {
                 onAttendedTap?()
             }
@@ -88,7 +88,7 @@ struct UserMarkBar: View {
             markCell(
                 icon: watchedIsOn ? UserMarkKind.watched.activeIcon : UserMarkKind.watched.icon,
                 label: UserMarkKind.watched.label, isOn: watchedIsOn, theme: t,
-                a11y: watchedIsOn ? "視聴した公演を編集" : "視聴した公演を選ぶ"
+                a11y: watchedIsOn ? String(localized: L10n.Components.watchedEditShowsA11y) : String(localized: L10n.Components.watchedPickShowsA11y)
             ) {
                 onWatchedTap?()
             }
@@ -97,13 +97,13 @@ struct UserMarkBar: View {
             let isOn = markService.bool(.owned, entity: entity, id: entityId)
             markCell(
                 icon: isOn ? "opticaldisc.fill" : "opticaldisc",
-                label: "円盤", isOn: isOn, theme: t,
-                a11y: isOn ? "円盤を持っている。押すと外す" : "円盤を持っている印を付ける"
+                label: String(localized: L10n.Components.discTitle), isOn: isOn, theme: t,
+                a11y: isOn ? String(localized: L10n.Components.discOwnedA11y) : String(localized: L10n.Components.discNotOwnedA11y)
             ) {
                 do {
                     try markService.toggle(.owned, entity: entity, id: entityId)
                 } catch {
-                    LocalWriteFailure.report(error, action: "円盤の記録")
+                    LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeOwnedDisc))
                 }
             }
         default:
@@ -115,7 +115,7 @@ struct UserMarkBar: View {
                 do {
                     try markService.toggle(kind, entity: entity, id: entityId)
                 } catch {
-                    LocalWriteFailure.report(error, action: "\(kind.label)の切り替え")
+                    LocalWriteFailure.report(error, action: String(localized: L10n.Components.writeToggle(kind: kind.label)))
                 }
             }
         }

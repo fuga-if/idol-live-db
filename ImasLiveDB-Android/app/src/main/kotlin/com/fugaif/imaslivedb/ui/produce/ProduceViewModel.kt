@@ -12,6 +12,8 @@ import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.data.producercard.ProducerCardInbox
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,11 +44,24 @@ data class FeaturedPoll(
 )
 
 /** お題のカードを出せないときの状態 (出せるときは [ProduceUiState.featuredPoll] があるので見ない)。 */
-enum class FeaturedPollPhase(val emptyTitle: String, val emptySubtitle: String) {
-    LOADING("お題を読み込んでいます", "— 票 · — 候補"),
-    ALL_VOTED("開催中のお題はすべて投票済みです", "結果や締め切ったお題は一覧から見られます"),
-    NONE("いま開催中のお題はありません", "締め切ったお題の結果や、新しいお題づくりは一覧から"),
-    FAILED("お題を読み込めませんでした", "画面を開き直すと読み直します")
+enum class FeaturedPollPhase {
+    LOADING, ALL_VOTED, NONE, FAILED;
+
+    val emptyTitle: String
+        get() = when (this) {
+            LOADING -> L10n.Produce.pollLoadingTitle
+            ALL_VOTED -> L10n.Produce.pollAllVotedTitle
+            NONE -> L10n.Produce.pollNoneTitle
+            FAILED -> L10n.Produce.pollFailedTitle
+        }.text()
+
+    val emptySubtitle: String
+        get() = when (this) {
+            LOADING -> L10n.Produce.pollLoadingSubtitle
+            ALL_VOTED -> L10n.Produce.pollAllVotedSubtitle
+            NONE -> L10n.Produce.pollNoneSubtitle
+            FAILED -> L10n.Produce.pollFailedSubtitle
+        }.text()
 }
 
 /** 「次のライブ」カードに出す 1 公演。 */
@@ -196,7 +211,7 @@ class ProduceViewModel(app: Application) : AndroidViewModel(app) {
         val i = nextShowIndex(candidates.map { it.first.date }, today) ?: return null
         val (show, event, planned) = candidates[i.toInt()]
         // お気に入りだけなら参加予定とは言わない。
-        val label = if (planned) attendanceStatus(listOf(show.date), emptyList(), false, today).label else "お気に入り"
+        val label = if (planned) attendanceStatus(listOf(show.date), emptyList(), false, today).label else L10n.Produce.recordsFavorites.text()
         return NextLive(show, event, label)
     }
 

@@ -49,8 +49,8 @@ struct NoteFormatToggle: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("書式")
-        .accessibilityHint(isOpen ? "キーボードに戻ります" : "キーボードの代わりに書式のパネルを出します")
+        .accessibilityLabel(String(localized: L10n.Design.noteFormatA11y))
+        .accessibilityHint(isOpen ? String(localized: L10n.Design.noteFormatCloseA11y) : String(localized: L10n.Design.noteFormatOpenA11y))
         .accessibilityAddTraits(isOpen ? .isSelected : [])
     }
 }
@@ -73,29 +73,29 @@ struct NoteFormatPanel: View {
     var body: some View {
         VStack(spacing: NotePaper.Space.keyGap) {
             group {
-                key("本文", on: block == "p") { onBlock("p") }
-                key("大見出し", on: block == "h1") { onBlock("h1") }
-                key("小見出し", on: block == "h") { onBlock("h") }
+                key(String(localized: L10n.Design.noteBody), on: block == "p") { onBlock("p") }
+                key(String(localized: L10n.Design.noteH1), on: block == "h1") { onBlock("h1") }
+                key(String(localized: L10n.Design.noteH2), on: block == "h") { onBlock("h") }
             }
             HStack(spacing: NotePaper.Space.keyGap) {
                 group {
-                    key("引用", symbol: "text.quote", on: block == "q") { onBlock("q") }
-                    key("箇条書き", symbol: "list.bullet", on: block == "ul") { onBlock("ul") }
+                    key(String(localized: L10n.Design.noteQuote), symbol: "text.quote", on: block == "q") { onBlock("q") }
+                    key(String(localized: L10n.Design.noteList), symbol: "list.bullet", on: block == "ul") { onBlock("ul") }
                 }
-                group { key("太字", symbol: "bold", on: bold, iconOnly: true, action: onBold) }
+                group { key(String(localized: L10n.Design.noteBold), symbol: "bold", on: bold, iconOnly: true, action: onBold) }
                     .frame(maxWidth: NotePaper.Space.keyNarrow)
             }
             HStack(spacing: NotePaper.Space.keyGap) {
                 group {
-                    key("左寄せ", symbol: "text.alignleft", on: canAlign && align.isEmpty, iconOnly: true, enabled: canAlign) { onAlign("") }
-                    key("中央寄せ", symbol: "text.aligncenter", on: canAlign && align == "center", iconOnly: true, enabled: canAlign) { onAlign("center") }
-                    key("右寄せ", symbol: "text.alignright", on: canAlign && align == "right", iconOnly: true, enabled: canAlign) { onAlign("right") }
+                    key(String(localized: L10n.Design.noteAlignLeft), symbol: "text.alignleft", on: canAlign && align.isEmpty, iconOnly: true, enabled: canAlign) { onAlign("") }
+                    key(String(localized: L10n.Design.noteAlignCenter), symbol: "text.aligncenter", on: canAlign && align == "center", iconOnly: true, enabled: canAlign) { onAlign("center") }
+                    key(String(localized: L10n.Design.noteAlignRight), symbol: "text.alignright", on: canAlign && align == "right", iconOnly: true, enabled: canAlign) { onAlign("right") }
                 }
-                group { key("区切り線", symbol: "minus", action: onRule) }
+                group { key(String(localized: L10n.Design.noteRule), symbol: "minus", action: onRule) }
             }
             group {
-                key("上へ", symbol: "arrow.up", enabled: canMoveUp) { onMove(-1) }
-                key("下へ", symbol: "arrow.down", enabled: canMoveDown) { onMove(1) }
+                key(String(localized: L10n.Design.noteUp), symbol: "arrow.up", enabled: canMoveUp) { onMove(-1) }
+                key(String(localized: L10n.Design.noteDown), symbol: "arrow.down", enabled: canMoveDown) { onMove(1) }
             }
         }
         .padding(.horizontal, NotePaper.Space.toolsH)
@@ -158,7 +158,7 @@ struct NoteSetlistRangeBar: View {
 
     private func edge(end: Bool, value: Int) -> some View {
         Menu {
-            Picker(end ? "ここまで" : "ここから", selection: Binding(get: { value }, set: { onPick(end, $0) })) {
+            Picker(end ? String(localized: L10n.Design.noteTo) : String(localized: L10n.Design.noteFrom), selection: Binding(get: { value }, set: { onPick(end, $0) })) {
                 ForEach(songs) { song in
                     Text("M\(song.no)  \(song.title)").tag(song.no)
                 }
@@ -174,6 +174,6 @@ struct NoteSetlistRangeBar: View {
             .padding(.horizontal, NotePaper.Space.inline)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(end ? "ここまで \(value) 曲目" : "ここから \(value) 曲目")
+        .accessibilityLabel(end ? String(localized: L10n.Design.noteToSongA11y(number: value)) : String(localized: L10n.Design.noteFromSongA11y(number: value)))
     }
 }

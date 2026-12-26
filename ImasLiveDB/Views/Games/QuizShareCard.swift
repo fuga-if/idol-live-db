@@ -127,7 +127,7 @@ struct QuizShareCard: View {
                         .frame(height: 96)
                 }
             }
-            Text("今回のセトリ \(rows.filter(\.isCorrect).count) 本点灯")
+            Text(String(localized: L10n.Games.shareLit(count: rows.filter(\.isCorrect).count)))
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(QS.dim)
         }
@@ -161,7 +161,7 @@ struct QuizShareCard: View {
                         .foregroundStyle(QS.paperInk)
                 }
                 if isNewBest {
-                    Text("自己ベスト更新")
+                    Text(String(localized: L10n.Games.resultNewBest))
                         .font(.system(size: 28, weight: .black))
                         .foregroundStyle(QS.stamp)
                         .padding(.horizontal, 16).padding(.vertical, 6)
@@ -176,9 +176,9 @@ struct QuizShareCard: View {
     }
 
     private var summaryLine: String {
-        var s = "\(result.correct) / \(result.questions) 正解"
-        if longestStreak >= 2 { s += " · 最大 \(longestStreak) 連続" }
-        return s
+        longestStreak >= 2
+            ? String(localized: L10n.Games.resultCorrectStreak(correct: String(result.correct), total: String(result.questions), count: longestStreak))
+            : String(localized: L10n.Games.resultCorrect(correct: String(result.correct), total: String(result.questions)))
     }
 
     // MARK: - 答えの一覧
@@ -209,7 +209,7 @@ struct QuizShareCard: View {
                 }
             }
             if extra > 0 {
-                Text("ほか \(extra) 問")
+                Text(String(localized: L10n.Games.shareMore(count: extra)))
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(QS.dim)
                     .padding(.top, 10)
@@ -227,21 +227,21 @@ struct QuizShareCard: View {
         switch footer {
         case .app:
             HStack(alignment: .lastTextBaseline) {
-                Text("アイドルライブDB")
+                Text(String(localized: L10n.Games.shareAppName))
                     .font(.system(size: 34, weight: .black))
                     .foregroundStyle(QS.ink)
                 Spacer()
-                Text("App Store で配信中")
+                Text(String(localized: L10n.Games.shareAppStore))
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(QS.dim)
             }
         case .introQuiz:
             HStack(alignment: .lastTextBaseline) {
-                Text("もっと遊ぶなら本家アプリ")
+                Text(String(localized: L10n.Games.shareIntroApp))
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(QS.dim)
                 Spacer()
-                Text("App Storeで「イントロクイズ」")
+                Text(String(localized: L10n.Games.shareIntroAppSearch))
                     .font(.system(size: 32, weight: .black))
                     .foregroundStyle(QS.ink)
             }
@@ -260,6 +260,19 @@ struct QuizShareCard: View {
 
     private static func mono(_ size: CGFloat) -> Font {
         .system(size: size, weight: .semibold, design: .monospaced)
+    }
+}
+
+/// コアの共有文 (`shareQuizResultText`) に差し込むゲーム名。
+/// 文そのものをコアが日本語で組むので、画面の言語には合わせず日本語のまま渡す。
+enum QuizShareGameName {
+    static let idolQuiz = "アイドル当てクイズ"
+    static let songSingerQuiz = "ソロ曲クイズ"
+    static let setlistQuiz = "セトリ当てクイズ"
+    static let colorMatch = "メンバーカラー合わせ"
+
+    static func lyricsQuiz(guessesTitle: Bool) -> String {
+        guessesTitle ? "歌詞クイズ（曲名当て）" : "歌詞クイズ（続きはどれ）"
     }
 }
 

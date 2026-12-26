@@ -6,6 +6,7 @@
 //   fetchMock.get(origin).intercept({ path, method }).reply(status, body)   // 1 回だけ
 //     .persist()   // 何度でも
 //     .times(n)    // n 回
+//   fetchMock.get(origin).intercept({ path }).replyWithError(error)   // 通信そのものの失敗 (fetch が投げる)
 //   fetchMock.assertNoPendingInterceptors()   // 使われていない待ち受けがあれば落とす
 //
 // 決めごとは MockAgent と同じ:
@@ -131,6 +132,13 @@ class PendingInterceptor {
     const i: Interceptor = { origin: this.origin, path: this.path, method: this.method, reply, times: 1, timesInvoked: 0, persist: false };
     interceptors.push(i);
     return new Scope(i);
+  }
+
+  /** 応答を返さず、通信が失敗したことにする (fetch が error を投げる)。 */
+  replyWithError(error: Error): Scope {
+    return this.reply(() => {
+      throw error;
+    });
   }
 }
 

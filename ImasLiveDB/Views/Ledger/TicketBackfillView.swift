@@ -75,18 +75,18 @@ struct TicketBackfillView: View {
                         rowView(row)
                     }
                 } footer: {
-                    Text("券種が複数ある公演は、選んだものだけ記録します。金額はあとから明細で直せます。")
+                    Text(String(localized: L10n.Ledger.backfillFooter))
                 }
             }
             .imasForm()
-            .navigationTitle("チケット代を取り込む")
+            .navigationTitle(String(localized: L10n.Ledger.backfillTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("\(selection.count)件を記録") {
+                    Button(String(localized: L10n.Ledger.recordCount(count: selection.count))) {
                         saving = true
                         let expenses = rows.compactMap { row in
                             selection[row.id].map { TicketBackfill.expense(for: row, ticket: $0) }
@@ -124,7 +124,7 @@ struct TicketBackfillView: View {
             .buttonStyle(.plain)
             // 券種が複数あって未選択のときは、丸を押しても選べない (下のメニューで選ぶ)。
             .disabled(chosen == nil && row.item.preselected == nil)
-            .accessibilityLabel(chosen != nil ? "記録しない" : "記録する")
+            .accessibilityLabel(chosen != nil ? String(localized: L10n.Ledger.backfillSkip) : String(localized: L10n.Ledger.backfillIncludeA11y))
 
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                 Text(row.option.label)
@@ -141,10 +141,10 @@ struct TicketBackfillView: View {
                         }
                     }
                     if chosen != nil {
-                        Button("記録しない", role: .destructive) { selection[row.id] = nil }
+                        Button(String(localized: L10n.Ledger.backfillSkip), role: .destructive) { selection[row.id] = nil }
                     }
                 } label: {
-                    Text(chosen.map(label) ?? "券種を選ぶ")
+                    Text(chosen.map(label) ?? String(localized: L10n.Ledger.backfillPickTicket))
                         .font(.imasCaption.weight(.semibold))
                         .foregroundStyle(chosen != nil ? DS.ink : DS.ink2)
                         .multilineTextAlignment(.trailing)

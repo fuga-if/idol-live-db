@@ -40,6 +40,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.BrandFilterChips
 import com.fugaif.imaslivedb.ui.components.BrandFilterItem
 import com.fugaif.imaslivedb.ui.components.ImasIdolCell
@@ -101,7 +103,7 @@ fun IdolPollCandidatePicker(
     restrictedBrandIds: Set<String>? = null,
     /** ちょうどこの人数を選ぶ (ペアの投票は 2、主役は 1)。決まった人数のときは、その人数になるまで「決定」を押せない。 */
     exactCount: Int? = null,
-    title: String = "出演者を選択",
+    title: String = L10n.Polls.pickIdols.resolve(),
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: IdolPickerViewModel = viewModel()
@@ -184,7 +186,7 @@ fun IdolPollCandidatePicker(
             Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
                 ImasIconButton(
                     icon = if (displayMode == PickerDisplayMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                    label = if (displayMode == PickerDisplayMode.GRID) "リスト表示" else "グリッド表示",
+                    label = if (displayMode == PickerDisplayMode.GRID) L10n.Units.listViewModeListA11y.resolve() else L10n.Units.listViewModeGridA11y.resolve(),
                     size = ImasIconButtonSize.SMALL,
                     style = ImasIconButtonStyle.PLAIN,
                     onClick = {
@@ -203,7 +205,7 @@ fun IdolPollCandidatePicker(
             }
 
             ImasSearchField(
-                prompt = "アイドル名 / CV名で検索",
+                prompt = L10n.Components.idolPickerSearchPrompt.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -212,7 +214,7 @@ fun IdolPollCandidatePicker(
             if (overRemaining) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "残り${remaining}人まで選べます (現在+${newlyAddedCount}人)",
+                    message = L10n.Polls.pickRemainingPeople(remaining = remaining, added = newlyAddedCount).resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
                 )
             }

@@ -6,6 +6,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 
 /**
@@ -21,13 +23,13 @@ import com.fugaif.imaslivedb.ui.theme.DS
  */
 @Composable
 fun CommunityLoginPromptDialog(
-    message: String = "タグ・動画・投票にはログインが必要です。",
+    message: String = L10n.Components.loginCommunityMessage.resolve(),
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("ログインが必要です") },
+        title = { Text(L10n.Errors.transferUnauthorized.resolve()) },
         text = { Text(message) },
         confirmButton = {
             TextButton(onClick = {
@@ -36,9 +38,9 @@ fun CommunityLoginPromptDialog(
                 // (AppModule が握る application context ではなく LocalContext を渡す)。
                 // ダイアログは閉じると画面から外れるので、閉じても止まらない口で始める。
                 AppModule.from(context).authService.launchSignIn(context)
-            }) { Text("Googleでログイン", color = DS.ink) }
+            }) { Text(L10n.Components.loginGoogle.resolve(), color = DS.ink) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("キャンセル", color = DS.ink2) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L10n.Common.actionCancel.resolve(), color = DS.ink2) } },
         containerColor = DS.surface,
         titleContentColor = DS.ink,
         textContentColor = DS.ink2

@@ -22,6 +22,7 @@
 use crate::domain::color_engine::{contrast, hex_string, hex_to_rgb, hsl_to_rgb, normalized_hex, rgb_to_hsl};
 use crate::domain::color_match::Rgb;
 use crate::domain::date_display::date_parts;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_detail_queries::{self as detail, PerformerNameMode};
 use crate::domain::performance_gap::{months_between, OUTSIDE_RELEASE_EVENTS_NOTE};
 use crate::domain::song_detail_queries::FIRST_PERFORMANCE_LABEL;
@@ -197,7 +198,7 @@ pub fn share_date_label(date: &str) -> String {
     let parts = date_parts(date);
     let mut it = date.split('-');
     match (it.next(), it.next(), it.next(), parts.weekday) {
-        (Some(y), Some(m), Some(d), Some(w)) if y.len() == 4 => format!("{y}.{m}.{d}（{w}）"),
+        (Some(y), Some(m), Some(d), Some(w)) if y.len() == 4 => trf("{y}.{m}.{d}（{w}）", &[("y", &y), ("m", &m), ("d", &d), ("w", &w)]),
         _ => date.to_string(),
     }
 }
@@ -315,7 +316,7 @@ pub fn setlist_share_image(
         .flatten()
         .filter(|s| !s.is_empty())
         .collect::<Vec<_>>()
-        .join("・");
+        .join(tr("・"));
 
     let is_character_live = detail::is_character_live(show_rec.performer_type.as_deref());
     // 名義・全員・オリメン・何回目・いつぶりはセトリの行と同じ答えを使う (詳細表示の答え。
@@ -380,7 +381,7 @@ pub fn setlist_share_image(
             let singer_text = if lists_names {
                 None
             } else if says_full_cast && sung {
-                Some(format!("全員（{}人）", presence.len()))
+                Some(trf("全員（{n}人）", &[("n", &presence.len())]))
             } else if let Some(ui) = unit {
                 Some(snap.units[ui as usize].name.clone())
             } else {
@@ -388,7 +389,7 @@ pub fn setlist_share_image(
             };
             let lineup_mark = m.and_then(|m| m.lineup.as_ref()).and_then(|l| match l.kind {
                 Lineup::Original => Some(l.label.clone()),
-                Lineup::Cover => Some(COVER_LABEL.to_string()),
+                Lineup::Cover => Some(tr(COVER_LABEL).to_string()),
                 _ => None,
             });
 
@@ -398,20 +399,20 @@ pub fn setlist_share_image(
             let history_label = if !performance {
                 None
             } else if outside_release {
-                Some(FIRST_PERFORMANCE_LABEL.to_string())
+                Some(tr(FIRST_PERFORMANCE_LABEL).to_string())
             } else if is_first {
                 m.map(|m| m.ordinal_label.clone())
             } else {
                 m.and_then(|m| m.since_label.clone())
             };
-            let history_note = outside_release.then(|| OUTSIDE_RELEASE_EVENTS_NOTE.to_string());
+            let history_note = outside_release.then(|| tr(OUTSIDE_RELEASE_EVENTS_NOTE).to_string());
             let ordinal_label = if outside_release {
                 m.map(|m| {
                     [m.since_label.clone(), Some(m.ordinal_label.clone())]
                         .into_iter()
                         .flatten()
                         .collect::<Vec<_>>()
-                        .join("・")
+                        .join(tr("・"))
                 })
             } else {
                 (performance && !is_first).then(|| m.map(|m| m.ordinal_label.clone())).flatten()
@@ -497,8 +498,8 @@ pub fn setlist_share_image(
         date_venue,
         rows,
         members,
-        matrix_song_heading: MATRIX_SONG_HEADING.to_string(),
-        matrix_total_label: MATRIX_TOTAL_LABEL.to_string(),
+        matrix_song_heading: tr(MATRIX_SONG_HEADING).to_string(),
+        matrix_total_label: tr(MATRIX_TOTAL_LABEL).to_string(),
     })
 }
 

@@ -18,13 +18,13 @@ struct FilteredSongsView: View {
                 switch criterion {
                 case .creator:
                     if songsWithRoles.isEmpty {
-                        ImasEmptyState(systemImage: "music.note.list", title: "楽曲が見つかりません")
+                        ImasEmptyState(systemImage: "music.note.list", title: String(localized: L10n.Components.filteredNoSongs))
                     } else {
                         creatorList
                     }
                 default:
                     if songs.isEmpty {
-                        ImasEmptyState(systemImage: "music.note.list", title: "楽曲が見つかりません")
+                        ImasEmptyState(systemImage: "music.note.list", title: String(localized: L10n.Components.filteredNoSongs))
                     } else {
                         standardList
                     }
@@ -39,7 +39,7 @@ struct FilteredSongsView: View {
 
     private var standardList: some View {
         List {
-            ImasListSummary(count: songs.count, unit: "曲")
+            ImasListSummary(count: songs.count, unit: String(localized: L10n.Songs.song))
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(DS.bg)
                 .listRowSeparator(.hidden)
@@ -57,7 +57,7 @@ struct FilteredSongsView: View {
 
     private var creatorList: some View {
         List {
-            ImasListSummary(count: songsWithRoles.count, unit: "曲")
+            ImasListSummary(count: songsWithRoles.count, unit: String(localized: L10n.Songs.song))
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(DS.bg)
                 .listRowSeparator(.hidden)

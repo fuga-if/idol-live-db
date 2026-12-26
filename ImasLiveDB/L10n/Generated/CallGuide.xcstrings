@@ -1,0 +1,638 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "call_guide.about" : {
+      "comment" : "コールガイドのまとめの画面 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の行ごとに「ここでこう叫ぶ」を書き込むのがコールガイドです。歌詞タブから直接付けられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 한 줄마다 ‘여기서 이렇게 외친다’를 적어 두는 것이 콜 가이드예요. 가사 탭에서 바로 달 수 있어요."
+          }
+        }
+      }
+    },
+    "call_guide.as_of" : {
+      "comment" : "time は「3分前」のような書式済みの時刻 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@時点の情報です (最大 30 分ほど遅れます)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 기준 정보예요 (최대 30분 정도 늦을 수 있어요)."
+          }
+        }
+      }
+    },
+    "call_guide.dropped" : {
+      "comment" : "コールガイドのまとめの画面 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 曲は、この端末の曲一覧に出ない曲 (別バージョン等) のため表示していません。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡은 이 기기의 곡 목록에 나오지 않는 곡 (다른 버전 등)이라서 표시하지 않았어요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "call_guide.edit.added" : {
+      "comment" : "編集の行 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールを付けた (%1$@件・%2$@行)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 추가 (%1$@건 · %2$@줄)"
+          }
+        }
+      }
+    },
+    "call_guide.edit.removed" : {
+      "comment" : "編集の行 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールを削除した (%1$@件→0)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 삭제 (%1$@건→0)"
+          }
+        }
+      }
+    },
+    "call_guide.edit.updated" : {
+      "comment" : "編集の行 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールを更新 (%1$@→%2$@件)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 수정 (%1$@→%2$@건)"
+          }
+        }
+      }
+    },
+    "call_guide.load_failed" : {
+      "comment" : "コールガイドのまとめの画面 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールガイドの情報を取得できませんでした (%1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 가이드 정보를 불러오지 못했어요 (%1$@)"
+          }
+        }
+      }
+    },
+    "call_guide.network_error" : {
+      "comment" : "コールガイドの情報を取れなかった理由 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통신 오류"
+          }
+        }
+      }
+    },
+    "call_guide.open_tag" : {
+      "comment" : "リンク (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」タグを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ 태그 보기"
+          }
+        }
+      }
+    },
+    "call_guide.recent.empty.message" : {
+      "comment" : "空の画面の説明 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰かがコールを書き込むと、ここに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누군가 콜을 달면 여기에 남아요."
+          }
+        }
+      }
+    },
+    "call_guide.recent.empty.title" : {
+      "comment" : "空の画面の題 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ編集がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 편집이 없어요"
+          }
+        }
+      }
+    },
+    "call_guide.recent.title" : {
+      "comment" : "見出し (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近の編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 편집"
+          }
+        }
+      }
+    },
+    "call_guide.row.detail" : {
+      "comment" : "曲の行 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@行・%2$@コール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@줄 · 콜 %2$@개"
+          }
+        }
+      }
+    },
+    "call_guide.sign_in_to_write" : {
+      "comment" : "ボタン (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインして書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인하고 쓰기"
+          }
+        }
+      }
+    },
+    "call_guide.stat.tagged" : {
+      "comment" : "数の札 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コール曲タグ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 곡 태그"
+          }
+        }
+      }
+    },
+    "call_guide.stat.wanted" : {
+      "comment" : "数の札。タグはあるがコールがまだ無い曲の数 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き手募集中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성자 모집"
+          }
+        }
+      }
+    },
+    "call_guide.stat.with_guide" : {
+      "comment" : "数の札 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガイドあり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가이드 있음"
+          }
+        }
+      }
+    },
+    "call_guide.wanted.empty.message" : {
+      "comment" : "空の画面の説明。コール曲 はサーバのタグ名 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「コール曲」タグが付いた曲は、いまのところ全部書かれています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“コール曲” (콜 곡) 태그가 달린 곡은 지금 모두 작성되어 있어요."
+          }
+        }
+      }
+    },
+    "call_guide.wanted.empty.title" : {
+      "comment" : "空の画面の題 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未整備の曲はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜이 비어 있는 곡이 없어요"
+          }
+        }
+      }
+    },
+    "call_guide.wanted.title" : {
+      "comment" : "見出し (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コール曲タグが付いているのに未整備"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 곡 태그가 있지만 콜이 없는 곡"
+          }
+        }
+      }
+    },
+    "call_guide.wanted.title_count" : {
+      "comment" : "見出し (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "コール曲タグが付いているのに未整備 (%arg曲)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "콜 곡 태그가 있지만 콜이 없는 곡 (%arg곡)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "call_guide.wanted.truncated" : {
+      "comment" : "コールガイドのまとめの画面 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに出ているのは、タグの票が多い順に上位 100 件です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 표가 많은 순으로 상위 100건만 보여요."
+          }
+        }
+      }
+    },
+    "call_guide.wanted.without_lyrics" : {
+      "comment" : "コールガイドのまとめの画面 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "歌詞が未登録の %arg 曲は、歌詞が入るまで書けません。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "가사가 등록되지 않은 %arg곡은 가사가 들어올 때까지 쓸 수 없어요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "call_guide.with_calls.empty.message" : {
+      "comment" : "空の画面の説明。コール曲 はサーバのタグ名 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「コール曲」タグの付いた曲から書き始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“コール曲” (콜 곡) 태그가 달린 곡부터 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "call_guide.with_calls.empty.title" : {
+      "comment" : "空の画面の題 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだコールガイドがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 콜 가이드가 없어요"
+          }
+        }
+      }
+    },
+    "call_guide.with_calls.title" : {
+      "comment" : "見出し (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "コールガイドがある曲 (%arg曲)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "콜 가이드가 있는 곡 (%arg곡)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "call_guide.with_calls.truncated" : {
+      "comment" : "コールガイドのまとめの画面 (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに出ているのは、最近更新された 200 曲です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근에 업데이트된 200곡만 보여요."
+          }
+        }
+      }
+    },
+    "call_guide.write" : {
+      "comment" : "ボタン (i18n/catalog/call_guide.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓰기"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

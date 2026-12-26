@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/assistant.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- assistant.actions.done: 操作の状態 -->
+    <string name="assistant_actions_done">済み</string>
+    <!-- assistant.actions.external_note: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_actions_external_note">Web や X を読んだ番の操作は、初めは 1 つも選んでいません。頼んだものだけ選んでください。</string>
+    <!-- assistant.actions.failed: 操作の状態 -->
+    <string name="assistant_actions_failed">失敗</string>
+    <!-- assistant.actions.not_run: 操作の状態 -->
+    <string name="assistant_actions_not_run">未実行</string>
+    <!-- assistant.actions.past: 履歴から開いた会話の操作の見出し -->
+    <string name="assistant_actions_past">頼んだこと</string>
+    <!-- assistant.actions.past_note: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_actions_past_note">読み直した会話の操作は、ここからは実行できません。やるなら、もう一度頼んでください。</string>
+    <!-- assistant.actions.reach.device: 操作がどこに効くか (この端末の中だけ) -->
+    <string name="assistant_actions_reach_device">端末</string>
+    <!-- assistant.actions.reach.screen: 操作がどこに効くか (画面を開くだけ) -->
+    <string name="assistant_actions_reach_screen">表示</string>
+    <!-- assistant.actions.reach.server: 操作がどこに効くか (サーバに送る) -->
+    <string name="assistant_actions_reach_server">サーバ</string>
+    <!-- assistant.actions.rejected: ChatGPT とつなぐ機能の画面 -->
+    <plurals name="assistant_actions_rejected">
+        <item quantity="other">%1$,d 件の操作は、データベースで確かめられなかったので外しました。</item>
+    </plurals>
+    <!-- assistant.actions.run: ボタン -->
+    <plurals name="assistant_actions_run">
+        <item quantity="other">選んだ %1$,d 件を実行する</item>
+    </plurals>
+    <!-- assistant.actions.server_note: 「サーバ」は assistant.actions.reach.server -->
+    <string name="assistant_actions_server_note">「サーバ」と付いたものは送信され、数が他の人にも見えます。やるものだけ選んでください。</string>
+    <!-- assistant.actions.title: ChatGPT に頼んだ操作の一覧の見出し -->
+    <string name="assistant_actions_title">これからやること</string>
+    <!-- assistant.actions.unselected_note: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_actions_unselected_note">外す・消す・置き換える・もう入っていそうな操作は、初めは選ばれていません。</string>
+    <!-- assistant.attach.a11y: 読み上げ -->
+    <string name="assistant_attach_a11y">画像を添える</string>
+    <!-- assistant.attach.paste: メニュー -->
+    <string name="assistant_attach_paste">貼り付ける</string>
+    <!-- assistant.attach.photo: メニュー -->
+    <string name="assistant_attach_photo">写真を選ぶ</string>
+    <!-- assistant.call_sheet.caution_account: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_call_sheet_caution_account">選んだ画像は、あなたの ChatGPT のアカウントに送られます。</string>
+    <!-- assistant.call_sheet.caution_lyrics: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_call_sheet_caution_lyrics">歌詞は、歌詞カードと見比べて直してから投稿してください (投稿ガイドラインは変わりません)。</string>
+    <!-- assistant.call_sheet.caution_rights: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_call_sheet_caution_rights">自分で作ったコール表か、作った人が使ってよいと言っているものだけを選んでください。</string>
+    <!-- assistant.call_sheet.contents: 見出し -->
+    <string name="assistant_call_sheet_contents">読んだ中身</string>
+    <!-- assistant.call_sheet.doubtful.a11y: 読み上げ -->
+    <string name="assistant_call_sheet_doubtful_a11y">確かめられなかった行</string>
+    <!-- assistant.call_sheet.doubtful_lyrics: ChatGPT とつなぐ機能の画面 -->
+    <plurals name="assistant_call_sheet_doubtful_lyrics">
+        <item quantity="other">印の付いた %1$,d 行は、端末の文字認識で同じ字を確かめられませんでした。歌詞の下書きには入れません。</item>
+    </plurals>
+    <!-- assistant.call_sheet.failed: 失敗の題 -->
+    <string name="assistant_call_sheet_failed">読み取れませんでした</string>
+    <!-- assistant.call_sheet.intro_lyrics_only: 画像を選ぶ前の説明 -->
+    <string name="assistant_call_sheet_intro_lyrics_only">コール表の画像を ChatGPT に書き写してもらい、歌詞の下書きを作ります。できるのは下書きまでで、送る前にあなたが確かめます。</string>
+    <!-- assistant.call_sheet.need_connect: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_call_sheet_need_connect">マイページで ChatGPT とつなぐと使えます。</string>
+    <!-- assistant.call_sheet.none_usable: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_call_sheet_none_usable">確かめられた行が無いので、歌詞の下書きは作れません。字がはっきり写った画像で試してください。</string>
+    <!-- assistant.call_sheet.open_failed: 失敗の文 -->
+    <string name="assistant_call_sheet_open_failed">画像を開けませんでした</string>
+    <!-- assistant.call_sheet.opening: 待つ間の表示 -->
+    <string name="assistant_call_sheet_opening">画像を開いています…</string>
+    <!-- assistant.call_sheet.partial: ChatGPT とつなぐ機能の画面 -->
+    <plurals name="assistant_call_sheet_partial">
+        <item quantity="other">確かめられた %1$,d 行だけを入れます。残りは歌詞カードを見て足してください。</item>
+    </plurals>
+    <!-- assistant.call_sheet.pick: ボタン -->
+    <string name="assistant_call_sheet_pick">画像を選ぶ</string>
+    <!-- assistant.call_sheet.read: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_call_sheet_read">歌詞 %1$d 行・コール %2$d 件を読みました。</string>
+    <!-- assistant.call_sheet.reread: ボタン -->
+    <string name="assistant_call_sheet_reread">別の画像で読み直す</string>
+    <!-- assistant.call_sheet.title: 画面の題 -->
+    <string name="assistant_call_sheet_title">コール表から下書き</string>
+    <!-- assistant.call_sheet.unchecked: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_call_sheet_unchecked">端末の文字認識で字を拾えなかったので、読んだ中身を確かめられていません。</string>
+    <!-- assistant.call_sheet.use_lyrics: ボタン -->
+    <string name="assistant_call_sheet_use_lyrics">歌詞の投稿に入れる</string>
+    <!-- assistant.chat.failed: 失敗の題 -->
+    <string name="assistant_chat_failed">答えられませんでした</string>
+    <!-- assistant.chat.footer: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_chat_footer">データベースを引いて質問に答えます。参加の記録・お気に入り・プレイリスト・収支など、アプリの中で自分でできる操作も頼めます。頼んだ操作は一覧で確かめてから実行します。歌詞やコールのように人が書くものは、その画面を開くところまでです。あなたの記録 (参加・お気に入り・担当・収支など) は、訊かれたことに答えるのに要るときだけ ChatGPT に送ります。</string>
+    <!-- assistant.chat.images_attached: 履歴から開いた会話 -->
+    <plurals name="assistant_chat_images_attached">
+        <item quantity="other">画像 %1$,d 枚を添えました (画像は残していません)。</item>
+    </plurals>
+    <!-- assistant.chat.new: ボタンの読み上げ -->
+    <string name="assistant_chat_new">新しい会話</string>
+    <!-- assistant.chat.note: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_chat_note">答えはデータベースを引いて作ります。頼んだ操作は、一覧で確かめて押すまで実行しません。</string>
+    <!-- assistant.chat.open: ボタン -->
+    <string name="assistant_chat_open">チャットを開く</string>
+    <!-- assistant.chat.prompt: 入力欄の案内 -->
+    <string name="assistant_chat_prompt">聞きたいこと・やってほしいこと</string>
+    <!-- assistant.chat.thinking: 返事を待つ間 -->
+    <string name="assistant_chat_thinking">考えています…</string>
+    <!-- assistant.connect.account: メールアドレスが取れないときの名前 -->
+    <string name="assistant_connect_account">ChatGPT アカウント</string>
+    <!-- assistant.connect.allow_plan: ボタン -->
+    <string name="assistant_connect_allow_plan">ChatGPT プランの利用を許可する</string>
+    <!-- assistant.connect.cancel_sign_in: ボタン -->
+    <string name="assistant_connect_cancel_sign_in">ログインをやめる</string>
+    <!-- assistant.connect.connected: 状態 -->
+    <string name="assistant_connect_connected">連携中</string>
+    <!-- assistant.connect.disconnect: ボタン -->
+    <string name="assistant_connect_disconnect">連携を解除</string>
+    <!-- assistant.connect.disconnect_action: 確かめのボタン -->
+    <string name="assistant_connect_disconnect_action">解除する</string>
+    <!-- assistant.connect.disconnect_confirm: 確かめの題 -->
+    <string name="assistant_connect_disconnect_confirm">ChatGPT との連携を解除しますか？</string>
+    <!-- assistant.connect.failed: 失敗の題 -->
+    <string name="assistant_connect_failed">ChatGPT とつなげませんでした</string>
+    <!-- assistant.connect.lead: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_lead">ChatGPT とつなぐと、「去年の合同ライブに出たシャニマスのアイドル」のような文で探せるようになります。</string>
+    <!-- assistant.connect.model: ChatGPT のモデルを選ぶ行 -->
+    <string name="assistant_connect_model">モデル</string>
+    <!-- assistant.connect.open_settings: ボタン -->
+    <string name="assistant_connect_open_settings">ChatGPT の設定を開く</string>
+    <!-- assistant.connect.other_account: ボタン -->
+    <string name="assistant_connect_other_account">別のアカウントでログイン</string>
+    <!-- assistant.connect.plan_denied: 状態 -->
+    <string name="assistant_connect_plan_denied">プランの利用が許可されていません</string>
+    <!-- assistant.connect.point_dj: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_point_dj">ライブ前の「予習 DJ」で、注文どおりに曲を並べて語りを付けてもらえます。</string>
+    <!-- assistant.connect.point_plan: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_point_plan">ChatGPT Plus か Pro のアカウントが要ります。</string>
+    <!-- assistant.connect.point_price: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_point_price">料金は ChatGPT のプランに含まれます。このアプリからの請求はありません。</string>
+    <!-- assistant.connect.point_privacy: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_point_privacy">ログインの情報はこの端末の中にだけ保存します。</string>
+    <!-- assistant.connect.revoke_unknown: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_revoke_unknown">ChatGPT 側の解除は確認できませんでした。ChatGPT の設定から連携を外せます。</string>
+    <!-- assistant.connect.row_off: 設定の行の説明 (つなぐ前) -->
+    <string name="assistant_connect_row_off">文で探せるようになります</string>
+    <!-- assistant.connect.row_on: 設定の行の説明 (つないだあと) -->
+    <string name="assistant_connect_row_on">文で探せます</string>
+    <!-- assistant.connect.section: 見出し -->
+    <string name="assistant_connect_section">つなぐ</string>
+    <!-- assistant.connect.section_footer: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_section_footer">ブラウザで ChatGPT にログインして許可すると、自動でアプリに戻ります。</string>
+    <!-- assistant.connect.sign_in: ボタン -->
+    <string name="assistant_connect_sign_in">ChatGPT でログイン</string>
+    <!-- assistant.connect.title: 設定の行。ほかの文でもこの名前で呼ぶ -->
+    <string name="assistant_connect_title">ChatGPT とつなぐ</string>
+    <!-- assistant.connect.usage_footer: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_connect_usage_footer">探すたび・話すたびに ChatGPT のプランの利用量を使います。このアプリからの請求はありません。</string>
+    <!-- assistant.count: 件数 -->
+    <plurals name="assistant_count">
+        <item quantity="other">%1$,d件</item>
+    </plurals>
+    <!-- assistant.dj.add_talk: ボタン -->
+    <string name="assistant_dj_add_talk">語りを付けてもらう</string>
+    <!-- assistant.dj.ask_section: 見出し -->
+    <string name="assistant_dj_ask_section">DJ に頼む</string>
+    <!-- assistant.dj.group_count: 流れの区切りごとの曲の数 -->
+    <plurals name="assistant_dj_group_count">
+        <item quantity="other">%1$,d曲</item>
+    </plurals>
+    <!-- assistant.dj.load_failed: 失敗の題 -->
+    <string name="assistant_dj_load_failed">読み込めませんでした</string>
+    <!-- assistant.dj.model_note: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_dj_model_note">語りは ChatGPT が書いています。事実と違うことがあります。</string>
+    <!-- assistant.dj.need_connect: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_dj_need_connect">マイページで ChatGPT とつなぐと、注文どおりに組み直して 1 曲ごとの語りが付きます。</string>
+    <!-- assistant.dj.order_field: 入力欄のヒント -->
+    <string name="assistant_dj_order_field">注文 (無くても頼めます)</string>
+    <!-- assistant.dj.play: ボタン -->
+    <string name="assistant_dj_play">流す</string>
+    <!-- assistant.dj.playing: 曲の状態 -->
+    <string name="assistant_dj_playing">再生中</string>
+    <!-- assistant.dj.rebuild: ボタン -->
+    <string name="assistant_dj_rebuild">組み直してもらう</string>
+    <!-- assistant.dj.save: ボタン -->
+    <string name="assistant_dj_save">プレイリストに保存</string>
+    <!-- assistant.dj.save_failed: reason は OS のエラー文 -->
+    <string name="assistant_dj_save_failed">保存できませんでした。%1$s</string>
+    <!-- assistant.dj.saved: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_dj_saved">プレイリスト「%1$s」に保存しました。</string>
+    <!-- assistant.dj.skips: ChatGPT とつなぐ機能の画面 -->
+    <plurals name="assistant_dj_skips">
+        <item quantity="other">Apple Music で聴けない %1$,d 曲は飛ばします。</item>
+    </plurals>
+    <!-- assistant.dj.thinking: 返事を待つ間 -->
+    <string name="assistant_dj_thinking">流れを考えています…</string>
+    <!-- assistant.dj.title: 画面の題。ライブ前に公演の曲を並べて流す機能 -->
+    <string name="assistant_dj_title">予習 DJ</string>
+    <!-- assistant.dj.unavailable.message: 空の画面の説明 -->
+    <string name="assistant_dj_unavailable_message">セトリが無く、予測もできない公演です</string>
+    <!-- assistant.dj.unavailable.title: 空の画面の題 -->
+    <string name="assistant_dj_unavailable_title">この公演の流れは組めません</string>
+    <!-- assistant.dj.unplayable: 曲の状態 -->
+    <string name="assistant_dj_unplayable">聴けない</string>
+    <!-- assistant.examples: 例の見出し -->
+    <string name="assistant_examples">たとえば</string>
+    <!-- assistant.history.delete_all: ボタン -->
+    <string name="assistant_history_delete_all">すべて消す</string>
+    <!-- assistant.history.delete_confirm: 確かめの題 -->
+    <string name="assistant_history_delete_confirm">これまでの会話をすべて消しますか？</string>
+    <!-- assistant.history.empty.message: 空の画面の説明 -->
+    <string name="assistant_history_empty_message">送った会話は、この端末の中に残ります</string>
+    <!-- assistant.history.empty.title: 空の画面の題 -->
+    <string name="assistant_history_empty_title">まだ会話がありません</string>
+    <!-- assistant.history.footer_swipe: 会話の履歴の一覧の下の説明 -->
+    <string name="assistant_history_footer_swipe">会話はこの端末の中にだけ残ります (バックアップにも入れません)。添えた画像は残しません。行を左に引くと消せます。</string>
+    <!-- assistant.history.section: 見出し -->
+    <string name="assistant_history_section">これまでの会話</string>
+    <!-- assistant.history.subtitle: 会話の日時とやり取りの回数 -->
+    <string name="assistant_history_subtitle">%1$s・%2$d 往復</string>
+    <!-- assistant.history.title: 画面の題・ボタンの読み上げ -->
+    <string name="assistant_history_title">会話の履歴</string>
+    <!-- assistant.need_connect.message: 空の画面の説明。「ChatGPT とつなぐ」は assistant.connect.title -->
+    <string name="assistant_need_connect_message">マイページの「ChatGPT とつなぐ」から、ChatGPT Plus / Pro のアカウントでログインしてください</string>
+    <!-- assistant.need_connect.title: 空の画面の題 -->
+    <string name="assistant_need_connect_title">ChatGPT とつなぐと使えます</string>
+    <!-- assistant.play.all: ボタン -->
+    <string name="assistant_play_all">続けて流す</string>
+    <!-- assistant.retry: ボタン -->
+    <string name="assistant_retry">もう一度</string>
+    <!-- assistant.search.context: 一覧で絞っていた条件の札 -->
+    <string name="assistant_search_context">一覧の札と、札にできなかった語も渡しました</string>
+    <!-- assistant.search.empty_title: 当てはまるものが無いとき -->
+    <string name="assistant_search_empty_title">見つかりませんでした</string>
+    <!-- assistant.search.events: 見つかったライブの見出し -->
+    <string name="assistant_search_events">ライブ</string>
+    <!-- assistant.search.failed: 失敗の題 -->
+    <string name="assistant_search_failed">探せませんでした</string>
+    <!-- assistant.search.follow_up: 入力欄の案内 -->
+    <string name="assistant_search_follow_up">続けて聞く</string>
+    <!-- assistant.search.follow_up_example: 入力欄の案内 -->
+    <string name="assistant_search_follow_up_example">続けて聞く（例: %1$s）</string>
+    <!-- assistant.search.footer_menu: ChatGPT の設定の画面の説明 -->
+    <string name="assistant_search_footer_menu">曲・アイドル・ライブの一覧の検索欄に文を打つと、「文で探す」が出ます。出てくるのはデータベースにあるものだけです。ライブのセトリ画面の「その他」メニューにある「予習 DJ」では、注文を聞いて曲を並べ、1 曲ごとの語りを付けます。</string>
+    <!-- assistant.search.hint: ChatGPT とつなぐ機能の画面 -->
+    <string name="assistant_search_hint">言い方を変えるか、文を短くして試してください</string>
+    <!-- assistant.search.idol_count: アイドルの数 -->
+    <plurals name="assistant_search_idol_count">
+        <item quantity="other">%1$,d人</item>
+    </plurals>
+    <!-- assistant.search.idols: 見つかったアイドルの見出し -->
+    <string name="assistant_search_idols">アイドル</string>
+    <!-- assistant.search.searching: 探している間の表示 -->
+    <string name="assistant_search_searching">探しています…</string>
+    <!-- assistant.search.show_in_list: ボタン -->
+    <string name="assistant_search_show_in_list">一覧で見る</string>
+    <!-- assistant.search.show_in_list_note: ボタンの説明 -->
+    <string name="assistant_search_show_in_list_note">一覧で見る＝この条件を札にして楽曲一覧に戻る</string>
+    <!-- assistant.search.song_count: 見つかった曲の数 -->
+    <plurals name="assistant_search_song_count">
+        <item quantity="other">%1$,d曲</item>
+    </plurals>
+    <!-- assistant.search.title: 機能の名前 -->
+    <string name="assistant_search_title">文で探す</string>
+    <!-- assistant.search.unreadable_title: 文の意味を読み取れなかったとき -->
+    <string name="assistant_search_unreadable_title">うまく探せませんでした</string>
+    <!-- assistant.stop: 途中の操作をやめるボタン -->
+    <string name="assistant_stop">やめる</string>
+    <!-- assistant.tab.add: ボタン -->
+    <string name="assistant_tab_add">チャットをタブバーに入れる</string>
+    <!-- assistant.tab.add_empty: ボタン -->
+    <string name="assistant_tab_add_empty">空いている枠に入れる</string>
+    <!-- assistant.tab.confirm.message: 確かめの説明 -->
+    <string name="assistant_tab_confirm_message">タブバーに置けるのは 5 つまでです。入れ替えた画面は、プロデュースの「そのほか」から開けます。あとで設定の「タブバー」で変えられます。</string>
+    <!-- assistant.tab.confirm.title: 確かめの題 -->
+    <string name="assistant_tab_confirm_title">チャットをタブバーに入れますか？</string>
+    <!-- assistant.tab.replace: ボタン。tab は今タブバーにある画面の名前 -->
+    <string name="assistant_tab_replace">「%1$s」と入れ替える</string>
+    <!-- assistant.tab.skip: ボタン -->
+    <string name="assistant_tab_skip">入れない</string>
+</resources>

@@ -17,6 +17,7 @@
 
 use crate::domain::ai_actions::{string, ActionSpec, AiAction, AiActionReach, AiPlannedAction, PlanContext, Refusal};
 use crate::domain::card_stickers::MAX_CARD_STICKERS;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::producer_card::{
     card_design_from_key, card_design_info, card_designs, card_ink_key, card_link_from_url, card_link_kind_from_key,
     card_link_kind_key, card_link_view, normalize_link, producer_card_limits, CardDesign, CardInk, CardLink, CardLinkKind,
@@ -220,7 +221,7 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
         }
         chars_within(name, limits.max_name_chars, "名前")?;
         edit.name = Some(name.to_string());
-        parts.push(format!("名前「{name}」"));
+        parts.push(trf("名前「{name}」", &[("name", &name)]));
     } else if existing.is_none() {
         return Err("まだ名刺が無いので、name (名刺に刷る名前) が要ります。利用者に名前を訊く".into());
     }
@@ -230,7 +231,7 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
         if !message.is_empty() {
             edit.show_fields.push("message".into());
         }
-        parts.push(if message.is_empty() { "ひとことを消す".into() } else { format!("ひとこと「{message}」") });
+        parts.push(if message.is_empty() { tr("ひとことを消す").into() } else { trf("ひとこと「{message}」", &[("message", &message)]) });
     }
     if let Some(year) = args.get("since_year").filter(|v| !v.is_null()) {
         let this_year: i64 = ctx.today_key.get(..4).and_then(|y| y.parse().ok()).unwrap_or(i64::MAX);
@@ -238,14 +239,14 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
             Some(y) if (MIN_SINCE_YEAR..=this_year).contains(&y) => {
                 edit.since_year = Some(y as u16);
                 edit.show_fields.push("since".into());
-                parts.push(format!("P歴 {y}年から"));
+                parts.push(trf("P歴 {y}年から", &[("y", &y)]));
             }
             _ => return Err(format!("since_year は {MIN_SINCE_YEAR} から今年までの西暦で").into()),
         }
     }
     if let Some(list) = links(args, limits.max_links)? {
         let shown: Vec<String> = list.iter().map(|l| card_link_view(l).label).collect();
-        parts.push(if list.is_empty() { "リンクを全部外す".into() } else { format!("リンク ({})", shown.join("・")) });
+        parts.push(if list.is_empty() { tr("リンクを全部外す").into() } else { trf("リンク ({names})", &[("names", &shown.join(tr("・")))]) });
         if !list.is_empty() {
             edit.show_fields.push("links".into());
         }
@@ -253,7 +254,7 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
     }
     if let Some(ids) = oshi(snap, args, ctx, limits.max_oshi)? {
         let names: Vec<&str> = ids.iter().filter_map(|id| snap.idol(id)).map(|i| i.name.as_str()).collect();
-        parts.push(format!("担当 ({})", names.join("・")));
+        parts.push(trf("担当 ({names})", &[("names", &names.join(tr("・")))]));
         edit.show_fields.push("oshi".into());
         edit.oshi_idol_ids = Some(ids);
     }
@@ -277,15 +278,15 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
     }
     if has_face {
         edit.design = Some(CardDesign::Custom);
-        parts.push(if edit.face_generated { "描いた絵を名刺の表にする".into() } else { "自作の名刺の画像".into() });
+        parts.push(if edit.face_generated { tr("描いた絵を名刺の表にする").into() } else { tr("自作の名刺の画像").into() });
     } else if let Some(design) = edit.design {
-        parts.push(format!("デザイン「{}」", card_design_info(design).label));
+        parts.push(trf("デザイン「{name}」", &[("name", &card_design_info(design).label)]));
     }
 
     if let Some(ink) = text(args, "ink").filter(|k| !k.is_empty()) {
         let (key, label) = match ink {
-            "default" => (String::new(), "先頭の担当の色".to_string()),
-            "sumi" => (card_ink_key(Some(&CardInk::Sumi)), "墨".to_string()),
+            "default" => (String::new(), tr("先頭の担当の色").to_string()),
+            "sumi" => (card_ink_key(Some(&CardInk::Sumi)), tr("墨").to_string()),
             id => {
                 let idol = snap.idol(id).ok_or_else(|| Refusal::from(format!("ink は default / sumi / アイドルの id: {id}")))?;
                 // 名刺に載る担当の色だけ (載らない人を指すと、組むときに既定の色へ戻ってしまう)。
@@ -297,11 +298,11 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
                 if !on_card {
                     return Err(format!("{} は名刺に載せる担当ではないので、その色では刷れません", idol.name).into());
                 }
-                (card_ink_key(Some(&CardInk::Oshi { idol_id: idol.id.clone() })), format!("{}の色", idol.name))
+                (card_ink_key(Some(&CardInk::Oshi { idol_id: idol.id.clone() })), trf("{name}の色", &[("name", &idol.name)]))
             }
         };
         edit.ink_key = Some(key);
-        parts.push(format!("刷る色 ({label})"));
+        parts.push(trf("刷る色 ({label})", &[("label", &label)]));
     }
 
     edit.photo_image = image_no(args, "photo_image", ctx.attached_images)?;
@@ -319,9 +320,9 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
             .find(|l| l.kind == CardLinkKind::X)
             .ok_or_else(|| Refusal::from("名刺に X のリンクが無いので、アイコンを取れません。links に X を入れるか、利用者に訊く"))?;
         edit.photo_x_handle = Some(x.value.clone());
-        parts.push("写真 (X のアイコン)".into());
+        parts.push(tr("写真 (X のアイコン)").into());
     } else if edit.photo_image.is_some() {
-        parts.push("写真".into());
+        parts.push(tr("写真").into());
     }
 
     if let Some(list) = args.get("sticker_images").and_then(Value::as_array) {
@@ -340,8 +341,8 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
         }
         if !edit.sticker_images.is_empty() {
             edit.sticker_cutout = args.get("sticker_cutout").and_then(Value::as_bool) == Some(true);
-            let cut = if edit.sticker_cutout { "・背景を切り抜く" } else { "" };
-            parts.push(format!("素材 {} 枚を足す{cut}", edit.sticker_images.len()));
+            let cut = if edit.sticker_cutout { tr("・背景を切り抜く") } else { "" };
+            parts.push(trf("素材 {n} 枚を足す{cut}", &[("n", &edit.sticker_images.len()), ("cut", &cut)]));
         }
     }
 
@@ -355,9 +356,9 @@ pub fn plan(snap: &Snapshot, args: &Value, ctx: PlanContext<'_>) -> Result<AiPla
         ..AiProducerCardEdit::default()
     };
     let title = match existing {
-        None => format!("P名刺を作る: {}", parts.join("、")),
-        Some(_) if replaces => format!("P名刺を直す: {} (前の中身は置き換わります)", parts.join("、")),
-        Some(_) => format!("P名刺を直す: {}", parts.join("、")),
+        None => trf("P名刺を作る: {changes}", &[("changes", &parts.join(tr("、")))]),
+        Some(_) if replaces => trf("P名刺を直す: {changes} (前の中身は置き換わります)", &[("changes", &parts.join(tr("、")))]),
+        Some(_) => trf("P名刺を直す: {changes}", &[("changes", &parts.join(tr("、")))]),
     };
     let target = edit.name.clone().or_else(|| existing.map(|c| c.name.clone())).unwrap_or_default();
     Ok(AiPlannedAction { action: AiAction::SetProducerCard { edit }, reach: AiActionReach::Device, title, target, preselected: !replaces })

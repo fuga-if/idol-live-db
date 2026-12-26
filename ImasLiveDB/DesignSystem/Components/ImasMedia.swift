@@ -185,7 +185,7 @@ struct ImasAvatarStack: View {
     private var accessibilityText: String {
         switch accessibilityMode {
         case .names: return people.map(\.name).joined(separator: "、")
-        case .count(let label): return "\(label) \(people.count)名"
+        case .count(let label): return String(localized: L10n.Design.peopleCountA11y(label: label, count: people.count))
         }
     }
 }
@@ -242,11 +242,11 @@ struct ImasArtwork: View {
     private var baseAccessibilityLabel: String { title }
 
     private var previewAccessibilityLabel: String {
-        previewURL != nil ? "\(baseAccessibilityLabel)を試聴" : baseAccessibilityLabel
+        previewURL != nil ? String(localized: L10n.Design.mediaPreviewA11y(title: baseAccessibilityLabel)) : baseAccessibilityLabel
     }
 
     private var previewAccessibilityValue: String {
-        previewURL != nil ? (isPreviewing ? "再生中" : "停止中") : ""
+        previewURL != nil ? (isPreviewing ? String(localized: L10n.Design.playing) : String(localized: L10n.Design.stoppedA11y)) : ""
     }
 
     private func core(_ t: ImasTheme) -> some View {
@@ -437,7 +437,7 @@ struct ImasSwatch: View {
             .overlay(Circle().strokeBorder(isSelected ? DS.ink : DS.sep, lineWidth: isSelected ? 2.5 : (showsRing ? 0.5 : 0)))
             .frame(width: diameter, height: diameter)
             .accessibilityElement()
-            .accessibilityLabel(isDecorative ? "" : "カラー: \(ColorAccessibilityName.of(hex))")
+            .accessibilityLabel(isDecorative ? "" : String(localized: L10n.Design.colorA11y(name: ColorAccessibilityName.of(hex))))
             .accessibilityHidden(isDecorative)
     }
 }
@@ -485,7 +485,7 @@ struct ImasPerformerChip: View {
         }
         .fixedSize()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(isAbsent ? "\(name) 欠席" : name)
+        .accessibilityLabel(isAbsent ? String(localized: L10n.Design.absentA11y(name: name)) : name)
     }
 }
 

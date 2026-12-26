@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButtonStyle
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -128,11 +130,13 @@ object ShareMessage {
     /**
      * お題そのもののシェア。開催中は誘い (締切つき)、終了後は結果が出たことの知らせ (文面はコア)。
      * 締切を「何月何日」に直すための端末の TZ のずれは、締切の時点のものを渡す (iOS と同じ)。
+     * [description] はお題を立てた人の説明文で、題の下に添える (無ければ null)。
      * [scopeBrandNames] はブランド限定のお題の候補ブランドの略称で、終了後の文面の頭に付く。
      */
     fun pollInvitePayload(
         id: String,
         title: String,
+        description: String?,
         endsAtMs: Long?,
         isActive: Boolean,
         scopeBrandNames: List<String> = emptyList()
@@ -140,7 +144,7 @@ object ShareMessage {
         // 締切が未知の値 (Long.MAX_VALUE) は「締切なし」として渡す。
         val endsAt = endsAtMs?.takeIf { it != Long.MAX_VALUE }
         val tzOffsetSeconds = TimeZone.getDefault().getOffset(endsAt ?: System.currentTimeMillis()) / 1000
-        return sharePollInvitePayload(id, title, endsAt, isActive, tzOffsetSeconds, scopeBrandNames)
+        return sharePollInvitePayload(id, title, description, endsAt, isActive, tzOffsetSeconds, scopeBrandNames)
     }
 
     /** みんなの投票で「〇〇に投票しました！」。 */
@@ -170,7 +174,7 @@ fun SocialShareMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             leadingItems { expanded = false }
             DropdownMenuItem(
-                text = { Text("X にポスト") },
+                text = { Text(L10n.Events.sharePostToX.resolve()) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
                 onClick = {
                     expanded = false
@@ -178,7 +182,7 @@ fun SocialShareMenu(
                 }
             )
             DropdownMenuItem(
-                text = { Text("その他でシェア") },
+                text = { Text(L10n.Events.shareOther.resolve()) },
                 leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
                 onClick = {
                     expanded = false
@@ -194,7 +198,7 @@ fun SocialShareMenu(
 @Composable
 fun SocialShareIconButton(
     payload: SharePayload,
-    contentDescription: String = "シェア",
+    contentDescription: String = L10n.Events.shareButtonA11y.resolve(),
     style: ImasIconButtonStyle = ImasIconButtonStyle.PLAIN,
     imageUrl: String? = null,
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {}

@@ -13,10 +13,10 @@ actor LyricsModerationAPI {
 
         var label: String {
             switch self {
-            case .copied: "歌詞サイト・他サービスからの転載"
-            case .wrong: "歌詞の誤り"
-            case .rights: "権利者としての削除の求め"
-            case .other: "その他"
+            case .copied: String(localized: L10n.Models.lyricsReportCopied)
+            case .wrong: String(localized: L10n.Models.lyricsReportWrong)
+            case .rights: String(localized: L10n.Models.lyricsReportRights)
+            case .other: String(localized: L10n.Models.lyricsReportOther)
             }
         }
     }

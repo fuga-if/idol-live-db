@@ -18,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.rememberSearchFiltered
 import com.fugaif.imaslivedb.ui.designsystem.ImasListBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
@@ -31,7 +34,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import uniffi.imas_core.articleTermId
 
-private val POOLS = listOf("song_tag" to "曲のタグ", "idol_tag" to "アイドルのタグ", "unit_tag" to "ユニットのタグ")
+private val POOLS get() = listOf("song_tag" to L10n.Articles.linkSongTags.text(), "idol_tag" to L10n.Articles.linkIdolTags.text(), "unit_tag" to L10n.Articles.linkUnitTags.text())
 
 /**
  * 本文の文字をリンクにするとき、行き先を選ぶ画面。iOS `ArticleLinkPicker` の移植。
@@ -59,9 +62,9 @@ fun ArticleLinkPicker(
 
     ImasListBackdrop(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "リンク先を選ぶ")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Articles.linkTitle.resolve())
             ImasSearchField(
-                prompt = "言葉やタグを探す",
+                prompt = L10n.Articles.linkSearch.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
@@ -69,10 +72,10 @@ fun ArticleLinkPicker(
             LazyColumn(Modifier.fillMaxSize()) {
                 if (term != null) {
                     item {
-                        ImasListSection(title = "言葉のページ") {
+                        ImasListSection(title = L10n.Articles.linkTermSection.resolve()) {
                             ImasRow(
-                                title = "「$term」のページ",
-                                subtitle = "まだ記事が無くてもリンクできます",
+                                title = L10n.Articles.linkTermRow(term = term).resolve(),
+                                subtitle = L10n.Articles.linkTermNote.resolve(),
                                 leading = ImasRowLeading.Icon(Icons.AutoMirrored.Outlined.MenuBook),
                                 trailing = ImasRowTrailing.Chevron,
                                 modifier = Modifier.background(DS.surface).imasRowPress {

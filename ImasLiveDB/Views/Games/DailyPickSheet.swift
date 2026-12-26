@@ -95,7 +95,7 @@ struct DailyPickSheet: View {
 
     /// 画面名。カレンダーの導線 (ツールバー) もこれを読んでラベルを揃える。
     static func title(for kind: DailyPickKind) -> String {
-        kind == .song ? "今日の1曲" : "今日のアイドル"
+        kind == .song ? String(localized: L10n.Games.dailySong) : String(localized: L10n.Games.dailyIdol)
     }
 
     /// ツールバーの SF Symbol。タップ前にその日どちらが出るか分かるようにする。
@@ -106,9 +106,9 @@ struct DailyPickSheet: View {
     private var lead: String {
         switch kind {
         case .song:
-            return "各ブランドから今日の1曲をピックしました。ジャケットをタップで試聴、気になる曲にタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。"
+            return String(localized: L10n.Games.dailySongLead)
         case .idol:
-            return "各ブランドから今日のアイドルをピックしました。性格でも髪型でも口ぐせでも、思いついたタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。"
+            return String(localized: L10n.Games.dailyIdolLead)
         }
     }
 
@@ -178,7 +178,7 @@ struct DailyPickSheet: View {
                         Spacer(minLength: DS.sp2)
                         HStack(spacing: DS.sp2) {
                             Image(systemName: tagged ? "checkmark.circle.fill" : "tag")
-                            Text(tagged ? "投票済" : "タグ").font(.imasFootnote.weight(.semibold))
+                            Text(tagged ? String(localized: L10n.Games.dailyVoted) : String(localized: L10n.Games.dailyTag)).font(.imasFootnote.weight(.semibold))
                         }
                         .foregroundStyle(tagged ? DS.success : ImasTheme.derive(seed: seed, scheme: .light).accent)
                     }

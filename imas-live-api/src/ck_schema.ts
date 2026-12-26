@@ -19,7 +19,9 @@ const NON_STRING_FIELDS: Record<string, Record<string, CKFieldType>> = {
   IdolCast: { isCurrent: "INT64" },
   ImasUnit: { isPermanent: "INT64" },
   Show: { sortOrder: "INT64" },
-  Song: { durationSec: "INT64" },
+  // isCollab / hasKamisabiCard は真偽値 (0/1)。update は CloudKit の現状を全列書き戻すので、
+  // ここに無いと曲名だけの編集でも STRING で送られ、レコードごと弾かれる。
+  Song: { durationSec: "INT64", isCollab: "INT64", hasKamisabiCard: "INT64" },
   SetlistItem: { position: "INT64" },
   // SongVideo の createdAt は CKRecordMapper が Date で読むため TIMESTAMP
   // (authorDisplayName は STRING なので未掲載で既定の STRING になる)。

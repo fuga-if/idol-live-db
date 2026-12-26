@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.data.db.dao
 
+import com.fugaif.imaslivedb.data.core.withDisplayNames
 import androidx.room.Dao
 import androidx.room.Query
 import com.fugaif.imaslivedb.data.model.Anniversary
@@ -14,8 +15,12 @@ interface CalendarDao {
     // ローカル DB の全件読みで解決する (どちらも数十件のマスタなので分割の必要が無い)。
 
     @Query("SELECT * FROM staff")
-    suspend fun fetchAllStaff(): List<Staff>
+    suspend fun masterAllStaff(): List<Staff>
+
+    suspend fun fetchAllStaff(): List<Staff> = masterAllStaff().withDisplayNames()
 
     @Query("SELECT * FROM anniversaries")
-    suspend fun fetchAllAnniversaries(): List<Anniversary>
+    suspend fun masterAllAnniversaries(): List<Anniversary>
+
+    suspend fun fetchAllAnniversaries(): List<Anniversary> = masterAllAnniversaries().withDisplayNames()
 }

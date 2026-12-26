@@ -1,0 +1,3440 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "events",
+  "strings": {
+    "attendance.all_live": {
+      "en": "Attended every show in person",
+      "ja": "全公演に現地参加",
+      "ko": "모든 공연 현장 참가",
+      "note": "全公演にまとめて現地参加を付ける行",
+      "zh-Hans": "所有场次均为现场参加"
+    },
+    "attendance.footer": {
+      "en": "Pick how you attended each show. You can add more than one, such as in person and stream (stream and live viewing are only for shows that offered them). Only in-person attendance counts toward your heard-live rate.",
+      "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます（配信・ライブビューイングは開催があった公演のみ）。回収率には現地参加だけが数えられます。",
+      "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요 (스트리밍·라이브 뷰잉은 진행된 공연만). 회수율에는 현장 참가만 집계돼요.",
+      "note": "参加の記録のシートの説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "可为每个场次选择参加形式。可多选，例如现场和直播（直播和影院直播仅限有举办的场次）。回收率仅计算现场参加。"
+    },
+    "attendance.footer_short": {
+      "en": "Pick how you attended each show. You can add more than one, such as in person and stream. Only in-person attendance counts toward your heard-live rate.",
+      "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます。回収率には現地参加だけが数えられます。",
+      "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요. 회수율에는 현장 참가만 집계돼요.",
+      "note": "参加の記録のシートの説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "可为每个场次选择参加形式。可多选，例如现场和直播。回收率仅计算现场参加。"
+    },
+    "attendance.per_show": {
+      "en": "Pick by show",
+      "ja": "公演ごとに選ぶ",
+      "ko": "공연마다 고르기",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "按场次选择"
+    },
+    "attendance.title": {
+      "en": "Attended shows",
+      "ja": "参加した公演",
+      "ko": "참가한 공연",
+      "note": "シートの題",
+      "zh-Hans": "参加过的场次"
+    },
+    "cast.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} person",
+        "other": "{count} people"
+      },
+      "ja": "{count}名",
+      "ko": "{count}명",
+      "note": "人数",
+      "zh-Hans": "{count}人"
+    },
+    "cast.full": {
+      "en": "Everyone's here!",
+      "ja": "全員集合！",
+      "ko": "전원 집합!",
+      "note": "ブランドの全員が出演したとき",
+      "zh-Hans": "全员到齐！"
+    },
+    "cast.guest": {
+      "en": "Guest",
+      "ja": "ゲスト",
+      "ko": "게스트",
+      "note": "出演者の役割",
+      "zh-Hans": "嘉宾"
+    },
+    "cast.lead": {
+      "en": "Lead",
+      "ja": "主演",
+      "ko": "주연",
+      "note": "出演者の役割",
+      "zh-Hans": "主演"
+    },
+    "cast.ratio": {
+      "args": [
+        {
+          "name": "present",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "en": "{present}/{all} people",
+      "ja": "{present}/{all} 名",
+      "ko": "{present}/{all}명",
+      "note": "出演した人数/ブランドの人数",
+      "zh-Hans": "{present}/{all}人"
+    },
+    "cast.ratio_total": {
+      "args": [
+        {
+          "name": "present",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "en": "{present}/{all} people in total",
+      "ja": "全 {present}/{all} 名",
+      "ko": "전체 {present}/{all}명",
+      "note": "出演した人数/ブランドの人数",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "共{present}/{all}人"
+    },
+    "cast.units": {
+      "en": "Units that performed",
+      "ja": "披露ユニット",
+      "ko": "공연한 유닛",
+      "note": "出演したユニットの見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "演出组合"
+    },
+    "costume.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} outfit",
+        "other": "{count} outfits"
+      },
+      "ja": "{count} 着",
+      "ko": "{count}벌",
+      "note": "衣装の数",
+      "zh-Hans": "{count}套"
+    },
+    "costume.header": {
+      "en": "Outfits",
+      "ja": "衣装",
+      "ko": "의상",
+      "note": "見出し",
+      "zh-Hans": "服装"
+    },
+    "costume.individual": {
+      "en": "Individual outfits",
+      "ja": "個別衣装",
+      "ko": "개별 의상",
+      "note": "1 人だけの衣装をまとめた行",
+      "zh-Hans": "个人服装"
+    },
+    "costume.show_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Worn at {count} show",
+        "other": "Worn at {count} shows"
+      },
+      "ja": "{count} 公演で着用",
+      "ko": "{count}회 공연에서 착용",
+      "note": "衣装を着た公演の数",
+      "zh-Hans": "在{count}个场次中穿着"
+    },
+    "count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} item",
+        "other": "{count} items"
+      },
+      "ja": "{count}件",
+      "ko": "{count}건",
+      "note": "件数",
+      "zh-Hans": "{count}项"
+    },
+    "credit.footer": {
+      "en": "Names appear only if the person chose “Show my name on show pages” in My Page.",
+      "ja": "名前は、入れた人がマイページで「公演ページに名前を載せる」を選んだときだけ出ます。",
+      "ko": "입력한 사람이 마이페이지에서 ‘공연 페이지에 이름 표시’를 골랐을 때만 이름이 나와요.",
+      "note": "公演ページの、セトリを入れた人の節",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "只有录入者在“我的”中选择了“在场次页面显示名字”时，才会显示名字。"
+    },
+    "credit.footer_settings": {
+      "en": "Names appear only if the person chose “Show my name on show pages” in settings.",
+      "ja": "名前は、入れた人が設定で「公演ページに名前を載せる」を選んだときだけ出ます。",
+      "ko": "입력한 사람이 설정에서 ‘공연 페이지에 이름 표시’를 골랐을 때만 이름이 나와요.",
+      "note": "セトリを入れた人の一覧の下の説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "只有录入者在设置中选择了“在场次页面显示名字”时，才会显示名字。"
+    },
+    "credit.names_and": {
+      "args": [
+        {
+          "name": "names",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{names} and {count} other",
+        "other": "{names} and {count} others"
+      },
+      "ja": "{names} ほか {count} 人",
+      "ko": "{names} 외 {count}명",
+      "note": "名前を載せる人と、載せない人の数",
+      "zh-Hans": "{names}和另外{count}人"
+    },
+    "credit.role_lyrics": {
+      "en": "Lyrics",
+      "ja": "歌詞入力",
+      "ko": "가사 입력",
+      "note": "公演ページの、セトリを入れた人の節",
+      "zh-Hans": "歌词录入"
+    },
+    "credit.role_performers": {
+      "en": "Singers",
+      "ja": "歌唱者",
+      "ko": "가창자",
+      "note": "公演ページの、セトリを入れた人の節",
+      "zh-Hans": "演唱者"
+    },
+    "credit.role_setlist": {
+      "en": "Setlist",
+      "ja": "セトリ入力",
+      "ko": "세트리스트 입력",
+      "note": "公演ページの、セトリを入れた人の節",
+      "zh-Hans": "歌单录入"
+    },
+    "credit.title": {
+      "en": "Who added this setlist",
+      "ja": "このセトリを入れた人",
+      "ko": "이 세트리스트를 입력한 사람",
+      "note": "見出し",
+      "zh-Hans": "录入此歌单的人"
+    },
+    "credit.unnamed": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} person",
+        "other": "{count} people"
+      },
+      "ja": "{count} 人",
+      "ko": "{count}명",
+      "note": "名前を載せない人だけのとき",
+      "zh-Hans": "{count}人"
+    },
+    "edit.bad_date": {
+      "en": "Enter the date as YYYY-MM-DD",
+      "ja": "日付は YYYY-MM-DD 形式で入力してください",
+      "ko": "날짜는 YYYY-MM-DD 형식으로 입력해 주세요",
+      "note": "保存できない理由",
+      "zh-Hans": "请按 YYYY-MM-DD 格式输入日期"
+    },
+    "edit.basic": {
+      "en": "Basic info",
+      "ja": "基本情報",
+      "ko": "기본 정보",
+      "note": "編集画面の見出し",
+      "zh-Hans": "基本信息"
+    },
+    "edit.delete": {
+      "en": "Delete",
+      "ja": "削除する",
+      "ko": "삭제",
+      "note": "確かめのボタン",
+      "zh-Hans": "删除"
+    },
+    "edit.delete_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't delete: {reason}",
+      "ja": "削除失敗: {reason}",
+      "ko": "삭제 실패: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "删除失败：{reason}"
+    },
+    "edit.event_create": {
+      "en": "Add event",
+      "ja": "イベント追加",
+      "ko": "이벤트 추가",
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加活动"
+    },
+    "edit.event_name": {
+      "en": "Event name",
+      "ja": "イベント名",
+      "ko": "이벤트 이름",
+      "note": "入力欄",
+      "zh-Hans": "活动名"
+    },
+    "edit.event_update": {
+      "en": "Edit event",
+      "ja": "イベント編集",
+      "ko": "이벤트 편집",
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "编辑活动"
+    },
+    "edit.input_error.a11y": {
+      "en": "Input error",
+      "ja": "入力エラー",
+      "ko": "입력 오류",
+      "note": "誤りのある入力欄の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "输入错误"
+    },
+    "edit.joint_brands": {
+      "en": "Joint brands (comma-separated)",
+      "ja": "合同ブランド (カンマ区切り)",
+      "ko": "합동 브랜드 (쉼표로 구분)",
+      "note": "入力欄",
+      "zh-Hans": "联合企划（用逗号分隔）"
+    },
+    "edit.joint_brands_footer": {
+      "en": "Enter joint brands as brand IDs separated by commas (e.g. 315,283).",
+      "ja": "合同ブランドはブランド ID をカンマ区切りで (例: 315,283)。",
+      "ko": "합동 브랜드는 브랜드 ID를 쉼표로 구분해 입력해 주세요 (예: 315,283).",
+      "note": "入力欄の下の説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "联合企划请用逗号分隔企划 ID（例：315,283）。"
+    },
+    "edit.keep_kind": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "en": "No change ({kind})",
+      "ja": "変更しない ({kind})",
+      "ko": "변경 안 함 ({kind})",
+      "note": "kind はサーバの種別の値",
+      "zh-Hans": "不更改（{kind}）"
+    },
+    "edit.kind": {
+      "en": "Type",
+      "ja": "種別",
+      "ko": "종류",
+      "note": "入力欄",
+      "zh-Hans": "类型"
+    },
+    "edit.live_create": {
+      "en": "Add concert",
+      "ja": "ライブを追加",
+      "ko": "라이브 추가",
+      "note": "画面の題・編集の種類",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "添加演唱会"
+    },
+    "edit.live_update": {
+      "en": "Edit concert",
+      "ja": "ライブ編集",
+      "ko": "라이브 편집",
+      "note": "画面の題",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "编辑演唱会"
+    },
+    "edit.need_event_name": {
+      "en": "Enter an event name",
+      "ja": "イベント名を入力してください",
+      "ko": "이벤트 이름을 입력해 주세요",
+      "note": "保存できない理由",
+      "zh-Hans": "请输入活动名"
+    },
+    "edit.need_show_fields": {
+      "en": "Show name and date are required",
+      "ja": "公演名と日付は必須です",
+      "ko": "공연 이름과 날짜를 입력해 주세요",
+      "note": "保存できない理由",
+      "zh-Hans": "场次名和日期为必填项"
+    },
+    "edit.no_id": {
+      "en": "Couldn't save (no ID yet)",
+      "ja": "保存に失敗しました (ID 未確定)",
+      "ko": "저장하지 못했어요 (ID 미확정)",
+      "note": "保存の失敗",
+      "zh-Hans": "未能保存（ID 未确定）"
+    },
+    "edit.note": {
+      "en": "Extra info",
+      "ja": "補足",
+      "ko": "보충 설명",
+      "note": "入力欄",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "补充说明"
+    },
+    "edit.official_ticket_url": {
+      "en": "Official ticket page URL",
+      "ja": "公式チケットページ URL",
+      "ko": "공식 티켓 페이지 URL",
+      "note": "入力欄",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "官方门票页面 URL"
+    },
+    "edit.performer_type": {
+      "en": "Performer type",
+      "ja": "出演形態",
+      "ko": "출연 형태",
+      "note": "入力欄",
+      "zh-Hans": "出演形式"
+    },
+    "edit.sales_empty": {
+      "en": "No applications added yet",
+      "ja": "受付は未登録です",
+      "ko": "등록된 접수가 없어요",
+      "note": "チケット受付の一覧が空のとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "尚未登记申请信息"
+    },
+    "edit.sales_footer": {
+      "en": "Edit each application's dates, lottery results, and link from its row.",
+      "ja": "受付ごとの日程・当落・申込リンクは各行から編集します。",
+      "ko": "접수별 일정·추첨 결과·신청 링크는 각 줄에서 편집할 수 있어요.",
+      "note": "チケット受付の一覧の下の説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "各轮申请的日程、抽选结果和申请链接可在各行中编辑。"
+    },
+    "edit.saving": {
+      "en": "Saving…",
+      "ja": "保存中…",
+      "ko": "저장 중…",
+      "note": "保存している間の覆い",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "保存中…"
+    },
+    "edit.show_create": {
+      "en": "Add show",
+      "ja": "公演追加",
+      "ko": "공연 추가",
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加场次"
+    },
+    "edit.show_date": {
+      "en": "Date (YYYY-MM-DD)",
+      "ja": "日付 (YYYY-MM-DD)",
+      "ko": "날짜 (YYYY-MM-DD)",
+      "note": "入力欄",
+      "zh-Hans": "日期（YYYY-MM-DD）"
+    },
+    "edit.show_name": {
+      "en": "Show name",
+      "ja": "公演名",
+      "ko": "공연 이름",
+      "note": "入力欄",
+      "zh-Hans": "场次名"
+    },
+    "edit.show_update": {
+      "en": "Edit show",
+      "ja": "公演編集",
+      "ko": "공연 편집",
+      "note": "画面の題",
+      "zh-Hans": "编辑场次"
+    },
+    "edit.sort_order": {
+      "en": "Sort order",
+      "ja": "並び順",
+      "ko": "순서",
+      "note": "並べる順番の数字",
+      "zh-Hans": "排列顺序"
+    },
+    "edit.start_time": {
+      "en": "Start time (HH:mm)",
+      "ja": "開演時刻 (HH:mm)",
+      "ko": "시작 시각 (HH:mm)",
+      "note": "入力欄",
+      "zh-Hans": "开演时间（HH:mm）"
+    },
+    "edit.ticket": {
+      "en": "Tickets",
+      "ja": "チケット",
+      "ko": "티켓",
+      "note": "見出し",
+      "zh-Hans": "门票"
+    },
+    "edit.ticket_url": {
+      "en": "Info URL (whole event)",
+      "ja": "案内 URL (イベント全体)",
+      "ko": "안내 URL (이벤트 전체)",
+      "note": "入力欄",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "介绍 URL（整个活动）"
+    },
+    "edit.unset": {
+      "en": "Not specified",
+      "ja": "未指定",
+      "ko": "지정 안 함",
+      "note": "選んでいないとき",
+      "zh-Hans": "未指定"
+    },
+    "edit.venue_city": {
+      "en": "Venue location",
+      "ja": "会場所在地",
+      "ko": "공연장 소재지",
+      "note": "入力欄",
+      "zh-Hans": "场馆所在地"
+    },
+    "edit.venue_mode": {
+      "en": "Venue type",
+      "ja": "会場の形態",
+      "ko": "공연장 형태",
+      "note": "入力欄",
+      "zh-Hans": "场馆形式"
+    },
+    "filter.attended": {
+      "en": "Attended",
+      "ja": "参加済み",
+      "ko": "참가함",
+      "note": "絞り込みの札",
+      "zh-Hans": "已参加"
+    },
+    "filter.clear": {
+      "en": "Clear filters",
+      "ja": "フィルタを解除",
+      "ko": "필터 해제",
+      "note": "絞り込みを全部外すボタン",
+      "zh-Hans": "取消筛选"
+    },
+    "filter.excluded": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "en": "Excluded: {kind}",
+      "ja": "除外: {kind}",
+      "ko": "제외: {kind}",
+      "note": "絞り込みの札。kind は種類の名前",
+      "zh-Hans": "排除：{kind}"
+    },
+    "filter.favorite": {
+      "en": "Favorites",
+      "ja": "お気に入り",
+      "ko": "즐겨찾기",
+      "note": "絞り込みの札",
+      "zh-Hans": "收藏"
+    },
+    "filter.has_note": {
+      "en": "Has notes",
+      "ja": "メモあり",
+      "ko": "메모 있음",
+      "note": "絞り込みの札",
+      "zh-Hans": "有备注"
+    },
+    "filter.hide_stream": {
+      "en": "Exclude streams",
+      "ja": "配信を除く",
+      "ko": "스트리밍 제외",
+      "note": "絞り込みのスイッチと札",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "排除直播"
+    },
+    "filter.hide_stream_detail": {
+      "en": "Hide events that were only a stream or program (not held as a show) from the list",
+      "ja": "配信・番組だけのイベント (公演として開かれていないもの) を一覧から隠す",
+      "ko": "스트리밍·방송으로만 진행된 이벤트 (공연으로 열리지 않은 것)를 목록에서 숨겨요",
+      "note": "スイッチの説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "从列表中隐藏仅有直播或节目的活动（未作为场次举办的活动）"
+    },
+    "filter.not_attended": {
+      "en": "Not attended",
+      "ja": "未参加",
+      "ko": "미참가",
+      "note": "絞り込みの札",
+      "zh-Hans": "未参加"
+    },
+    "filter.note_only": {
+      "en": "Only concerts with notes",
+      "ja": "メモがあるライブのみ",
+      "ko": "메모가 있는 라이브만",
+      "note": "絞り込みのスイッチ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "仅有备注的演唱会"
+    },
+    "filter.show_empty": {
+      "en": "Show concerts without setlists",
+      "ja": "セトリ情報がないライブも表示",
+      "ko": "세트리스트 정보가 없는 라이브도 표시",
+      "note": "絞り込みのスイッチ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "也显示没有歌单信息的演唱会"
+    },
+    "filter.show_empty_chip": {
+      "en": "Show empty events",
+      "ja": "空イベントも表示",
+      "ko": "빈 이벤트도 표시",
+      "note": "効いている絞り込みの札",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "也显示空活动"
+    },
+    "filter.show_empty_detail": {
+      "en": "List concerts that don't have any shows added yet",
+      "ja": "公演がまだ登録されていないライブを一覧に出す",
+      "ko": "공연이 아직 등록되지 않은 라이브도 목록에 표시해요",
+      "note": "スイッチの説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "在列表中显示尚未登记场次的演唱会"
+    },
+    "glowstick.footer": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "The number of glow sticks you cracked for “{title}” in this setlist. It stays on this device only.",
+      "ja": "このセトリの「{title}」で折った本数です。この端末の中だけに残ります。",
+      "ko": "이 세트리스트의 ‘{title}’에서 꺾은 개수예요. 이 기기에만 남아요.",
+      "note": "サイリウムの本数を直すシートの説明",
+      "zh-Hans": "这是在此歌单的“{title}”中折亮的数量。仅保存在此设备上。"
+    },
+    "glowstick.unit": {
+      "en": "sticks",
+      "ja": "本",
+      "ko": "개",
+      "note": "サイリウムの本数の単位 (数字の横)",
+      "zh-Hans": "支"
+    },
+    "history.empty": {
+      "en": "Not edited yet",
+      "ja": "まだ編集されていません",
+      "ko": "아직 편집되지 않았어요",
+      "note": "セトリの編集履歴が空のとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "尚未被编辑过"
+    },
+    "info.brand": {
+      "en": "Brand",
+      "ja": "ブランド",
+      "ko": "브랜드",
+      "note": "項目名",
+      "zh-Hans": "企划"
+    },
+    "info.capacity": {
+      "en": "Capacity",
+      "ja": "キャパ",
+      "ko": "수용 인원",
+      "note": "項目名",
+      "zh-Hans": "容纳人数"
+    },
+    "info.capacity_value": {
+      "args": [
+        {
+          "name": "count",
+          "type": "string"
+        }
+      ],
+      "en": "{count} people",
+      "ja": "{count}人",
+      "ko": "{count}명",
+      "note": "会場に入る人数 (桁区切り済み)",
+      "zh-Hans": "{count}人"
+    },
+    "info.cast": {
+      "en": "Cast",
+      "ja": "キャスト",
+      "ko": "출연자",
+      "note": "数の札",
+      "zh-Hans": "声优"
+    },
+    "info.date": {
+      "en": "Date",
+      "ja": "日付",
+      "ko": "날짜",
+      "note": "項目名",
+      "zh-Hans": "日期"
+    },
+    "info.lottery_result": {
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "en": "Lottery results {date}",
+      "ja": "当落発表 {date}",
+      "ko": "추첨 결과 발표 {date}",
+      "note": "date は日時",
+      "zh-Hans": "抽选结果公布 {date}"
+    },
+    "info.open_official_ticket": {
+      "en": "Open official ticket page",
+      "ja": "公式チケットページを開く",
+      "ko": "공식 티켓 페이지 열기",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "打开官方门票页面"
+    },
+    "info.open_sale": {
+      "en": "Open application page",
+      "ja": "申込ページを開く",
+      "ko": "신청 페이지 열기",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "打开申请页面"
+    },
+    "info.owns_disc": {
+      "en": "I own the Blu-ray/DVD of this concert",
+      "ja": "このライブの円盤を持っている",
+      "ko": "이 라이브의 영상 디스크가 있어요",
+      "note": "印を付ける行",
+      "zh-Hans": "拥有此演唱会的影碟"
+    },
+    "info.price_estimated": {
+      "en": "Includes estimates",
+      "ja": "推定含む",
+      "ko": "추정 포함",
+      "note": "価格の注記",
+      "zh-Hans": "含估算"
+    },
+    "info.record_add": {
+      "en": "Record application",
+      "ja": "申込を記録",
+      "ko": "신청 기록하기",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "记录申请"
+    },
+    "info.record_change": {
+      "en": "Change record",
+      "ja": "記録を変える",
+      "ko": "기록 바꾸기",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "更改记录"
+    },
+    "info.record_remove": {
+      "en": "Remove record",
+      "ja": "記録を外す",
+      "ko": "기록 지우기",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "移除记录"
+    },
+    "info.sale_target": {
+      "args": [
+        {
+          "name": "shows",
+          "type": "string"
+        }
+      ],
+      "en": "For: {shows}",
+      "ja": "対象: {shows}",
+      "ko": "대상: {shows}",
+      "note": "受付の対象の公演",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "对象：{shows}"
+    },
+    "info.sales": {
+      "en": "Ticket applications",
+      "ja": "チケット受付",
+      "ko": "티켓 접수",
+      "note": "見出し",
+      "zh-Hans": "门票申请"
+    },
+    "info.sales_add": {
+      "en": "Add application",
+      "ja": "受付を追加",
+      "ko": "접수 추가",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "添加申请"
+    },
+    "info.sales_empty": {
+      "en": "No ticket applications added yet",
+      "ja": "チケット受付は未登録です",
+      "ko": "등록된 티켓 접수가 없어요",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "尚未登记门票申请信息"
+    },
+    "info.stream": {
+      "en": "Stream",
+      "ja": "配信",
+      "ko": "스트리밍",
+      "note": "項目名",
+      "zh-Hans": "直播"
+    },
+    "info.ticket_estimated": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{name} (estimate)",
+      "ja": "{name} (推定)",
+      "ko": "{name} (추정)",
+      "note": "name は券の名前",
+      "zh-Hans": "{name}（估算）"
+    },
+    "info.total_songs": {
+      "en": "Songs (total)",
+      "ja": "曲（延べ）",
+      "ko": "곡 (누적)",
+      "note": "数の札",
+      "zh-Hans": "歌曲（累计）"
+    },
+    "info.unique_songs": {
+      "en": "Unique songs",
+      "ja": "ユニーク曲",
+      "ko": "곡 종류",
+      "note": "数の札。重なりを除いた曲数",
+      "zh-Hans": "不重复歌曲"
+    },
+    "info.venue": {
+      "en": "Venue",
+      "ja": "会場",
+      "ko": "공연장",
+      "note": "項目名",
+      "zh-Hans": "场馆"
+    },
+    "info.year": {
+      "en": "Fiscal year",
+      "ja": "年度",
+      "ko": "연도",
+      "note": "項目名",
+      "zh-Hans": "年度"
+    },
+    "info.year_value": {
+      "args": [
+        {
+          "name": "year",
+          "type": "string"
+        }
+      ],
+      "en": "{year}",
+      "ja": "{year}年",
+      "ko": "{year}년",
+      "note": "公演ページの公演情報",
+      "zh-Hans": "{year}年"
+    },
+    "list.add": {
+      "en": "Add event",
+      "ja": "イベントを追加",
+      "ko": "이벤트 추가",
+      "note": "追加のボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加活动"
+    },
+    "list.clear_venue.a11y": {
+      "en": "Clear venue filter",
+      "ja": "会場絞り込みを解除",
+      "ko": "공연장 필터 해제",
+      "note": "会場の札の × の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "取消场馆筛选"
+    },
+    "list.collapse": {
+      "en": "Collapse",
+      "ja": "畳む",
+      "ko": "접기",
+      "note": "広げた一覧を戻す行",
+      "zh-Hans": "收起"
+    },
+    "list.filter_empty.message": {
+      "en": "No concerts match the filters.",
+      "ja": "フィルタ条件に合うライブが見つかりませんでした。",
+      "ko": "필터 조건에 맞는 라이브를 찾지 못했어요.",
+      "note": "ライブの一覧",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未找到符合筛选条件的演唱会。"
+    },
+    "list.more_archives": {
+      "en": "More archives",
+      "ja": "ほかのアーカイブ",
+      "ko": "다른 아카이브",
+      "note": "隠れているアーカイブを広げる行",
+      "zh-Hans": "其他回放"
+    },
+    "list.more_sales": {
+      "en": "More applications",
+      "ja": "ほかの受付",
+      "ko": "다른 접수",
+      "note": "隠れている受付を広げる行",
+      "zh-Hans": "其他申请"
+    },
+    "list.name_prompt": {
+      "en": "Filter by concert name",
+      "ja": "ライブ名で絞り込み",
+      "ko": "라이브 이름으로 찾기",
+      "note": "一覧を絞る欄のヒント",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "按演唱会名筛选"
+    },
+    "list.open_sales": {
+      "en": "Tickets with open applications",
+      "ja": "受付中のチケット",
+      "ko": "접수 중인 티켓",
+      "note": "見出し",
+      "zh-Hans": "申请中的门票"
+    },
+    "list.past": {
+      "en": "Past",
+      "ja": "開催済み",
+      "ko": "지난 라이브",
+      "note": "ライブの一覧の切り替え",
+      "zh-Hans": "已举办"
+    },
+    "list.past_empty.message": {
+      "en": "No past concerts have been added yet.",
+      "ja": "開催済みのライブはまだ登録されていません。",
+      "ko": "지난 라이브가 아직 등록되지 않았어요.",
+      "note": "ライブの一覧",
+      "zh-Hans": "尚未登记已举办的演唱会。"
+    },
+    "list.past_empty.title": {
+      "en": "No past concerts",
+      "ja": "開催済みのライブがありません",
+      "ko": "지난 라이브가 없어요",
+      "note": "ライブの一覧",
+      "zh-Hans": "没有已举办的演唱会"
+    },
+    "list.search_empty.action": {
+      "en": "Clear filter",
+      "ja": "絞り込みを解除",
+      "ko": "필터 해제",
+      "note": "打った語を消すボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "取消筛选"
+    },
+    "list.search_empty.message": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "en": "No concerts match “{query}”",
+      "ja": "「{query}」に一致するライブがありません",
+      "ko": "“{query}”에 해당하는 라이브가 없어요",
+      "note": "query は打った語",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有与“{query}”匹配的演唱会"
+    },
+    "list.search_empty.title": {
+      "en": "No results for this filter",
+      "ja": "絞り込み結果がありません",
+      "ko": "필터 결과가 없어요",
+      "note": "検索で 1 件も残らなかったとき",
+      "zh-Hans": "没有筛选结果"
+    },
+    "list.search_prompt": {
+      "en": "Concert or venue",
+      "ja": "ライブ名・会場",
+      "ko": "라이브 이름·공연장",
+      "note": "検索欄の薄い文字",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "演唱会名、场馆"
+    },
+    "list.title": {
+      "en": "Concerts",
+      "ja": "ライブ",
+      "ko": "라이브",
+      "note": "画面の題",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "演唱会"
+    },
+    "list.upcoming": {
+      "en": "Upcoming",
+      "ja": "今後の予定",
+      "ko": "예정",
+      "note": "ライブの一覧の切り替え",
+      "zh-Hans": "即将举办"
+    },
+    "list.upcoming_empty.message": {
+      "en": "No upcoming concerts are listed right now. Check the “Past” tab too.",
+      "ja": "現在、登録されている今後のライブはありません。「開催済み」タブもご確認ください。",
+      "ko": "지금 등록된 예정 라이브가 없어요. ‘지난 라이브’ 탭도 확인해 주세요.",
+      "note": "ライブの一覧",
+      "zh-Hans": "目前没有已登记的即将举办的演唱会。也请看看“已举办”标签页。"
+    },
+    "list.upcoming_empty.title": {
+      "en": "Nothing upcoming",
+      "ja": "今後の予定はありません",
+      "ko": "예정된 라이브가 없어요",
+      "note": "ライブの一覧",
+      "zh-Hans": "没有即将举办的演唱会"
+    },
+    "list.venue_prompt": {
+      "en": "Filter venues",
+      "ja": "会場を絞り込み",
+      "ko": "공연장 찾기",
+      "note": "会場を選ぶシートの検索欄のヒント",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "筛选场馆"
+    },
+    "live_memo.apply": {
+      "en": "Apply",
+      "ja": "反映する",
+      "ko": "반영",
+      "note": "確かめのボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "写入"
+    },
+    "live_memo.apply_confirm.message": {
+      "args": [
+        {
+          "name": "show",
+          "type": "string"
+        },
+        {
+          "name": "songs",
+          "type": "int"
+        }
+      ],
+      "en": "This writes {songs} songs as the setlist for {show}.",
+      "ja": "{show} のセトリとして {songs} 曲を書き込みます。",
+      "ko": "{show} 세트리스트로 {songs}곡을 등록해요.",
+      "note": "確かめの説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将{songs}首歌写入{show}的歌单。"
+    },
+    "live_memo.apply_confirm.message_missing": {
+      "args": [
+        {
+          "name": "show",
+          "type": "string"
+        },
+        {
+          "name": "songs",
+          "type": "int"
+        },
+        {
+          "name": "missing",
+          "type": "int"
+        }
+      ],
+      "en": "This writes {songs} songs as the setlist for {show}. {missing} songs have no singers (you can fix them later).",
+      "ja": "{show} のセトリとして {songs} 曲を書き込みます。歌った人が空の曲が {missing} 曲あります (あとから直せます)。",
+      "ko": "{show} 세트리스트로 {songs}곡을 등록해요. 부른 사람이 비어 있는 곡이 {missing}곡 있어요 (나중에 고칠 수 있어요).",
+      "note": "確かめの説明 (歌った人が空の曲があるとき)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将{songs}首歌写入{show}的歌单。其中{missing}首未填写演唱者（之后可以修改）。"
+    },
+    "live_memo.apply_confirm.title": {
+      "en": "Apply to the real setlist?",
+      "ja": "本番のセトリに反映しますか？",
+      "ko": "실제 세트리스트에 반영할까요?",
+      "note": "確かめの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "要写入正式歌单吗？"
+    },
+    "live_memo.apply_failed": {
+      "en": "Couldn't apply",
+      "ja": "反映できませんでした",
+      "ko": "반영하지 못했어요",
+      "note": "失敗の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能写入"
+    },
+    "live_memo.applying": {
+      "en": "Applying…",
+      "ja": "反映しています…",
+      "ko": "반영하는 중…",
+      "note": "送っている間の表示",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "正在写入…"
+    },
+    "live_memo.cannot_save": {
+      "en": "Can't save",
+      "ja": "保存できません",
+      "ko": "저장할 수 없어요",
+      "note": "失敗の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "无法保存"
+    },
+    "live_memo.draft_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't create a draft: {reason}",
+      "ja": "下書きを作れませんでした: {reason}",
+      "ko": "초안을 만들지 못했어요: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能创建草稿：{reason}"
+    },
+    "live_memo.exists": {
+      "en": "This show already has a setlist. Fix it from “Edit setlist”.",
+      "ja": "この公演にはもうセトリがあります。セトリ編集から直してください。",
+      "ko": "이 공연에는 이미 세트리스트가 있어요. 세트리스트 편집에서 고쳐 주세요.",
+      "note": "ライブと公演の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "此场次已有歌单。请通过编辑歌单修改。"
+    },
+    "live_memo.need_admin": {
+      "en": "Sign in with an admin account.",
+      "ja": "運営のアカウントでログインしてください。",
+      "ko": "운영 계정으로 로그인해 주세요.",
+      "note": "ライブと公演の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请使用运营账号登录。"
+    },
+    "live_memo.no_songs": {
+      "en": "No songs.",
+      "ja": "曲がありません。",
+      "ko": "곡이 없어요.",
+      "note": "ライブと公演の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有歌曲。"
+    },
+    "live_memo.none": {
+      "en": "None",
+      "ja": "なし",
+      "ko": "없음",
+      "note": "歌った人が 0 人",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "无"
+    },
+    "live_memo.original_singers": {
+      "en": "Original singers",
+      "ja": "元の歌唱メンバー",
+      "ko": "원래 가창 멤버",
+      "note": "歌った人を選び直していないとき",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "原演唱成员"
+    },
+    "live_memo.requested": {
+      "en": "You don't have admin access, so this was sent as a correction request.",
+      "ja": "運営の権限が無いため、修正リクエストとして送りました。",
+      "ko": "운영 권한이 없어서 수정 요청으로 보냈어요.",
+      "note": "ライブと公演の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "由于没有运营权限，已作为修改请求发送。"
+    },
+    "live_memo.save_failed": {
+      "en": "Couldn't save to the device. Check your free space.",
+      "ja": "端末に保存できませんでした。空き容量を確かめてください。",
+      "ko": "기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.",
+      "note": "ライブと公演の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能保存到设备。请检查可用空间。"
+    },
+    "live_memo.singers": {
+      "en": "Singers",
+      "ja": "歌った人",
+      "ko": "부른 사람",
+      "note": "歌った人の欄",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "演唱者"
+    },
+    "live_memo.stop": {
+      "en": "Cancel",
+      "ja": "やめる",
+      "ko": "그만두기",
+      "note": "確かめのボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "取消"
+    },
+    "live_memo.unknown_song": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "Can't identify song {number}. Pick it again in the memo.",
+      "ja": "{number} 曲目の曲が分かりません。メモで選び直してください。",
+      "ko": "{number}번째 곡을 알 수 없어요. 메모에서 다시 골라 주세요.",
+      "note": "ライブと公演の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "无法识别第{number}首歌曲。请在备注中重新选择。"
+    },
+    "mark.note_placeholder": {
+      "en": "Memories of this show, what to bring, who you went with, etc.",
+      "ja": "この公演の思い出・持ち物・同行者など",
+      "ko": "이 공연의 추억·준비물·동행인 등",
+      "note": "メモの入力欄のヒント",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "这一场的回忆、携带物品、同行者等"
+    },
+    "mark.seat_placeholder": {
+      "en": "e.g. Arena, block A6, seat 12",
+      "ja": "例: アリーナ A6 ブロック 12番",
+      "ko": "예: 아레나 A6 블록 12번",
+      "note": "座席の入力欄のヒント",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "例：内场 A6区 12号"
+    },
+    "mark.watched": {
+      "en": "Watched",
+      "ja": "視聴",
+      "ko": "시청",
+      "note": "配信を見た印",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "观看"
+    },
+    "menu.add_show": {
+      "en": "Add show",
+      "ja": "公演を追加",
+      "ko": "공연 추가",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "添加场次"
+    },
+    "menu.apple_music": {
+      "en": "Add to Apple Music playlist",
+      "ja": "Apple Musicプレイリストに追加",
+      "ko": "Apple Music 플레이리스트에 추가",
+      "note": "公演ページの右上のメニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加到 Apple Music 播放列表"
+    },
+    "menu.copy_name": {
+      "en": "Copy concert name",
+      "ja": "ライブ名をコピー",
+      "ko": "라이브 이름 복사",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "复制演唱会名"
+    },
+    "menu.display": {
+      "en": "Display",
+      "ja": "表示",
+      "ko": "표시",
+      "note": "メニューの区分。セトリの見せ方",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "显示"
+    },
+    "menu.edit_event": {
+      "en": "Edit concert",
+      "ja": "ライブを編集",
+      "ko": "라이브 편집",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "编辑演唱会"
+    },
+    "menu.edit_setlist": {
+      "en": "Edit setlist",
+      "ja": "セトリを編集",
+      "ko": "세트리스트 편집",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "编辑歌单"
+    },
+    "menu.edit_show": {
+      "en": "Edit show",
+      "ja": "公演を編集",
+      "ko": "공연 편집",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "编辑场次"
+    },
+    "menu.event_history": {
+      "en": "Concert edit history",
+      "ja": "ライブの編集履歴",
+      "ko": "라이브 편집 기록",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "演唱会编辑记录"
+    },
+    "menu.make_poll": {
+      "en": "Create a poll from this show's performances",
+      "ja": "この公演の披露で投票を作る",
+      "ko": "이 공연의 무대로 투표 만들기",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "用这一场的演出创建投票"
+    },
+    "menu.more.a11y": {
+      "en": "More",
+      "ja": "その他",
+      "ko": "더보기",
+      "note": "右上のメニューのボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "其他"
+    },
+    "menu.open_official": {
+      "en": "Open official page",
+      "ja": "公式ページを開く",
+      "ko": "공식 페이지 열기",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "打开官方页面"
+    },
+    "menu.play_previews": {
+      "en": "Play previews of all songs",
+      "ja": "全曲プレビュー再生",
+      "ko": "모든 곡 미리 듣기",
+      "note": "公演ページの右上のメニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "试听全部歌曲"
+    },
+    "menu.setlist_history": {
+      "en": "Setlist edit history",
+      "ja": "セトリの編集履歴",
+      "ko": "세트리스트 편집 기록",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "歌单编辑记录"
+    },
+    "menu.setlist_image": {
+      "en": "Setlist image",
+      "ja": "セトリ画像",
+      "ko": "세트리스트 이미지",
+      "note": "公演ページの右上のメニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "歌单图片"
+    },
+    "menu.share_link": {
+      "en": "Share link",
+      "ja": "リンクをシェア",
+      "ko": "링크 공유하기",
+      "note": "公演ページの右上のメニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "分享链接"
+    },
+    "menu.share_show": {
+      "en": "Share this show",
+      "ja": "この公演をシェア",
+      "ko": "이 공연 공유하기",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "分享此场次"
+    },
+    "menu.spotify": {
+      "en": "Add to Spotify playlist",
+      "ja": "Spotifyプレイリストに追加",
+      "ko": "Spotify 플레이리스트에 추가",
+      "note": "公演ページの右上のメニュー",
+      "zh-Hans": "添加到 Spotify 播放列表"
+    },
+    "menu.stop": {
+      "en": "Stop playback",
+      "ja": "再生停止",
+      "ko": "재생 중지",
+      "note": "公演ページの右上のメニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "停止播放"
+    },
+    "page.add_setlist": {
+      "en": "Add setlist",
+      "ja": "セトリを追加",
+      "ko": "세트리스트 추가",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "添加歌单"
+    },
+    "page.banner_full.a11y": {
+      "en": "View full screen",
+      "ja": "全画面で見る",
+      "ko": "전체 화면으로 보기",
+      "note": "バナー画像を押したときの動作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "全屏查看"
+    },
+    "page.before_show.message": {
+      "en": "The setlist is added after the show",
+      "ja": "セトリは公演後に登録されます",
+      "ko": "세트리스트는 공연 후에 등록돼요",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "歌单会在演出结束后登记"
+    },
+    "page.before_show.title": {
+      "en": "Before the show",
+      "ja": "公演前です",
+      "ko": "공연 전이에요",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "尚未开演"
+    },
+    "page.no_cast.message": {
+      "en": "Appears once the setlist and performers are added",
+      "ja": "セトリ・出演者が登録されると表示されます",
+      "ko": "세트리스트나 출연자가 등록되면 표시돼요",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "登记歌单和出演者后会显示"
+    },
+    "page.no_cast.title": {
+      "en": "No performer info",
+      "ja": "出演情報がありません",
+      "ko": "출연 정보가 없어요",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "没有出演信息"
+    },
+    "page.no_setlist.message": {
+      "en": "This concert has no setlist yet. Sign in to help edit",
+      "ja": "このライブのセトリはまだ登録されていません。ログインして編集に参加できます",
+      "ko": "이 라이브의 세트리스트가 아직 등록되지 않았어요. 로그인하면 함께 편집할 수 있어요",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "此演唱会的歌单尚未登记。登录后即可参与编辑"
+    },
+    "page.no_setlist.title": {
+      "en": "No setlist yet",
+      "ja": "セトリ未登録",
+      "ko": "세트리스트 미등록",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "歌单未登记"
+    },
+    "page.no_show.message": {
+      "en": "Add a show from “Add”",
+      "ja": "「追加」から公演を登録できます",
+      "ko": "‘추가’에서 공연을 등록할 수 있어요",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "可从“添加”登记场次"
+    },
+    "page.no_show.title": {
+      "en": "No shows yet",
+      "ja": "公演がまだありません",
+      "ko": "아직 공연이 없어요",
+      "note": "公演ページで、まだ登録が無いとき",
+      "zh-Hans": "还没有场次"
+    },
+    "page.sign_in_required": {
+      "en": "You need to sign in to edit or vote with 👍.",
+      "ja": "編集や 👍 での投票にはログインが必要です。",
+      "ko": "편집하거나 👍로 투표하려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "编辑和 👍 投票需要登录。"
+    },
+    "playlist.created": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Created the playlist “{name}” ({count} song)",
+        "other": "Created the playlist “{name}” ({count} songs)"
+      },
+      "ja": "「{name}」プレイリストを作成しました（{count}曲）",
+      "ko": "‘{name}’ 플레이리스트를 만들었어요 ({count}곡)",
+      "note": "セトリから作るプレイリストの知らせ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已创建播放列表“{name}”（{count}首）"
+    },
+    "playlist.creating": {
+      "en": "Creating playlist…",
+      "ja": "プレイリスト作成中…",
+      "ko": "플레이리스트 만드는 중…",
+      "note": "セトリから作るプレイリストの知らせ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "正在创建播放列表…"
+    },
+    "playlist.description": {
+      "en": "Created with Idol Live DB",
+      "ja": "アイドルライブDB から作成",
+      "ko": "아이돌 라이브 DB에서 만듦",
+      "note": "作ったプレイリストの説明に入る",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "由偶像Live DB创建"
+    },
+    "playlist.failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't create the playlist: {reason}",
+      "ja": "プレイリスト作成に失敗しました: {reason}",
+      "ko": "플레이리스트를 만들지 못했어요: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能创建播放列表：{reason}"
+    },
+    "playlist.need_subscription": {
+      "en": "You need an Apple Music subscription",
+      "ja": "Apple Musicのサブスクリプションが必要です",
+      "ko": "Apple Music 구독이 필요해요",
+      "note": "セトリから作るプレイリストの知らせ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "需要订阅 Apple Music"
+    },
+    "playlist.no_songs": {
+      "en": "No songs with an Apple Music ID",
+      "ja": "Apple Music IDが登録されている曲がありません",
+      "ko": "Apple Music ID가 등록된 곡이 없어요",
+      "note": "セトリから作るプレイリストの知らせ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有已登记 Apple Music ID 的歌曲"
+    },
+    "playlist.progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "en": "Creating playlist… {done}/{all}",
+      "ja": "プレイリスト作成中… {done}/{all}",
+      "ko": "플레이리스트 만드는 중… {done}/{all}",
+      "note": "セトリから作るプレイリストの知らせ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "正在创建播放列表… {done}/{all}"
+    },
+    "playlist.title": {
+      "en": "Playlist",
+      "ja": "プレイリスト",
+      "ko": "플레이리스트",
+      "note": "知らせの見出し",
+      "zh-Hans": "播放列表"
+    },
+    "poll_image.copy": {
+      "en": "Copy",
+      "ja": "コピー",
+      "ko": "복사",
+      "note": "ボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "复制"
+    },
+    "poll_image.empty": {
+      "en": "No open topics",
+      "ja": "開催中のお題がありません",
+      "ko": "진행 중인 주제가 없어요",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有进行中的主题"
+    },
+    "poll_image.load_failed": {
+      "en": "Couldn't load",
+      "ja": "読み込みに失敗しました",
+      "ko": "불러오지 못했어요",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能加载"
+    },
+    "poll_image.post_text": {
+      "en": "Post text",
+      "ja": "投稿の文",
+      "ko": "게시할 글",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "投稿文字"
+    },
+    "poll_image.remove": {
+      "en": "Remove",
+      "ja": "外す",
+      "ko": "빼기",
+      "note": "ボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "移除"
+    },
+    "poll_image.remove.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Remove {title}",
+      "ja": "{title}を外す",
+      "ko": "{title} 빼기",
+      "note": "読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "移除{title}"
+    },
+    "poll_image.retry": {
+      "en": "Try again",
+      "ja": "もう一度",
+      "ko": "다시 시도",
+      "note": "ボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "再试一次"
+    },
+    "poll_image.select.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Select {title}",
+      "ja": "{title}を選ぶ",
+      "ko": "{title} 고르기",
+      "note": "読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "选择{title}"
+    },
+    "poll_image.subjects": {
+      "en": "Topics to include",
+      "ja": "載せるお題",
+      "ko": "넣을 주제",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "要放入的主题"
+    },
+    "poll_image.title": {
+      "en": "Topic image",
+      "ja": "お題の画像",
+      "ko": "주제 이미지",
+      "note": "画面の題 (運営だけ)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "主题图片"
+    },
+    "prediction.add": {
+      "en": "Add prediction",
+      "ja": "予想を追加",
+      "ko": "예상 추가",
+      "note": "ボタン",
+      "zh-Hans": "添加预测"
+    },
+    "prediction.add_failed": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Couldn't add {count} song",
+        "other": "Couldn't add {count} songs"
+      },
+      "ja": "{count}曲の追加に失敗しました",
+      "ko": "{count}곡을 추가하지 못했어요",
+      "note": "投票の失敗",
+      "zh-Hans": "未能添加{count}首歌"
+    },
+    "prediction.empty.message": {
+      "en": "Vote for songs you expect from “Add prediction”",
+      "ja": "「予想を追加」から、来そうな曲に投票しよう",
+      "ko": "‘예상 추가’에서 나올 것 같은 곡에 투표해 보세요",
+      "note": "空の画面の説明。「予想を追加」は events.prediction.add",
+      "zh-Hans": "点“添加预测”，给你觉得会唱的歌投票吧"
+    },
+    "prediction.empty.title": {
+      "en": "No predictions yet",
+      "ja": "まだ予想がありません",
+      "ko": "아직 예상이 없어요",
+      "note": "空の画面の題",
+      "zh-Hans": "还没有预测"
+    },
+    "prediction.left": {
+      "args": [
+        {
+          "name": "left",
+          "type": "int"
+        },
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "en": "{left}/{max} left",
+      "ja": "残り{left}/{max}",
+      "ko": "{left}/{max}표 남음",
+      "note": "残りの票/上限",
+      "zh-Hans": "剩余{left}/{max}"
+    },
+    "prediction.machine": {
+      "en": "Computed predictions",
+      "ja": "機械予測",
+      "ko": "기계 예측",
+      "note": "見出し",
+      "zh-Hans": "算法预测"
+    },
+    "prediction.machine_note": {
+      "en": "Estimated from past setlists",
+      "ja": "過去のセトリから推定",
+      "ko": "지난 세트리스트로 추정했어요",
+      "note": "機械予測の説明",
+      "zh-Hans": "根据以往歌单估算"
+    },
+    "prediction.make_playlist": {
+      "en": "Create Apple playlist",
+      "ja": "Appleプレイリスト作成",
+      "ko": "Apple 플레이리스트 만들기",
+      "note": "メニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "创建 Apple 播放列表"
+    },
+    "prediction.menu.a11y": {
+      "en": "Actions",
+      "ja": "操作",
+      "ko": "메뉴",
+      "note": "⋯ ボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "操作"
+    },
+    "prediction.mine": {
+      "en": "My predictions",
+      "ja": "マイ予想",
+      "ko": "내 예상",
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "我的预测"
+    },
+    "prediction.mine_empty.message": {
+      "en": "When you vote in setlist predictions for upcoming shows, they appear here",
+      "ja": "未来公演のセトリ予想で投票すると、ここに表示されます",
+      "ko": "앞으로 열릴 공연의 세트리스트 예상에 투표하면 여기에 표시돼요",
+      "note": "空の画面の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在未来场次的歌单预测中投票后，会显示在这里"
+    },
+    "prediction.mine_empty.title": {
+      "en": "You haven't predicted yet",
+      "ja": "まだ予想していません",
+      "ko": "아직 예상하지 않았어요",
+      "note": "空の画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "你还没有预测"
+    },
+    "prediction.no_cast": {
+      "en": "No cast info",
+      "ja": "出演キャスト情報がありません",
+      "ko": "출연자 정보가 없어요",
+      "note": "歌唱メンバー予想の候補が無い",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有出演声优信息"
+    },
+    "prediction.original_members": {
+      "en": "Original members",
+      "ja": "オリメン",
+      "ko": "오리지널 멤버",
+      "note": "オリジナルメンバー (その曲を元々歌った人) の略",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "原唱成员"
+    },
+    "prediction.other_cast": {
+      "en": "Other performers",
+      "ja": "ほかの出演者",
+      "ko": "다른 출연자",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "其他出演者"
+    },
+    "prediction.over_limit": {
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Each show allows up to {max} votes, so {count} song wasn't voted for",
+        "other": "Each show allows up to {max} votes, so {count} songs weren't voted for"
+      },
+      "ja": "1公演{max}票までなので、{count}曲は投票できませんでした",
+      "ko": "공연 하나에 {max}표까지라서 {count}곡은 투표하지 못했어요",
+      "note": "票の上限を超えた",
+      "zh-Hans": "每个场次最多{max}票，有{count}首未能投票"
+    },
+    "prediction.performers": {
+      "en": "Predict the singers",
+      "ja": "歌唱メンバー予想",
+      "ko": "가창 멤버 예상",
+      "note": "開くボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "演唱成员预测"
+    },
+    "prediction.playlist_created": {
+      "args": [
+        {
+          "name": "show",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Created the playlist “{show} predicted setlist” ({count} song)",
+        "other": "Created the playlist “{show} predicted setlist” ({count} songs)"
+      },
+      "ja": "「{show} 予想セトリ」プレイリストを作成しました（{count}曲）",
+      "ko": "‘{show} 예상 세트리스트’ 플레이리스트를 만들었어요 ({count}곡)",
+      "note": "作り終えたとき",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已创建播放列表“{show} 预测歌单”（{count}首）"
+    },
+    "prediction.playlist_creating": {
+      "en": "Creating playlist",
+      "ja": "プレイリスト作成中",
+      "ko": "플레이리스트 만드는 중",
+      "note": "作っている間の表示",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "正在创建播放列表"
+    },
+    "prediction.playlist_description": {
+      "en": "Created from a predicted setlist in Idol Live DB",
+      "ja": "アイドルライブDB 予想セトリから作成",
+      "ko": "아이돌 라이브 DB 예상 세트리스트에서 만듦",
+      "note": "Apple Music に作るプレイリストの説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "由偶像Live DB的预测歌单创建"
+    },
+    "prediction.playlist_name": {
+      "args": [
+        {
+          "name": "show",
+          "type": "string"
+        }
+      ],
+      "en": "{show} predicted setlist",
+      "ja": "{show} 予想セトリ",
+      "ko": "{show} 예상 세트리스트",
+      "note": "Apple Music に作るプレイリストの名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{show} 预测歌单"
+    },
+    "prediction.playlist_progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "en": "Creating playlist {done}/{all}",
+      "ja": "プレイリスト作成中 {done}/{all}",
+      "ko": "플레이리스트 만드는 중 {done}/{all}",
+      "note": "作っている間の表示",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "正在创建播放列表 {done}/{all}"
+    },
+    "prediction.preview_top": {
+      "en": "Play previews of top songs",
+      "ja": "上位曲をプレビュー再生",
+      "ko": "상위 곡 미리 듣기",
+      "note": "メニュー",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "试听票数靠前的歌曲"
+    },
+    "prediction.promote": {
+      "en": "Add to predictions",
+      "ja": "予想に入れる",
+      "ko": "예상에 추가",
+      "note": "機械予測の曲を自分の予想に加えるボタン",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "加入预测"
+    },
+    "prediction.promote.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Add {name} to predictions",
+      "ja": "{name}を予想に入れる",
+      "ko": "{name} 예상에 추가",
+      "note": "機械予測の曲を自分の予想に加えるボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "将{name}加入预测"
+    },
+    "prediction.reason": {
+      "en": "Reason",
+      "ja": "理由",
+      "ko": "이유",
+      "note": "機械予測の根拠の見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "理由"
+    },
+    "prediction.share": {
+      "en": "Share predictions",
+      "ja": "予想をシェア",
+      "ko": "예상 공유하기",
+      "note": "ボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "分享预测"
+    },
+    "prediction.share.a11y": {
+      "en": "Share my setlist predictions",
+      "ja": "自分のセトリ予想をシェア",
+      "ko": "내 세트리스트 예상 공유하기",
+      "note": "読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "分享我的歌单预测"
+    },
+    "prediction.sign_in.message": {
+      "en": "Sign in with Apple to see the predictions you voted for here",
+      "ja": "Apple Sign In すると、投票した予想がここにまとまります",
+      "ko": "Apple로 로그인하면 투표한 예상이 여기에 모여요",
+      "note": "空の画面の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "通过 Apple 登录后，你投票的预测会汇总在这里"
+    },
+    "prediction.sign_in.title": {
+      "en": "You need to sign in",
+      "ja": "ログインが必要です",
+      "ko": "로그인이 필요해요",
+      "note": "空の画面の題",
+      "zh-Hans": "需要登录"
+    },
+    "prediction.sign_in_prompt": {
+      "en": "Sign in to vote in setlist predictions",
+      "ja": "セトリ予想の投票にはログインが必要です",
+      "ko": "세트리스트 예상에 투표하려면 로그인해야 해요",
+      "note": "ログインの案内",
+      "zh-Hans": "歌单预测投票需要登录"
+    },
+    "prediction.sign_in_required": {
+      "en": "You need to sign in to vote in setlist predictions.",
+      "ja": "セトリ予想の投票にはログインが必要です。",
+      "ko": "세트리스트 예상에 투표하려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "歌单预测投票需要登录。"
+    },
+    "prediction.title": {
+      "en": "Setlist predictions",
+      "ja": "セトリ予想",
+      "ko": "세트리스트 예상",
+      "note": "見出し",
+      "zh-Hans": "歌单预测"
+    },
+    "prediction.unvote.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Remove prediction for {name} ({count} vote now)",
+        "other": "Remove prediction for {name} ({count} votes now)"
+      },
+      "ja": "{name} の予想を取り消す (現在{count}票)",
+      "ko": "{name} 예상 취소 (현재 {count}표)",
+      "note": "読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "取消预测{name}（当前{count}票）"
+    },
+    "prediction.vote": {
+      "en": "Predict",
+      "ja": "予想",
+      "ko": "예상",
+      "note": "投票するボタン。せまい",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "预测"
+    },
+    "prediction.vote.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Predict {name} ({count} vote now)",
+        "other": "Predict {name} ({count} votes now)"
+      },
+      "ja": "{name} を予想 (現在{count}票)",
+      "ko": "{name} 예상하기 (현재 {count}표)",
+      "note": "読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "预测{name}（当前{count}票）"
+    },
+    "prediction.vote_cancel.a11y": {
+      "en": "Remove vote",
+      "ja": "投票を取り消す",
+      "ko": "투표 취소",
+      "note": "投票のボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "取消投票"
+    },
+    "prediction.vote_song.a11y": {
+      "en": "Vote for this song",
+      "ja": "この曲に投票",
+      "ko": "이 곡에 투표",
+      "note": "投票のボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "给这首歌投票"
+    },
+    "prediction.voted": {
+      "en": "Voted",
+      "ja": "投票済",
+      "ko": "투표함",
+      "note": "投票したあとのボタン",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已投票"
+    },
+    "prediction.votes": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} vote",
+        "other": "{count} votes"
+      },
+      "ja": "{count}票",
+      "ko": "{count}표",
+      "note": "票数",
+      "zh-Hans": "{count}票"
+    },
+    "prediction.who_sings": {
+      "en": "Who will sing? Tap to predict",
+      "ja": "誰が歌う？ 押して予想",
+      "ko": "누가 부를까요? 눌러서 예상해 보세요",
+      "note": "歌唱メンバー予想の見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "谁来唱？按下预测"
+    },
+    "prediction.yours": {
+      "args": [
+        {
+          "name": "voted",
+          "type": "int"
+        },
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "en": "Your predictions {voted}/{max}",
+      "ja": "あなたの予想 {voted}/{max}",
+      "ko": "내 예상 {voted}/{max}",
+      "note": "自分が入れた票の数/上限",
+      "zh-Hans": "你的预测 {voted}/{max}"
+    },
+    "releases.add.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Add {title} to owned",
+      "ja": "{title} を所有に追加",
+      "ko": "{title} 소장에 추가",
+      "note": "読み上げ。title は円盤の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将{title}添加到拥有"
+    },
+    "releases.buy": {
+      "en": "Store page",
+      "ja": "購入ページ",
+      "ko": "구매 페이지",
+      "note": "映像円盤の節",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "购买页面"
+    },
+    "releases.footer": {
+      "en": "You can mark the discs you own.",
+      "ja": "持っている円盤に印を付けられます。",
+      "ko": "가지고 있는 디스크를 표시할 수 있어요.",
+      "note": "映像円盤の節",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "可以标记你拥有的影碟。"
+    },
+    "releases.header": {
+      "en": "Blu-ray/DVD",
+      "ja": "映像円盤",
+      "ko": "영상 디스크",
+      "note": "Blu-ray・DVD の見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "演唱会影碟"
+    },
+    "releases.not_owned": {
+      "en": "Not owned",
+      "ja": "未所有",
+      "ko": "미소장",
+      "note": "映像円盤の節",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未拥有"
+    },
+    "releases.owned": {
+      "en": "Owned",
+      "ja": "所有",
+      "ko": "소장",
+      "note": "映像円盤の節",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已拥有"
+    },
+    "releases.owned_ratio": {
+      "args": [
+        {
+          "name": "owned",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "en": "{owned}/{all} owned",
+      "ja": "{owned}/{all} 所有",
+      "ko": "{owned}/{all} 소장",
+      "note": "持っている円盤の数/全部",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已拥有 {owned}/{all}"
+    },
+    "releases.remove.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Remove {title} from owned",
+      "ja": "{title} を所有から外す",
+      "ko": "{title} 소장 해제",
+      "note": "読み上げ。title は円盤の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将{title}从拥有中移除"
+    },
+    "report.edit": {
+      "en": "Edit",
+      "ja": "直す",
+      "ko": "수정",
+      "note": "公演ページの参戦レポ",
+      "zh-Hans": "修改"
+    },
+    "report.mine": {
+      "en": "My concert report",
+      "ja": "自分の参戦レポ",
+      "ko": "내 참전 후기",
+      "note": "見出し",
+      "zh-Hans": "我的参战repo"
+    },
+    "report.open_failed": {
+      "en": "Couldn't open",
+      "ja": "開けませんでした",
+      "ko": "열지 못했어요",
+      "note": "公演ページの参戦レポ",
+      "zh-Hans": "未能打开"
+    },
+    "report.others": {
+      "en": "Everyone's concert reports",
+      "ja": "みんなの参戦レポ",
+      "ko": "모두의 참전 후기",
+      "note": "見出し・画面の題",
+      "zh-Hans": "大家的参战repo"
+    },
+    "report.read_note.a11y": {
+      "en": "Read blog post",
+      "ja": "ブログを読む",
+      "ko": "블로그 읽기",
+      "note": "参戦レポの行を押したときの動作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "阅读博客"
+    },
+    "report.show_all": {
+      "en": "See all",
+      "ja": "すべて見る",
+      "ko": "모두 보기",
+      "note": "公演ページの参戦レポ",
+      "zh-Hans": "查看全部"
+    },
+    "report.sign_in_required": {
+      "en": "You need to sign in to write a blog post or report one.",
+      "ja": "ブログを書く・通報するにはログインが必要です。",
+      "ko": "블로그를 쓰거나 신고하려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "写博客和举报需要登录。"
+    },
+    "report.write": {
+      "en": "Write a concert report",
+      "ja": "参戦レポを書く",
+      "ko": "참전 후기 쓰기",
+      "note": "公演ページの参戦レポ",
+      "zh-Hans": "写参战repo"
+    },
+    "sale_edit.all_shows": {
+      "en": "None selected = all shows",
+      "ja": "未選択 = 全公演が対象",
+      "ko": "선택하지 않으면 모든 공연이 대상이에요",
+      "note": "対象公演の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未选择 = 适用于所有场次"
+    },
+    "sale_edit.all_shows_footer": {
+      "en": "If nothing is selected, it applies to all shows.",
+      "ja": "選択が無ければ全公演が対象になります。",
+      "ko": "선택하지 않으면 모든 공연이 대상이에요.",
+      "note": "対象公演の説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "如果不选择，则适用于所有场次。"
+    },
+    "sale_edit.dates": {
+      "en": "Dates",
+      "ja": "日程",
+      "ko": "일정",
+      "note": "見出し",
+      "zh-Hans": "日程"
+    },
+    "sale_edit.dates_footer": {
+      "en": "YYYY-MM-DD, or YYYY-MM-DD HH:MM to include a time. Enter at least one to save.",
+      "ja": "YYYY-MM-DD、または時刻つき YYYY-MM-DD HH:MM。1 つも入力が無いと保存できません。",
+      "ko": "YYYY-MM-DD 또는 시각을 붙여 YYYY-MM-DD HH:MM. 하나도 입력하지 않으면 저장할 수 없어요.",
+      "note": "日程の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "YYYY-MM-DD，或带时间的 YYYY-MM-DD HH:MM。至少填写一项才能保存。"
+    },
+    "sale_edit.dates_format": {
+      "en": "Enter as YYYY-MM-DD or YYYY-MM-DD HH:MM.",
+      "ja": "YYYY-MM-DD または YYYY-MM-DD HH:MM で入力してください。",
+      "ko": "YYYY-MM-DD 또는 YYYY-MM-DD HH:MM 형식으로 입력해 주세요.",
+      "note": "日程の説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "请按 YYYY-MM-DD 或 YYYY-MM-DD HH:MM 格式输入。"
+    },
+    "sale_edit.delete": {
+      "en": "Delete this application",
+      "ja": "この受付を削除",
+      "ko": "이 접수 삭제",
+      "note": "ボタン",
+      "zh-Hans": "删除此申请"
+    },
+    "sale_edit.delete_ask.message": {
+      "en": "This can't be undone.",
+      "ja": "この操作は取り消せません。",
+      "ko": "이 작업은 되돌릴 수 없어요.",
+      "note": "確認の本文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "此操作无法撤销。"
+    },
+    "sale_edit.delete_ask.title": {
+      "en": "Delete the application?",
+      "ja": "受付を削除しますか？",
+      "ko": "접수를 삭제할까요?",
+      "note": "確認の題",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "要删除申请吗？"
+    },
+    "sale_edit.delete_confirm.message": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "“{name}” will be deleted. This can't be undone.",
+      "ja": "「{name}」を削除します。この操作は取り消せません。",
+      "ko": "‘{name}’ 접수를 삭제해요. 이 작업은 되돌릴 수 없어요.",
+      "note": "確かめの説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将删除“{name}”。此操作无法撤销。"
+    },
+    "sale_edit.delete_confirm.title": {
+      "en": "Delete this application?",
+      "ja": "この受付を削除しますか?",
+      "ko": "이 접수를 삭제할까요?",
+      "note": "確かめの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "要删除此申请吗？"
+    },
+    "sale_edit.ends": {
+      "en": "Application deadline",
+      "ja": "申込締切",
+      "ko": "신청 마감",
+      "note": "入力欄",
+      "zh-Hans": "申请截止"
+    },
+    "sale_edit.links": {
+      "en": "Link and extra info",
+      "ja": "リンク・補足",
+      "ko": "링크·보충 설명",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "链接、补充说明"
+    },
+    "sale_edit.name": {
+      "en": "Application name (e.g. earliest presale lottery)",
+      "ja": "受付名 (例: 最速先行抽選)",
+      "ko": "접수 이름 (예: 최속 선행 추첨)",
+      "note": "入力欄",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "申请名称（例：最速先行抽选）"
+    },
+    "sale_edit.name_field": {
+      "en": "Application name (e.g. presale lottery)",
+      "ja": "受付名 (例: 先行抽選)",
+      "ko": "접수 이름 (예: 선행 추첨)",
+      "note": "入力欄",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "申请名称（例：先行抽选）"
+    },
+    "sale_edit.no_shows": {
+      "en": "No shows added yet",
+      "ja": "公演が未登録です",
+      "ko": "등록된 공연이 없어요",
+      "note": "ライブと公演の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "尚未登记场次"
+    },
+    "sale_edit.result": {
+      "en": "Lottery results",
+      "ja": "当落発表",
+      "ko": "추첨 결과 발표",
+      "note": "入力欄",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "抽选结果公布"
+    },
+    "sale_edit.result_field": {
+      "en": "Lottery results (lottery only)",
+      "ja": "当落発表 (抽選のみ)",
+      "ko": "추첨 결과 발표 (추첨만)",
+      "note": "入力欄",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "抽选结果公布（仅限抽选）"
+    },
+    "sale_edit.selected_shows": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} show selected",
+        "other": "{count} shows selected"
+      },
+      "ja": "{count} 公演を選択中",
+      "ko": "공연 {count}회 선택함",
+      "note": "対象公演の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已选择{count}个场次"
+    },
+    "sale_edit.shows": {
+      "en": "Applicable shows",
+      "ja": "対象公演",
+      "ko": "대상 공연",
+      "note": "見出し",
+      "zh-Hans": "对象场次"
+    },
+    "sale_edit.shows_failed": {
+      "en": "Couldn't load the list of shows",
+      "ja": "この公演の一覧を読み込めませんでした",
+      "ko": "공연 목록을 불러오지 못했어요",
+      "note": "対象公演の一覧が出せないとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能加载场次列表"
+    },
+    "sale_edit.source_url": {
+      "en": "Source URL (required)",
+      "ja": "出典 URL (必須)",
+      "ko": "출처 URL (필수)",
+      "note": "入力欄",
+      "zh-Hans": "来源 URL（必填）"
+    },
+    "sale_edit.starts": {
+      "en": "Applications open",
+      "ja": "受付開始",
+      "ko": "접수 시작",
+      "note": "入力欄",
+      "zh-Hans": "申请开始"
+    },
+    "sale_edit.update": {
+      "en": "Edit application",
+      "ja": "受付を編集",
+      "ko": "접수 편집",
+      "note": "画面の題",
+      "zh-Hans": "编辑申请"
+    },
+    "sale_edit.url": {
+      "en": "Application URL",
+      "ja": "申込 URL",
+      "ko": "신청 URL",
+      "note": "入力欄",
+      "zh-Hans": "申请 URL"
+    },
+    "setlist.all_cast": {
+      "en": "Everyone",
+      "ja": "全員",
+      "ko": "전원",
+      "note": "セトリの行の札。出演者の全員が歌った曲",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "全员"
+    },
+    "setlist.double_encore": {
+      "en": "Double encore",
+      "ja": "ダブルアンコール",
+      "ko": "더블 앙코르",
+      "note": "セトリの区切り",
+      "zh-Hans": "二次安可"
+    },
+    "setlist.encore": {
+      "en": "Encore",
+      "ja": "アンコール",
+      "ko": "앙코르",
+      "note": "セトリの区切り",
+      "zh-Hans": "安可"
+    },
+    "setlist.glowsticks": {
+      "en": "Glow sticks cracked",
+      "ja": "折ったサイリウムの本数",
+      "ko": "꺾은 사이리움 개수",
+      "note": "セトリの行",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "折亮的荧光棒数量"
+    },
+    "setlist.main_section": {
+      "en": "Main set",
+      "ja": "本編",
+      "ko": "본편",
+      "note": "アンコールの前の部",
+      "zh-Hans": "本篇"
+    },
+    "setlist.make_card": {
+      "en": "Make a comment card",
+      "ja": "感想カードを作る",
+      "ko": "감상 카드 만들기",
+      "note": "セトリの行",
+      "zh-Hans": "制作感想卡"
+    },
+    "setlist.view_list": {
+      "en": "List",
+      "ja": "一覧",
+      "ko": "목록",
+      "note": "セトリの見せ方の切り替え",
+      "zh-Hans": "列表"
+    },
+    "setlist.view_matrix": {
+      "en": "Singer chart",
+      "ja": "歌唱表",
+      "ko": "가창표",
+      "note": "セトリの見せ方の切り替え。誰がどの曲を歌ったかの表",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "演唱表"
+    },
+    "setlist_edit.add_song": {
+      "en": "Add song",
+      "ja": "曲を追加",
+      "ko": "곡 추가",
+      "note": "行を足すボタン",
+      "zh-Hans": "添加歌曲"
+    },
+    "setlist_edit.clear.message": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "This deletes {count} setlist item for this show. This can't be undone.",
+        "other": "This deletes all {count} setlist items for this show. This can't be undone."
+      },
+      "ja": "この公演のセトリ {count} 件をすべて削除します。 この操作は取り消せません。",
+      "ko": "이 공연의 세트리스트 {count}건을 모두 삭제해요. 이 작업은 되돌릴 수 없어요.",
+      "note": "確かめの説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将删除此场次歌单的全部{count}项。此操作无法撤销。"
+    },
+    "setlist_edit.clear.title": {
+      "en": "Delete the entire setlist?",
+      "ja": "セトリを全削除しますか?",
+      "ko": "세트리스트를 모두 삭제할까요?",
+      "note": "確かめの題",
+      "zh-Hans": "要删除整个歌单吗？"
+    },
+    "setlist_edit.clear_all.message": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "This deletes {count} setlist item for this show. This can't be undone.",
+        "other": "This deletes all {count} setlist items for this show. This can't be undone."
+      },
+      "ja": "この公演のセトリ {count} 件をすべて削除します。この操作は取り消せません。",
+      "ko": "이 공연의 세트리스트 {count}건을 모두 삭제해요. 이 작업은 되돌릴 수 없어요.",
+      "note": "確認の本文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "将删除此场次歌单的全部{count}项。此操作无法撤销。"
+    },
+    "setlist_edit.load_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't load the setlist: {reason}",
+      "ja": "セトリ読み込み失敗: {reason}",
+      "ko": "세트리스트를 불러오지 못했어요: {reason}",
+      "note": "reason は OS のエラー文",
+      "zh-Hans": "歌单加载失败：{reason}"
+    },
+    "setlist_edit.no_performers": {
+      "en": "(No performers — tap to add)",
+      "ja": "(出演者なし — タップで追加)",
+      "ko": "(출연자 없음 — 탭해서 추가)",
+      "note": "出演者をまだ選んでいない行",
+      "zh-Hans": "（没有出演者 — 轻点添加）"
+    },
+    "setlist_edit.performers": {
+      "en": "Performers",
+      "ja": "出演者",
+      "ko": "출연자",
+      "note": "選ぶ画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "出演者"
+    },
+    "setlist_edit.pick_performers": {
+      "en": "Select performers",
+      "ja": "出演者を選択",
+      "ko": "출연자 선택",
+      "note": "セトリの 1 行の出演者を選ぶシートの題。後ろに (人数) が付く",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "选择出演者"
+    },
+    "setlist_edit.pick_song": {
+      "en": "(Select a song)",
+      "ja": "(曲を選択)",
+      "ko": "(곡 선택)",
+      "note": "曲をまだ選んでいない行",
+      "zh-Hans": "（选择歌曲）"
+    },
+    "setlist_edit.song_missing": {
+      "args": [
+        {
+          "name": "line",
+          "type": "int"
+        }
+      ],
+      "en": "Row {line}: no song selected",
+      "ja": "{line} 行目: 曲が未選択",
+      "ko": "{line}번째 줄: 곡을 고르지 않았어요",
+      "note": "保存できない理由",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "第{line}行：未选择歌曲"
+    },
+    "setlist_edit.title": {
+      "en": "Edit setlist",
+      "ja": "セトリ編集",
+      "ko": "세트리스트 편집",
+      "note": "画面の題",
+      "zh-Hans": "编辑歌单"
+    },
+    "setlist_edit.unselected_rows": {
+      "en": "Some rows have no song selected",
+      "ja": "曲が未選択の行があります",
+      "ko": "곡을 고르지 않은 줄이 있어요",
+      "note": "保存できない理由",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "有未选择歌曲的行"
+    },
+    "share.action": {
+      "en": "Share",
+      "ja": "シェアする",
+      "ko": "공유하기",
+      "note": "ボタン",
+      "zh-Hans": "分享"
+    },
+    "share.button.a11y": {
+      "en": "Share",
+      "ja": "シェア",
+      "ko": "공유",
+      "note": "シェアのボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "分享"
+    },
+    "share.card_print_note": {
+      "en": "Scan to add this card to your card holder in the app. If you don't have the app, it opens on the web.",
+      "ja": "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
+      "ko": "스캔하면 앱의 명함첩에 들어가요. 앱이 없으면 웹에서 열려요.",
+      "note": "紙の P名刺の裏、QR の横に刷る案内",
+      "zh-Hans": "扫描后会存入应用的名片夹。没有应用时会在网页中打开。"
+    },
+    "share.collection.badge": {
+      "en": "Song heard-live rate",
+      "ja": "楽曲回収率",
+      "ko": "곡 회수율",
+      "note": "回収率カードの札",
+      "zh-Hans": "歌曲回收率"
+    },
+    "share.collection.heading": {
+      "en": "Songs heard at concerts",
+      "ja": "ライブで聴けた曲",
+      "ko": "라이브에서 들은 곡",
+      "note": "回収率カードの見出し",
+      "zh-Hans": "在演唱会上听到的歌"
+    },
+    "share.collection.idol": {
+      "args": [
+        {
+          "name": "collected",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "en": "{collected}/{all} songs",
+      "ja": "{collected}/{all}曲",
+      "ko": "{collected}/{all}곡",
+      "note": "回収率カードの担当の行",
+      "zh-Hans": "{collected}/{all}首"
+    },
+    "share.collection.title": {
+      "en": "Share heard-live rate",
+      "ja": "回収率をシェア",
+      "ko": "회수율 공유하기",
+      "note": "シートの題",
+      "zh-Hans": "分享回收率"
+    },
+    "share.collection.total": {
+      "args": [
+        {
+          "name": "collected",
+          "type": "int"
+        },
+        {
+          "name": "all",
+          "type": "int"
+        }
+      ],
+      "en": "{collected} / {all} songs heard live",
+      "ja": "{collected} / {all} 曲を回収",
+      "ko": "{collected} / {all}곡 회수",
+      "note": "回収率カード",
+      "zh-Hans": "已回收{collected} / {all}首"
+    },
+    "share.comment.eyebrow": {
+      "en": "Setlist comment",
+      "ja": "セトリの感想",
+      "ko": "세트리스트 감상",
+      "note": "感想カードの見出し",
+      "zh-Hans": "歌单感想"
+    },
+    "share.comment.heading": {
+      "en": "Comment on this song",
+      "ja": "この曲の感想",
+      "ko": "이 곡의 감상",
+      "note": "入力欄の見出し",
+      "zh-Hans": "对这首歌的感想"
+    },
+    "share.comment.placeholder": {
+      "en": "The best! I cried…",
+      "ja": "最高だった！ 泣いた…など",
+      "ko": "최고였다! 울었다… 등",
+      "note": "入力欄の例",
+      "zh-Hans": "太棒了！ 听哭了…等"
+    },
+    "share.comment.sample": {
+      "en": "Your comment goes here",
+      "ja": "ここに感想が入ります",
+      "ko": "여기에 감상이 들어가요",
+      "note": "感想を書く前のカードの見本",
+      "zh-Hans": "感想会显示在这里"
+    },
+    "share.intro.app": {
+      "en": "Play more in the original app",
+      "ja": "もっと遊ぶなら 本家アプリ",
+      "ko": "더 즐기려면 원조 앱으로",
+      "note": "姉妹アプリの案内",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "想玩更多，就用原版应用"
+    },
+    "share.intro.app_search": {
+      "en": "“イントロクイズ” on Google Play",
+      "ja": "Google Playで「イントロクイズ」",
+      "ko": "Google Play에서 “イントロクイズ”",
+      "note": "姉妹アプリの案内。「イントロクイズ」はストアでの検索語なので訳さない",
+      "platforms": [
+        "android"
+      ],
+      "verbatim_ok": true,
+      "zh-Hans": "在 Google Play 搜索“イントロクイズ”"
+    },
+    "share.intro.combo": {
+      "en": "Max combo",
+      "ja": "最大コンボ",
+      "ko": "최대 콤보",
+      "note": "イントロドンの結果の画像",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "最大连击"
+    },
+    "share.intro.grade_close": {
+      "en": "So close!",
+      "ja": "もう少し！",
+      "ko": "조금만 더!",
+      "note": "4 割以上の評価",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "就差一点！"
+    },
+    "share.intro.grade_good": {
+      "en": "Not bad!",
+      "ja": "なかなか！",
+      "ko": "꽤 잘했어요!",
+      "note": "6 割以上の評価",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "相当不错！"
+    },
+    "share.intro.grade_great": {
+      "en": "Great!",
+      "ja": "すごい！",
+      "ko": "대단해요!",
+      "note": "8 割以上の評価",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "真厉害！"
+    },
+    "share.intro.grade_perfect": {
+      "en": "Perfect!",
+      "ja": "パーフェクト！",
+      "ko": "퍼펙트!",
+      "note": "全問正解の評価",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "完美！"
+    },
+    "share.intro.grade_practice": {
+      "en": "Keep practicing!",
+      "ja": "練習あるのみ！",
+      "ko": "더 연습해 봐요!",
+      "note": "4 割未満の評価",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "多多练习！"
+    },
+    "share.intro.more": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "and {count} more song",
+        "other": "and {count} more songs"
+      },
+      "ja": "ほか {count}曲",
+      "ko": "외 {count}곡",
+      "note": "載せきれなかった曲の数",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "另有{count}首"
+    },
+    "share.intro.rate": {
+      "en": "Accuracy",
+      "ja": "正解率",
+      "ko": "정답률",
+      "note": "イントロドンの結果の画像",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "正确率"
+    },
+    "share.other": {
+      "en": "Share another way",
+      "ja": "その他でシェア",
+      "ko": "다른 앱으로 공유",
+      "note": "メニュー",
+      "zh-Hans": "用其他方式分享"
+    },
+    "share.photos_denied": {
+      "en": "Saving to Photos isn't allowed. Allow it under “Photos” in the Settings app.",
+      "ja": "写真への保存が許可されていません。設定アプリの「写真」から許可してください。",
+      "ko": "사진에 저장할 권한이 없어요. 설정 앱의 “사진”에서 허용해 주세요.",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未获准保存到照片。请在系统设置的“照片”中允许。"
+    },
+    "share.post_to_x": {
+      "en": "Post on X",
+      "ja": "X にポスト",
+      "ko": "X에 게시",
+      "note": "メニュー",
+      "zh-Hans": "发布到 X"
+    },
+    "share.preparing": {
+      "en": "Preparing image…",
+      "ja": "画像を準備中…",
+      "ko": "이미지 준비 중…",
+      "note": "ボタン",
+      "zh-Hans": "正在准备图片…"
+    },
+    "share.profile.career": {
+      "en": "P career",
+      "ja": "P歴",
+      "ko": "P 경력",
+      "note": "P名刺の画像の欄の名前。幅が狭い",
+      "zh-Hans": "P龄"
+    },
+    "share.profile.contact": {
+      "en": "Contact",
+      "ja": "連絡先",
+      "ko": "연락처",
+      "note": "P名刺の画像の欄の名前。幅が狭い",
+      "zh-Hans": "联系方式"
+    },
+    "share.profile.month": {
+      "en": "Month",
+      "ja": "月",
+      "ko": "월",
+      "note": "P名刺の画像の表の頭",
+      "zh-Hans": "月"
+    },
+    "share.profile.name": {
+      "en": "Name",
+      "ja": "氏名",
+      "ko": "이름",
+      "note": "P名刺の画像 (履歴書の様式) の欄の名前。幅が狭い",
+      "zh-Hans": "姓名"
+    },
+    "share.profile.photo": {
+      "en": "Attach photo here",
+      "ja": "写真をはる位置",
+      "ko": "사진 붙이는 곳",
+      "note": "証明写真の枠の中",
+      "zh-Hans": "照片粘贴处"
+    },
+    "share.profile.photo_size": {
+      "en": "H 36–40 mm\nW 24–30 mm",
+      "ja": "縦 36〜40mm\n横 24〜30mm",
+      "ko": "세로 36~40mm\n가로 24~30mm",
+      "note": "証明写真の枠の中",
+      "zh-Hans": "高 36–40mm\n宽 24–30mm"
+    },
+    "share.profile.year": {
+      "en": "Year",
+      "ja": "年",
+      "ko": "년",
+      "note": "P名刺の画像の表の頭",
+      "zh-Hans": "年"
+    },
+    "share.rank_first": {
+      "en": "#1",
+      "ja": "1 位",
+      "ko": "1위",
+      "note": "年まとめの札",
+      "zh-Hans": "第1名"
+    },
+    "share.ratio.portrait": {
+      "en": "Portrait",
+      "ja": "縦長",
+      "ko": "세로형",
+      "note": "画像の形",
+      "zh-Hans": "竖版"
+    },
+    "share.ratio.square": {
+      "en": "Square",
+      "ja": "正方形",
+      "ko": "정사각형",
+      "note": "画像の形",
+      "zh-Hans": "正方形"
+    },
+    "share.ratio.story": {
+      "en": "Stories",
+      "ja": "ストーリーズ",
+      "ko": "스토리",
+      "note": "画像の形",
+      "zh-Hans": "快拍"
+    },
+    "share.render_failed.message": {
+      "en": "Try again or restart the app.",
+      "ja": "もう一度試すか、アプリを再起動してください。",
+      "ko": "다시 시도하거나 앱을 다시 실행해 주세요.",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请再试一次，或重新启动应用。"
+    },
+    "share.render_failed.title": {
+      "en": "Couldn't create the image to share",
+      "ja": "シェア画像の生成に失敗しました",
+      "ko": "공유 이미지를 만들지 못했어요",
+      "note": "失敗の題",
+      "zh-Hans": "未能生成分享图片"
+    },
+    "share.save_error": {
+      "en": "Couldn't save",
+      "ja": "保存に失敗しました",
+      "ko": "저장하지 못했어요",
+      "note": "画像の保存の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能保存"
+    },
+    "share.save_failed": {
+      "en": "Couldn't save. Try again.",
+      "ja": "保存できませんでした。もう一度試してください。",
+      "ko": "저장하지 못했어요. 다시 시도해 주세요.",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能保存。请再试一次。"
+    },
+    "share.save_image": {
+      "en": "Save image",
+      "ja": "画像を保存",
+      "ko": "이미지 저장",
+      "note": "ボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "保存图片"
+    },
+    "share.saved": {
+      "en": "Saved to Photos",
+      "ja": "写真に保存しました",
+      "ko": "사진에 저장했어요",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已保存到照片"
+    },
+    "share.saved_file": {
+      "en": "Image saved",
+      "ja": "画像を保存しました",
+      "ko": "이미지를 저장했어요",
+      "note": "選んだ場所に画像を保存したとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已保存图片"
+    },
+    "share.saved_pictures": {
+      "en": "Saved to Pictures",
+      "ja": "ピクチャに保存しました",
+      "ko": "사진 폴더에 저장했어요",
+      "note": "端末の Pictures フォルダに画像を保存したとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已保存到图片文件夹"
+    },
+    "share.setlist.background": {
+      "en": "Background",
+      "ja": "背景",
+      "ko": "배경",
+      "note": "画像の背景を選ぶ行",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "背景"
+    },
+    "share.setlist.dark": {
+      "en": "Black",
+      "ja": "黒",
+      "ko": "검은색",
+      "note": "画像の背景",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "黑"
+    },
+    "share.setlist.light": {
+      "en": "White",
+      "ja": "白",
+      "ko": "흰색",
+      "note": "画像の背景",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "白"
+    },
+    "share.setlist.load_failed": {
+      "en": "Couldn't load the image contents. Wait a moment and open it again.",
+      "ja": "画像の中身を読み込めませんでした。少し待ってから開き直してください。",
+      "ko": "이미지에 넣을 내용을 불러오지 못했어요. 잠시 후 다시 열어 주세요.",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能加载图片内容。请稍后重新打开。"
+    },
+    "share.setlist.matrix": {
+      "en": "Singers",
+      "ja": "歌唱メンバー",
+      "ko": "가창 멤버",
+      "note": "画像の種類",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "演唱成员"
+    },
+    "share.setlist.name": {
+      "en": "Name",
+      "ja": "名前",
+      "ko": "이름",
+      "note": "名前の出し方を選ぶ行",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "名字"
+    },
+    "share.setlist.render_failed": {
+      "en": "Couldn't create the image. Open it again.",
+      "ja": "画像を作れませんでした。もう一度開き直してください。",
+      "ko": "이미지를 만들지 못했어요. 다시 열어 주세요.",
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能生成图片。请重新打开。"
+    },
+    "share.setlist.wide": {
+      "en": "Setlist",
+      "ja": "セットリスト",
+      "ko": "세트리스트",
+      "note": "画像の種類",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "歌单"
+    },
+    "share.tag.added": {
+      "en": "Tag added!",
+      "ja": "タグを追加しました！",
+      "ko": "태그를 추가했어요!",
+      "note": "カードの見出し",
+      "zh-Hans": "已添加标签！"
+    },
+    "share.tag.done": {
+      "en": "Tagged!",
+      "ja": "タグを付けました！",
+      "ko": "태그를 달았어요!",
+      "note": "タグを付け終えた画面",
+      "zh-Hans": "已打上标签！"
+    },
+    "share.tag.prompt": {
+      "en": "Want to share it as a card?",
+      "ja": "せっかくなのでカードでシェアしませんか？",
+      "ko": "카드로 공유해 볼까요?",
+      "note": "シェアする画像の画面",
+      "zh-Hans": "难得来了，要不要做成卡片分享？"
+    },
+    "show_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} show",
+        "other": "{count} shows"
+      },
+      "ja": "{count}公演",
+      "ko": "공연 {count}회",
+      "note": "公演の数",
+      "zh-Hans": "{count}个场次"
+    },
+    "write.attendance": {
+      "en": "Recording attendance",
+      "ja": "参加の記録",
+      "ko": "참가 기록",
+      "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前",
+      "zh-Hans": "记录参加"
+    },
+    "write.favorite": {
+      "en": "Recording favorites",
+      "ja": "お気に入りの記録",
+      "ko": "즐겨찾기 기록",
+      "note": "同上",
+      "zh-Hans": "记录收藏"
+    },
+    "write.glowsticks": {
+      "en": "Recording glow sticks",
+      "ja": "サイリウムの記録",
+      "ko": "사이리움 기록",
+      "note": "保存に失敗したときの「何の記録か」",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "记录荧光棒"
+    },
+    "write.owned": {
+      "en": "Recording what you own",
+      "ja": "所有の記録",
+      "ko": "소장 기록",
+      "note": "同上",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "记录拥有"
+    },
+    "write.owned_disc": {
+      "en": "Recording the Blu-ray/DVD",
+      "ja": "円盤の記録",
+      "ko": "영상 디스크 기록",
+      "note": "同上",
+      "zh-Hans": "记录影碟"
+    },
+    "write.seat": {
+      "en": "Recording the seat",
+      "ja": "座席の記録",
+      "ko": "좌석 기록",
+      "note": "同上",
+      "zh-Hans": "记录座位"
+    },
+    "write.seen": {
+      "en": "Recording what you watched",
+      "ja": "見た記録",
+      "ko": "관람 기록",
+      "note": "同上。会場や配信で見た記録",
+      "zh-Hans": "记录观看"
+    }
+  }
+}

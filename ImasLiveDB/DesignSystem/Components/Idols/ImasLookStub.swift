@@ -101,7 +101,7 @@ struct ImasLookStub: View {
                 ForEach(item.values, id: \.self) { value in
                     Button { onSelect(item, value) } label: { tag(value) }
                         .buttonStyle(.imasPress)
-                        .accessibilityLabel("\(value)のアイドル")
+                        .accessibilityLabel(String(localized: L10n.Design.lookIdolsA11y(value: value)))
                 }
             }
         } else {

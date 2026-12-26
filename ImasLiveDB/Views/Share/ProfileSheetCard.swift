@@ -210,7 +210,7 @@ private struct ProfileResumeBody: View {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
-                        ProfileField(label: "氏名", s: s) {
+                        ProfileField(label: String(localized: L10n.Events.shareProfileName), s: s) {
                             Text(layout.name)
                                 .font(T.display(24 * s))
                                 .tracking(T.jpTracking)
@@ -222,7 +222,7 @@ private struct ProfileResumeBody: View {
                         }
                         if let since = layout.sinceLabel {
                             ProfileRule()
-                            ProfileField(label: "P歴", s: s) {
+                            ProfileField(label: String(localized: L10n.Events.shareProfileCareer), s: s) {
                                 Text(since)
                                     .font(T.jp(10 * s))
                                     .monospacedDigit()
@@ -232,7 +232,7 @@ private struct ProfileResumeBody: View {
                         }
                         if !layout.contacts.isEmpty || (layout.showQr && materials.qr != nil) {
                             ProfileRule()
-                            ProfileField(label: "連絡先", s: s) {
+                            ProfileField(label: String(localized: L10n.Events.shareProfileContact), s: s) {
                                 HStack(spacing: 8) {
                                     Text(layout.contacts.joined(separator: "   "))
                                         .font(T.imprint(9.5 * s))
@@ -256,7 +256,7 @@ private struct ProfileResumeBody: View {
                 .fixedSize(horizontal: false, vertical: true)
                 if !layout.oshiGroups.isEmpty {
                     ProfileRule()
-                    ProfileField(label: "担当", s: s) {
+                    ProfileField(label: String(localized: L10n.Common.myPick), s: s) {
                         ProfileOshiRows(groups: layout.oshiGroups, oshi: materials.oshi, s: s)
                     }
                 }
@@ -312,7 +312,7 @@ private struct ProfileTableHead: View {
     let s: CGFloat
 
     var body: some View {
-        ProfileHistoryColumns(year: "年", month: "月", s: s) {
+        ProfileHistoryColumns(year: String(localized: L10n.Events.shareProfileYear), month: String(localized: L10n.Events.shareProfileMonth), s: s) {
             Text(title).frame(maxWidth: .infinity)
         }
         .font(T.jp(7.5 * s, .semibold))
@@ -621,8 +621,8 @@ private struct ProfilePhotoBox: View {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
                     VStack(spacing: 4) {
-                        Text("写真をはる位置").font(T.jp(7.5, .semibold))
-                        Text("縦 36〜40mm\n横 24〜30mm").font(T.jp(6.5)).monospacedDigit()
+                        Text(String(localized: L10n.Events.shareProfilePhoto)).font(T.jp(7.5, .semibold))
+                        Text(String(localized: L10n.Events.shareProfilePhotoSize)).font(T.jp(6.5)).monospacedDigit()
                     }
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Ink.sub)

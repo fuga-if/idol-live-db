@@ -18,6 +18,7 @@
 
 use chrono::{Datelike, NaiveDateTime, Timelike};
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::ledger::format_yen;
 use crate::domain::ticket_sales::{lower_bound, now_naive, parse_sale_moment, upper_bound};
 
@@ -245,7 +246,7 @@ pub fn price_range(tickets: &[ShowTicket], kind: TicketKind) -> Option<TicketPri
         label: if min == max {
             format_yen(min)
         } else {
-            format!("{}〜{}", format_yen(min), format_yen(max))
+            trf("{from}〜{to}", &[("from", &format_yen(min)), ("to", &format_yen(max))])
         },
         has_estimate: list.iter().any(|t| t.is_estimate),
     })
@@ -311,18 +312,20 @@ pub fn ticket_archive(ticket: &ShowTicket, now_epoch_seconds: i64) -> Option<Tic
             format!("{}/{}", at.month(), at.day())
         }
     };
-    let period_label = format!(
-        "アーカイブ {}〜{}",
-        start.map(|s| fmt(lower_bound(s), s.1.is_some())).unwrap_or_default(),
-        end.map(|e| fmt(upper_bound(e), e.1.is_some())).unwrap_or_default(),
+    let period_label = trf(
+        "アーカイブ {from}〜{to}",
+        &[
+            ("from", &start.map(|s| fmt(lower_bound(s), s.1.is_some())).unwrap_or_default()),
+            ("to", &end.map(|e| fmt(upper_bound(e), e.1.is_some())).unwrap_or_default()),
+        ],
     );
     let state_label = match state {
-        ArchiveState::Upcoming => "公開前",
-        ArchiveState::Open => "公開中",
-        ArchiveState::Ended => "終了",
+        ArchiveState::Upcoming => tr("公開前"),
+        ArchiveState::Open => tr("公開中"),
+        ArchiveState::Ended => tr("終了"),
     }
     .to_string();
-    let note = format!("{period_label}・{state_label}");
+    let note = format!("{period_label}{}{state_label}", tr("・"));
     Some(TicketArchive { state, period_label, state_label, note })
 }
 
@@ -382,13 +385,13 @@ fn ticket_kind_from_raw(raw: &str) -> Option<TicketKind> {
 /// 形態の表示名。語は参加形態と同じ ([`crate::domain::vocabulary::ATTENDANCE_TYPES`] の短い形)。
 pub fn ticket_kind_label(kind: TicketKind) -> String {
     let [live, stream, live_viewing] = &crate::domain::vocabulary::ATTENDANCE_TYPES;
-    match kind {
+    let short_label = match kind {
         TicketKind::Live => live,
         TicketKind::Stream => stream,
         TicketKind::LiveViewing => live_viewing,
     }
-    .short_label
-    .to_string()
+    .short_label;
+    tr(short_label).to_string()
 }
 
 #[cfg(test)]

@@ -9,6 +9,8 @@ declare global {
       TEST_MIGRATIONS: D1Migration[];
       /** migrations を当てた直後の D1 を作り直す文の列 (support/d1_snapshot.mts)。 */
       TEST_D1_SNAPSHOT: string[];
+      /** CloudKit のスキーマの元になるファイル (tools/cloudkit_schema.ckdb) の中身。 */
+      CKDB_SCHEMA: string;
     }
   }
 }

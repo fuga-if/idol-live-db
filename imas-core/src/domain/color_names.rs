@@ -5,6 +5,8 @@
 //! 桁 (`FFFF` = 黄 / 白、`00FF` = 緑 / 水色、`0000` = 青 / 黒) では起動のたびに
 //! 読み上げが変わりえた。ここで 1 つにして、決め方を決定的にする (§8 P5-10)。
 
+use crate::domain::display_language::{tr, trf};
+
 /// 主要色の表 (大文字 6 桁 → 名前)。
 const COLOR_NAMES: [(&str, &str); 29] = [
     ("FF0000", "赤"), ("FF3333", "赤"), ("CC0000", "赤"),
@@ -34,10 +36,10 @@ fn blue_channel(hex: &str) -> Option<u8> {
 pub fn color_name(hex: Option<&str>) -> String {
     let normalized = hex.map(|h| h.trim_matches('#').to_uppercase()).unwrap_or_default();
     if normalized.is_empty() {
-        return UNKNOWN_COLOR_NAME.to_string();
+        return tr(UNKNOWN_COLOR_NAME).to_string();
     }
     if let Some((_, name)) = COLOR_NAMES.iter().find(|(key, _)| *key == normalized) {
-        return name.to_string();
+        return tr(name).to_string();
     }
     let prefix: String = normalized.chars().take(4).collect();
     let blue = blue_channel(&normalized);
@@ -53,7 +55,7 @@ pub fn color_name(hex: Option<&str>) -> String {
             (distance, *order)
         });
     match nearest {
-        Some((_, (_, name))) => name.to_string(),
+        Some((_, (_, name))) => tr(name).to_string(),
         None => format!("#{normalized}"),
     }
 }
@@ -61,7 +63,7 @@ pub fn color_name(hex: Option<&str>) -> String {
 /// ペンライトの色の帯の読み上げ (`ペンライト: 2色 ピンク、白`)。
 pub fn penlight_label(hexes: &[String]) -> String {
     let names: Vec<String> = hexes.iter().map(|h| color_name(Some(h))).collect();
-    format!("ペンライト: {}色 {}", hexes.len(), names.join("、"))
+    trf("ペンライト: {n}色 {names}", &[("n", &hexes.len()), ("names", &names.join(tr("、")))])
 }
 
 #[cfg(test)]

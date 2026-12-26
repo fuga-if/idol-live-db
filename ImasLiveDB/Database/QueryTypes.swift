@@ -249,7 +249,9 @@ struct CollectionProgress: Sendable, Hashable {
     var performedFraction: Double { performedTotal > 0 ? Double(performedCollected) / Double(performedTotal) : 0 }
     /// 「披露済み 120/253 (47%)」。
     var performedText: String {
-        "披露済み \(performedCollected)/\(performedTotal)（\(Int((performedFraction * 100).rounded()))%）"
+        String(localized: L10n.Models.collectionPerformed(
+            collected: performedCollected, total: performedTotal,
+            percent: Int((performedFraction * 100).rounded())))
     }
 }
 
@@ -362,12 +364,12 @@ enum SongFilterCriterion: Hashable, Sendable {
 
     var navigationTitle: String {
         switch self {
-        case .brand(_, let label): return "\(label)の楽曲"
+        case .brand(_, let label): return String(localized: L10n.Models.filterTitleSongs(label: label))
         case .cdSeries(let s): return s
         case .seriesGroup(let s): return s
-        case .songType(let t): return "\(t)の楽曲"
-        case .releaseYear(let y): return "\(y)年リリースの楽曲"
-        case .creator(let n): return "\(n)が関わった楽曲"
+        case .songType(let t): return String(localized: L10n.Models.filterTitleSongs(label: t))
+        case .releaseYear(let y): return String(localized: L10n.Models.filterTitleSongsYear(year: y))
+        case .creator(let n): return String(localized: L10n.Models.filterTitleSongsCreator(name: ImasLiveDB.displayName(.creator, n)))
         case .songIds(_, let title): return title
         }
     }
@@ -417,13 +419,13 @@ enum IdolFilterCriterion: Hashable, Sendable {
 
     var navigationTitle: String {
         switch self {
-        case .brand(_, let label): return "\(label)のアイドル"
-        case .birthMonth(let m): return "\(m)月生まれのアイドル"
-        case .constellation(let c): return "\(c)のアイドル"
-        case .birthPlace(let p): return "\(p)出身のアイドル"
-        case .bloodType(let t): return "\(t)型のアイドル"
-        case .subAttribute(_, let label): return "\(label)のアイドル"
-        case .hairStyle(let s): return "\(s)のアイドル"
+        case .brand(_, let label): return String(localized: L10n.Models.filterTitleIdols(label: label))
+        case .birthMonth(let m): return String(localized: L10n.Models.filterTitleIdolsMonth(month: m))
+        case .constellation(let c): return String(localized: L10n.Models.filterTitleIdols(label: ImasLiveDB.displayName(.profile, c)))
+        case .birthPlace(let p): return String(localized: L10n.Models.filterTitleIdolsPlace(place: ImasLiveDB.displayName(.profile, p)))
+        case .bloodType(let t): return String(localized: L10n.Models.filterTitleIdolsBlood(type: ImasLiveDB.displayName(.profile, t)))
+        case .subAttribute(_, let label): return String(localized: L10n.Models.filterTitleIdols(label: label))
+        case .hairStyle(let s): return String(localized: L10n.Models.filterTitleIdols(label: s))
         }
     }
 }
@@ -436,8 +438,8 @@ enum EventFilterCriterion: Hashable, Sendable {
 
     var navigationTitle: String {
         switch self {
-        case .brand(_, let label): return "\(label)のライブ"
-        case .year(let y): return "\(y)年のライブ"
+        case .brand(_, let label): return String(localized: L10n.Models.filterTitleEvents(label: label))
+        case .year(let y): return String(localized: L10n.Models.filterTitleEventsYear(year: y))
         case .tour(let name, _): return name
         }
     }
@@ -449,8 +451,8 @@ enum ShowFilterCriterion: Hashable, Sendable {
 
     var navigationTitle: String {
         switch self {
-        case .venue(let v): return "\(v)での公演"
-        case .date(let d): return "\(d)の公演"
+        case .venue(let v): return String(localized: L10n.Models.filterTitleShowsVenue(venue: v))
+        case .date(let d): return String(localized: L10n.Models.filterTitleShowsDate(date: d))
         }
     }
 }
@@ -478,7 +480,7 @@ enum TicketDateKind: String, Sendable {
         switch self {
         case .deadline: return Vocab.ticketDate("ends_at")?.label ?? ""
         case .lottery: return Vocab.ticketDate("result_at")?.label ?? ""
-        case .archiveEnd: return "アーカイブ終了"
+        case .archiveEnd: return String(localized: L10n.Models.ticketDateArchiveEnd)
         }
     }
     var icon: String {
@@ -808,7 +810,7 @@ struct EventAttendance: Sendable {
 extension AlbumSummary: GridCardItem {
     var title: String { cdSeries }
     var subtitle: String? {
-        var parts: [String] = ["\(songCount)曲"]
+        var parts: [String] = [String(localized: L10n.Songs.count(count: songCount))]
         if let year = yearDisplay { parts.append(year) }
         return parts.joined(separator: " / ")
     }
@@ -818,7 +820,7 @@ extension AlbumSummary: GridCardItem {
 extension SeriesSummary: GridCardItem {
     var title: String { name }
     var subtitle: String? {
-        var parts: [String] = ["\(cdCount)枚 / \(songCount)曲"]
+        var parts: [String] = [String(localized: L10n.Models.seriesCounts(cds: cdCount, songs: songCount))]
         if let years = yearDisplay { parts.append("· \(years)") }
         return parts.joined(separator: " ")
     }

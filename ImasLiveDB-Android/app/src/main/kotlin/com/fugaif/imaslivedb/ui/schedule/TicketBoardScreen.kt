@@ -25,6 +25,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -100,10 +102,10 @@ fun TicketBoardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("チケット") },
+                title = { Text(L10n.Calendar.ticketTitle.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -115,8 +117,8 @@ fun TicketBoardScreen(
                 current == null -> ImasLoadingState(modifier = Modifier.fillMaxSize())
                 current.isEmpty() -> ImasEmptyState(
                     kind = ImasEmptyStateKind.EMPTY,
-                    title = "チケットの予定はありません",
-                    message = "いま受付中・これから受付・結果待ち・見られるアーカイブのいずれもありません。"
+                    title = L10n.Calendar.ticketNoneTitle.resolve(),
+                    message = L10n.Calendar.ticketNoneMessage.resolve()
                 )
                 else -> ReadableWidth { readable ->
                     LazyColumn(
@@ -179,7 +181,7 @@ private fun OpenTicketSection(
     onEventClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ImasSection("受付中", modifier = modifier, count = "${sales.size}件", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Calendar.ticketOpen.resolve(), modifier = modifier, count = L10n.Calendar.count(count = sales.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             sales.forEachIndexed { index, open ->
                 val application = open.saleIds.firstNotNullOfOrNull { applications[it] }
@@ -207,7 +209,7 @@ private fun UpcomingSection(
     onEventClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ImasSection("これから受付", modifier = modifier, count = "${sales.size}件", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Calendar.ticketUpcoming.resolve(), modifier = modifier, count = L10n.Calendar.count(count = sales.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             sales.forEachIndexed { index, sale ->
                 ImasRow(
@@ -233,7 +235,7 @@ private fun AwaitingSection(
     onEventClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ImasSection("結果待ち", modifier = modifier, count = "${sales.size}件", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Calendar.ticketAwaiting.resolve(), modifier = modifier, count = L10n.Calendar.count(count = sales.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             sales.forEachIndexed { index, sale ->
                 val application = sale.saleIds.firstNotNullOfOrNull { applications[it] }
@@ -260,7 +262,7 @@ private fun ArchivesSection(
     onEventClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ImasSection("見られるアーカイブ", modifier = modifier, count = "${archives.size}件", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Calendar.ticketArchives.resolve(), modifier = modifier, count = L10n.Calendar.count(count = archives.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             archives.forEachIndexed { index, archive ->
                 ImasRow(

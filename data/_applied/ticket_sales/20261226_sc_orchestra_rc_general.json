@@ -1,0 +1,19 @@
+{
+ "title": "シャニマス ORCHESTRA CONCERT -Radiant Chord- アソビストア一般会員先行",
+ "author": "claude (daily-data-crawl 2026-12-26)",
+ "source": "https://idolmaster-official.jp/news/01_20665",
+ "ticket_sales": [
+  {
+   "event_id": "ev_the_idolm@ster_shiny_colors_orchestra_concert_-radiant_chord-",
+   "kind": "lottery",
+   "name": "アソビストア一般会員先行",
+   "starts_at": "2026-12-25 12:00",
+   "ends_at": "2027-01-24 23:59",
+   "result_at": "2027-02-06 13:00",
+   "url": "https://asobiticket2.asobistore.jp/receptions/5595f9e2-f5db-4e75-9cc1-e385d0c584c0",
+   "note": "入金期間2027年2月6日13:00〜2月11日23:59。お一人様1公演につき2枚まで(複数公演申込可)。受付対象は全席指定。",
+   "source_url": "https://idolmaster-official.jp/news/01_20665",
+   "sort_order": 2
+  }
+ ]
+}

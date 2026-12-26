@@ -65,6 +65,8 @@
 
 use std::collections::HashSet;
 
+use crate::domain::display_language::tr;
+
 // ---------------------------------------------------------------------------
 // 1. 起動時の同期モード判定
 // ---------------------------------------------------------------------------
@@ -606,7 +608,7 @@ pub fn all_steps() -> Vec<SyncStep> {
         .iter()
         .map(|(record_type, display_name)| SyncStep {
             record_type: (*record_type).to_string(),
-            display_name: (*display_name).to_string(),
+            display_name: tr(display_name).to_string(),
         })
         .collect()
 }

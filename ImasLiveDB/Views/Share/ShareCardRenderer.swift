@@ -207,7 +207,7 @@ struct ShareCardActionPane<Card: View>: View {
             // (ImasButton の isLoading は文言をくるくるに差し替えるだけなので、
             // 「準備中」を読み上げさせたいここでは使わない)。
             ImasButton(
-                title: isPreparingCard ? "画像を準備中…" : "シェアする",
+                title: isPreparingCard ? String(localized: L10n.Events.sharePreparing) : String(localized: L10n.Events.shareAction),
                 systemImage: isPreparingCard ? nil : "square.and.arrow.up",
                 role: .primary, size: .large
             ) {
@@ -223,10 +223,10 @@ struct ShareCardActionPane<Card: View>: View {
             }
             .disabled(isPreparingCard)
         }
-        .alert("シェア画像の生成に失敗しました", isPresented: $showRenderError) {
+        .alert(String(localized: L10n.Events.shareRenderFailedTitle), isPresented: $showRenderError) {
             Button("OK") {}
         } message: {
-            Text("もう一度試すか、アプリを再起動してください。")
+            Text(String(localized: L10n.Events.shareRenderFailedMessage))
         }
     }
 

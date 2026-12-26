@@ -62,13 +62,13 @@ struct NextLiveWidgetView: View {
             let days = info.daysUntilFirstShow(from: entry.date)
             ImasWidgetScaffold(alignment: .bottomLeading, accent: accent) {
                 VStack(alignment: .leading, spacing: ImasWidgetSpace.gapTight) {
-                    ImasWidgetEyebrow(systemImage: "music.mic", text: "次のライブ")
+                    ImasWidgetEyebrow(systemImage: "music.mic", text: String(localized: L10n.Widget.nextLiveTitle))
                     Text(info.eventName)
                         .imasWidgetText(.title(size: family == .systemSmall ? 13 : 15))
                         .lineLimit(family == .systemSmall ? 2 : 3)
                     HStack(spacing: ImasWidgetSpace.gapTight) {
                         if let d = days {
-                            ImasWidgetMetric(text: d == 0 ? "今日！" : "あと\(d)日", size: 13)
+                            ImasWidgetMetric(text: d == 0 ? String(localized: L10n.Widget.nextLiveToday) : String(localized: L10n.Widget.nextLiveDaysLeft(days: d)), size: 13)
                         }
                         Text(shortDate(info.firstDate)).imasWidgetText(.meta(size: 11))
                     }
@@ -77,7 +77,7 @@ struct NextLiveWidgetView: View {
             .widgetURL(URL(string: "imaslivedb://events/\(info.eventId)"))
         } else {
             ImasWidgetScaffold(alignment: .center) {
-                ImasWidgetPlaceholder(systemImage: "music.mic", text: "次のライブ情報なし")
+                ImasWidgetPlaceholder(systemImage: "music.mic", text: String(localized: L10n.Widget.nextLiveEmpty))
             }
         }
     }
@@ -91,8 +91,8 @@ struct NextLiveWidget: Widget {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) { ImasWidgetColor.paper }
         }
-        .configurationDisplayName("次のライブ")
-        .description("直近のライブまでのカウントダウンを表示します。")
+        .configurationDisplayName(String(localized: L10n.Widget.nextLiveTitle))
+        .description(String(localized: L10n.Widget.nextLiveDescription))
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabled()
     }
@@ -151,7 +151,7 @@ struct TodaySongWidgetView: View {
                 // 見出しが 1 文字ずつ折り返る。見出しは横並びの外 (全幅の上の段) に出す。
                 if family == .systemSmall {
                     VStack(alignment: .leading, spacing: ImasWidgetSpace.gapTight) {
-                        ImasWidgetEyebrow(systemImage: "music.quarternote.3", text: "今日の1曲")
+                        ImasWidgetEyebrow(systemImage: "music.quarternote.3", text: String(localized: L10n.Widget.todaySongTitle))
                         HStack(spacing: ImasWidgetSpace.gapLoose) {
                             ImasWidgetArtwork(image: artwork, size: 50)
                             songText(info, titleSize: 12)
@@ -161,7 +161,7 @@ struct TodaySongWidgetView: View {
                     HStack(spacing: ImasWidgetSpace.gapLoose) {
                         ImasWidgetArtwork(image: artwork, size: 60)
                         VStack(alignment: .leading, spacing: ImasWidgetSpace.gapTight) {
-                            ImasWidgetEyebrow(systemImage: "music.quarternote.3", text: "今日の1曲")
+                            ImasWidgetEyebrow(systemImage: "music.quarternote.3", text: String(localized: L10n.Widget.todaySongTitle))
                             songText(info, titleSize: 14)
                         }
                         Spacer(minLength: 0)
@@ -171,7 +171,7 @@ struct TodaySongWidgetView: View {
             .widgetURL(URL(string: "imaslivedb://open"))
         } else {
             ImasWidgetScaffold(alignment: .center) {
-                ImasWidgetPlaceholder(systemImage: "music.quarternote.3", text: "今日の1曲を準備中")
+                ImasWidgetPlaceholder(systemImage: "music.quarternote.3", text: String(localized: L10n.Widget.todaySongPreparing))
             }
         }
     }
@@ -197,8 +197,8 @@ struct TodaySongWidget: Widget {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) { ImasWidgetColor.paper }
         }
-        .configurationDisplayName("今日の1曲")
-        .description("日替わりで1曲をピックして表示します。")
+        .configurationDisplayName(String(localized: L10n.Widget.todaySongTitle))
+        .description(String(localized: L10n.Widget.todaySongDescription))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -240,12 +240,12 @@ struct TicketDeadlineWidgetView: View {
     var body: some View {
         if entry.deadlines.isEmpty {
             ImasWidgetScaffold(alignment: .center) {
-                ImasWidgetPlaceholder(systemImage: "ticket", text: "締切近いチケットなし")
+                ImasWidgetPlaceholder(systemImage: "ticket", text: String(localized: L10n.Widget.ticketEmpty))
             }
         } else {
             ImasWidgetScaffold {
                 VStack(alignment: .leading, spacing: ImasWidgetSpace.gap) {
-                    ImasWidgetEyebrow(systemImage: "ticket", text: "チケット締切")
+                    ImasWidgetEyebrow(systemImage: "ticket", text: String(localized: L10n.Widget.ticketTitle))
                     ForEach(entry.deadlines.prefix(3), id: \.id) { item in
                         ImasWidgetRow(
                             date: shortDate(item.deadline),
@@ -272,8 +272,8 @@ struct TicketDeadlineWidget: Widget {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .containerBackground(for: .widget) { ImasWidgetColor.paper }
         }
-        .configurationDisplayName("チケット締切")
-        .description("チケット締切が近いイベントを最大3件表示します。")
+        .configurationDisplayName(String(localized: L10n.Widget.ticketTitle))
+        .description(String(localized: L10n.Widget.ticketDescription))
         .supportedFamilies([.systemMedium])
     }
 }

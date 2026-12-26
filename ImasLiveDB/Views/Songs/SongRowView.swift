@@ -137,11 +137,11 @@ struct SongRowView: View {
         guard let metric else { return .none }
         switch metric {
         case .performances(let count):
-            return .metric("\(count)", unit: "回")
+            return .metric("\(count)", unit: String(localized: L10n.Songs.timesUnit))
         case .collectRate(_, 0):
             // 一度も披露されていない曲の「0%」は率ではなく分母が無いだけ。
             // 率として出すと 0% で回収し損ねたように読める。
-            return .metric("0", unit: "回")
+            return .metric("0", unit: String(localized: L10n.Songs.timesUnit))
         case .collectRate(let collected, let total):
             // 率だけだと「1回のうち1回」も「12回のうち12回」も 100% で並んでしまい、
             // どちらが重いのか読めない。分母の実数 (/ N回) を添える。
@@ -151,7 +151,7 @@ struct SongRowView: View {
     }
 
     private func collectRateLabel(rate: Int, total: Int) -> some View {
-        Label("\(rate)% / \(total)回", systemImage: "music.mic")
+        Label(String(localized: L10n.Songs.collectRate(rate: rate, total: total)), systemImage: "music.mic")
             .labelStyle(.titleAndIcon)
             .imasText(.meta)
             .lineLimit(1)
@@ -164,7 +164,7 @@ struct SongRowView: View {
         if !item.performerIdols.isEmpty {
             HStack(spacing: DS.Space.gap) {
                 ImasAvatarStack(people: item.performerIdols.map(Self.performer), maxVisible: 4, size: 22,
-                                accessibilityMode: .count(label: "出演者"))
+                                accessibilityMode: .count(label: String(localized: L10n.Songs.performers)))
                 Text(highlighted(performerText, in: .performer)).imasText(.rowSubtitle)
             }
         } else if !item.artistNames.isEmpty {
@@ -218,7 +218,7 @@ struct SongRowView: View {
                     Text(date).imasText(.meta)
                 }
                 if isMyPick {
-                    Label("担当", systemImage: "heart.fill")
+                    Label(String(localized: L10n.Common.myPick), systemImage: "heart.fill")
                         .labelStyle(.titleAndIcon)
                         .imasText(.meta, color: DS.pick)
                 }

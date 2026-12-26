@@ -22,6 +22,9 @@ import com.fugaif.imaslivedb.data.edit.EditApi
 import com.fugaif.imaslivedb.data.edit.friendlyMessage
 import com.fugaif.imaslivedb.data.model.SongVideo
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormTextArea
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormTextField
@@ -117,7 +120,7 @@ fun VideoEditSheet(
                 errorMessage = e.friendlyMessage()
             } catch (e: Exception) {
                 isSaving = false
-                errorMessage = "保存に失敗しました: ${e.message}"
+                errorMessage = L10n.Common.errorSaveFailed(reason = e.message.toString()).text()
             }
         }
     }
@@ -127,7 +130,7 @@ fun VideoEditSheet(
             Column(modifier = Modifier.fillMaxWidth()) {
                 ImasSheetToolbar(
                     kind = ImasSheetToolbarKind.Edit(canSave = isValid && !isSaving, onCancel = onDismiss, onSave = { save() }),
-                    title = if (existing == null) "参考動画を投稿" else "参考動画を編集"
+                    title = if (existing == null) L10n.Songs.videoPost.resolve() else L10n.Songs.videoEdit.resolve()
                 )
                 Column(
                     modifier = Modifier
@@ -143,32 +146,32 @@ fun VideoEditSheet(
                             text = youtubeUrl,
                             onTextChange = { youtubeUrl = it },
                             error = if (trimmedUrl.isNotEmpty() && !urlOk) {
-                                "YouTube の watch / youtu.be / shorts / embed URL に対応。"
+                                L10n.Songs.videoUrlFooter.resolve()
                             } else {
                                 null
                             }
                         )
                     }
                     if (trimmedUrl.isEmpty() || urlOk) {
-                        ImasNote("YouTube の watch / youtu.be / shorts / embed URL に対応。")
+                        ImasNote(L10n.Songs.videoUrlFooter.resolve())
                     }
 
                     ImasFormCard {
                         ImasFormTextField(
-                            label = "動画タイトル (任意)",
+                            label = L10n.Songs.videoTitleField.resolve(),
                             text = videoTitle,
                             onTextChange = { videoTitle = it }
                         )
                         ImasFormTextArea(
-                            label = "メモ (任意)",
+                            label = L10n.Songs.videoNote.resolve(),
                             text = note,
                             onTextChange = { note = it },
-                            prompt = "どの公演の映像かなどの補足",
+                            prompt = L10n.Songs.videoNotePrompt.resolve(),
                             imprint = null
                         )
                     }
                     ImasText(
-                        "どの公演の映像かなどの補足。メモ ${trimmedNote.length}/$MAX_VIDEO_NOTE 文字",
+                        L10n.Songs.videoNoteFooter(count = trimmedNote.length, max = MAX_VIDEO_NOTE).resolve(),
                         ImasTextRole.NOTE,
                         color = if (trimmedNote.length <= MAX_VIDEO_NOTE) ImasTextRole.NOTE.color else DS.danger
                     )

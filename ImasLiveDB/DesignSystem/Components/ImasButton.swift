@@ -155,7 +155,7 @@ struct ImasButton: View {
         // 読み込み中は押せないだけで、無効 (薄い) の見た目にはしない。
         .allowsHitTesting(!isLoading)
         .accessibilityLabel(title)
-        .accessibilityValue(isLoading ? "処理中" : "")
+        .accessibilityValue(isLoading ? String(localized: L10n.Design.buttonLoadingA11y) : "")
     }
 
     @ViewBuilder private var label: some View {
@@ -234,7 +234,7 @@ struct ImasIconButton: View {
         .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
         .allowsHitTesting(!isLoading)
         .accessibilityLabel(label)
-        .accessibilityValue(isLoading ? "処理中" : "")
+        .accessibilityValue(isLoading ? String(localized: L10n.Design.buttonLoadingA11y) : "")
         if style == .glassProminent {
             button.buttonStyle(.glassProminent).tint(DS.sys)
         } else {
@@ -265,7 +265,7 @@ struct ImasIconButton: View {
         .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
         .allowsHitTesting(!isLoading)
         .accessibilityLabel(label)
-        .accessibilityValue(isLoading ? "処理中" : "")
+        .accessibilityValue(isLoading ? String(localized: L10n.Design.buttonLoadingA11y) : "")
     }
 
     private var bg: Color {

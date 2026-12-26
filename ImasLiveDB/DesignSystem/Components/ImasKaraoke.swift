@@ -60,16 +60,16 @@ struct ImasKaraokeLane: View {
             }
             .frame(height: Self.height)
             HStack {
-                Text("今")
+                Text(String(localized: L10n.Design.karaokeNow))
                 Spacer()
-                Text("+\(seconds / 2)秒")
+                Text(String(localized: L10n.Design.karaokeAfter(seconds: seconds / 2)))
                 Spacer()
-                Text("+\(seconds)秒")
+                Text(String(localized: L10n.Design.karaokeAfter(seconds: seconds)))
             }
             .imasText(.micro, color: DS.ink3)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("この先\(seconds)秒に歌う人の帯")
+        .accessibilityLabel(String(localized: L10n.Design.karaokeLaneA11y(seconds: seconds)))
     }
 
     private func stripes(_ colors: [String]) -> some View {
@@ -144,7 +144,7 @@ struct ImasKaraokeSingerLabel: View {
             }
             // 自分のパートの印は控えめに (塗りの札にしない。名前の横に小さな薄い字だけ)。
             if isMine {
-                Text("あなた").imasText(.micro, color: DS.ink3)
+                Text(String(localized: L10n.Design.karaokeYou)).imasText(.micro, color: DS.ink3)
             }
         }
         .accessibilityElement(children: .combine)
@@ -168,7 +168,7 @@ struct ImasKaraokeCallTag: View {
             .overlay { Rectangle().strokeBorder(isActive ? color : color.opacity(0.45), lineWidth: 2) }
             .fixedSize(horizontal: false, vertical: true)
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isActive)
-            .accessibilityLabel("コール \(text)")
+            .accessibilityLabel(String(localized: L10n.Design.callA11y(text: text)))
             .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
@@ -193,7 +193,7 @@ struct ImasKaraokeCountdown: View {
                 .font(.imasDisplay(30, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(color)
-            Text("秒であなた").imasText(.meta, color: DS.ink2)
+            Text(String(localized: L10n.Design.karaokeSecondsToYou)).imasText(.meta, color: DS.ink2)
             Spacer(minLength: 0)
             HStack(spacing: DS.sp2) {
                 ForEach(0..<total, id: \.self) { k in
@@ -206,7 +206,7 @@ struct ImasKaraokeCountdown: View {
         .background(DS.surface)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("あと\(max(0, remainingMs) / 1000)秒であなたのパート")
+        .accessibilityLabel(String(localized: L10n.Design.karaokeCountdownA11y(seconds: max(0, remainingMs) / 1000)))
     }
 }
 
@@ -242,11 +242,12 @@ struct ImasKaraokeOffsetBadge: View {
             .padding(.horizontal, DS.sp3)
             .padding(.vertical, DS.sp1)
             .overlay { Rectangle().strokeBorder(DS.ink3, lineWidth: 1.5) }
-            .accessibilityLabel("ずらし \(Self.label(ms))")
+            .accessibilityLabel(String(localized: L10n.Design.karaokeOffsetA11y(offset: Self.label(ms))))
     }
 
     static func label(_ ms: Int) -> String {
-        String(format: "%@%.1f秒", ms >= 0 ? "+" : "−", Double(abs(ms)) / 1000)
+        String(localized: L10n.Design.karaokeOffset(sign: ms >= 0 ? "+" : "−",
+                                                    seconds: String(format: "%.1f", Double(abs(ms)) / 1000)))
     }
 }
 

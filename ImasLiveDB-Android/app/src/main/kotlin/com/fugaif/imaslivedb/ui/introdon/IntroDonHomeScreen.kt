@@ -12,6 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -35,8 +38,8 @@ fun IntroDonHomeScreen(onBack: () -> Unit, onNavigateToSetup: () -> Unit = {}) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("イントロドン") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Introdon.title.resolve()) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         }
     ) { padding ->
@@ -44,11 +47,11 @@ fun IntroDonHomeScreen(onBack: () -> Unit, onNavigateToSetup: () -> Unit = {}) {
             ImasMasthead("INTRO DON")
             ImasSetupHeader(
                 icon = Icons.Filled.MusicNote,
-                title = "イントロドン",
-                message = "曲のイントロを聴いて\n曲名をいち早く当てよう"
+                title = L10n.Introdon.title.resolve(),
+                message = L10n.Introdon.homeLeadPreview.resolve()
             )
             ImasButton(
-                title = "ゲームをはじめる",
+                title = L10n.Introdon.homeStart.resolve(),
                 onClick = onNavigateToSetup,
                 role = ImasButtonRole.PRIMARY,
                 size = ImasButtonSize.LARGE,
@@ -56,8 +59,8 @@ fun IntroDonHomeScreen(onBack: () -> Unit, onNavigateToSetup: () -> Unit = {}) {
             )
             ImasNotice(
                 kind = ImasNoticeKind.INFO,
-                title = "プレビュー再生で出題します",
-                message = "各曲の30秒プレビューからイントロ部分を再生します。プレビューを持たない曲は出題対象外です。"
+                title = L10n.Introdon.homePreviewTitle.resolve(),
+                message = L10n.Introdon.homePreviewNote.resolve()
             )
         }
     }

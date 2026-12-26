@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 
@@ -79,8 +81,8 @@ fun ImasMockField(label: String, value: String, isTarget: Boolean = false, isUnu
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             Text(label, style = ImasTextRole.META.style, color = ImasTextRole.META.color)
-            if (isTarget) ImasBadge("ここ", kind = ImasBadgeKind.LEAD)
-            if (isUnused) ImasBadge("使わない", kind = ImasBadgeKind.NEUTRAL)
+            if (isTarget) ImasBadge(L10n.Design.howToHere.resolve(), kind = ImasBadgeKind.LEAD)
+            if (isUnused) ImasBadge(L10n.Design.howToUnused.resolve(), kind = ImasBadgeKind.NEUTRAL)
         }
         Text(
             value,
@@ -106,7 +108,7 @@ fun ImasMockCheck(label: String, isChecked: Boolean = false) {
             tint = if (isChecked) DS.ink else DS.ink3,
         )
         Text(label, style = ImasTextRole.VALUE.style, color = if (isChecked) DS.ink else DS.ink3)
-        if (isChecked) ImasBadge("ここ", kind = ImasBadgeKind.LEAD)
+        if (isChecked) ImasBadge(L10n.Design.howToHere.resolve(), kind = ImasBadgeKind.LEAD)
     }
 }
 
@@ -132,7 +134,7 @@ fun ImasCopyField(label: String, value: String) {
                 modifier = Modifier.weight(1f),
             )
             ImasButton(
-                title = if (copied) "コピー済み" else "コピー",
+                title = if (copied) L10n.Design.copied.resolve() else L10n.Design.copy.resolve(),
                 onClick = {
                     clipboard.setText(AnnotatedString(value))
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)

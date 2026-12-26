@@ -1,6 +1,7 @@
 package com.fugaif.imaslivedb.data.repository
 
 import com.fugaif.imaslivedb.data.db.AppDatabase
+import com.fugaif.imaslivedb.data.core.withDisplayNames
 import com.fugaif.imaslivedb.data.model.ShowTicket
 
 /**
@@ -15,12 +16,12 @@ class ShowTicketRepository(private val db: AppDatabase) {
 
     private val dao get() = db.showTicketDao()
 
-    /** その公演の券種 (生の行)。 */
-    suspend fun forShow(showId: String): List<ShowTicket> = dao.forShow(showId)
+    /** その公演の券種 (名前は表示言語)。 */
+    suspend fun forShow(showId: String): List<ShowTicket> = dao.forShow(showId).withDisplayNames()
 
     /** 複数公演ぶんをまとめて (公演 id → 券種)。一覧で公演ごとに引くと N 回走る。 */
     suspend fun forShows(showIds: List<String>): Map<String, List<ShowTicket>> {
         if (showIds.isEmpty()) return emptyMap()
-        return dao.forShows(showIds).groupBy { it.showId }
+        return dao.forShows(showIds).withDisplayNames().groupBy { it.showId }
     }
 }

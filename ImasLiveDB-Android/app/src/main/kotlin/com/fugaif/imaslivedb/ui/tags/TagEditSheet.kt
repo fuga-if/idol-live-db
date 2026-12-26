@@ -16,6 +16,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.auth.startCommunityEdit
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
@@ -58,9 +61,9 @@ fun TagEditSheet(
         // 導線を隠しきれないので、無反応にすると原因が分からない。
         module.authService.state.value.startCommunityEdit(
             promptLogin = {
-                errorMessage = "タグの編集にはサインインが必要です(設定画面からサインインしてください)"
+                errorMessage = L10n.Tags.editSignIn.text()
             },
-            onBanned = { errorMessage = "この操作は制限されています。" }
+            onBanned = { errorMessage = L10n.Tags.restricted.text() }
         ) {
             isSaving = true
             scope.launch {
@@ -75,7 +78,7 @@ fun TagEditSheet(
                     onSaved(updated)
                     onDismiss()
                 } else {
-                    errorMessage = "保存に失敗しました"
+                    errorMessage = L10n.Tags.editFailed.text()
                 }
             }
         }
@@ -85,25 +88,25 @@ fun TagEditSheet(
         Column(Modifier.fillMaxWidth()) {
             ImasSheetToolbar(
                 kind = ImasSheetToolbarKind.Edit(canSave = !isSaving, isSaving = isSaving, onCancel = onDismiss, onSave = { submit() }),
-                title = "「${tag.name}」を編集"
+                title = L10n.Tags.editTitle(name = tag.name).resolve()
             )
             ImasFormPage(Modifier.weight(1f)) {
                 ImasFormCard {
                     ImasFormTextArea(
-                        label = "説明文",
+                        label = L10n.Tags.formDescriptionPlain.resolve(),
                         text = description,
                         onTextChange = { description = inputClamp(InputField.TAG_DESCRIPTION, it) },
-                        prompt = "説明文",
+                        prompt = L10n.Tags.formDescriptionPlain.resolve(),
                         imprint = "DESCRIPTION"
                     )
-                    ImasFormField(label = "カテゴリ", imprint = "CATEGORY") {
+                    ImasFormField(label = L10n.Components.filterCategory.resolve(), imprint = "CATEGORY") {
                         ImasChipFlow {
                             categoryOptions.forEach { (value, label) ->
                                 ImasFilterChip(label = label, selected = category == value, onClick = { category = value })
                             }
                         }
                     }
-                    ImasFormField(label = "色", imprint = "COLOR") {
+                    ImasFormField(label = L10n.Design.stageColorA11y.resolve(), imprint = "COLOR") {
                         TagColorPicker(selectedHex = color, onSelect = { color = it })
                     }
                 }

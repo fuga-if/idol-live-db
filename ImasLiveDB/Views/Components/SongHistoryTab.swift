@@ -19,8 +19,8 @@ struct SongHistoryTab: View {
             if vm.history.isEmpty {
                 ImasEmptyState(
                     systemImage: "mic",
-                    title: "披露履歴はまだありません",
-                    message: "この曲がライブで披露されると、ここに記録されます。",
+                    title: String(localized: L10n.Songs.historyEmptyTitle),
+                    message: String(localized: L10n.Songs.historyEmptyMessage),
                     seed: seed
                 )
             } else {
@@ -42,9 +42,9 @@ struct SongHistoryTab: View {
     private var summaryTiles: some View {
         if let first = vm.history.last?.date, let last = vm.history.first?.date {
             HStack(spacing: DS.sp3) {
-                ImasStatTile(systemImage: "mic.fill", value: "\(vm.history.count)", unit: "回", label: "総披露", seed: seed)
-                ImasStatTile(systemImage: "calendar", value: ShortYearMonth.format(first), label: "初披露", seed: seed)
-                ImasStatTile(systemImage: "calendar.badge.clock", value: ShortYearMonth.format(last), label: "最終披露", seed: seed)
+                ImasStatTile(systemImage: "mic.fill", value: "\(vm.history.count)", unit: String(localized: L10n.Songs.timesUnit), label: String(localized: L10n.Songs.historyTotal), seed: seed)
+                ImasStatTile(systemImage: "calendar", value: ShortYearMonth.format(first), label: String(localized: L10n.Songs.historyFirst), seed: seed)
+                ImasStatTile(systemImage: "calendar.badge.clock", value: ShortYearMonth.format(last), label: String(localized: L10n.Songs.historyLast), seed: seed)
             }
         }
     }
@@ -57,10 +57,10 @@ struct SongHistoryTab: View {
         let rows = vm.performanceEvidence.singers
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: DS.sp3) {
-                ImasSectionHeader(title: "この曲を歌った人", tight: true)
+                ImasSectionHeader(title: String(localized: L10n.Songs.historySingers), tight: true)
                 // 分母 (全 N 回) は上のサマリタイル「総披露」と同じ数え方。同じ画面に
                 // 単位の違う数字 (共起節は公演数) が並ぶので、どちらなのかを言っておく。
-                ImasNote("セトリに残っている歌唱の集計です。分母は上の「総披露」と同じ回数です。")
+                ImasNote(String(localized: L10n.Songs.historySingersNote))
                 ImasCardList {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { idx, row in
                         if idx > 0 { ImasRowDivider(inset: DS.sp5 + 36) }
@@ -69,7 +69,7 @@ struct SongHistoryTab: View {
                             navigate(.idolSongHistory(row.idol, song))
                         } label: {
                             // 副題が根拠。「よく歌う人」ではなく「何回歌ったか」を出す。
-                            IdolNameRow(idol: row.idol, subtitle: "\(row.times)回 ／ 全\(row.total)回")
+                            IdolNameRow(idol: row.idol, subtitle: String(localized: L10n.Songs.historySingerTimes(times: row.times, total: row.total)))
                         }
                         .buttonStyle(.imasRow)
                     }
@@ -86,12 +86,12 @@ struct SongHistoryTab: View {
         let rows = vm.performanceEvidence.coOccurring
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: DS.sp3) {
-                ImasSectionHeader(title: "同じ公演で歌われた曲", tight: true)
+                ImasSectionHeader(title: String(localized: L10n.Songs.historyTogether), tight: true)
                 // ⚠️ ここだけ単位が「公演」。1 公演で 2 回演奏されても 1 と数えるため、
                 // 相手の曲を開いた先の「総披露 N 回」(セトリ行数) より小さい数になる
                 // (同梱 master で 48 曲がこのズレを持つ。例: 初 = 39 公演 / 64 回)。
                 // 単位を書かないと「どちらが本当の回数か」が読み手に判断できない。
-                ImasNote("同じ公演に両方あった公演数です (1 公演で 2 回歌っても 1 公演)。次のライブで一緒に来るとは限りません。")
+                ImasNote(String(localized: L10n.Songs.historyTogetherNote))
                 ImasCardList {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { idx, row in
                         if idx > 0 { ImasRowDivider(inset: DS.sp5 + 44) }
@@ -113,7 +113,7 @@ struct SongHistoryTab: View {
     private func coOccurringRow(_ row: CoOccurringSong) -> some View {
         ImasSongRow(
             title: row.song.title,
-            subtitle: "いっしょに\(row.together)公演 ／ 全\(row.performances)公演",
+            subtitle: String(localized: L10n.Songs.historyTogetherCount(together: row.together, total: row.performances)),
             artworkURL: URL.safeHTTP(string: row.song.artworkUrl),
             brandHex: seed,
             trailing: .chevron,
@@ -127,7 +127,7 @@ struct SongHistoryTab: View {
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader(title: "ライブ披露履歴", count: "\(vm.history.count)回", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Songs.historyList), count: String(localized: L10n.Songs.historyCount(count: vm.history.count)), tight: true)
             ImasCardList {
                 ForEach(Array(vm.history.enumerated()), id: \.offset) { idx, row in
                     if idx > 0 { ImasRowDivider(inset: DS.sp4) }

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/errors.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- errors.api.banned: 運営に投稿を止められている人が送ろうとしたとき -->
+    <string name="errors_api_banned">この操作は制限されています。</string>
+    <!-- errors.api.not_found: サーバの通信の失敗 -->
+    <string name="errors_api_not_found">見つかりませんでした</string>
+    <!-- errors.api.rate_limited: サーバの通信の失敗 -->
+    <string name="errors_api_rate_limited">1日の上限に達しました。明日また試してください</string>
+    <!-- errors.api.transport: サーバにつながらなかった -->
+    <string name="errors_api_transport">通信エラー</string>
+    <!-- errors.assistant.attachment_missing: チャットに頼んだ操作の失敗 -->
+    <string name="errors_assistant_attachment_missing">添えた画像が見つかりませんでした。画像を添えて、もう一度頼んでください</string>
+    <!-- errors.assistant.attendance_type: チャットに頼んだ操作の失敗 -->
+    <string name="errors_assistant_attendance_type">参加の種類が分かりません</string>
+    <!-- errors.assistant.calendar_app: チャットで頼んだ操作の失敗 -->
+    <string name="errors_assistant_calendar_app">カレンダーアプリが見つかりませんでした</string>
+    <!-- errors.assistant.cutout: チャットに頼んだ P名刺の直しの失敗 -->
+    <string name="errors_assistant_cutout">素材の背景を切り抜けませんでした。切り抜かずに置くか、別の画像で試してください</string>
+    <!-- errors.assistant.destination_missing: チャットに頼んだ操作の失敗 -->
+    <string name="errors_assistant_destination_missing">開く先が見つかりませんでした</string>
+    <!-- errors.assistant.no_card_art: チャットに頼んだ P名刺の直しの失敗 -->
+    <string name="errors_assistant_no_card_art">名刺の絵が描かれていませんでした。もう一度「名刺の絵を描いて」と頼んでください</string>
+    <!-- errors.assistant.note_target: チャットに頼んだ操作の失敗 -->
+    <string name="errors_assistant_note_target">メモを書けない対象です</string>
+    <!-- errors.assistant.notification: チャットで頼んだ操作の失敗 -->
+    <string name="errors_assistant_notification">この通知は設定できません</string>
+    <!-- errors.assistant.playback: チャットに頼んだ操作の失敗 -->
+    <string name="errors_assistant_playback">続けて流すには Apple Music の契約か Spotify の連携が要ります</string>
+    <!-- errors.assistant.show_missing: チャットに頼んだ操作の失敗 -->
+    <string name="errors_assistant_show_missing">公演が見つかりませんでした</string>
+    <!-- errors.assistant.sticker_image: チャットに頼んだ P名刺の直しの失敗 -->
+    <string name="errors_assistant_sticker_image">素材の画像を読み込めませんでした</string>
+    <!-- errors.assistant.sticker_limit: チャットに頼んだ P名刺の直しの失敗 -->
+    <string name="errors_assistant_sticker_limit">素材はこれ以上置けません</string>
+    <!-- errors.assistant.x_icon: チャットに頼んだ操作の失敗 -->
+    <string name="errors_assistant_x_icon">X のアイコンを取れませんでした</string>
+    <!-- errors.backup.broken: バックアップの読み込みの失敗 -->
+    <string name="errors_backup_broken">壊れたファイルです</string>
+    <!-- errors.backup.newer_app: バックアップの読み込みの失敗 -->
+    <string name="errors_backup_newer_app">新しいバージョンのアプリで作成されたファイルです</string>
+    <!-- errors.backup.tampered: バックアップの読み込みの失敗 -->
+    <string name="errors_backup_tampered">データが破損しているか改ざんされている可能性があります</string>
+    <!-- errors.banner.bad_json: ライブのバナーの取り込みの失敗 -->
+    <string name="errors_banner_bad_json">JSON の形式が正しくありません</string>
+    <!-- errors.banner.bad_url: ライブのバナーの取り込みの失敗 -->
+    <string name="errors_banner_bad_url">URL が正しくありません</string>
+    <!-- errors.banner.failed: ライブのバナーの取り込みの失敗。reason は OS のエラー文 -->
+    <string name="errors_banner_failed">読み込めませんでした (%1$s)</string>
+    <!-- errors.card.crop: P名刺の画像の保存の失敗 -->
+    <string name="errors_card_crop">名刺の写真を切り抜けませんでした</string>
+    <!-- errors.card.face_image: P名刺の画像の保存の失敗 -->
+    <string name="errors_card_face_image">自作の名刺の画像を書き出せませんでした</string>
+    <!-- errors.card.oshi_image: P名刺の画像の保存の失敗 -->
+    <string name="errors_card_oshi_image">担当の画像を書き出せませんでした</string>
+    <!-- errors.card.photo: P名刺の画像の保存の失敗 -->
+    <string name="errors_card_photo">名刺の写真を書き出せませんでした</string>
+    <!-- errors.chatgpt.browser: ChatGPT 連携の失敗 -->
+    <string name="errors_chatgpt_browser">ブラウザを開けませんでした</string>
+    <!-- errors.chatgpt.call_sheet: コール表の画像の失敗 -->
+    <string name="errors_chatgpt_call_sheet">歌詞とコールを読み取れませんでした。字がはっきり写った画像で試してください</string>
+    <!-- errors.chatgpt.callback.app_name: ChatGPT 連携のあとブラウザに一瞬出るページの題 (アプリ名) -->
+    <string name="errors_chatgpt_callback_app_name">アイドルライブDB</string>
+    <!-- errors.chatgpt.callback.done: ChatGPT 連携のあとブラウザに一瞬出るページ -->
+    <string name="errors_chatgpt_callback_done">ChatGPT との連携を受け取りました</string>
+    <!-- errors.chatgpt.callback.failed: ChatGPT 連携のあとブラウザに一瞬出るページ -->
+    <string name="errors_chatgpt_callback_failed">連携は完了しませんでした</string>
+    <!-- errors.chatgpt.callback.return: ChatGPT 連携のあとブラウザに一瞬出るページ -->
+    <string name="errors_chatgpt_callback_return">アプリに戻ります。この画面は閉じて大丈夫です。</string>
+    <!-- errors.chatgpt.dj_failed: 予習 DJ の失敗 -->
+    <string name="errors_chatgpt_dj_failed">うまく組めませんでした</string>
+    <!-- errors.chatgpt.exchange: ChatGPT とのやりとりの失敗 -->
+    <string name="errors_chatgpt_exchange">ChatGPT とのやりとりに失敗しました</string>
+    <!-- errors.chatgpt.image: コール表の画像の失敗 -->
+    <string name="errors_chatgpt_image">画像を読み込めませんでした</string>
+    <!-- errors.chatgpt.image_retry: チャットに添えた画像の失敗 -->
+    <string name="errors_chatgpt_image_retry">画像を読み込めませんでした。別の画像で試してください</string>
+    <!-- errors.chatgpt.listen: ChatGPT 連携のログインの戻り先を開けなかった -->
+    <string name="errors_chatgpt_listen">127.0.0.1 で待ち受けできませんでした: %1$s</string>
+    <!-- errors.chatgpt.listen_cancelled: ChatGPT 連携のログインの途中でやめた -->
+    <string name="errors_chatgpt_listen_cancelled">待ち受けを止めました</string>
+    <!-- errors.chatgpt.no_model: ChatGPT 連携の失敗 -->
+    <string name="errors_chatgpt_no_model">この ChatGPT アカウントで使えるモデルがありません</string>
+    <!-- errors.chatgpt.not_signed_in: ChatGPT 連携の失敗 -->
+    <string name="errors_chatgpt_not_signed_in">ChatGPT にログインしていません</string>
+    <!-- errors.chatgpt.search_length: 「文で探す」の失敗 -->
+    <string name="errors_chatgpt_search_length">この長さの文は探せません</string>
+    <!-- errors.chatgpt.too_long: チャットの失敗 -->
+    <string name="errors_chatgpt_too_long">会話が長くなりました。新しい会話を始めてください</string>
+    <!-- errors.credit.save_failed: セトリに名前を載せるかの設定の失敗。status は HTTP の番号 -->
+    <string name="errors_credit_save_failed">設定を保存できませんでした (HTTP %1$d)</string>
+    <!-- errors.discord.closed: Discord 連携を止めているとき -->
+    <string name="errors_discord_closed">いまは受け付けていません</string>
+    <!-- errors.discord.open_failed: Discord 連携の失敗 -->
+    <string name="errors_discord_open_failed">Discordのページを開けませんでした。時間をおいて再試行してください。</string>
+    <!-- errors.edit.save_failed: 編集を送れなかった理由。status は HTTP の番号 -->
+    <string name="errors_edit_save_failed">保存に失敗しました (%1$d)</string>
+    <!-- errors.edit.transport: 編集を送れなかった理由。reason は OS のエラー文 -->
+    <string name="errors_edit_transport">通信に失敗しました: %1$s</string>
+    <!-- errors.generic: reason は OS・同期のエラー文 -->
+    <string name="errors_generic">エラー: %1$s</string>
+    <!-- errors.image_import.bad_json: 画像の一括取り込みの失敗 -->
+    <string name="errors_image_import_bad_json">JSONの形式が正しくありません</string>
+    <!-- errors.image_import.bad_url: 画像の一括取り込みの失敗 -->
+    <string name="errors_image_import_bad_url">無効なURLです</string>
+    <!-- errors.image_import.decode_failed: 取り込めなかった 1 件の理由 -->
+    <string name="errors_image_import_decode_failed">画像デコード失敗</string>
+    <!-- errors.image_import.download_failed: 画像の一括取り込みで 1 件ずつの失敗 -->
+    <string name="errors_image_import_download_failed">取得失敗</string>
+    <!-- errors.image_import.id_missing: 取り込めなかった 1 件の理由。kind は ブランド・ユニット・アイドル -->
+    <string name="errors_image_import_id_missing">%1$s ID が見つからない</string>
+    <!-- errors.image_import.item_bad_url: 取り込めなかった 1 件の理由 -->
+    <string name="errors_image_import_item_bad_url">URL が不正</string>
+    <!-- errors.image_import.resolve_failed: 画像の一括取り込みの失敗。JSON の名前をアイドルなどに結び付けられなかった -->
+    <string name="errors_image_import_resolve_failed">名前の解決に失敗しました</string>
+    <!-- errors.like.sign_in: セトリの曲への Like の失敗 -->
+    <string name="errors_like_sign_in">Like するにはログインが必要です</string>
+    <!-- errors.local_write.message: action は「参加の記録」「マイタグの追加」など名詞の形の操作名 -->
+    <string name="errors_local_write_message">%1$sに失敗しました。変更は保存されていません。もう一度お試しください。</string>
+    <!-- errors.local_write.title: 端末への書き込みの失敗の知らせの題 -->
+    <string name="errors_local_write_title">保存できませんでした</string>
+    <!-- errors.lyrics.edit_line: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_edit_line">行を直せませんでした</string>
+    <!-- errors.lyrics.like: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_like">ここ好きを送れませんでした</string>
+    <!-- errors.lyrics.load_failed: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_load_failed">歌詞を読み込めませんでした</string>
+    <!-- errors.lyrics.load_failed_status: 歌詞・コールガイドの失敗。status は HTTP の番号 -->
+    <string name="errors_lyrics_load_failed_status">歌詞を読み込めませんでした (%1$d)</string>
+    <!-- errors.lyrics.offline: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_offline">通信できませんでした</string>
+    <!-- errors.lyrics.parts: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_parts">パート分けを保存できませんでした</string>
+    <!-- errors.lyrics.publish: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_publish">公開状態を変えられませんでした</string>
+    <!-- errors.lyrics.report: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_report">報告を送れませんでした</string>
+    <!-- errors.lyrics.restore: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_restore">前の版に戻せませんでした</string>
+    <!-- errors.lyrics.structure: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_structure">行の区切りを変えられませんでした</string>
+    <!-- errors.lyrics.submit: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_submit">歌詞を送信できませんでした</string>
+    <!-- errors.lyrics.timing: 歌詞・コールガイドの失敗 -->
+    <string name="errors_lyrics_timing">タイミングを保存できませんでした</string>
+    <!-- errors.playlist.offline: プレイリストを公開できなかった理由 -->
+    <string name="errors_playlist_offline">通信できませんでした。</string>
+    <!-- errors.playlist.rate_limited: プレイリストを公開できなかった理由 -->
+    <string name="errors_playlist_rate_limited">今日の上限に達しました。しばらくしてからお試しください。</string>
+    <!-- errors.playlist.unauthorized: プレイリストを公開できなかった理由 -->
+    <string name="errors_playlist_unauthorized">ログインが必要です。</string>
+    <!-- errors.poll.unauthorized: お題を作れなかった理由 -->
+    <string name="errors_poll_unauthorized">お題の作成にはサインインが必要です</string>
+    <!-- errors.prediction.invalid_response: セトリ予想の投票の失敗 -->
+    <string name="errors_prediction_invalid_response">サーバーからの応答が不正です</string>
+    <!-- errors.prediction.offline: セトリ予想の投票の失敗 -->
+    <string name="errors_prediction_offline">通信に失敗しました。電波の良いところでもう一度お試しください</string>
+    <!-- errors.prediction.rate_limited: セトリ予想の投票の失敗 -->
+    <string name="errors_prediction_rate_limited">投票の制限に達しました。明日またお試しください</string>
+    <!-- errors.prediction.server_status: セトリ予想の投票の失敗。status は HTTP の番号 -->
+    <string name="errors_prediction_server_status">サーバーエラー (HTTP %1$d)</string>
+    <!-- errors.prediction.vote_limit: セトリ予想の投票の失敗 -->
+    <plurals name="errors_prediction_vote_limit">
+        <item quantity="other">1公演につき投票できるのは%1$,d曲までです</item>
+    </plurals>
+    <!-- errors.sign_in.storage: サインインの失敗 (端末の保存先を開けない) -->
+    <string name="errors_sign_in_storage">この端末ではサインイン情報を保存できません</string>
+    <!-- errors.snapshot.no_database: 端末のデータベースを読めなかった理由 (詳細に出る) -->
+    <string name="errors_snapshot_no_database">DB がまだ無い</string>
+    <!-- errors.snapshot.unavailable: 端末のデータベースを読めなかったとき -->
+    <string name="errors_snapshot_unavailable">マスタデータを読み込めませんでした</string>
+    <!-- errors.sync.failed: データの同期の失敗 -->
+    <string name="errors_sync_failed">同期に失敗しました</string>
+    <!-- errors.sync.seed_failed: 最初のデータの読み込みの失敗。reason は OS のエラー文 -->
+    <string name="errors_sync_seed_failed">初期データの読み込みに失敗しました。アプリを再起動しても直らない場合は再インストールをお試しください。\n(詳細: %1$s)</string>
+    <!-- errors.transfer.bad_request: 引き継ぎコードの失敗 -->
+    <string name="errors_transfer_bad_request">データが不正です</string>
+    <!-- errors.transfer.failed: 引き継ぎコードの失敗 -->
+    <string name="errors_transfer_failed">通信に失敗しました</string>
+    <!-- errors.transfer.failed_status: 引き継ぎコードの失敗。status は HTTP の番号 -->
+    <string name="errors_transfer_failed_status">通信に失敗しました (HTTP %1$d)</string>
+    <!-- errors.transfer.not_found: 引き継ぎコードの失敗 -->
+    <string name="errors_transfer_not_found">コードが無効か期限切れです</string>
+    <!-- errors.transfer.rate_limited: 引き継ぎコードの失敗 -->
+    <string name="errors_transfer_rate_limited">しばらく待ってから再試行してください</string>
+    <!-- errors.transfer.unauthorized: 引き継ぎコードの失敗 -->
+    <string name="errors_transfer_unauthorized">ログインが必要です</string>
+</resources>

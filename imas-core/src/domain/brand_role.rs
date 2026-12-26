@@ -14,6 +14,8 @@
 use chrono::NaiveDate;
 use std::collections::HashMap;
 
+use crate::domain::display_language::tr;
+
 /// 担当ブランドの段。並びはスライダーの左から右。
 #[derive(uniffi::Enum, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum BrandRole {
@@ -96,9 +98,9 @@ const MIN_VISITS_FOR_OSHI: u32 = 2;
 
 pub fn brand_role_step(role: BrandRole) -> BrandRoleStep {
     let (index, key, label) = match role {
-        BrandRole::None => (0, "none", "なし"),
-        BrandRole::Oshi => (1, "oshi", "担当"),
-        BrandRole::Main => (2, "main", "メイン"),
+        BrandRole::None => (0, "none", tr("なし")),
+        BrandRole::Oshi => (1, "oshi", tr("担当")),
+        BrandRole::Main => (2, "main", tr("メイン")),
     };
     BrandRoleStep {
         role,

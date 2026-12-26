@@ -43,6 +43,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.imasPress
@@ -71,7 +74,7 @@ fun ImasEventBanner(file: File, modifier: Modifier = Modifier, cornerRadius: Dp 
             .aspectRatio(BANNER_RATIO)
             .clip(RoundedCornerShape(cornerRadius))
             .background(DS.surface2)
-            .semantics { contentDescription = "ライブのバナー" },
+            .semantics { contentDescription = L10n.Design.eventBannerA11y.text() },
         contentAlignment = Alignment.Center
     ) {
         AsyncImage(
@@ -141,7 +144,7 @@ fun ImasEventBannerViewer(file: File, onClose: () -> Unit) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             AsyncImage(
                 model = file,
-                contentDescription = "ライブのバナー",
+                contentDescription = L10n.Design.eventBannerA11y.resolve(),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -159,7 +162,7 @@ fun ImasEventBannerViewer(file: File, onClose: () -> Unit) {
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.18f))
                     .imasPress(onClick = onClose)
-                    .semantics { contentDescription = "閉じる" },
+                    .semantics { contentDescription = L10n.Common.actionClose.text() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
@@ -179,7 +182,7 @@ fun ImasQuietLink(title: String, onClick: () -> Unit, modifier: Modifier = Modif
             .border(1.dp, DS.line, shape)
             .imasPress(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 5.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "$title (ブラウザで開きます)" },
+            .semantics(mergeDescendants = true) { contentDescription = L10n.Design.openBrowserTitleA11y(title = title).text() },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {

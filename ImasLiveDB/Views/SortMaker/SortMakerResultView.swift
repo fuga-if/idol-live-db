@@ -32,8 +32,8 @@ struct SortMakerResultView: View {
         .sheet(isPresented: $showShare) {
             SortMakerShareSheet(subject: subject, scopeLabel: model.session.scopeLabel, rows: rows)
         }
-        .confirmationDialog("この結果を消して、同じ対象でやり直しますか？", isPresented: $confirmRestart, titleVisibility: .visible) {
-            Button("設定に戻ってやり直す", role: .destructive) {
+        .confirmationDialog(String(localized: L10n.Sortmaker.resultRestartConfirm), isPresented: $confirmRestart, titleVisibility: .visible) {
+            Button(String(localized: L10n.Sortmaker.resultRestart), role: .destructive) {
                 SortMakerStore.shared.clear(subject)
                 dismiss()
             }
@@ -43,9 +43,9 @@ struct SortMakerResultView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: DS.sp1) {
-            Text("あなたの\(subject == .song ? "好きな曲" : "好きなアイドル")ランキング")
+            Text(subject == .song ? String(localized: L10n.Sortmaker.resultSongTitle) : String(localized: L10n.Sortmaker.resultIdolTitle))
                 .font(.imasTitle2.weight(.bold)).foregroundStyle(DS.ink)
-            Text("\(model.session.scopeLabel) · \(model.state.answered)戦で決定")
+            Text(String(localized: L10n.Sortmaker.resultSummary(scope: model.session.scopeLabel, count: Int(model.state.answered))))
                 .font(.imasCaption).foregroundStyle(DS.ink3)
         }
     }
@@ -66,24 +66,24 @@ struct SortMakerResultView: View {
 
     private var actions: some View {
         VStack(spacing: DS.sp3) {
-            ImasButton(title: "結果をシェア", systemImage: "square.and.arrow.up", role: .primary, size: .large, fillsWidth: true) {
+            ImasButton(title: String(localized: L10n.Sortmaker.resultShare), systemImage: "square.and.arrow.up", role: .primary, size: .large, fillsWidth: true) {
                 AppAnalytics.tap("sort_maker.share")
                 showShare = true
             }
 
-            ImasButton(title: "この順位でティアー表をつくる", systemImage: "square.stack.3d.up", role: .secondary, size: .large, fillsWidth: true) {
+            ImasButton(title: String(localized: L10n.Sortmaker.resultToTier), systemImage: "square.stack.3d.up", role: .secondary, size: .large, fillsWidth: true) {
                 AppAnalytics.tap("sort_maker.to_tier_list")
                 // ティアー表は何枚でも保存できるので、新しい 1 枚として作る。
                 makeTierList()
             }
 
             HStack(spacing: DS.sp3) {
-                ImasButton(title: "最後の1戦をやり直す", systemImage: "arrow.uturn.backward", role: .secondary, size: .large, fillsWidth: true) {
+                ImasButton(title: String(localized: L10n.Sortmaker.resultUndoLast), systemImage: "arrow.uturn.backward", role: .secondary, size: .large, fillsWidth: true) {
                     withAnimation(.easeInOut(duration: 0.2)) { model.undo() }
                 }
                 .disabled(!model.canUndo)
 
-                ImasButton(title: "もう一度", systemImage: "arrow.clockwise", role: .secondary, size: .large, fillsWidth: true) {
+                ImasButton(title: String(localized: L10n.Sortmaker.resultAgain), systemImage: "arrow.clockwise", role: .secondary, size: .large, fillsWidth: true) {
                     confirmRestart = true
                 }
             }
@@ -125,7 +125,7 @@ struct SortMakerRankingList: View {
 
     var body: some View {
         if rows.isEmpty {
-            ImasEmptyState(systemImage: "list.number", title: "まだ順位はありません")
+            ImasEmptyState(systemImage: "list.number", title: String(localized: L10n.Sortmaker.resultEmpty))
         } else {
             // 全順位 (数百行) を一度に展開しうるので、ここだけは ImasCardList (eager) ではなく
             // LazyVStack にする。でないと数百件ぶんのジャケ読み込みが一斉に走る。

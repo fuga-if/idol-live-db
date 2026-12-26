@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/help.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- help.about.card_font: 書体の名前 -->
+    <string name="help_about_card_font">%1$s (P名刺の書体)</string>
+    <!-- help.about.developer: 見出し・行 -->
+    <string name="help_about_developer">開発者</string>
+    <!-- help.about.donate: リンク (Ko-fi) -->
+    <string name="help_about_donate">開発をサポートする</string>
+    <!-- help.about.license: 見出し -->
+    <string name="help_about_license">ライセンス情報</string>
+    <!-- help.about.rate: リンク (App Store) -->
+    <string name="help_about_rate">アプリを評価する</string>
+    <!-- help.about.source_color: 情報源の説明 -->
+    <string name="help_about_source_color">アイドルのイメージカラー</string>
+    <!-- help.about.source_setlist: 情報源の説明 -->
+    <string name="help_about_source_setlist">楽曲・ライブセトリのデータ参照元</string>
+    <!-- help.about.source_song_live: 情報源の説明 -->
+    <string name="help_about_source_song_live">楽曲・ライブ等のデータ参照元</string>
+    <!-- help.account.delete.detail: 使い方の説明 -->
+    <string name="help_account_delete_detail">マイページ → アカウントを削除 で、サーバー上の編集履歴とユーザー情報をすべて削除します。</string>
+    <!-- help.account.delete.label: できることの題 -->
+    <string name="help_account_delete_label">アカウント削除も可能</string>
+    <!-- help.account.sign_in.detail: 使い方の説明 -->
+    <string name="help_account_sign_in_detail">閲覧機能には不要。データを編集したい時だけログインしてください。</string>
+    <!-- help.account.sign_in.label_android: 画面の文言 -->
+    <string name="help_account_sign_in_label_android">Google ログインは編集用</string>
+    <!-- help.account.summary: 分類の説明 -->
+    <string name="help_account_summary">CloudKit で常に最新のデータ、 Sign in with Apple で編集に参加。</string>
+    <!-- help.account.sync.detail: 使い方の説明 -->
+    <string name="help_account_sync_detail">新しいライブやセトリは CloudKit から差分配信されます。アプリ更新を待たずに最新化されます。</string>
+    <!-- help.account.sync.label: できることの題 -->
+    <string name="help_account_sync_label">マスタデータは CloudKit で自動同期</string>
+    <!-- help.account.title: 分類の題 -->
+    <string name="help_account_title">同期とアカウント</string>
+    <!-- help.calendar.color.detail: 使い方の説明 -->
+    <string name="help_calendar_color_detail">それぞれ別色で表示。タップで詳細にジャンプ。</string>
+    <!-- help.calendar.color.label: できることの題 -->
+    <string name="help_calendar_color_label">ライブ・リリース・誕生日を色分け</string>
+    <!-- help.calendar.open.detail: 使い方の説明 -->
+    <string name="help_calendar_open_detail">月単位で全アイマスイベントを俯瞰。</string>
+    <!-- help.calendar.open.label_android: 画面の文言 -->
+    <string name="help_calendar_open_label_android">スケジュールタブ</string>
+    <!-- help.calendar.summary: 分類の説明 -->
+    <string name="help_calendar_summary">ライブ・CD リリース・アイドル誕生日を月別に表示。</string>
+    <!-- help.edit.contribution.detail: 使い方の説明 -->
+    <string name="help_edit_contribution_detail">編集した数と「良かった」をもらった数で貢献度が積み上がり、マイページに称号バッジとして表示されます。</string>
+    <!-- help.edit.contribution.label: できることの題 -->
+    <string name="help_edit_contribution_label">貢献が積み上がる</string>
+    <!-- help.edit.direct.detail: 使い方の説明 -->
+    <string name="help_edit_direct_detail">承認待ちはありません。ログインユーザーがセトリ・新曲・新イベント・参考動画などを直接追加・修正でき、CloudKit 経由ですぐ全員の端末に届きます。Wikipedia のような共同編集スタイルです。</string>
+    <!-- help.edit.direct.label: できることの題 -->
+    <string name="help_edit_direct_label">直接編集して、すぐ反映</string>
+    <!-- help.edit.history.detail: 使い方の説明 -->
+    <string name="help_edit_history_detail">誰がいつ何を変えたかが変更前後つきで記録されます。各データの編集履歴や、プロデュースタブの「最近の編集」フィードからたどれます。</string>
+    <!-- help.edit.history.label: できることの題 -->
+    <string name="help_edit_history_label">すべての編集に履歴が残る</string>
+    <!-- help.edit.revert.detail: 使い方の説明 -->
+    <string name="help_edit_revert_detail">自分の編集はいつでも取り消せます。誤りや荒らしはワンタップで元に戻され、悪質な場合はアカウントが利用停止になります。安心して編集してください。</string>
+    <!-- help.edit.revert.label: できることの題 -->
+    <string name="help_edit_revert_label">間違いはすぐ戻せる</string>
+    <!-- help.edit.sign_in.detail_android: 画面の文言 -->
+    <string name="help_edit_sign_in_detail_android">閲覧はログイン不要。編集に参加したい時だけ設定からログインしてください。各画面の「+」や鉛筆アイコンから編集できます。</string>
+    <!-- help.edit.sign_in.label_android: 画面の文言 -->
+    <string name="help_edit_sign_in_label_android">編集には Google ログイン</string>
+    <!-- help.edit.summary: 分類の説明 -->
+    <string name="help_edit_summary">ログインすればセトリ・楽曲・ライブ情報を直接編集でき、その場で全員に反映されます。</string>
+    <!-- help.edit.thanks.detail: 使い方の説明 -->
+    <string name="help_edit_thanks_detail">他の人の編集に「良かった」を付けられます。人気・感謝の指標で、付けた数・もらった数がマイページに表示されます。</string>
+    <!-- help.edit.thanks.label: できることの題 -->
+    <string name="help_edit_thanks_label">「良かった」で感謝を伝える</string>
+    <!-- help.edit.title: 分類の題 -->
+    <string name="help_edit_title">みんなで編集</string>
+    <!-- help.game.intro.detail_android: 画面の文言 -->
+    <string name="help_game_intro_detail_android">出題は 30 秒のプレビュー再生です。配信のある曲だけが出題対象になります。</string>
+    <!-- help.game.intro.label_android: 画面の文言 -->
+    <string name="help_game_intro_label_android">イントロドンは配信のある曲で遊べる</string>
+    <!-- help.game.kinds.detail_android: 画面の文言 -->
+    <string name="help_game_kinds_detail_android">アイドル当て・ソロ曲クイズ・セトリ当て・イントロドン・メンバーカラー合わせがあります。</string>
+    <!-- help.game.kinds.label_android: 画面の文言 -->
+    <string name="help_game_kinds_label_android">5 種類のクイズ</string>
+    <!-- help.game.level.detail_android: 画面の文言 -->
+    <string name="help_game_level_detail_android">出題するブランドを選べます。イントロドンは再生秒数で難易度を調整できます。</string>
+    <!-- help.game.level.label: できることの題 -->
+    <string name="help_game_level_label">ブランド・難易度を選択</string>
+    <!-- help.game.points.detail: 使い方の説明 -->
+    <string name="help_game_points_detail">遊ぶほどポイントが貯まります。途中でやめても「つづきから」で再開できます。結果は画像にしてシェアできます。</string>
+    <!-- help.game.points.label: できることの題 -->
+    <string name="help_game_points_label">累計ポイントと「つづきから」</string>
+    <!-- help.game.setlist.detail: 使い方の説明 -->
+    <string name="help_game_setlist_detail">実際の公演のセトリの空欄に入る曲を 4 択で当てます。</string>
+    <!-- help.game.setlist.label: できることの題 -->
+    <string name="help_game_setlist_label">セトリ当て</string>
+    <!-- help.game.summary_android: 画面の文言 -->
+    <string name="help_game_summary_android">プロデュースタブの「クイズ・ゲーム」で 5 種類のクイズが遊べます。</string>
+    <!-- help.idol.alias.detail: アイドル名は原表記のまま -->
+    <string name="help_idol_alias_detail">ロコ ↔ 伴田路子 のような別名表記も内部で同一アイドルとして紐づいています。</string>
+    <!-- help.idol.alias.label: できることの題 -->
+    <string name="help_idol_alias_label">別名 (aliases) も検索対象</string>
+    <!-- help.idol.attribute.detail: 使い方の説明 -->
+    <string name="help_idol_attribute_detail">キュート/クール/パッション (CG)、 Fairy/Angel/Princess (ML)、 1年/3年 (学マス) などブランドごとの属性で絞れます。</string>
+    <!-- help.idol.attribute.label: できることの題 -->
+    <string name="help_idol_attribute_label">属性で絞り込み</string>
+    <!-- help.idol.layout.detail: 使い方の説明 -->
+    <string name="help_idol_layout_detail">上部の切り替えボタンで、密な一覧 (リスト) と画像中心のグリッドを切り替えられます。</string>
+    <!-- help.idol.layout.label: できることの題 -->
+    <string name="help_idol_layout_label">リスト / グリッド 切り替え</string>
+    <!-- help.idol.name.detail: 使い方の説明 -->
+    <string name="help_idol_name_detail">絞り込みパネルから「CV名で表示」に切り替えると、 声優名で一覧化されます。</string>
+    <!-- help.idol.name.label: できることの題 -->
+    <string name="help_idol_name_label">アイドル名 ↔ CV 名 で表示切替</string>
+    <!-- help.idol.show.detail: 使い方の説明 -->
+    <string name="help_idol_show_detail">アイドルをタップすると、担当曲・出演ライブ・誕生日・カラーが見られます。担当曲はソロ・ユニット・全体曲・カバーの小タブで切り替えられます。</string>
+    <!-- help.idol.show.label: できることの題 -->
+    <string name="help_idol_show_label">アイドル詳細で担当曲・出演ライブを確認</string>
+    <!-- help.idol.summary: 分類の説明 -->
+    <string name="help_idol_summary">全ブランドのアイドルを名前・CV名・属性で横断検索できます。</string>
+    <!-- help.idol.title: 分類の題 -->
+    <string name="help_idol_title">アイドル・CVを探す</string>
+    <!-- help.image.alias.detail: アイドル名は原表記のまま -->
+    <string name="help_image_alias_detail">型紙には別名表記も含まれているので、 ロコ でも 伴田路子 でも好きな表記の URL を書けます。</string>
+    <!-- help.image.open.detail: 使い方の説明 -->
+    <string name="help_image_open_detail">JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。</string>
+    <!-- help.image.open.label_android: 画面の文言 -->
+    <string name="help_image_open_label_android">設定 → キャラクター画像</string>
+    <!-- help.image.reset.detail: 使い方の説明 -->
+    <string name="help_image_reset_detail">失敗したり差し替えたい時は「カスタム画像を全削除」でリセットできます。</string>
+    <!-- help.image.reset.label: できることの題 -->
+    <string name="help_image_reset_label">全画像リセット可能</string>
+    <!-- help.image.summary: 分類の説明 -->
+    <string name="help_image_summary">アイドル・ブランドのアイコン画像を一括取り込み。</string>
+    <!-- help.image.template.detail: 使い方の説明 -->
+    <string name="help_image_template_detail">アプリ内から型紙 (全アイドル/全ブランド名がキーになった JSON) を書き出せます。それに画像URLを書き足すだけ。</string>
+    <!-- help.image.template.label: できることの題 -->
+    <string name="help_image_template_label">型紙 JSON をダウンロード</string>
+    <!-- help.image.title: 分類の題 -->
+    <string name="help_image_title">画像インポート</string>
+    <!-- help.ledger.link.detail: 使い方の説明 -->
+    <string name="help_ledger_link_detail">支出を公演に紐づけると、「この遠征でいくら使ったか」と 1 公演あたりの額が分かります。課金や通販は紐づけずに同じ帳簿へ入れられます。</string>
+    <!-- help.ledger.link.label: できることの題 -->
+    <string name="help_ledger_link_label">公演に紐づける</string>
+    <!-- help.ledger.local.detail: 使い方の説明 -->
+    <string name="help_ledger_local_detail">収支はサーバーに送らず、端末の中だけに保存します。</string>
+    <!-- help.ledger.local.label: できることの題 -->
+    <string name="help_ledger_local_label">端末の中だけに保存</string>
+    <!-- help.ledger.open.detail: 使い方の説明 -->
+    <string name="help_ledger_open_detail">日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。</string>
+    <!-- help.ledger.open.label: できることの題 -->
+    <string name="help_ledger_open_label">プロデュースタブの「収支」から</string>
+    <!-- help.ledger.summary: 分類の説明 -->
+    <string name="help_ledger_summary">チケット代・交通費・グッズ代など、アイマスに使ったお金を記録できます。</string>
+    <!-- help.ledger.ticket.detail: 使い方の説明 -->
+    <string name="help_ledger_ticket_detail">参加を付けたとき、チケット価格が分かっている公演ならその額で記録するかを確認します。過去の参加から、まだ記録していないチケット代をまとめて取り込むこともできます。</string>
+    <!-- help.ledger.ticket.label: できることの題 -->
+    <string name="help_ledger_ticket_label">チケット代を自動で聞く</string>
+    <!-- help.ledger.title: 分類の題。収支も家計簿も 가계부 -->
+    <string name="help_ledger_title">収支（家計簿）</string>
+    <!-- help.live.attend.detail_android: 画面の文言 -->
+    <string name="help_live_attend_detail_android">公演の行を右にスワイプすると、その場で参加 (現地 / 配信 / LV) を登録できます。現地で見て配信のアーカイブも買った公演のように、形態は複数付けられます (チケット代も形態ごとに記録できます)。詳細画面からも付けられ、マイページの参加カウントに加算されます。</string>
+    <!-- help.live.attend.label: できることの題 -->
+    <string name="help_live_attend_label">参加したライブを記録</string>
+    <!-- help.live.brand.detail: 使い方の説明 -->
+    <string name="help_live_brand_detail">右上の絞り込みボタンから、765AS / シンデレラ / ミリオン / SideM / シャニ / 学マス / ヴイアラ など特定ブランドだけに絞れます。</string>
+    <!-- help.live.brand.label: できることの題 -->
+    <string name="help_live_brand_label">ブランドでフィルタ</string>
+    <!-- help.live.costume.detail: 使い方の説明 -->
+    <string name="help_live_costume_detail">イベント詳細の「情報」タブに、そのイベントで着た衣装がまとまっています。衣装を開くと、ほかのイベントも含めてその衣装を着た公演と曲をたどれます。</string>
+    <!-- help.live.costume.label: できることの題 -->
+    <string name="help_live_costume_label">衣装と着用公演</string>
+    <!-- help.live.kind.detail: 使い方の説明 -->
+    <string name="help_live_kind_detail">周年ライブ・オーケストラ・他社イベント・リリースイベント・バースデーライブなどの種別が付いています。絞り込みで種別ごとに外すこともできます。</string>
+    <!-- help.live.kind.label: できることの題 -->
+    <string name="help_live_kind_label">ライブの種別で見分ける</string>
+    <!-- help.live.prediction.detail: 使い方の説明 -->
+    <string name="help_live_prediction_detail">開催前の公演では、みんなの予想に加えて、過去のセトリから推定した「機械予測」が出ます。気になる曲はそのまま自分の予想に入れられます。</string>
+    <!-- help.live.prediction.label: できることの題 -->
+    <string name="help_live_prediction_label">開催前のセトリ予想</string>
+    <!-- help.live.show.detail: 使い方の説明 -->
+    <string name="help_live_show_detail">ライブをタップすると、公演日ごとのセトリ、出演アイドル、参考動画、チケット情報まで確認できます。</string>
+    <!-- help.live.show.label: できることの題 -->
+    <string name="help_live_show_label">詳細でセトリ・出演者・チケット情報を確認</string>
+    <!-- help.live.summary: 分類の説明 -->
+    <string name="help_live_summary">全ブランドのライブ・公演・セットリストを年別に閲覧できます。</string>
+    <!-- help.live.title: 分類の題 -->
+    <string name="help_live_title">ライブを探す</string>
+    <!-- help.live.years.detail: 使い方の説明 -->
+    <string name="help_live_years_detail">1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。</string>
+    <!-- help.live.years.label: できることの題 -->
+    <string name="help_live_years_label">年別リストで時系列に追える</string>
+    <!-- help.mark.attended.detail: 使い方の説明 -->
+    <string name="help_mark_attended_detail">ライブ詳細から「参加した」を付けると、マイページに参加履歴が積み上がります。</string>
+    <!-- help.mark.attended.label: できることの題 -->
+    <string name="help_mark_attended_label">参加ライブ</string>
+    <!-- help.mark.collected.detail: 使い方の説明 -->
+    <string name="help_mark_collected_detail">曲詳細から「回収済」を付けると、自分のコレクション管理ができます。楽曲一覧で「回収済のみ」表示も可能。</string>
+    <!-- help.mark.collected.label: できることの題 -->
+    <string name="help_mark_collected_label">回収済 (持ってる) 楽曲</string>
+    <!-- help.mark.local.detail_android: 画面の文言 -->
+    <string name="help_mark_local_detail_android">ローカル保存されるので、ログインなしで使えます。機種変更のときは 設定 → バックアップ の引き継ぎコードで移せます。</string>
+    <!-- help.mark.local.label: できることの題 -->
+    <string name="help_mark_local_label">マイマークは端末に保存</string>
+    <!-- help.mark.pick.detail: 使い方の説明 -->
+    <string name="help_mark_pick_detail">アイドル詳細から「担当」を付けると、マイページに集約されて確認できます。</string>
+    <!-- help.mark.summary: 分類の説明 -->
+    <string name="help_mark_summary">担当アイドル・回収済楽曲・参加ライブを記録できます。</string>
+    <!-- help.mark.title: 分類の題 -->
+    <string name="help_mark_title">マイマーク（記録）</string>
+    <!-- help.mastery.levels.detail_android: 画面の文言 -->
+    <string name="help_mastery_levels_detail_android">設定の「習熟度」で、段の数 (2〜4 段) と呼び名を変えられます。呼び名を変えても、付けた記録はそのまま残ります。</string>
+    <!-- help.mastery.levels.label: できることの題 -->
+    <string name="help_mastery_levels_label">段階は自分で決める</string>
+    <!-- help.mastery.open.detail: 使い方の説明 -->
+    <string name="help_mastery_open_detail">シリーズ・ユニット・年代ごとに曲がまとまっていて、あと何曲覚えればいいかが分かります。</string>
+    <!-- help.mastery.open.label: できることの題 -->
+    <string name="help_mastery_open_label">プロデュースタブの「習熟度」から</string>
+    <!-- help.mastery.step.detail_android: 画面の文言 -->
+    <string name="help_mastery_step_detail_android">曲の行から 1 タップで段階を上げられます。右にスワイプでも上げられ、下げたり特定の段へ飛ばすのは長押しのピッカーから選べます。</string>
+    <!-- help.mastery.step.label: できることの題 -->
+    <string name="help_mastery_step_label">1 タップで段階を上げる</string>
+    <!-- help.mastery.summary: 分類の説明 -->
+    <string name="help_mastery_summary">曲ごとの覚え具合を付けて、シリーズやユニットごとにどこまで覚えたかを確かめられます。</string>
+    <!-- help.oss.core_license: imas-core のライセンスの欄 -->
+    <string name="help_oss_core_license">iOS 版と共有する自作のコアライブラリです。外部ライセンスはありません。</string>
+    <!-- help.oss.core_owner: imas-core の持ち主の欄 -->
+    <string name="help_oss_core_owner">本アプリの一部 (Rust)</string>
+    <!-- help.oss.dual_license: JNA のライセンス -->
+    <string name="help_oss_dual_license">Apache License 2.0 / LGPL 2.1 のデュアルライセンス</string>
+    <!-- help.oss.lead: オープンソースライセンスの画面の説明 -->
+    <string name="help_oss_lead">本アプリは以下のオープンソースソフトウェアを利用しています。各ライセンスの全文はそれぞれのプロジェクトの配布物に含まれます。</string>
+    <!-- help.oss.title: 設定の行と画面の見出し (Android) -->
+    <string name="help_oss_title">オープンソースライセンス</string>
+    <!-- help.penlight.once.detail: 使い方の説明 -->
+    <string name="help_penlight_once_detail">同じ曲に複数回投票しても、最新の選択で上書きされます (端末単位)。</string>
+    <!-- help.penlight.once.label: できることの題 -->
+    <string name="help_penlight_once_label">1 端末 1 票で差し替え可能</string>
+    <!-- help.penlight.result.detail: 使い方の説明 -->
+    <string name="help_penlight_result_detail">投票結果は色セット別の票数で表示。ライブ前の「色合わせ」用にどうぞ。</string>
+    <!-- help.penlight.result.label: できることの題 -->
+    <string name="help_penlight_result_label">集計結果を確認</string>
+    <!-- help.penlight.summary: 分類の説明 -->
+    <string name="help_penlight_summary">曲ごとの「振る色」をみんなで投票して可視化。</string>
+    <!-- help.penlight.title: 分類の題 -->
+    <string name="help_penlight_title">ペンライト投票</string>
+    <!-- help.penlight.vote.detail: 使い方の説明 -->
+    <string name="help_penlight_vote_detail">公式パレットの中から、その曲で振りたい色 (単色 / 複数色) を選んで投票できます。</string>
+    <!-- help.penlight.vote.label: できることの題 -->
+    <string name="help_penlight_vote_label">曲詳細から好きな色セットを投票</string>
+    <!-- help.search.alias.detail: アイドル名は原表記のまま -->
+    <string name="help_search_alias_detail">「ロコ」と検索しても「伴田路子」がヒット。シャニやミリの別名表記も内部で名寄せ済み。</string>
+    <!-- help.search.alias.label: できることの題 -->
+    <string name="help_search_alias_label">アイドル別名にも対応</string>
+    <!-- help.search.cross.detail: 使い方の説明 -->
+    <string name="help_search_cross_detail">「ライブに 8」のように、同じ語がほかのタブで何件当たるかも出ます。押すとそのタブへ移って同じ語で絞り込みます。</string>
+    <!-- help.search.cross.label: できることの題 -->
+    <string name="help_search_cross_label">ほかのタブの件数</string>
+    <!-- help.search.list.detail: 使い方の説明 -->
+    <string name="help_search_list_detail">ライブ / 楽曲 / アイドル 各タブの検索欄は、いま表示中の一覧をその場で絞り込みます。ブランドの絞り込みや並び順と組み合わせられます。</string>
+    <!-- help.search.list.label: できることの題 -->
+    <string name="help_search_list_label">一覧の中で絞り込む</string>
+    <!-- help.search.summary: 分類の説明 -->
+    <string name="help_search_summary">ライブ・楽曲・アイドルの各一覧の検索欄から、その場で絞り込めます。</string>
+    <!-- help.search.target.detail_android: 画面の文言 -->
+    <string name="help_search_target_detail_android">楽曲は曲名・アイドル名・作詞作曲者、アイドルはアイドル名と CV 名を切り替えて探せます。打っている間、それぞれ何件当たるかが出ます。</string>
+    <!-- help.search.target.label: できることの題 -->
+    <string name="help_search_target_label">何で探すかを切り替える</string>
+    <!-- help.search.title: 分類の題 -->
+    <string name="help_search_title">検索</string>
+    <!-- help.setlist.collect.detail: 使い方の説明 -->
+    <string name="help_setlist_collect_detail">詳細表示では「初回収」「回収 3 回目」「未回収」が行に出て、セトリの上に「この公演で 12 曲回収」のような要約が出ます。</string>
+    <!-- help.setlist.collect.label: できることの題 -->
+    <string name="help_setlist_collect_label">自分の回収を重ねる</string>
+    <!-- help.setlist.density.detail_android: 「その他」はセトリの画面の ⋮ ボタンの読み上げ -->
+    <string name="help_setlist_density_detail_android">セトリ右上の「その他」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。</string>
+    <!-- help.setlist.density.label: できることの題 -->
+    <string name="help_setlist_density_label">シンプル / 普通 / 詳細 の 3 つの表示</string>
+    <!-- help.setlist.excluded.detail: 使い方の説明 -->
+    <string name="help_setlist_excluded_detail">会場の舞台が無い配信だけのライブと MV 上映会は、セトリには並びますが、披露回数・いつぶり・回収には数えません。</string>
+    <!-- help.setlist.excluded.label: できることの題 -->
+    <string name="help_setlist_excluded_label">数えない公演</string>
+    <!-- help.setlist.interval.detail: 使い方の説明 -->
+    <string name="help_setlist_interval_detail">その曲が前にいつ歌われたかを出します。数えるのはその公演の時点なので、昔のライブを開くと当時の間隔が出ます。1 か月未満は「12 日ぶり」のように日数で出します。</string>
+    <!-- help.setlist.interval.label: できることの題 -->
+    <string name="help_setlist_interval_label">「初披露」「3 年 10 か月ぶり」</string>
+    <!-- help.setlist.original.detail: 使い方の説明 -->
+    <string name="help_setlist_original_detail">カバーや別ユニットで歌われた曲には、歌った本人にとって何回目か (オリメン 4 回目 など) を添えます。</string>
+    <!-- help.setlist.original.label: できることの題 -->
+    <string name="help_setlist_original_label">オリメンにとって何回目か</string>
+    <!-- help.setlist.summary: 分類の説明 -->
+    <string name="help_setlist_summary">曲ごとの「いつぶり」や自分の回収を、セトリの行で確かめられます。</string>
+    <!-- help.setlist.title: 分類の題 -->
+    <string name="help_setlist_title">セットリストの見方</string>
+    <!-- help.song.collected.detail: 使い方の説明 -->
+    <string name="help_song_collected_detail">マイマークで「回収済」を付けた曲だけ、または未回収だけを表示できます。</string>
+    <!-- help.song.collected.label: できることの題 -->
+    <string name="help_song_collected_label">回収済 / 未回収で絞り込み</string>
+    <!-- help.song.history.detail: 使い方の説明 -->
+    <string name="help_song_history_detail">曲詳細から「どのライブで何回歌われたか」を一覧表示。担当曲の披露頻度がわかります。</string>
+    <!-- help.song.history.label: できることの題 -->
+    <string name="help_song_history_label">歌唱履歴で深掘り</string>
+    <!-- help.song.kamisabi.detail: 使い方の説明 -->
+    <string name="help_song_kamisabi_detail">絞り込みで「KAMISABI収録曲のみ」を選ぶと収録曲だけになります。カードの所持も記録でき、収録率が分かります。</string>
+    <!-- help.song.kamisabi.label: できることの題 -->
+    <string name="help_song_kamisabi_label">KAMISABI の収録曲</string>
+    <!-- help.song.mode.detail: 使い方の説明 -->
+    <string name="help_song_mode_detail">曲一覧 / アルバムグリッド / シリーズグリッド を絞り込みパネルから切り替え可能。</string>
+    <!-- help.song.mode.label: できることの題 -->
+    <string name="help_song_mode_label">3 つの表示モード</string>
+    <!-- help.song.note.detail: 使い方の説明 -->
+    <string name="help_song_note_detail">曲名の下に、その曲についての補足が出ます。ログインすれば曲詳細から補足を書いたり直したりできます。</string>
+    <!-- help.song.note.label: できることの題 -->
+    <string name="help_song_note_label">曲の補足</string>
+    <!-- help.song.original.detail: 使い方の説明 -->
+    <string name="help_song_original_detail">曲のアイコン群はオリジナル歌唱メンバー (ライブ歌唱者ではなく)。ユニット曲はユニット名で表示されます。</string>
+    <!-- help.song.original.label: できることの題 -->
+    <string name="help_song_original_label">オリジナルメンバーを表示</string>
+    <!-- help.song.preview.detail: 画面の文言 -->
+    <string name="help_song_preview_detail">配信のある曲は 30 秒のプレビューを再生できます。ジャケ写も自動取得。</string>
+    <!-- help.song.preview.label: 画面の文言 -->
+    <string name="help_song_preview_label">試聴とジャケ写</string>
+    <!-- help.song.sort.detail: 使い方の説明 -->
+    <string name="help_song_sort_detail">既定はリリース日の新しい順です。件数の行にある並び替えメニューから、披露回数順などにすぐ切り替えられます。</string>
+    <!-- help.song.sort.label: できることの題 -->
+    <string name="help_song_sort_label">並びはリリース日順</string>
+    <!-- help.song.spotify.detail_android: 画面の文言 -->
+    <string name="help_song_spotify_detail_android">自分の Spotify アプリの Client ID で連携すると、曲を Spotify でフル尺で鳴らして歌詞を追いかけられます (Spotify Premium が要ります)。セトリや自分のプレイリストを Spotify に書き出すこともできます。始め方は使い方の「Spotify と連携する」に図つきで載っています。</string>
+    <!-- help.song.spotify.label: できることの題 -->
+    <string name="help_song_spotify_label">Spotify 連携</string>
+    <!-- help.song.summary: 分類の説明 -->
+    <string name="help_song_summary">2300曲以上を曲名・アルバム・シリーズで探索できます。</string>
+    <!-- help.song.title: 分類の題 -->
+    <string name="help_song_title">楽曲を探す</string>
+    <!-- help.spotify.open_settings: ボタン -->
+    <string name="help_spotify_open_settings">Spotify の設定を開く</string>
+    <!-- help.spotify.row_detail: ヘルプの行の説明 -->
+    <string name="help_spotify_row_detail">自分の Spotify アプリを作って、セトリを Spotify のプレイリストに。図つきで手順を案内します。</string>
+    <!-- help.spotify.sample_description: Spotify の画面の図に入れる見本の値 (説明の欄) -->
+    <string name="help_spotify_sample_description">アイマスのライブの記録</string>
+    <!-- help.spotify.sample_name: Spotify の画面の図に入れる見本の値 (アプリの名前の欄) -->
+    <string name="help_spotify_sample_name">アイドルライブDB</string>
+    <!-- help.spotify.title: 画面の題 -->
+    <string name="help_spotify_title">Spotify と連携する</string>
+    <!-- help.support.artwork.answer_android: 画面の文言 -->
+    <string name="help_support_artwork_answer_android">配信ストアのデータベースに登録されていない楽曲は画像が表示されません。</string>
+    <!-- help.support.artwork.question: よくある質問 -->
+    <string name="help_support_artwork_question">ジャケット画像が表示されない</string>
+    <!-- help.support.data.answer: よくある質問の答え -->
+    <string name="help_support_data_answer">GitHub Issue または コミュニティ機能の「修正提案」からご報告ください。確認後に反映します。</string>
+    <!-- help.support.data.question: よくある質問 -->
+    <string name="help_support_data_question">データが古い・間違っている</string>
+    <!-- help.support.faq: 見出し -->
+    <string name="help_support_faq">よくある質問</string>
+    <!-- help.support.feedback: 見出し -->
+    <string name="help_support_feedback">フィードバック・バグ報告</string>
+    <!-- help.support.official.answer: よくある質問の答え -->
+    <string name="help_support_official_answer">はい、本アプリは非公式のファンメイドアプリです。バンダイナムコエンターテインメント等とは一切関係ありません。</string>
+    <!-- help.support.official.question: よくある質問 -->
+    <string name="help_support_official_question">アプリが公式アプリではないのですか?</string>
+    <!-- help.support.report: ボタン -->
+    <string name="help_support_report">GitHub Issue で報告する</string>
+    <!-- help.support.sync.answer_android: 画面の文言 -->
+    <string name="help_support_sync_answer_android">通信環境をご確認のうえ、設定画面から「全データ同期」をお試しください。</string>
+    <!-- help.support.sync.question_android: 画面の文言 -->
+    <string name="help_support_sync_question_android">同期に失敗する</string>
+    <!-- help.tag.add.detail: 使い方の説明 -->
+    <string name="help_tag_add_detail">曲詳細から既存のタグを付けたり、新しいタグを作って付けたりできます。</string>
+    <!-- help.tag.add.label: できることの題 -->
+    <string name="help_tag_add_label">曲にタグを付ける</string>
+    <!-- help.tag.browse.detail: 使い方の説明 -->
+    <string name="help_tag_browse_detail">タグ一覧 → タグ詳細から、そのタグが付いた曲を一覧表示。「夏曲」「バラード」「神曲」など好きな切り口で検索可能。</string>
+    <!-- help.tag.browse.label: できることの題 -->
+    <string name="help_tag_browse_label">タグから曲を辿る</string>
+    <!-- help.tag.description.detail: 使い方の説明 -->
+    <string name="help_tag_description_detail">誰でもタグの説明を書き加えられます。Wikipedia のような共同編集スタイル。</string>
+    <!-- help.tag.description.label: できることの題 -->
+    <string name="help_tag_description_label">タグの説明文を編集</string>
+    <!-- help.tag.summary: 分類の説明 -->
+    <string name="help_tag_summary">ユーザー投稿のタグで曲を自由に分類できます。</string>
+    <!-- help.top.categories: 見出し -->
+    <string name="help_top_categories">機能カテゴリ</string>
+    <!-- help.top.featured: 見出し -->
+    <string name="help_top_featured">特集</string>
+    <!-- help.top.lead: 画面の頭 -->
+    <string name="help_top_lead">各カテゴリで「こんなことができる」を一覧で紹介しています。気になる項目から覗いてみてください。</string>
+    <!-- help.top.title: 画面の頭 -->
+    <string name="help_top_title">アイドルライブDB の使い方</string>
+</resources>

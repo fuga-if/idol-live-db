@@ -101,8 +101,8 @@ struct UnitDetailView: View {
             ImasUnitAvatar(unit: unit, size: 72)
         }
         // 表示は 2〜3 行に省略されうるので、コピーは原文 (displayName) を渡す。
-        .imasCopyable([CopyItem("ユニット名をコピー", unit.displayName, key: "unit_name"),
-                       CopyItem("別名をコピー", unit.nameAlt, key: "unit_name_alt")])
+        .imasCopyable([CopyItem(String(localized: L10n.Units.detailCopyName), unit.displayName, key: "unit_name"),
+                       CopyItem(String(localized: L10n.Units.detailCopyNameAlt), unit.nameAlt, key: "unit_name_alt")])
     }
 
     /// 呼称表はメンバーどうしの呼び方があるユニットだけ (読み込みが終わってから足す)。
@@ -148,7 +148,8 @@ struct UnitDetailView: View {
             }
             let sel = callSelection
             VStack(alignment: .leading, spacing: DS.sp4) {
-                ImasSectionHeader("誰が誰をどう呼ぶか", count: "行の人 → 列の人", style: .small)
+                ImasSectionHeader(String(localized: L10n.Units.detailCallsHeader),
+                                  count: String(localized: L10n.Units.detailCallsDirection), style: .small)
                 ImasCallMatrix(members: members, rows: rows, selection: $callSelection)
                 if sel.row < members.count, sel.column < members.count, sel.row != sel.column {
                     ImasCallPairCard(
@@ -158,7 +159,7 @@ struct UnitDetailView: View {
                         backward: rows[sel.column][sel.row].text
                     )
                 }
-                ImasNote("呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。")
+                ImasNote(String(localized: L10n.Units.detailCallsSource))
             }
             .padding(.horizontal, DS.sp5)
             .padding(.top, DS.sp4)
@@ -175,15 +176,15 @@ struct UnitDetailView: View {
             } else if let loadError = vm.loadError {
                 ImasEmptyState(
                     systemImage: "exclamationmark.triangle",
-                    title: "読み込みに失敗しました",
-                    message: loadError,
-                    actionTitle: "再試行",
+                    title: String(localized: L10n.Units.detailLoadErrorTitle),
+                    message: loadError.resolved,
+                    actionTitle: String(localized: L10n.Common.actionRetry),
                     action: { Task { await vm.loadDetails(unit: unit) } },
                     brand: brandColor
                 )
             } else if !vm.songs.isEmpty {
                 VStack(spacing: DS.sp3) {
-                    ImasSectionHeader(title: "楽曲", count: "\(vm.songs.count)", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Units.detailSongsHeader), count: "\(vm.songs.count)", tight: true)
                     ImasCardList {
                         ForEach(Array(vm.songs.enumerated()), id: \.element.id) { idx, song in
                             if idx > 0 { ImasRowDivider(inset: 66) }
@@ -197,8 +198,8 @@ struct UnitDetailView: View {
             } else {
                 ImasEmptyState(
                     systemImage: "music.note.list",
-                    title: "楽曲がありません",
-                    message: "このユニットの楽曲情報はまだ登録されていません。",
+                    title: String(localized: L10n.Units.detailSongsEmptyTitle),
+                    message: String(localized: L10n.Units.detailSongsEmptyMessage),
                     brand: brandColor
                 )
             }
@@ -222,7 +223,7 @@ struct UnitDetailView: View {
                 leadBar: ImasRowLeadBar(brand: brandColor),
                 density: .compact
             ) {
-                if collected { ImasBadge(text: "回収済", kind: .positive) }
+                if collected { ImasBadge(text: String(localized: L10n.Units.detailSongsCollected), kind: .positive) }
             }
         }
         .buttonStyle(.plain)
@@ -233,7 +234,7 @@ struct UnitDetailView: View {
     @ViewBuilder
     private var membersBody: some View {
         VStack(spacing: DS.sp6) {
-            GallerySectionView(kind: .unit, entityId: unit.id, entityLabel: "アイコン")
+            GallerySectionView(kind: .unit, entityId: unit.id)
                 .padding(.top, DS.sp2)
 
             if vm.isLoading {
@@ -241,15 +242,15 @@ struct UnitDetailView: View {
             } else if let loadError = vm.loadError {
                 ImasEmptyState(
                     systemImage: "exclamationmark.triangle",
-                    title: "読み込みに失敗しました",
-                    message: loadError,
-                    actionTitle: "再試行",
+                    title: String(localized: L10n.Units.detailLoadErrorTitle),
+                    message: loadError.resolved,
+                    actionTitle: String(localized: L10n.Common.actionRetry),
                     action: { Task { await vm.loadDetails(unit: unit) } },
                     brand: brandColor
                 )
             } else if !vm.members.isEmpty {
                 VStack(spacing: DS.sp3) {
-                    ImasSectionHeader(title: "メンバー", count: "\(vm.members.count)", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Units.detailMembersHeader), count: "\(vm.members.count)", tight: true)
                     ImasCardList {
                         ForEach(Array(vm.members.enumerated()), id: \.element.id) { idx, member in
                             if idx > 0 { ImasRowDivider(inset: 66) }
@@ -261,8 +262,8 @@ struct UnitDetailView: View {
             } else {
                 ImasEmptyState(
                     systemImage: "person.3",
-                    title: "メンバーがいません",
-                    message: "メンバー情報はまだ登録されていません。",
+                    title: String(localized: L10n.Units.detailMembersEmptyTitle),
+                    message: String(localized: L10n.Units.detailMembersEmptyMessage),
                     brand: brandColor
                 )
             }
@@ -289,7 +290,7 @@ struct UnitDetailView: View {
     private var communityBody: some View {
         VStack(spacing: DS.sp5) {
             PollAchievementBadges(entityId: unit.id)
-            ImasSignInPrompt(message: "タグ付け・投票にはログインが必要です")
+            ImasSignInPrompt(message: String(localized: L10n.Units.detailCommunityLoginPrompt))
             PollSubjectSection(subjects: [PollSubject(kind: .unit, id: unit.id)])
             ArticleReadingSection(targetType: "unit", targetId: unit.id, title: unit.name, navigate: { go($0) })
             communityUnitTags
@@ -314,14 +315,14 @@ struct UnitDetailView: View {
     private var communityUnitTags: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             HStack(alignment: .firstTextBaseline) {
-                Text("タグ").font(.imasTitle3.weight(.bold)).foregroundStyle(DS.ink)
+                Text(L10n.Units.detailTagsHeader).font(.imasTitle3.weight(.bold)).foregroundStyle(DS.ink)
                 Spacer(minLength: 12)
                 if EditPermission.showEditAffordance {
                     Button {
                         AppAnalytics.tap("unit_detail.tag_action")
                         startCommunityEdit { showUnitTagPicker = true }
                     } label: {
-                        Label("タグ", systemImage: "plus")
+                        Label(L10n.Units.detailTagsAddButton, systemImage: "plus")
                     }
                     .buttonStyle(.imas(.plain, size: .small))
                 }
@@ -343,16 +344,16 @@ struct UnitDetailView: View {
                                         try? await CommunityAPI.shared.removeUnitTag(unitId: unit.id, tagId: tag.id)
                                         await loadUnitTags()
                                     }
-                                } label: { Label("タグを外す", systemImage: "tag.slash") }
+                                } label: { Label(L10n.Units.detailTagsActionRemove, systemImage: "tag.slash") }
                             }
-                            Button { sheetDestination = .unitTagDetail(tag) } label: { Label("タグ詳細を見る", systemImage: "tag") }
+                            Button { sheetDestination = .unitTagDetail(tag) } label: { Label(L10n.Units.detailTagsActionShowDetail, systemImage: "tag") }
                         }
                     }
                 }
             } else {
-                ImasEmptyState(systemImage: "tag", title: "タグはまだありません",
-                               message: "このユニットを一言で表すタグを付けてみませんか？",
-                               actionTitle: EditPermission.showEditAffordance ? "タグを追加" : nil,
+                ImasEmptyState(systemImage: "tag", title: String(localized: L10n.Units.detailTagsEmptyTitle),
+                               message: String(localized: L10n.Units.detailTagsEmptyMessage),
+                               actionTitle: EditPermission.showEditAffordance ? String(localized: L10n.Units.detailTagsActionAdd) : nil,
                                action: EditPermission.showEditAffordance ? { startCommunityEdit { showUnitTagPicker = true } } : nil,
                                brand: brandColor)
             }
@@ -367,9 +368,9 @@ struct UnitDetailView: View {
             VStack(alignment: .leading, spacing: DS.sp1) {
                 HStack(spacing: DS.Space.gapTight) {
                     Image(systemName: "lock.fill").imasText(.note)
-                    Text("マイタグ").imasText(.cardTitle)
+                    Text(L10n.Units.detailPersonalTagsHeader).imasText(.cardTitle)
                 }
-                Text("自分だけに表示されます (コミュニティには公開されません)").imasText(.note)
+                Text(L10n.Units.detailPersonalTagsCaption).imasText(.note)
             }
             if !tags.isEmpty {
                 FlowLayout(spacing: DS.sp3) {
@@ -378,13 +379,13 @@ struct UnitDetailView: View {
                             .contextMenu {
                                 Button(role: .destructive) {
                                     personalTagService.removeTag(entityType: "unit", entityId: unit.id, name: tag.tagName)
-                                } label: { Label("マイタグを削除", systemImage: "trash") }
+                                } label: { Label(L10n.Units.detailPersonalTagsActionRemove, systemImage: "trash") }
                             }
                     }
                 }
             }
-            ImasChipInputField(text: $newPersonalTagName, prompt: "マイタグを追加 (例: 聞いた)", limit: 30,
-                              isEnabled: canAddPersonalTag, submitAccessibilityLabel: "マイタグを追加",
+            ImasChipInputField(text: $newPersonalTagName, prompt: String(localized: L10n.Units.detailPersonalTagsPlaceholder), limit: 30,
+                              isEnabled: canAddPersonalTag, submitAccessibilityLabel: String(localized: L10n.Units.detailPersonalTagsAddA11y),
                               onSubmit: addPersonalTag)
         }
     }
@@ -418,8 +419,8 @@ struct UnitDetailView: View {
     private var communitySimilarUnits: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             VStack(alignment: .leading, spacing: DS.sp1) {
-                Text("タグが似ているユニット").imasText(.cardTitle)
-                Text("つけられたタグが似ているユニット").imasText(.note)
+                Text(L10n.Units.detailSimilarHeader).imasText(.cardTitle)
+                Text(L10n.Units.detailSimilarCaption).imasText(.note)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: DS.Space.gapLoose) {
@@ -428,7 +429,7 @@ struct UnitDetailView: View {
                             go(.unit(other))
                         } label: {
                             // metric の枠を借りて「タグ N 個一致」を名札の下段に出す。
-                            ImasUnitCell(unit: other, metric: similarSharedTags[other.id].map { "タグ\($0)個一致" })
+                            ImasUnitCell(unit: other, metric: similarSharedTags[other.id].map { String(localized: L10n.Units.detailSimilarSharedTags(count: $0)) })
                                 .frame(width: similarUnitCellWidth)
                         }
                         .buttonStyle(.plain)
@@ -458,10 +459,10 @@ enum UnitDetailTab: Hashable {
 
     var label: String {
         switch self {
-        case .songs: "楽曲"
-        case .members: "メンバー"
-        case .calls: "呼称表"
-        case .community: "コミュニティ"
+        case .songs: String(localized: L10n.Units.detailTabSongs)
+        case .members: String(localized: L10n.Units.detailTabMembers)
+        case .calls: String(localized: L10n.Units.detailTabCalls)
+        case .community: String(localized: L10n.Units.detailTabCommunity)
         }
     }
 }

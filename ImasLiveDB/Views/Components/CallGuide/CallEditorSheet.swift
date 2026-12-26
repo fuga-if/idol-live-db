@@ -40,8 +40,8 @@ struct CallEditorSheet: View {
 
         var label: String {
             switch self {
-            case .call:     return "コール"
-            case .penlight: return "ペンライト"
+            case .call:     return String(localized: L10n.Songs.callTitle)
+            case .penlight: return String(localized: L10n.Songs.callPenlight)
             }
         }
     }
@@ -88,10 +88,10 @@ struct CallEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完了") {
+                    Button(String(localized: L10n.Components.pickerDone)) {
                         onSubmit(result)
                         dismiss()
                     }
@@ -118,8 +118,8 @@ struct CallEditorSheet: View {
     private var title: String {
         let isNew = request.existing == nil
         switch kind {
-        case .call:     return isNew ? "コールを追加" : "コールを編集"
-        case .penlight: return isNew ? "ペンライトを追加" : "ペンライトを編集"
+        case .call:     return isNew ? String(localized: L10n.Songs.callAdd) : String(localized: L10n.Songs.callEdit)
+        case .penlight: return isNew ? String(localized: L10n.Songs.callPenlightAdd) : String(localized: L10n.Songs.callPenlightEdit)
         }
     }
 
@@ -159,9 +159,9 @@ struct CallEditorSheet: View {
     private var anchorSection: some View {
         ImasCard {
             VStack(alignment: .leading, spacing: DS.sp2) {
-                Text("アンカー").imasText(.sectionLabel)
+                Text(String(localized: L10n.Songs.callAnchor)).imasText(.sectionLabel)
                 if request.anchorText.isEmpty {
-                    Label("行末（追っかけ）— 歌詞に被せず、この行の後で返すコール",
+                    Label(String(localized: L10n.Songs.callLineEndNote),
                           systemImage: "arrow.turn.down.right")
                         .imasText(.value, color: DS.ink2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -195,7 +195,7 @@ struct CallEditorSheet: View {
     private var timingSection: some View {
         if request.hasAnchor {
             VStack(alignment: .leading, spacing: DS.sp2) {
-                Text("タイミング").font(.imasCaption).foregroundStyle(DS.ink2)
+                Text(String(localized: L10n.Songs.callTiming)).font(.imasCaption).foregroundStyle(DS.ink2)
                 ImasSegmented(options: CallTiming.allCases, selection: $timing, seed: seed) { $0.label }
                 Text(timing.hint).font(.imasCaption2).foregroundStyle(DS.ink3)
             }
@@ -206,14 +206,14 @@ struct CallEditorSheet: View {
 
     private var inputSection: some View {
         VStack(alignment: .leading, spacing: DS.sp2) {
-            Text("コール文言").imasText(.sectionLabel)
+            Text(String(localized: L10n.Songs.callText)).imasText(.sectionLabel)
             ImasCard {
-                TextField("(Hi!) など", text: $text, axis: .vertical)
+                TextField(String(localized: L10n.Songs.callTextExample), text: $text, axis: .vertical)
                     .imasText(.body)
                     .lineLimit(1...4)
                     .focused($focused)
             }
-            ImasNote("繰り返しは「× 26」のように文言へ直接書く。")
+            ImasNote(String(localized: L10n.Songs.callTextNote))
         }
     }
 
@@ -221,7 +221,7 @@ struct CallEditorSheet: View {
 
     private var emphasisSection: some View {
         VStack(alignment: .leading, spacing: DS.sp2) {
-            Text("コールの種類").font(.imasCaption).foregroundStyle(DS.ink2)
+            Text(String(localized: L10n.Songs.callKind)).font(.imasCaption).foregroundStyle(DS.ink2)
             ImasSegmented(options: CallEmphasis.allCases, selection: $emphasis, seed: seed) { $0.label }
             HStack(spacing: DS.sp2) {
                 Circle()
@@ -234,9 +234,9 @@ struct CallEditorSheet: View {
 
     private var emphasisHint: String {
         switch emphasis {
-        case .normal:           return "みんなで入れる基本のコール。"
-        case .optional:         return "おこのみで（緑）。入れても入れなくてもよいコール。"
-        case .performerRequest: return "演者要望（赤）。演者から明示的に求められたもの。"
+        case .normal:           return String(localized: L10n.Songs.callKindNormal)
+        case .optional:         return String(localized: L10n.Songs.callKindOptional)
+        case .performerRequest: return String(localized: L10n.Songs.callKindRequested)
         }
     }
 
@@ -244,10 +244,10 @@ struct CallEditorSheet: View {
 
     private var paletteSection: some View {
         VStack(alignment: .leading, spacing: DS.sp4) {
-            Text("パレット（タップで末尾に追加）")
+            Text(String(localized: L10n.Songs.callPalette))
                 .font(.imasCaption).foregroundStyle(DS.ink2)
             if let lyricCall = CallPalette.lyricCall(anchorText: request.anchorText) {
-                paletteGroup(title: "歌詞コール", items: [lyricCall])
+                paletteGroup(title: String(localized: L10n.Songs.callPaletteLyric), items: [lyricCall])
             }
             ForEach(CallPalette.groups) { group in
                 paletteGroup(title: group.title, items: group.items)
@@ -276,7 +276,7 @@ struct CallEditorSheet: View {
     // MARK: - 削除
 
     private var deleteButton: some View {
-        ImasButton(title: kind == .penlight ? "このペンライトを削除" : "このコールを削除", systemImage: "trash", role: .destructive, size: .medium, fillsWidth: true) {
+        ImasButton(title: kind == .penlight ? String(localized: L10n.Songs.callPenlightDelete) : String(localized: L10n.Songs.callDelete), systemImage: "trash", role: .destructive, size: .medium, fillsWidth: true) {
             onDelete?()
             dismiss()
         }

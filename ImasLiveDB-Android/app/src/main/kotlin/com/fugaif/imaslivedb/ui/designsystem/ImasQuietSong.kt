@@ -70,6 +70,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.imasEnvTheme
@@ -334,7 +337,7 @@ fun ImasQuietSongPage(
                     icon = if (isPreviewing) Icons.Outlined.StopCircle else Icons.Outlined.SmartDisplay,
                     text = previewTitle,
                     color = if (isPreviewing) DS.ink else DS.ink2,
-                    label = if (isPreviewing) "${previewTitle}を止める" else previewTitle,
+                    label = if (isPreviewing) L10n.Design.previewStopTitleA11y(title = previewTitle).resolve() else previewTitle,
                     onClick = onPreview
                 )
                 Spacer(Modifier.width(26.dp))
@@ -343,7 +346,7 @@ fun ImasQuietSongPage(
                 icon = if (isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                 text = "$likeCount",
                 color = if (isLiked) DS.pick else DS.ink2,
-                label = if (isLiked) "Good を取り消す" else "この曲が良かった",
+                label = if (isLiked) L10n.Design.goodOffA11y.resolve() else L10n.Design.goodOnA11y.resolve(),
                 enabled = !likeBusy,
                 onClick = { haptics.impactLight(); onLike() }
             )
@@ -357,13 +360,13 @@ fun ImasQuietSongPage(
                             .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
                             .combinedClickable(
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = null, role = Role.Button, onClickLabel = "押すと 1 本足します",
+                                indication = null, role = Role.Button, onClickLabel = L10n.Design.penlightAddHintA11y.resolve(),
                                 onClick = { haptics.impactLight(); glowstick.onAdd() },
                                 onLongClick = { menuOpen = true }
                             )
                             .semantics {
                                 contentDescription = glowstick.accessibilityLabel
-                                stateDescription = "${glowstick.count} 本"
+                                stateDescription = L10n.Design.penlightCountA11y(count = glowstick.count).text()
                             },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.End)

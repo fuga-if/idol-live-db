@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasMetric
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
@@ -170,7 +172,7 @@ private fun ColumnScope.MarkRow(
         if (isMyPick) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
                 Icon(imageVector = Icons.Filled.Favorite, contentDescription = null, tint = DS.pick, modifier = Modifier.size(iconSize))
-                ImasText("担当", ImasTextRole.EYEBROW, color = DS.pick)
+                ImasText(L10n.Common.myPick.resolve(), ImasTextRole.EYEBROW, color = DS.pick)
             }
         }
         if (masteryLevel > 0u) {

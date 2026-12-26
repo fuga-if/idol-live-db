@@ -463,7 +463,7 @@ final class LyricsPictureInPicture: NSObject {
         let calls = lines.flatMap { line in line.calls.map { (line: line, call: $0) } }
         let call = lyricActiveCall(starts: calls.map { $0.call.startMs.map(Int64.init) }, positionMs: Int64(positionMs))
             .map { calls[Int($0)] }
-            .map { $0.line.echoes($0.call) ? "一緒に" : $0.call.text }
+            .map { $0.line.echoes($0.call) ? String(localized: L10n.Songs.playerTogether) : $0.call.text }
         return Frame(songId: entry.song.id, lineIndex: current, nextIndex: next, call: call, dark: dark)
     }
 

@@ -731,6 +731,8 @@ pub struct Snapshot {
     /// 人が実際に使う呼び方で 1 件も当たらない。id ("ml") も綴りに入れて、
     /// LLM が語彙表から拾った id をそのまま投げても当たるようにする。
     pub brand_search: Vec<TextSearchIndex>,
+    /// 表示する言語の表記に置き換えた名前の、DB の表記。日本語で出しているときは空。
+    pub original_names: crate::domain::name_translations::OriginalNames,
     pub venues: Vec<Venue>,
     /// 並びはテーブル出現順 (SQL 時代の fetchAll も ORDER BY なし)。
     pub venue_names: Vec<VenueName>,

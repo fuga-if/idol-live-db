@@ -826,8 +826,21 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onNavigateToSongGuessSetup = { navController.navigate(NavRoutes.GamesSongGuessSetup.route) },
             onNavigateToSortMakerSetup = { navController.navigate(NavRoutes.GamesSortMakerSetup.createRoute(it.key)) },
             onNavigateToTierListSetup = { navController.navigate(NavRoutes.GamesTierListSetup.createRoute(it.key)) },
+            onNavigateToGacha = { navController.navigate(NavRoutes.GamesGacha.route) },
             onResume = { navController.navigate(NavRoutes.GamesResume.createRoute(it)) }
         )
+    }
+    composable(NavRoutes.GamesGacha.route) {
+        com.fugaif.imaslivedb.ui.games.GachaScreen(
+            onBack = { navController.popBackStack() },
+            onOpenTitles = { navController.navigate(NavRoutes.GamesGachaTitles.route) }
+        )
+    }
+    composable(NavRoutes.GamesGachaTitles.route) {
+        com.fugaif.imaslivedb.ui.games.GachaTitlesScreen(onBack = { navController.popBackStack() })
+    }
+    composable(NavRoutes.GachaTitlePicker.route) {
+        com.fugaif.imaslivedb.ui.games.GachaTitlePickerScreen(onBack = { navController.popBackStack() })
     }
     composable(NavRoutes.GamesResume.ROUTE) { backStackEntry ->
         // 途中経過は開いた時点のものを 1 回だけ読む (遊ぶと上書きされるので、読み直さない)。

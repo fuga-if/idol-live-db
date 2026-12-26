@@ -30,6 +30,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 
@@ -70,7 +72,7 @@ fun ImasSuggestionBar(
     isEnabled: Boolean = true,
     showsChevron: Boolean = false,
     onDismiss: (() -> Unit)? = null,
-    dismissLabel: String = "提案を閉じる"
+    dismissLabel: String = L10n.Design.suggestionDismissA11y.resolve()
 ) {
     val prominent = style == ImasSuggestionBarStyle.PROMINENT
     val background = if (prominent) (if (isEnabled) DS.sys else DS.fill) else DS.sys.copy(alpha = 0.10f)

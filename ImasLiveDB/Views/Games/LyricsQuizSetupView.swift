@@ -17,15 +17,15 @@ enum LyricsQuizModeSetting: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .title:    return "曲名当て"
-        case .nextLine: return "続きはどれ"
+        case .title:    return String(localized: L10n.Games.lyricsModeTitle)
+        case .nextLine: return String(localized: L10n.Games.lyricsModeNext)
         }
     }
 
     var blurb: String {
         switch self {
-        case .title:    return "歌詞の1行から曲名を当てる"
-        case .nextLine: return "歌詞の続きのフレーズを当てる"
+        case .title:    return String(localized: L10n.Games.lyricsModeTitleNote)
+        case .nextLine: return String(localized: L10n.Games.lyricsModeNextNote)
         }
     }
 
@@ -70,27 +70,27 @@ struct LyricsQuizSetupView: View {
 
     var body: some View {
         ImasPage {
-            ImasSetupHeader(systemImage: "text.quote", title: "歌詞クイズ",
-                            message: "歌詞のワンフレーズから、曲名や続きを 4 択で当てよう")
+            ImasSetupHeader(systemImage: "text.quote", title: String(localized: L10n.Games.lyricsTitle),
+                            message: String(localized: L10n.Games.lyricsLead))
             modeSection
-            ImasSection("出題ブランド", style: .small, footer: "複数選択可 · 空=全ブランド対象",
-                       actionTitle: selectedBrandIds.isEmpty ? nil : "全てに戻す",
+            ImasSection(String(localized: L10n.Games.setupBrands), style: .small, footer: String(localized: L10n.Games.setupBrandsFooter),
+                       actionTitle: selectedBrandIds.isEmpty ? nil : String(localized: L10n.Games.setupBrandsReset),
                        onAction: selectedBrandIds.isEmpty ? nil : {
                            withAnimation(.easeInOut(duration: 0.15)) { selectedBrandIds = [] }
                        }) {
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds)
             }
             ImasCandidateCount(count: publishedIds == nil ? nil : Int(estimate.songCount),
-                               unit: "曲", label: "出題候補", note: "歌詞を掲載している曲から出題します",
-                               isLoading: isLoading, loadingText: "歌詞のある曲を確認中…")
+                               unit: String(localized: L10n.Games.unitSongs), label: String(localized: L10n.Games.setupPool), note: String(localized: L10n.Games.lyricsPoolNote),
+                               isLoading: isLoading, loadingText: String(localized: L10n.Games.lyricsCounting))
             if !isLoading && loadFailed {
-                ImasNotice(kind: .error, message: "歌詞のある曲を確認できませんでした。歌詞クイズは通信が必要です。",
-                           actionTitle: "再試行", actionSystemImage: "arrow.clockwise") { Task { await load() } }
+                ImasNotice(kind: .error, message: String(localized: L10n.Games.lyricsLoadFailed),
+                           actionTitle: String(localized: L10n.Common.actionRetry), actionSystemImage: "arrow.clockwise") { Task { await load() } }
             } else if !isLoading && !estimate.isSufficient {
                 ImasNotice(kind: .warning,
-                           message: "4 択を出すには歌詞のある曲が最低 \(lyricsQuizMinimumPool()) 曲必要です。ブランドの選択を増やしてください。")
+                           message: String(localized: L10n.Games.lyricsNeedMore(count: Int(lyricsQuizMinimumPool()))))
             }
-            ImasButton(title: "スタート", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Games.setupStart), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("lyrics_quiz_setup.start_\(mode.rawValue)")
                 navigateToGame = true
             }
@@ -98,7 +98,7 @@ struct LyricsQuizSetupView: View {
             JASRACLicenseNotice(placement: .lyrics)
                 .frame(maxWidth: .infinity)
         }
-        .navigationTitle("歌詞クイズ")
+        .navigationTitle(String(localized: L10n.Games.lyricsTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $navigateToGame) {
             LyricsQuizView(mode: mode.core, songs: songs, publishedSongIds: publishedIds ?? [],
@@ -119,7 +119,7 @@ struct LyricsQuizSetupView: View {
 
     private var modeSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
-            ImasSectionHeader(title: "出題形式", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Games.setupFormat), tight: true)
             ImasChoiceCards(
                 choices: LyricsQuizModeSetting.allCases.map {
                     .init(value: $0, title: $0.label, systemImage: $0.systemImage, subtitle: $0.blurb)

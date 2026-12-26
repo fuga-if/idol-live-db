@@ -22,19 +22,19 @@ struct ImasTagHeaderCard: View {
                     // ImasSwatch 既定の読み上げ (「カラー: ...」) ではこの画面の文脈が
                     // 伝わらないため、「タグカラー:」に差し替える。
                     ImasSwatch(hex: colorHex, size: .small)
-                        .accessibilityLabel("タグカラー: \(ColorAccessibilityName.of(colorHex))")
+                        .accessibilityLabel(String(localized: L10n.Design.tagColorA11y(name: ColorAccessibilityName.of(colorHex))))
                 }
                 Text(name).imasText(.heroTitle)
                 Spacer(minLength: DS.Space.gap)
                 if let categoryLabel {
                     ImasBadge(text: categoryLabel, kind: .neutral)
-                        .accessibilityLabel("カテゴリ: \(categoryLabel)")
+                        .accessibilityLabel(String(localized: L10n.Design.tagCategoryA11y(name: categoryLabel)))
                 }
             }
             if let description, !description.isEmpty {
                 Text(description).imasText(.body).imasSelectableText()
             } else {
-                Text("説明なし").imasText(.note)
+                Text(String(localized: L10n.Design.tagNoDescription)).imasText(.note)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

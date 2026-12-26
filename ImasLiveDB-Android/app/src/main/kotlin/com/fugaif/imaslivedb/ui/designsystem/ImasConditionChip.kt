@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -33,7 +35,9 @@ import com.fugaif.imaslivedb.ui.theme.imasPress
 @Composable
 fun ImasConditionChip(kind: String, name: String, detail: String?, onRemove: () -> Unit) {
     val shape = RoundedCornerShape(DS.rControl(DS.Size.chip))
-    val spoken = listOf(kind, name, detail.orEmpty()).filter { it.isNotEmpty() }.joinToString(" ") + "を外す"
+    val spoken = L10n.Design.conditionRemoveNameA11y(
+        name = listOf(kind, name, detail.orEmpty()).filter { it.isNotEmpty() }.joinToString(" ")
+    ).resolve()
     Row(
         modifier = Modifier
             .clearAndSetSemantics {

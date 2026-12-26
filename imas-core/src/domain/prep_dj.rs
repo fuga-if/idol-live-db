@@ -25,6 +25,7 @@
 //! モデルの語り (`talk`) がこれに加わる。事実の行は消さない。
 
 use crate::domain::collection_gap::is_real_live;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::setlist_forecast::{ForecastSongRecord, SetlistForecastRecord};
 use crate::domain::setlist_sections::{numbered_setlist, section_label, ENCORE_LABEL};
 use crate::domain::setlist_shape::{song_position_profile, Phase, SongPositionProfile};
@@ -54,8 +55,8 @@ impl PrepDjSource {
     /// 画面の題・入口の名前。
     pub fn heading(self) -> &'static str {
         match self {
-            Self::Forecast => "予習 DJ",
-            Self::Setlist => "復習 DJ",
+            Self::Forecast => tr("予習 DJ"),
+            Self::Setlist => tr("復習 DJ"),
         }
     }
 }
@@ -72,10 +73,10 @@ pub enum PrepDjPart {
 impl PrepDjPart {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Opening => "開幕",
-            Self::Middle => "中盤",
-            Self::Closing => "終盤",
-            Self::Encore => ENCORE_LABEL,
+            Self::Opening => tr("開幕"),
+            Self::Middle => tr("中盤"),
+            Self::Closing => tr("終盤"),
+            Self::Encore => tr(ENCORE_LABEL),
         }
     }
 
@@ -256,20 +257,20 @@ fn setlist_plan(snap: &Snapshot, show: u32) -> PrepDjPlan {
         if !seen.insert(it.song) {
             continue;
         }
-        tracks.push(track(&snap.songs[it.song as usize], part, format!("{rank} 曲目"), String::new()));
+        tracks.push(track(&snap.songs[it.song as usize], part, trf("{n} 曲目", &[("n", &rank)]), String::new()));
     }
     finish(snap, show, PrepDjSource::Setlist, tracks, String::new(), None, 0)
 }
 
 fn is_encore(section: Option<&str>) -> bool {
-    section_label(section).as_deref() == Some(ENCORE_LABEL)
+    section_label(section).is_some_and(|l| l == ENCORE_LABEL || l == tr(ENCORE_LABEL))
 }
 
 /// 予測の 1 曲の一言: 予測の理由・オリメン・過去の位置。
 pub fn forecast_fact(snap: &Snapshot, pick: &ForecastSongRecord) -> String {
     let mut parts: Vec<String> = pick.reasons.iter().take(2).map(|r| r.label.clone()).collect();
     if let Some(o) = &pick.originals {
-        let line = if o.names_listed { o.label.clone() } else if o.summary.is_empty() { String::new() } else { format!("オリメン {}", o.summary) };
+        let line = if o.names_listed { o.label.clone() } else if o.summary.is_empty() { String::new() } else { trf("オリメン {names}", &[("names", &o.summary)]) };
         if !line.is_empty() {
             parts.push(line);
         }
@@ -286,11 +287,11 @@ pub fn position_fact(p: &SongPositionProfile) -> String {
     if p.performances == 0 {
         return String::new();
     }
-    let mut out = format!("披露 {} 回", p.performances);
+    let mut out = trf("披露 {n} 回", &[("n", &p.performances)]);
     // いちばん目立つ位置を 1 つだけ添える。
-    let spots = [(p.opener, "1 曲目"), (p.encore, ENCORE_LABEL), (p.closer, "最後の曲")];
+    let spots = [(p.opener, tr("1 曲目")), (p.encore, tr(ENCORE_LABEL)), (p.closer, tr("最後の曲"))];
     if let Some((n, name)) = spots.into_iter().filter(|(n, _)| *n >= 2).max_by_key(|(n, _)| *n) {
-        out.push_str(&format!(" · {name} {n} 回"));
+        out.push_str(&trf(" · {name} {n} 回", &[("name", &name), ("n", &n)]));
     }
     out
 }
@@ -327,17 +328,17 @@ pub fn finish(
     }
     let by_model = title.is_some();
     let heading = source.heading();
-    let (verb, from) = match source {
-        PrepDjSource::Forecast => ("予習", if by_model { "予測を元に" } else { "予測の上位から" }),
-        PrepDjSource::Setlist => ("復習", "セトリの順に"),
+    let (title_text, count_text) = match source {
+        PrepDjSource::Forecast => ("{show} の予習", if by_model { "予測を元に {n} 曲" } else { "予測の上位から {n} 曲" }),
+        PrepDjSource::Setlist => ("{show} の復習", "セトリの順に {n} 曲"),
     };
-    let default_title = format!("{} の{verb}", show_title(snap, show));
+    let default_title = trf(title_text, &[("show", &show_title(snap, show))]);
     PrepDjPlan {
         show_id: snap.shows[show as usize].id.clone(),
         heading: heading.to_string(),
         title: title.filter(|t| !t.is_empty()).unwrap_or(default_title),
         source,
-        summary: summary(snap, from, &tracks),
+        summary: summary(snap, count_text, &tracks),
         note,
         tracks,
         by_model,
@@ -346,17 +347,17 @@ pub fn finish(
 }
 
 /// 「予測の上位から 18 曲 · 約 82 分」。長さの分かる曲が半分に満たなければ分は出さない。
-fn summary(snap: &Snapshot, from: &str, tracks: &[PrepDjTrack]) -> String {
+fn summary(snap: &Snapshot, count_text: &'static str, tracks: &[PrepDjTrack]) -> String {
     let durations: Vec<i64> =
         tracks.iter().filter_map(|t| snap.song(&t.song_id)?.duration_sec).filter(|&d| d > 0).collect();
-    let head = format!("{from} {} 曲", tracks.len());
+    let head = trf(count_text, &[("n", &tracks.len())]);
     if durations.is_empty() || durations.len() * 2 < tracks.len() {
         return head;
     }
     // 長さの分からない曲は、分かる曲の平均で埋める。
     let known: i64 = durations.iter().sum();
     let total = known * tracks.len() as i64 / durations.len() as i64;
-    format!("{head} · 約 {} 分", (total + 30) / 60)
+    trf("{head} · 約 {n} 分", &[("head", &head), ("n", &((total + 30) / 60))])
 }
 
 /// 公演の呼び名 (ライブ名 + 公演名。公演名がライブ名と同じ・空ならライブ名だけ)。

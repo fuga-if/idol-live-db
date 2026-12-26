@@ -115,9 +115,9 @@ enum ProducerCardDisplay {
     /// トレカのデザインのステータス (担当の数・参加公演・回収曲。名刺に載せているものだけ)。
     static func stats(_ card: ProducerCard, oshiCount: Int) -> [ImasMeishiFront.Stat] {
         var stats: [ImasMeishiFront.Stat] = []
-        if oshiCount > 0 { stats.append(.init(label: "担当", value: oshiCount.formatted())) }
-        if let shows = card.showCount { stats.append(.init(label: "参加公演", value: shows.formatted())) }
-        if let songs = card.songCount { stats.append(.init(label: "回収曲", value: songs.formatted())) }
+        if oshiCount > 0 { stats.append(.init(label: String(localized: L10n.ProducerCard.oshi), value: oshiCount.formatted())) }
+        if let shows = card.showCount { stats.append(.init(label: String(localized: L10n.ProducerCard.statShows), value: shows.formatted())) }
+        if let songs = card.songCount { stats.append(.init(label: String(localized: L10n.ProducerCard.statSongs), value: songs.formatted())) }
         return stats
     }
 
@@ -152,13 +152,13 @@ enum ProducerCardDisplay {
     static func cells(_ card: ProducerCard, directory: ProducerCardDirectory) -> [ImasBoard.Cell] {
         var cells: [ImasBoard.Cell] = []
         if let shows = card.showCount {
-            cells.append(.init(value: shows.formatted(), unit: "公演", label: "参加公演"))
+            cells.append(.init(value: shows.formatted(), unit: String(localized: L10n.ProducerCard.statShowsUnit), label: String(localized: L10n.ProducerCard.statShows)))
         }
         if let songs = card.songCount {
-            cells.append(.init(value: songs.formatted(), unit: "曲", label: "回収曲"))
+            cells.append(.init(value: songs.formatted(), unit: String(localized: L10n.ProducerCard.statSongsUnit), label: String(localized: L10n.ProducerCard.statSongs)))
         }
         if let id = card.nextShowId, let show = directory.shows[id] {
-            cells.append(.init(value: monthDay(show.date), label: "次の現場"))
+            cells.append(.init(value: monthDay(show.date), label: String(localized: L10n.ProducerCard.statNextShow)))
         }
         return cells
     }
@@ -183,9 +183,9 @@ enum ProducerCardDisplay {
         var parts: [String] = []
         let names = card.oshiIdolIds.compactMap { directory.idols[$0]?.name }
         if let first = names.first {
-            parts.append(names.count > 1 ? "\(first) ほか\(names.count - 1)人" : first)
+            parts.append(names.count > 1 ? String(localized: L10n.ProducerCard.oshiAndOthers(name: first, others: names.count - 1)) : first)
         }
-        if let shows = card.showCount { parts.append("\(shows.formatted()) 公演") }
+        if let shows = card.showCount { parts.append(String(localized: L10n.ProducerCard.statShowsValue(shows: shows.formatted()))) }
         if parts.isEmpty, let link = card.links.first {
             parts.append(cardLinkView(link: link).display)
         }
@@ -205,7 +205,7 @@ enum ProducerCardDisplay {
     /// 自分の QR の裏 (「自分の QR」を選んだとき)。
     static func ownQRBack(_ card: ProducerCard, url: String) -> ImasProducerCard.Back {
         ImasProducerCard.Back(
-            qr: url, qrLabel: "自分の QR コード", note: "読み取ると \(cardQrLinkView(url: url).display) が開きます。",
+            qr: url, qrLabel: String(localized: L10n.ProducerCard.qrOwnCode), note: String(localized: L10n.ProducerCard.qrOpens(url: cardQrLinkView(url: url).display)),
             showCount: card.showCount, songCount: card.songCount, issuedLabel: cardIssuedLabel(issuedOn: card.issuedOn))
     }
 
@@ -248,6 +248,7 @@ enum ProducerCardDisplay {
             sumiInk: cardFace.accentIdolId == nil,
             stickers: stickers,
             stats: showsRecord ? stats(card, oshiCount: oshi.count) : [],
+            title: card.title,
             back: Self.back(card, face: cardFace, payload: payload, qr: back),
             onOpenLink: onOpenLink,
             onOpenOshi: onOpenOshi

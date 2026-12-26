@@ -67,7 +67,7 @@ extension AppDatabase {
             event: Event(
                 id: row["id"],
                 brandId: row["brand_id"],
-                name: row["name"],
+                name: displayName(.event, row["name"]),
                 eventType: row["event_type"],
                 isStreaming: row["is_streaming"] ?? false,
                 isSolo: row["is_solo"] ?? true,

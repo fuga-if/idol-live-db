@@ -25,6 +25,9 @@ import com.fugaif.imaslivedb.data.model.AttendanceType
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
@@ -75,8 +78,8 @@ fun AttendanceSwipeRow(
         leading = listOf(
             ImasSwipeAction(
                 kind = ImasSwipeKind.ATTEND,
-                title = if (current.isEmpty()) "参加を登録"
-                else "${current.joinToString("・") { it.label }}で参加中",
+                title = if (current.isEmpty()) L10n.Components.attendanceAdd.resolve()
+                else L10n.Components.attendanceCurrent(kinds = current.joinToString("・") { it.label }).resolve(),
                 action = { showSheet = true }
             )
         )
@@ -90,7 +93,7 @@ fun AttendanceSwipeRow(
             current = current,
             onToggle = { type, on ->
                 scope.launch {
-                    localWrite("参加の記録") { marks.setAttendance(UserMark.SHOW, showId, type, on) } ?: return@launch
+                    localWrite(L10n.Events.writeAttendance.text()) { marks.setAttendance(UserMark.SHOW, showId, type, on) } ?: return@launch
                     current = marks.attendedTypes(UserMark.SHOW, showId)
                     onChange()
                 }
@@ -98,7 +101,7 @@ fun AttendanceSwipeRow(
             onClear = {
                 showSheet = false
                 scope.launch {
-                    localWrite("参加の記録") { marks.clearAttendance(UserMark.SHOW, showId) } ?: return@launch
+                    localWrite(L10n.Events.writeAttendance.text()) { marks.clearAttendance(UserMark.SHOW, showId) } ?: return@launch
                     current = emptyList()
                     onChange()
                 }
@@ -134,7 +137,7 @@ fun EventAttendanceSwipeRow(
         leading = listOf(
             ImasSwipeAction(
                 kind = ImasSwipeKind.ATTEND,
-                title = "参加を登録",
+                title = L10n.Components.attendanceAdd.resolve(),
                 action = {
                     scope.launch {
                         shows = eventRepository.fetchShows(eventId)
@@ -179,17 +182,17 @@ private fun AttendancePickerSheet(
         ImasFormBackdrop(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(bottom = DS.Space.section)) {
                 Text(
-                    showName ?: "この公演への参加",
+                    showName ?: L10n.Components.attendanceSheetTitle.resolve(),
                     style = ImasType.heading(17.sp, FontWeight.Bold),
                     color = DS.ink,
                     maxLines = 2,
                     modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
                 )
-                ImasListSection(footer = "参加形態を選ぶ (現地と配信のように複数付けられます)") {
+                ImasListSection(footer = L10n.Components.attendanceSheetNote.resolve()) {
                     AttendanceType.options().forEach { type ->
                         val on = type in current
                         ImasSelectableRow(
-                            title = "${type.label}で参加",
+                            title = L10n.Components.attendanceAddKindA11y(kind = type.label).resolve(),
                             isSelected = on,
                             onClick = { onToggle(type, !on) }
                         )
@@ -197,7 +200,7 @@ private fun AttendancePickerSheet(
                 }
                 if (current.isNotEmpty()) {
                     ImasActionRow(
-                        title = "参加を取り消す",
+                        title = L10n.Components.attendanceCancel.resolve(),
                         onClick = onClear,
                         icon = Icons.Filled.Cancel,
                         kind = ImasActionRowKind.DESTRUCTIVE

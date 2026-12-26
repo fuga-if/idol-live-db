@@ -39,6 +39,8 @@ import uniffi.imas_core.planBackupImport
 import java.time.Instant
 import com.fugaif.imaslivedb.data.local.BrandRoleStore
 import com.fugaif.imaslivedb.data.local.VoterAttributesStore
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 /** バックアップ (引き継ぎコード/ファイルエクスポート) で壊れた・改ざんされたデータを検出したときに投げる。 */
 class BackupFormatException(message: String) : Exception(message)
@@ -258,9 +260,9 @@ object BackupExportImportService {
     }
 
     private fun userMessage(e: BackupImportException): String = when (e) {
-        is BackupImportException.MalformedFile -> "壊れたファイルです"
-        is BackupImportException.ChecksumMismatch -> "データが破損しているか改ざんされている可能性があります"
-        is BackupImportException.UnsupportedSchemaVersion -> "新しいバージョンのアプリで作成されたファイルです"
+        is BackupImportException.MalformedFile -> L10n.Errors.backupBroken.text()
+        is BackupImportException.ChecksumMismatch -> L10n.Errors.backupTampered.text()
+        is BackupImportException.UnsupportedSchemaVersion -> L10n.Errors.backupNewerApp.text()
     }
 
     private fun appVersion(context: Context): String = try {

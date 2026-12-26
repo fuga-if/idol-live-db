@@ -16,6 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Vocab
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
@@ -44,7 +47,8 @@ fun eventKindLabel(kind: String): String = Vocab.eventKind(kind)?.shortLabel ?: 
 fun eventTypeLabel(eventType: String): String? = Vocab.eventType(eventType)?.shortLabel
 
 /** 参加状態フィルタの値。コアの EventFilterCriteria.attendanceFilter がそのまま受ける文字列。 */
-private val ATTENDANCE_OPTIONS = listOf("all" to "すべて", "attended" to "参加済み", "not_attended" to "未参加")
+private val ATTENDANCE_OPTIONS: List<Pair<String, String>>
+    get() = listOf("all" to L10n.Songs.filterAll.text(), "attended" to L10n.Events.filterAttended.text(), "not_attended" to L10n.Events.filterNotAttended.text())
 
 /**
  * ライブ一覧のフィルタシート (iOS `EventFilterSheet` の移植)。見た目は DesignSystem の
@@ -114,11 +118,11 @@ fun EventFilterSheet(
                             requireFavorite, requireNote, showEmptyEvents, hideStreaming
                         )
                     },
-                    title = "フィルター"
+                    title = L10n.Community.pickerFilter.resolve()
                 )
 
                 // ブランド (複数選択 = OR。合同ライブは joint_brand_ids 側も見る)
-                ImasListSection(title = "ブランド") {
+                ImasListSection(title = L10n.Events.infoBrand.resolve()) {
                     ImasBrandPicker(
                         brands = brands,
                         selection = brandIds,
@@ -132,11 +136,11 @@ fun EventFilterSheet(
                 // 種別: チップは「表示する種別」を示す (ON = 表示)。内部では除外集合で持つ。
                 // 未知 kind を除外集合に入れないことで、将来 kind が増えても勝手に消えない。
                 ImasListSection(
-                    title = "種別",
+                    title = L10n.Events.editKind.resolve(),
                     footer = if (excludedKinds.isEmpty()) {
-                        "全て表示中"
+                        L10n.Components.filterKindsAll.resolve()
                     } else {
-                        "除外: " + excludedKinds.map(::eventKindLabel).sorted().joinToString(" / ")
+                        L10n.Events.filterExcluded(kind = excludedKinds.map(::eventKindLabel).sorted().joinToString(" / ")).resolve()
                     }
                 ) {
                     ImasChipFlow(
@@ -158,7 +162,7 @@ fun EventFilterSheet(
                 }
 
                 // 参加状態
-                ImasListSection(title = "参加状態") {
+                ImasListSection(title = L10n.Components.filterAttendance.resolve()) {
                     ImasSegmented(
                         labels = ATTENDANCE_OPTIONS.map { it.second },
                         selection = ATTENDANCE_OPTIONS.indexOfFirst { it.first == attendance }.coerceAtLeast(0),
@@ -170,22 +174,22 @@ fun EventFilterSheet(
                 }
 
                 // マイマーク
-                ImasListSection(title = "マイマーク") {
-                    ImasToggleRow(title = "お気に入りのみ", isOn = requireFavorite, onCheckedChange = { requireFavorite = it })
-                    ImasToggleRow(title = "メモがあるライブのみ", isOn = requireNote, onCheckedChange = { requireNote = it })
+                ImasListSection(title = L10n.Songs.filterMyMarks.resolve()) {
+                    ImasToggleRow(title = L10n.Songs.filterFavoriteOnly.resolve(), isOn = requireFavorite, onCheckedChange = { requireFavorite = it })
+                    ImasToggleRow(title = L10n.Events.filterNoteOnly.resolve(), isOn = requireNote, onCheckedChange = { requireNote = it })
                 }
 
                 // 表示設定
-                ImasListSection(title = "表示設定") {
+                ImasListSection(title = L10n.Components.filterDisplay.resolve()) {
                     ImasToggleRow(
-                        title = "セトリ情報がないライブも表示",
-                        subtitle = "公演がまだ登録されていないライブを一覧に出す",
+                        title = L10n.Events.filterShowEmpty.resolve(),
+                        subtitle = L10n.Events.filterShowEmptyDetail.resolve(),
                         isOn = showEmptyEvents,
                         onCheckedChange = { showEmptyEvents = it }
                     )
                     ImasToggleRow(
-                        title = "配信を除く",
-                        subtitle = "配信・番組だけのイベント (公演として開かれていないもの) を一覧から隠す",
+                        title = L10n.Events.filterHideStream.resolve(),
+                        subtitle = L10n.Events.filterHideStreamDetail.resolve(),
                         isOn = hideStreaming,
                         onCheckedChange = { hideStreaming = it }
                     )

@@ -26,6 +26,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::domain::collection_gap::is_real_live;
+use crate::domain::display_language::tr;
 use crate::domain::event_detail_queries::{show_record_at, ShowRecord};
 use crate::domain::event_grouping::is_upcoming_on;
 use crate::domain::event_naming::event_short_name;
@@ -61,10 +62,10 @@ impl PlayFrequency {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Staple => "定番",
-            Self::Sometimes => "ときどき",
-            Self::Rare => "レア",
-            Self::Never => "未披露",
+            Self::Staple => tr("定番"),
+            Self::Sometimes => tr("ときどき"),
+            Self::Rare => tr("レア"),
+            Self::Never => tr("未披露"),
         }
     }
 }

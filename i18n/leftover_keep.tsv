@@ -1,0 +1,441 @@
+# 日本語のまま残すと決めた文字列 (パス・文字列・理由)。* はファイル全部。tools/i18n/leftover.py が読む
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/auth/AuthService.kt	しおりP	DEBUG の見本の名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/auth/AuthService.kt	消しても開けない → 未サインインとして続ける	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/auth/AuthService.kt	認証情報の保存先を開けない → 消さずに開き直す	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/auth/AuthService.kt	開き直しても開けない → 消して開き直す	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/chatgpt/ChatGptPlanService.kt	アプリを前面に戻せない: ${it.message}	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/chatgpt/ChatGptPlanService.kt	鍵の保存先を開けない: ${it.message}	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/core/FuzzySearch.kt	あいまい検索が使えない → 部分一致のみで継続	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/core/SnapshotStoreProvider.kt	DB 未作成のため load をスキップ	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/core/SnapshotStoreProvider.kt	snapshot load 失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/core/SongSearchOnDeviceAi.kt	*	AI への指示文
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/core/TextSearch.kt	一致範囲が引けない → ハイライト無しで継続	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/db/AppDatabase.kt	*	DB へ入れる行 (マイグレーションの SQL)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/image/BulkImageImporter.kt	名前解決に失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/image/CustomImageStore.kt	manifest 書き込み失敗: $entityId	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/image/CustomImageStore.kt	画像のデコードに失敗: $uri	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/image/CustomImageStore.kt	画像の書き出しに失敗: ${destination.name}	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/image/EventBannerStore.kt	バナーの JSON を読めなかった	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/image/EventBannerStore.kt	バナーを取れなかった: $eventId	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/lyrics/LyricsFeature.kt	*	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/producercard/StreetPassService.kt	Android 13 未満の読み取りの知らせ	注釈の引数 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/spotify/SpotifyService.kt	鍵の保存先を開けない: ${it.message}	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/CloudKitSyncEngine.kt	$recordType: recordName を PK に分解できず削除を適用できません 	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/CloudKitSyncEngine.kt	$recordType: 未知のレコードタイプで tombstone ${recordNames.size} 件を破棄	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/CloudKitSyncEngine.kt	${step.recordType}: epoch からの埋め直し完了	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/CloudKitSyncEngine.kt	${step.recordType}: レコードタイプ未作成 → スキップ (${e.serverErrorCode}: ${e.reason})	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/CloudKitSyncEngine.kt	${step.recordType}: 必須キー欠損で ${batch.invalidRecordNames.size} 件スキップ	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/CloudKitSyncEngine.kt	CloudKit API token 未設定 → 同期スキップ (seed/既存DBで継続)	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/SeedImporter.kt	reseed 失敗 (端末のマスタはそのまま)	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/SeedImporter.kt	seed ${if (replace) "reseed" else "import"} 完了: $copied tables	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/SeedImporter.kt	seed asset 無し → skip (CloudKit 同期にフォールバック)	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/sync/SeedImporter.kt	seed import 失敗 (CloudKit 同期にフォールバック)	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/data/version/MinimumVersionGate.kt	更新が必要 current=$currentVersion minimum=$fetched	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/di/AppModule.kt	バックグラウンドの処理が失敗	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/di/AppModule.kt	バックグラウンドの処理が失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/player/AppleMusicLyricsPlayback.kt	アプリ内ブラウザを開けない: ${it.message}	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/components/LyricsLicenseNotice.kt	歌詞は JASRAC・NexTone の許諾を受けて掲載しています。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/designsystem/ImasCardPortrait.kt	ふがP	見本の名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/designsystem/ImasContainers.kt	面	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/designsystem/ImasLayoutAudit.kt	崩れ: ${it.message}	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/EventEditScreen.kt	イベント編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/EventEditScreen.kt	イベント追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/IdolEditScreen.kt	アイドル編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SetlistEditScreen.kt	アンコール	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SetlistEditScreen.kt	セトリ編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SetlistEditScreen.kt	ダブルアンコール	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SetlistEditScreen.kt	本編	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/ShowEditScreen.kt	公演編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/ShowEditScreen.kt	公演追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SongEditScreen.kt	曲を追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SongEditScreen.kt	曲編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SongNoteEditScreen.kt	補足を編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/SongNoteEditScreen.kt	補足を編集 (出典: $trimmedSource)	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/TicketSaleEditScreen.kt	チケット受付削除	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/TicketSaleEditScreen.kt	チケット受付編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/TicketSaleEditScreen.kt	チケット受付追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/VideoEditSheet.kt	参考動画を編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/VideoEditSheet.kt	参考動画を追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/games/QuizShareCard.kt	アイドル当てクイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/games/QuizShareCard.kt	セトリ当てクイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/games/QuizShareCard.kt	ソロ曲クイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/games/QuizShareCard.kt	メンバーカラー合わせ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/games/QuizShareCard.kt	歌詞クイズ（曲名当て）	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/games/QuizShareCard.kt	歌詞クイズ（続きはどれ）	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/games/SongGuessSetupScreen.kt	アイマス楽曲当てクイズ	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/Announcements.kt	*	更新履歴の本文 (日本語だけで書いている)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	Cloudflare Workers: アプリの API 通信先として利用しています。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	Google Sign-In: ログイン認証に利用しています。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	Spotify: 設定で連携した場合だけ、曲名と歌唱者名を検索語として Spotify に送り、あなたの Spotify アカウントにプレイリストを作ったり、あなたの Spotify アプリで曲を鳴らして再生位置を読んだりします。使う Client ID とログインの鍵は端末の中にだけ保存し、このアプリのサーバには送りません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	お題のコメント	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ご意見・不具合報告は GitHub Issue にてご連絡ください。\nhttps://github.com/fuga-if/imas-live-privacy/issues/new\n\n権利者の方からのご連絡はメールでも受け付けています。\ninfo@fugaapp.site	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ほかの推し・ブランド・ファンを下げる書き込み（対立をあおる書き込み）	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	みんなの投票のお題には、投票した人が投票先について「コメント」を書けます。書いたコメントは、表示名と投票先と一緒に公開され、アプリと Web でだれでも読めます。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アイドルマスターシリーズおよび関連するキャラクター・楽曲・ロゴ・イラスト等の著作権・商標権はすべて各権利者に帰属します。本アプリはこれらを無断で使用・複製・配布しません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アカウントおよび投稿データの削除は、設定画面の「アカウントを削除」からいつでも行えます。個別のお問い合わせは GitHub Issue にてご連絡ください。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アカウント情報: コミュニティ機能を利用する場合、Google アカウントによるログインが必要です。投稿したセットリスト・修正提案などのコンテンツはサーバーに保存・公開されます。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アプリの概要	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アプリ設定: デフォルトブランドなどの設定は端末内のみに保存されます。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	キャラクターイラスト: 使用していません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	コミュニティ機能で投稿したコンテンツ（セットリスト報告・修正提案など）は他のユーザーに公開されます。投稿内容に個人情報を含めないようご注意ください。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	コミュニティ機能への投稿（セットリスト情報・修正提案など）は、ユーザー自身の責任において行ってください。投稿コンテンツに起因する問題について、開発者は責任を負いません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	コメントでは、次の書き込みはできません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	サードパーティサービス	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	サービスの変更・停止	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ジャケット画像: 公式配信ストアの正式 API 経由で取得したもののみを表示しています。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	スパムや虚偽情報の投稿	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	データの共有	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ネタバレ・未発表の情報	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	プライバシーに関するお問い合わせ・データ削除依頼は下記 GitHub Issue からお願いします。\nhttps://github.com/fuga-if/imas-live-privacy/issues/new	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ユーザーが投稿したコンテンツはサーバーに保存され、本アプリを利用する他のユーザーに公開されます。投稿することで、当該コンテンツをアプリ内で表示・利用することに同意したものとみなします。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ユーザーの権利	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ユーザー投稿コンテンツ	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	他のユーザーへの嫌がらせ・誹謗中傷	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	他者の著作権・商標権・プライバシーを侵害するコンテンツの投稿	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	以下の行為を禁止します。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	使用している素材について	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	免責・権利表記	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	公式ロゴ: 使用していません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	削除の求め・通報	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	収集するデータ	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	宣伝・URL・連絡先	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	悪口・個人への攻撃	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	投稿された歌詞はすぐに公開されます。上のいずれかに当たるものや、権利者から削除の求めがあったものは、公開後でも予告なく削除します。悪質な場合は、投稿者のアカウントを停止します。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	投稿コンテンツのライセンス	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	掲載内容について権利者の方から削除のご依頼がある場合や、不適切な投稿を見つけた場合は、各歌詞の画面の「この歌詞を報告」または下記の連絡先からお知らせください。確認のうえ、速やかに非公開にします。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	最終更新日: 2026年12月2日	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	最終更新日: 2026年4月23日	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	本アプリのシステムへの不正アクセス・改ざん	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	本アプリは非公式のファン制作アプリです。株式会社バンダイナムコエンターテインメント、株式会社バンダイナムコミュージックライブ、その他アイドルマスターシリーズに関わる権利者とは一切関係ありません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	本アプリ（ImasLiveDB）は、アイドルマスターシリーズのライブ・セットリスト情報を管理・閲覧するための非公式ファンメイドアプリです。株式会社バンダイナムコエンターテインメントをはじめとする権利者とは一切関係ありません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	歌詞: 利用者が CD の歌詞カードなどを見て入力した歌詞を、JASRAC・NexTone の許諾の範囲で掲載しています。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	歌詞の投稿	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	歌詞は、CD の歌詞カードなど公式に発行されたものを見て、自分で入力したものだけを投稿できます。次のものは投稿できません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	歌詞サイトや他のサービスからの、歌詞・データの転載	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	歌詞サイトや他のサービス・アプリから写したり、転載したりした歌詞	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	知的財産権	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	禁止事項	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	端末識別子（UUID）: 端末内にのみ保存される匿名の識別子です。個人情報と紐付けることはありません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	聴き取りによる書き起こし、翻訳、替え歌	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	連絡先	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	運営は、規約に反すると判断したコメントを予告なく隠したり消したりします。3人から通報されたコメントは自動で隠し、運営が確認します。退会すると、書いたコメント・付けた ♥・通報はすべて消えます。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	開発者は予告なくアプリの機能変更・サービス停止を行う場合があります。これによって生じた損害について開発者は責任を負いません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	アイマスDB (https://imas-db.jp/)	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	下田麻美	見本の名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	双海亜美	見本の名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/ShareCardRenderer.kt	アイドルライブDB	端末の画像フォルダの名前 (言語を変えても同じ場所に保存する)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/ShareCardScaffold.kt	#アイドルライブDB	ハッシュタグ
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/YearReportShareCard.kt	♪ #アイドルライブDB	ハッシュタグ
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/sortmaker/SortMakerShareCard.kt	好きなアイドルソート	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/sortmaker/SortMakerShareCard.kt	好きな曲ソート	コアが日本語で組む共有文に渡す名前
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/widget/InfoWidgetData.kt	チケット締切の取得に失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/widget/InfoWidgetData.kt	今日の1曲の取得に失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/widget/InfoWidgetData.kt	次のライブの取得に失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/widget/OshiCatalog.kt	担当画像の候補を読めない	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/widget/WidgetImages.kt	ジャケ写のキャッシュに失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/widget/WidgetImages.kt	ジャケ写の取得に失敗	ログの文 (画面に出ない)
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/widget/WidgetImages.kt	画像の読み込みに失敗: ${file.name}	ログの文 (画面に出ない)
+ImasLiveDB/Database/AppDatabase+UserMarks.swift	*	SQL の中の注
+ImasLiveDB/Database/AppDatabase.swift	*	SQL・ログ・DB の ID
+ImasLiveDB/Database/DatabaseMigrations.swift	*	SQL・ログ・DB の ID
+ImasLiveDB/Database/QueryTypes.swift	すべて	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	リリース日順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	五十音順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	回収済のみ	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	回収率順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	披露回数順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	未回収のみ	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Database/QueryTypes.swift	現地回収回数順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/DesignSystem/Components/ImasContainers.swift	面	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/DesignSystem/Components/ImasMeishi.swift	*	縦書きのための文字の判定表
+ImasLiveDB/DesignSystem/Components/ImasProducerCard.swift	ふがP	見本の名前
+ImasLiveDB/Domain/Ports/TimelineReading.swift	その他	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/Ports/TimelineReading.swift	ライブ	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/Ports/TimelineReading.swift	楽曲	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/Ports/TimelineReading.swift	節目	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	CV名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	アイドル名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	デビュー日	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	五十音順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	体重	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	公式順	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	年齢	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	誕生日	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/IdolListFiltering.swift	身長	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Domain/UseCases/InputLimits.swift	文字	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Models/Announcement.swift	*	更新履歴の本文 (日本語だけで書いている)
+ImasLiveDB/Services/LyricsFeature.swift	*	規約・許諾の表記
+ImasLiveDB/Services/ProducerCard/NearbyCardExchange.swift	P名刺	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/About/AboutView.swift	アイマスDB	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/About/JASRACLicenseNotice.swift	*	規約・許諾の表記
+ImasLiveDB/Views/About/PrivacyPolicyView.swift	*	規約・許諾の表記
+ImasLiveDB/Views/About/TermsOfServiceView.swift	*	規約・許諾の表記
+ImasLiveDB/Views/CallGuideDashboard/CallGuideDashboardViewModel.swift	call_guide_dashboard: 未解決の曲 \(self.droppedCount) 件を非表示	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/Components/CallGuide/CallPalette.swift	*	コールの本文として保存する文字
+ImasLiveDB/Views/Components/CallGuide/PenlightLook.swift	*	コールの本文として保存する文字
+ImasLiveDB/Views/Events/EventEditView.swift	イベント編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/EventEditView.swift	イベント追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/LiveMemo/LiveMemoReviewView.swift	セトリ入力 (ライブ中のメモ)	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	アンコール	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	セトリ編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	ダブルアンコール	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/SetlistEditView.swift	本編	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/ShowEditView.swift	公演編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/ShowEditView.swift	公演追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/TicketSaleEditView.swift	チケット受付削除	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/TicketSaleEditView.swift	チケット受付編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Events/TicketSaleEditView.swift	チケット受付追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Games/QuizShareCard.swift	アイドル当てクイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	セトリ当てクイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	ソロ曲クイズ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	メンバーカラー合わせ	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	歌詞クイズ（曲名当て）	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/QuizShareCard.swift	歌詞クイズ（続きはどれ）	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/Games/SongGuessSetupView.swift	アイマス楽曲当てクイズ	ID・通信の名前・ログ・ほかのサイトの名前
+ImasLiveDB/Views/Idols/IdolEditView.swift	アイドル編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Idols/IdolListView.swift	CV名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Views/Idols/IdolListView.swift	アイドル名	rawValue・純粋な層の値 (画面には displayName を出す)
+ImasLiveDB/Views/MyPage/MyPageView.swift	下田麻美	見本の名前
+ImasLiveDB/Views/MyPage/MyPageView.swift	双海亜美	見本の名前
+ImasLiveDB/Views/MyPage/MyPageViewModel.swift	不明	見本の名前
+ImasLiveDB/Views/Share/DailyPollImageRenderer.swift	*	X に出す日本語の画像
+ImasLiveDB/Views/Share/SetlistShareImages.swift	#アイドルライブDB	ハッシュタグ
+ImasLiveDB/Views/Share/ShareCardScaffold.swift	#アイドルライブDB	ハッシュタグ
+ImasLiveDB/Views/Share/YearReportShareCard.swift	♪ #アイドルライブDB	ハッシュタグ
+ImasLiveDB/Views/Songs/SongEditView.swift	曲を追加	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Songs/SongEditView.swift	曲編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Songs/SongNoteEditSheet.swift	補足を編集	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/Songs/SongNoteEditSheet.swift	補足を編集 (出典: \(trimmedSource))	編集の履歴に送る要約・セトリの区切りの保存値
+ImasLiveDB/Views/SortMaker/SortMakerSession.swift	好きなアイドルソート	コアが日本語で組む共有文に渡す名前
+ImasLiveDB/Views/SortMaker/SortMakerSession.swift	好きな曲ソート	コアが日本語で組む共有文に渡す名前
+ImasLiveDBWidget/InfoWidgets.swift	アイマス サマーライブ 2026	見本の名前
+ImasLiveDBWidget/InfoWidgets.swift	ミリオン 10th アニバーサリー	見本の名前
+ImasLiveDBWidget/OshiImageWidget.swift	アイドル	AppIntent の defaultValue (韓国語はカタログから出る)
+ImasLiveDBWidget/OshiImageWidget.swift	ウィジェットに表示するアイドルを選びます。	AppIntent の defaultValue (韓国語はカタログから出る)
+ImasLiveDBWidget/OshiImageWidget.swift	担当を選ぶ	AppIntent の defaultValue (韓国語はカタログから出る)
+ImasLiveDBWidget/OshiImageWidget.swift	次の画像	AppIntent の defaultValue (韓国語はカタログから出る)
+imas-core/src/domain/ai_actions.rs	DB にある曲の id が 1 つもありません (id は search か resolve の結果から)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	amount は整数の円で	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	applied = 申し込んだ (先着・当日券では買えた)、won = 当選、lost = 落選、none = 記録を消す。当選・落選は抽選のある受付だけ。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	category が語彙にありません: {key}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	date は YYYY-MM-DD、amount は 1 円以上の整数で	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	kind が語彙にありません: {other}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	kind は {} のどれか	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	level は 0 から {steps} まで	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	level は整数で	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	list は events / songs / idols のどれか: {other}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	live = 現地、stream = 配信、live_viewing = ライブビューイング。言われなければ live。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	name が空です	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	on は true か false (真偽値) で	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	oshi_birthday = 担当の誕生日、live_week = ライブの前、ticket = チケットの受付、monday = 月曜のお知らせ。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	screen が語彙にありません: {key}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	status は applied / won / lost / none のどれか: {raw}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	type は live / stream / live_viewing のどれか: {other}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	{key} が空です	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	{kind} の id が DB にありません: {id}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	{label}参加	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	{what}が長すぎます ({max} 字まで)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	{what}は、もう付いています。積まずに、利用者にそう伝える	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	{what}は、付いていません。積まずに、利用者にそう伝える	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	「{list}」という名前のプレイリストが複数あって、どれに足すか決められません。利用者にそう伝える	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	この受付は抽選ではないので、当選・落選は付けられません	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	これからの公演のセトリ予想に、この曲で 1 票入れる・取り消す。サーバに送られ、票の数は他の人にも見える。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	まだ開かれていない公演のセトリには「いいね」できません	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	アイドルかユニットに、利用者だけが見る自分用のタグを付ける。みんなに見える公開タグではない。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	アイドルの id。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	アイドルを利用者の担当にする・外す。端末の中だけの記録。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	アプリの通知を種類ごとにオンオフする。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	タグの名前	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	タグの名前。利用者が言ったとおり。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	チケット受付に、利用者の申込の記録を付ける。受付の id は get_event の ticket_sales にある。端末の中だけの記録で、実際の申込はしない。前の記録は置き換わる。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	プレイリストの名前	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	プレイリストの名前。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	プレイリストを新しく作り、曲を入れる。端末の中に作る (公開はしない)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	メモ	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	メモ。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	メモの文面。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	ライブの円盤 (BD / DVD) を、利用者が持っている印を付ける・外す。円盤の id は get_event の releases にある。端末の中だけの記録。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	ライブ・楽曲・アイドルの一覧を開いて、検索欄に語を入れる。たくさんの結果を利用者が自分で眺めたいときに。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	付けるなら true、外すなら false。省くと true。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	公演 (ライブの 1 日ぶん) に、利用者が参加した記録を付ける・外す。端末の中だけの記録。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	公演の id (shows.id)。ライブ (event) の id ではない。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	公演の id が DB にありません: {id} (ライブの id なら get_event で公演の id を引く)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	公演の id。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	公演の座席 (「アリーナ A3 ブロック 12 列」など) を記録する。空文字で消す。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	公演を端末のカレンダーに予定として足す。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	円。整数。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	円盤の id (get_event の releases の id)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	円盤の id が DB にありません: {id} (get_event の releases から)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	利用者が名前で指したプレイリストに曲を足す。その名前のものが無ければ新しく作る (一覧にそう出る)。同じ名前が複数あると積めない。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	利用者の持ち物の画面を開く。producer_card = 自分の P名刺 (交換・紙に刷る・SNS に貼る画像もここ)、card_case = 名刺入れ (受け取った名刺)、ledger = 収支、playlists = プレイリスト、mastery = 習熟度、favorites = お気に入り、my_predictions = 自分のセトリ予想、my_votes = 自分の投票、my_contributions = 自分の投稿。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	収支 (この趣味に使ったお金の帳簿) に支出を 1 件足す。金額は利用者が言った額だけを使う。DB のチケット価格から勝手に入れない。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	受付の id (get_event の ticket_sales の id)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	受付の id が DB にありません: {id} (get_event の ticket_sales から)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	外すタグの名前。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	対象の id。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	座席	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	座席。利用者が言ったとおり。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	持っている印	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	支払った日 YYYY-MM-DD。言われなければ、公演に紐づくなら公演の日、無ければ今日。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲の id (songs.id) を流す・並べる順に。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲の id が DB にありません: {id}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲の id。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲のとき: history = 披露履歴、lyrics = 歌詞とコール。ほかは空。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲の習熟度 (どれくらい覚えたか) を付ける。段階の番号と名前は指示文にある。0 で未設定に戻す。前の段階は置き換わる。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲をお気に入りに入れる・外す。端末の中だけの記録。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲を続けて流す (Apple Music か Spotify)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲・アイドル・ライブ・公演に、利用者のメモを書く。text は利用者が言った文面をそのまま。空文字で消す。前のメモは上書きされる。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	曲・アイドル・ライブ・公演・ユニットの詳細を開く。歌詞の投稿・コールの編集・修正の依頼のように人が中身を書くことは、ここで画面を開くところまで (曲は section に lyrics)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	検索の語	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	検索欄に入れる語 (曲名・名前・会場など)。空でもよい。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	段階の番号。0 は未設定。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	知らない操作: {other}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	紐づける公演の id。遠征・チケットなど公演にかかった支出のとき。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	終わった公演のセトリの 1 曲に「いいね」を付ける・外す。サーバに送られ、数は他の人にも見える。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	終わった公演のセトリは予想できません	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	自分用のタグを外す。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_actions.rs	費目。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	P 歴の始まり (西暦)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	card が null なら、まだ名刺を作っていない。oshi が空なら、担当はアプリが自動で選んで載せている。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	design が語彙にありません: {key}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	ink は default / sumi / アイドルの id: {id}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	links の kind が語彙にありません: {kind}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	name が空です	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	oshi_idol_ids が空です (担当を載せない名刺は、編集画面で項目を外す)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	since_year は {MIN_SINCE_YEAR} から今年までの西暦で	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	true で、この番で画像の生成で描いた絵 (最後の 1 枚) を、名刺の表そのものにする。先に絵を描いてから、同じ番で積む。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	true で、名刺の X のリンクのアイコンを写真にする。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	true で、素材の背景を切り抜いてから置く (写真から人や物だけを抜く)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	url を渡すなら省いてよい。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	{key} は 1 から {attached} まで (添えられた画像の番号)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	{key}: この発言には画像が添えられていません。画像を添えて頼み直してもらう	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	{what}にする画像の番号 (この発言に添えられた 1 枚目 = 1)。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	{what}は {max} 字までです	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	{} は利用者の担当に入っていないので、名刺に載せられません。担当にするなら set_my_pick を積んで実行してもらい、そのあとで名刺に載せる	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	{} は名刺に載せる担当ではないので、その色では刷れません	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	ひとこと。{} 字まで。空文字で消す。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	まだ名刺が無いので、name (名刺に刷る名前) が要ります。利用者に名前を訊く	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	アイドルの id が DB にありません: {id}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	ハンドル (@ は付けても付けなくてもよい)。Misskey は user@host、web は URL。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	プロフィールの URL。SNS の種類は URL から決まる。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	リンクの形が合いません: {}{}	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	リンクは {max} 本までです	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	写真は photo_image か photo_x_icon のどちらか 1 つ	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	利用者の P名刺 (会場で交換する自分の名刺) を作る・直す。渡した項目だけが変わり、省いた項目は今のまま。添えられた画像を、名刺の写真・自作の名刺の画像・表に置く素材に使える (番号で指す)。いまの名刺と選べるデザインの名前は my_records の producer_card にある。端末の中だけの記録で、交換するまで相手には渡らない。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	刷る色。default = 先頭の担当の色、sumi = 墨一色、アイドルの id = 名刺に載せたその担当の色。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺に X のリンクが無いので、アイコンを取れません。links に X を入れるか、利用者に訊く	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺に刷る名前 (P 名)。{} 字まで。利用者が言ったとおり。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺に載せるリンク ({} 本まで)。渡すと並びごと置き換わるので、残すものも入れる。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺に載せる担当 ({} 人まで、載せる順)。利用者の担当 (my_records の my_picks) の中から。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺に載せる担当は {max} 人までです	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺のデザイン。custom (自作の画像) は face_image と一緒に。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺の表の画像 (face_image / face_generated) を使うなら、design は custom にするか省く	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名刺の表は face_image か face_generated のどちらか 1 つ	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名前	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	名前の横の写真 (顔写真・アイコン)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	変える項目が 1 つもありません	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	素材は合わせて {MAX_CARD_STICKERS} 枚までです (いま {have} 枚)。減らすのは名刺の編集画面で	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	自作の名刺の画像 (名刺の表そのものの絵)	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	自作の画像のデザインは、名刺の表にする画像 (face_image か face_generated) と一緒に頼む	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/ai_producer_card.rs	表に置く素材 (ロゴ・スタンプ・イラスト) として足す画像の番号。素材は合わせて {MAX_CARD_STICKERS} 枚まで。	AI への道具の説明と、AI に返す理由
+imas-core/src/domain/articles.rs	ユニットの成り立ち	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	ライブでの見どころ	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	人物像	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	付ける目安	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	余談	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	使われ方	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	曲の背景	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	概要	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	由来	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	見どころ	共有の記事に保存する本文のひな形
+imas-core/src/domain/articles.rs	関係の深いアイドル	共有の記事に保存する本文のひな形
+imas-core/src/domain/brand_label.rs	シャイニー	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/brand_label.rs	シャニマス	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/brand_label.rs	シンデレラガールズ	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/brand_label.rs	デレマス	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/brand_label.rs	ミリオンライブ	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/brand_label.rs	ミリマス	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/brand_label.rs	学園アイドルマスター	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/brand_label.rs	学園アイマス	検索と照合に使う通称 (画面には出さない)
+imas-core/src/domain/cd_series_picker.rs	が歌ったCD	検索欄に打たれた文の判定
+imas-core/src/domain/cd_series_picker.rs	が歌っているCD	検索欄に打たれた文の判定
+imas-core/src/domain/cd_series_picker.rs	が歌っているＣＤ	検索欄に打たれた文の判定
+imas-core/src/domain/cd_series_picker.rs	が歌ってるCD	検索欄に打たれた文の判定
+imas-core/src/domain/cd_series_picker.rs	の曲が入ったCD	検索欄に打たれた文の判定
+imas-core/src/domain/cd_series_picker.rs	の歌っているCD	検索欄に打たれた文の判定
+imas-core/src/domain/chatgpt_plan.rs	アイドルライブDB	ChatGPT に登録するアプリ名
+imas-core/src/domain/costume_queries.rs	公演	単位の名前 (display_join が文に組む)
+imas-core/src/domain/costume_queries.rs	名	単位の名前 (display_join が文に組む)
+imas-core/src/domain/daily_poll_post.rs	*	X に出す日本語の投稿文と、その組み立てのための語の表
+imas-core/src/domain/detail_tabs.rs	*	Web のタブの見出し (アプリは使わない)
+imas-core/src/domain/display_join.rs	人	呼び出し側が渡す単位の名前
+imas-core/src/domain/display_join.rs	公演	呼び出し側が渡す単位の名前
+imas-core/src/domain/display_join.rs	名	呼び出し側が渡す単位の名前
+imas-core/src/domain/entity_resolution.rs	*	名前を引いた候補の補足 (AI と MCP に渡す文。画面には出さない)
+imas-core/src/domain/event_grouping.rs	{key}年	並べ替えに使う鍵 (画面には訳して返す)
+imas-core/src/domain/event_naming.rs	*	DB のライブ名から落とす作品名
+imas-core/src/domain/gacha.rs	出演部分	公演名との照合
+imas-core/src/domain/idol_facets.rs	*	属性の検索語彙と、AI・Web に渡す属性の文書 (画面に出す見た目の値は idol_appearance が訳す)
+imas-core/src/domain/kana_row.rs	*	よみの行 (並べ替えと目次の鍵)
+imas-core/src/domain/karaoke.rs	*	曲名の突き合わせ用に畳んだ形
+imas-core/src/domain/layout_audit.rs	*	画面の検査の報告 (開発者向け)
+imas-core/src/domain/list_facets.rs	*	Web の絞り込みの選択肢 (アプリは使わない)
+imas-core/src/domain/lyric_penlight.rs	ペンライト	古いアプリ向けにコールの text へ保存する文
+imas-core/src/domain/lyric_penlight.rs	ペンライト: {}	古いアプリ向けにコールの text へ保存する文
+imas-core/src/domain/lyric_submission.rs	唄：	クレジットの行を見分ける語
+imas-core/src/domain/lyric_submission.rs	歌手	クレジットの行を見分ける語
+imas-core/src/domain/lyric_submission.rs	歌：	クレジットの行を見分ける語
+imas-core/src/domain/mirror_ingest.rs	*	サーバーの写し先のログ
+imas-core/src/domain/mirror_load.rs	*	サーバーの写し先のログ
+imas-core/src/domain/notification_plan.rs	sc_園田智代子	アイドルの ID
+imas-core/src/domain/on_this_day.rs	{month}月{d}日は何の日？	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	にて実装	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	ほか{rest}件	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	ほか{}曲	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	・{name}（{}年前）	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	・{}から{}{}	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	・{}の誕生日	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	・「{}」{more}{}{detail}（{}年前）	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	初出	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/on_this_day.rs	発売	X に投稿する共有文と、DB の初出の記録の読み取り
+imas-core/src/domain/profile_sheet.rs	#プロデューサープロフィール #アイドルライブDB	ハッシュタグ
+imas-core/src/domain/schema_plan.rs	*	DB の移行の理由 (開発者のログ)
+imas-core/src/domain/schema_registry.rs	*	DB の表の台帳 (開発者の覚え書き)
+imas-core/src/domain/setlist_share_image.rs	{name} のセトリ\n\n{HASHTAG}	X に投稿する共有文
+imas-core/src/domain/share_text.rs	 ほか{}件	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	 最大{}連続🔥	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	 締切は{}！	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	#imas_みんなの投票	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	#アイドルライブDB	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{base}{combo}\n#イントロドン #アイマス	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{game_display_name}で {points}/{max_points}pt・グレード{}（正解 {correct}/{questions}）でした！ {HASHTAG}	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{label}のお題「{title}」	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{rank}位 {name}\n	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{show_name} のセトリ予想で{}に投票しました！ {HASHTAG}	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{title}の結果	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{}の結果\n\n{POLL_HASHTAG} {HASHTAG}	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	{}の結果が出ました！\n\n{POLL_HASHTAG} {HASHTAG}	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	お題「{poll_title}」で{}に投票しました！\n\n{POLL_HASHTAG} {HASHTAG}	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	お題「{title}」	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	お題「{title}」に投票しよう！{deadline}\n\n{POLL_HASHTAG} {HASHTAG}	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	ほか {} 曲	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	🎵イントロドン パーティ対戦であそんだよ！	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	🎵イントロドン 全曲チャレンジ {}・正答率{percentage}% ({}/{})	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	🎵イントロドンで {}/{} 正解！(正答率{percentage}%)	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/share_text.rs	🎵イントロドン・ラッシュ {}秒で {}問正解！(正答率{percentage}%)	X などに投稿する共有文・ハッシュタグ
+imas-core/src/domain/show_page.rs	公演	DB のライブ名を分ける語尾
+imas-core/src/domain/singer_compact.rs	人	単位の名前 (display_join が文に組む)
+imas-core/src/domain/song_dates.rs	配信開始日	編集の履歴の見出しの名前 (いまは画面に出していない)
+imas-core/src/domain/song_guess.rs	{used}回	X などに投稿する共有文
+imas-core/src/domain/song_guess.rs	曲当て {score}	X などに投稿する共有文
+imas-core/src/domain/song_guess.rs	降参	X などに投稿する共有文
+imas-core/src/domain/song_profile.rs	*	検索の対象にする文字列
+imas-core/src/domain/song_sentence.rs	*	検索欄の日本語の文を読むための語と、押すとそのまま検索する例の文 (札の言葉は訳して出す)
+imas-core/src/domain/spotify.rs	あいどるますたー	曲名の突き合わせ用に畳んだ形
+imas-core/src/domain/spotify.rs	からおけ	曲名の突き合わせ用に畳んだ形
+imas-core/src/domain/store_order.rs	*	店の明細を読むための照合用の語と、収支のメモに保存する文
+imas-core/src/domain/ticket_prices.rs	{} (推定)	家計簿に保存するメモ (記録済みかの判定にも使う)
+imas-core/src/domain/ticket_prices.rs	この公演	いまは使っていない呼び方
+imas-core/src/domain/timeline_chart.rs	*	Web の年表の図 (アプリは使わない)
+imas-core/src/domain/year_report.rs	#P活動報告{year} {HASHTAG}\n{WEB_ORIGIN}/	ハッシュタグ
+imas-core/src/domain/year_report.rs	北海道	都道府県の名前との照合

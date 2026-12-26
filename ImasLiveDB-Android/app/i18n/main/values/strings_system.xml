@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/system.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- system.app.label: ホーム画面のアプリの名前 (Android) -->
+    <string name="system_app_label">アイドルライブDB</string>
+    <!-- system.widget.next_live.description: ウィジェットを選ぶ画面に出る説明 -->
+    <string name="system_widget_next_live_description">次のライブまでの日数を表示します。</string>
+    <!-- system.widget.next_live.label: ウィジェットを選ぶ画面・設定画面に出る名前 -->
+    <string name="system_widget_next_live_label">次のライブ</string>
+    <!-- system.widget.oshi_configure.label: ウィジェットを選ぶ画面・設定画面に出る名前 -->
+    <string name="system_widget_oshi_configure_label">担当を選ぶ</string>
+    <!-- system.widget.oshi_image.description: ウィジェットを選ぶ画面に出る説明 -->
+    <string name="system_widget_oshi_image_description">担当アイドルの取り込んだ画像をホーム画面に出します。タップで次の画像に切り替わります。</string>
+    <!-- system.widget.oshi_image.label: ウィジェットを選ぶ画面・設定画面に出る名前 -->
+    <string name="system_widget_oshi_image_label">担当の画像（タップで切替）</string>
+    <!-- system.widget.oshi_launcher.description: ウィジェットを選ぶ画面に出る説明 -->
+    <string name="system_widget_oshi_launcher_description">担当アイドルの取り込んだ画像をホーム画面に出します。タップするとアプリが開きます。</string>
+    <!-- system.widget.oshi_launcher.label: ウィジェットを選ぶ画面・設定画面に出る名前 -->
+    <string name="system_widget_oshi_launcher_label">担当の画像（タップでアプリ）</string>
+    <!-- system.widget.ticket_deadline.description: ウィジェットを選ぶ画面に出る説明 -->
+    <string name="system_widget_ticket_deadline_description">締切が近いチケットの先行受付を表示します。</string>
+    <!-- system.widget.ticket_deadline.label: ウィジェットを選ぶ画面・設定画面に出る名前 -->
+    <string name="system_widget_ticket_deadline_label">チケット締切</string>
+    <!-- system.widget.today_song.description: ウィジェットを選ぶ画面に出る説明 -->
+    <string name="system_widget_today_song_description">日替わりで1曲をジャケット付きで表示します。</string>
+    <!-- system.widget.today_song.label: ウィジェットを選ぶ画面・設定画面に出る名前 -->
+    <string name="system_widget_today_song_label">今日の1曲</string>
+</resources>

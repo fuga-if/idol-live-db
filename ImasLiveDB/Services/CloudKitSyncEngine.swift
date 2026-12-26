@@ -30,21 +30,21 @@ final class CloudKitSyncEngine: @unchecked Sendable {
         var description: String {
             switch self {
             case .idle:
-                return "待機中"
+                return String(localized: L10n.Models.syncIdle)
             case .syncing(let type):
-                return "\(type)を同期中…"
+                return String(localized: L10n.Models.syncRunning(name: type))
             case .completed(let date):
                 let formatter = DateFormatter()
                 formatter.dateStyle = .short
                 formatter.timeStyle = .short
-                return "最終同期: \(formatter.string(from: date))"
+                return String(localized: L10n.Models.syncLast(date: formatter.string(from: date)))
             case .error(let message):
-                return "エラー: \(message)"
+                return String(localized: L10n.Errors.generic(reason: message))
             }
         }
 
         /// 全件再同期が必要なことを示すエラー状態
-        static let requiresFullResync = SyncState.error("全件再同期が必要です")
+        static let requiresFullResync = SyncState.error(String(localized: L10n.Models.syncFullResyncNeeded))
     }
 
     // MARK: - Properties
@@ -251,13 +251,13 @@ final class CloudKitSyncEngine: @unchecked Sendable {
             let status = try await CloudKitService.shared.accountStatus()
             guard status == .available else {
                 await MainActor.run {
-                    state = .error("iCloudアカウントが利用できません")
+                    state = .error(String(localized: L10n.Errors.syncIcloudUnavailable))
                 }
                 return
             }
         } catch {
             await MainActor.run {
-                state = .error("iCloud状態の確認に失敗: \(error.localizedDescription)")
+                state = .error(String(localized: L10n.Errors.syncIcloudStatus(reason: error.localizedDescription)))
             }
             return
         }
@@ -488,25 +488,25 @@ final class CloudKitSyncEngine: @unchecked Sendable {
                         logger.error("[Sync] CloudKit スキーマ未設定 (\(step.recordType)): \(msg)")
                         await MainActor.run {
                             state = .error(
-                                "スキーマ設定が必要です: CloudKit Dashboard で \(step.recordType) の modifiedAt を QUERYABLE + SORTABLE に設定してください"
+                                String(localized: L10n.Errors.syncSchema(type: step.recordType))
                             )
                         }
                     } else {
                         await MainActor.run {
-                            state = .error("\(step.displayName)の同期に失敗: \(msg)")
+                            state = .error(String(localized: L10n.Errors.syncStepFailed(name: step.displayName, reason: msg)))
                         }
                     }
                     return
                 default:
                     await MainActor.run {
-                        state = .error("\(step.displayName)の同期に失敗: \(ckError.localizedDescription)")
+                        state = .error(String(localized: L10n.Errors.syncStepFailed(name: step.displayName, reason: ckError.localizedDescription)))
                     }
                     return
                 }
             } catch {
                 AppAnalytics.event("sync_error")
                 await MainActor.run {
-                    state = .error("\(step.displayName)の同期に失敗: \(error.localizedDescription)")
+                    state = .error(String(localized: L10n.Errors.syncStepFailed(name: step.displayName, reason: error.localizedDescription)))
                 }
                 return
             }
@@ -520,7 +520,7 @@ final class CloudKitSyncEngine: @unchecked Sendable {
             try database.updateLastSyncDate(lastSyncToSave)
         } catch {
             await MainActor.run {
-                state = .error("同期日時の保存に失敗: \(error.localizedDescription)")
+                state = .error(String(localized: L10n.Errors.syncSaveDate(reason: error.localizedDescription)))
             }
             return
         }

@@ -67,7 +67,7 @@ struct ImasRankingRow: View {
     var sub: String? = nil
     /// 並べ替えの根拠の数。根拠を出さない順位 (自分の並べ替えの結果) は nil。
     var metric: String? = nil
-    var unit: String = "回"
+    var unit: String = String(localized: L10n.Design.unitTimes)
     var seed: String? = nil
     var brand: String? = nil
 

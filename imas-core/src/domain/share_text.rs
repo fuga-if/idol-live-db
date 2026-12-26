@@ -26,6 +26,7 @@ use std::borrow::Cow;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::{is_nfc_quick, IsNormalized, UnicodeNormalization};
 
+use crate::domain::display_language::trf;
 use crate::domain::quiz_generation::QuizGrade;
 
 /// Universal Links を受ける imas-live-api worker のベース URL。
@@ -310,9 +311,9 @@ pub fn lyric_share_lines_label(line_texts: &[String], from_line: u32, to_line: u
     };
     let (a, b) = (shown_no(lo), shown_no(hi));
     if a == b {
-        format!("{a}行目")
+        trf("{n}行目", &[("n", &a)])
     } else {
-        format!("{a}〜{b}行目")
+        trf("{from}〜{to}行目", &[("from", &a), ("to", &b)])
     }
 }
 
@@ -445,8 +446,69 @@ pub fn poll_votes_payload(
 ///
 /// ブランド限定のお題は `scope_brand_names` (候補になるブランドの略称、お題の並び順) を渡すと
 /// 「シャイニーカラーズのお題「〇〇」の結果」と頭にブランドが付く。全ブランド・候補指定のお題は空で渡す。
-pub fn poll_result_share_text(title: &str, scope_brand_names: &[String]) -> String {
-    format!("{}の結果\n\n{POLL_HASHTAG} {HASHTAG}", poll_title_phrase(title, scope_brand_names))
+///
+/// `description` はお題を立てた人の説明文。あれば題の下に「投稿者より：…」と添える。
+pub fn poll_result_share_text(title: &str, description: Option<&str>, scope_brand_names: &[String]) -> String {
+    poll_message(&format!("{}の結果", poll_title_phrase(title, scope_brand_names)), description, false)
+}
+
+/// X の 1 投稿の長さの上限 (重み)。全角は 2、半角は 1 と数える。
+const X_POST_WEIGHT: usize = 280;
+/// X は URL を長さによらず 23 と数える。前の改行 1 つと合わせて 24。
+const X_URL_LINE_WEIGHT: usize = 24;
+/// 説明文の頭に付ける言葉。無いと、シェアした人自身の言葉に読める。
+const POLL_DESCRIPTION_LEAD: &str = "投稿者より：";
+/// 切った説明文に残す長さの下限 (全角 8 字)。これより短くなるなら説明文ごと落とす。
+const POLL_DESCRIPTION_MIN_WEIGHT: usize = 16;
+
+/// X の数え方での文字列の長さ。
+fn x_weight(text: &str) -> usize {
+    text.chars().map(x_char_weight).sum()
+}
+
+fn x_char_weight(c: char) -> usize {
+    match c as u32 {
+        0..=0x10FF | 0x2000..=0x200D | 0x2010..=0x201F | 0x2032..=0x2037 => 1,
+        _ => 2,
+    }
+}
+
+/// お題のシェアの本文。`head` (「お題「…」の結果」など)、説明文、タグの行を空行で分ける。
+///
+/// 説明文は X の 1 投稿に収まるところで「…」と切る。改行は残し、空行と行の前後の空白は詰める
+/// (本文の区切りの空行と紛れるため)。空の説明文は無いものとして扱う。
+fn poll_message(head: &str, description: Option<&str>, has_url: bool) -> String {
+    let tags = format!("{POLL_HASHTAG} {HASHTAG}");
+    let plain = format!("{head}\n\n{tags}");
+    let lines: Vec<&str> =
+        description.unwrap_or_default().lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    if lines.is_empty() {
+        return plain;
+    }
+    let body = lines.join("\n");
+    let used = x_weight(&plain)
+        + x_weight(POLL_DESCRIPTION_LEAD)
+        + "\n\n".len()
+        + if has_url { X_URL_LINE_WEIGHT } else { 0 };
+    let room = X_POST_WEIGHT.saturating_sub(used);
+    let body = if x_weight(&body) <= room {
+        body
+    } else {
+        if room < POLL_DESCRIPTION_MIN_WEIGHT {
+            return plain;
+        }
+        let limit = room - x_char_weight('…');
+        let mut weight = 0;
+        let cut: String = body
+            .chars()
+            .take_while(|c| {
+                weight += x_char_weight(*c);
+                weight <= limit
+            })
+            .collect();
+        format!("{}…", cut.trim_end())
+    };
+    format!("{head}\n\n{POLL_DESCRIPTION_LEAD}{body}\n\n{tags}")
 }
 
 /// ブランド限定のお題の、ブランドの言い方 (「シャイニーカラーズ」「ミリオン・シャイニーカラーズ」)。
@@ -478,29 +540,27 @@ fn poll_title_phrase(title: &str, scope_brand_names: &[String]) -> String {
 /// **終了済みはもう投票できないので誘わず、結果が出たことを伝える。**
 /// 締切は開催中のときだけ載せる。`ends_at_epoch_ms` が `None` なら締切節は落ちる。
 /// `scope_brand_names` はブランド限定のお題のブランドの略称で、終了済みの文面にだけ使う
-/// (誘いの文面は変えない)。
+/// (誘いの文面は変えない)。`description` はお題を立てた人の説明文で、題の下に「投稿者より：…」と添える。
 pub fn poll_invite_payload(
     poll_id: &str,
     title: &str,
+    description: Option<&str>,
     ends_at_epoch_ms: Option<i64>,
     is_active: bool,
     tz_offset_seconds: i32,
     scope_brand_names: &[String],
 ) -> SharePayload {
-    let message = if is_active {
+    let head = if is_active {
         let deadline = ends_at_epoch_ms
             .map(|ms| format!(" 締切は{}！", month_day(ms, tz_offset_seconds)))
             .unwrap_or_default();
-        format!("お題「{title}」に投票しよう！{deadline}\n\n{POLL_HASHTAG} {HASHTAG}")
+        format!("お題「{title}」に投票しよう！{deadline}")
     } else {
         // 結果の知らせは結果の画像の本文とそろえて、ブランド限定ならブランドを頭に付ける。
-        format!(
-            "{}の結果が出ました！\n\n{POLL_HASHTAG} {HASHTAG}",
-            poll_title_phrase(title, scope_brand_names)
-        )
+        format!("{}の結果が出ました！", poll_title_phrase(title, scope_brand_names))
     };
     SharePayload {
-        message,
+        message: poll_message(&head, description, true),
         url: Some(poll_url(poll_id)),
     }
 }
@@ -510,14 +570,23 @@ pub fn poll_invite_payload(
 /// タイムゾーンは呼び出し側が渡した固定オフセットで解決する。夏時間は
 /// 「その瞬間のオフセット」を渡してもらう前提なので、ここでは扱わない。
 pub(crate) fn month_day(epoch_ms: i64, tz_offset_seconds: i32) -> String {
+    local_month_day(epoch_ms, tz_offset_seconds).map(|(m, d)| format!("{m}月{d}日")).unwrap_or_default()
+}
+
+/// [`month_day`] を表示言語で (画像に刷る日付)。投稿文は日本語で組むので [`month_day`] のまま。
+pub(crate) fn month_day_label(epoch_ms: i64, tz_offset_seconds: i32) -> String {
+    local_month_day(epoch_ms, tz_offset_seconds)
+        .map(|(m, d)| trf("{m}月{d}日", &[("m", &m), ("d", &d)]))
+        .unwrap_or_default()
+}
+
+fn local_month_day(epoch_ms: i64, tz_offset_seconds: i32) -> Option<(u32, u32)> {
     use chrono::{DateTime, Datelike, FixedOffset};
     // 表現不能な epoch でだけ None。サーバ由来の締切では到達しない。
     let utc = DateTime::from_timestamp_millis(epoch_ms).unwrap_or(DateTime::UNIX_EPOCH);
-    let Some(offset) = FixedOffset::east_opt(tz_offset_seconds) else {
-        return String::new();
-    };
+    let offset = FixedOffset::east_opt(tz_offset_seconds)?;
     let local = utc.with_timezone(&offset);
-    format!("{}月{}日", local.month(), local.day())
+    Some((local.month(), local.day()))
 }
 
 // ---------------------------------------------------------------------------
@@ -992,7 +1061,7 @@ mod tests {
 
     #[test]
     fn poll_result_share_text_wraps_title() {
-        assert_eq!(poll_result_share_text("ベストソング", &[]), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
+        assert_eq!(poll_result_share_text("ベストソング", None, &[]), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     #[test]
@@ -1066,7 +1135,7 @@ mod tests {
     /// Swift `DateFormatter(dateFormat: "M月d日", locale: ja_JP)` の実測値と一致。
     #[test]
     fn poll_invite_includes_deadline_while_active() {
-        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), true, 9 * 3600, &[]);
+        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), true, 9 * 3600, &[]);
         assert_eq!(
             p.message,
             "お題「ベストソング」に投票しよう！ 締切は9月1日！\n\n#imas_みんなの投票 #アイドルライブDB"
@@ -1076,9 +1145,42 @@ mod tests {
     /// 終了済み (`is_active == false`) は誘わず、結果が出たことを伝える (締切も載せない)。
     #[test]
     fn poll_invite_tells_result_when_finished() {
-        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600, &[]);
+        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, &[]);
         assert_eq!(p.message, "お題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB");
         assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"));
+    }
+
+    /// 立てた人の説明文は題の下に添える。誰の言葉か分かるように「投稿者より：」を付ける。
+    #[test]
+    fn poll_texts_carry_the_description() {
+        assert_eq!(
+            poll_result_share_text("勉強を応援してくれる曲といえば？", Some("試験が近いので作業用BGMにします"), &[]),
+            "お題「勉強を応援してくれる曲といえば？」の結果\n\n投稿者より：試験が近いので作業用BGMにします\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        let p = poll_invite_payload("p1", "ベストソング", Some(" 1行目 \n\n2行目\n"), None, true, 9 * 3600, &[]);
+        assert_eq!(
+            p.message,
+            "お題「ベストソング」に投票しよう！\n\n投稿者より：1行目\n2行目\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        // 空の説明文は無いのと同じ。
+        assert_eq!(poll_result_share_text("ベストソング", Some(" \n "), &[]), poll_result_share_text("ベストソング", None, &[]));
+    }
+
+    /// 長い説明文は X の 1 投稿 (重み 280) に収まるところで切る。リンクの分も数える。
+    #[test]
+    fn poll_description_is_cut_to_fit_one_post() {
+        let long = "あ".repeat(300);
+        let result = poll_result_share_text("ベストソング", Some(&long), &[]);
+        assert!(result.contains("あ…\n\n#imas"));
+        assert!((279..=280).contains(&x_weight(&result)), "{}", x_weight(&result));
+
+        let invite = poll_invite_payload("p1", "ベストソング", Some(&long), Some(1_756_652_400_000), true, 9 * 3600, &[]);
+        let weight = x_weight(&invite.message) + X_URL_LINE_WEIGHT;
+        assert!((279..=280).contains(&weight), "{weight}");
+
+        // 題だけでいっぱいなら説明文ごと落とす。
+        let title = "題".repeat(120);
+        assert_eq!(poll_result_share_text(&title, Some(&long), &[]), poll_result_share_text(&title, None, &[]));
     }
 
     /// ブランド限定のお題の結果は頭にブランドが付く。複数は「・」でつなぎ、空と重複は落とす。
@@ -1086,12 +1188,12 @@ mod tests {
     fn poll_result_text_names_scope_brands() {
         let one = vec!["シャイニーカラーズ".to_string()];
         assert_eq!(
-            poll_result_share_text("夏に聴きたい曲", &one),
+            poll_result_share_text("夏に聴きたい曲", None, &one),
             "シャイニーカラーズのお題「夏に聴きたい曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
         );
         let two = vec!["ミリオン".to_string(), " ".to_string(), "シャイニーカラーズ".to_string(), "ミリオン".to_string()];
         assert_eq!(
-            poll_result_share_text("夏に聴きたい曲", &two),
+            poll_result_share_text("夏に聴きたい曲", None, &two),
             "ミリオン・シャイニーカラーズのお題「夏に聴きたい曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
         );
         assert_eq!(poll_scope_brand_label(&[" ".to_string()]), None);
@@ -1102,7 +1204,7 @@ mod tests {
     fn poll_result_text_skips_brand_already_in_title() {
         let one = vec!["学マス".to_string()];
         assert_eq!(
-            poll_result_share_text("学マスで一番好きな曲", &one),
+            poll_result_share_text("学マスで一番好きな曲", None, &one),
             "お題「学マスで一番好きな曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
         );
     }
@@ -1111,19 +1213,19 @@ mod tests {
     #[test]
     fn poll_invite_names_scope_brands_only_when_finished() {
         let one = vec!["シャイニーカラーズ".to_string()];
-        let done = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600, &one);
+        let done = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, &one);
         assert_eq!(
             done.message,
             "シャイニーカラーズのお題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB"
         );
-        let open = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600, &one);
+        let open = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, &one);
         assert_eq!(open.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     /// 開催中で締切が未知 (一覧で詳細未取得) なら締切節だけ落ちる。
     #[test]
     fn poll_invite_without_deadline_while_active() {
-        let q = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600, &[]);
+        let q = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, &[]);
         assert_eq!(q.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 

@@ -15,10 +15,10 @@ struct AppleMusicSettingsRow: View {
         Group {
             switch status {
             case .authorized:
-                ImasNavRow(title: player.hasAppleMusicSubscription ? "フル尺で鳴らせます" : "Apple Music の契約がありません",
+                ImasNavRow(title: player.hasAppleMusicSubscription ? String(localized: L10n.Mypage.appleMusicReady) : String(localized: L10n.Mypage.appleMusicNoPlan),
                            subtitle: player.hasAppleMusicSubscription
-                               ? "曲を鳴らすと歌詞を追いかけられます"
-                               : "契約するまで、曲は試聴 (30 秒) で鳴ります",
+                               ? String(localized: L10n.Mypage.appleMusicReadyNote)
+                               : String(localized: L10n.Mypage.appleMusicNoPlanNote),
                            systemImage: "music.note", showsChevron: false)
             case .notDetermined:
                 Button {
@@ -27,7 +27,7 @@ struct AppleMusicSettingsRow: View {
                         status = MusicAuthorization.currentStatus
                     }
                 } label: {
-                    ImasNavRow(title: "Apple Music へのアクセスを許可", subtitle: "許可するまで、曲は試聴 (30 秒) で鳴ります",
+                    ImasNavRow(title: String(localized: L10n.Mypage.appleMusicAllow), subtitle: String(localized: L10n.Mypage.appleMusicAllowNote),
                                systemImage: "music.note")
                 }
                 .buttonStyle(.imasRow)
@@ -36,7 +36,7 @@ struct AppleMusicSettingsRow: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    ImasNavRow(title: "設定アプリで Apple Music を許可", subtitle: "許可するまで、曲は試聴 (30 秒) で鳴ります",
+                    ImasNavRow(title: String(localized: L10n.Mypage.appleMusicAllowInSettings), subtitle: String(localized: L10n.Mypage.appleMusicAllowNote),
                                systemImage: "music.note")
                 }
                 .buttonStyle(.imasRow)

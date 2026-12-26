@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.ImasUnit
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasIdolGrid
 import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasUnitCell
@@ -35,7 +37,7 @@ fun IdolGridSection(
                 ImasIdolCell(
                     idol = idol,
                     isPick = false,
-                    metric = badge?.get(idol.id)?.let { "タグ${it}個一致" },
+                    metric = badge?.get(idol.id)?.let { L10n.Units.detailSimilarSharedTags(count = it).resolve() },
                     modifier = Modifier.imasPress { onIdolClick(idol.id) }
                 )
             }
@@ -63,7 +65,7 @@ fun UnitGridSection(
             units.forEach { unit ->
                 ImasUnitCell(
                     unit = unit,
-                    metric = badge?.get(unit.id)?.let { "タグ${it}個一致" },
+                    metric = badge?.get(unit.id)?.let { L10n.Units.detailSimilarSharedTags(count = it).resolve() },
                     modifier = Modifier.imasPress { onUnitClick(unit.id) }
                 )
             }

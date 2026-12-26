@@ -1,1 +1,14 @@
-{}
+{
+ "ev_the_idolmster_msters_of_idol_world_2025": {
+  "banner": "https://cmsapi-frontend.idolmaster-official.jp/sitern/api/idolmaster/Image/get?path=/idolmaster/jp/live-event/1007/2025/07/4JwuUbQHtXBlYd3tWZCm3E3Z30ciof7d.jpeg",
+  "page": "https://idolmaster-official.jp/live_event/idolworld2025/"
+ },
+ "ev_学園アイドルマスター_the_2nd_period_h_i_f選抜試験_セレクション": {
+  "banner": "https://cmsapi-frontend.idolmaster-official.jp/sitern/api/idolmaster/Image/get?path=/idolmaster/jp/live-event/009/2025/11/pKCcOFdI4rf9TmpQUXzU1z1Anub9CSge.jpeg",
+  "page": "https://idolmaster-official.jp/live_event/gkmas_2ndperiod/"
+ },
+ "ev_学園アイドルマスター_the_2nd_period_hatsuboshi_idol_festival": {
+  "banner": "https://cmsapi-frontend.idolmaster-official.jp/sitern/api/idolmaster/Image/get?path=/idolmaster/jp/live-event/009/2025/11/pKCcOFdI4rf9TmpQUXzU1z1Anub9CSge.jpeg",
+  "page": "https://idolmaster-official.jp/live_event/gkmas_2ndperiod/"
+ }
+}

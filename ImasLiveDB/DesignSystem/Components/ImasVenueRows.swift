@@ -351,7 +351,7 @@ struct ImasTicketStack: View {
                 }
             )
             .sensoryFeedback(.selection, trigger: front)
-            .accessibilityAction(named: "次のチケット") {
+            .accessibilityAction(named: String(localized: L10n.Design.ticketNextA11y)) {
                 withAnimation(.imasStandard) { front = (front + 1) % items.count }
             }
         }
@@ -442,7 +442,7 @@ struct ImasIdolHeader<IconAccessory: View>: View {
                             Image(systemName: isPick ? "heart.fill" : "heart")
                                 .font(.imasScaled(20, weight: isPick ? .semibold : .regular))
                                 .symbolEffect(.bounce, value: isPick)
-                            Text("担当").font(.imasCaption2.weight(.heavy))
+                            Text(String(localized: L10n.Common.myPick)).font(.imasCaption2.weight(.heavy))
                         }
                         .foregroundStyle(isPick ? color : DS.ink3)
                         .frame(width: 64)
@@ -451,7 +451,7 @@ struct ImasIdolHeader<IconAccessory: View>: View {
                     }
                     .buttonStyle(.imasPress)
                     .sensoryFeedback(.impact(weight: .medium), trigger: isPick)
-                    .accessibilityLabel(isPick ? "担当から外す" : "担当にする")
+                    .accessibilityLabel(isPick ? String(localized: L10n.Design.markPickOffA11y) : String(localized: L10n.Design.markPickOnA11y))
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -474,7 +474,7 @@ struct ImasIdolHeader<IconAccessory: View>: View {
                 Text(imprint).imasText(.imprint, color: DS.ink2).lineLimit(1)
             }
             .buttonStyle(.imasPress)
-            .accessibilityHint("このブランドのアイドルを見る")
+            .accessibilityHint(String(localized: L10n.Design.brandOpenIdolsA11y))
         } else {
             Text(imprint).imasText(.imprint, color: DS.ink3).lineLimit(1)
         }
@@ -553,7 +553,7 @@ struct ImasIdolCell: View {
         }
         .imasSurfaceEdge(cornerRadius: 10)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([name, isPick ? "担当" : nil, metric].compactMap { $0 }.joined(separator: "、"))
+        .accessibilityLabel([name, isPick ? String(localized: L10n.Common.myPick) : nil, metric].compactMap { $0 }.joined(separator: "、"))
         .accessibilityAddTraits(isSelected == true ? .isSelected : [])
     }
 }
@@ -665,7 +665,7 @@ struct ImasBrandPicker: View {
     @Binding var selection: Set<String>
     var includesAll: Bool = true
     /// 「全部選んでいない」の文言。画面ごとの言葉づかいに合わせて渡せる (既定「すべて」)。
-    var allLabel: String = "すべて"
+    var allLabel: String = String(localized: L10n.Design.all)
     var allowsMultiple: Bool = true
     var layout: Layout = .grid
 

@@ -26,6 +26,7 @@
 //! [`CostumeWear::setlist_item`]: crate::domain::snapshot::CostumeWear::setlist_item
 
 use crate::domain::display_join::join_capped;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Costume, CostumeWear, Snapshot};
 
 /// 衣装 1 着の見出し。一覧・詳細の双方で使う。
@@ -205,7 +206,7 @@ pub fn setlist_item_costumes(snap: &Snapshot, setlist_item_id: &str) -> Vec<Setl
     for e in &mut out {
         e.wearers_label = wearers_label(&e.idol_names);
         e.chip_label = match &e.wearers_label {
-            Some(w) => format!("{}（{w}）", e.costume.name),
+            Some(w) => trf("{label}（{names}）", &[("label", &e.costume.name), ("names", &w)]),
             None => e.costume.name.clone(),
         };
     }
@@ -241,7 +242,7 @@ pub fn costume_shows(snap: &Snapshot, costume_id: &str) -> Vec<CostumeShowRecord
     for e in &mut out {
         e.songs.sort_by_key(|s| s.position);
         let titles: Vec<&str> = e.songs.iter().map(|s| s.title.as_str()).collect();
-        e.songs_label = (!titles.is_empty()).then(|| titles.join("・"));
+        e.songs_label = (!titles.is_empty()).then(|| titles.join(tr("・")));
     }
     out
 }
@@ -310,11 +311,11 @@ fn worn_in_label(snap: &Snapshot, shows: &[u32], positions: &[usize]) -> Option<
         return None;
     }
     if positions.len() == shows.len() && shows.len() >= SHOWS_SHOWN {
-        return Some("全公演".to_string());
+        return Some(tr("全公演").to_string());
     }
     let names: Vec<&str> =
         positions.iter().map(|&p| snap.shows[shows[p] as usize].name.as_str()).collect();
-    join_capped(&names, "・", SHOWS_SHOWN, "公演")
+    join_capped(&names, tr("・"), SHOWS_SHOWN, "公演")
 }
 
 /// 既にある行を鍵で探し、無ければ作って返す。
@@ -401,7 +402,7 @@ fn push_wearer(snap: &Snapshot, wear: &CostumeWear, names: &mut Vec<String>) {
 /// 行ごと出さない方が、衣装名だけが並んで読みやすい。
 fn wearers_label(names: &[String]) -> Option<String> {
     let refs: Vec<&str> = names.iter().map(String::as_str).collect();
-    join_capped(&refs, "・", WEARERS_SHOWN, "名")
+    join_capped(&refs, tr("・"), WEARERS_SHOWN, "名")
 }
 
 #[cfg(test)]

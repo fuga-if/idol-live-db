@@ -13,7 +13,7 @@ import SwiftUI
 /// (取り外すと @State がリセットされる)。
 struct PlaybackElapsedLabel: View {
     /// ラベル見出し ("再生" 等)。
-    var title: String = "再生"
+    var title: String = String(localized: L10n.Introdon.gamePlaying)
     /// 先頭アイコン。
     var systemImage: String = "speaker.wave.2.fill"
     /// 今まさに計測中か。`isPlaying && !isLoading` で渡す想定。
@@ -30,7 +30,7 @@ struct PlaybackElapsedLabel: View {
 
     var body: some View {
         TimelineView(.animation(paused: runStartedAt == nil)) { ctx in
-            Label(String(format: "\(title) %.1f秒", displayed(at: ctx.date)), systemImage: systemImage)
+            Label(String(localized: L10n.Introdon.gameElapsed(label: title, seconds: String(format: "%.1f", displayed(at: ctx.date)))), systemImage: systemImage)
                 .font(font)
                 .foregroundStyle(color)
                 .monospacedDigit()

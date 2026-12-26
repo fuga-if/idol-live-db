@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fugaif.imaslivedb.data.core.NameDisplay
 
 // Named ImasUnit to avoid conflict with kotlin.Unit
 @Entity(tableName = "units")
@@ -31,8 +32,9 @@ data class ImasUnit(
     @ColumnInfo(name = "name_kana")
     val nameKana: String? = null
 ) {
+    /** 別名は日本語の書き方なので、ほかの言語では付けない。 */
     val displayName: String
-        get() = if (nameAlt != null) "$name / $nameAlt" else name
+        get() = if (nameAlt != null && !NameDisplay.isTranslated) "$name / $nameAlt" else name
 }
 
 /**

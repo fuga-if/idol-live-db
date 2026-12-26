@@ -435,7 +435,7 @@ pub fn resolve(snap: &Snapshot, input: &[String], text: &str, ctx: PlanContext<'
             Ok(mut p) if plan.actions.len() < MAX_ACTIONS => {
                 // 同じ支出がこの一覧にもう在れば、2 つ目は選ばないで出す (メモだけ違う二重を防ぐ)。
                 if plan.actions.iter().any(|a| same_expense(&a.action, &p.action)) {
-                    p.title.push_str(" (同じ支出がこの一覧にもあります)");
+                    p.title.push_str(&format!(" ({})", crate::domain::display_language::tr("同じ支出がこの一覧にもあります")));
                     p.preselected = false;
                 }
                 // 外の文を読んだ番の操作は、初めは 1 つも選ばない。

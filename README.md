@@ -31,6 +31,7 @@ iOS / Android ネイティブアプリと、それを支える Cloudflare Worker
 iOS と Android はファイル/コンポーネント構成を意図的に揃えており、片方の変更はもう片方に 1:1 で横展開する運用です。
 
 各コンポーネントの設計方針: [iOS](docs/ARCHITECTURE.md) / [Android](docs/ARCHITECTURE-android.md) / [Worker](docs/ARCHITECTURE-worker.md) / [Web](docs/ARCHITECTURE-web.md) / [MCP](docs/ARCHITECTURE-mcp.md) / [公開データ API](docs/ARCHITECTURE-data-api.md)。データ所在・同期・マイグレーションの共通思想は [iOS 文書のデータ節](docs/ARCHITECTURE.md) と [DATA_PIPELINE.md](docs/DATA_PIPELINE.md)。
+誰の何のためのアプリかは [PRODUCT.md](docs/PRODUCT.md)、守るものと守り方は [SECURITY.md](docs/SECURITY.md)、変えたあとの確かめ方は [verify](.claude/skills/verify/SKILL.md)。
 
 ## LLM から引く (MCP サーバ / CLI)
 

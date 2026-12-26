@@ -35,7 +35,7 @@ struct NotesView: View {
 
     var body: some View {
         List {
-            ImasTabs(labels: ["みんな", "自分"], selection: $tab)
+            ImasTabs(labels: [String(localized: L10n.Notes.listTabEveryone), String(localized: L10n.Notes.listTabMine)], selection: $tab)
                 .listRowBackground(NotePaper.bg)
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
@@ -44,7 +44,7 @@ struct NotesView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(NotePaper.bg)
-        .navigationTitle("ブログ")
+        .navigationTitle(String(localized: L10n.Notes.listTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(NotePaper.bg, for: .navigationBar)
         .toolbar {
@@ -55,7 +55,7 @@ struct NotesView: View {
                 } label: {
                     Image(systemName: "square.and.pencil")
                 }
-                .accessibilityLabel("書く")
+                .accessibilityLabel(String(localized: L10n.Notes.listWrite))
             }
         }
         .refreshable { await load() }
@@ -93,7 +93,7 @@ struct NotesView: View {
         .alert(Self.moderation.reported, isPresented: $showsReported) {
             Button("OK", role: .cancel) {}
         }
-        .imasErrorAlert("開けませんでした", message: $errorMessage)
+        .imasErrorAlert(String(localized: L10n.Notes.listOpenFailed), message: $errorMessage)
         .imasErrorAlert(Self.moderation.deleteFailedTitle, message: $withdrawError)
         .trackScreen("notes")
     }
@@ -103,11 +103,11 @@ struct NotesView: View {
     @ViewBuilder
     private var everyone: some View {
         if isLoading && latest.isEmpty {
-            quietLine("読み込んでいます")
+            quietLine(String(localized: L10n.Notes.listLoading))
         } else if let loadError, latest.isEmpty {
             quietLine(loadError)
         } else if latest.isEmpty {
-            quietLine("まだブログがありません。最初の 1 本を書いてみませんか。")
+            quietLine(String(localized: L10n.Notes.listEmptyEveryone))
         } else {
             ForEach(latest) { item in
                 Button {
@@ -143,20 +143,20 @@ struct NotesView: View {
     @ViewBuilder
     private var own: some View {
         if !AuthService.shared.isSignedIn {
-            ImasSignInPrompt(message: "ブログを書くにはログインが必要です")
+            ImasSignInPrompt(message: String(localized: L10n.Notes.listSignIn))
                 .noteRow()
         } else if isLoading && mine.isEmpty && drafts.isEmpty {
-            quietLine("読み込んでいます")
+            quietLine(String(localized: L10n.Notes.listLoading))
         } else if mine.isEmpty && drafts.isEmpty {
-            quietLine(loadError ?? "書いたブログと下書きがここに並びます。右上から書きはじめられます。")
+            quietLine(loadError ?? String(localized: L10n.Notes.listEmptyMine))
         } else {
             if !drafts.isEmpty {
-                sectionLabel("下書き")
+                sectionLabel(String(localized: L10n.Notes.listDrafts))
                 ForEach(drafts) { d in
                     Button { Task { await open(draft: d) } } label: {
-                        NoteRow(kind: d.kind, title: d.title.isEmpty ? "（題なし）" : d.title,
+                        NoteRow(kind: d.kind, title: d.title.isEmpty ? String(localized: L10n.Notes.listUntitled) : d.title,
                                 preview: d.head.isEmpty ? nil : d.head,
-                                byline: d.noteId == nil ? nil : "公開中のブログの書き直し", date: d.updatedAt)
+                                byline: d.noteId == nil ? nil : String(localized: L10n.Notes.listRewriting), date: d.updatedAt)
                     }
                     .buttonStyle(.plain)
                     .noteRow()
@@ -166,16 +166,16 @@ struct NotesView: View {
                                 await NoteService.deleteDraft(id: d.id)
                                 await load()
                             }
-                        } label: { Label("下書きを消す", systemImage: "trash") }
+                        } label: { Label(String(localized: L10n.Notes.listDeleteDraft), systemImage: "trash") }
                     }
                 }
             }
             if !mine.isEmpty {
-                sectionLabel("公開したブログ")
+                sectionLabel(String(localized: L10n.Notes.listPublished))
                 ForEach(mine) { item in
                     Button { Task { await open(note: item) } } label: {
                         NoteRow(kind: item.kind, title: item.title, preview: item.preview,
-                                byline: item.status == "hidden" ? "通報が集まったため伏せられています" : nil,
+                                byline: item.status == "hidden" ? String(localized: L10n.Notes.listHidden) : nil,
                                 date: item.publishedAt)
                     }
                     .buttonStyle(.plain)
@@ -187,9 +187,9 @@ struct NotesView: View {
                     }
                     .contextMenu {
                         if let url = URL(string: noteWebUrlFor(id: item.id)) {
-                            Button { openURL(url) } label: { Label("ページを見る", systemImage: "safari") }
+                            Button { openURL(url) } label: { Label(String(localized: L10n.Notes.openPage), systemImage: "safari") }
                             ShareLink(item: url, subject: Text(item.title), message: Text(item.title)) {
-                                Label("共有する", systemImage: "square.and.arrow.up")
+                                Label(String(localized: L10n.Notes.share), systemImage: "square.and.arrow.up")
                             }
                         }
                         Button(role: .destructive) { withdrawing = item } label: {
@@ -424,7 +424,7 @@ struct NoteStartSheet: View {
                             NoteShowList(allowsNone: true, groups: true) { choice in
                                 onStart(NoteEditorRequest(kind: option.wire, showIds: choice?.showIds ?? []))
                             }
-                            .navigationTitle("どの公演のレポ？")
+                            .navigationTitle(String(localized: L10n.Notes.reportShowTitle))
                         } label: { kindRow(option) }
                     } else {
                         Button { onStart(NoteEditorRequest(kind: option.wire)) } label: { kindRow(option) }
@@ -433,7 +433,7 @@ struct NoteStartSheet: View {
                 }
             }
             .imasList()
-            .navigationTitle("なにを書く？")
+            .navigationTitle(String(localized: L10n.Notes.startTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
         }
@@ -484,13 +484,13 @@ struct NoteShowList: View {
             if allowsNone {
                 Section {
                     Button { onPick(nil) } label: {
-                        ImasRow(title: "公演を選ばずに書く", leading: .icon("pencil.line"))
+                        ImasRow(title: String(localized: L10n.Notes.reportNoShow), leading: .icon("pencil.line"))
                     }
                     .buttonStyle(.plain)
                 }
             }
             if loaded && candidates.isEmpty {
-                ImasNote("参加を付けた公演で、セトリが入っているものがまだありません。ライブの公演で「参加」を付けると、セトリが入ったあとにここから選べます。")
+                ImasNote(String(localized: L10n.Notes.reportEmpty))
             }
             ForEach(noteShowSections(candidates: candidates, groups: groups, query: query), id: \.self) { section in
                 ImasListSection(section.title) {
@@ -504,7 +504,7 @@ struct NoteShowList: View {
             }
         }
         .imasList()
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "公演を探す")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: L10n.Notes.reportSearch))
         .task {
             candidates = await Self.reportableAttended()
             loaded = true

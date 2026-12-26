@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { configDefaults, defineConfig } from "vitest/config";
@@ -62,7 +63,14 @@ export default defineConfig(async () => {
                 // nodejs_compat は vitest-plugin の要件。本番 Worker には不要なので
                 // wrangler.jsonc は触らず、テスト実行時だけ足す。
                 compatibilityFlags: ["nodejs_compat"],
-                bindings: { TEST_MIGRATIONS: migrations, TEST_D1_SNAPSHOT: d1Snapshot(migrations), P_DESK_INGEST: "off" },
+                bindings: {
+                  TEST_MIGRATIONS: migrations,
+                  TEST_D1_SNAPSHOT: d1Snapshot(migrations),
+                  P_DESK_INGEST: "off",
+                  // ck_schema.ts の型表が CloudKit のスキーマと食い違っていないかを ck_schema_sync.test.ts が
+                  // 突き合わせる (workerd からはファイルを読めないので、ここで渡す)。
+                  CKDB_SCHEMA: fs.readFileSync(path.join(import.meta.dirname, "../tools/cloudkit_schema.ckdb"), "utf8"),
+                },
                 ...(parity ? { d1Databases: ["DB_LEGACY"], r2Buckets: ["NOTE_IMAGES_LEGACY"] } : {}),
               },
             }),

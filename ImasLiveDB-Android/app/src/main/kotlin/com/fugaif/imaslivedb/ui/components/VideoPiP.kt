@@ -49,6 +49,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasWindowGrip
 import com.fugaif.imaslivedb.ui.designsystem.YouTubeInlinePlayer
@@ -268,22 +271,22 @@ fun VideoPiPHost() {
                                 onDragCancel = { drag = Offset.Zero }
                             )
                         }
-                        .semantics { customActions = listOf(CustomAccessibilityAction("大きさを切り替える") { toggleSize(); true }) }
+                        .semantics { customActions = listOf(CustomAccessibilityAction(L10n.Components.videoResizeA11y.text()) { toggleSize(); true }) }
                         .padding(start = DS.sp4, end = DS.sp2),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(DS.sp3)
                 ) {
                     ImasWindowGrip()
                     ImasText(
-                        item.title ?: "参考動画", ImasTextRole.META, color = DS.ink2,
+                        item.title ?: L10n.Components.videoTitle.resolve(), ImasTextRole.META, color = DS.ink2,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                     )
                     ImasIconButton(
-                        icon = Icons.AutoMirrored.Filled.OpenInNew, label = "YouTube で開く",
+                        icon = Icons.AutoMirrored.Filled.OpenInNew, label = L10n.Components.videoOpenYoutube.resolve(),
                         size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.PLAIN, onClick = { open() }
                     )
                     ImasIconButton(
-                        icon = Icons.Filled.Close, label = "小窓を閉じる",
+                        icon = Icons.Filled.Close, label = L10n.Components.videoCloseA11y.resolve(),
                         size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.PLAIN, onClick = { VideoPiP.close() }
                     )
                 }

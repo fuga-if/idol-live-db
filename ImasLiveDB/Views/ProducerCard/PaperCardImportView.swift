@@ -52,18 +52,18 @@ struct PaperCardImportView: View {
                     foundCard
                     if appCard == nil { manualCard }
                     ImasFormCard {
-                        ImasFormLink(label: "受け取った公演", imprint: "SHOW", systemImage: "ticket",
-                                     value: show?.label, placeholder: "公演に紐づけない") { pickingShow = true }
-                        ImasFormTextArea(label: "メモ", text: $memo, prompt: "どこで会ったか・何を話したか")
+                        ImasFormLink(label: String(localized: L10n.ProducerCard.receivedShow), imprint: "SHOW", systemImage: "ticket",
+                                     value: show?.label, placeholder: String(localized: L10n.ProducerCard.receivedShowNone)) { pickingShow = true }
+                        ImasFormTextArea(label: String(localized: L10n.ProducerCard.memo), text: $memo, prompt: String(localized: L10n.ProducerCard.paperMemoPrompt))
                     }
                 }
-                ImasNote("写真は端末の中だけに置きます。文字は読み取らないので、名前は入力してください。")
+                ImasNote(String(localized: L10n.ProducerCard.paperNote))
             }
-            .navigationTitle("紙の名刺")
+            .navigationTitle(String(localized: L10n.ProducerCard.paper))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(canSave: canSave, onCancel: { dismiss() }, onSave: { Task { await save() } }))
-            .imasSavingOverlay(isSaving || isReading, label: isReading ? "QR を探しています" : "保存中")
-            .imasErrorAlert("名刺入れに入れられませんでした", message: $error)
+            .imasSavingOverlay(isSaving || isReading, label: isReading ? String(localized: L10n.ProducerCard.paperReading) : String(localized: L10n.Common.statusSaving))
+            .imasErrorAlert(String(localized: L10n.ProducerCard.caseSaveFailed), message: $error)
             .fullScreenCover(isPresented: $showingCamera) {
                 PaperCardCamera(onFinish: { images in
                     showingCamera = false
@@ -73,7 +73,7 @@ struct PaperCardImportView: View {
                 .ignoresSafeArea()
             }
             .sheet(isPresented: $pickingOshi) {
-                IdolPickerView(title: "担当", mode: .multi, selected: Set(oshiIds)) { picked in
+                IdolPickerView(title: String(localized: L10n.ProducerCard.oshi), mode: .multi, selected: Set(oshiIds)) { picked in
                     // 選んだ順は持てないので、前からいた人を先に、増えた人を後ろに足す。
                     let kept = oshiIds.filter(picked.contains)
                     let added = picked.subtracting(kept).sorted()
@@ -106,7 +106,7 @@ struct PaperCardImportView: View {
 
     private var photoCard: some View {
         ImasFormCard {
-            ImasFormField(label: "表と裏", imprint: "PHOTO") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.paperSides), imprint: "PHOTO") {
                 VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                     if !photos.isEmpty {
                         HStack(alignment: .top, spacing: DS.Space.gap) {
@@ -115,17 +115,17 @@ struct PaperCardImportView: View {
                                     ImasCard(style: .inset, padding: 0) {
                                         Image(uiImage: image).resizable().scaledToFit()
                                     }
-                                    .accessibilityLabel(index == 0 ? "表の写真" : "裏の写真")
+                                    .accessibilityLabel(index == 0 ? String(localized: L10n.ProducerCard.paperFrontA11y) : String(localized: L10n.ProducerCard.paperBackA11y))
                                     if let source = source(at: index) {
                                         Button {
                                             adjusting = CornerDraft(index: index, source: source)
                                         } label: {
-                                            Label("四隅を直す", systemImage: "crop")
+                                            Label(String(localized: L10n.ProducerCard.cornersTitle), systemImage: "crop")
                                                 .imasText(.rowLabel, color: DS.ink)
                                         }
                                         .buttonStyle(.plain)
                                         if source.corners == nil {
-                                            Text("名刺の四隅が見つからないので写真のままです").imasText(.note)
+                                            Text(String(localized: L10n.ProducerCard.paperNoCorners)).imasText(.note)
                                         }
                                     }
                                 }
@@ -134,7 +134,7 @@ struct PaperCardImportView: View {
                     }
                     if PaperCardCamera.isAvailable {
                         Button { showingCamera = true } label: {
-                            Label(photos.isEmpty ? "カメラで撮る" : "撮り直す", systemImage: "camera")
+                            Label(photos.isEmpty ? String(localized: L10n.ProducerCard.paperShoot) : String(localized: L10n.ProducerCard.paperReshoot), systemImage: "camera")
                                 .imasText(.rowLabel, color: DS.ink)
                         }
                         .buttonStyle(.plain)
@@ -152,10 +152,10 @@ struct PaperCardImportView: View {
 
     private var foundCard: some View {
         ImasFormCard {
-            ImasFormField(label: "読み取れたもの", imprint: "FOUND") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.paperFound), imprint: "FOUND") {
                 VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                     if let appCard {
-                        Text("P名刺の QR: \(appCard.card.name)").imasText(.value)
+                        Text(String(localized: L10n.ProducerCard.paperFoundCard(name: appCard.card.name))).imasText(.value)
                     }
                     ForEach(links, id: \.self) { link in
                         let view = cardLinkView(link: link)
@@ -165,7 +165,7 @@ struct PaperCardImportView: View {
                         Text(text).imasText(.note).lineLimit(2)
                     }
                     if appCard == nil, links.isEmpty, otherCodes.isEmpty {
-                        Text("QR は見つかりませんでした").imasText(.note)
+                        Text(String(localized: L10n.ProducerCard.paperNoQr)).imasText(.note)
                     }
                 }
             }
@@ -176,9 +176,9 @@ struct PaperCardImportView: View {
 
     private var manualCard: some View {
         ImasFormCard {
-            ImasFormTextField(label: "名前", imprint: "NAME", text: $name, prompt: "かるたP",
-                              error: name.count > Int(limits.maxNameChars) ? "\(limits.maxNameChars)文字までです" : nil)
-            ImasFormField(label: "担当", imprint: "OSHI") {
+            ImasFormTextField(label: String(localized: L10n.ProducerCard.name), imprint: "NAME", text: $name, prompt: String(localized: L10n.ProducerCard.paperNamePrompt),
+                              error: name.count > Int(limits.maxNameChars) ? String(localized: L10n.ProducerCard.nameTooLong(max: Int(limits.maxNameChars))) : nil)
+            ImasFormField(label: String(localized: L10n.ProducerCard.oshi), imprint: "OSHI") {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     ForEach(oshiIdols) { idol in
                         HStack(spacing: DS.Space.gap) {
@@ -188,7 +188,7 @@ struct PaperCardImportView: View {
                         }
                     }
                     Button { pickingOshi = true } label: {
-                        Label(oshiIdols.isEmpty ? "担当を付ける" : "担当を選び直す", systemImage: "plus")
+                        Label(oshiIdols.isEmpty ? String(localized: L10n.ProducerCard.paperAddOshi) : String(localized: L10n.ProducerCard.paperChangeOshi), systemImage: "plus")
                             .imasText(.rowLabel, color: DS.ink)
                     }
                     .buttonStyle(.plain)
@@ -349,9 +349,9 @@ struct PaperCardCornerSheet: View {
         NavigationStack {
             ImasFormPage {
                 ImasCornerAdjuster(image: image, corners: $corners)
-                ImasNote("丸い取っ手を名刺の四隅に合わせると、真上から撮ったように平らにして切り抜きます。")
+                ImasNote(String(localized: L10n.ProducerCard.cornersNote))
             }
-            .navigationTitle("四隅を直す")
+            .navigationTitle(String(localized: L10n.ProducerCard.cornersTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(onCancel: { dismiss() }, onSave: {
                 onDone(corners)
@@ -364,7 +364,7 @@ struct PaperCardCornerSheet: View {
 /// 写真から選ぶボタンの文言 (PhotosPicker の label は MainActor の外で組まれるので View に包む)。
 private struct PaperCardPickLabel: View {
     var body: some View {
-        Label("写真から選ぶ", systemImage: "photo.on.rectangle")
+        Label(String(localized: L10n.ProducerCard.paperPickPhoto), systemImage: "photo.on.rectangle")
             .imasText(.rowLabel, color: DS.ink)
     }
 }

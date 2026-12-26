@@ -1,0 +1,204 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "ホーム画面のアプリの名前 (iPhone) (system.app.name, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルライブDB"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 라이브 DB"
+          }
+        }
+      }
+    },
+    "NSAppleMusicUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.apple_music, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲のジャケット写真の表示とプレビュー再生に使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡의 재킷 사진을 표시하고 미리듣기를 재생할 때 사용합니다"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.bluetooth, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺のすれちがいモードで、近くでオンにしている人と名刺を交換するために使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함의 엇갈림 모드에서, 가까이에서 이 모드를 켜 둔 사람과 명함을 교환하기 위해 사용합니다"
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.calendar_read, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お手持ちのカレンダーの予定をアプリ内のスケジュールに重ねて表示するために使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 중인 캘린더의 일정을 앱의 스케줄에 겹쳐 표시하기 위해 사용합니다"
+          }
+        }
+      }
+    },
+    "NSCalendarsWriteOnlyAccessUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.calendar_add, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブの予定をカレンダーに追加するために使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 일정을 캘린더에 추가하기 위해 사용합니다"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.camera, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットリストの写真から曲名を読み取るときと、P名刺の QR や紙の名刺を読み取るときに使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 사진에서 곡명을 읽을 때와 P 명함의 QR이나 종이 명함을 읽을 때 사용합니다"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.local_network, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺を交換するとき、近くの iPhone に担当の画像を直接送るために使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함을 교환할 때 가까이 있는 iPhone에 담당 아이돌의 이미지를 직접 보내기 위해 사용합니다"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.microphone, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イントロドンで曲名を音声で答えるときと、カラオケモードで鳴っている曲のどこを歌っているかを聞き取るときに使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인트로돈에서 곡명을 음성으로 답할 때와, 노래방 모드에서 재생 중인 곡의 어느 부분인지 알아들을 때 사용합니다"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.photo_library_add, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ティアー表やセトリの画像を写真に保存します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어표나 세트리스트 이미지를 사진에 저장합니다"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.photo_library, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットリストの写真を選択してOCRで曲名を認識します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 사진을 선택해 곡명을 문자 인식(OCR)으로 읽습니다"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "comment" : "権限を求める OS の画面に出る理由 (system.permission.speech, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発声した曲名をテキスト化してクイズに回答するために使用します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말한 곡명을 글자로 바꿔 퀴즈에 답하기 위해 사용합니다"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

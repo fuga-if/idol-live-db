@@ -13,18 +13,18 @@ struct MyContributionsView: View {
 
     var body: some View {
         ImasPage {
-            ImasStatTile(systemImage: "square.and.pencil", value: "\(badges?.editCount ?? 0)", unit: "件",
-                         label: "コミュニティへの投稿累計")
+            ImasStatTile(systemImage: "square.and.pencil", value: "\(badges?.editCount ?? 0)", unit: String(localized: L10n.Mypage.unitItems),
+                         label: String(localized: L10n.Mypage.contributionsTotal))
 
             feedbackSections
 
             if !breakdown.isEmpty {
-                ImasSection("内訳", style: .small,
-                            footer: "1 回の編集がいくつもの種類にまたがるときは、それぞれに数えます。") {
+                ImasSection(String(localized: L10n.Mypage.contributionsBreakdown), style: .small,
+                            footer: String(localized: L10n.Mypage.contributionsBreakdownNote)) {
                     ImasStatGrid(columns: 2) {
                         ForEach(breakdown, id: \.type) { item in
                             ImasStatTile(systemImage: EditFeedFormat.recordTypeIcon(item.type), value: "\(item.count)",
-                                         unit: "件", label: EditFeedFormat.recordTypeLabel(item.type))
+                                         unit: String(localized: L10n.Mypage.unitItems), label: EditFeedFormat.recordTypeLabel(item.type))
                         }
                     }
                 }
@@ -36,14 +36,14 @@ struct MyContributionsView: View {
                 MyEditsView()
             } label: {
                 ImasEntryCard(systemImage: "arrow.uturn.backward.circle",
-                              title: "自分の編集を確認・取り消す",
-                              preview: "ライブ・楽曲・セトリの編集履歴")
+                              title: String(localized: L10n.Mypage.contributionsOpenEdits),
+                              preview: String(localized: L10n.Mypage.contributionsOpenEditsNote))
             }
             .buttonStyle(.plain)
 
-            ImasNote("アプリから入れた編集の件数です。取り消された編集も数えます。")
+            ImasNote(String(localized: L10n.Mypage.contributionsTotalNote))
         }
-        .navigationTitle("マイ投稿")
+        .navigationTitle(String(localized: L10n.Mypage.contributionsTitle))
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("my_contributions")
         .task {
@@ -71,15 +71,15 @@ struct MyContributionsView: View {
     private var feedbackSections: some View {
         if let feedback = feedbackStore.feedback {
             if let lyrics = feedback.lyrics, !lyrics.published.isEmpty {
-                ImasSection("公開された歌詞", style: .small,
-                            footer: "あなたの投稿で公開された歌詞と、いまの「ここ好き」の数です。") {
+                ImasSection(String(localized: L10n.Mypage.contributionsLyrics), style: .small,
+                            footer: String(localized: L10n.Mypage.contributionsLyricsNote)) {
                     ImasCardList {
                         ForEach(Array(lyrics.published.enumerated()), id: \.element.id) { index, item in
                             if index > 0 { ImasRowDivider() }
                             ImasRecordRow(
                                 systemImage: "text.quote", tone: .themed,
-                                title: lyricSongTitles[item.songId] ?? "曲",
-                                subtitle: "ここ好き \(item.likeCount)",
+                                title: lyricSongTitles[item.songId] ?? String(localized: L10n.Mypage.favoritesSongs),
+                                subtitle: String(localized: L10n.Mypage.contributionsLineLikes(number: item.likeCount)),
                                 badges: item.isNew ? [ImasBadgeSpec(text: "NEW", kind: .new)] : []
                             )
                         }
@@ -87,13 +87,13 @@ struct MyContributionsView: View {
                 }
             }
             if feedback.setlistReach.viewers > 0 {
-                ImasSection("先週の反響", style: .small,
-                            footer: "あなたが入れたセトリの公演ページを見た人の数です。公演ごとに 1 人 1 回で数え、いくつも見た人はその数だけ数えます (のべ人数)。") {
+                ImasSection(String(localized: L10n.Mypage.contributionsLastWeek), style: .small,
+                            footer: String(localized: L10n.Mypage.contributionsLastWeekNote)) {
                     ImasStatGrid(columns: 2) {
-                        ImasStatTile(systemImage: "eye.fill", value: "\(feedback.setlistReach.viewers)", unit: "人",
-                                     label: "セトリを見た人 (のべ)")
-                        ImasStatTile(systemImage: "music.note.list", value: "\(feedback.setlistReach.shows)", unit: "公演",
-                                     label: "見られた公演")
+                        ImasStatTile(systemImage: "eye.fill", value: "\(feedback.setlistReach.viewers)", unit: String(localized: L10n.Mypage.unitPeople),
+                                     label: String(localized: L10n.Mypage.contributionsViewers))
+                        ImasStatTile(systemImage: "music.note.list", value: "\(feedback.setlistReach.shows)", unit: String(localized: L10n.Mypage.unitShows),
+                                     label: String(localized: L10n.Mypage.contributionsViewedShows))
                     }
                 }
             }
@@ -101,7 +101,7 @@ struct MyContributionsView: View {
                 let times = EditFeedFormat.relativeTimes(feedback.goods.map {
                     ($0.batchId, Date(timeIntervalSince1970: TimeInterval($0.latestGoodAt) / 1000))
                 })
-                ImasSection("届いた Good", style: .small) {
+                ImasSection(String(localized: L10n.Mypage.contributionsGoods), style: .small) {
                     ImasCardList {
                         ForEach(Array(feedback.goods.enumerated()), id: \.element.id) { index, good in
                             if index > 0 { ImasRowDivider() }

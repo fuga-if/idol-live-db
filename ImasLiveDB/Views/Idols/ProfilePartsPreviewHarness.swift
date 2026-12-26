@@ -38,8 +38,8 @@ struct ProfilePartsPreviewHarness: View {
         }
         .task {
             let env = ProcessInfo.processInfo.environment
-            let idolName = env["PREVIEW_IDOL"] ?? "三峰結華"
-            let unitName = env["PREVIEW_UNIT"] ?? "アンティーカ"
+            let idolName = displayName(.idol, env["PREVIEW_IDOL"] ?? "三峰結華")
+            let unitName = displayName(.unit, env["PREVIEW_UNIT"] ?? "アンティーカ")
             idol = try? await AppContainer.shared.idolReading.searchIdols(query: idolName, limit: 5).first { $0.name == idolName }
             unit = try? await AppContainer.shared.unitReading.allUnits().first { $0.name == unitName }
         }

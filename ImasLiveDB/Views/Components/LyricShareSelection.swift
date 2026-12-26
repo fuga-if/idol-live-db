@@ -34,5 +34,5 @@ struct LyricShareSelection: Equatable {
     }
 
     /// 帯の下段。1 行だけのうちは広げ方を案内する (見ただけでは分からない)。
-    var note: String { isSingleLine ? "ほかの行をタップで範囲を広げる" : "この部分へのリンク" }
+    var note: String { isSingleLine ? String(localized: L10n.Songs.lyricsTabShareMore) : String(localized: L10n.Songs.lyricsTabShareLink) }
 }

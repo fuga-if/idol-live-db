@@ -49,6 +49,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
@@ -92,7 +95,7 @@ fun Modifier.imasLyricFocused(isFocused: Boolean, seed: String?, brand: String?)
     val accent = imasThemeForBrand(seed, brand).accent
     val isDark = DS.bg.luminance() < 0.5f
     return this
-        .semantics { stateDescription = "クイズで出題された行" }
+        .semantics { stateDescription = L10n.Songs.lyricsTabQuizLineA11y.text() }
         .clip(RoundedCornerShape(DS.rSM))
         .background(accent.copy(alpha = if (isDark) 0.24f else 0.14f))
         .drawBehind {
@@ -109,7 +112,7 @@ fun Modifier.imasLyricFocused(isFocused: Boolean, seed: String?, brand: String?)
 @Composable
 fun ImasLyricFocusCaption(seed: String?, brand: String?, modifier: Modifier = Modifier) {
     ImasNote(
-        "クイズで出題された箇所", modifier = modifier.padding(top = DS.sp2, bottom = DS.sp1),
+        L10n.Songs.lyricsTabQuizPart.resolve(), modifier = modifier.padding(top = DS.sp2, bottom = DS.sp1),
         icon = Icons.Filled.FormatQuote, color = imasThemeForBrand(seed, brand).chipText
     )
 }
@@ -136,7 +139,7 @@ fun ImasLyricShareBar(
     brand: String?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    note: String = "この部分へのリンク",
+    note: String = L10n.Design.lyricShareNote.resolve(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -160,7 +163,7 @@ fun ImasLyricShareBar(
             .background(DS.surface)
             .border(1.dp, DS.sep, shape)
             .padding(start = DS.sp4, end = DS.sp2, top = DS.sp3, bottom = DS.sp3)
-            .semantics { paneTitle = "選んだ歌詞の共有" },
+            .semantics { paneTitle = L10n.Design.lyricShareA11y.text() },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DS.sp3),
     ) {
@@ -174,28 +177,28 @@ fun ImasLyricShareBar(
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
             ImasText(linesLabel, ImasTextRole.ROW_TITLE)
-            AnimatedContent(targetState = if (showsCopied) "リンクをコピーしました" else note, label = "lyricShareNote") {
+            AnimatedContent(targetState = if (showsCopied) L10n.Design.lyricShareCopied.resolve() else note, label = "lyricShareNote") {
                 ImasText(it, ImasTextRole.META, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
         ImasIconButton(
-            icon = Icons.Filled.Share, label = "この部分へのリンクを共有",
+            icon = Icons.Filled.Share, label = L10n.Design.lyricShareShareA11y.resolve(),
             style = ImasIconButtonStyle.FILLED,
             onClick = { SocialShare.shareText(context, url) },
         )
         ImasIconButton(
             icon = if (showsCopied) Icons.Filled.Check else Icons.Filled.ContentCopy,
-            label = "この部分へのリンクをコピー",
+            label = L10n.Design.lyricShareCopyA11y.resolve(),
             onClick = {
                 // URL だけを載せる (本文は載せない)。
                 clipboard.setText(AnnotatedString(url))
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                view.announceForAccessibility("リンクをコピーしました")
+                view.announceForAccessibility(L10n.Design.lyricShareCopied.text())
                 copiedToken++
             },
         )
         ImasIconButton(
-            icon = Icons.Filled.Close, label = "選択を解除",
+            icon = Icons.Filled.Close, label = L10n.Design.lyricShareClearA11y.resolve(),
             size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.PLAIN,
             onClick = onClose,
         )

@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
@@ -64,7 +66,7 @@ fun ImasLikeButton(
         Box(
             Modifier
                 .sizeIn(minWidth = DS.Size.touch, minHeight = DS.Size.chip)
-                .clearAndSetSemantics { contentDescription = if (isOn) "Good を取り消す" else "この曲が良かった" }
+                .clearAndSetSemantics { contentDescription = if (isOn) L10n.Design.goodOffA11y.text() else L10n.Design.goodOnA11y.text() }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

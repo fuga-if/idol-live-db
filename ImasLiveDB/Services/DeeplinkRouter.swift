@@ -81,9 +81,9 @@ enum DeeplinkRouter {
     static func destination(for link: Deeplink, database: AppDatabase) throws -> DetailDestination? {
         switch link {
         case .event(let id):
-            return try database.fetchEvent(id: id).map(DetailDestination.event)
+            return try database.fetchEvent(id: id).map { DetailDestination.event($0.withDisplayName()) }
         case .show(let id):
-            return try database.fetchShow(id: id).map(DetailDestination.show)
+            return try database.fetchShow(id: id).map { DetailDestination.show($0.withDisplayName()) }
         case .poll(let id):
             // お題は API 側にしか存在しないので local 解決はしない。存在しない ID は
             // PollDetailView 側が「読み込みに失敗しました」を出す。

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/notes.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- notes.editor.chars: 書いた文字数 (書式済み) -->
+    <string name="notes_editor_chars">%1$s 字</string>
+    <!-- notes.editor.close_keyboard: ブログ -->
+    <string name="notes_editor_close_keyboard">キーボードを閉じる</string>
+    <!-- notes.editor.draft: 保存の状態 -->
+    <string name="notes_editor_draft">下書き</string>
+    <!-- notes.editor.forked: ほかの端末で同じ下書きが変わっていたとき -->
+    <string name="notes_editor_forked">下書きを分けました</string>
+    <!-- notes.editor.insert: ブログ -->
+    <string name="notes_editor_insert">差し込む</string>
+    <!-- notes.editor.kind.a11y: ブログ -->
+    <string name="notes_editor_kind_a11y">種類 %1$s</string>
+    <!-- notes.editor.link: ブログ -->
+    <string name="notes_editor_link">リンク</string>
+    <!-- notes.editor.move_down: 選んだ差し込みを下へ動かす -->
+    <string name="notes_editor_move_down">下へ</string>
+    <!-- notes.editor.move_up: 選んだ差し込みを上へ動かす -->
+    <string name="notes_editor_move_up">上へ</string>
+    <!-- notes.editor.previewing: ブログ -->
+    <string name="notes_editor_previewing">プレビュー · まだ公開していません</string>
+    <!-- notes.editor.publish_failed: ブログ -->
+    <string name="notes_editor_publish_failed">公開できませんでした</string>
+    <!-- notes.editor.publishing: 公開の処理をしている間 -->
+    <string name="notes_editor_publishing">公開中</string>
+    <!-- notes.editor.redo: 取り消しをやり直すボタンの読み上げ -->
+    <string name="notes_editor_redo">進む</string>
+    <!-- notes.editor.save_failed.discard: ブログ -->
+    <string name="notes_editor_save_failed_discard">保存せずに閉じる</string>
+    <!-- notes.editor.save_failed.message: ブログ -->
+    <string name="notes_editor_save_failed_message">閉じると書いたものが消えます。電波のよいところで、もう一度閉じてください。</string>
+    <!-- notes.editor.save_failed.title: ブログ -->
+    <string name="notes_editor_save_failed_title">下書きに保存できませんでした</string>
+    <!-- notes.editor.saved: 保存の状態 -->
+    <string name="notes_editor_saved">下書きに保存しました</string>
+    <!-- notes.editor.saving: 保存の状態 -->
+    <string name="notes_editor_saving">保存しています</string>
+    <!-- notes.editor.undo: 1 つ前の状態に戻すボタンの読み上げ -->
+    <string name="notes_editor_undo">戻る</string>
+    <!-- notes.editor.unlink: ブログ -->
+    <string name="notes_editor_unlink">リンクを外す</string>
+    <!-- notes.editor.web_title: ブログ -->
+    <string name="notes_editor_web_title">画像やページを差し込む</string>
+    <!-- notes.editor.write_below: ブログ -->
+    <string name="notes_editor_write_below">下に書く</string>
+    <!-- notes.format.bold: ブログ -->
+    <string name="notes_format_bold">太字</string>
+    <!-- notes.insert.idol: 差し込むもの・選ぶ画面の題 -->
+    <string name="notes_insert_idol">アイドル</string>
+    <!-- notes.insert.lyrics: 差し込むもの -->
+    <string name="notes_insert_lyrics">歌詞の引用</string>
+    <!-- notes.insert.lyrics_title: 曲を選ぶ画面の題 -->
+    <string name="notes_insert_lyrics_title">歌詞を引用する曲</string>
+    <!-- notes.insert.setlist: 差し込むもの -->
+    <string name="notes_insert_setlist">セトリの曲</string>
+    <!-- notes.insert.setlist_title: 公演を選ぶ画面の題 -->
+    <string name="notes_insert_setlist_title">どの公演の曲？</string>
+    <!-- notes.insert.song: 差し込むもの -->
+    <string name="notes_insert_song">曲</string>
+    <!-- notes.insert.song_title: 曲を選ぶ画面の題 -->
+    <string name="notes_insert_song_title">曲を差し込む</string>
+    <!-- notes.insert.unit: 差し込むもの・選ぶ画面の題 -->
+    <string name="notes_insert_unit">ユニット</string>
+    <!-- notes.insert.url: 差し込むもの -->
+    <string name="notes_insert_url">ページ・画像の URL</string>
+    <!-- notes.list.delete_draft: ブログ -->
+    <string name="notes_list_delete_draft">下書きを消す</string>
+    <!-- notes.list.empty_everyone: ブログ -->
+    <string name="notes_list_empty_everyone">まだブログがありません。最初の 1 本を書いてみませんか。</string>
+    <!-- notes.list.empty_mine: ブログ -->
+    <string name="notes_list_empty_mine">書いたブログと下書きがここに並びます。右上から書きはじめられます。</string>
+    <!-- notes.list.hidden: ブログ -->
+    <string name="notes_list_hidden">通報が集まったため伏せられています</string>
+    <!-- notes.list.loading: ブログ -->
+    <string name="notes_list_loading">読み込んでいます</string>
+    <!-- notes.list.open_failed: ブログ -->
+    <string name="notes_list_open_failed">開けませんでした</string>
+    <!-- notes.list.published: 見出し -->
+    <string name="notes_list_published">公開したブログ</string>
+    <!-- notes.list.rewriting: ブログ -->
+    <string name="notes_list_rewriting">公開中のブログの書き直し</string>
+    <!-- notes.list.sign_in: ブログ -->
+    <string name="notes_list_sign_in">ブログを書くにはログインが必要です</string>
+    <!-- notes.list.sign_in_or_report: ログインしていないとき -->
+    <string name="notes_list_sign_in_or_report">ブログを書く・通報するにはログインが必要です。</string>
+    <!-- notes.list.tab_everyone: 切り替え (みんな / 自分) -->
+    <string name="notes_list_tab_everyone">みんな</string>
+    <!-- notes.list.tab_mine: 切り替え (みんな / 自分) -->
+    <string name="notes_list_tab_mine">自分</string>
+    <!-- notes.list.title: ブログ -->
+    <string name="notes_list_title">ブログ</string>
+    <!-- notes.list.untitled: ブログ -->
+    <string name="notes_list_untitled">（題なし）</string>
+    <!-- notes.list.write: ボタンの読み上げ -->
+    <string name="notes_list_write">書く</string>
+    <!-- notes.lyrics.empty.message: ブログ -->
+    <string name="notes_lyrics_empty_message">この曲は歌詞が登録されていないので、引用できません。</string>
+    <!-- notes.lyrics.empty.title: ブログ -->
+    <string name="notes_lyrics_empty_title">歌詞がまだありません</string>
+    <!-- notes.lyrics.failed.message: ブログ -->
+    <string name="notes_lyrics_failed_message">電波のよいところで、もう一度開いてください。</string>
+    <!-- notes.lyrics.failed.title: ブログ -->
+    <string name="notes_lyrics_failed_title">歌詞を読み込めませんでした</string>
+    <!-- notes.lyrics.loading: ブログ -->
+    <string name="notes_lyrics_loading">歌詞を読み込んでいます</string>
+    <!-- notes.lyrics.note: ブログ -->
+    <string name="notes_lyrics_note">続いた行を %1$d 行まで選べます。ブログには曲と行の場所だけが入り、読む人の画面で歌詞を表示します。</string>
+    <!-- notes.lyrics.pick: ブログ -->
+    <string name="notes_lyrics_pick">引用する行を選んでください</string>
+    <!-- notes.lyrics.picked: ブログ -->
+    <string name="notes_lyrics_picked">%1$d / %2$d 行を選んでいます</string>
+    <!-- notes.lyrics.sign_in: 引用する歌詞を選ぶ画面。ログインしていないとき -->
+    <string name="notes_lyrics_sign_in">歌詞を見るにはログインしてください。</string>
+    <!-- notes.open_page: ブログ -->
+    <string name="notes_open_page">ページを見る</string>
+    <!-- notes.published: ブログ -->
+    <string name="notes_published">公開しました</string>
+    <!-- notes.report.empty: ブログ -->
+    <string name="notes_report_empty">参加を付けた公演で、セトリが入っているものがまだありません。ライブの公演で「参加」を付けると、セトリが入ったあとにここから選べます。</string>
+    <!-- notes.report.no_show: ブログ -->
+    <string name="notes_report_no_show">公演を選ばずに書く</string>
+    <!-- notes.report.pick_show: ブログ -->
+    <string name="notes_report_pick_show">公演を選ぶ</string>
+    <!-- notes.report.search: ブログ -->
+    <string name="notes_report_search">公演を探す</string>
+    <!-- notes.report.show_title: 公演を選ぶ画面の題 -->
+    <string name="notes_report_show_title">どの公演のレポ？</string>
+    <!-- notes.setlist.deselect: この区切り (本編・アンコールなど) の曲をまとめて外す -->
+    <string name="notes_setlist_deselect">外す</string>
+    <!-- notes.setlist.deselect_all: ブログ -->
+    <string name="notes_setlist_deselect_all">全部外す</string>
+    <!-- notes.setlist.empty.message: ブログ -->
+    <string name="notes_setlist_empty_message">この公演はセトリが登録されていないので、曲を差し込めません。</string>
+    <!-- notes.setlist.empty.title: ブログ -->
+    <string name="notes_setlist_empty_title">セトリがまだありません</string>
+    <!-- notes.setlist.loading: ブログ -->
+    <string name="notes_setlist_loading">セトリを読み込んでいます</string>
+    <!-- notes.setlist.note: ブログ -->
+    <string name="notes_setlist_note">選んだ曲は 1 曲ずつのカードで入ります。カードの間に感想を書けます。何も書かなければ、つながった 1 つの表に見えます。</string>
+    <!-- notes.setlist.picked: ブログ -->
+    <plurals name="notes_setlist_picked">
+        <item quantity="other">%1$,d 曲を選んでいます</item>
+    </plurals>
+    <!-- notes.setlist.select: この区切り (本編・アンコールなど) の曲をまとめて選ぶ -->
+    <string name="notes_setlist_select">まとめて選ぶ</string>
+    <!-- notes.setlist.select_all: ブログ -->
+    <string name="notes_setlist_select_all">全部選ぶ</string>
+    <!-- notes.setlist.title: 画面の題 -->
+    <string name="notes_setlist_title">差し込む曲</string>
+    <!-- notes.share: ブログ -->
+    <string name="notes_share">共有する</string>
+    <!-- notes.start.title: ブログ -->
+    <string name="notes_start_title">なにを書く？</string>
+</resources>
