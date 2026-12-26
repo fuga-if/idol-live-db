@@ -26,6 +26,7 @@ final class PerfMeasureUITests: XCTestCase {
         app.terminate()
         pause(1)
         app.launchEnvironment["PERF_RUN"] = "\(env["PERF_RUN"] ?? "").\(scene).\(round)"
+        if let sample = env["PERF_SAMPLE"] { app.launchEnvironment["PERF_SAMPLE"] = sample }
         app.launch()
         pause(settle)
     }
@@ -124,7 +125,8 @@ final class PerfMeasureUITests: XCTestCase {
             pause(3)
             if i == 0 { snap("filter on") }
             openFilter()
-            app.buttons["リセット"].firstMatch.tap()
+            // 「リセット」はシートの下の方にあり、開いた時点では画面に無い。曲の種類を「すべて」に戻せば同じ。
+            app.buttons.matching(NSPredicate(format: "label == %@", "すべて")).firstMatch.tap()
             app.buttons["適用"].firstMatch.tap()
             pause(3)
         }
@@ -143,7 +145,11 @@ final class PerfMeasureUITests: XCTestCase {
     private func scroll(_ name: String) {
         launch("scroll")
         tab(name)
+        snap("scroll \(name) before")
         fling()
+        drag(from: 0.78, to: 0.22)
+        pause(1)
+        snap("scroll \(name) after")
     }
 
     /// 上へ送り、下へ戻す。最初の 1 回は XCTest が捨てる (`measure` は rounds + 1 回走る)。
@@ -212,5 +218,35 @@ final class PerfMeasureUITests: XCTestCase {
                 if i == 0 { snap("\(hub) \(name)") }
             }
         }
+    }
+
+    // 機内モードの入り切り。通信を待つ時間と端末の中の時間を分けるため (名前で 1 つずつ呼ぶ。終わったら必ず Off)。
+    func testAirplaneOn() throws { try setAirplane(true) }
+    func testAirplaneOff() throws { try setAirplane(false) }
+
+    private func setAirplane(_ on: Bool) throws {
+        try XCTSkipIf(env["PERF_AIRPLANE"] == nil, "機内モードを切り替えるときだけ回す")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home)
+        pause(2)
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0))
+            .press(forDuration: 0.01, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.6)),
+                   withVelocity: .init(1500), thenHoldForDuration: 0)
+        pause(2)
+        let control = board.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@ OR identifier CONTAINS[c] %@", "機内モード", "airplane")).firstMatch
+        XCTAssertTrue(control.waitForExistence(timeout: 5), "機内モードのボタンが無い")
+        func isOn() -> Bool { ["1", "オン", "on"].contains("\(control.value ?? "")".lowercased()) }
+        print("PERF airplane before=\(String(describing: control.value))")
+        XCTAssertGreaterThan(control.frame.minY, 0, "コントロールセンターが開いていない")
+        if isOn() != on {
+            control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            pause(3)
+        }
+        print("PERF airplane after=\(String(describing: control.value))")
+        snap("airplane \(on)")
+        XCTAssertEqual(isOn(), on)
+        XCUIDevice.shared.press(.home)
+        pause(1)
     }
 }
