@@ -65,6 +65,7 @@ extension AppDatabase {
     func upsertCostumeWears(_ rows: [CostumeWear]) throws { try upsertChunked(rows) }
     func upsertShowTickets(_ rows: [ShowTicketRecord]) throws { try upsertChunked(rows) }
     func upsertTicketSales(_ rows: [TicketSaleRecord]) throws { try upsertChunked(rows) }
+    func upsertSongStreams(_ rows: [SongStreamRecord]) throws { try upsertChunked(rows) }
     func upsertIdolFacets(_ rows: [IdolFacetRecord]) throws { try upsertChunked(rows) }
     /// 髪型は CloudKit の写しが正。端末の表には「main は 1 人 1 つ」「label は 1 人の中で重ならない」の
     /// 一意索引がある (同梱 DB と、起動時のコアのスキーマ適用が作る) ので、届いた行と衝突する端末の行を先に譲らせる:

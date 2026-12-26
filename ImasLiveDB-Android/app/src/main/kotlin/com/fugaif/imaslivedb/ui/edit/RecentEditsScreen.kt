@@ -60,6 +60,9 @@ import com.fugaif.imaslivedb.data.auth.startCommunityEdit
 import com.fugaif.imaslivedb.data.edit.EditApi
 import com.fugaif.imaslivedb.data.model.ShowWithEventName
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
@@ -140,11 +143,11 @@ fun RecentEditsScreen(onBack: (() -> Unit)?, viewModel: RecentEditsViewModel = v
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text(if (tab == 1) "自分の編集" else "最近の編集") },
+                    title = { Text(if (tab == 1) L10n.Community.editsTitleMine.resolve() else L10n.Community.editsTitle.resolve()) },
                     navigationIcon = { BackOrMeButton(onBack) }
                 )
                 ImasSegmented(
-                    labels = listOf("みんなの編集", "自分の編集"),
+                    labels = listOf(L10n.Community.editsEveryone.resolve(), L10n.Community.editsTitleMine.resolve()),
                     selection = tab,
                     onSelect = { tab = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -160,7 +163,7 @@ fun RecentEditsScreen(onBack: (() -> Unit)?, viewModel: RecentEditsViewModel = v
                     }
                 }) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Text("編集を提案", modifier = Modifier.padding(start = DS.Space.gapTight))
+                    Text(L10n.Community.editsPropose.resolve(), modifier = Modifier.padding(start = DS.Space.gapTight))
                 }
             }
         }
@@ -170,9 +173,9 @@ fun RecentEditsScreen(onBack: (() -> Unit)?, viewModel: RecentEditsViewModel = v
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     ImasEmptyState(
                         icon = Icons.Filled.Person,
-                        title = "ログインが必要です",
-                        message = "自分の編集履歴を見るにはログインしてください。",
-                        actionTitle = "Googleでログイン",
+                        title = L10n.Events.predictionSignInTitle.resolve(),
+                        message = L10n.Community.editsSignInMessage.resolve(),
+                        actionTitle = L10n.Community.editsSignInAction.resolve(),
                         onAction = { signIn() }
                     )
                 }
@@ -189,9 +192,9 @@ fun RecentEditsScreen(onBack: (() -> Unit)?, viewModel: RecentEditsViewModel = v
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             ImasEmptyState(
                                 icon = Icons.Filled.EditNote,
-                                title = "まだ編集がありません",
-                                message = if (tab == 1) "ライブ・楽曲・セトリを編集すると、ここに履歴が残ります。"
-                                else "誰かがデータを編集すると、ここに新着順で表示されます。"
+                                title = L10n.Community.editsEmptyTitle.resolve(),
+                                message = if (tab == 1) L10n.Community.editsEmptyMine.resolve()
+                                else L10n.Community.editsEmptyAll.resolve()
                             )
                         }
                     }
@@ -229,11 +232,11 @@ fun RecentEditsScreen(onBack: (() -> Unit)?, viewModel: RecentEditsViewModel = v
         }
     }
 
-    ImasErrorAlert(message = state.errorMessage, onDismiss = { viewModel.clearError() }, title = "エラー")
+    ImasErrorAlert(message = state.errorMessage, onDismiss = { viewModel.clearError() }, title = L10n.Common.errorTitle.resolve())
 
     if (state.showLoginPrompt) {
         CommunityLoginPromptDialog(
-            message = "編集の提案や Good にはログインが必要です。",
+            message = L10n.Community.editsSignInPrompt.resolve(),
             onDismiss = { viewModel.dismissLoginPrompt() }
         )
     }
@@ -300,16 +303,16 @@ fun RecentEditsScreen(onBack: (() -> Unit)?, viewModel: RecentEditsViewModel = v
 
     val currentRevertTarget = revertTarget
     ImasConfirmDestructive(
-        title = "この編集を取り消しますか？",
+        title = L10n.Mypage.editsRevertTitle.resolve(),
         isPresented = currentRevertTarget != null,
         onDismiss = { revertTarget = null },
         onConfirm = { currentRevertTarget?.let { viewModel.revert(it) }; revertTarget = null },
-        actionTitle = "取り消す",
+        actionTitle = L10n.Mypage.editsRevertConfirm.resolve(),
         message = currentRevertTarget?.let { t ->
             val label = t.summary ?: EditFeedFormat.recordTypeLabel(t.recordType)
-            "「$label」を編集前の状態に戻します。この操作も履歴に記録されます。"
+            L10n.Mypage.editsRevertMessage(name = label).resolve()
         },
-        dismissTitle = "やめる"
+        dismissTitle = L10n.Mypage.stop.resolve()
     )
 }
 
@@ -324,26 +327,26 @@ private fun ProposeEditTypeSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(bottom = DS.Space.section)) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = "編集の種類を選択")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Community.proposeTitle.resolve())
             Column(Modifier.padding(horizontal = DS.Space.rowH), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasCardList(style = ImasCardListStyle.PANEL) {
                     ImasRecordRow(
-                        title = "セトリを編集",
-                        subtitle = "公演の楽曲・出演者の追加/修正/削除",
+                        title = L10n.Events.menuEditSetlist.resolve(),
+                        subtitle = L10n.Community.proposeSetlistDetail.resolve(),
                         icon = Icons.Filled.QueueMusic,
                         tone = ImasIconTileTone.NEUTRAL,
                         modifier = Modifier.imasRowPress(onClick = onPickSetlist)
                     )
                     ImasRecordRow(
-                        title = "曲を追加",
-                        subtitle = "まだ登録されていない楽曲を作る",
+                        title = L10n.Events.setlistEditAddSong.resolve(),
+                        subtitle = L10n.Community.proposeSongDetail.resolve(),
                         icon = Icons.Filled.MusicNote,
                         tone = ImasIconTileTone.NEUTRAL,
                         modifier = Modifier.imasRowPress(onClick = onPickNewSong)
                     )
                     ImasRecordRow(
-                        title = "ライブを追加",
-                        subtitle = "まだ登録されていないライブ・イベントを作る",
+                        title = L10n.Events.editLiveCreate.resolve(),
+                        subtitle = L10n.Community.proposeEventDetail.resolve(),
                         icon = Icons.Filled.Event,
                         tone = ImasIconTileTone.NEUTRAL,
                         modifier = Modifier.imasRowPress(onClick = onPickNewEvent)
@@ -351,7 +354,7 @@ private fun ProposeEditTypeSheet(
                 }
                 // 既存レコードの修正はそれぞれの詳細画面が入口 (どれを直すのか選ばせる画面を
                 // ここに二重で作らない)。公演の追加も親ライブが決まっていないと作れない。
-                ImasNote("既存の楽曲・アイドル・ライブの修正、公演の追加は、それぞれの詳細画面から行えます。")
+                ImasNote(L10n.Community.proposeFooter.resolve())
             }
         }
     }
@@ -382,7 +385,7 @@ fun RecordHistorySheet(recordType: String, recordName: String, onDismiss: () -> 
             history = page.entries
             next = page.next
         } catch (e: Exception) {
-            error = "変更履歴の取得に失敗しました"
+            error = L10n.Community.recordHistoryFailed.text()
         }
     }
 
@@ -402,7 +405,7 @@ fun RecordHistorySheet(recordType: String, recordName: String, onDismiss: () -> 
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().heightIn(min = 200.dp)) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = "変更履歴")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Community.editsHistory.resolve())
             ImasNote(
                 EditFeedFormat.recordTypeLabel(recordType),
                 modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapTight)
@@ -416,7 +419,7 @@ fun RecordHistorySheet(recordType: String, recordName: String, onDismiss: () -> 
             }
             ImasStateContainer(
                 state = state,
-                empty = { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = "履歴がありません") }
+                empty = { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = L10n.Community.recordHistoryEmpty.resolve()) }
             ) {
                 // 相対時刻の言い回しはコア。一覧ぶんを 1 回で引き、一覧が変わるまで使い回す。
                 val times = remember(currentHistory) {
@@ -444,7 +447,7 @@ fun RecordHistorySheet(recordType: String, recordName: String, onDismiss: () -> 
 @Composable
 private fun HistoryRow(entry: EditApi.RecordHistoryEntry, timeText: String) {
     val badges = buildList {
-        if (entry.reverted) add(ImasBadgeSpec("(差戻し済み)", ImasBadgeKind.NEGATIVE))
+        if (entry.reverted) add(ImasBadgeSpec(L10n.Community.recordHistoryReverted.resolve(), ImasBadgeKind.NEGATIVE))
     }
     ImasRecordRow(
         title = EditFeedFormat.opLabel(entry.op),
@@ -489,7 +492,7 @@ private fun EditFeedCard(
             subtitle = entry.editorDisplayLabel,
             badges = buildList {
                 add(ImasBadgeSpec(EditFeedFormat.opLabel(entry.op), EditFeedFormat.opBadgeKind(entry.op)))
-                if (showRevertAction && isReverted) add(ImasBadgeSpec("差戻し済み", ImasBadgeKind.NEGATIVE))
+                if (showRevertAction && isReverted) add(ImasBadgeSpec(L10n.Mypage.editsReverted.resolve(), ImasBadgeKind.NEGATIVE))
             },
             trailing = ImasRowTrailing.Custom {
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight), verticalAlignment = Alignment.CenterVertically) {
@@ -515,7 +518,7 @@ private fun EditFeedCard(
                 Spacer(Modifier.weight(1f))
                 if (isReverting || (entry.isRevertable && !isReverted)) {
                     ImasButton(
-                        title = "取り消す",
+                        title = L10n.Mypage.editsRevertConfirm.resolve(),
                         onClick = onRevertRequest,
                         icon = Icons.Filled.Undo,
                         role = ImasButtonRole.DESTRUCTIVE,
@@ -526,23 +529,23 @@ private fun EditFeedCard(
                 }
             } else {
                 if (entry.isOwnEdit) {
-                    ImasBadge(text = "あなたの編集", icon = Icons.Filled.Person, kind = ImasBadgeKind.NEUTRAL)
+                    ImasBadge(text = L10n.Community.editsYours.resolve(), icon = Icons.Filled.Person, kind = ImasBadgeKind.NEUTRAL)
                 } else {
                     ImasFilterChip(
                         label = if (goodCount > 0) "$goodCount" else "Good",
                         selected = gooded,
                         icon = if (gooded) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         onClick = onToggleGood,
-                        onClickLabel = if (gooded) "Good を取り消す" else "Good を付ける",
+                        onClickLabel = if (gooded) L10n.Community.editsGoodRemove.resolve() else L10n.Community.editsGoodAdd.resolve(),
                         contentDescription = buildString {
-                            append(if (gooded) "Good を取り消す" else "Good を付ける")
-                            if (goodCount > 0) append("、$goodCount 件")
+                            append(if (gooded) L10n.Community.editsGoodRemove.resolve() else L10n.Community.editsGoodAdd.resolve())
+                            if (goodCount > 0) append(L10n.Community.editsGoodCountA11y(count = goodCount).resolve())
                         }
                     )
                 }
                 Spacer(Modifier.weight(1f))
                 ImasButton(
-                    title = "変更履歴",
+                    title = L10n.Community.editsHistory.resolve(),
                     onClick = onOpenHistory,
                     icon = Icons.Filled.History,
                     role = ImasButtonRole.PLAIN,
@@ -577,25 +580,25 @@ internal object EditFeedFormat {
     }
 
     fun recordTypeLabel(type: String): String = when (type) {
-        "Event" -> "ライブ・イベント"
-        "Show" -> "公演"
-        "Song" -> "楽曲"
-        "Idol" -> "アイドル"
-        "SetlistItem", "ShowSetlist" -> "セットリスト"
-        "SetlistPerformer" -> "セトリ出演者"
-        "SongArtist" -> "楽曲アーティスト"
-        "ShowCast" -> "出演キャスト"
+        "Event" -> L10n.Community.recordEvent.text()
+        "Show" -> L10n.Community.recordShow.text()
+        "Song" -> L10n.Community.recordSong.text()
+        "Idol" -> L10n.Community.pickerIdol.text()
+        "SetlistItem", "ShowSetlist" -> L10n.Community.recordSetlist.text()
+        "SetlistPerformer" -> L10n.Community.recordSetlistPerformer.text()
+        "SongArtist" -> L10n.Community.recordSongArtist.text()
+        "ShowCast" -> L10n.Community.recordShowCast.text()
         // 2026-09-06 に廃止した投稿型。過去の履歴だけが残る。
-        "SongCall" -> "コーレス (終了)"
+        "SongCall" -> L10n.Community.recordSongCall.text()
         else -> type
     }
 
     fun opLabel(op: String): String = when (op) {
-        "create" -> "追加"
-        "update", "replace" -> "更新"
-        "delete" -> "削除"
-        "revert" -> "差戻し"
-        "snapshot" -> "セトリ更新"
+        "create" -> L10n.Community.opCreate.text()
+        "update", "replace" -> L10n.Community.opUpdate.text()
+        "delete" -> L10n.Community.opDelete.text()
+        "revert" -> L10n.Community.opRevert.text()
+        "snapshot" -> L10n.Community.opSnapshot.text()
         else -> op
     }
 

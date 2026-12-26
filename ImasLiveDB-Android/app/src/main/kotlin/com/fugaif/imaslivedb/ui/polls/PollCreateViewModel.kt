@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -167,11 +169,11 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 is CommunityApi.PollCreateResult.RateLimited -> _uiState.value = _uiState.value.copy(
                     isSubmitting = false,
-                    errorMessage = "本日のお題作成上限に達しました。明日また試してください。"
+                    errorMessage = L10n.Polls.createLimit.text()
                 )
                 is CommunityApi.PollCreateResult.Error -> _uiState.value = _uiState.value.copy(
                     isSubmitting = false,
-                    errorMessage = result.message ?: "作成に失敗しました。時間をおいて再試行してください。"
+                    errorMessage = result.message ?: L10n.Polls.createFailed.text()
                 )
             }
             if (result !is CommunityApi.PollCreateResult.Success) loadQuota()

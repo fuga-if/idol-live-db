@@ -178,7 +178,9 @@ function init({ form, input, status, results, fallback, lyricsSearchUrl, modes, 
     if (seq !== latest) return;
 
     const needle = loaded.fold(text);
-    const groups = loaded.shards.map((shard) => search(shard, needle, limitPerKind));
+    // 記号だけの語 (`!!` `%`) は畳むと空になる。空の検索語は全件に当たってしまうので、
+    // コアの `FoldedNeedle` (記号だけの語は何にも当たらない) と同じく 0 件にする。
+    const groups = needle === "" ? [] : loaded.shards.map((shard) => search(shard, needle, limitPerKind));
     const total = groups.reduce((n, g) => n + g.total, 0);
     render(results, groups, total);
     status.textContent =

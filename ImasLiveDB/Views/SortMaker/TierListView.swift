@@ -39,11 +39,11 @@ struct TierListView: View {
                         tierRow(tier)
                     }
                 }
-                ImasButton(title: "段を編集", systemImage: "slider.horizontal.3", role: .secondary, size: .medium, fillsWidth: true) {
+                ImasButton(title: String(localized: L10n.Sortmaker.tierEditTiers), systemImage: "slider.horizontal.3", role: .secondary, size: .medium, fillsWidth: true) {
                     showEdit = true
                 }
                 unplacedSection
-                Text("タップで選んで下のボタンで段を選ぶか、長押しでつかんで段まで運んでください。段の中の札の上に落とすと、その左に入ります。変えるたびに端末に保存されます。")
+                Text(String(localized: L10n.Sortmaker.tierHowTo))
                     .imasText(.meta)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -70,28 +70,28 @@ struct TierListView: View {
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
-                .accessibilityLabel("画像にする")
+                .accessibilityLabel(String(localized: L10n.Sortmaker.exportTitle))
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("名前と段を編集", systemImage: "pencil") { showEdit = true }
+                    Button(String(localized: L10n.Sortmaker.tierEdit), systemImage: "pencil") { showEdit = true }
                     if board.suggested != nil {
-                        Button("ソート結果のたたき台に戻す", systemImage: "arrow.counterclockwise") {
+                        Button(String(localized: L10n.Sortmaker.tierResetToSort), systemImage: "arrow.counterclockwise") {
                             update {
                                 $0.placements = $0.suggested ?? [:]
                                 $0.order = nil
                             }
                         }
                     }
-                    Button("全部を未分類に戻す", systemImage: "tray", role: .destructive) { confirmReset = true }
+                    Button(String(localized: L10n.Sortmaker.tierClear), systemImage: "tray", role: .destructive) { confirmReset = true }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
-                .accessibilityLabel("その他")
+                .accessibilityLabel(String(localized: L10n.Sortmaker.tierMoreA11y))
             }
         }
-        .confirmationDialog("全部を未分類に戻しますか？", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("未分類に戻す", role: .destructive) {
+        .confirmationDialog(String(localized: L10n.Sortmaker.tierClearConfirm), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(String(localized: L10n.Sortmaker.tierClearAction), role: .destructive) {
                 update {
                     $0.placements = [:]
                     $0.order = nil
@@ -131,11 +131,11 @@ struct TierListView: View {
     private var titleHeader: some View {
         ImasTierHeader(
             title: board.displayTitle,
-            subtitle: "\(board.scopeLabel) · \(board.placedCount) / \(board.itemIds.count) 振り分け済み"
+            subtitle: String(localized: L10n.Sortmaker.tierSummary(scope: board.scopeLabel, placed: board.placedCount, total: board.itemIds.count))
         ) {
             showEdit = true
         }
-        .accessibilityHint("名前と段を編集")
+        .accessibilityHint(String(localized: L10n.Sortmaker.tierEdit))
     }
 
     // MARK: - 段
@@ -146,11 +146,11 @@ struct TierListView: View {
             label: tier.label,
             seed: tier.colorSeed,
             isTarget: selectedId != nil,
-            accessibilityLabel: "\(tier.label) \(ids.count)件"
+            accessibilityLabel: String(localized: L10n.Sortmaker.tierRowA11y(name: tier.label, count: ids.count))
         ) {
             if let id = selectedId { move(id, to: tier.id) }
         } content: {
-            ImasTierItems(ids: ids, layout: .flow, emptyText: selectedId == nil ? nil : "ここへ移す") { chip($0, inTier: true) }
+            ImasTierItems(ids: ids, layout: .flow, emptyText: selectedId == nil ? nil : String(localized: L10n.Sortmaker.tierDropHere)) { chip($0, inTier: true) }
         }
         .dropDestination(for: String.self) { dropped, _ in
             // 他のアプリから運ばれた文字列は受けない。
@@ -173,13 +173,13 @@ struct TierListView: View {
         let total = board.unplacedIds.count
         let ids = visibleUnplacedIds
         return VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader("未分類", count: unplacedQuery.isEmpty ? "\(total)" : "\(ids.count) / \(total)", style: .small)
+            ImasSectionHeader(String(localized: L10n.Sortmaker.tierUnplaced), count: unplacedQuery.isEmpty ? "\(total)" : "\(ids.count) / \(total)", style: .small)
             if total > 12 {
-                ImasNameFilterField(prompt: subject == .song ? "曲名・歌唱で絞り込み" : "名前で絞り込み", text: $unplacedQuery)
+                ImasNameFilterField(prompt: subject == .song ? String(localized: L10n.Sortmaker.tierFilterSongs) : String(localized: L10n.Sortmaker.tierFilterIdols), text: $unplacedQuery)
             }
             ImasCard(padding: 0) {
                 ImasTierItems(ids: ids, layout: .grid,
-                              emptyText: total == 0 ? "全部振り分けました" : (ids.isEmpty ? "当てはまるものがありません" : nil)) { chip($0, inTier: false) }
+                              emptyText: total == 0 ? String(localized: L10n.Sortmaker.tierAllPlaced) : (ids.isEmpty ? String(localized: L10n.Sortmaker.tierNoMatch) : nil)) { chip($0, inTier: false) }
                     .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
             }
             .contentShape(Rectangle())
@@ -215,14 +215,14 @@ struct TierListView: View {
         TierListChip(item: items[id], isSelected: selectedId == id, showsInsertMark: dropBeforeId == id)
             .onTapGesture { tapChip(id) }
             .accessibilityAddTraits(.isButton)
-            .accessibilityHint(selectedId == nil || selectedId == id ? "選んでから段を指定"
-                               : (inTier ? "選んだものをこの左へ移す" : "選んだものを未分類へ戻す"))
+            .accessibilityHint(selectedId == nil || selectedId == id ? String(localized: L10n.Sortmaker.tierSelectA11y)
+                               : (inTier ? String(localized: L10n.Sortmaker.tierInsertLeftA11y) : String(localized: L10n.Sortmaker.tierUnplaceA11y)))
             .draggable(id) {
                 TierListChip(item: items[id], isSelected: true)
             }
             .contextMenu {
                 if let item = items[id] {
-                    Button("詳細を見る", systemImage: "info.circle") { detail = item.detail }
+                    Button(String(localized: L10n.Sortmaker.tierOpenDetail), systemImage: "info.circle") { detail = item.detail }
                 }
             }
     }
@@ -231,7 +231,7 @@ struct TierListView: View {
 
     private func moveBar(_ item: SortMakerItem) -> some View {
         ImasTierMoveBar(
-            title: "「\(item.title)」をどこへ？",
+            title: String(localized: L10n.Sortmaker.tierMoveTitle(title: item.title)),
             tiers: board.tiers.map { .init(id: $0.id, label: $0.label, seed: $0.colorSeed) },
             onCancel: { selectedId = nil },
             onMove: { move(item.id, to: $0) },
@@ -275,7 +275,7 @@ struct TierListChip: View {
     var body: some View {
         ImasTierChip(title: item?.title ?? "", seed: item?.seed, brand: BrandColors.hex(for: item?.brandId),
                      isSelected: isSelected, showsInsertMark: showsInsertMark,
-                     accessibilityTitle: item == nil ? "不明" : nil) { size in
+                     accessibilityTitle: item == nil ? String(localized: L10n.Sortmaker.unknownA11y) : nil) { size in
             switch item {
             case .song(let song):
                 ArtworkImageView(url: song.artworkUrl.flatMap(URL.safeHTTP(string:)), size: size,
@@ -323,9 +323,9 @@ struct TierListEditSheet: View {
                     TextField(board.defaultTitle, text: $title)
                         .onChange(of: title) { _, v in if v.count > titleMax { title = String(v.prefix(titleMax)) } }
                 } header: {
-                    Text("表の名前")
+                    Text(String(localized: L10n.Sortmaker.editName))
                 } footer: {
-                    Text("画像の見出しになります。空にすると「\(board.defaultTitle)」に戻ります。")
+                    Text(String(localized: L10n.Sortmaker.editNameNote(title: board.defaultTitle)))
                 }
 
                 Section {
@@ -337,8 +337,8 @@ struct TierListEditSheet: View {
                                 ImasTierLabel(label: tier.label.isEmpty ? "?" : tier.label, seed: tier.colorSeed, style: .swatch)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("色を変える")
-                            TextField("段の名前", text: $tier.label)
+                            .accessibilityLabel(String(localized: L10n.Sortmaker.editColorA11y))
+                            TextField(String(localized: L10n.Sortmaker.editTierName), text: $tier.label)
                                 .onChange(of: tier.label) { _, v in
                                     if v.count > labelMax { tier.label = String(v.prefix(labelMax)) }
                                 }
@@ -355,31 +355,31 @@ struct TierListEditSheet: View {
                         let tier = tierListNewTier(index: UInt32(tiers.count), existingColorSeeds: tiers.map(\.colorSeed))
                         tiers.append(TierDef(label: tier.label, colorSeed: tier.colorSeed))
                     } label: {
-                        Label("段を追加", systemImage: "plus.circle.fill")
+                        Label(String(localized: L10n.Sortmaker.editAddTier), systemImage: "plus.circle.fill")
                     }
                     .disabled(tiers.count >= maxTiers)
                 } header: {
-                    Text("段 (\(tiers.count) / \(maxTiers))")
+                    Text(String(localized: L10n.Sortmaker.editTiers(count: tiers.count, max: maxTiers)))
                 } footer: {
                     Text(footer)
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("名前と段を編集")
+            .navigationTitle(String(localized: L10n.Sortmaker.tierEdit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("キャンセル") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: L10n.Common.actionCancel)) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { save() }.fontWeight(.semibold)
+                    Button(String(localized: L10n.Sortmaker.editSave)) { save() }.fontWeight(.semibold)
                 }
             }
         }
     }
 
     private var footer: String {
-        var text = "色の札をタップすると色が変わります。名前は\(labelMax)文字まで (「神」「沼」「好き」など)。右の三本線で並べ替え、左の赤丸で削除できます。"
+        var text = String(localized: L10n.Sortmaker.editTiersNote(max: labelMax))
         if removedWithItems > 0 {
-            text += "\n削除する段にいる \(removedWithItems) 件は未分類に戻ります。"
+            text += "\n" + String(localized: L10n.Sortmaker.editRemovedNote(count: removedWithItems))
         }
         return text
     }

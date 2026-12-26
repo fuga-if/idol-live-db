@@ -26,6 +26,8 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import androidx.compose.runtime.mutableIntStateOf
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 
 /**
  * タブを跨いだ検索の引き継ぎ。iOS `Views/Search/CrossTabSearch.swift` の移植。
@@ -78,9 +80,12 @@ object CrossTabSearch {
  *
  * 件数はコアが数える (各一覧の絞り込みと同じ索引を通るので、押した先で数が変わらない)。
  * 0 件の種別は出さない。
+ *
+ * @param offersNaturalSearch 「文で探す」を出すか。楽曲の一覧は拾えない文のときだけ一覧の最後に
+ *   「ChatGPTに聞く」を出すので、ここでは出さない (同じ行き先が 2 つ並ぶ)。
  */
 @Composable
-fun CrossTabCountChips(query: String, from: TopLevelTab) {
+fun CrossTabCountChips(query: String, from: TopLevelTab, offersNaturalSearch: Boolean = true) {
     val context = LocalContext.current
     val repo = remember { AppModule.from(context).searchRepository }
     var counts by remember { mutableStateOf<CrossTabSearchCounts?>(null) }
@@ -110,7 +115,7 @@ fun CrossTabCountChips(query: String, from: TopLevelTab) {
     // 語の一致で届かないもの (「去年の合同ライブに出たアイドル」) の行き先。ChatGPT とつないである人にだけ出す。
     // 受ける長さかどうかはコアが決める。
     val chatGpt by AppModule.from(context).chatGptPlanService.state.collectAsState()
-    val offersNaturalSearch = chatGpt.canUsePlan && naturalSearchAccepts(query)
+    val showsNaturalSearch = offersNaturalSearch && chatGpt.canUsePlan && naturalSearchAccepts(query)
     var naturalSearch by remember { mutableStateOf<String?>(null) }
     // シートは早期 return より前に置く (検索中に 401 でトークンが消えても、シートは黙って消えない)。
     naturalSearch?.let { NaturalSearchSheet(initialQuery = it, onDismiss = { naturalSearch = null }) }
@@ -118,24 +123,24 @@ fun CrossTabCountChips(query: String, from: TopLevelTab) {
     val offersAssistant = chatGpt.canUsePlan && assistantAccepts(query)
     var assistantOrder by remember { mutableStateOf<String?>(null) }
     assistantOrder?.let { AssistantSheet(initialOrder = it, onDismiss = { assistantOrder = null }) }
-    if (suggestions.isEmpty() && !offersNaturalSearch && !offersAssistant) return
+    if (suggestions.isEmpty() && !showsNaturalSearch && !offersAssistant) return
 
     ImasChipRow(modifier = Modifier.padding(vertical = DS.Space.gapTight)) {
         if (suggestions.isNotEmpty()) {
             // 上のスコープ列と同じ形の見出し。見出しが無いと、同じ見た目のチップ列が
             // 2 段あるだけになり、「絞り込む対象を変える」のか「別の画面へ移る」のかが読めない。
-            ImasText("別のタブ", role = ImasTextRole.NOTE)
+            ImasText(L10n.Search.crossTabTitle.resolve(), role = ImasTextRole.NOTE)
             suggestions.forEach { (tab, n) ->
-                ImasFilterChip(label = "${tab.label}に $n", selected = false, onClick = {
+                ImasFilterChip(label = L10n.Search.crossTabCount(tab = tab.label, count = n).resolve(), selected = false, onClick = {
                     CrossTabSearch.hand(query, tab)
                 })
             }
         }
-        if (offersNaturalSearch) {
-            ImasFilterChip(label = "文で探す", selected = false, icon = Icons.Filled.Search, onClick = { naturalSearch = query })
+        if (showsNaturalSearch) {
+            ImasFilterChip(label = L10n.Assistant.searchTitle.resolve(), selected = false, icon = Icons.Filled.Search, onClick = { naturalSearch = query })
         }
         if (offersAssistant) {
-            ImasFilterChip(label = "チャットで聞く", selected = false, icon = Icons.Outlined.ChatBubbleOutline, onClick = { assistantOrder = query })
+            ImasFilterChip(label = L10n.Search.askChat.resolve(), selected = false, icon = Icons.Outlined.ChatBubbleOutline, onClick = { assistantOrder = query })
         }
     }
 }

@@ -1,1 +1,6 @@
 src/generated/
+.parity-legacy/
+coverage-parity/
+
+# quint verify (Apalache) の出力
+quint/_apalache-out/

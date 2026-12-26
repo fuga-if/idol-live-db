@@ -28,7 +28,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
     func testEveryRecordTypeHasASample() {
         let names = Set(samples(flag: true).map(caseName))
         XCTAssertEqual(names.count, samples(flag: true).count, "同じレコード型のサンプルが重なっている")
-        XCTAssertEqual(names.count, 24)
+        XCTAssertEqual(names.count, 25)
     }
 
     func testEveryFieldReachesTheModel() {
@@ -63,6 +63,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         case .songVideo: "songVideo"
         case .showTicket: "showTicket"
         case .ticketSale: "ticketSale"
+        case .songStream: "songStream"
         case .idolFacet: "idolFacet"
         case .idolHairstyle: "idolHairstyle"
         }
@@ -189,6 +190,9 @@ final class CKRecordMapperCoverageTests: XCTestCase {
                 id: v("id"), eventId: v("eventId"), showIds: v("showIds"), kind: v("kind"), name: v("name"),
                 startsAt: v("startsAt"), endsAt: v("endsAt"), resultAt: v("resultAt"), url: v("url"),
                 note: v("note"), sourceUrl: v("sourceUrl"), sortOrder: 19)),
+            .songStream(row: CkSongStreamRow(
+                songId: v("songId"), service: v("service"), serviceId: v("serviceId"), available: flag,
+                checkedAt: v("checkedAt"))),
             .idolFacet(row: CkIdolFacetRow(
                 id: v("id"), idolId: v("idolId"), facet: v("facet"), value: v("value"), origin: v("origin"),
                 sourceNote: v("sourceNote"), sortOrder: 20)),
@@ -320,6 +324,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         case .songVideo: CKRecordMapper.songVideo(from: rec)
         case .showTicket: CKRecordMapper.showTicket(from: rec)
         case .ticketSale: CKRecordMapper.ticketSale(from: rec)
+        case .songStream: CKRecordMapper.songStream(from: rec)
         case .idolFacet: CKRecordMapper.idolFacet(from: rec)
         case .idolHairstyle: CKRecordMapper.idolHairstyle(from: rec)
         }

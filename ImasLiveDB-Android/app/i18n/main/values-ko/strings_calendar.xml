@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/calendar.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="calendar_all_day">하루 종일</string>
+    <string name="calendar_calendar_label">캘린더</string>
+    <plurals name="calendar_count">
+        <item quantity="other">%1$,d건</item>
+    </plurals>
+    <string name="calendar_day_action_setlist">세트리스트</string>
+    <string name="calendar_day_anniversary_first">%1$s (첫날)</string>
+    <string name="calendar_day_anniversary_origin">%1$s년 시작</string>
+    <string name="calendar_day_anniversary_years">%1$d주년 ・ %2$s</string>
+    <string name="calendar_day_birthday">%1$s 생일</string>
+    <string name="calendar_day_empty_message">이날은 라이브·발매·생일 기록이 없어요</string>
+    <string name="calendar_day_empty_title">이벤트 없음</string>
+    <plurals name="calendar_day_event_count">
+        <item quantity="other">이벤트 %1$,d건</item>
+    </plurals>
+    <string name="calendar_day_ticket_archive_note">다시보기 아카이브</string>
+    <string name="calendar_day_ticket_deadline_note">티켓 신청 마감</string>
+    <string name="calendar_day_ticket_lottery_note">티켓 추첨 결과 발표</string>
+    <string name="calendar_export_title">캘린더에 추가</string>
+    <string name="calendar_filter_anniversary">기념일</string>
+    <string name="calendar_filter_birthday">생일</string>
+    <string name="calendar_filter_release">발매</string>
+    <string name="calendar_filter_show">공연</string>
+    <string name="calendar_filter_staff">사무원</string>
+    <string name="calendar_full_date">%1$s년 %2$d월 %3$d일</string>
+    <string name="calendar_mode_month">월</string>
+    <string name="calendar_mode_week">주</string>
+    <string name="calendar_month_title">%1$s년 %2$d월</string>
+    <string name="calendar_next_day">다음 날</string>
+    <string name="calendar_next_month">다음 달</string>
+    <string name="calendar_next_week">다음 주</string>
+    <string name="calendar_on_this_day_action">무슨 날?</string>
+    <string name="calendar_on_this_day_empty_message">이날의 기념일·라이브·발매 기록이 아직 없어요</string>
+    <string name="calendar_on_this_day_empty_title">기록 없음</string>
+    <string name="calendar_on_this_day_share_a11y">이날 공유하기</string>
+    <string name="calendar_on_this_day_share_with_image">이미지와 함께 공유</string>
+    <string name="calendar_on_this_day_title">무슨 날</string>
+    <plurals name="calendar_people_count">
+        <item quantity="other">%1$,d명</item>
+    </plurals>
+    <string name="calendar_previous_day">이전 날</string>
+    <string name="calendar_previous_month">이전 달</string>
+    <string name="calendar_previous_week">이전 주</string>
+    <string name="calendar_selected_no_entries">이날의 기록이 없어요</string>
+    <string name="calendar_selected_open_a11y">이날 상세 보기</string>
+    <plurals name="calendar_song_count">
+        <item quantity="other">%1$,d곡</item>
+    </plurals>
+    <string name="calendar_ticket_archives">볼 수 있는 아카이브</string>
+    <string name="calendar_ticket_awaiting">결과 대기</string>
+    <string name="calendar_ticket_none_message">지금 접수 중·접수 예정·결과 대기·볼 수 있는 아카이브가 모두 없어요.</string>
+    <string name="calendar_ticket_none_title">티켓 일정이 없어요</string>
+    <string name="calendar_ticket_open">접수 중</string>
+    <string name="calendar_ticket_title">티켓</string>
+    <string name="calendar_ticket_upcoming">접수 예정</string>
+    <string name="calendar_year_report_a11y">%1$s년 P 활동 보고</string>
+    <string name="calendar_years_ago">%1$s년 ・ %2$d년 전</string>
+</resources>

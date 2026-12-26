@@ -33,6 +33,7 @@
 use crate::domain::brand_role::{
     brand_role_settings, BrandRole, BrandRoleBrand, BrandRoleRecord, BrandRoleVisit,
 };
+use crate::domain::display_language::{tr, trf};
 use crate::domain::favorite_song_picks::{favorite_song_picked, ProfileSongInput};
 use chrono::{Datelike, NaiveDate};
 use std::collections::HashSet;
@@ -454,21 +455,21 @@ pub fn profile_auto_field_info(field: ProfileAutoField) -> ProfileAutoFieldInfo 
     use ProfileAutoField as F;
     use ProfileFieldGroup as G;
     let (key, label, group) = match field {
-        F::Photo => ("photo", "証明写真", G::Basics),
-        F::Oshi => ("oshi", "担当", G::Basics),
-        F::Brands => ("brands", "担当ブランド", G::Basics),
-        F::Since => ("since", "就任", G::History),
-        F::Shows => ("shows", "はじめての参加・最近の現場", G::History),
-        F::BrandFirsts => ("brand_firsts", "ブランドごとのはじめて", G::History),
-        F::Milestones => ("milestones", "節目の公演", G::History),
-        F::Songs => ("songs", "好きな曲", G::Sections),
-        F::Units => ("units", "好きなユニット", G::Sections),
-        F::Memories => ("memories", "思い出の公演", G::Sections),
-        F::NextShow => ("next_show", "次の現場", G::Sections),
-        F::Counts => ("counts", "記録", G::Sections),
-        F::Message => ("message", "ひとこと", G::Sections),
-        F::Links => ("links", "リンク", G::Contact),
-        F::Qr => ("qr", "自分の QR", G::Contact),
+        F::Photo => ("photo", tr("証明写真"), G::Basics),
+        F::Oshi => ("oshi", tr("担当"), G::Basics),
+        F::Brands => ("brands", tr("担当ブランド"), G::Basics),
+        F::Since => ("since", tr("就任"), G::History),
+        F::Shows => ("shows", tr("はじめての参加・最近の現場"), G::History),
+        F::BrandFirsts => ("brand_firsts", tr("ブランドごとのはじめて"), G::History),
+        F::Milestones => ("milestones", tr("節目の公演"), G::History),
+        F::Songs => ("songs", tr("好きな曲"), G::Sections),
+        F::Units => ("units", tr("好きなユニット"), G::Sections),
+        F::Memories => ("memories", tr("思い出の公演"), G::Sections),
+        F::NextShow => ("next_show", tr("次の現場"), G::Sections),
+        F::Counts => ("counts", tr("記録"), G::Sections),
+        F::Message => ("message", tr("ひとこと"), G::Sections),
+        F::Links => ("links", tr("リンク"), G::Contact),
+        F::Qr => ("qr", tr("自分の QR"), G::Contact),
     };
     ProfileAutoFieldInfo {
         field,
@@ -488,10 +489,10 @@ pub fn profile_auto_fields() -> Vec<ProfileAutoFieldInfo> {
 
 fn group_title(group: ProfileFieldGroup) -> &'static str {
     match group {
-        ProfileFieldGroup::Basics => "プロフィール",
-        ProfileFieldGroup::History => "P歴の表",
-        ProfileFieldGroup::Sections => "欄",
-        ProfileFieldGroup::Contact => "連絡先",
+        ProfileFieldGroup::Basics => tr("プロフィール"),
+        ProfileFieldGroup::History => tr("P歴の表"),
+        ProfileFieldGroup::Sections => tr("欄"),
+        ProfileFieldGroup::Contact => tr("連絡先"),
     }
 }
 
@@ -508,8 +509,8 @@ fn from_card(field: ProfileAutoField) -> bool {
 
 pub fn profile_sheet_size_info(size: ProfileSheetSize) -> ProfileSheetSizeInfo {
     let (key, label, caption, h) = match size {
-        ProfileSheetSize::Portrait => ("portrait", "4:5", "縦長", 1350),
-        ProfileSheetSize::Story => ("story", "9:16", "ストーリーズ", 1920),
+        ProfileSheetSize::Portrait => ("portrait", "4:5", tr("縦長"), 1350),
+        ProfileSheetSize::Story => ("story", "9:16", tr("ストーリーズ"), 1920),
     };
     ProfileSheetSizeInfo {
         size,
@@ -553,12 +554,12 @@ pub fn profile_units_normalize(ids: &[String]) -> Vec<String> {
 
 fn slot_title(slot: ProfileSlot) -> &'static str {
     match slot {
-        ProfileSlot::Songs => "好きな曲",
-        ProfileSlot::Units => "好きなユニット",
-        ProfileSlot::Memories => "思い出の公演",
-        ProfileSlot::NextShow => "次の現場",
-        ProfileSlot::Records => "記録",
-        ProfileSlot::Message => "ひとこと",
+        ProfileSlot::Songs => tr("好きな曲"),
+        ProfileSlot::Units => tr("好きなユニット"),
+        ProfileSlot::Memories => tr("思い出の公演"),
+        ProfileSlot::NextShow => tr("次の現場"),
+        ProfileSlot::Records => tr("記録"),
+        ProfileSlot::Message => tr("ひとこと"),
     }
 }
 
@@ -726,13 +727,13 @@ impl<'a> Facts<'a> {
         let r = self.record;
         let mut out = Vec::new();
         if !self.past.is_empty() {
-            out.push(("参加公演", format!("{}公演", self.past.len())));
+            out.push((tr("参加公演"), trf("{n}公演", &[("n", &self.past.len())])));
         }
         if r.song_count > 0 {
-            out.push(("回収曲", format!("{}曲", r.song_count)));
+            out.push((tr("回収曲"), trf("{n}曲", &[("n", &r.song_count)])));
         }
         if r.owned_release_count > 0 {
-            out.push(("円盤", format!("{}枚", r.owned_release_count)));
+            out.push((tr("円盤"), trf("{n}枚", &[("n", &r.owned_release_count)])));
         }
         out
     }
@@ -842,46 +843,46 @@ impl<'a> Facts<'a> {
             F::Oshi => {
                 let names: Vec<&str> = r.oshi.iter().map(|o| o.name.as_str()).collect();
                 if names.len() > 3 {
-                    format!("{} ほか{}人", names[..3].join("・"), names.len() - 3)
+                    trf("{names} ほか{n}人", &[("names", &names[..3].join(tr("・"))), ("n", &(names.len() - 3))])
                 } else {
-                    names.join("・")
+                    names.join(tr("・"))
                 }
             }
             F::Since => r
                 .since_year
-                .map(|y| format!("{y}年 プロデューサーに就任"))
+                .map(|y| trf("{y}年 プロデューサーに就任", &[("y", &y)]))
                 .unwrap_or_default(),
             F::Shows => self
                 .past
                 .first()
-                .map(|(_, s)| format!("初参加　{}", s.title))
+                .map(|(_, s)| trf("初参加　{title}", &[("title", &s.title)]))
                 .unwrap_or_default(),
             F::BrandFirsts => self
                 .brand_firsts()
                 .iter()
                 .map(|(_, _, label)| label.as_str())
                 .collect::<Vec<_>>()
-                .join("・"),
+                .join(tr("・")),
             F::Milestones => self
                 .milestones()
                 .iter()
-                .map(|(n, _, _)| format!("{n}公演目"))
+                .map(|(n, _, _)| trf("{n}公演目", &[("n", &n)]))
                 .collect::<Vec<_>>()
-                .join("・"),
+                .join(tr("・")),
             F::Songs => match self.favorite_titles() {
                 Some(titles) if self.songs_chosen => titles,
-                Some(titles) => format!("おまかせ (お気に入りの新しい順)　{titles}"),
-                None => "載せる曲を選んでいません".into(),
+                Some(titles) => trf("おまかせ (お気に入りの新しい順)　{titles}", &[("titles", &titles)]),
+                None => tr("載せる曲を選んでいません").into(),
             },
             F::Units => {
                 if r.units.is_empty() {
-                    "載せるユニットを選んでいません".into()
+                    tr("載せるユニットを選んでいません").into()
                 } else {
                     r.units
                         .iter()
                         .map(|u| u.name.as_str())
                         .collect::<Vec<_>>()
-                        .join("・")
+                        .join(tr("・"))
                 }
             }
             F::Memories => {
@@ -891,10 +892,10 @@ impl<'a> Facts<'a> {
                     .map(|(_, s)| s.title.as_str())
                     .collect();
                 match (titles.is_empty(), self.memories_chosen) {
-                    (true, _) => "載せる公演を選んでいません".into(),
-                    (false, true) => titles.join("・"),
+                    (true, _) => tr("載せる公演を選んでいません").into(),
+                    (false, true) => titles.join(tr("・")),
                     (false, false) => {
-                        format!("おまかせ (お気に入りのライブ)　{}", titles.join("・"))
+                        trf("おまかせ (お気に入りのライブ)　{titles}", &[("titles", &titles.join(tr("・")))])
                     }
                 }
             }
@@ -904,13 +905,13 @@ impl<'a> Facts<'a> {
                 .take(MAX_NEXT_SHOWS)
                 .map(|(_, s)| s.title.as_str())
                 .collect::<Vec<_>>()
-                .join("・"),
+                .join(tr("・")),
             F::Counts => self
                 .count_entries()
                 .into_iter()
                 .map(|(_, v)| v)
                 .collect::<Vec<_>>()
-                .join("・"),
+                .join(tr("・")),
             F::Message => r.message.trim().to_string(),
             F::Links => r.links.join("　"),
         }
@@ -1082,7 +1083,7 @@ fn show_label(s: &ProfileShowInput) -> String {
 }
 
 fn ymd(d: NaiveDate) -> String {
-    format!("{}年{}月{}日", d.year(), d.month(), d.day())
+    trf("{y}年{m}月{d}日", &[("y", &d.year()), ("m", &d.month()), ("d", &d.day())])
 }
 
 pub fn profile_sheet_layout(
@@ -1097,8 +1098,8 @@ pub fn profile_sheet_layout(
 
     let since_label = record.since_year.filter(|_| on(F::Since)).map(|y| {
         match today.map(|t| t.year() - i32::from(y)) {
-            Some(n) if n >= 1 => format!("{y}年 就任 · P歴{n}年"),
-            _ => format!("{y}年 就任"),
+            Some(n) if n >= 1 => trf("{y}年 就任 · P歴{n}年", &[("y", &y), ("n", &n)]),
+            _ => trf("{y}年 就任", &[("y", &y)]),
         }
     });
     let brands = if on(F::Brands) {
@@ -1172,8 +1173,8 @@ pub fn profile_sheet_layout(
     let density = density_of(sheet.size, &oshi_groups, &sections, &history);
     ProfileSheetLayout {
         size: sheet.size,
-        title: TITLE.into(),
-        as_of: today.map(|d| format!("{}現在", ymd(d))).unwrap_or_default(),
+        title: tr(TITLE).into(),
+        as_of: today.map(|d| trf("{date}現在", &[("date", &ymd(d))])).unwrap_or_default(),
         name: record.name.trim().to_string(),
         show_photo: on(F::Photo),
         show_qr: on(F::Qr),
@@ -1184,9 +1185,9 @@ pub fn profile_sheet_layout(
         } else {
             Vec::new()
         },
-        brands_title: BRANDS_TITLE.into(),
+        brands_title: tr(BRANDS_TITLE).into(),
         brands,
-        history_title: HISTORY_TITLE.into(),
+        history_title: tr(HISTORY_TITLE).into(),
         history,
         sections,
         density,
@@ -1214,7 +1215,7 @@ fn history_rows(
             ProfileHistoryRow {
                 year: y.to_string(),
                 month: String::new(),
-                text: "プロデューサーに就任".into(),
+                text: tr("プロデューサーに就任").into(),
                 kind: K::Since,
             },
         ));
@@ -1230,7 +1231,7 @@ fn history_rows(
             rows.push((
                 1,
                 key(*d, 1),
-                history_row(*d, format!("初参加　{}", s.title), K::FirstShow),
+                history_row(*d, trf("初参加　{title}", &[("title", &s.title)]), K::FirstShow),
             ));
         }
         if past.len() >= 2 {
@@ -1239,7 +1240,7 @@ fn history_rows(
                 rows.push((
                     2,
                     key(d, 4),
-                    history_row(d, format!("最近の現場　{}", s.title), K::RecentShow),
+                    history_row(d, trf("最近の現場　{title}", &[("title", &s.title)]), K::RecentShow),
                 ));
             }
         }
@@ -1249,7 +1250,7 @@ fn history_rows(
             rows.push((
                 3,
                 key(d, 2),
-                history_row(d, format!("{label}　初参加　{}", s.title), K::BrandFirst),
+                history_row(d, trf("{label}　初参加　{title}", &[("label", &label), ("title", &s.title)]), K::BrandFirst),
             ));
         }
     }
@@ -1258,7 +1259,7 @@ fn history_rows(
         rows.push((
             4,
             key(*d, 3),
-            history_row(*d, format!("{n}公演目　{}", s.title), K::Milestone),
+            history_row(*d, trf("{n}公演目　{title}", &[("n", &n), ("title", &s.title)]), K::Milestone),
         ));
     }
     // 優先度の順に (同じ優先度は入れた順に) 上限まで残す。
@@ -1273,7 +1274,7 @@ fn history_rows(
         history.push(ProfileHistoryRow {
             year: String::new(),
             month: String::new(),
-            text: "以上".into(),
+            text: tr("以上").into(),
             kind: K::Closing,
         });
     }

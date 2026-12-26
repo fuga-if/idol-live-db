@@ -10,19 +10,19 @@ struct VoterAttributesFields: View {
     private let careers = careerYearOptions(currentYear: UInt32(Calendar(identifier: .gregorian).component(.year, from: Date())))
 
     var body: some View {
-        ImasListSection("あなたについて", footer: "アカウントに保存して、これからの投票すべてに添えます。設定のアカウントからいつでも変えられます。どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。") {
-            ImasMenuRow(title: "性別", systemImage: "person", options: Array(genders.indices),
+        ImasListSection(String(localized: L10n.Polls.voterSection), footer: String(localized: L10n.Polls.voterFooter)) {
+            ImasMenuRow(title: String(localized: L10n.Polls.voterGender), systemImage: "person", options: Array(genders.indices),
                         selection: index(of: attributes.gender, in: genders.map(\.value)) { attributes.gender = genders[$0].value },
                         label: { genders[$0].label })
-            ImasMenuRow(title: "年代", systemImage: "calendar", options: Array(ages.indices),
+            ImasMenuRow(title: String(localized: L10n.Polls.voterAge), systemImage: "calendar", options: Array(ages.indices),
                         selection: index(of: attributes.age, in: ages.map(\.value)) { attributes.age = ages[$0].value },
                         label: { ages[$0].label })
-            ImasMenuRow(title: "Pになった年", systemImage: "star", options: Array(careers.indices),
+            ImasMenuRow(title: String(localized: L10n.Polls.voterCareer), systemImage: "star", options: Array(careers.indices),
                         selection: index(of: attributes.careerStartYear, in: careers.map(\.value)) {
                             attributes.careerStartYear = careers[$0].value
                         },
                         label: { careers[$0].label })
-            ImasToggleRow(title: "担当ブランドを添える", subtitle: "設定の担当ブランドのメインを添えます",
+            ImasToggleRow(title: String(localized: L10n.Polls.voterShareBrands), subtitle: String(localized: L10n.Polls.voterShareBrandsNote),
                           systemImage: "heart", isOn: $attributes.shareBrands)
         }
     }
@@ -45,7 +45,7 @@ struct VoterAttributesSettingsView: View {
             ))
         }
         .imasForm()
-        .navigationTitle("投票に添える属性")
+        .navigationTitle(String(localized: L10n.Polls.voterTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task { await store.ensureLoaded() }
         .trackScreen("voter_attributes_settings")
@@ -66,7 +66,7 @@ struct VoterAttributesPromptSheet: View {
                 VoterAttributesFields(attributes: $draft)
             }
             .imasForm()
-            .navigationTitle("投票に添える属性")
+            .navigationTitle(String(localized: L10n.Polls.voterTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.prompt(
                 onLater: { finish(record: false) },

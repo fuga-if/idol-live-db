@@ -35,6 +35,14 @@ protocol ShowReading: Sendable {
         nameMode: PerformerNameMode,
         displayMode: SetlistDisplayMode
     ) async throws -> SetlistRowMetaBundle
+    /// セトリを画像にする中身 (横長 2 段組のセトリと歌唱メンバー表)。未知の公演は nil。
+    /// 名義・いつぶり・オリメン・歌唱者の色 (ユニット曲はユニットでの色) と、白地・黒地で
+    /// 読める文字色まで imas-core が決める。`venue` は画面が解決した会場名 (当時名)。
+    func setlistShareImage(
+        showId: String,
+        nameMode: PerformerNameMode,
+        venue: String?
+    ) async throws -> SetlistShareImageRecord?
     /// 公演の全出演キャスト idol_id 集合 (「全員」表記の判定用)。
     func showIdolIds(showId: String) async throws -> Set<String>
     /// song_id → 原曲アーティスト idol_id 集合 (一部カバー判定用)。

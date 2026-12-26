@@ -13,14 +13,18 @@ enum InfoWidgetBridge {
     static func sync() async {
         // 公演日・締切と比べる「今日」はアプリ本体と同じ JST。
         let today = JSTDay.today()
-        async let nextShow = resolveNextShow(today: today)
-        async let todaySong = resolveTodaySong()
-        async let deadlines = resolveTicketDeadlines(today: today)
+        // ⚠️ `async let` で並べず、順に求める。CI (Xcode 16.4) で作ったアプリが、起動直後に
+        // `async let nextShow` の子タスクの終わりでまれに落ちていた (2026-12-17 と 12-23)。
+        // 戻り先の番地が、結果の brandColorHex の文字列 ("#0fbe94" など) で上書きされていた。
+        // 裏で走る軽い処理なので、並べなくても困らない。
+        let nextShow = await resolveNextShow(today: today)
+        let todaySong = await resolveTodaySong()
+        let deadlines = await resolveTicketDeadlines(today: today)
 
         let snapshot = InfoWidgetSnapshot(
-            nextShow: await nextShow,
-            todaySong: await todaySong,
-            ticketDeadlines: await deadlines,
+            nextShow: nextShow,
+            todaySong: todaySong,
+            ticketDeadlines: deadlines,
             generatedDate: today
         )
         snapshot.save()

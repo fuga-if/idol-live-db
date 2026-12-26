@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/components.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- components.all: 絞らない -->
+    <string name="components_all">全て</string>
+    <!-- components.attendance.add: スワイプのボタン -->
+    <string name="components_attendance_add">参加を登録</string>
+    <!-- components.attendance.add_kind.a11y: kind は参加の形 (現地・配信など)。読み上げ -->
+    <string name="components_attendance_add_kind_a11y">%1$sで参加</string>
+    <!-- components.attendance.cancel: 参加の記録を消すボタン -->
+    <string name="components_attendance_cancel">参加を取り消す</string>
+    <!-- components.attendance.current: 公演の行を引いたときのボタン。kinds は 現地・配信 など -->
+    <string name="components_attendance_current">%1$sで参加中</string>
+    <!-- components.attendance.sheet_note: 参加形態を選ぶシートの説明 -->
+    <string name="components_attendance_sheet_note">参加形態を選ぶ (現地と配信のように複数付けられます)</string>
+    <!-- components.attendance.sheet_title: 参加形態を選ぶシートの題 (公演名が無いとき) -->
+    <string name="components_attendance_sheet_title">この公演への参加</string>
+    <!-- components.copy: 長押しメニュー -->
+    <string name="components_copy">コピー</string>
+    <!-- components.filter.attendance: 共通の部品 -->
+    <string name="components_filter_attendance">参加状態</string>
+    <!-- components.filter.attribute: アイドルの属性 (キュートなど) -->
+    <string name="components_filter_attribute">属性</string>
+    <!-- components.filter.category: タグの分類 -->
+    <string name="components_filter_category">カテゴリ</string>
+    <!-- components.filter.display: 共通の部品 -->
+    <string name="components_filter_display">表示設定</string>
+    <!-- components.filter.idol_note_only: 共通の部品 -->
+    <string name="components_filter_idol_note_only">メモがあるアイドルのみ</string>
+    <!-- components.filter.kinds_all: 共通の部品 -->
+    <string name="components_filter_kinds_all">全て表示中</string>
+    <!-- components.filter.my_pick_only: 共通の部品 -->
+    <string name="components_filter_my_pick_only">担当のみ</string>
+    <!-- components.filter.no_brand_groups: 共通の部品 -->
+    <string name="components_filter_no_brand_groups">ブランドの区切りを外して通しで並べます</string>
+    <!-- components.filter.show_cv: 共通の部品 -->
+    <string name="components_filter_show_cv">CV名を併記</string>
+    <!-- components.filtered.no_events: 共通の部品 -->
+    <string name="components_filtered_no_events">ライブが見つかりません</string>
+    <!-- components.filtered.no_idols: 共通の部品 -->
+    <string name="components_filtered_no_idols">アイドルが見つかりません</string>
+    <!-- components.filtered.no_shows: 共通の部品 -->
+    <string name="components_filtered_no_shows">公演が見つかりません</string>
+    <!-- components.filtered.no_songs: 共通の部品 -->
+    <string name="components_filtered_no_songs">楽曲が見つかりません</string>
+    <!-- components.history.field.sort_order: 編集履歴の項目の名前 -->
+    <string name="components_history_field_sort_order">並び順</string>
+    <!-- components.history.title: 共通の部品 -->
+    <string name="components_history_title">編集履歴</string>
+    <!-- components.idol_picker.search_prompt: 検索欄の薄い文字 -->
+    <string name="components_idol_picker_search_prompt">アイドル名 / CV名で検索</string>
+    <!-- components.login.community_message: ログインを促すダイアログの本文 -->
+    <string name="components_login_community_message">タグ・動画・投票にはログインが必要です。</string>
+    <!-- components.login.failed: ログインに失敗したときの一言 -->
+    <string name="components_login_failed">ログインできませんでした。時間をおいてもう一度お試しください</string>
+    <!-- components.login.google: ログインを促すダイアログのボタン -->
+    <string name="components_login_google">Googleでログイン</string>
+    <!-- components.mastery.unset: 習熟度を付けていない状態に戻すボタン -->
+    <string name="components_mastery_unset">未設定</string>
+    <!-- components.note: 見出し・ボタン -->
+    <string name="components_note">メモ</string>
+    <!-- components.picker.commit: 選んだものを決めるボタン -->
+    <string name="components_picker_commit">決定</string>
+    <!-- components.spotify.failed: 共通の部品 -->
+    <string name="components_spotify_failed">Spotify で鳴らせませんでした</string>
+    <!-- components.spotify.open: 共通の部品 -->
+    <string name="components_spotify_open">Spotify を開く</string>
+    <!-- components.unit.people: 数の後ろに付く単位 -->
+    <string name="components_unit_people">人</string>
+    <!-- components.unit_picker.search_prompt: 検索欄の薄い文字 -->
+    <string name="components_unit_picker_search_prompt">ユニット名で検索</string>
+    <!-- components.unit_picker.title: 共通の部品 -->
+    <string name="components_unit_picker_title">ユニットを選択</string>
+    <!-- components.venue_picker.former: 会場の前の名前 -->
+    <string name="components_venue_picker_former">旧: %1$s</string>
+    <!-- components.venue_picker.no_match: 共通の部品 -->
+    <string name="components_venue_picker_no_match">「%1$s」に一致する会場がありません</string>
+    <!-- components.video.close.a11y: 読み上げ -->
+    <string name="components_video_close_a11y">小窓を閉じる</string>
+    <!-- components.video.open_youtube: 共通の部品 -->
+    <string name="components_video_open_youtube">YouTube で開く</string>
+    <!-- components.video.resize.a11y: 小窓の大きさ。読み上げ -->
+    <string name="components_video_resize_a11y">大きさを切り替える</string>
+    <!-- components.video.title: 見出し・題の無い動画の名前 -->
+    <string name="components_video_title">参考動画</string>
+    <!-- components.write.mark: 保存に失敗したときの知らせに入る操作の名前 -->
+    <string name="components_write_mark">マークの切り替え</string>
+    <!-- components.write.mastery: 保存できなかった操作の名前 -->
+    <string name="components_write_mastery">習熟度の記録</string>
+</resources>

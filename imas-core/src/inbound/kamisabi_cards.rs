@@ -27,7 +27,7 @@ impl SnapshotStore {
 /// 収録の札 (`KAMISABI 収録`)。どの OS も同じ語を出すためにコアから配る。
 #[uniffi::export]
 pub fn kamisabi_card_label() -> String {
-    cards::CARD_LABEL.to_string()
+    cards::card_label().to_string()
 }
 
 /// 「7 / 50 曲所持」。言い回しもコアが決める。

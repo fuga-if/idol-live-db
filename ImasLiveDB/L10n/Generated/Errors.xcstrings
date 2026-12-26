@@ -1,0 +1,1442 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "errors.api.conflict" : {
+      "comment" : "サーバの通信の失敗 (同じものがもうある) (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중복된 항목이에요"
+          }
+        }
+      }
+    },
+    "errors.api.decoding" : {
+      "comment" : "サーバの答えを読めなかった (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レスポンス形式エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답 형식 오류"
+          }
+        }
+      }
+    },
+    "errors.api.not_found" : {
+      "comment" : "サーバの通信の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つかりませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.api.rate_limited" : {
+      "comment" : "サーバの通信の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の上限に達しました。明日また試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 한도에 도달했어요. 내일 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "errors.api.server" : {
+      "comment" : "詳しい理由が無いとき (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーエラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 오류"
+          }
+        }
+      }
+    },
+    "errors.api.server_detail" : {
+      "comment" : "status は HTTP の番号、detail はサーバの文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーエラー (%1$@): %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 오류 (%1$@): %2$@"
+          }
+        }
+      }
+    },
+    "errors.api.server_status" : {
+      "comment" : "status は HTTP の番号 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーエラー (%1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 오류 (%1$@)"
+          }
+        }
+      }
+    },
+    "errors.api.transport" : {
+      "comment" : "サーバにつながらなかった (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통신 오류"
+          }
+        }
+      }
+    },
+    "errors.api.unauthorized" : {
+      "comment" : "サーバの通信の失敗 (ログインが切れている) (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認証エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증 오류"
+          }
+        }
+      }
+    },
+    "errors.assistant.attachment_missing" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添えた画像が見つかりませんでした。画像を添えて、もう一度頼んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첨부한 이미지를 찾지 못했어요. 이미지를 첨부해서 다시 부탁해 주세요"
+          }
+        }
+      }
+    },
+    "errors.assistant.attendance_type" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加の種類が分かりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 종류를 알 수 없어요"
+          }
+        }
+      }
+    },
+    "errors.assistant.calendar_denied" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーへの追加が許可されていません。設定アプリで許可してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에 추가할 권한이 없어요. 설정 앱에서 허용해 주세요"
+          }
+        }
+      }
+    },
+    "errors.assistant.cutout" : {
+      "comment" : "チャットに頼んだ P名刺の直しの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材の背景を切り抜けませんでした。切り抜かずに置くか、別の画像で試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소재의 배경을 지우지 못했어요. 배경을 그대로 두거나 다른 이미지로 시도해 주세요"
+          }
+        }
+      }
+    },
+    "errors.assistant.destination_missing" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開く先が見つかりませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열 화면을 찾지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.assistant.no_card_art" : {
+      "comment" : "チャットに頼んだ P名刺の直しの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺の絵が描かれていませんでした。もう一度「名刺の絵を描いて」と頼んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 그림이 그려지지 않았어요. ‘명함 그림을 그려 줘’라고 다시 부탁해 주세요"
+          }
+        }
+      }
+    },
+    "errors.assistant.note_target" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモを書けない対象です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모를 쓸 수 없는 대상이에요"
+          }
+        }
+      }
+    },
+    "errors.assistant.playback" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続けて流すには Apple Music の契約か Spotify の連携が要ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이어서 재생하려면 Apple Music 구독이나 Spotify 연동이 필요해요"
+          }
+        }
+      }
+    },
+    "errors.assistant.show_missing" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演が見つかりませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연을 찾지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.assistant.sticker_image" : {
+      "comment" : "チャットに頼んだ P名刺の直しの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材の画像を読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소재 이미지를 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.assistant.sticker_limit" : {
+      "comment" : "チャットに頼んだ P名刺の直しの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材はこれ以上置けません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소재를 더 놓을 수 없어요"
+          }
+        }
+      }
+    },
+    "errors.assistant.tag" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを付けられませんでした (同じ名前のタグがあるかもしれません)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 달지 못했어요 (같은 이름의 태그가 있을 수 있어요)"
+          }
+        }
+      }
+    },
+    "errors.assistant.x_icon" : {
+      "comment" : "チャットに頼んだ操作の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X のアイコンを取れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X 아이콘을 가져오지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.backup.checksum" : {
+      "comment" : "バックアップの読み込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データが破損しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터가 손상됐어요"
+          }
+        }
+      }
+    },
+    "errors.backup.malformed" : {
+      "comment" : "バックアップの読み込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルの形式が正しくありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 형식이 올바르지 않아요"
+          }
+        }
+      }
+    },
+    "errors.backup.schema_version" : {
+      "comment" : "バックアップの読み込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応していないバックアップ形式です (schemaVersion: %1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지원하지 않는 백업 형식이에요 (schemaVersion: %1$@)"
+          }
+        }
+      }
+    },
+    "errors.banner.bad_json" : {
+      "comment" : "ライブのバナーの取り込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON の形式が正しくありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON 형식이 올바르지 않아요"
+          }
+        }
+      }
+    },
+    "errors.banner.bad_url" : {
+      "comment" : "ライブのバナーの取り込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL が正しくありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL이 올바르지 않아요"
+          }
+        }
+      }
+    },
+    "errors.banner.failed" : {
+      "comment" : "ライブのバナーの取り込みの失敗。reason は OS のエラー文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込めませんでした (%1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오지 못했어요 (%1$@)"
+          }
+        }
+      }
+    },
+    "errors.banner.http" : {
+      "comment" : "ライブのバナーの取り込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込めませんでした (HTTP %1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오지 못했어요 (HTTP %1$@)"
+          }
+        }
+      }
+    },
+    "errors.calendar.invalid_date" : {
+      "comment" : "公演をカレンダーに足せなかった (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付の解析に失敗しました: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜를 읽지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "errors.calendar.no_default" : {
+      "comment" : "公演をカレンダーに足せなかった (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトカレンダーが見つかりませんでした。設定でカレンダーへのアクセスを許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 캘린더를 찾지 못했어요. 설정에서 캘린더 접근을 허용해 주세요."
+          }
+        }
+      }
+    },
+    "errors.chatgpt.browser" : {
+      "comment" : "ChatGPT 連携の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザを開けませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브라우저를 열지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.call_sheet" : {
+      "comment" : "コール表の画像の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞とコールを読み取れませんでした。字がはっきり写った画像で試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사와 콜을 읽지 못했어요. 글자가 또렷하게 찍힌 이미지로 시도해 주세요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.callback.app_name" : {
+      "comment" : "ChatGPT 連携のあとブラウザに一瞬出るページの題 (アプリ名) (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルライブDB"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 라이브 DB"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.callback.done" : {
+      "comment" : "ChatGPT 連携のあとブラウザに一瞬出るページ (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT との連携を受け取りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 연동을 확인했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.callback.failed" : {
+      "comment" : "ChatGPT 連携のあとブラウザに一瞬出るページ (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携は完了しませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연동을 완료하지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.callback.return" : {
+      "comment" : "ChatGPT 連携のあとブラウザに一瞬出るページ (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリに戻ります。この画面は閉じて大丈夫です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱으로 돌아가요. 이 화면은 닫아도 괜찮아요."
+          }
+        }
+      }
+    },
+    "errors.chatgpt.connect" : {
+      "comment" : "ChatGPT 連携の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT とつなげませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT에 연결하지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.dj_failed" : {
+      "comment" : "予習 DJ の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "うまく組めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 흐름을 잘 짜지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.dj_unavailable" : {
+      "comment" : "予習 DJ の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この公演の流れは組めません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 공연은 곡 흐름을 짤 수 없어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.exchange" : {
+      "comment" : "ChatGPT とのやりとりの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT とのやりとりに失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT와 주고받지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.image" : {
+      "comment" : "コール表の画像の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.image_retry" : {
+      "comment" : "チャットに添えた画像の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を読み込めませんでした。別の画像で試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 불러오지 못했어요. 다른 이미지로 시도해 주세요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.listen" : {
+      "comment" : "ChatGPT 連携のログインの戻り先を開けなかった (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "127.0.0.1 で待ち受けできませんでした: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "127.0.0.1에서 대기하지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.listen_cancelled" : {
+      "comment" : "ChatGPT 連携のログインの途中でやめた (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待ち受けを止めました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기를 중단했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.no_model" : {
+      "comment" : "ChatGPT 連携の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この ChatGPT アカウントで使えるモデルがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 ChatGPT 계정에서 쓸 수 있는 모델이 없어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.not_signed_in" : {
+      "comment" : "ChatGPT 連携の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT にログインしていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT에 로그인하지 않았어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.random" : {
+      "comment" : "ChatGPT 連携の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "乱数を作れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "난수를 만들지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.search_length" : {
+      "comment" : "「文で探す」の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この長さの文は探せません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 길이의 문장으로는 찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "errors.chatgpt.too_long" : {
+      "comment" : "チャットの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話が長くなりました。新しい会話を始めてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화가 길어졌어요. 새 대화를 시작해 주세요"
+          }
+        }
+      }
+    },
+    "errors.discord.closed" : {
+      "comment" : "Discord 連携を止めているとき (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いまは受け付けていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 받고 있지 않아요"
+          }
+        }
+      }
+    },
+    "errors.discord.open_failed" : {
+      "comment" : "Discord 連携の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discordのページを開けませんでした。時間をおいて再試行してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 페이지를 열지 못했어요. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "errors.generic" : {
+      "comment" : "reason は OS・同期のエラー文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エラー: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오류: %1$@"
+          }
+        }
+      }
+    },
+    "errors.image_import.bad_json" : {
+      "comment" : "画像の一括取り込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSONの形式が正しくありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON 형식이 올바르지 않아요"
+          }
+        }
+      }
+    },
+    "errors.image_import.bad_url" : {
+      "comment" : "画像の一括取り込みの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無効なURLです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘못된 URL이에요"
+          }
+        }
+      }
+    },
+    "errors.image_import.clear_failed" : {
+      "comment" : "カスタム画像の全削除の失敗。reason は OS のエラー文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除エラー: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제 오류: %1$@"
+          }
+        }
+      }
+    },
+    "errors.image_import.decode_failed" : {
+      "comment" : "取り込めなかった 1 件の理由 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像デコード失敗"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 디코딩 실패"
+          }
+        }
+      }
+    },
+    "errors.image_import.id_missing" : {
+      "comment" : "取り込めなかった 1 件の理由。kind は ブランド・ユニット・アイドル (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ID が見つからない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ID를 찾을 수 없음"
+          }
+        }
+      }
+    },
+    "errors.image_import.item_bad_url" : {
+      "comment" : "取り込めなかった 1 件の理由 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL が不正"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘못된 URL"
+          }
+        }
+      }
+    },
+    "errors.like.unauthorized" : {
+      "comment" : "セトリの曲への Like の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like するには Apple Sign In が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아요를 누르려면 Apple로 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "errors.local_write.message" : {
+      "comment" : "action は「参加の記録」「マイタグの追加」など名詞の形の操作名 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@に失敗しました。変更は保存されていません。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 실패: 변경한 내용이 저장되지 않았어요. 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "errors.local_write.title" : {
+      "comment" : "端末への書き込みの失敗の知らせの題 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.prediction.invalid_response" : {
+      "comment" : "セトリ予想の投票の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーからの応答が不正です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 응답이 올바르지 않아요"
+          }
+        }
+      }
+    },
+    "errors.prediction.not_found" : {
+      "comment" : "セトリ予想の投票の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象が見つかりませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대상을 찾지 못했어요"
+          }
+        }
+      }
+    },
+    "errors.prediction.rate_limited" : {
+      "comment" : "セトリ予想の投票の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票の制限に達しました。明日またお試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표 한도에 도달했어요. 내일 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "errors.prediction.server" : {
+      "comment" : "セトリ予想の投票の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーエラー: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 오류: %1$@"
+          }
+        }
+      }
+    },
+    "errors.prediction.too_many_performers" : {
+      "comment" : "歌う人の予想の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1曲につき予想できるのは8人までです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 곡에 8명까지만 예상할 수 있어요"
+          }
+        }
+      }
+    },
+    "errors.prediction.unauthorized" : {
+      "comment" : "セトリ予想の投票の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票にはApple Sign Inが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표하려면 Apple로 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "errors.prediction.vote_limit" : {
+      "comment" : "セトリ予想の投票の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "1公演につき投票できるのは%arg曲までです"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "공연 하나에 %arg곡까지만 투표할 수 있어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "errors.reseed.message" : {
+      "comment" : "起動のときの知らせの本文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新のデータ更新を取り込めませんでした。これまでのデータのまま使えます (次に起動したときにもう一度試します)。\n(詳細: %1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신 데이터 업데이트를 가져오지 못했어요. 지금까지의 데이터로 계속 쓸 수 있어요 (다음에 앱을 열 때 다시 시도해요).\n(자세한 내용: %1$@)"
+          }
+        }
+      }
+    },
+    "errors.sync.icloud_status" : {
+      "comment" : "データの同期の失敗。reason は OS のエラー文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud状態の確認に失敗: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 상태 확인 실패: %1$@"
+          }
+        }
+      }
+    },
+    "errors.sync.icloud_unavailable" : {
+      "comment" : "データの同期の失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudアカウントが利用できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 계정을 사용할 수 없어요"
+          }
+        }
+      }
+    },
+    "errors.sync.save_date" : {
+      "comment" : "データの同期の失敗。reason は OS のエラー文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期日時の保存に失敗: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 시각 저장 실패: %1$@"
+          }
+        }
+      }
+    },
+    "errors.sync.schema" : {
+      "comment" : "データの同期の失敗 (開発者向け)。type は CloudKit のレコードの型 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキーマ設定が必要です: CloudKit Dashboard で %1$@ の modifiedAt を QUERYABLE + SORTABLE に設定してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스키마 설정이 필요해요: CloudKit Dashboard에서 %1$@의 modifiedAt을 QUERYABLE + SORTABLE로 설정해 주세요"
+          }
+        }
+      }
+    },
+    "errors.sync.step_failed" : {
+      "comment" : "データの同期の失敗。name はコアが返す種類の名前、reason は OS のエラー文 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の同期に失敗: %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 동기화 실패: %2$@"
+          }
+        }
+      }
+    },
+    "errors.transfer.network" : {
+      "comment" : "引き継ぎコードの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信エラーが発生しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통신 오류가 발생했어요"
+          }
+        }
+      }
+    },
+    "errors.transfer.not_found" : {
+      "comment" : "引き継ぎコードの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードが無効か期限切れです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드가 잘못됐거나 만료됐어요"
+          }
+        }
+      }
+    },
+    "errors.transfer.unauthorized" : {
+      "comment" : "引き継ぎコードの失敗 (i18n/catalog/errors.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인이 필요해요"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

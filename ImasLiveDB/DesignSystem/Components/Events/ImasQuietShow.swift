@@ -128,7 +128,7 @@ struct ImasQuietBreadcrumb: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("上の階層")
+        .accessibilityLabel(String(localized: L10n.Design.breadcrumbA11y))
     }
 }
 
@@ -154,7 +154,7 @@ struct ImasQuietTitle: View {
             }
             .buttonStyle(.borderless)
             .sensoryFeedback(.selection, trigger: isFavorite)
-            .accessibilityLabel(isFavorite ? "お気に入りを外す" : "お気に入りに入れる")
+            .accessibilityLabel(isFavorite ? String(localized: L10n.Design.favoriteOffA11y) : String(localized: L10n.Design.favoriteOnA11y))
         }
     }
 }
@@ -167,6 +167,31 @@ struct ImasQuietMeta: View {
         Text(text)
             .imasQuiet(13, lineHeight: 18, color: DS.ink2)
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 会場の行の下に置く、公式ページへのリンク (「公式ページを開く ↗」)。押すとブラウザで開く。
+struct ImasQuietLink: View {
+    let title: String
+    let url: URL
+
+    var body: some View {
+        Link(destination: url) {
+            HStack(spacing: 4) {
+                Text(title)
+                    .imasQuiet(13, .semibold, lineHeight: 18, color: DS.stamp)
+                Image(systemName: "arrow.up.right")
+                    .font(.imasScaled(10, weight: .semibold))
+                    .foregroundStyle(DS.stamp)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .background(DS.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(DS.line, lineWidth: 1))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint(String(localized: L10n.Design.openBrowserA11y))
     }
 }
 
@@ -347,7 +372,7 @@ struct ImasQuietSongRow: View {
     var titleNote: String? = nil
     /// 歌唱者 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`)。
     let performers: String
-    /// 備考 (`Piano ver.`)。歌唱者の後ろに薄く続ける (詳しい行ではオリメンの札)。
+    /// 備考 (`Piano ver.`)。歌唱者の後ろに薄く続ける (詳しい行では `・オリメン`)。
     var note: String? = nil
     /// 3 行目の印。空なら 2 行のまま。
     var marks: [Mark] = []
@@ -432,7 +457,7 @@ struct ImasQuietSongRow: View {
                 .buttonStyle(.borderless)
                 .disabled(likeBusy)
                 .sensoryFeedback(.impact(weight: .light), trigger: isLiked)
-                .accessibilityLabel(isLiked ? "Good を取り消す" : "この曲が良かった")
+                .accessibilityLabel(isLiked ? String(localized: L10n.Design.goodOffA11y) : String(localized: L10n.Design.goodOnA11y))
                 .accessibilityValue("\(likeCount)")
             }
         }
@@ -614,13 +639,13 @@ struct ImasQuietStepperRow: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
-                step("minus", label: "\(title) を 1 本減らす", dimmed: count == 0, action: onMinus)
+                step("minus", label: String(localized: L10n.Design.penlightMinusA11y(title: title)), dimmed: count == 0, action: onMinus)
                     .disabled(count == 0)
                 Text("\(count)")
                     .imasQuiet(15, .semibold, color: count == 0 ? DS.ink3 : tint)
                     .monospacedDigit()
                     .frame(minWidth: 24)
-                step("plus", label: "\(title) を 1 本足す", dimmed: false, action: onPlus)
+                step("plus", label: String(localized: L10n.Design.penlightPlusA11y(title: title)), dimmed: false, action: onPlus)
                     .disabled(isAtMax)
             }
             .frame(height: 32)
@@ -631,7 +656,7 @@ struct ImasQuietStepperRow: View {
         .padding(.trailing, 12)
         .frame(minHeight: 48)
         .accessibilityElement(children: .contain)
-        .accessibilityValue("\(count) 本")
+        .accessibilityValue(String(localized: L10n.Design.penlightCountA11y(count: count)))
     }
 
     private func step(_ symbol: String, label: String, dimmed: Bool, action: @escaping () -> Void) -> some View {

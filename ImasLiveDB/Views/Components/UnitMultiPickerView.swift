@@ -23,7 +23,7 @@ struct UnitMultiPickerView: View {
     init(
         selected: Set<String>,
         units: [Unit],
-        title: String = "ユニットを選択",
+        title: String = String(localized: L10n.Components.unitPickerTitle),
         onCommit: @escaping (Set<String>) -> Void
     ) {
         self.initialSelection = selected
@@ -72,7 +72,7 @@ struct UnitMultiPickerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -81,17 +81,17 @@ struct UnitMultiPickerView: View {
                     } label: {
                         Image(systemName: displayMode == .grid ? "list.bullet" : "square.grid.3x2")
                     }
-                    .accessibilityLabel(displayMode == .grid ? "リスト表示" : "グリッド表示")
+                    .accessibilityLabel(displayMode == .grid ? String(localized: L10n.Units.listViewModeListA11y) : String(localized: L10n.Units.listViewModeGridA11y))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("決定") {
+                    Button(String(localized: L10n.Components.pickerCommit)) {
                         AppAnalytics.tap("unit_multi_picker.commit")
                         onCommit(selection)
                         dismiss()
                     }
                 }
             }
-            .searchable(text: $query, prompt: "ユニット名で検索")
+            .searchable(text: $query, prompt: String(localized: L10n.Components.unitPickerSearchPrompt))
             .task {
                 brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
                 if units.isEmpty {

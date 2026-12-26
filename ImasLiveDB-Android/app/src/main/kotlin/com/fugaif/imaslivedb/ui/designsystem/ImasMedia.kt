@@ -56,6 +56,9 @@ import androidx.compose.ui.zIndex
 import coil3.compose.SubcomposeAsyncImage
 import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasRainbow
 import com.fugaif.imaslivedb.ui.theme.ImasTheme
@@ -275,7 +278,7 @@ fun ImasAvatarStack(
     val totalWidth = avatarsWidth + if (overflow > 0) DS.Space.gapTight + size else 0.dp
     val spoken = when (speech) {
         ImasAvatarStackSpeech.Names -> people.joinToString("、") { it.name }
-        is ImasAvatarStackSpeech.Count -> "${speech.label} ${people.size}名"
+        is ImasAvatarStackSpeech.Count -> L10n.Design.peopleCountA11y(label = speech.label, count = people.size).resolve()
     }
     val surface = DS.surface
     Box(
@@ -351,7 +354,7 @@ fun ImasArtwork(
     val t = if (hasColor) imasThemeForBrand(seed, brand) else imasEnvTheme
     val shape = RoundedCornerShape(DS.rArtwork(size))
     val dark = LocalImasColors.current.dark
-    val spoken = if (previewUrl != null) "${title}を試聴" else title
+    val spoken = if (previewUrl != null) L10n.Design.mediaPreviewA11y(title = title).resolve() else title
     Box(
         modifier
             .size(size)
@@ -371,7 +374,7 @@ fun ImasArtwork(
                 contentDescription = spoken
                 if (previewUrl != null) {
                     role = Role.Button
-                    stateDescription = if (isPreviewing) "再生中" else "停止中"
+                    stateDescription = if (isPreviewing) L10n.Design.playing.text() else L10n.Design.stoppedA11y.text()
                 }
             }
     ) {
@@ -555,7 +558,7 @@ fun ImasSwatch(
         else -> 0.dp
     }
     val a11y = if (isDecorative) Modifier.clearAndSetSemantics { }
-    else Modifier.clearAndSetSemantics { contentDescription = "カラー: ${ImasColorNames.of(hex)}" }
+    else Modifier.clearAndSetSemantics { contentDescription = L10n.Design.colorA11y(name = ImasColorNames.of(hex)).text() }
     Box(
         modifier
             .size(diameter)
@@ -615,7 +618,8 @@ fun ImasPerformerChip(
     val penlight = if (seed == null) DS.ink3 else imasThemeForBrand(seed, null).penlight
     Row(
         modifier.clearAndSetSemantics {
-            contentDescription = listOfNotNull(name, secondary).joinToString("、") + if (isAbsent) " 欠席" else ""
+            val who = listOfNotNull(name, secondary).joinToString("、")
+            contentDescription = if (isAbsent) L10n.Design.absentA11y(name = who).text() else who
         },
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically

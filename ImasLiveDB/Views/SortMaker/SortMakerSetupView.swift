@@ -66,17 +66,17 @@ struct SortMakerSetupView: View {
             SortMakerPlayView(session: session)
         }
         .navigationDestination(item: $openBoard) { TierListView(board: $0) }
-        .confirmationDialog("「\(deletingBoard?.displayTitle ?? "")」を削除しますか？",
+        .confirmationDialog(String(localized: L10n.Sortmaker.boardsDeleteConfirm(title: deletingBoard?.displayTitle ?? "")),
                             isPresented: Binding(get: { deletingBoard != nil }, set: { if !$0 { deletingBoard = nil } }),
                             titleVisibility: .visible) {
-            Button("削除", role: .destructive) {
+            Button(String(localized: L10n.Sortmaker.boardsDelete), role: .destructive) {
                 if let b = deletingBoard { tierStore.delete(b.id) }
                 deletingBoard = nil
             }
         }
-        .confirmationDialog(store.session(subject)?.isFinished == true ? "前回の結果を消して新しく始めますか？" : "前回の続きを消して最初から始めますか？",
+        .confirmationDialog(store.session(subject)?.isFinished == true ? String(localized: L10n.Sortmaker.setupRestartFinished) : String(localized: L10n.Sortmaker.setupRestartUnfinished),
                             isPresented: $confirmRestart, titleVisibility: .visible) {
-            Button("最初から始める", role: .destructive) { start() }
+            Button(String(localized: L10n.Sortmaker.setupRestart), role: .destructive) { start() }
         }
         .task {
             brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
@@ -107,10 +107,12 @@ struct SortMakerSetupView: View {
     private var header: some View {
         ImasSetupHeader(
             systemImage: purpose == .sort ? "arrow.left.arrow.right" : "square.stack.3d.up",
-            title: purpose == .sort ? "2つから好きな方を選ぶだけ" : "段に振り分けて1枚の画像に",
+            title: purpose == .sort ? String(localized: L10n.Sortmaker.setupSortTitle) : String(localized: L10n.Sortmaker.setupTierTitle),
             message: purpose == .sort
-                ? "対戦を重ねると、あなたの\(subject == .song ? "好きな曲" : "好きなアイドル")ランキングができあがります。途中でやめても続きから遊べます。"
-                : "選んだ対象がぜんぶ未分類に並びます。段の数・名前・色は自由に変えられ、何枚でも端末に保存できます。")
+                ? (subject == .song
+                    ? String(localized: L10n.Sortmaker.setupSortSongsLead)
+                    : String(localized: L10n.Sortmaker.setupSortIdolsLead))
+                : String(localized: L10n.Sortmaker.setupTierLead))
     }
 
     // MARK: - つづきから / 前回の結果
@@ -120,11 +122,11 @@ struct SortMakerSetupView: View {
         return ImasCard {
             HStack(spacing: DS.sp3) {
                 VStack(alignment: .leading, spacing: DS.sp1) {
-                    Text(s.isFinished ? "前回の結果" : "つづきから").imasText(.meta)
+                    Text(s.isFinished ? String(localized: L10n.Sortmaker.setupLastResult) : String(localized: L10n.Sortmaker.setupResumeLabel)).imasText(.meta)
                     if s.isFinished {
-                        Text(s.topNames.first.map { "1位 \($0)" } ?? s.scopeLabel).imasText(.rowTitle)
+                        Text(s.topNames.first.map { String(localized: L10n.Sortmaker.setupTopName(name: $0)) } ?? s.scopeLabel).imasText(.rowTitle)
                     } else {
-                        Text("\(state.progressPercent)% · \(state.answered)戦 済み").imasText(.rowTitle).monospacedDigit()
+                        Text(String(localized: L10n.Sortmaker.setupProgress(percent: Int(state.progressPercent), count: Int(state.answered)))).imasText(.rowTitle).monospacedDigit()
                     }
                     Text(s.scopeLabel).imasText(.meta)
                     if !s.isFinished {
@@ -133,7 +135,7 @@ struct SortMakerSetupView: View {
                     }
                 }
                 Spacer(minLength: DS.sp2)
-                ImasButton(title: s.isFinished ? "見る" : "再開", role: .primary, size: .medium) {
+                ImasButton(title: s.isFinished ? String(localized: L10n.Sortmaker.setupOpenResult) : String(localized: L10n.Sortmaker.setupResume), role: .primary, size: .medium) {
                     AppAnalytics.tap(s.isFinished ? "sort_maker.open_result" : "sort_maker.resume")
                     playing = s
                 }
@@ -146,7 +148,7 @@ struct SortMakerSetupView: View {
         let boards = tierStore.boards(for: subject)
         return VStack(alignment: .leading, spacing: DS.sp3) {
             HStack(alignment: .firstTextBaseline) {
-                Text("保存したティアー表").imasText(.value)
+                Text(String(localized: L10n.Sortmaker.boardsTitle)).imasText(.value)
                 Text("\(boards.count)").imasText(.meta).monospacedDigit()
             }
             ImasCardList {
@@ -158,24 +160,24 @@ struct SortMakerSetupView: View {
                     } label: {
                         ImasRow(
                             title: b.displayTitle,
-                            subtitle: "\(b.placedCount) / \(b.itemIds.count) 振り分け済み · \(b.savedAt.formatted(date: .abbreviated, time: .shortened))",
+                            subtitle: String(localized: L10n.Sortmaker.boardsSummary(placed: b.placedCount, total: b.itemIds.count, date: b.savedAt.formatted(date: .abbreviated, time: .shortened))),
                             trailing: .chevron
                         )
                     }
                     .buttonStyle(.imasRow)
                     .contextMenu {
-                        Button("削除", systemImage: "trash", role: .destructive) { deletingBoard = b }
+                        Button(String(localized: L10n.Sortmaker.boardsDelete), systemImage: "trash", role: .destructive) { deletingBoard = b }
                     }
                 }
             }
-            ImasNote("長押しで削除できます。")
+            ImasNote(String(localized: L10n.Sortmaker.boardsDeleteNote))
         }
     }
 
     // MARK: - ブランド
 
     private var brandSection: some View {
-        section(title: "ブランド", note: "複数選択可 · 空=全ブランド") {
+        section(title: String(localized: L10n.Sortmaker.setupBrands), note: String(localized: L10n.Sortmaker.setupBrandsNote)) {
             ImasBrandPicker(brands: brands, selection: $scope.brandIds)
         }
     }
@@ -183,12 +185,12 @@ struct SortMakerSetupView: View {
     // MARK: - 曲の絞り込み
 
     private var songSection: some View {
-        section(title: "曲の種類", note: nil) {
+        section(title: String(localized: L10n.Sortmaker.setupType), note: nil) {
             VStack(alignment: .leading, spacing: DS.sp4) {
                 ImasSegmented(options: SortMakerSongType.allCases, selection: $scope.songType) { $0.label }
 
                 NavigationLink {
-                    IdolPickerView(title: "歌唱", mode: .multi, selected: scope.idolIds) { ids in
+                    IdolPickerView(title: String(localized: L10n.Sortmaker.setupSinger), mode: .multi, selected: scope.idolIds) { ids in
                         scope.idolIds = ids
                         Task {
                             pickedIdols = (try? await AppContainer.shared.idolReading.idols(ids: Array(ids))) ?? []
@@ -196,8 +198,8 @@ struct SortMakerSetupView: View {
                     }
                 } label: {
                     ImasRow(
-                        title: "歌っているアイドルで絞る",
-                        subtitle: scope.idolIds.isEmpty ? "指定なし" : pickedIdols.map(\.name).joined(separator: "、"),
+                        title: String(localized: L10n.Sortmaker.setupBySinger),
+                        subtitle: scope.idolIds.isEmpty ? String(localized: L10n.Sortmaker.setupSingerNone) : pickedIdols.map(\.name).joined(separator: "、"),
                         trailing: .custom(AnyView(
                             HStack(spacing: DS.Space.gap) {
                                 if !scope.idolIds.isEmpty {
@@ -210,12 +212,12 @@ struct SortMakerSetupView: View {
                 }
                 .buttonStyle(.imasRow)
                 if !scope.idolIds.isEmpty {
-                    ImasButton(title: "アイドルの指定を外す", role: .plain, size: .small) {
+                    ImasButton(title: String(localized: L10n.Sortmaker.setupSingerClear), role: .plain, size: .small) {
                         scope.idolIds = []; pickedIdols = []
                     }
                 }
 
-                ImasToggleRow(title: "リミックス・別バージョンも入れる", isOn: $scope.includeRemixes)
+                ImasToggleRow(title: String(localized: L10n.Sortmaker.setupRemixes), isOn: $scope.includeRemixes)
             }
         }
     }
@@ -223,7 +225,7 @@ struct SortMakerSetupView: View {
     // MARK: - 決め方
 
     private var depthSection: some View {
-        section(title: "決める順位", note: depth == .top10 ? "上位だけ決めるので対戦が少なく済みます" : "全部に順位をつけます") {
+        section(title: String(localized: L10n.Sortmaker.setupDepth), note: depth == .top10 ? String(localized: L10n.Sortmaker.setupDepthTopNote) : String(localized: L10n.Sortmaker.setupDepthAllNote)) {
             ImasSegmented(options: SortMakerDepth.allCases, selection: $depth) { $0.label }
         }
     }
@@ -241,23 +243,26 @@ struct SortMakerSetupView: View {
 
     private var counts: some View {
         ImasStatGrid(columns: purpose == .sort ? 2 : 1) {
-            ImasStatTile(value: isLoading ? "…" : "\(candidates.count)", unit: subject.counter, label: "対象")
+            ImasStatTile(value: isLoading ? "…" : "\(candidates.count)", unit: subject.counter, label: String(localized: L10n.Sortmaker.setupTarget))
             if purpose == .sort {
-                ImasStatTile(value: isLoading ? "…" : "約\(estimate)", unit: "戦", label: "対戦の目安")
+                ImasStatTile(value: isLoading ? "…" : String(localized: L10n.Sortmaker.setupAbout(number: estimate)), unit: String(localized: L10n.Sortmaker.unitBattles), label: String(localized: L10n.Sortmaker.setupBattles))
             }
         }
     }
 
     /// 対戦が長すぎる / 少なすぎるときのひとこと。
     private var hint: String? {
-        if candidates.count < 2 { return "2\(subject.counter)以上になるように絞り込みをゆるめてください。" }
+        if candidates.count < 2 { return String(localized: L10n.Sortmaker.setupTooFew(unit: subject.counter)) }
         if purpose == .tier {
-            return candidates.count > 200 ? "未分類は名前で絞り込めるので、全\(subject.counter)からでも探して振り分けられます。" : nil
+            guard candidates.count > 200 else { return nil }
+            return subject == .song
+                ? String(localized: L10n.Sortmaker.setupManySongs)
+                : String(localized: L10n.Sortmaker.setupManyIdols)
         }
         if estimate > 600 {
             return depth == .all
-                ? "かなり長くなります。ブランドを絞るか「ベスト10」がおすすめです。途中保存されるので少しずつでも大丈夫です。"
-                : "長めです。途中保存されるので、少しずつ進めても大丈夫です。"
+                ? String(localized: L10n.Sortmaker.setupVeryLong)
+                : String(localized: L10n.Sortmaker.setupLong)
         }
         return nil
     }
@@ -265,7 +270,7 @@ struct SortMakerSetupView: View {
     // MARK: - 開始
 
     private var startBar: some View {
-        ImasButton(title: purpose == .sort ? "はじめる" : "ティアー表をつくる", role: .primary, size: .large) {
+        ImasButton(title: purpose == .sort ? String(localized: L10n.Sortmaker.setupStart) : String(localized: L10n.Sortmaker.setupStartTier), role: .primary, size: .large) {
             if purpose == .sort, let s = store.session(subject), s.isFinished || !s.answers.isEmpty {
                 confirmRestart = true
             } else {
@@ -306,17 +311,18 @@ struct SortMakerSetupView: View {
     private var scopeLabel: String {
         var parts: [String] = []
         let names = brands.filter { scope.brandIds.contains($0.id) }.map(\.shortName)
-        parts.append(names.isEmpty ? "全ブランド" : names.joined(separator: "・"))
+        parts.append(contentsOf: names.isEmpty ? [String(localized: L10n.Sortmaker.scopeAllBrands)] : names)
         if subject == .song {
             if scope.songType != .any { parts.append(scope.songType.label) }
             if !pickedIdols.isEmpty {
-                parts.append(pickedIdols.count <= 2 ? pickedIdols.map(\.name).joined(separator: "・")
-                                                   : "\(pickedIdols[0].name)ほか")
+                parts.append(contentsOf: pickedIdols.count <= 2 ? pickedIdols.map(\.name)
+                                                                : [String(localized: L10n.Sortmaker.scopeAndMore(name: pickedIdols[0].name))])
             }
         }
-        let base = parts.joined(separator: "・") + " \(candidates.count)\(subject.counter)"
+        let base = parts.joined(separator: String(localized: L10n.Sortmaker.scopeSeparator))
+            + " \(candidates.count)\(subject.counter)"
         guard purpose == .sort else { return base }
-        return base + "から" + (depth == .top10 ? "ベスト10" : "全順位")
+        return depth == .top10 ? String(localized: L10n.Sortmaker.scopeTop10(scope: base)) : String(localized: L10n.Sortmaker.scopeAll(scope: base))
     }
 
     // MARK: - 部品

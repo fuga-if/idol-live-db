@@ -142,10 +142,11 @@ class IdolListFilteringTest {
     }
 
     @Test
-    fun `検索語は trim しない`() {
-        // iOS も imas-core も前後空白を落とさない。名前に空白が無い以上ヒット 0 件が正。
+    fun `検索語の空白は無視して当てる`() {
+        // imas-text-fold は空白を畳む (「菊地 真」と「菊地真」を同じに見る)。前後・途中の空白で外れない。
         val idols = listOf(idol("uzuki", name = "島村卯月"))
-        assertTrue(filterIdols(idols, criteria(searchText = "島村 ")).isEmpty())
+        assertEquals(listOf("uzuki"), filterIdols(idols, criteria(searchText = "島村 ")).map { it.id })
+        assertEquals(listOf("uzuki"), filterIdols(idols, criteria(searchText = "島村 卯月")).map { it.id })
         assertEquals(listOf("uzuki"), filterIdols(idols, criteria(searchText = "島村")).map { it.id })
     }
 

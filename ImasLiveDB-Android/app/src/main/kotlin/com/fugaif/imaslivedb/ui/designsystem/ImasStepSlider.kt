@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
@@ -200,7 +202,7 @@ fun ImasStepSliderRow(
     ) {
         ImasLeadBar(seedHex = seed, brandId = brand, height = null, modifier = Modifier.fillMaxHeight())
         val slider = @Composable { m: Modifier ->
-            ImasStepSlider(steps, index, onIndexChange, label = "${title}の担当", modifier = m, seed = seed, brand = brand)
+            ImasStepSlider(steps, index, onIndexChange, label = L10n.Design.stepPickA11y(title = title).resolve(), modifier = m, seed = seed, brand = brand)
         }
         if (large) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {

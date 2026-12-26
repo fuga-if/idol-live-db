@@ -42,6 +42,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.ImasType
@@ -151,9 +153,9 @@ fun ImasCallPairRow(
     entityId: String? = null
 ) {
     val spoken = buildString {
-        append(outgoing?.let { "${selfName}から${name}へは「$it」" } ?: "${selfName}から${name}への呼び方は未登録")
+        append(outgoing?.let { L10n.Design.callNameToA11y(from = selfName, to = name, value = it).resolve() } ?: L10n.Design.callNameUnregisteredA11y(from = selfName, to = name).resolve())
         append("。")
-        append(incoming?.let { "${name}から${selfName}へは「$it」" } ?: "${name}から${selfName}への呼び方は未登録")
+        append(incoming?.let { L10n.Design.callNameToA11y(from = name, to = selfName, value = it).resolve() } ?: L10n.Design.callNameUnregisteredA11y(from = name, to = selfName).resolve())
     }
     Row(
         modifier
@@ -324,11 +326,12 @@ private fun MatrixHeaderRow(members: List<ImasCallMatrixMember>, cellWidth: Dp) 
             }
         }
         Box(Modifier.width(cellWidth), contentAlignment = Alignment.Center) {
+            val producer = L10n.Common.callMatrixProducerA11y.resolve()
             Text(
                 "P",
                 style = ImasTextRole.BADGE.style.copy(fontWeight = FontWeight.Black),
                 color = DS.ink,
-                modifier = Modifier.semantics { contentDescription = "プロデューサー" }
+                modifier = Modifier.semantics { contentDescription = producer }
             )
         }
     }
@@ -354,7 +357,7 @@ private fun MatrixRow(
                 Modifier
                     .width(MatrixHeadWidth)
                     .height(MatrixCellHeight)
-                    .imasPress(onClickLabel = "${member.name}の行") {
+                    .imasPress(onClickLabel = L10n.Common.callMatrixRowA11y(name = member.name).resolve()) {
                         var column = selection.column
                         if (column == rowIndex) column = (rowIndex + 1) % members.size.coerceAtLeast(1)
                         onSelectionChange(ImasCallMatrixSelection(rowIndex, column))
@@ -384,10 +387,16 @@ private fun MatrixCellView(
 ) {
     val isSelected = selection.row == row && selection.column == column
     val selectable = cell.kind == ImasCallMatrixCellKind.MEMBER
+    val value = cell.text ?: L10n.Common.callMatrixUnregisteredA11y.resolve()
     val spoken = when (cell.kind) {
-        ImasCallMatrixCellKind.FIRST_PERSON -> "${fromMember.name}の一人称 ${cell.text ?: "未登録"}"
-        ImasCallMatrixCellKind.PRODUCER -> "${fromMember.name}からプロデューサーへ ${cell.text ?: "未登録"}"
-        ImasCallMatrixCellKind.MEMBER -> "${fromMember.name}から${members.getOrNull(column)?.name ?: ""}へ ${cell.text ?: "未登録"}"
+        ImasCallMatrixCellKind.FIRST_PERSON ->
+            L10n.Common.callMatrixFirstPersonA11y(from = fromMember.name, value = value).resolve()
+        ImasCallMatrixCellKind.PRODUCER ->
+            L10n.Common.callMatrixToProducerA11y(from = fromMember.name, value = value).resolve()
+        ImasCallMatrixCellKind.MEMBER ->
+            L10n.Common.callMatrixToMemberA11y(
+                from = fromMember.name, to = members.getOrNull(column)?.name ?: "", value = value
+            ).resolve()
     }
     val background = when {
         cell.kind == ImasCallMatrixCellKind.FIRST_PERSON -> DS.sys
@@ -434,11 +443,11 @@ private fun MatrixLegend() {
     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
             Box(Modifier.size(12.dp).background(DS.sys))
-            Text("一人称", style = ImasTextRole.BADGE.style, color = DS.ink2)
+            Text(L10n.Common.callMatrixLegendFirstPerson.resolve(), style = ImasTextRole.BADGE.style, color = DS.ink2)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
             Box(Modifier.size(12.dp).border(1.5.dp, DS.ink))
-            Text("選んだ組", style = ImasTextRole.BADGE.style, color = DS.ink2)
+            Text(L10n.Common.callMatrixLegendSelected.resolve(), style = ImasTextRole.BADGE.style, color = DS.ink2)
         }
     }
 }

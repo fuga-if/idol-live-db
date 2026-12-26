@@ -45,6 +45,7 @@ import {
 } from "./lyrics";
 import { sqliteTimestampToEpochSeconds } from "../time";
 import type { LyricLineRow } from "./lyrics";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, requireActiveUser } from "./guards";
 
@@ -57,11 +58,12 @@ export function callsDashboardCacheKey(origin: string): Request {
   return new Request(`${origin}/calls/dashboard`, { method: "GET" });
 }
 
-export async function handleLyricsCalls(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
+export const lyricsCallsRoutes: readonly Route[] = [
+  { method: "PUT", path: "/songs/:songId/calls", handler: (ctx, p) => handleLyricsCalls(ctx, p) },
+];
 
-  const match = path.match(/^\/songs\/([^/]+)\/calls$/);
-  if (!match || request.method !== "PUT") return null;
+async function handleLyricsCalls(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
 
   // コールは**ユーザーが書くもの**なので、ログインしていれば誰でも通す。
   // 歌詞本文の投入 (PUT /admin/lyrics/:id) とは権限が違う — この経路では本文を
@@ -82,7 +84,7 @@ export async function handleLyricsCalls(ctx: RouteContext): Promise<Response | n
     subject = authUser.uid;
   }
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, p.songId, "song_id");
   if (songId instanceof Response) return songId;
   if (!songId || songId.length > 200) return error("invalid song_id", 400);
 
@@ -271,9 +273,12 @@ interface TaggedRow {
   has_calls: number;
 }
 
-export async function handleCallsDashboard(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json } = ctx;
-  if (path !== "/calls/dashboard" || request.method !== "GET") return null;
+export const callsDashboardRoutes: readonly Route[] = [
+  { method: "GET", path: "/calls/dashboard", handler: (ctx) => handleCallsDashboard(ctx) },
+];
+
+async function handleCallsDashboard(ctx: RouteContext): Promise<Response | null> {
+  const { env, json } = ctx;
 
   // タグは名前で引く。無い/削除済みなら ③ を空にして 200 を返す (500 にしない —
   // ①② は独立して意味があり、タグの有無で画面全体を落とす理由が無い)。

@@ -69,6 +69,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.games.TierDef
 import com.fugaif.imaslivedb.data.games.TierListBoard
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -203,25 +206,25 @@ fun TierListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(board.subject.tierTitle, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } },
                 actions = {
-                    IconButton(onClick = { selectedId = null; showExport = true }) { Icon(Icons.Filled.Share, "画像にする") }
-                    IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, "その他") }
+                    IconButton(onClick = { selectedId = null; showExport = true }) { Icon(Icons.Filled.Share, L10n.Sortmaker.exportTitle.text()) }
+                    IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, L10n.Sortmaker.tierMoreA11y.text()) }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
-                            text = { Text("名前と段を編集") },
+                            text = { Text(L10n.Sortmaker.tierEdit.resolve()) },
                             leadingIcon = { Icon(Icons.Filled.Edit, null) },
                             onClick = { showMenu = false; showEdit = true }
                         )
                         if (state?.board?.suggested != null) {
                             DropdownMenuItem(
-                                text = { Text("ソート結果のたたき台に戻す") },
+                                text = { Text(L10n.Sortmaker.tierResetToSort.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.Restore, null) },
                                 onClick = { showMenu = false; viewModel.resetToSuggested() }
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("全部を未分類に戻す") },
+                            text = { Text(L10n.Sortmaker.tierClear.resolve()) },
                             leadingIcon = { Icon(Icons.Filled.Inbox, null) },
                             onClick = { showMenu = false; confirmReset = true }
                         )
@@ -248,7 +251,7 @@ fun TierListScreen(
                     ) {
                         ImasTierHeader(
                             title = s.board.displayTitle,
-                            subtitle = "${s.board.scopeLabel} · ${s.board.placedCount} / ${s.board.itemIds.size} 振り分け済み",
+                            subtitle = L10n.Sortmaker.tierSummary(scope = s.board.scopeLabel, placed = s.board.placedCount, total = s.board.itemIds.size).resolve(),
                             onEdit = { showEdit = true }
                         )
                         // チップのタップ。何か選んでいて別のチップを押したら、そのチップの段の
@@ -270,7 +273,7 @@ fun TierListScreen(
                                     label = tier.label,
                                     seed = tier.colorSeed,
                                     isTarget = selectedId != null,
-                                    accessibilityLabel = "${tier.label} ${ids.size}件",
+                                    accessibilityLabel = L10n.Sortmaker.tierRowA11y(name = tier.label, count = ids.size).resolve(),
                                     onMoveHere = { selectedId?.let { viewModel.move(it, tier.id); selectedId = null } },
                                     // 段の余白に落とす = その段の右端。
                                     modifier = Modifier.imasTierDropTarget(onDrop = { dragged ->
@@ -280,7 +283,7 @@ fun TierListScreen(
                                 ) {
                                     ImasTierItems(
                                         ids = ids,
-                                        emptyText = if (selectedId != null) "ここへ移す" else null
+                                        emptyText = if (selectedId != null) L10n.Sortmaker.tierDropHere.resolve() else null
                                     ) { id ->
                                         TierListChip(
                                             item = s.items[id], isSelected = selectedId == id,
@@ -303,7 +306,7 @@ fun TierListScreen(
                             }
                         }
                         ImasButton(
-                            title = "段を編集", onClick = { showEdit = true },
+                            title = L10n.Sortmaker.tierEditTiers.resolve(), onClick = { showEdit = true },
                             icon = Icons.Filled.Edit, role = ImasButtonRole.SECONDARY,
                             size = ImasButtonSize.MEDIUM, fillsWidth = true
                         )
@@ -321,7 +324,7 @@ fun TierListScreen(
                             autoScroll = autoScroll
                         )
                         ImasText(
-                            "タップで選んで下のボタンで段を選ぶか、長押しでつかんで段まで運んでください。段の中の札の上に落とすと、その左に入ります。変えるたびに端末に保存されます。",
+                            L10n.Sortmaker.tierHowTo.resolve(),
                             ImasTextRole.META
                         )
                     }
@@ -334,7 +337,7 @@ fun TierListScreen(
                         val item = id?.let { s.items[it] }
                         if (id != null) {
                             ImasTierMoveBar(
-                                title = "「${item?.title ?: ""}」をどこへ？",
+                                title = L10n.Sortmaker.tierMoveTitle(title = item?.title ?: "").resolve(),
                                 tiers = s.board.tiers.map { ImasTierSpec(it.id, it.label, it.colorSeed) },
                                 onCancel = { selectedId = null },
                                 onMove = { tierId -> viewModel.move(id, tierId); selectedId = null },
@@ -350,15 +353,15 @@ fun TierListScreen(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("全部を未分類に戻しますか？") },
+            title = { Text(L10n.Sortmaker.tierClearConfirm.resolve()) },
             confirmButton = {
                 Text(
-                    "未分類に戻す", color = DS.warning,
+                    L10n.Sortmaker.tierClearAction.resolve(), color = DS.warning,
                     modifier = Modifier.clickable { confirmReset = false; viewModel.resetAllUnplaced() }.padding(DS.sp4)
                 )
             },
             dismissButton = {
-                Text("キャンセル", color = DS.ink2, modifier = Modifier.clickable { confirmReset = false }.padding(DS.sp4))
+                Text(L10n.Common.actionCancel.resolve(), color = DS.ink2, modifier = Modifier.clickable { confirmReset = false }.padding(DS.sp4))
             }
         )
     }
@@ -403,14 +406,14 @@ private fun UnplacedSection(
     }
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
         ImasSectionHeader(
-            "未分類",
+            L10n.Sortmaker.tierUnplaced.resolve(),
             count = if (query.isBlank()) "${ids.size}" else "${visible.size} / ${ids.size}",
             tight = true,
             contentPadding = PaddingValues(0.dp)
         )
         if (ids.size > 12) {
             NameFilterField(
-                prompt = if (items.values.firstOrNull() is SortMakerItem.IdolItem) "名前で絞り込み" else "曲名・歌唱で絞り込み",
+                prompt = if (items.values.firstOrNull() is SortMakerItem.IdolItem) L10n.Sortmaker.tierFilterIdols.resolve() else L10n.Sortmaker.tierFilterSongs.resolve(),
                 value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth()
             )
         }
@@ -423,9 +426,9 @@ private fun UnplacedSection(
                 ids = visible,
                 layout = layout,
                 emptyText = when {
-                    ids.isEmpty() -> "全部振り分けました"
-                    visible.isEmpty() -> "当てはまるものがありません"
-                    hasSelection -> "ここへ移す"
+                    ids.isEmpty() -> L10n.Sortmaker.tierAllPlaced.resolve()
+                    visible.isEmpty() -> L10n.Sortmaker.tierNoMatch.resolve()
+                    hasSelection -> L10n.Sortmaker.tierDropHere.resolve()
                     else -> null
                 },
                 modifier = Modifier
@@ -458,7 +461,7 @@ private fun TierListChip(
         brand = BrandColors.hex(item?.brandId),
         isSelected = isSelected,
         modifier = modifier,
-        accessibilityTitle = if (item == null) "不明" else null,
+        accessibilityTitle = if (item == null) L10n.Sortmaker.unknownA11y.resolve() else null,
         onClick = onClick,
         onLongClick = onLongClick,
         dragData = dragId,
@@ -509,12 +512,12 @@ private fun TierListEditSheet(
             verticalArrangement = Arrangement.spacedBy(DS.sp6)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = DS.sp2)) {
-                Text("キャンセル", style = ImasType.text(15.sp), color = DS.ink2, modifier = Modifier.clickable(onClick = onDismiss))
+                Text(L10n.Common.actionCancel.resolve(), style = ImasType.text(15.sp), color = DS.ink2, modifier = Modifier.clickable(onClick = onDismiss))
                 Spacer(Modifier.weight(1f))
-                ImasText("名前と段を編集", ImasTextRole.CARD_TITLE)
+                ImasText(L10n.Sortmaker.tierEdit.resolve(), ImasTextRole.CARD_TITLE)
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "保存", style = ImasType.text(15.sp, FontWeight.SemiBold), color = accent,
+                    L10n.Sortmaker.editSave.resolve(), style = ImasType.text(15.sp, FontWeight.SemiBold), color = accent,
                     modifier = Modifier.clickable {
                         // 名前の整え方 (空白・改行・上限) はコアの規則。空の段名はその位置の既定名にする。
                         val cleaned = tiers.mapIndexed { i, t ->
@@ -528,7 +531,7 @@ private fun TierListEditSheet(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-                ImasText("表の名前", ImasTextRole.SECTION_LABEL, color = DS.ink3)
+                ImasText(L10n.Sortmaker.editName.resolve(), ImasTextRole.SECTION_LABEL, color = DS.ink3)
                 OutlinedTextField(
                     value = title,
                     onValueChange = { v -> title = if (v.length > titleMax) v.take(titleMax) else v },
@@ -536,11 +539,11 @@ private fun TierListEditSheet(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                ImasText("画像の見出しになります。空にすると「${board.defaultTitle}」に戻ります。", ImasTextRole.META)
+                ImasText(L10n.Sortmaker.editNameNote(title = board.defaultTitle).resolve(), ImasTextRole.META)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-                ImasText("段 (${tiers.size} / $maxTiers)", ImasTextRole.SECTION_LABEL, color = DS.ink3)
+                ImasText(L10n.Sortmaker.editTiers(count = tiers.size, max = maxTiers).resolve(), ImasTextRole.SECTION_LABEL, color = DS.ink3)
                 tiers.forEachIndexed { i, tier ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp3)) {
                         Box(
@@ -556,29 +559,29 @@ private fun TierListEditSheet(
                                 val next = if (v.length > labelMax) v.take(labelMax) else v
                                 tiers = tiers.toMutableList().also { it[i] = it[i].copy(label = next) }
                             },
-                            placeholder = { Text("段の名前") },
+                            placeholder = { Text(L10n.Sortmaker.editTierName.resolve()) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(onClick = { tiers = tiers.toMutableList().also { it.removeAt(i); it.add(maxOf(0, i - 1), tier) } }, enabled = i > 0) {
-                            Icon(Icons.Filled.ArrowUpward, "上へ", tint = if (i > 0) DS.ink2 else DS.ink3, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.ArrowUpward, L10n.Design.noteUp.resolve(), tint = if (i > 0) DS.ink2 else DS.ink3, modifier = Modifier.size(18.dp))
                         }
                         IconButton(
                             onClick = { tiers = tiers.toMutableList().also { it.removeAt(i); it.add(minOf(it.size, i + 1), tier) } },
                             enabled = i < tiers.size - 1
                         ) {
-                            Icon(Icons.Filled.ArrowDownward, "下へ", tint = if (i < tiers.size - 1) DS.ink2 else DS.ink3, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.ArrowDownward, L10n.Design.noteDown.resolve(), tint = if (i < tiers.size - 1) DS.ink2 else DS.ink3, modifier = Modifier.size(18.dp))
                         }
                         IconButton(
                             onClick = { if (tiers.size > minTiers) tiers = tiers.toMutableList().also { it.removeAt(i) } },
                             enabled = tiers.size > minTiers
                         ) {
-                            Icon(Icons.Filled.Delete, "削除", tint = if (tiers.size > minTiers) DS.warning else DS.ink3, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Delete, L10n.Sortmaker.boardsDelete.resolve(), tint = if (tiers.size > minTiers) DS.warning else DS.ink3, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
                 ImasButton(
-                    title = "段を追加",
+                    title = L10n.Sortmaker.editAddTier.resolve(),
                     onClick = {
                         val newTier = tierListNewTier(tiers.size.toUInt(), tiers.map { it.colorSeed })
                         tiers = tiers + TierDef(label = newTier.label, colorSeed = newTier.colorSeed)
@@ -589,8 +592,8 @@ private fun TierListEditSheet(
                     enabled = tiers.size < maxTiers
                 )
                 ImasText(
-                    "色の札をタップすると色が変わります。名前は${labelMax}文字まで (「神」「沼」「好き」など)。上下の矢印で並べ替え、ゴミ箱で削除できます。" +
-                        if (removedWithItems > 0) "\n削除する段にいる $removedWithItems 件は未分類に戻ります。" else "",
+                    L10n.Sortmaker.editTiersNoteAndroid(max = labelMax).resolve() +
+                        if (removedWithItems > 0) "\n" + L10n.Sortmaker.editRemovedNote(count = removedWithItems).resolve() else "",
                     ImasTextRole.META
                 )
             }

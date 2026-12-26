@@ -59,7 +59,7 @@ struct CostumeShowsView: View {
                 if let attribution = costume.attribution {
                     ImasBadge(text: attribution, kind: .unit)
                 }
-                Text("\(costume.showCount) 公演で着用").imasText(.value, color: DS.ink2)
+                Text(String(localized: L10n.Events.costumeShowCount(count: Int(costume.showCount)))).imasText(.value, color: DS.ink2)
             }
         }
     }

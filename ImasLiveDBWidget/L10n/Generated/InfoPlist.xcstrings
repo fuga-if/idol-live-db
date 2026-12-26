@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "ウィジェットを選ぶ画面に出る、ウィジェットのまとまりの名前 (system.widget.name, i18n/catalog/system.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当ウィジェット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 위젯"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

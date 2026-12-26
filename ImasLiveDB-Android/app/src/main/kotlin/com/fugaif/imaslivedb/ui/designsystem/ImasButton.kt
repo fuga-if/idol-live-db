@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasMotion
 import com.fugaif.imaslivedb.ui.theme.ImasType
@@ -134,7 +136,7 @@ fun ImasButton(
         modifier = modifier.clearAndSetSemantics {
             contentDescription = accessibilityLabel ?: title
             this.role = Role.Button
-            if (isLoading) stateDescription = "処理中"
+            if (isLoading) stateDescription = L10n.Design.buttonLoadingA11y.text()
             if (!enabled) disabled()
             if (enabled && !isLoading) onClick { onClick(); true }
         },
@@ -282,7 +284,7 @@ fun ImasIconButton(
             .clearAndSetSemantics {
                 contentDescription = label
                 this.role = Role.Button
-                if (isLoading) stateDescription = "処理中"
+                if (isLoading) stateDescription = L10n.Design.buttonLoadingA11y.text()
                 if (!enabled) disabled()
                 if (enabled && !isLoading) onClick { onClick(); true }
             },

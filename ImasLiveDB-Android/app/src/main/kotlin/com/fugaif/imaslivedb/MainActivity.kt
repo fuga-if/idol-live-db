@@ -70,6 +70,9 @@ import com.fugaif.imaslivedb.data.producercard.IncomingProducerCard
 import com.fugaif.imaslivedb.data.producercard.ProducerCardIncoming
 import com.fugaif.imaslivedb.data.producercard.ProducerCardIntent
 import com.fugaif.imaslivedb.data.producercard.ProducerCardIntents
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.producercard.ProducerCardIncomingHost
 
 class MainActivity : ComponentActivity() {
@@ -92,6 +95,19 @@ class MainActivity : ComponentActivity() {
         val module = AppModule.from(this)
         // 右上の自分と「自分」の画面をサンプルのアカウントで撮る (デバッグ版だけ。`--es me_preview signedIn|photo`)。
         if (BuildConfig.DEBUG) intent?.getStringExtra("me_preview")?.let { module.authService.debugPreview(this, it) }
+        // 検索欄に語を入れた状態で撮る (デバッグ版だけ。`--es initial_search 千早が… --es initial_tab songs|events`)。
+        // adb では日本語を打てないので、タブ間の受け渡し (`CrossTabSearch`) に乗せて入れる。
+        if (BuildConfig.DEBUG) {
+            intent?.getStringExtra("initial_search")?.let { q ->
+                val tab = if (intent?.getStringExtra("initial_tab") == "events") {
+                    com.fugaif.imaslivedb.ui.navigation.TopLevelTab.Events
+                } else {
+                    com.fugaif.imaslivedb.ui.navigation.TopLevelTab.Songs
+                }
+                com.fugaif.imaslivedb.ui.search.CrossTabSearch.hand(q, tab)
+            }
+            intent?.getStringExtra("initial_cd_query")?.let { com.fugaif.imaslivedb.ui.songs.DebugLaunch.cdQuery = it }
+        }
         val boot = module.databaseBoot
         val sync = module.syncEngine
         val versionGate = module.minimumVersionGate
@@ -170,7 +186,7 @@ class MainActivity : ComponentActivity() {
             val prepared = try {
                 LocalDataStartup.prepare(sync, module.snapshotStoreProvider) != null
             } catch (e: SnapshotUnavailableException) {
-                loadError = "${e.message}\n(詳細: ${e.cause?.message ?: "不明"})"
+                loadError = L10n.AppShell.bootLoadFailed(message = e.message.orEmpty(), detail = e.cause?.message ?: L10n.AppShell.bootUnknown.text()).text()
                 return@LaunchedEffect
             }
             // データありなら即UI表示してバックグラウンド差分同期 (アプリのスコープで走る)。
@@ -326,6 +342,8 @@ class MainActivity : ComponentActivity() {
         module.appScope.launch { module.favoriteAggregation.flushPending() }
         // 貯めた再生回数を送る (1 時間に 1 回まで。空なら何もしない)。
         module.appScope.launch { module.playCountRepository.flushIfDue() }
+        // ライブのバナーの取り込み元が設定されていれば、新しいライブの分を取る (1 日 1 回)。
+        module.appScope.launch { module.eventBannerStore.syncIfDue() }
     }
 
     override fun onStop() {
@@ -378,10 +396,9 @@ private fun ForceUpdateScreen() {
         ) {
             ImasEmptyState(
                 icon = Icons.Filled.SystemUpdate,
-                title = "アプリの更新が必要です",
-                message = "このバージョンは使えなくなりました。Google Play で最新版に更新してください。" +
-                    "端末に保存しているデータは、更新しても消えません。",
-                actionTitle = "Google Play を開く",
+                title = L10n.AppShell.forceUpdateTitle.resolve(),
+                message = L10n.AppShell.forceUpdateMessagePlay.resolve(),
+                actionTitle = L10n.AppShell.forceUpdateOpenPlay.resolve(),
                 onAction = { openPlayStore(context) }
             )
         }
@@ -414,15 +431,14 @@ private fun DatabaseRecoveryScreen(detail: String, onRetry: () -> Unit) {
         ) {
             ImasEmptyState(
                 icon = Icons.Filled.Warning,
-                title = "データを開けませんでした",
-                message = "端末に保存しているデータを開く途中で問題が起きました。データは消えていません。" +
-                    "もう一度試しても開けないときは、アプリを最新版に更新してください。",
-                actionTitle = "もう一度試す",
+                title = L10n.AppShell.bootFailedTitle.resolve(),
+                message = L10n.AppShell.bootFailedMessage.resolve(),
+                actionTitle = L10n.AppShell.bootFailedRetry.resolve(),
                 onAction = onRetry
             )
             SelectionContainer {
                 Text(
-                    "詳細: $detail",
+                    L10n.AppShell.bootFailedDetail(detail = detail).resolve(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -444,7 +460,7 @@ private fun SyncLoadingScreen(state: CloudKitSyncEngine.SyncState, onRetry: () -
             when (state) {
                 is CloudKitSyncEngine.SyncState.Error -> {
                     Text(
-                        "データの取得に失敗しました",
+                        L10n.AppShell.syncFailedTitle.resolve(),
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center
                     )
@@ -456,13 +472,13 @@ private fun SyncLoadingScreen(state: CloudKitSyncEngine.SyncState, onRetry: () -
                         modifier = Modifier.padding(top = 8.dp)
                     )
                     androidx.compose.material3.Button(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) {
-                        Text("再試行")
+                        Text(L10n.Common.actionRetry.resolve())
                     }
                 }
                 is CloudKitSyncEngine.SyncState.Syncing -> {
                     CircularProgressIndicator(modifier = Modifier.size(48.dp))
                     Text(
-                        "${state.label} を取得中… (${state.step}/${state.total})",
+                        L10n.AppShell.syncProgress(name = state.label, step = state.step, total = state.total).resolve(),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 16.dp)
                     )
@@ -470,7 +486,7 @@ private fun SyncLoadingScreen(state: CloudKitSyncEngine.SyncState, onRetry: () -
                 else -> {
                     CircularProgressIndicator(modifier = Modifier.size(48.dp))
                     Text(
-                        "データを準備中…",
+                        L10n.AppShell.syncPreparing.resolve(),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 16.dp)
                     )

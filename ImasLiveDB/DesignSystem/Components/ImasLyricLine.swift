@@ -82,7 +82,7 @@ struct ImasLyricTimeLabel: View {
             .imasText(.imprint, color: isEmphasized ? DS.ink : DS.ink3)
             .monospacedDigit()
             .lineLimit(1)
-            .accessibilityLabel(ms.map { "\(Self.format($0)) から" } ?? "時刻なし")
+            .accessibilityLabel(ms.map { String(localized: L10n.Design.lyricFromA11y(time: Self.format($0))) } ?? String(localized: L10n.Design.lyricNoTimeA11y))
     }
 
     static func format(_ ms: Int) -> String {
@@ -156,9 +156,9 @@ struct ImasLikeHeatSeekBar: View {
         }
         .frame(height: height)
         .accessibilityElement()
-        .accessibilityLabel("ここ好きの多い場所")
-        .accessibilityValue(peak.map { "おすすめは \(Int($0 * 100))% の位置" } ?? "")
-        .accessibilityAction(named: "おすすめ地点から再生") { if let peak { onSeek(peak) } }
+        .accessibilityLabel(String(localized: L10n.Design.previewPeakA11y))
+        .accessibilityValue(peak.map { String(localized: L10n.Design.previewPeakValueA11y(percent: Int($0 * 100))) } ?? "")
+        .accessibilityAction(named: String(localized: L10n.Design.previewPeakPlayA11y)) { if let peak { onSeek(peak) } }
     }
 
     private func scrubGesture(width: CGFloat) -> some Gesture {
@@ -359,7 +359,7 @@ struct ImasTimingTimeline: View {
         }
         .frame(height: totalHeight)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("タイミングのタイムライン")
+        .accessibilityLabel(String(localized: L10n.Design.timelineA11y))
     }
 
     /// 1 秒ごとの目盛り、5 秒ごとに時刻。
@@ -412,7 +412,7 @@ struct ImasTimingTimeline: View {
                             }
                             .onEnded { _ in moveFrom = nil }
                     )
-                    .accessibilityLabel("歌い出しのつまみ")
+                    .accessibilityLabel(String(localized: L10n.Design.timelineHandleA11y))
             }
         }
         .frame(width: width, height: blockHeight)
@@ -451,7 +451,7 @@ struct ImasPlayerCallLine: View {
         }
         .padding(.leading, DS.sp3)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isActive)
-        .accessibilityLabel("コール \(text)")
+        .accessibilityLabel(String(localized: L10n.Design.callA11y(text: text)))
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
@@ -480,7 +480,7 @@ struct ImasPlayerOverlayLine: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.leading, DS.sp4)
         .animation(.easeOut(duration: 0.2), value: isCurrent)
-        .accessibilityLabel("被せ \(text)")
+        .accessibilityLabel(String(localized: L10n.Design.callOverA11y(text: text)))
     }
 }
 
@@ -509,7 +509,7 @@ struct ImasPartStripe: View {
 struct ImasPartBreakMark: View {
     var body: some View {
         Rectangle().fill(DS.ink).frame(width: 2, height: 22).padding(.horizontal, 2)
-            .accessibilityLabel("ここから歌う人が変わる")
+            .accessibilityLabel(String(localized: L10n.Design.partBreakA11y))
     }
 }
 
@@ -520,13 +520,17 @@ struct ImasPartNames: View {
     init(names: [String]) { self.groups = [names] }
     init(groups: [[String]]) { self.groups = groups }
 
+    private func spoken(_ groups: [[String]]) -> String {
+        groups.map { $0.joined(separator: "、") }.joined(separator: String(localized: L10n.Design.partThenA11y))
+    }
+
     var body: some View {
         let shown = groups.filter { !$0.isEmpty }
         if !shown.isEmpty {
             Text(shown.map { $0.joined(separator: "・") }.joined(separator: " → "))
                 .imasText(.meta, color: DS.ink2)
                 .lineLimit(2)
-                .accessibilityLabel("歌唱 \(shown.map { $0.joined(separator: "、") }.joined(separator: "、つづいて "))")
+                .accessibilityLabel(String(localized: L10n.Design.partNamesA11y(names: spoken(shown))))
         }
     }
 }

@@ -21,6 +21,6 @@ struct ImasRankBadge: View {
             .padding(.horizontal, 6)
             .frame(minWidth: 26, minHeight: DS.Size.badge)
             .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.rTag, style: .continuous))
-            .accessibilityLabel("\(rank)位")
+            .accessibilityLabel(String(localized: L10n.Design.rankA11y(rank: rank)))
     }
 }

@@ -19,12 +19,12 @@ struct ChatHistorySheet: View {
             List {
                 if sessions.isEmpty {
                     ImasListSection {
-                        ImasEmptyState(systemImage: "clock.arrow.circlepath", title: "まだ会話がありません",
-                                       message: "送った会話は、この端末の中に残ります")
+                        ImasEmptyState(systemImage: "clock.arrow.circlepath", title: String(localized: L10n.Assistant.historyEmptyTitle),
+                                       message: String(localized: L10n.Assistant.historyEmptyMessage))
                     }
                 } else {
-                    ImasListSection("これまでの会話", count: "\(sessions.count)件",
-                                    footer: "会話はこの端末の中にだけ残ります (バックアップにも入れません)。添えた画像は残しません。行を左にスワイプすると消せます。") {
+                    ImasListSection(String(localized: L10n.Assistant.historySection), count: String(localized: L10n.Assistant.count(count: sessions.count)),
+                                    footer: String(localized: L10n.Assistant.historyFooter)) {
                         ForEach(sessions, id: \.id) { summary in
                             Button {
                                 AppAnalytics.tap("assistant.history_open")
@@ -47,7 +47,7 @@ struct ChatHistorySheet: View {
                         }
                     }
                     ImasListSection {
-                        ImasActionRow(title: "すべて消す", systemImage: "trash", kind: .destructive) {
+                        ImasActionRow(title: String(localized: L10n.Assistant.historyDeleteAll), systemImage: "trash", kind: .destructive) {
                             confirmsDeleteAll = true
                         }
                     }
@@ -55,17 +55,17 @@ struct ChatHistorySheet: View {
             }
             .listStyle(.insetGrouped)
             .imasForm()
-            .navigationTitle("会話の履歴")
+            .navigationTitle(String(localized: L10n.Assistant.historyTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
-            .confirmationDialog("これまでの会話をすべて消しますか？", isPresented: $confirmsDeleteAll, titleVisibility: .visible) {
-                Button("すべて消す", role: .destructive) {
+            .confirmationDialog(String(localized: L10n.Assistant.historyDeleteConfirm), isPresented: $confirmsDeleteAll, titleVisibility: .visible) {
+                Button(String(localized: L10n.Assistant.historyDeleteAll), role: .destructive) {
                     AppAnalytics.tap("assistant.history_delete_all")
                     ChatSessionStore.deleteAll()
                     sessions.map(\.id).forEach(onDelete)
                     sessions = []
                 }
-                Button("やめる", role: .cancel) {}
+                Button(String(localized: L10n.Assistant.stop), role: .cancel) {}
             }
         }
         // 全ファイルを読むので、メインスレッドの外で。
@@ -75,6 +75,6 @@ struct ChatHistorySheet: View {
 
     private func subtitle(_ summary: ChatSessionSummary) -> String {
         let date = Date(timeIntervalSince1970: TimeInterval(summary.updatedAt))
-        return "\(date.formatted(date: .abbreviated, time: .shortened))・\(summary.turnCount) 往復"
+        return String(localized: L10n.Assistant.historySubtitle(date: date.formatted(date: .abbreviated, time: .shortened), turns: Int(summary.turnCount)))
     }
 }

@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasContentState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -88,16 +90,16 @@ fun TagFilterSheet(
         Column(Modifier.fillMaxWidth().heightIn(min = 320.dp, max = 560.dp)) {
             ImasSheetToolbar(
                 kind = ImasSheetToolbarKind.Select(onCancel = onDismiss, onFinish = { onDone(selected); onDismiss() }),
-                title = "タグで絞り込み"
+                title = L10n.Songs.filterByTag.resolve()
             )
             ImasSearchField(
-                prompt = "タグ名で検索",
+                prompt = L10n.Tags.filterSearch.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
             )
             if (selected.isNotEmpty()) {
-                ImasListSection(title = "選択中 (${selected.size}) — すべてを含む曲に絞り込み") {
+                ImasListSection(title = L10n.Tags.filterSelected(count = selected.size).resolve()) {
                     ImasChipRow {
                         selected.forEach { tag ->
                             ImasRemovableChip(text = tag.name, onRemove = { toggle(tag) }, seed = tag.color)
@@ -122,7 +124,7 @@ fun TagFilterSheet(
                 state = state,
                 modifier = Modifier.weight(1f),
                 skeleton = ImasSkeletonKind.List(rows = 6),
-                empty = { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = "タグがありません") }
+                empty = { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = L10n.Tags.filterEmpty.resolve()) }
             ) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     if (trimmedQuery.isEmpty() && layout == TagListLayout.BY_CATEGORY) {
@@ -181,7 +183,7 @@ private fun TagFilterRow(tag: CommunityApi.CommunityTag, rank: Int?, isSelected:
             leading = tag.color?.let { hex ->
                 ImasRowLeading.Custom(width = ImasSwatchSize.SMALL.diameter) { ImasSwatch(hex, size = ImasSwatchSize.SMALL) }
             } ?: ImasRowLeading.None,
-            trailing = if (tag.totalUses > 0) ImasRowTrailing.Value("${tag.totalUses}曲") else ImasRowTrailing.None,
+            trailing = if (tag.totalUses > 0) ImasRowTrailing.Value(L10n.Tags.filterUses(n = tag.totalUses).resolve()) else ImasRowTrailing.None,
             seed = tag.color
         )
     }

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/introdon.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- introdon.game.buzz_hint: イントロドン -->
+    <string name="introdon_game_buzz_hint">わかったらタップ</string>
+    <!-- introdon.game.elapsed: label は「再生」 -->
+    <string name="introdon_game_elapsed">%1$s %2$s秒</string>
+    <!-- introdon.game.next_song: この曲を飛ばすボタン -->
+    <string name="introdon_game_next_song">次の曲</string>
+    <!-- introdon.game.pick_title: イントロドン -->
+    <string name="introdon_game_pick_title">曲名を選んでください</string>
+    <!-- introdon.game.playing: 流した秒数の前に付く言葉 (「再生 3.2秒」) -->
+    <string name="introdon_game_playing">再生</string>
+    <!-- introdon.game.question: イントロドン -->
+    <string name="introdon_game_question">曲名は？</string>
+    <!-- introdon.game.quit: 確かめのボタン -->
+    <string name="introdon_game_quit">終了</string>
+    <!-- introdon.game.quit_confirm: イントロドン -->
+    <string name="introdon_game_quit_confirm">ゲームを終了しますか？</string>
+    <!-- introdon.game.replay: イントロを頭から流し直すボタン -->
+    <string name="introdon_game_replay">もう一度</string>
+    <!-- introdon.home.lead_preview: ゲーム名の下の説明 (2 行) -->
+    <string name="introdon_home_lead_preview">曲のイントロを聴いて\n曲名をいち早く当てよう</string>
+    <!-- introdon.home.preview_note: お知らせの本文 -->
+    <string name="introdon_home_preview_note">各曲の30秒プレビューからイントロ部分を再生します。プレビューを持たない曲は出題対象外です。</string>
+    <!-- introdon.home.preview_title: お知らせの見出し -->
+    <string name="introdon_home_preview_title">プレビュー再生で出題します</string>
+    <!-- introdon.home.start: イントロドン -->
+    <string name="introdon_home_start">ゲームをはじめる</string>
+    <!-- introdon.loading: イントロドン -->
+    <string name="introdon_loading">問題を生成中...</string>
+    <!-- introdon.mode.all: モード名 -->
+    <string name="introdon_mode_all">全曲チャレンジ</string>
+    <!-- introdon.mode.all_note: イントロドン -->
+    <string name="introdon_mode_all_note">全曲出し切るまで・タイムと正答率を競う</string>
+    <!-- introdon.mode.normal: モード名 -->
+    <string name="introdon_mode_normal">ノーマル</string>
+    <!-- introdon.mode.normal_note: イントロドン -->
+    <string name="introdon_mode_normal_note">決めた問題数で挑戦</string>
+    <!-- introdon.mode.party: モード名 -->
+    <string name="introdon_mode_party">パーティ対戦</string>
+    <!-- introdon.mode.party_note: イントロドン -->
+    <string name="introdon_mode_party_note">1台2人・分割画面で早押し</string>
+    <!-- introdon.mode.rush: モード名 -->
+    <string name="introdon_mode_rush">ラッシュ</string>
+    <!-- introdon.mode.rush_note: イントロドン -->
+    <string name="introdon_mode_rush_note">制限時間内に何問正解できるか</string>
+    <!-- introdon.party.again: 同じ設定でもう 1 回対戦するボタン -->
+    <string name="introdon_party_again">もう一度</string>
+    <!-- introdon.party.answer: 下に正しい曲名が出る見出し -->
+    <string name="introdon_party_answer">正解</string>
+    <!-- introdon.party.answering: name は 1P / 2P -->
+    <string name="introdon_party_answering">%1$s 回答中</string>
+    <!-- introdon.party.buzz: イントロドン -->
+    <string name="introdon_party_buzz">タップで早押し！</string>
+    <!-- introdon.party.buzzed: イントロドン -->
+    <string name="introdon_party_buzzed">早押し成立！回答してください</string>
+    <!-- introdon.party.correct_point: イントロドン -->
+    <string name="introdon_party_correct_point">正解！ +1</string>
+    <!-- introdon.party.draw: イントロドン -->
+    <string name="introdon_party_draw">引き分け</string>
+    <!-- introdon.party.give_up: 降参するボタン -->
+    <string name="introdon_party_give_up">わからない</string>
+    <!-- introdon.party.leave: イントロドン -->
+    <string name="introdon_party_leave">退出</string>
+    <!-- introdon.party.next_round: イントロドン -->
+    <string name="introdon_party_next_round">次のラウンドへ</string>
+    <!-- introdon.party.opponent_answering: イントロドン -->
+    <string name="introdon_party_opponent_answering">相手が回答中…</string>
+    <!-- introdon.party.play.a11y: イントロドン -->
+    <string name="introdon_party_play_a11y">タップで頭から再生します。長押しの間は流し続けます</string>
+    <!-- introdon.party.play_from_start: イントロドン -->
+    <string name="introdon_party_play_from_start">頭から再生</string>
+    <!-- introdon.party.quit_confirm: イントロドン -->
+    <string name="introdon_party_quit_confirm">対戦を終了しますか？</string>
+    <!-- introdon.party.see_result: イントロドン -->
+    <string name="introdon_party_see_result">結果を見る</string>
+    <!-- introdon.party.winner: name は 1P / 2P -->
+    <string name="introdon_party_winner">%1$s の勝ち！</string>
+    <!-- introdon.result.accuracy: 結果の画面 -->
+    <string name="introdon_result_accuracy">正答率 %1$d%%</string>
+    <!-- introdon.result.all: 結果の一覧の見出し -->
+    <string name="introdon_result_all">全問の結果</string>
+    <!-- introdon.result.answered: 間違えて選んだ曲名 -->
+    <string name="introdon_result_answered">回答: %1$s</string>
+    <!-- introdon.result.best_score_banner: 結果の画面の帯 -->
+    <string name="introdon_result_best_score_banner">ベストスコア更新！</string>
+    <!-- introdon.result.best_time_banner: 結果の画面の帯 -->
+    <string name="introdon_result_best_time_banner">ベストタイム更新！</string>
+    <!-- introdon.result.praise_close: 正答率 40% 以上 -->
+    <string name="introdon_result_praise_close">もう少し！</string>
+    <!-- introdon.result.praise_good: 正答率 60% 以上 -->
+    <string name="introdon_result_praise_good">なかなか！</string>
+    <!-- introdon.result.praise_great: 正答率 80% 以上 -->
+    <string name="introdon_result_praise_great">すごい！</string>
+    <!-- introdon.result.praise_perfect: 正答率 100% -->
+    <string name="introdon_result_praise_perfect">パーフェクト! 🎵</string>
+    <!-- introdon.result.praise_practice: 正答率 40% 未満 -->
+    <string name="introdon_result_praise_practice">練習あるのみ！</string>
+    <!-- introdon.result.rush: モード名と制限時間 -->
+    <string name="introdon_result_rush">ラッシュ %1$d秒</string>
+    <!-- introdon.result.skipped: 答えずに飛ばした問題の「あなたの回答」に出る -->
+    <string name="introdon_result_skipped">スキップ</string>
+    <!-- introdon.result.time: かかった時間の見出し -->
+    <string name="introdon_result_time">タイム</string>
+    <!-- introdon.result.to_home: イントロドンの最初の画面に戻るボタン -->
+    <string name="introdon_result_to_home">ホームに戻る</string>
+    <!-- introdon.setup.all_note: イントロドン -->
+    <string name="introdon_setup_all_note">選択した出題範囲の全曲を出し切るまで挑戦。タイムと正答率を競います。</string>
+    <!-- introdon.setup.count: 見出し -->
+    <string name="introdon_setup_count">問題数</string>
+    <!-- introdon.setup.duration: イントロドン -->
+    <string name="introdon_setup_duration">再生時間</string>
+    <!-- introdon.setup.level: 見出し -->
+    <string name="introdon_setup_level">難易度 (イントロ再生時間)</string>
+    <!-- introdon.setup.mode: 見出し -->
+    <string name="introdon_setup_mode">モード</string>
+    <!-- introdon.setup.need_more: 候補が足りないときの説明 -->
+    <string name="introdon_setup_need_more">出題するにはプレビュー付きの曲が最低 4 曲必要です。ブランドの選択を増やしてください。</string>
+    <!-- introdon.setup.no_songs: イントロドン -->
+    <string name="introdon_setup_no_songs">対象の曲が見つかりませんでした。ブランドを増やしてお試しください。</string>
+    <!-- introdon.setup.play: 流す秒数の下の一言 (「2秒 / 再生」) -->
+    <string name="introdon_setup_play">再生</string>
+    <!-- introdon.setup.seconds: イントロを流す秒数 -->
+    <string name="introdon_setup_seconds">%1$s秒</string>
+    <!-- introdon.setup.start: ゲームを始めるボタン -->
+    <string name="introdon_setup_start">スタート</string>
+    <!-- introdon.setup.super_intro: 1 秒未満だけ流す難しい設定 -->
+    <string name="introdon_setup_super_intro">超イントロ</string>
+    <!-- introdon.setup.time_limit: 見出し -->
+    <string name="introdon_setup_time_limit">制限時間</string>
+    <!-- introdon.setup.title: 画面の題 -->
+    <string name="introdon_setup_title">設定</string>
+    <!-- introdon.title: ゲーム名 -->
+    <string name="introdon_title">イントロドン</string>
+    <!-- introdon.unit.questions: 数の下に付く単位 -->
+    <string name="introdon_unit_questions">問</string>
+    <!-- introdon.unit.seconds: 数の下に付く単位 -->
+    <string name="introdon_unit_seconds">秒</string>
+</resources>

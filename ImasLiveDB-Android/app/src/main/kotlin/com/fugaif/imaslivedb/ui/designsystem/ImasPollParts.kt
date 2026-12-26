@@ -50,6 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.data.model.ImasUnit
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.ImasTheme
@@ -91,7 +94,7 @@ fun ImasVoteTray(
     used: Int,
     remainingLabel: String,
     modifier: Modifier = Modifier,
-    addTitle: String = "候補を足す",
+    addTitle: String = L10n.Design.pollAddCandidate.resolve(),
     isBusy: Boolean = false,
     message: String? = null,
     onAdd: (() -> Unit)? = null
@@ -288,7 +291,7 @@ fun ImasPairAvatar(first: ImasFaceMember, second: ImasFaceMember, modifier: Modi
     Box(
         modifier
             .size(size)
-            .clearAndSetSemantics { contentDescription = "${first.label}と${second.label}" }
+            .clearAndSetSemantics { contentDescription = L10n.Design.pairA11y(first = first.label, second = second.label).text() }
     ) {
         ImasAvatar(
             label = first.label, seed = first.color, size = d, imageUrl = first.imageUrl, entityId = first.entityId,
@@ -327,7 +330,7 @@ fun ImasSubjectPlate(
             .then(if (onClick != null) Modifier.imasPress(onClick = onClick) else Modifier)
             .padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
             .semantics(mergeDescendants = true) {
-                if (onClick != null) contentDescription = "$imprint $name。主役の詳細を開きます"
+                if (onClick != null) contentDescription = L10n.Design.pollSubjectOpenA11y(imprint = imprint, name = name).text()
             },
         horizontalArrangement = Arrangement.spacedBy(DS.Space.rowGap),
         verticalAlignment = Alignment.CenterVertically
@@ -405,7 +408,7 @@ fun ImasHeaderFilterMenu(
                     DropdownMenuItem(
                         text = { Text(item.label, color = DS.ink) },
                         trailingIcon = if (item.selected) {
-                            { Icon(Icons.Filled.Check, contentDescription = "選択中", tint = DS.ink) }
+                            { Icon(Icons.Filled.Check, contentDescription = L10n.Design.selectedA11y.resolve(), tint = DS.ink) }
                         } else null,
                         onClick = { expanded = false; item.onSelect() }
                     )
@@ -427,7 +430,7 @@ private fun ImasHeaderMenuLabel(
             .clickable(role = Role.DropdownList, onClick = onClick)
             .heightIn(min = DS.Size.touch)
             .padding(horizontal = DS.Space.gapTight)
-            .semantics(mergeDescendants = true) { contentDescription = "絞り込み $title" },
+            .semantics(mergeDescendants = true) { contentDescription = L10n.Design.filterMenuA11y(title = title).text() },
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight),
         verticalAlignment = Alignment.CenterVertically
     ) {

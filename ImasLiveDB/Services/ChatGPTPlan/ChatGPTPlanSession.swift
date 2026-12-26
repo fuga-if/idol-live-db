@@ -36,7 +36,7 @@ final class ChatGPTPlanSession {
 
         var errorDescription: String? {
             switch self {
-            case .notSignedIn: "ChatGPT にログインしていません"
+            case .notSignedIn: String(localized: L10n.Errors.chatgptNotSignedIn)
             case .message(let text): text
             }
         }
@@ -109,7 +109,7 @@ final class ChatGPTPlanSession {
 
         guard let url = URL(string: attempt.authorizeUrl),
               browser.open(url, onUserCancel: { server.stop() }) else {
-            throw LoopbackCallbackServer.ServerError.listenerFailed("ブラウザを開けませんでした")
+            throw LoopbackCallbackServer.ServerError.listenerFailed(String(localized: L10n.Errors.chatgptBrowser))
         }
         let target: String
         do {
@@ -230,7 +230,7 @@ final class ChatGPTPlanSession {
     func resolvedModel() async throws -> String {
         try await loadModelsIfNeeded()
         guard let slug = naturalSearchPickModel(available: models.map(\.slug), saved: savedModel) else {
-            throw SessionError.message("この ChatGPT アカウントで使えるモデルがありません")
+            throw SessionError.message(String(localized: L10n.Errors.chatgptNoModel))
         }
         return slug
     }
@@ -303,7 +303,7 @@ final class ChatGPTPlanSession {
     private static func secureRandom(count: Int) throws -> Data {
         var bytes = [UInt8](repeating: 0, count: count)
         guard SecRandomCopyBytes(kSecRandomDefault, count, &bytes) == errSecSuccess else {
-            throw SessionError.message("乱数を作れませんでした")
+            throw SessionError.message(String(localized: L10n.Errors.chatgptRandom))
         }
         return Data(bytes)
     }
@@ -353,6 +353,6 @@ private extension ChatGptAuthError {
         let payload = Mirror(reflecting: self).children.first?.value
         if let text = payload as? String { return text }
         if let payload, let text = Mirror(reflecting: payload).children.first?.value as? String { return text }
-        return "ChatGPT とつなげませんでした"
+        return String(localized: L10n.Errors.chatgptConnect)
     }
 }

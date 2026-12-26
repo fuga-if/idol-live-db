@@ -634,6 +634,7 @@ fn list_events(snap: &Snapshot, arguments: &Value, today_key: &str) -> Result<Va
         venue_event_ids: venue.map(|v| event_ids_at_venue(snap, &v)).unwrap_or_default(),
         // 種別の絞り込みは下の event_type 引数 (完全一致) が担うので、ここでは畳まない。
         exclude_broadcast: false,
+        search_event_ids: None,
     };
 
     let mut kept: Vec<u32> = filter_event_indices(&items, &criteria)

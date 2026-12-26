@@ -113,7 +113,7 @@ final class IntroGameSession {
     nonisolated static func questionPool(
         preset: [Song]?, brandIds: Set<String>?, database: AppDatabase, hasAppleMusicSubscription: Bool
     ) throws -> [Song] {
-        let candidates = try preset ?? database.fetchIntroDonSongs(brandIds: brandIds)
+        let candidates = try preset ?? database.fetchIntroDonSongs(brandIds: brandIds).withDisplayNames()
         return IntroQuizChoices.playable(candidates, hasAppleMusicSubscription: hasAppleMusicSubscription)
     }
 

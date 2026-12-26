@@ -8,6 +8,8 @@ import com.fugaif.imaslivedb.data.lyrics.Lyrics
 import com.fugaif.imaslivedb.data.lyrics.LyricsApi
 import com.fugaif.imaslivedb.data.lyrics.PartsLine
 import com.fugaif.imaslivedb.data.lyrics.TimingEntry
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.LyricPartSegment
 import uniffi.imas_core.lyricNextRecordable
 import uniffi.imas_core.lyricRecordCursorAt
@@ -394,7 +396,7 @@ class LyricTimingRecorder(lyrics: Lyrics, val songId: String) {
             saveState = SaveState.Idle
             true
         } catch (e: Exception) {
-            saveState = SaveState.Failed(e.message ?: "保存できませんでした")
+            saveState = SaveState.Failed(e.message ?: L10n.Songs.saveFailed.text())
             false
         }
     }

@@ -1,0 +1,37 @@
+{
+ "title": "曲「テイラーメイド・ロマンス」(SideM) の追加",
+ "author": "claude (daily-data-crawl 2026-12-23)",
+ "source": [
+  "https://www.lantis.jp/sidem/releaseinfo/release_LACM-24794.html (LACM-24794、2026-12-23 発売、歌: Beit、作詞・作曲・編曲)",
+  "https://itunes.apple.com/lookup?id=6838644241&entity=song&country=jp (apple_music_id・ジャケット。isStreamable=false なので streaming_date は書かない)",
+  "derived:title_kana は曲名のカタカナをひらがなにしたもの"
+ ],
+ "songs": [
+  {
+   "id": "sidem_テイラーメイドロマンス",
+   "title": "テイラーメイド・ロマンス",
+   "title_kana": "ていらーめいどろまんす",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2026-12-23",
+   "cd_release_date": "2026-12-23",
+   "duration_sec": 207,
+   "unit_id": "beit",
+   "unit_name": "Beit",
+   "singer_label": "Beit（鷹城恭二、ピエール、渡辺みのり）",
+   "lyricist": "真崎エリカ",
+   "composer": "中村千尋 (SUPA LOVE)",
+   "arranger": "中村千尋 (SUPA LOVE)",
+   "cd_series": "THE IDOLM@STER SideM ～P@SSION CHALLENGE We are 315!～ MONTHLY THEME SONG 14 Beit",
+   "apple_music_id": "6838644242",
+   "apple_music_album_id": "6838644241",
+   "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4c/2f/de/4c2fde27-41be-9a00-220a-448964995ebb/4540774247943.png/600x600bb.jpg",
+   "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1c/01/9f/1c019f7d-6efa-9d72-0597-407b6d7613ea/mzaf_7825636706985801876.plus.aac.p.m4a",
+   "original_singers": [
+    "sidem_鷹城恭二",
+    "sidem_ピエール",
+    "sidem_渡辺みのり"
+   ]
+  }
+ ]
+}

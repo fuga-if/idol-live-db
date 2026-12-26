@@ -6,7 +6,8 @@
 
 import { isRevokedSession, type AuthUser } from "../auth";
 import {
-  dryCheckIpRateLimit,
+  holdIpRateLimit,
+  reserveIpRateLimit,
   type IpRateCheck,
   type IpRateLimits,
   type IpRateScope,
@@ -39,22 +40,25 @@ export function requireDeviceId(ctx: ErrorResponder & Pick<RouteContext, "reques
 }
 
 /**
- * IP 単位の分 (と日) の枠が残っているかを確かめる。尽きていれば 429。
- * ここでは数えない。数えるのは、呼び出し側が成功の地点で commitIpRateLimit を呼んだときだけ
- * (断った要求や、何もしなかった取り消しで枠を減らさないため。数える地点はルートごとに違う)。
+ * IP 単位の分 (と日) の枠を 1 つ取る。尽きていれば 429。
+ * 取った枠は、呼び出し側が成功の地点で commitIpRateLimit を呼んだときだけ使ったことになり、
+ * 呼ばずに要求が終わったら routing.ts が返す (断った要求や、何もしなかった取り消しで枠を減らさないため。
+ * 数える地点はルートごとに違う)。先に取るのは、同時に来た要求が残りの 1 回を両方とも使わないため。
  */
 export async function requireIpQuota(
   ctx: Pick<RouteContext, "request" | "env" | "rateLimitSimple">,
   scope: IpRateScope,
   limits?: IpRateLimits
 ): Promise<IpRateCheck | Response> {
-  const check = await dryCheckIpRateLimit(ctx.env.DB, scope, clientIp(ctx.request), limits);
-  return check.allowed ? check : ctx.rateLimitSimple();
+  const check = await reserveIpRateLimit(ctx.env.DB, scope, clientIp(ctx.request), limits);
+  if (!check.allowed) return ctx.rateLimitSimple();
+  holdIpRateLimit(ctx.request, check);
+  return check;
 }
 
 /**
  * 端末集計の書き込み (お気に入り・ペンライト・タグ) の入口: X-Device-Id 必須 → IP の枠。
- * 枠は成功の地点で commitIpRateLimit(env.DB, ipQuota) を呼んで数える。
+ * 枠は成功の地点で commitIpRateLimit(env.DB, ipQuota) を呼んで使ったことにする。
  */
 export async function requireDeviceWrite(
   ctx: RouteContext

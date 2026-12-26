@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.data.lyrics.LyricLineKind
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.LyricsSession
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasPartNames
@@ -147,7 +149,7 @@ private fun PipLines(entry: LyricsSession.Entry, positionMs: Int) {
         if (call != null) {
             val (line, c) = call
             ImasPlayerCallLine(
-                marker = "»", text = if (line.echoes(c)) "一緒に" else c.text,
+                marker = "»", text = if (line.echoes(c)) L10n.Songs.playerTogether.resolve() else c.text,
                 color = c.emphasis.lyricColor(theme.accent), isActive = true
             )
         }

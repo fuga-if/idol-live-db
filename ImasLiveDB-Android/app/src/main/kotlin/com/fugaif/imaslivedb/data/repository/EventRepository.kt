@@ -91,6 +91,10 @@ class EventRepository(
     suspend fun fetchSungSongIds(showId: String): List<String> =
         snapshots.query { store -> store.showSetlist(showId).filter { it.isSung }.map { it.songId } }
 
+    /** 公演のセトリのうち、出演者が歌った行の id (音源再生の行は入らない。規則はコア)。折った本数を残せる行。 */
+    suspend fun fetchSungItemIds(showId: String): Set<String> =
+        snapshots.query { store -> store.showSetlist(showId).filter { it.isSung }.map { it.id }.toSet() }
+
     /** 公演をイベント名つきで (新しい順)。みんなの投票で公演を選ぶ母集団。 */
     suspend fun fetchAllShowsWithEventName(limit: Int = 20_000): List<ShowWithEventNameRecord> =
         snapshots.query { store -> store.allShowsWithEventName(limit.toUInt()) }
@@ -318,6 +322,9 @@ class EventRepository(
      *
      * 表示側 (SetlistViewModel) は [fetchPerformersByItem] を通るので、こことは別経路。
      */
+    /** セトリの DB の行。編集画面が、表示言語のユニット名で書き戻さないために読む。 */
+    suspend fun fetchMasterSetlist(showId: String): List<SetlistRow> = db.setlistDao().masterSetlist(showId)
+
     suspend fun fetchSetlist(showId: String): List<SetlistRow> {
         return db.setlistDao().fetchSetlist(showId)
     }

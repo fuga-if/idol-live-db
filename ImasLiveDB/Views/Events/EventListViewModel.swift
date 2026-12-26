@@ -76,6 +76,12 @@ final class EventListViewModel {
         if !filter.venue.isEmpty {
             filter.venueEventIds = (try? await showReading.eventIdsAtVenue(filter.venue)) ?? []
         }
+        // 検索欄の語は、名前に加えて読み・会場・ブランドの略称・年でも当てる (空白区切りは全部)。
+        // 当たり方はコア (`event_ids_matching_search`)。
+        if !filter.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            filter.searchEventIds = try? await AppContainer.shared.songSearchReading
+                .eventIdsMatchingSearch(text: filter.searchText)
+        }
         let filtered = filterEvents(eventsWithDate, filter)
         let filteredIds = Set(filtered.map(\.event.id))
         openSales = allOpenSales.filter { filteredIds.contains($0.sale.eventId) }

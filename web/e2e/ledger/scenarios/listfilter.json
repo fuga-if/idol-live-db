@@ -11,7 +11,8 @@
         "op:src/lib/listfilter/island.ts#mountListFilter/el.open:click",
         "op:src/lib/listfilter/island.ts#renderSorts/button:click",
         "op:src/lib/listfilter/island.ts#bindSortHeaders/b:click",
-        "op:src/lib/listfilter/island.ts#mountListFilter/el.dir:click"
+        "op:src/lib/listfilter/island.ts#mountListFilter/el.dir:click",
+        "op:src/lib/listfilter/island.ts#mountListFilter/el.root:keydown"
       ]
     },
     {
@@ -41,6 +42,61 @@
       "pendingReason": "フィクスチャに snapshot/tables.json が無い",
       "covers": [
         "op:src/lib/listfilter/island.ts#mountListFilter/window:popstate"
+      ]
+    },
+    {
+      "id": "FILTER-005",
+      "title": "楽曲の検索欄に文 (「千早が武道館で歌った曲」) を打つと、拾った語が欄の中で色付けされ、札 (歌唱 如月千早・会場 日本武道館) が欄の下に 1 段で並び、行がコアの並び (披露回数順) で絞られて URL の q に文が載る。× で欄を空にすると元の一覧に戻る",
+      "status": "pending",
+      "pendingReason": "フィクスチャに snapshot/tables.json (wasm が組み直す生テーブル) が無く、楽曲の検索が起動しない",
+      "covers": [
+        "island:src/components/SongSearchBar.astro",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.input:focus",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.input:input",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.input:scroll",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.input:keyup",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.input:select",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.input:click",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.clear:click"
+      ]
+    },
+    {
+      "id": "FILTER-006",
+      "title": "札の × で条件が外れる。文から拾った札は URL の x に鍵が載り同じ語を拾わなくなる。シートの札はシートの条件から消える",
+      "status": "pending",
+      "pendingReason": "フィクスチャに snapshot/tables.json (wasm が組み直す生テーブル) が無く、楽曲の検索が起動しない",
+      "covers": [
+        "op:src/lib/listfilter/song-sheet.ts#chipElement/x:click"
+      ]
+    },
+    {
+      "id": "FILTER-007",
+      "title": "絞り込みシート (× / 絞り込み / ✓) で曲タイプ・サブスク・サービス・ブランド・KAMISABI・名前で選ぶ (歌唱・作詞作曲編曲・CDシリーズ・ライブ・会場) を選び、✓ で一覧に掛かり URL の f に載る。× ・Escape・背景を押すと捨てる。CDシリーズで絞る (シリーズ → このシリーズ全部 / CD) と ライブで絞る (年ごとの見出し・すべてのライブ) が開ける",
+      "status": "pending",
+      "pendingReason": "フィクスチャに snapshot/tables.json (wasm が組み直す生テーブル) が無く、楽曲の検索が起動しない",
+      "covers": [
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.sheetOpen:click",
+        "op:src/lib/listfilter/song-sheet.ts#createSongSheet/dialog:cancel",
+        "op:src/lib/listfilter/song-sheet.ts#createSongSheet/dialog:click",
+        "op:src/lib/listfilter/song-sheet.ts#header/lead:click",
+        "op:src/lib/listfilter/song-sheet.ts#header/ok:click",
+        "op:src/lib/listfilter/song-sheet.ts#pill/b:click",
+        "op:src/lib/listfilter/song-sheet.ts#renderMain/b:click",
+        "op:src/lib/listfilter/song-sheet.ts#row/b:click",
+        "op:src/lib/listfilter/song-sheet.ts#searchInput/input:input"
+      ]
+    },
+    {
+      "id": "FILTER-008",
+      "title": "楽曲の並べ替えメニューで並びと向きを変えられ (Escape で畳む)、旧い URL (?idolIds=…&songType=solo) も新しい形に読み替えて開き、戻る/進むで状態が戻る",
+      "status": "pending",
+      "pendingReason": "フィクスチャに snapshot/tables.json (wasm が組み直す生テーブル) が無く、楽曲の検索が起動しない",
+      "covers": [
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.open:click",
+        "op:src/lib/listfilter/song-search.ts#renderSorts/b:click",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/el.dir:click",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/root:keydown",
+        "op:src/lib/listfilter/song-search.ts#mountSongSearch/window:popstate"
       ]
     }
   ]

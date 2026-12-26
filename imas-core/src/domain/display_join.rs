@@ -5,6 +5,8 @@
 //! を書き始めると、同じ意味の行が画面ごとに違う区切りで出る (実際に Rust の中だけで
 //! 3 実装に割れていた)。
 
+use crate::domain::display_language::trf;
+
 /// 項目の区切り。全角スペース込みの中黒。
 pub const PARTS_SEPARATOR: &str = " ・ ";
 
@@ -38,7 +40,15 @@ pub fn join_capped(items: &[&str], separator: &str, shown: usize, unit: &str) ->
     match items.len() {
         0 => None,
         n if n <= shown => Some(items.join(separator)),
-        n => Some(format!("{} ほか {} {unit}", items[..shown].join(separator), n - shown)),
+        n => {
+            let rest = match unit {
+                "名" => "{items} ほか {n} 名",
+                "公演" => "{items} ほか {n} 公演",
+                "人" => "{items} ほか {n} 人",
+                _ => "{items} ほか {n} {unit}",
+            };
+            Some(trf(rest, &[("items", &items[..shown].join(separator)), ("n", &(n - shown)), ("unit", &unit)]))
+        }
     }
 }
 

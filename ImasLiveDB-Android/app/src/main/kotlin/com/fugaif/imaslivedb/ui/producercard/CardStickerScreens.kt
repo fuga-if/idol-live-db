@@ -37,6 +37,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.data.producercard.StickerCutout
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
@@ -82,26 +85,26 @@ internal fun CardStickerField(
     onAdd: () -> Unit
 ) {
     val max = remember { cardStickersMax().toInt() }
-    ImasFormField(label = "素材", imprint = "STICKER") {
+    ImasFormField(label = L10n.ProducerCard.sticker.resolve(), imprint = "STICKER") {
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             if (stickers.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     stickers.forEach { s -> images[s.id]?.let { ImasStickerThumb(it) } }
                 }
                 ImasNavRow(
-                    title = "素材を置く", subtitle = "名刺の上で動かす・大きさ・傾き・重なり",
+                    title = L10n.ProducerCard.stickerPlace.resolve(), subtitle = L10n.ProducerCard.stickerPlaceDetail.resolve(),
                     icon = Icons.Filled.PanTool, onClick = onPlace
                 )
             }
             if (stickers.size < max) {
                 ImasNavRow(
-                    title = "素材を足す", subtitle = "写真から選んで、背景を切り抜くこともできます",
+                    title = L10n.ProducerCard.stickerAdd.resolve(), subtitle = L10n.ProducerCard.stickerAddDetail.resolve(),
                     icon = Icons.Filled.AddPhotoAlternate, showsChevron = false, subtitleLineLimit = 2, onClick = onAdd
                 )
             } else {
-                ImasNote("素材は $max 枚までです。")
+                ImasNote(L10n.ProducerCard.stickerMax(max = max).resolve())
             }
-            ImasNote("素材は名刺ファイルと近くの端末で渡した相手に届きます。QR だけで受け取った人と Web では出ません。")
+            ImasNote(L10n.ProducerCard.stickerDeliveryNote.resolve())
         }
     }
 }
@@ -131,10 +134,10 @@ internal fun StickerPrepSheet(image: Bitmap, onUse: (ByteArray) -> Unit, onDismi
             try {
                 cutout = StickerCutout.cutout(image)
             } catch (e: StickerCutout.Failure.NoSubject) {
-                notice = "切り抜ける人や物が見つかりませんでした。写っているものがはっきりした画像で試してください。"
+                notice = L10n.ProducerCard.stickerNoSubject.text()
                 return
             } catch (e: Exception) {
-                notice = "この端末では切り抜けませんでした。"
+                notice = L10n.ProducerCard.stickerUnsupported.text()
                 return
             } finally {
                 isCutting = false
@@ -147,7 +150,7 @@ internal fun StickerPrepSheet(image: Bitmap, onUse: (ByteArray) -> Unit, onDismi
         scope.launch {
             val png = withContext(Dispatchers.Default) { ProducerCardFiles.stickerPng(shown) }
             if (png == null) {
-                notice = "画像を用意できませんでした。"
+                notice = L10n.ProducerCard.stickerPrepareFailed.text()
                 return@launch
             }
             onUse(png)
@@ -164,27 +167,27 @@ internal fun StickerPrepSheet(image: Bitmap, onUse: (ByteArray) -> Unit, onDismi
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
                 ImasSheetToolbar(
                     ImasSheetToolbarKind.Edit(canSave = !isCutting, onCancel = onDismiss, onSave = { use() }),
-                    title = "素材を足す"
+                    title = L10n.ProducerCard.stickerAdd.text()
                 )
                 Column(Modifier.padding(horizontal = DS.Space.screen), verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                     ImasFormCard {
                         ImasStickerPreview(
                             ImasMeishiPicture.Image(shown),
-                            label = if (usesCutout) "背景を切り抜いた素材" else "素材"
+                            label = if (usesCutout) L10n.ProducerCard.stickerCutoutA11y.text() else L10n.ProducerCard.sticker.text()
                         )
                         ImasToggleRow(
-                            title = "背景を切り抜く",
-                            subtitle = "写っている人や物だけを残して、まわりを透明にします",
+                            title = L10n.ProducerCard.stickerCutout.text(),
+                            subtitle = L10n.ProducerCard.stickerCutoutDetail.text(),
                             isOn = usesCutout,
                             onCheckedChange = { on -> scope.launch { setCutout(on) } },
                             subtitleLineLimit = 2
                         )
                         notice?.let { ImasNote(it, color = DS.ink) }
-                        ImasNote("透明な部分のある画像 (PNG) はそのまま使えます。切り抜きは端末の中だけで行い、画像をどこにも送りません。")
+                        ImasNote(L10n.ProducerCard.stickerPrivacy.text())
                     }
                 }
             }
-            ImasSavingOverlay(isSaving = isCutting, label = "切り抜いています")
+            ImasSavingOverlay(isSaving = isCutting, label = L10n.ProducerCard.stickerCutting.text())
         }
     }
 }
@@ -216,8 +219,8 @@ internal fun StickerPlacementScreen(
         containerColor = DS.bg,
         topBar = {
             TopAppBar(
-                title = { Text("素材を置く") },
-                actions = { ImasToolbarButton(Icons.Filled.Check, "置き終える", onClick = onBack) }
+                title = { Text(L10n.ProducerCard.stickerPlace.resolve()) },
+                actions = { ImasToolbarButton(Icons.Filled.Check, L10n.ProducerCard.stickerPlaceDoneA11y.resolve(), onClick = onBack) }
             )
         }
     ) { padding ->
@@ -251,17 +254,17 @@ internal fun StickerPlacementScreen(
                 )
             }
             ImasNote(
-                if (selected == null) "素材を押して選び、引いて動かします。2 本指でつまむと大きさ、ひねると傾きが変わります。"
-                else "2 本指でつまむと大きさ、ひねると傾きが変わります。何も無いところを押すと選び終わります。"
+                if (selected == null) L10n.ProducerCard.stickerHintSelect.resolve()
+                else L10n.ProducerCard.stickerHintSelected.resolve()
             )
             if (selected != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     ImasButton(
-                        title = "いちばん上に", icon = Icons.Filled.FlipToFront, role = ImasButtonRole.SECONDARY,
+                        title = L10n.ProducerCard.stickerToFront.resolve(), icon = Icons.Filled.FlipToFront, role = ImasButtonRole.SECONDARY,
                         onClick = { onChange(cardStickersBringToFront(stickers, selected)) }
                     )
                     ImasButton(
-                        title = "外す", icon = Icons.Filled.Delete, role = ImasButtonRole.DESTRUCTIVE,
+                        title = L10n.ProducerCard.actionRemove.resolve(), icon = Icons.Filled.Delete, role = ImasButtonRole.DESTRUCTIVE,
                         onClick = {
                             onChange(cardStickersRemove(stickers, selected))
                             selection = null

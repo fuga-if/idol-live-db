@@ -1,0 +1,55 @@
+{
+  "source": "https://x.com/lantis_imasSC/status/2134302951397261756",
+  "note": "ランティス公式「本日より7曲のDL配信がスタート」(2026-12-20 0:00 JST の投稿)。release_date は初出なので触らない。",
+  "fixes": [
+    {
+      "table": "songs",
+      "id": "sc_monad",
+      "fields": {
+        "streaming_date": "2026-12-20"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_ロンリーデイト水性白書",
+      "fields": {
+        "streaming_date": "2026-12-20"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_完全上昇days",
+      "fields": {
+        "streaming_date": "2026-12-20"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_broken_halo",
+      "fields": {
+        "streaming_date": "2026-12-20"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_還り水-kaerimizu-",
+      "fields": {
+        "streaming_date": "2026-12-20"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_キミ恋cue世主",
+      "fields": {
+        "streaming_date": "2026-12-20"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_2400_lazy_blue",
+      "fields": {
+        "streaming_date": "2026-12-20"
+      }
+    }
+  ]
+}

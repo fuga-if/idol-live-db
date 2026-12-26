@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasJapanTileMap
 import com.fugaif.imaslivedb.ui.designsystem.ImasPerforation
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicketShape
@@ -217,14 +219,14 @@ private fun RankHero(card: YearShareCard, name: String, isOshi: Boolean, visual:
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "1 位", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = YearShareInk.paper,
+                    L10n.Events.shareRankFirst.resolve(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = YearShareInk.paper,
                     modifier = Modifier
                         .background(YearShareInk.ink, RoundedCornerShape(2.dp))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 )
                 if (isOshi) {
                     Text(
-                        "担当", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = YearShareInk.ink,
+                        L10n.ProducerCard.oshi.resolve(), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = YearShareInk.ink,
                         modifier = Modifier
                             .border(1.2.dp, YearShareInk.ink, RoundedCornerShape(2.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)

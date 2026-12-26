@@ -62,7 +62,7 @@ pub(crate) fn bundle_conn() -> Connection {
 /// 実データを読み込んだ SnapshotStore (inbound の委譲を確かめるテスト用)。呼ぶたびに新しく作る。
 pub(crate) fn bundle_store() -> Arc<SnapshotStore> {
     let store = SnapshotStore::new();
-    store.load(bundle_path().to_string()).expect("実データ DB を SnapshotStore に読み込める");
+    store.load(bundle_path().to_string(), None).expect("実データ DB を SnapshotStore に読み込める");
     store
 }
 

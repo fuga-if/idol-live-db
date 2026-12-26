@@ -1,7 +1,11 @@
-# 全 PR をオーナー承認必須にする (branch protection の
-# "Require review from Code Owners" と併用)。
-# 既定で全ファイルをオーナーのコードオーナーに。
-*                @fuga-if
-# (secret に触れるワークフロー・反映ツールも当然対象。明示しておく)
+# 管理者 (@fuga-if) の承認が必要なパス (issue #538)。
+# ruleset "develop-protected" の "Require review from Code Owners" と併用する。
+# ここに挙げていないパスは ruleset "develop-review" に従い、コラボレーターか管理者 1 人の承認で
+# merge できる (コラボレーター自身の PR は承認なしで merge できる)。
+#
+# secrets に触れるワークフロー
 /.github/        @fuga-if
+# 反映ツール
 /tools/          @fuga-if
+# Terraform (Cloudflare・GitHub の設定とメンテナ一覧)。apply は main からのみ。
+/infra/          @fuga-if

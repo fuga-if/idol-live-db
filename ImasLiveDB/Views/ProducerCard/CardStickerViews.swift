@@ -26,21 +26,21 @@ struct StickerPrepSheet: View {
                         .padding(DS.Space.gap)
                         .background(ImasTransparencyBackdrop())
                         .imasStickerFrame()
-                        .accessibilityLabel(usesCutout ? "背景を切り抜いた素材" : "素材")
-                    ImasToggleRow(title: "背景を切り抜く",
-                                  subtitle: "写っている人や物だけを残して、まわりを透明にします",
+                        .accessibilityLabel(usesCutout ? String(localized: L10n.ProducerCard.stickerCutoutA11y) : String(localized: L10n.ProducerCard.sticker))
+                    ImasToggleRow(title: String(localized: L10n.ProducerCard.stickerCutout),
+                                  subtitle: String(localized: L10n.ProducerCard.stickerCutoutDetail),
                                   isOn: Binding(get: { usesCutout }, set: { on in Task { await setCutout(on) } }))
                     if let notice {
                         Text(notice).imasText(.note, color: DS.ink)
                     }
-                    Text("透明な部分のある画像 (PNG) はそのまま使えます。切り抜きは端末の中だけで行い、画像をどこにも送りません。")
+                    Text(String(localized: L10n.ProducerCard.stickerPrivacy))
                         .imasText(.note)
                 }
             }
-            .navigationTitle("素材を足す")
+            .navigationTitle(String(localized: L10n.ProducerCard.stickerAdd))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(canSave: !isCutting, onCancel: { dismiss() }, onSave: use))
-            .imasSavingOverlay(isCutting, label: "切り抜いています")
+            .imasSavingOverlay(isCutting, label: String(localized: L10n.ProducerCard.stickerCutting))
         }
     }
 
@@ -56,10 +56,10 @@ struct StickerPrepSheet: View {
             do {
                 cutout = try await StickerCutout.cutout(image)
             } catch StickerCutout.Failure.noSubject {
-                notice = "切り抜ける人や物が見つかりませんでした。写っているものがはっきりした画像で試してください。"
+                notice = String(localized: L10n.ProducerCard.stickerNoSubject)
                 return
             } catch {
-                notice = "この端末では切り抜けませんでした。"
+                notice = String(localized: L10n.ProducerCard.stickerUnsupported)
                 return
             }
         }
@@ -68,7 +68,7 @@ struct StickerPrepSheet: View {
 
     private func use() {
         guard let png = ProducerCardFiles.stickerPNG(shown) else {
-            notice = "画像を用意できませんでした。"
+            notice = String(localized: L10n.ProducerCard.stickerPrepareFailed)
             return
         }
         AppAnalytics.tap(usesCutout ? "producer_card.sticker.cutout" : "producer_card.sticker.add")
@@ -109,16 +109,16 @@ struct StickerPlacementView: View {
                 }
                 .aspectRatio(ImasMeishi.aspect, contentMode: .fit)
                 Text(selection == nil
-                     ? "素材を押して選び、引いて動かします。2 本指でつまむと大きさ、ひねると傾きが変わります。"
-                     : "2 本指でつまむと大きさ、ひねると傾きが変わります。何も無いところを押すと選び終わります。")
+                     ? String(localized: L10n.ProducerCard.stickerHintSelect)
+                     : String(localized: L10n.ProducerCard.stickerHintSelected))
                     .imasText(.note)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let selection {
                     HStack(spacing: DS.Space.gap) {
-                        ImasButton(title: "いちばん上に", systemImage: "square.3.layers.3d.top.filled", role: .secondary) {
+                        ImasButton(title: String(localized: L10n.ProducerCard.stickerToFront), systemImage: "square.3.layers.3d.top.filled", role: .secondary) {
                             stickers = cardStickersBringToFront(stickers: stickers, id: selection)
                         }
-                        ImasButton(title: "外す", systemImage: "trash", role: .destructive) {
+                        ImasButton(title: String(localized: L10n.ProducerCard.actionRemove), systemImage: "trash", role: .destructive) {
                             stickers = cardStickersRemove(stickers: stickers, id: selection)
                             self.selection = nil
                         }
@@ -128,11 +128,11 @@ struct StickerPlacementView: View {
             }
             .padding(DS.Space.screen)
             .background(DS.bg)
-            .navigationTitle("素材を置く")
+            .navigationTitle(String(localized: L10n.ProducerCard.stickerPlace))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    ImasToolbarButton(systemImage: "checkmark", label: "置き終える") { dismiss() }
+                    ImasToolbarButton(systemImage: "checkmark", label: String(localized: L10n.ProducerCard.stickerPlaceDoneA11y)) { dismiss() }
                 }
             }
         }

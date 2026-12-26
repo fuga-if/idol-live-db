@@ -74,7 +74,7 @@ struct ImasTierRow<Content: View>: View {
             .buttonStyle(.plain)
             .disabled(!isTarget)
             .accessibilityLabel(accessibilityLabel)
-            .accessibilityHint(isTarget ? "選んだものをここへ移す" : "")
+            .accessibilityHint(isTarget ? String(localized: L10n.Design.tierMoveHereA11y) : "")
 
             content
                 .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
@@ -245,7 +245,7 @@ struct ImasTierMoveBar: View {
                 Text(title)
                     .font(.imasSubhead.weight(.semibold)).foregroundStyle(DS.ink).lineLimit(1)
                 Spacer(minLength: DS.sp2)
-                Button("やめる", action: onCancel)
+                Button(String(localized: L10n.Design.tierCancel), action: onCancel)
                     .font(.imasSubhead).foregroundStyle(DS.ink2)
             }
             LazyVGrid(columns: columns, spacing: 6) {
@@ -263,7 +263,7 @@ struct ImasTierMoveBar: View {
                         .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.rSM, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("未分類へ")
+                .accessibilityLabel(String(localized: L10n.Design.tierToUnsortedA11y))
             }
         }
         .padding(.horizontal, DS.sp5)

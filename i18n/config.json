@@ -1,0 +1,17 @@
+{
+  "languages": {
+    "en": {
+      "channel": "planned"
+    },
+    "ja": {
+      "channel": "release"
+    },
+    "ko": {
+      "channel": "release"
+    },
+    "zh-Hans": {
+      "channel": "planned"
+    }
+  },
+  "source_language": "ja"
+}

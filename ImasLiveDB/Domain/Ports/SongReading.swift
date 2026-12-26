@@ -38,6 +38,9 @@ protocol SongReading: Sendable {
     /// 曲詳細の日付の行 (初出・CD 発売日・配信開始日)。どれをどの順で出すかはコア
     /// (`song_dates`) が決める。初出にはライブでの初披露も含む (セトリから出す)。
     func songDateRows(songId: String) async throws -> [SongDateRow]
+    /// 曲詳細の「サブスク」の行の下に並べるリンク (未解禁で買える曲の「iTunes Store で買う」)。
+    /// 出すかどうかはコア (`song_streams`) が決める。
+    func songStreamLinks(songId: String) async throws -> [SongStreamLink]
     /// 歌唱アーティスト (role 指定: "original" / "performer" 等)。
     func songArtists(songId: String, role: String?) async throws -> [Idol]
     /// 原唱者がその曲を歌うときの色 (idol id → `#RRGGBB`)。ユニットごとに色が変わる曲

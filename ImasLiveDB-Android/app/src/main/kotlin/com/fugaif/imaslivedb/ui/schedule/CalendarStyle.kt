@@ -18,12 +18,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.model.CalendarEntry
 import com.fugaif.imaslivedb.data.model.TicketDateKind
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTheme
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.brandColor
 import com.fugaif.imaslivedb.ui.theme.imasTheme
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 
 // =============================================================================
 // カレンダーの色とラベル (iOS `CalendarEntry+Display.swift` に対応)。
@@ -51,6 +56,16 @@ internal object CalendarThemeSeed {
     /** チケット関連 (受付期間・当落発表。iOS system indigo 相当)。 */
     const val TICKET = "#5856D6"
 }
+
+/** 日曜始まりの曜日の並び。 */
+internal val WeekdaysFromSunday: List<DayOfWeek> = listOf(
+    DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
+    DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY
+)
+
+/** 曜日 1 文字 (「土」)。端末ではなく、画面に出ている言語で書く。 */
+internal fun weekdayShortName(day: DayOfWeek): String =
+    day.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag(L10n.I18n.languageTag.text()))
 
 /** 公演。フィルタチップの色 (帯自体は [CalendarEntry.accentColor] でブランド色を使う)。 */
 val ShowColor: Color @Composable @ReadOnlyComposable get() = imasTheme(CalendarThemeSeed.SHOW).accent
@@ -99,7 +114,7 @@ fun CalendarEntry.accentInk(): Color = ImasTheme.onColor(accentColor())
  */
 fun CalendarEntry.barLabel(): String = when (this) {
     is CalendarEntry.Show -> AppPreferences.eventDisplayName(row.eventName)
-    is CalendarEntry.Release -> songs.firstOrNull()?.title ?: "リリース"
+    is CalendarEntry.Release -> songs.firstOrNull()?.title ?: L10n.Calendar.filterRelease.text()
     is CalendarEntry.Birthday -> row.name
     is CalendarEntry.StaffBirthday -> row.name
     // 月セルは狭いので「ラベル」だけ。N周年は日詳細で見せる。

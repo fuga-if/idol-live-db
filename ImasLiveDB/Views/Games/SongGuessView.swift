@@ -54,7 +54,7 @@ struct SongGuessView: View {
     }
 
     var body: some View {
-        QuizStageScaffold(title: "曲当て", header: header, onClose: { dismiss() }, trailing: {
+        QuizStageScaffold(title: String(localized: L10n.Games.songTitle), header: header, onClose: { dismiss() }, trailing: {
             if result != nil, let game {
                 ImasStageShareButton(text: songGuessShareText(mode: mode.core, rows: rows, solved: solved))
                     .id(game.answerSongId)
@@ -90,7 +90,7 @@ struct SongGuessView: View {
                 playView(game)
             }
         } else {
-            ImasEmptyState(systemImage: "checklist", title: "出題できる曲がありません")
+            ImasEmptyState(systemImage: "checklist", title: String(localized: L10n.Games.songEmpty))
         }
     }
 
@@ -103,7 +103,7 @@ struct SongGuessView: View {
         ImasStageGuessMemo(notes: notes, remaining: remaining)
         ImasStageGuessBoard(rows: rows, opening: game.opening, openId: $openRowId)
         // 降参は押し間違えないよう長押しにする。
-        ImasStageHoldButton(title: "長押しで降参", systemImage: "flag", accessibilityTitle: "降参する") {
+        ImasStageHoldButton(title: String(localized: L10n.Games.songGiveUpHold), systemImage: "flag", accessibilityTitle: String(localized: L10n.Games.songGiveUpA11y)) {
             AppAnalytics.tap("song_guess.give_up")
             finish()
         }
@@ -118,7 +118,7 @@ struct SongGuessView: View {
                                        artworkURL: $0.artworkUrl.flatMap { URL(string: $0) })
                 }) { pick($0.id) }
             }
-            ImasStageSearchField(text: $query, prompt: "曲名を入力 (ひらがなでも)", isFocused: $isFieldFocused,
+            ImasStageSearchField(text: $query, prompt: String(localized: L10n.Games.songField), isFocused: $isFieldFocused,
                                  isBusy: isJudging) {
                 if let first = candidates.first { pick(first.songId) }
             }
@@ -131,46 +131,46 @@ struct SongGuessView: View {
     @ViewBuilder
     private func resultView(_ game: SongGuessGame, _ result: QuizSessionResult) -> some View {
         ImasStageRevealTicket(
-            caption: solved ? "\(rows.count) 曲目で正解" : "正解は…", captionHighlighted: solved,
+            caption: solved ? String(localized: L10n.Games.songSolvedAt(count: rows.count)) : String(localized: L10n.Games.songReveal), captionHighlighted: solved,
             title: game.answerTitle, detail: game.answerDetail,
             artworkURL: game.answerArtworkUrl.flatMap { URL(string: $0) },
             previewURL: answerPreviewURL, isPreviewing: isPreviewing,
             onPreview: answerPreviewURL == nil ? nil : { togglePreview() },
             appeared: appeared,
-            actionTitle: answerSong == nil ? nil : "曲の詳細を見る",
+            actionTitle: answerSong == nil ? nil : String(localized: L10n.Games.songOpenDetail),
             onAction: answerSong.map { song in {
                 AppAnalytics.tap("song_guess.answer_detail")
                 detail = .song(song)
             } }
         )
         HStack(spacing: DS.sp3) {
-            ImasStageStatTile(label: "獲得") {
+            ImasStageStatTile(label: String(localized: L10n.Games.songEarned)) {
                 ImasStageStatValue(number: "\(result.points)", unit: "/ \(result.maxPoints) pt")
             } trailing: {
                 if isNewBest {
-                    ImasStageBadgeStamp(title: "自己ベスト", detail: previousBest.map { "\($0) → \(result.points)" },
+                    ImasStageBadgeStamp(title: String(localized: L10n.Games.songBest), detail: previousBest.map { "\($0) → \(result.points)" },
                                         appeared: appeared)
                 }
             }
-            ImasStageStatTile(label: "回答") {
-                ImasStageStatValue(number: "\(rows.count)", unit: "曲")
+            ImasStageStatTile(label: String(localized: L10n.Games.songGuesses)) {
+                ImasStageStatValue(number: "\(rows.count)", unit: String(localized: L10n.Games.unitSongs))
             } trailing: { EmptyView() }
         }
         if !rows.isEmpty {
             // 回答の振り返り (遊んでいたときと同じ盤面。行をタップすると内訳が開く)。
-            ImasStageCaption(text: "回答の盤面")
+            ImasStageCaption(text: String(localized: L10n.Games.songBoard))
             ImasStageGuessBoard(rows: rows, opening: game.opening, openId: $openRowId)
         }
         HStack(spacing: DS.sp3) {
-            QuizStageSecondaryButton(title: "一覧へ") { dismiss() }
-            QuizStagePrimaryButton(title: "新しい問題", systemImage: "arrow.counterclockwise") {
+            QuizStageSecondaryButton(title: String(localized: L10n.Games.resultToList)) { dismiss() }
+            QuizStagePrimaryButton(title: String(localized: L10n.Games.songNewGame), systemImage: "arrow.counterclockwise") {
                 AppAnalytics.tap("song_guess.replay")
                 Task { await startGame() }
             }
             .layoutPriority(1)
         }
-        ImasStageInfoRow(systemImage: "safari", title: "着想元: \(SongGuessCredit.title)",
-                         detail: "\(SongGuessCredit.author)のクイズを参考に作りました", showsChevron: true) {
+        ImasStageInfoRow(systemImage: "safari", title: String(localized: L10n.Games.songCreditTitle(title: SongGuessCredit.title)),
+                         detail: String(localized: L10n.Games.songCreditNote(name: SongGuessCredit.author)), showsChevron: true) {
             AppAnalytics.tap("song_guess.credit")
             openURL(SongGuessCredit.url)
         }

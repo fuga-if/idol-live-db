@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/produce.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- produce.collected.empty.message: 回収した曲の一覧が空のとき -->
+    <string name="produce_collected_empty_message">ライブに「参加」を付けると、そのセトリの曲がここに集まります。</string>
+    <!-- produce.collected.empty.title: 回収した曲の一覧が空のとき -->
+    <string name="produce_collected_empty_title">まだ回収した楽曲がありません</string>
+    <!-- produce.collected_songs: 一覧の題 -->
+    <string name="produce_collected_songs">回収した楽曲</string>
+    <!-- produce.desk.brand_filter.a11y: Pデスクのブランドの札の読み上げ -->
+    <string name="produce_desk_brand_filter_a11y">ブランドを絞る: %1$s</string>
+    <!-- produce.disc.empty.message: P デスクの画面 -->
+    <string name="produce_disc_empty_message">ライブの画面の「円盤」で記録できます。</string>
+    <!-- produce.disc.empty.title: P デスクの画面 -->
+    <string name="produce_disc_empty_title">円盤の記録はまだありません</string>
+    <!-- produce.disc.subtitle: P デスクの画面 -->
+    <string name="produce_disc_subtitle">Blu-ray・DVD を持っているライブ</string>
+    <!-- produce.disc.title: ライブの Blu-ray / DVD を持っているライブ -->
+    <string name="produce_disc_title">円盤を持っているライブ</string>
+    <!-- produce.discord.link: サーバのロール -->
+    <string name="produce_discord_link">Discord のロールを受け取る</string>
+    <!-- produce.discord.link_detail: P デスクの画面 -->
+    <string name="produce_discord_link_detail">編集の協力者のロール</string>
+    <!-- produce.discord.link_failed: P デスクの画面 -->
+    <string name="produce_discord_link_failed">Discord と連携できませんでした</string>
+    <!-- produce.discord.linking: P デスクの画面 -->
+    <string name="produce_discord_linking">Discord を開いています</string>
+    <!-- produce.explore: 見出し。統計や年表などの入口 -->
+    <string name="produce_explore">しらべる</string>
+    <!-- produce.explore.call_guide: P デスクの画面 -->
+    <string name="produce_explore_call_guide">コールガイド</string>
+    <!-- produce.explore.glossary: P デスクの画面 -->
+    <string name="produce_explore_glossary">用語辞典</string>
+    <!-- produce.explore.lyric_coverage: 曲ごとに歌詞が投稿されているか -->
+    <string name="produce_explore_lyric_coverage">歌詞の投稿状況</string>
+    <!-- produce.explore.stats: P デスクの画面 -->
+    <string name="produce_explore_stats">統計</string>
+    <!-- produce.explore.tags: P デスクの画面 -->
+    <string name="produce_explore_tags">タグ</string>
+    <!-- produce.explore.timeline: P デスクの画面 -->
+    <string name="produce_explore_timeline">年表</string>
+    <!-- produce.feedback.goods: Good は編集への「いいね」の名前 -->
+    <plurals name="produce_feedback_goods">
+        <item quantity="other">あなたの編集に Good が %1$,d 件届きました</item>
+    </plurals>
+    <!-- produce.feedback.lyric_likes: 歌詞の好きな所に付ける印 (ここ好き) の合計 -->
+    <string name="produce_feedback_lyric_likes">ここ好き %1$d</string>
+    <!-- produce.feedback.lyrics_published: お知らせのカードの題 -->
+    <plurals name="produce_feedback_lyrics_published">
+        <item quantity="other">あなたが投稿した歌詞が %1$,d 曲公開されました</item>
+    </plurals>
+    <!-- produce.feedback.setlist_shows: P デスクの画面 -->
+    <plurals name="produce_feedback_setlist_shows">
+        <item quantity="other">%1$,d 公演のセトリ</item>
+    </plurals>
+    <!-- produce.feedback.setlist_viewers_plain: P デスクの画面。Android は桁区切りを付けずに出す -->
+    <string name="produce_feedback_setlist_viewers_plain">先週、あなたが入れたセトリが のべ %1$d 人に見られました</string>
+    <!-- produce.filter.all.a11y: 絞っていないときの値の読み上げ -->
+    <string name="produce_filter_all_a11y">すべて</string>
+    <!-- produce.filter.all_brands: P デスクの画面 -->
+    <string name="produce_filter_all_brands">すべてのブランド</string>
+    <!-- produce.filter.my_brands: P デスクの画面 -->
+    <string name="produce_filter_my_brands">担当ブランドに合わせる</string>
+    <!-- produce.load_more: さかのぼって読み込むボタン -->
+    <string name="produce_load_more">もっと前を見る</string>
+    <!-- produce.loading: P デスクの画面 -->
+    <string name="produce_loading">読み込んでいます</string>
+    <!-- produce.menu.a11y: P デスクの画面 -->
+    <string name="produce_menu_a11y">Pデスクのメニュー</string>
+    <!-- produce.playlists: P デスクの画面 -->
+    <string name="produce_playlists">プレイリスト</string>
+    <!-- produce.playlists.subtitle: P デスクの画面 -->
+    <string name="produce_playlists_subtitle">曲を並べて Apple Music で続けて聴く</string>
+    <!-- produce.poll.all_voted.subtitle: お題のカード -->
+    <string name="produce_poll_all_voted_subtitle">結果や締め切ったお題は一覧から見られます</string>
+    <!-- produce.poll.all_voted.title: お題のカード -->
+    <string name="produce_poll_all_voted_title">開催中のお題はすべて投票済みです</string>
+    <!-- produce.poll.failed.subtitle: お題のカード -->
+    <string name="produce_poll_failed_subtitle">画面を開き直すと読み直します</string>
+    <!-- produce.poll.failed.title: お題のカード -->
+    <string name="produce_poll_failed_title">お題を読み込めませんでした</string>
+    <!-- produce.poll.loading.subtitle: お題のカード。読み込み中 (数はまだ無い) -->
+    <string name="produce_poll_loading_subtitle">— 票 · — 候補</string>
+    <!-- produce.poll.loading.title: お題のカード。読み込み中 -->
+    <string name="produce_poll_loading_title">お題を読み込んでいます</string>
+    <!-- produce.poll.none.subtitle: お題のカード -->
+    <string name="produce_poll_none_subtitle">締め切ったお題の結果や、新しいお題づくりは一覧から</string>
+    <!-- produce.poll.none.title: お題のカード -->
+    <string name="produce_poll_none_title">いま開催中のお題はありません</string>
+    <!-- produce.read_all: P デスクの画面 -->
+    <string name="produce_read_all">すべて既読にする</string>
+    <!-- produce.records: プロデュースのタブの節の見出し -->
+    <string name="produce_records">あなたの記録</string>
+    <!-- produce.records.attended: 記録のタイルの名前。上に数が出る -->
+    <string name="produce_records_attended">参加ライブ</string>
+    <!-- produce.records.card_case: 記録のタイルの名前。受け取った P名刺 -->
+    <string name="produce_records_card_case">名刺入れ</string>
+    <!-- produce.records.collected: 記録のタイルの名前。ライブで生で聴いた曲 -->
+    <string name="produce_records_collected">回収</string>
+    <!-- produce.records.contributions: 記録のタイルの名前。自分が投稿・編集したもの -->
+    <string name="produce_records_contributions">投稿</string>
+    <!-- produce.records.favorites: 記録のタイルの名前 -->
+    <string name="produce_records_favorites">お気に入り</string>
+    <!-- produce.records.ledger: 記録のタイルの名前。上に使った額が出る -->
+    <string name="produce_records_ledger">収支</string>
+    <!-- produce.records.mastery: 記録のタイルの名前 -->
+    <string name="produce_records_mastery">習熟度</string>
+    <!-- produce.records.votes: 記録のタイルの名前 -->
+    <string name="produce_records_votes">投票</string>
+    <!-- produce.shortcut.edits: みんなの編集の履歴を開く札 -->
+    <string name="produce_shortcut_edits">動き</string>
+    <!-- produce.shortcut.tags: タグの一覧を開く札 -->
+    <string name="produce_shortcut_tags">タグ一覧</string>
+    <!-- produce.title: タブの画面の題 -->
+    <string name="produce_title">Pデスク</string>
+    <!-- produce.watched.empty.message: P デスクの画面 -->
+    <string name="produce_watched_empty_message">公演の画面の「視聴」で記録できます。アーカイブ・円盤・レンタル、見た手段は問いません。</string>
+    <!-- produce.watched.empty.title: P デスクの画面 -->
+    <string name="produce_watched_empty_title">視聴したライブはまだありません</string>
+    <!-- produce.watched.subtitle: P デスクの画面 -->
+    <string name="produce_watched_subtitle">アーカイブ・円盤・レンタルで見たライブ</string>
+    <!-- produce.watched.title: アーカイブなどで見たライブ -->
+    <string name="produce_watched_title">視聴したライブ</string>
+</resources>

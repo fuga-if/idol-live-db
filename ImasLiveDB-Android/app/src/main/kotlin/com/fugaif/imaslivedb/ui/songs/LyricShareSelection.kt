@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.ui.songs
 
 import com.fugaif.imaslivedb.data.lyrics.Lyrics
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.LyricShareEnd
 import uniffi.imas_core.shareLyricLinesLabel
 import uniffi.imas_core.shareLyricUrl
@@ -33,5 +35,5 @@ data class LyricShareSelection(val songId: String, val anchor: Int, val focus: I
         shareLyricLinesLabel(lyrics.lines.map { it.text }, range.first.toUInt(), range.last.toUInt())
 
     /** 帯の下段。1 行だけのうちは広げ方を案内する (見ただけでは分からない)。 */
-    val note: String get() = if (isSingleLine) "ほかの行をタップで範囲を広げる" else "この部分へのリンク"
+    val note: String get() = if (isSingleLine) L10n.Songs.lyricsTabShareMore.text() else L10n.Songs.lyricsTabShareLink.text()
 }

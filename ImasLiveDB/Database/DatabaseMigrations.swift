@@ -1324,6 +1324,21 @@ enum DatabaseMigrations {
             }
         }
 
+        // v55: 曲がサブスク・ストアで聴ける (買える) か (song_streams)。CloudKit の写しを保存するだけ。
+        // 主キーは (service, song_id) の順 (recordName `song_streams-<service>-<song_id>` を前から割るため)。
+        // 判定はコアの domain/song_streams.rs。中身は次の同期 (SongStream) と、同梱 DB の reseed で入る。
+        migrator.registerMigration("v55_song_streams") { db in
+            try db.create(table: "song_streams", ifNotExists: true) { t in
+                t.column("song_id", .text).notNull()
+                t.column("service", .text).notNull()
+                t.column("service_id", .text)
+                t.column("available", .integer).notNull()
+                t.column("checked_at", .text).notNull()
+                t.primaryKey(["service", "song_id"])
+            }
+            try db.execute(sql: "CREATE INDEX IF NOT EXISTS idx_song_streams_song ON song_streams(song_id)")
+        }
+
         return migrator
     }
 }

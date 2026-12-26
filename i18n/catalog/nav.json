@@ -1,0 +1,120 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "nav",
+  "strings": {
+    "destination.call_guide": {
+      "en": "Call guide",
+      "ja": "コールガイド",
+      "ko": "콜 가이드",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "Call指南"
+    },
+    "destination.chat": {
+      "en": "Chat",
+      "ja": "チャット",
+      "ko": "채팅",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "聊天"
+    },
+    "destination.community_activity": {
+      "en": "Community activity",
+      "ja": "みんなの動き",
+      "ko": "모두의 활동",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "大家的动态"
+    },
+    "destination.events": {
+      "en": "Concerts",
+      "ja": "ライブ",
+      "ko": "라이브",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "演唱会"
+    },
+    "destination.games": {
+      "en": "Quizzes and games",
+      "ja": "クイズ・ゲーム",
+      "ko": "퀴즈·게임",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "问答、游戏"
+    },
+    "destination.idols": {
+      "en": "Idols",
+      "ja": "アイドル",
+      "ko": "아이돌",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "偶像"
+    },
+    "destination.polls": {
+      "en": "Community polls",
+      "ja": "みんなの投票",
+      "ko": "모두의 투표",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "大家的投票"
+    },
+    "destination.produce": {
+      "en": "P Desk",
+      "ja": "Pデスク",
+      "ko": "P 데스크",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)。P = プロデューサー",
+      "zh-Hans": "P工作台"
+    },
+    "destination.schedule": {
+      "en": "Schedule",
+      "ja": "スケジュール",
+      "ko": "스케줄",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "日程"
+    },
+    "destination.songs": {
+      "en": "Songs",
+      "ja": "楽曲",
+      "ko": "곡",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "歌曲"
+    },
+    "destination.stats": {
+      "en": "Explore",
+      "ja": "調べる",
+      "ko": "찾아보기",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "查资料"
+    },
+    "destination.tag_activity": {
+      "en": "Tag activity",
+      "ja": "タグの動き",
+      "ko": "태그 동향",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "标签动态"
+    },
+    "destination.timeline": {
+      "en": "Timeline",
+      "ja": "年表",
+      "ko": "연표",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",
+      "zh-Hans": "年表"
+    },
+    "unread.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "en": "{label} ({count} unread)",
+      "ja": "{label} (未読 {count} 件)",
+      "ko": "{label} (안 읽음 {count}건)",
+      "note": "下のタブの未読の数の読み上げ。label はタブの名前",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{label}（{count}条未读）"
+    }
+  }
+}

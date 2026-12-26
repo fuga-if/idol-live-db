@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.AudioPreviewManager
 import com.fugaif.imaslivedb.player.LyricsSession
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
@@ -141,21 +143,21 @@ fun NowPlayingBar(onSongClick: (String) -> Unit, modifier: Modifier = Modifier) 
                 if (hasQueue) {
                     ImasIconButton(
                         icon = Icons.Filled.SkipPrevious,
-                        label = "前の曲",
+                        label = L10n.Songs.playerPrevious.resolve(),
                         style = ImasIconButtonStyle.PLAIN,
                         onClick = { lyricsPlayback.skipPrevious() }
                     )
                 }
                 ImasIconButton(
                     icon = if (isFullPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    label = if (isFullPlaying) "一時停止" else "再生",
+                    label = if (isFullPlaying) L10n.Songs.playerPause.resolve() else L10n.Songs.playerPlay.resolve(),
                     style = ImasIconButtonStyle.PLAIN,
                     onClick = { lyricsPlayback.togglePlay() }
                 )
                 if (hasQueue) {
                     ImasIconButton(
                         icon = Icons.Filled.SkipNext,
-                        label = "次の曲",
+                        label = L10n.Songs.playerNext.resolve(),
                         style = ImasIconButtonStyle.PLAIN,
                         enabled = canSkipNext,
                         onClick = { lyricsPlayback.skipNext() }
@@ -196,19 +198,19 @@ fun NowPlayingBar(onSongClick: (String) -> Unit, modifier: Modifier = Modifier) 
                 }
                 if (hasQueue) {
                     ImasIconButton(
-                        icon = Icons.Filled.SkipPrevious, label = "前の曲",
+                        icon = Icons.Filled.SkipPrevious, label = L10n.Songs.playerPrevious.resolve(),
                         style = ImasIconButtonStyle.PLAIN, onClick = { lyricsPlayback.skipPrevious() }
                     )
                 }
                 ImasIconButton(
                     icon = if (isFullPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    label = if (isFullPlaying) "一時停止" else "再生",
+                    label = if (isFullPlaying) L10n.Songs.playerPause.resolve() else L10n.Songs.playerPlay.resolve(),
                     style = ImasIconButtonStyle.PLAIN,
                     onClick = { lyricsPlayback.togglePlay() }
                 )
                 if (hasQueue) {
                     ImasIconButton(
-                        icon = Icons.Filled.SkipNext, label = "次の曲",
+                        icon = Icons.Filled.SkipNext, label = L10n.Songs.playerNext.resolve(),
                         style = ImasIconButtonStyle.PLAIN, enabled = canSkipNext, onClick = { lyricsPlayback.skipNext() }
                     )
                 }
@@ -242,7 +244,7 @@ fun NowPlayingBar(onSongClick: (String) -> Unit, modifier: Modifier = Modifier) 
 
             ImasIconButton(
                 icon = if (current.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                label = if (current.isPlaying) "一時停止" else "再生",
+                label = if (current.isPlaying) L10n.Songs.playerPause.resolve() else L10n.Songs.playerPlay.resolve(),
                 style = ImasIconButtonStyle.PLAIN,
                 onClick = {
                     // stop ではなく pause。stop は曲ごと手放すのでバーが消えてしまう。

@@ -9,7 +9,7 @@
 | ソースコード (下に挙げたもの以外すべて) | MIT ([LICENSE](LICENSE)) |
 | データ: `db/master.sql` `db/calls_dashboard.json` `data/` `tools/data/` `tools/jasrac/works.tsv` `tools/lyrics/` の TSV | CC BY 4.0 ([LICENSE-DATA.md](LICENSE-DATA.md)) |
 | `data/personas/call_names.json` のうち `source` が im@sparql の行 | 上の CC BY 4.0 に加えて、元データの MIT License の表示を残しています ([data/personas/LICENSE-imasparql.txt](data/personas/LICENSE-imasparql.txt)、Copyright (c) 2017 IM@Study) |
-| フォント: `fonts/card-name/*.ttf` `web/public/fonts/` | SIL Open Font License 1.1 (同じフォルダの `OFL*.txt`) |
+| フォント: `fonts/card-name/*.ttf` `fonts/line-seed-jp/*.ttf` `web/public/fonts/` | SIL Open Font License 1.1 (同じフォルダの `OFL*.txt`) |
 
 ## ライセンスの対象外
 

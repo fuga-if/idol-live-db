@@ -14,23 +14,23 @@ struct PlaylistsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ImasTabs(labels: ["自分", "みんな"], selection: $tab)
+            ImasTabs(labels: [String(localized: L10n.Playlists.tabMine), String(localized: L10n.Playlists.tabEveryone)], selection: $tab)
                 .padding(.horizontal, DS.Space.screen)
                 .padding(.vertical, DS.Space.gap)
             if tab == 0 { mine } else { CommunityPlaylistsList() }
         }
         .background(DS.bg.ignoresSafeArea())
-        .navigationTitle("プレイリスト")
+        .navigationTitle(String(localized: L10n.Playlists.title))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: Playlist.self) { PlaylistDetailView(playlist: $0) }
         .navigationDestination(item: $openPlaylist) { PlaylistDetailView(playlist: $0) }
         .navigationDestination(for: CommunityPlaylist.self) { CommunityPlaylistDetailView(summary: $0) }
-        .alert("新しいプレイリスト", isPresented: $isNaming) {
-            TextField("名前", text: $newName)
-            Button("作る") { Task { await create() } }
-            Button("やめる", role: .cancel) {}
+        .alert(String(localized: L10n.Playlists.createTitle), isPresented: $isNaming) {
+            TextField(String(localized: L10n.Playlists.name), text: $newName)
+            Button(String(localized: L10n.Playlists.createAction)) { Task { await create() } }
+            Button(String(localized: L10n.Playlists.cancel), role: .cancel) {}
         } message: {
-            Text("作ったら、曲を検索して足せます。")
+            Text(String(localized: L10n.Playlists.createMessage))
         }
         .task { await load() }
         .trackScreen("playlists")
@@ -44,17 +44,17 @@ struct PlaylistsView: View {
                     newName = ""
                     isNaming = true
                 } label: {
-                    ImasNavRow(title: "新しいプレイリスト", subtitle: "名前を付けて作り、曲を検索して足す",
+                    ImasNavRow(title: String(localized: L10n.Playlists.createTitle), subtitle: String(localized: L10n.Playlists.createSubtitle),
                                systemImage: "plus", showsChevron: false)
                 }
                 .buttonStyle(.imasRow)
             } footer: {
                 if loaded && summaries.isEmpty {
-                    ImasNote("曲の詳細・曲一覧の左スワイプ・歌詞プレイヤーからも足せます。", systemImage: "text.badge.plus")
+                    ImasNote(String(localized: L10n.Playlists.listHint), systemImage: "text.badge.plus")
                 }
             }
             if !summaries.isEmpty {
-                ImasListSection("\(summaries.count)件") {
+                ImasListSection(String(localized: L10n.Playlists.listCount(count: summaries.count))) {
                     ForEach(summaries) { summary in
                         NavigationLink(value: summary.playlist) {
                             ImasNavRow(title: summary.playlist.name, subtitle: subtitle(summary),
@@ -71,7 +71,7 @@ struct PlaylistsView: View {
     }
 
     private func subtitle(_ summary: PlaylistSummary) -> String {
-        summary.playlist.publishedId == nil ? "\(summary.songCount)曲" : "\(summary.songCount)曲 · 公開中"
+        summary.playlist.publishedId == nil ? String(localized: L10n.Playlists.songs(n: summary.songCount)) : String(localized: L10n.Playlists.songsPublished(n: summary.songCount))
     }
 
     private func load() async {
@@ -89,7 +89,7 @@ struct PlaylistsView: View {
             // 作ったらそのまま中へ入れて、曲を足すところから始めてもらう。
             openPlaylist = playlist
         } catch {
-            LocalWriteFailure.report(error, action: "プレイリストの作成")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeCreate))
         }
     }
 
@@ -98,7 +98,7 @@ struct PlaylistsView: View {
         Task {
             for id in ids {
                 do { try await store.delete(id: id) } catch {
-                    LocalWriteFailure.report(error, action: "プレイリストの削除")
+                    LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeDelete))
                 }
             }
             await load()
@@ -119,12 +119,12 @@ private struct CommunityPlaylistsList: View {
     var body: some View {
         Group {
             if failed && playlists.isEmpty {
-                VStack { Spacer(); ImasEmptyState(systemImage: "wifi.slash", title: "読み込めませんでした"); Spacer() }
+                VStack { Spacer(); ImasEmptyState(systemImage: "wifi.slash", title: String(localized: L10n.Playlists.loadFailed)); Spacer() }
             } else if loaded && playlists.isEmpty {
                 VStack {
                     Spacer()
-                    ImasEmptyState(systemImage: "music.note.list", title: "まだ公開されたプレイリストがありません",
-                                   message: "自分のプレイリストを開いて、そのほかから公開できます。")
+                    ImasEmptyState(systemImage: "music.note.list", title: String(localized: L10n.Playlists.communityEmptyTitle),
+                                   message: String(localized: L10n.Playlists.communityEmptyMessage))
                     Spacer()
                 }
                 .padding(.horizontal, DS.Space.screen)
@@ -145,7 +145,7 @@ private struct CommunityPlaylistsList: View {
 
     private func row(_ playlist: CommunityPlaylist) -> some View {
         let first = playlist.songIds.first.flatMap { songsById[$0] }
-        let subtitle = [String(playlist.songCount) + "曲", playlist.description].compactMap { $0 }.joined(separator: " · ")
+        let subtitle = [String(localized: L10n.Playlists.songs(n: playlist.songCount)), playlist.description].compactMap { $0 }.joined(separator: " · ")
         return ImasRow(title: playlist.title, subtitle: subtitle,
                        leading: .artwork(title: first?.title ?? playlist.title, seed: BrandColors.hex(for: first?.brandId),
                                          imageURL: first?.artworkUrl.flatMap(URL.init(string:))),

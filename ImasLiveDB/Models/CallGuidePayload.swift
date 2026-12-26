@@ -122,9 +122,9 @@ struct LyricStructurePayload: Encodable, Sendable {
 
         var label: String {
             switch self {
-            case .none: return "空白なしでくっつける"
-            case .half: return "半角空白でくっつける"
-            case .full: return "全角空白でくっつける"
+            case .none: return String(localized: L10n.Models.lyricJoinerNone)
+            case .half: return String(localized: L10n.Models.lyricJoinerHalf)
+            case .full: return String(localized: L10n.Models.lyricJoinerFull)
             }
         }
     }

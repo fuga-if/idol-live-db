@@ -31,6 +31,7 @@
 //!   iOS/Android で同一表示を保証するため、書式をプラットフォームに重複させない。
 
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::jst_day::jst;
 use crate::domain::snapshot::Snapshot;
 use chrono::TimeZone;
@@ -277,7 +278,7 @@ fn event_bars(
                 // 帯色の系統はブランド優先。ブランド無所属イベントは種別で安定させる
                 // (kind はロード時に NOT NULL 既定 'live' 適用済み = Swift `?? "live"`)。
                 category_key: brand.unwrap_or(&event.kind).to_string(),
-                badge: (dates.len() > 1).then(|| format!("{}公演", dates.len())),
+                badge: (dates.len() > 1).then(|| trf("{n}公演", &[("n", &dates.len())])),
                 target: TimelineBarTarget::Event { id: event.id.clone() },
             },
         ));
@@ -347,7 +348,7 @@ fn grouped_release_bars<'a>(
                 // category_key でバリエーションを振る (Swift 原本のコメント踏襲)。
                 seed_hex: brand.and_then(|b| colors.get(b)).map(|&c| c.to_string()),
                 category_key,
-                badge: Some(format!("{}曲", group.count)),
+                badge: Some(trf("{n}曲", &[("n", &group.count)])),
                 target,
             },
         ));
@@ -489,13 +490,13 @@ fn one_off_release_bars(
         bars.push(TimelineBarRecord {
             id: format!("oneoff_{}_{}", brand.unwrap_or("-"), year),
             lane: TimelineBarLane::Music,
-            title: "単発リリース".to_string(),
+            title: tr("単発リリース").to_string(),
             start_epoch_seconds: start,
             end_epoch_seconds: end,
             mark_epoch_seconds: marks.into_iter().collect(),
             seed_hex: brand.and_then(|b| colors.get(b)).map(|&c| c.to_string()),
             category_key: "oneoff".to_string(),
-            badge: Some(format!("{}曲", group.count)),
+            badge: Some(trf("{n}曲", &[("n", &group.count)])),
             target: TimelineBarTarget::ReleaseYear { year: (*year).to_string() },
         });
     }

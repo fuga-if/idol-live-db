@@ -1,7 +1,7 @@
 ---
 import ListLayout from "../layouts/ListLayout.astro";
 import SongRow from "./SongRow.astro";
-import ListFilterBar from "./ListFilterBar.astro";
+import SongSearchBar from "./SongSearchBar.astro";
 import KanaIndex from "./KanaIndex.astro";
 import { kanaAnchorId } from "../lib/anchors";
 import ListContainer from "./ListContainer.astro";
@@ -29,8 +29,7 @@ const sectionStarts = new Set(list.kanaSections.map((s) => s.startIndex));
 
   {
     list.queryBase && (
-      <ListFilterBar
-        kind="songs"
+      <SongSearchBar
         queryBase={list.queryBase}
         fixedAxes={list.fixedAxes}
         total={list.total}

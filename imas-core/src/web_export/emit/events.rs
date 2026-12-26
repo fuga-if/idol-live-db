@@ -6,7 +6,7 @@ use crate::domain::date_display::{range_label_ja, short_with_weekday};
 use crate::domain::event_detail_queries as detail;
 use crate::domain::performance_gap::{
     is_performance, new_performer_debut_label, new_performer_debuts, original_singers,
-    performance_gap,
+    performance_gap, OUTSIDE_RELEASE_EVENTS_NOTE,
 };
 use crate::domain::screen_composition::{
     setlist_public_note_groups, RowNoteTone, SetlistRowNoteGroupRecord,
@@ -417,6 +417,9 @@ fn setlist_rows(
             let lineup = row_lineup(&original_ids, &performer_ids, cast);
             // 上映会の行は空 (披露ではない)。
             let debuts = new_performer_debuts(ctx.snap, item);
+            // リリイベでしか歌っていなかった曲を、リリイベ以外で初めて歌った行 (規則は performance_gap)。
+            let outside_release =
+                is_performance(ctx.snap, item) && performance_gap(ctx.snap, item).is_first_outside_release_events;
             let row = SetlistRow {
                 id: e.id.clone(),
                 // 番号は歌われた行だけに振る (音源再生の行は None)。規則は setlist_sections::track_number。
@@ -441,8 +444,9 @@ fn setlist_rows(
                 full_cast_label: lineup.is_full_cast.then(|| FULL_CAST_LABEL.to_string()),
                 lineup: lineup.summary.map(|summary| lineup_note(ctx, summary)),
                 is_cover: ctx.snap.song(&e.song_id).is_some_and(Snapshot::is_cover),
-                first_performance_label: (ctx.snap.ordinal_by_item[item as usize] == 1)
+                first_performance_label: (ctx.snap.ordinal_by_item[item as usize] == 1 || outside_release)
                     .then(|| FIRST_PERFORMANCE_LABEL.to_string()),
+                first_performance_note: outside_release.then(|| OUTSIDE_RELEASE_EVENTS_NOTE.to_string()),
                 new_performer_debut_labels: debuts
                     .iter()
                     .map(|d| new_performer_debut_label(&d.performer.name))
@@ -726,6 +730,7 @@ mod tests {
             costume_wears: vec![],
             ticket_sales: sales,
             show_archives: vec![],
+            song_streams: Vec::new(),
             idol_facets: vec![],
             idol_hairstyles: vec![],
             song_artists: vec![],

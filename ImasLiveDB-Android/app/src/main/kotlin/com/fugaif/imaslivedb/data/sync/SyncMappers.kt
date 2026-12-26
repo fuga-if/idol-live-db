@@ -21,6 +21,7 @@ import com.fugaif.imaslivedb.data.model.VenueHall
 import com.fugaif.imaslivedb.data.model.Costume
 import com.fugaif.imaslivedb.data.model.CostumeWear
 import com.fugaif.imaslivedb.data.model.Creator
+import com.fugaif.imaslivedb.data.model.SongStream
 import com.fugaif.imaslivedb.data.model.TicketSale
 import com.fugaif.imaslivedb.data.model.UnitVersion
 import com.fugaif.imaslivedb.data.model.VenueName
@@ -452,6 +453,11 @@ object SyncMappers {
     fun idolBrands(rows: List<CkRow>): List<IdolBrand> =
         rows.filterIsInstance<CkRow.IdolBrand>().map { (row) ->
             IdolBrand(row.idolId, row.brandId, row.isPrimary)
+        }
+
+    fun songStreams(rows: List<CkRow>): List<SongStream> =
+        rows.filterIsInstance<CkRow.SongStream>().map { (row) ->
+            SongStream(row.songId, row.service, row.serviceId, row.available, row.checkedAt)
         }
 
     fun unitMembers(rows: List<CkRow>): List<UnitMember> =

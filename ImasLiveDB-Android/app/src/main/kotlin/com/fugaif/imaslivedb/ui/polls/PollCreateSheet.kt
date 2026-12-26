@@ -32,6 +32,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -68,6 +71,7 @@ import uniffi.imas_core.inputLength
 import uniffi.imas_core.inputLimitMax
 import uniffi.imas_core.pollCategory
 import uniffi.imas_core.pollCategoryOptions
+import uniffi.imas_core.pollEndsAtMs
 import uniffi.imas_core.pollPairKey
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
@@ -96,7 +100,8 @@ private val SUBJECT_KINDS = listOf(
  * 候補指定スコープのピッカーは、お題詳細の「候補を追加」と同じものを使い回す。
  *
  * @param initialSubject 主役を入れた状態で開く (アイドル・ユニット・曲・ライブ・公演の詳細の「このお題」から)。
- * @param initialTarget 種類の既定 (公演の披露で作るなど)。null なら曲。
+ * @param initialTarget 種類の既定 (公演の披露で作るなど)。null なら未選択で開く
+ *   (曲とアイドルの取り違えが多かったため、自分で選ぶまで投稿できず、カテゴリと投票候補の欄も出さない。iOS と同じ)。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,7 +119,7 @@ fun PollCreateSheet(
 
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var target by remember { mutableStateOf(initialTarget ?: PollCardTarget.SONG) }
+    var target by remember { mutableStateOf(initialTarget) }
     /** カテゴリの値 (必須)。選べる組は種類で変わる (コアの `pollCategoryOptions`)。 */
     var category by remember { mutableStateOf<String?>(null) }
     var dayIndex by remember { mutableIntStateOf(1) }   // 既定は 14 日間 (iOS と同じ)
@@ -126,7 +131,7 @@ fun PollCreateSheet(
     var subjectPicker by remember { mutableStateOf<PollSubjectKind?>(null) }
     var performanceSong by remember { mutableStateOf<Song?>(null) }
 
-    val targetNoun = pollTargetMeta(target).label
+    val targetNoun = target?.let { pollTargetMeta(it).label }.orEmpty()
     val scope = SCOPES[scopeIndex]
 
     // iOS canSubmit と同じ条件。ブランド限定は 1 つ以上、候補指定は 2 件以上ないとサーバが弾く。
@@ -137,7 +142,7 @@ fun PollCreateSheet(
     }
 
     val canSubmit = inputIsAcceptable(InputField.POLL_TITLE, title) && !state.isSubmitting &&
-        state.quotaNote?.isExhausted != true && category != null && when (scope) {
+        state.quotaNote?.isExhausted != true && target != null && category != null && when (scope) {
         CommunityApi.PollCandidateScope.ALL -> true
         CommunityApi.PollCandidateScope.BRAND -> selectedBrandIds.isNotEmpty()
         CommunityApi.PollCandidateScope.MANUAL -> state.candidates.size >= 2
@@ -145,13 +150,15 @@ fun PollCreateSheet(
 
     /** 主役が公演で種類が披露ならセトリ全曲を指定候補にして、範囲を「候補指定」にする。 */
     fun fillSetlist() {
-        scope0.launch { if (viewModel.fillSetlistIfNeeded(target)) scopeIndex = 2 }
+        val t = target ?: return
+        scope0.launch { if (viewModel.fillSetlistIfNeeded(t)) scopeIndex = 2 }
     }
     LaunchedEffect(state.subject, target) { fillSetlist() }
 
     // 送る値は押した瞬間の状態 (remember の State) から読む。組み立て時に計算した値を
     // 閉じ込めると、ボタンが古い送信処理を持ったときに古い題が送られる (題が「あ」になった件)。
     fun submit() {
+        val target = target ?: return
         viewModel.submit(
             title = title.trim(),
             description = description.trim().ifEmpty { null },
@@ -169,16 +176,17 @@ fun PollCreateSheet(
         Column(Modifier.fillMaxWidth()) {
             ImasSheetToolbar(
                 kind = ImasSheetToolbarKind.Submit(canSubmit = canSubmit, isSubmitting = state.isSubmitting, onCancel = onDismiss, onSubmit = { submit() }),
-                title = "お題を投稿"
+                title = L10n.Polls.createTitle.resolve()
             )
             // 上に一覧での見え方 (題の上の印字・主役の顔) の見本を固定する。
             ImasPinnedPreview {
                 val summary = remember(title, target, dayIndex, scope, selectedBrandIds, state.candidates, state.subject, hideInterim, category) {
                     CommunityApi.PollSummary(
                         id = "preview",
-                        title = title.trim().ifEmpty { "お題のタイトル" },
-                        targetType = pollTargetMeta(target).wire,
-                        endsAtMs = System.currentTimeMillis() + DAY_OPTIONS[dayIndex] * 86_400_000L,
+                        title = title.trim().ifEmpty { L10n.Polls.createSampleTitle.text() },
+                        // 未選択のあいだは印字を差し替えるので、ここの種類は使われない。
+                        targetType = pollTargetMeta(target ?: PollCardTarget.SONG).wire,
+                        endsAtMs = pollEndsAtMs(DAY_OPTIONS[dayIndex].toUInt(), System.currentTimeMillis()),
                         candidateScope = scope,
                         scopeBrandIds = if (scope == CommunityApi.PollCandidateScope.BRAND) selectedBrandIds.toList() else emptyList(),
                         scopeEntityIds = if (scope == CommunityApi.PollCandidateScope.MANUAL) state.candidates.map { it.id } else emptyList(),
@@ -188,10 +196,15 @@ fun PollCreateSheet(
                         category = category
                     )
                 }
-                ImasCardList { PollRow(PollCard(summary, null), onClick = {}, position = ImasRowPosition.STANDALONE, showsShare = false) }
+                ImasCardList {
+                    PollRow(
+                        PollCard(summary, null), onClick = {}, position = ImasRowPosition.STANDALONE, showsShare = false,
+                        placeholderImprint = if (target == null) L10n.Polls.createSampleKind.resolve() else null
+                    )
+                }
             }
             ImasFormPage(Modifier.weight(1f)) {
-                ImasNote("お題を作って、みんなに推しを投票してもらおう。期間中は誰でも${voteLimitPerTarget()}票まで投票できます。")
+                ImasNote(L10n.Polls.createIntro(max = voteLimitPerTarget().toInt()).resolve())
 
                 // 書き始める前に分かるよう、案内のすぐ下に出す。使い切ったら読まないと困るので注意にする (iOS と同じ)。
                 state.quotaNote?.let { note ->
@@ -203,10 +216,11 @@ fun PollCreateSheet(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
-                    ImasSectionHeader(title = "投票対象", style = ImasSectionHeaderStyle.SMALL)
+                    ImasSectionHeader(title = L10n.Polls.createTarget.resolve(), style = ImasSectionHeaderStyle.SMALL)
                     val kinds = remember { pollTargetsInOrder() }
-                    val choice = { kind: PollCardTarget -> ImasChoice(value = kind, title = pollTargetMeta(kind).label, icon = pollTargetIcon(kind)) }
-                    val onSelect = { kind: PollCardTarget ->
+                    val choice = { kind: PollCardTarget -> ImasChoice<PollCardTarget?>(value = kind, title = pollTargetMeta(kind).label, icon = pollTargetIcon(kind)) }
+                    val onSelect = onSelect@{ kind: PollCardTarget? ->
+                        if (kind == null) return@onSelect
                         // 種類をまたいだ候補は作れないので、切り替えたら選択済み候補は捨てる。
                         if (kind != target) viewModel.clearCandidates()
                         // カテゴリはその種類の組に無ければ外す (アイドル⇄ユニットのように同じ組なら選んだまま)。
@@ -215,51 +229,53 @@ fun PollCreateSheet(
                     }
                     ImasChoiceCards(choices = kinds.take(4).map(choice), selection = target, onSelect = onSelect)
                     ImasChoiceCards(choices = kinds.drop(4).map(choice), selection = target, onSelect = onSelect)
+                    if (target == null) ImasNote(L10n.Polls.createTargetHint.resolve(), icon = Icons.Filled.Info)
                 }
 
                 // 種類を選んだ直後に必須で 1 つ選ぶ。並び・名前・例はコア。例は選択肢の下の小さな文字 (iOS と同じ)。
-                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
-                    ImasSectionHeader(title = "カテゴリ", style = ImasSectionHeaderStyle.SMALL)
-                    val options = remember(target) { pollCategoryOptions(target) }
+                // 選べる組は種類で決まるので、種類を選ぶまで出さない。
+                target?.let { selectedTarget -> Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
+                    ImasSectionHeader(title = L10n.Polls.category.resolve(), style = ImasSectionHeaderStyle.SMALL)
+                    val options = remember(selectedTarget) { pollCategoryOptions(selectedTarget) }
                     ImasChoiceCards(
                         choices = options.map { ImasChoice<String?>(value = it.wire, title = it.label, subtitle = it.hint) },
                         selection = category,
                         onSelect = { category = it },
                         style = ImasChoiceCardsStyle.ROW
                     )
-                    if (category == null) ImasNote("1つ選んでください", icon = Icons.Filled.Info)
-                }
+                    if (category == null) ImasNote(L10n.Polls.createPickOne.resolve(), icon = Icons.Filled.Info)
+                } }
 
                 ImasFormCard {
                     ImasFormTextField(
-                        label = "タイトル",
+                        label = L10n.Polls.createFieldTitle.resolve(),
                         text = title,
                         onTextChange = { title = inputClamp(InputField.POLL_TITLE, it) },
                         imprint = "TITLE",
-                        prompt = "例: 夏に聴きたい曲は？",
+                        prompt = L10n.Polls.createTitlePrompt.resolve(),
                         limit = inputLimitMax(InputField.POLL_TITLE).toInt(),
                         count = inputLength(InputField.POLL_TITLE, title).toInt(),
-                        countUnit = "文字"
+                        countUnit = L10n.Polls.unitChars.resolve()
                     )
                     ImasFormTextArea(
-                        label = "説明(任意)",
+                        label = L10n.Polls.createFieldDescriptionForm.resolve(),
                         text = description,
                         onTextChange = { description = inputClamp(InputField.POLL_DESCRIPTION, it) },
-                        prompt = "補足やルールがあれば",
+                        prompt = L10n.Polls.createDescriptionPromptForm.resolve(),
                         imprint = "DESCRIPTION",
                         limit = inputLimitMax(InputField.POLL_DESCRIPTION).toInt(),
                         count = inputLength(InputField.POLL_DESCRIPTION, description).toInt(),
-                        countUnit = "文字"
+                        countUnit = L10n.Polls.unitChars.resolve()
                     )
                     Box {
                         ImasFormLink(
-                            label = "主役(任意)",
+                            label = L10n.Polls.createFieldSubjectForm.resolve(),
                             imprint = "SUBJECT",
                             icon = Icons.Filled.PersonPin,
                             value = state.subjectCandidate?.let { c ->
                                 "${c.title}(${state.subject?.kind?.let { pollTargetMeta(it.candidateTarget).label }.orEmpty()})"
                             },
-                            placeholder = "選ばない",
+                            placeholder = L10n.Polls.createSubjectNone.resolve(),
                             onClick = { showSubjectKinds = true }
                         )
                         // 主役の種類を選ぶ (そのあと種類ごとの選ぶ画面が開く)。
@@ -272,7 +288,7 @@ fun PollCreateSheet(
                             }
                             if (state.subject != null) {
                                 DropdownMenuItem(
-                                    text = { Text("主役を外す", color = DS.danger) },
+                                    text = { Text(L10n.Polls.createSubjectRemove.resolve(), color = DS.danger) },
                                     onClick = { showSubjectKinds = false; viewModel.setSubject(null) }
                                 )
                             }
@@ -280,15 +296,16 @@ fun PollCreateSheet(
                     }
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
-                    ImasSectionHeader(title = "投票候補", style = ImasSectionHeaderStyle.SMALL)
-                    ImasSegmented(labels = listOf("全て", "ブランド限定", "候補指定"), selection = scopeIndex, onSelect = { scopeIndex = it })
+                // 候補の範囲も種類で決まるので、種類を選ぶまで出さない。
+                if (target != null) Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
+                    ImasSectionHeader(title = L10n.Polls.createCandidates.resolve(), style = ImasSectionHeaderStyle.SMALL)
+                    ImasSegmented(labels = listOf(L10n.Polls.createScopeAll.resolve(), L10n.Polls.scopeBrand.resolve(), L10n.Polls.createScopeManual.resolve()), selection = scopeIndex, onSelect = { scopeIndex = it })
                     when (scope) {
                         CommunityApi.PollCandidateScope.ALL ->
-                            ImasNote("全${targetNoun}から自由に投票できます。")
+                            ImasNote(L10n.Polls.createScopeAllNote(target = targetNoun).resolve())
 
                         CommunityApi.PollCandidateScope.BRAND -> Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                            ImasNote("選んだブランドの${targetNoun}だけが候補になります。複数選択可。")
+                            ImasNote(L10n.Polls.createScopeBrandNoteForm(target = targetNoun).resolve())
                             ImasBrandPicker(
                                 brands = state.brands,
                                 selection = selectedBrandIds,
@@ -296,15 +313,15 @@ fun PollCreateSheet(
                                 includesAll = false
                             )
                             if (selectedBrandIds.isEmpty()) {
-                                ImasNote("1つ以上選択してください", color = DS.danger)
+                                ImasNote(L10n.Polls.createPickSome.resolve(), color = DS.danger)
                             }
                         }
 
                         CommunityApi.PollCandidateScope.MANUAL -> Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                             Row(modifier = Modifier.fillMaxWidth()) {
-                                ImasNote("候補は2件以上必要です。", modifier = Modifier.weight(1f))
+                                ImasNote(L10n.Polls.createNeedTwo.resolve(), modifier = Modifier.weight(1f))
                                 Text(
-                                    "${state.candidates.size}件選択中",
+                                    L10n.Polls.createSelectedCount(count = state.candidates.size).resolve(),
                                     style = ImasTextRole.META.style,
                                     color = if (state.candidates.size >= 2) DS.ink2 else DS.danger
                                 )
@@ -317,7 +334,7 @@ fun PollCreateSheet(
                                 }
                             }
                             ImasActionRow(
-                                title = "候補を追加",
+                                title = L10n.Polls.createAddCandidate.resolve(),
                                 icon = Icons.Filled.AddCircle,
                                 onClick = { showCandidatePicker = true }
                             )
@@ -326,17 +343,17 @@ fun PollCreateSheet(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
-                    ImasSectionHeader(title = "募集期間", style = ImasSectionHeaderStyle.SMALL)
-                    ImasSegmented(labels = DAY_OPTIONS.map { "${it}日間" }, selection = dayIndex, onSelect = { dayIndex = it })
+                    ImasSectionHeader(title = L10n.Polls.createPeriod.resolve(), style = ImasSectionHeaderStyle.SMALL)
+                    ImasSegmented(labels = DAY_OPTIONS.map { L10n.Polls.createDays(count = it).resolve() }, selection = dayIndex, onSelect = { dayIndex = it })
                 }
 
                 ImasFormCard {
                     ImasFormToggle(
-                        label = "順位", imprint = "HIDE", icon = Icons.Filled.VisibilityOff,
-                        title = "締切まで順位を伏せる", isOn = hideInterim, onCheckedChange = { hideInterim = it }
+                        label = L10n.Polls.createRank.resolve(), imprint = "HIDE", icon = Icons.Filled.VisibilityOff,
+                        title = L10n.Polls.hideRank.resolve(), isOn = hideInterim, onCheckedChange = { hideInterim = it }
                     )
                 }
-                ImasNote("伏せると、締切まで票数と順位が誰にも見えません。")
+                ImasNote(L10n.Polls.createHideRankNote.resolve())
 
                 if (state.errorMessage != null) {
                     ImasNotice(kind = ImasNoticeKind.ERROR, message = state.errorMessage)
@@ -351,7 +368,7 @@ fun PollCreateSheet(
         val set = { id: String -> viewModel.setSubject(CommunityApi.PollSubject(kind, id)) }
         when (kind) {
             PollSubjectKind.IDOL -> IdolPollCandidatePicker(
-                alreadySelected = emptySet(), remaining = 1, exactCount = 1, title = "主役",
+                alreadySelected = emptySet(), remaining = 1, exactCount = 1, title = L10n.Polls.createSubject.resolve(),
                 onDismiss = close, onConfirm = { ids -> close(); ids.firstOrNull()?.let(set) }
             )
             PollSubjectKind.UNIT -> UnitPollCandidatePicker(
@@ -383,7 +400,7 @@ fun PollCreateSheet(
             val pickedSet = picked.toSet()
             val kept = state.candidates.map { it.id }.filter { it in pickedSet }
             val keptSet = kept.toSet()
-            viewModel.setCandidates(target, kept + picked.filter { it !in keptSet }.distinct())
+            target?.let { viewModel.setCandidates(it, kept + picked.filter { it !in keptSet }.distinct()) }
             showCandidatePicker = false
         }
         val close = { showCandidatePicker = false }
@@ -398,7 +415,7 @@ fun PollCreateSheet(
                 onDismiss = close, onConfirm = appendCandidates
             )
             PollCardTarget.PAIR -> IdolPollCandidatePicker(
-                alreadySelected = emptySet(), remaining = 2, exactCount = 2, title = "ペア",
+                alreadySelected = emptySet(), remaining = 2, exactCount = 2, title = L10n.Polls.pair.resolve(),
                 onDismiss = close,
                 onConfirm = { ids ->
                     close()
@@ -428,6 +445,8 @@ fun PollCreateSheet(
                 restrictedBrandIds = null,
                 onDismiss = close, onConfirm = appendCandidates
             )
+            // 種類を選ぶまで「候補を追加」は出ない。
+            null -> Unit
         }
     }
 }

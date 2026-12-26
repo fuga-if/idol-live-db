@@ -27,7 +27,7 @@ final class PredictionService {
     func fetch(showId: String) async throws -> [SetlistPrediction] {
         let dtos = try await fetchDTOs(showId: showId)
         // 曲メタデータは API ではなく iOS local カタログから解決する (D1 ミラー非依存)。
-        let songs = (try? AppDatabase.shared.fetchSongs(ids: dtos.map(\.songId))) ?? []
+        let songs = (try? AppDatabase.shared.fetchSongs(ids: dtos.map(\.songId)).withDisplayNames()) ?? []
         let songsById = Dictionary(uniqueKeysWithValues: songs.map { ($0.id, $0) })
         return dtos.map { SetlistPrediction(dto: $0, song: songsById[$0.songId]) }
     }
@@ -134,7 +134,7 @@ final class PredictionService {
         let dtos = try await fetchPerformerDTOs(showId: showId, songId: songId)
         // アイドルメタデータは API ではなく iOS local カタログから解決する。
         let idolIds = dtos.map(\.idolId)
-        let idols = (try? AppDatabase.shared.fetchIdols(ids: idolIds)) ?? []
+        let idols = (try? AppDatabase.shared.fetchIdols(ids: idolIds).withDisplayNames()) ?? []
         let idolsById = Dictionary(uniqueKeysWithValues: idols.map { ($0.id, $0) })
         return dtos.map { PerformerPrediction(dto: $0, idol: idolsById[$0.idolId]) }
     }
@@ -210,19 +210,19 @@ enum PredictionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unauthorized:
-            return "投票にはApple Sign Inが必要です"
+            return String(localized: L10n.Errors.predictionUnauthorized)
         case .rateLimited:
-            return "投票の制限に達しました。明日またお試しください"
+            return String(localized: L10n.Errors.predictionRateLimited)
         case .tooManyPerformers:
-            return "1曲につき予想できるのは8人までです"
+            return String(localized: L10n.Errors.predictionTooManyPerformers)
         case .voteLimitReached:
-            return "1公演につき投票できるのは\(CommunityVoteLimit.perTarget)曲までです"
+            return String(localized: L10n.Errors.predictionVoteLimit(count: CommunityVoteLimit.perTarget))
         case .notFound:
-            return "対象が見つかりませんでした"
+            return String(localized: L10n.Errors.predictionNotFound)
         case .invalidResponse:
-            return "サーバーからの応答が不正です"
+            return String(localized: L10n.Errors.predictionInvalidResponse)
         case .serverError(let msg):
-            return "サーバーエラー: \(msg)"
+            return String(localized: L10n.Errors.predictionServer(detail: msg))
         }
     }
 }

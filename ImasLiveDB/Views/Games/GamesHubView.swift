@@ -25,20 +25,20 @@ struct GamesHubView: View {
     private let entries: [GameEntry] = Self.allEntries.filter { $0.kind != .lyricsQuiz || LyricsFeature.isAvailable }
 
     private static let allEntries: [GameEntry] = [
-        .init(kind: .idolQuiz, systemImage: "person.fill.questionmark", title: "アイドル当て",
-              blurb: "プロフィールから当てる"),
-        .init(kind: .songSingerQuiz, systemImage: "music.microphone", title: "ソロ曲クイズ",
-              blurb: "曲名から歌っているアイドルを"),
-        .init(kind: .lyricsQuiz, systemImage: "text.quote", title: "歌詞クイズ",
-              blurb: "曲名当て／続きの行当て"),
-        .init(kind: .setlistQuiz, systemImage: "list.number", title: "セトリ当て",
-              blurb: "セトリの空欄に入る曲を当てる"),
-        .init(kind: .songGuess, systemImage: "checklist", title: "曲当て",
-              blurb: "曲名で答えて、合っている項目から当てる"),
-        .init(kind: .introDon, systemImage: "music.note.list", title: "イントロドン",
-              blurb: "イントロを聴いて曲を当てる"),
-        .init(kind: .colorMatch, systemImage: "paintpalette.fill", title: "メンバーカラー合わせ",
-              blurb: "名前からイメージカラーを"),
+        .init(kind: .idolQuiz, systemImage: "person.fill.questionmark", title: String(localized: L10n.Games.idolShortTitle),
+              blurb: String(localized: L10n.Games.idolBlurb)),
+        .init(kind: .songSingerQuiz, systemImage: "music.microphone", title: String(localized: L10n.Games.soloTitle),
+              blurb: String(localized: L10n.Games.soloBlurb)),
+        .init(kind: .lyricsQuiz, systemImage: "text.quote", title: String(localized: L10n.Games.lyricsTitle),
+              blurb: String(localized: L10n.Games.lyricsBlurb)),
+        .init(kind: .setlistQuiz, systemImage: "list.number", title: String(localized: L10n.Games.setlistTitle),
+              blurb: String(localized: L10n.Games.setlistBlurb)),
+        .init(kind: .songGuess, systemImage: "checklist", title: String(localized: L10n.Games.songTitle),
+              blurb: String(localized: L10n.Games.songBlurb)),
+        .init(kind: .introDon, systemImage: "music.note.list", title: String(localized: L10n.Games.introTitle),
+              blurb: String(localized: L10n.Games.introBlurb)),
+        .init(kind: .colorMatch, systemImage: "paintpalette.fill", title: String(localized: L10n.Games.colorTitle),
+              blurb: String(localized: L10n.Games.colorBlurb)),
     ]
 
     var body: some View {
@@ -46,13 +46,14 @@ struct GamesHubView: View {
             VStack(alignment: .leading, spacing: DS.sp5) {
                 stageTicket
                 gameList
+                gachaList
                 sortMakerList
             }
             .padding(DS.sp5)
         }
         .background(DS.bg.ignoresSafeArea())
         .scrollContentBackground(.hidden)
-        .navigationTitle("クイズ・ゲーム")
+        .navigationTitle(String(localized: L10n.Games.hubTitle))
         .navigationBarTitleDisplayMode(.large)
         .navigationDestination(isPresented: Binding(
             get: { resumeTarget != nil },
@@ -98,7 +99,7 @@ struct GamesHubView: View {
                     // 393pt 幅でも折り返す。左に大きく・右はプレイ回数/最高グレードを縦に積む。
                     HStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: DS.sp1) {
-                            Text("累計ポイント").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
+                            Text(String(localized: L10n.Games.hubTotalPoints)).font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
                             HStack(alignment: .lastTextBaseline, spacing: DS.sp2) {
                                 Text(progress.totalPoints.formatted()).font(QS.num(48))
                                     .contentTransition(.numericText())
@@ -109,12 +110,12 @@ struct GamesHubView: View {
                         Spacer(minLength: DS.sp3)
                         VStack(alignment: .trailing, spacing: DS.sp2) {
                             HStack(spacing: DS.sp2) {
-                                Text("プレイ")
+                                Text(String(localized: L10n.Games.hubPlays))
                                 Text("\(progress.totalPlays)").fontWeight(.bold).foregroundStyle(QS.ink)
-                                Text("回")
+                                Text(String(localized: L10n.Games.unitTimes))
                             }
                             HStack(alignment: .lastTextBaseline, spacing: DS.sp2) {
-                                Text("最高グレード")
+                                Text(String(localized: L10n.Games.hubBestGrade))
                                 Text(topGrade?.label ?? "—").font(QS.num(18)).foregroundStyle(QS.ink)
                             }
                         }
@@ -140,20 +141,20 @@ struct GamesHubView: View {
         HStack(spacing: DS.sp4) {
             if let s = resumeStore.latest, s.kind != .lyricsQuiz || LyricsFeature.isAvailable {
                 VStack(alignment: .leading, spacing: DS.sp1) {
-                    Text("つづきから").font(QS.text(11)).foregroundStyle(QS.dim)
+                    Text(String(localized: L10n.Games.hubResumeLabel)).font(QS.text(11)).foregroundStyle(QS.dim)
                     Text("\(title(s.kind)) · " + String(format: "Q.%02d / %d", min(s.plays.count + 1, s.total), s.total))
                         .font(QS.text(15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: DS.sp3)
-                QuizStagePrimaryButton(title: "再開", compact: true) {
+                QuizStagePrimaryButton(title: String(localized: L10n.Games.hubResume), compact: true) {
                     AppAnalytics.tap("games_hub.resume")
                     resumeTarget = s
                 }
             } else {
                 VStack(alignment: .leading, spacing: DS.sp1) {
-                    Text("連続プレイ").font(QS.text(11)).foregroundStyle(QS.dim)
-                    Text(progress.displayStreak > 0 ? "\(progress.displayStreak) 日つづけて遊んでいます"
-                                                    : "今日の 1 ゲームで連続記録が始まります")
+                    Text(String(localized: L10n.Games.hubStreak)).font(QS.text(11)).foregroundStyle(QS.dim)
+                    Text(progress.displayStreak > 0 ? String(localized: L10n.Games.hubStreakDays(count: progress.displayStreak))
+                                                    : String(localized: L10n.Games.hubStreakStart))
                         .font(QS.text(15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 0)
@@ -168,7 +169,7 @@ struct GamesHubView: View {
 
     private var gameList: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader(title: "ゲーム", count: "\(entries.count)")
+            ImasSectionHeader(title: String(localized: L10n.Games.hubGames), count: "\(entries.count)")
             ImasCardList {
                 ForEach(Array(entries.enumerated()), id: \.element.kind) { i, entry in
                     if i > 0 { ImasRowDivider(inset: 68) }
@@ -183,12 +184,28 @@ struct GamesHubView: View {
         }
     }
 
+    // MARK: - 称号ガチャ
+
+    /// Pポイントで引く称号ガチャ。点数を競うゲームではないので節を分ける。
+    private var gachaList: some View {
+        VStack(alignment: .leading, spacing: DS.sp3) {
+            ImasSectionHeader(title: String(localized: L10n.Games.hubGacha))
+            ImasCardList {
+                NavigationLink { GachaView() } label: {
+                    hubRow(systemImage: "ticket", title: String(localized: L10n.Games.hubGacha),
+                           subtitle: String(localized: L10n.Games.hubGachaNote), state: nil)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     // MARK: - ソートメーカー
 
     /// 点数を競うゲームではないので、QUIZ STAGE の記録とは別の節に置く。
     private var sortMakerList: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader(title: "ソートメーカー・ティアー表")
+            ImasSectionHeader(title: String(localized: L10n.Games.hubSortTier))
             ImasCardList {
                 ForEach(Array(SortMakerSubject.allCases.enumerated()), id: \.element) { i, subject in
                     if i > 0 { ImasRowDivider(inset: 68) }
@@ -225,27 +242,27 @@ struct GamesHubView: View {
     private func tierListRow(_ subject: SortMakerSubject) -> some View {
         let count = tierStore.boards(for: subject).count
         return hubRow(systemImage: "square.stack.3d.up", title: subject.tierTitle,
-                      subtitle: count > 0 ? "保存 \(count) 件" : "段に振り分けて1枚の画像に",
+                      subtitle: count > 0 ? String(localized: L10n.Games.hubSavedBoards(count: count)) : String(localized: L10n.Games.hubTierNote),
                       state: nil)
     }
 
     private func sortMakerBlurb(_ subject: SortMakerSubject, _ saved: SortMakerSession?) -> String {
         if let saved {
-            if saved.isFinished, let top = saved.topNames.first { return "前回の1位: \(top)" }
-            if !saved.isFinished { return "つづきから" }
+            if saved.isFinished, let top = saved.topNames.first { return String(localized: L10n.Games.hubLastTop(name: top)) }
+            if !saved.isFinished { return String(localized: L10n.Games.hubResumeLabel) }
         }
-        return subject == .song ? "2曲ずつ選んで好きな曲の順位を決める" : "2人ずつ選んで好きなアイドルの順位を決める"
+        return subject == .song ? String(localized: L10n.Games.hubSortSongsNote) : String(localized: L10n.Games.hubSortIdolsNote)
     }
 
     private func gameRow(_ entry: GameEntry) -> some View {
         let rec = progress.record(for: entry.kind)
         let state: AnyView?
         if let s = resumeStore.suspended(entry.kind) {
-            state = statusBlock(primary: "プレイ中", secondary: String(format: "Q.%02d", min(s.plays.count + 1, s.total)))
+            state = statusBlock(primary: String(localized: L10n.Games.hubPlaying), secondary: String(format: "Q.%02d", min(s.plays.count + 1, s.total)))
         } else if rec.hasPlayed, let grade = bestGrade(entry.kind) {
             state = statusBlock(primary: grade.label, secondary: bestLabel(entry.kind, rec), primaryFont: QS.num(22))
         } else {
-            state = statusBlock(primary: "未プレイ")
+            state = statusBlock(primary: String(localized: L10n.Games.hubNotPlayed))
         }
         return hubRow(systemImage: entry.systemImage,
                       customIcon: entry.kind == .colorMatch ? AnyView(ImasStageColorGridIcon()) : nil,
@@ -288,10 +305,10 @@ struct GamesHubView: View {
     private func bestLabel(_ kind: GameKind, _ rec: GameRecord) -> String {
         if kind.scoreIsPercent {
             guard let pct = progress.bestRatePercent(for: kind) else { return "—" }
-            return "最高 \(pct)%"
+            return String(localized: L10n.Games.hubBestPercent(percent: pct))
         }
         guard rec.bestOutOf > 0 else { return "—" }
-        return "最高 \(rec.bestScore) pt"
+        return String(localized: L10n.Games.hubBestPoints(points: Int(rec.bestScore)))
     }
 
     // MARK: - 遷移先

@@ -53,9 +53,9 @@ struct MyProducerCardView: View {
                 ImasCard {
                     ImasEmptyState(
                         systemImage: "person.text.rectangle",
-                        title: "まだ P名刺がありません",
-                        message: "名前とひとことを書くと、担当と参加の記録はアプリから自動で入ります。",
-                        actionTitle: "名刺を作る",
+                        title: String(localized: L10n.ProducerCard.mineEmptyTitle),
+                        message: String(localized: L10n.ProducerCard.mineEmptyMessage),
+                        actionTitle: String(localized: L10n.ProducerCard.mineCreate),
                         action: {
                             editImportsFace = false
                             editing = myCard ?? .empty()
@@ -68,20 +68,20 @@ struct MyProducerCardView: View {
                         editImportsFace = true
                         editing = myCard ?? .empty()
                     } label: {
-                        ImasNavRow(title: "持っている名刺を取り込む",
-                                   subtitle: "作った名刺の画像や紙の名刺の写真を、そのまま自分の P名刺にします",
+                        ImasNavRow(title: String(localized: L10n.ProducerCard.mineImport),
+                                   subtitle: String(localized: L10n.ProducerCard.mineImportDetail),
                                    systemImage: "square.and.arrow.down", subtitleLineLimit: 2)
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
-        .navigationTitle("P名刺")
+        .navigationTitle(String(localized: L10n.ProducerCard.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if encoded != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ImasToolbarButton(systemImage: "pencil", label: "名刺を編集") {
+                    ImasToolbarButton(systemImage: "pencil", label: String(localized: L10n.ProducerCard.mineEdit)) {
                         editImportsFace = false
                         editing = myCard ?? .empty()
                     }
@@ -123,8 +123,11 @@ struct MyProducerCardView: View {
     /// 名刺 1 枚。裏の QR は下の切り替え (交換用の QR / 自分の QR) と同じものを刷る。
     private func cardView(_ encoded: EncodedProducerCard) -> ImasProducerCard {
         let own = qrMode == .own ? encoded.card.qrUrl : nil
+        // 称号は QR に載せない間も、自分の名刺の表には出す (`producerCardTitleToEmbed`)。
+        var shown = encoded.card
+        if shown.title == nil { shown.title = GachaStore.shared.worn?.cardTitle }
         return ProducerCardDisplay.view(
-            encoded.card, directory: directory,
+            shown, directory: directory,
             imageURL: { ProducerCardFiles.cardOshiImageURL(idolId: $0) },
             portraitURL: portraitURL,
             portraitSource: ProducerCardFiles.myPhotoSource,
@@ -144,10 +147,10 @@ struct MyProducerCardView: View {
         VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
             card
             if encoded.card.design == .custom {
-                ImasNote("自作の画像は名刺ファイルと近くの iPhone で渡した相手に届きます。QR だけで受け取った人と Web では入場証で見えます。")
+                ImasNote(String(localized: L10n.ProducerCard.mineCustomNote))
             }
             if encoded.droppedShows > 0 {
-                ImasNote("QR に収めるため、古い参加公演 \(encoded.droppedShows) 件を名刺から外しています。")
+                ImasNote(String(localized: L10n.ProducerCard.mineDroppedShows(count: Int(encoded.droppedShows))))
             }
         }
     }
@@ -156,13 +159,13 @@ struct MyProducerCardView: View {
     private func qrSection(_ encoded: EncodedProducerCard, own: String) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
             ImasTabs(options: [QRMode.exchange, .own], selection: $qrMode) {
-                $0 == .exchange ? "交換用の QR" : "自分の QR"
+                $0 == .exchange ? String(localized: L10n.ProducerCard.qrExchange) : String(localized: L10n.ProducerCard.qrOwn)
             }
             switch qrMode {
             case .exchange:
-                ImasQRCode(text: encoded.url, caption: "アプリで読むと名刺入れに入ります")
+                ImasQRCode(text: encoded.url, caption: String(localized: L10n.ProducerCard.qrExchangeCaption))
             case .own:
-                ImasQRCode(text: own, caption: cardQrLinkView(url: own).display, label: "自分の QR コード")
+                ImasQRCode(text: own, caption: cardQrLinkView(url: own).display, label: String(localized: L10n.ProducerCard.qrOwnCode))
             }
         }
     }
@@ -173,9 +176,9 @@ struct MyProducerCardView: View {
                 AppAnalytics.tap("producer_card.year_report")
                 reportYear = ReportYear(id: entry.year)
             } label: {
-                ImasNavRow(title: entry.isOffer ? "\(String(entry.year)) 年の P 活動報告" : "P 活動報告",
-                           subtitle: entry.isOffer ? "1 年の現場を、1 枚ずつめくって振り返る"
-                                                   : "参加した年の現場を、1 枚ずつめくって振り返る",
+                ImasNavRow(title: entry.isOffer ? String(localized: L10n.ProducerCard.reportLinkYear(year: String(entry.year))) : String(localized: L10n.ProducerCard.reportLink),
+                           subtitle: entry.isOffer ? String(localized: L10n.ProducerCard.reportLinkDetail)
+                                                   : String(localized: L10n.ProducerCard.reportLinkDetailPast),
                            systemImage: "book.pages")
             }
             .buttonStyle(.plain)
@@ -191,32 +194,32 @@ struct MyProducerCardView: View {
     }
 
     private var actionsSection: some View {
-        ImasSection("渡す・しまう") {
+        ImasSection(String(localized: L10n.ProducerCard.mineActions)) {
             ImasCardList {
                 Button {
                     AppAnalytics.tap("producer_card.exchange")
                     showingExchange = true
                 } label: {
-                    ImasNavRow(title: "交換する", subtitle: "QR を見せる・読む。名刺ファイルでも送れる",
+                    ImasNavRow(title: String(localized: L10n.ProducerCard.mineExchange), subtitle: String(localized: L10n.ProducerCard.mineExchangeDetail),
                                systemImage: "qrcode")
                 }
                 .buttonStyle(.imasRow)
                 .environment(\.imasRowPosition, .first)
                 Button { showingPrint = true } label: {
-                    ImasNavRow(title: "紙に刷る", subtitle: "91×55mm の名刺の表と裏を画像で書き出す",
+                    ImasNavRow(title: String(localized: L10n.ProducerCard.printTitle), subtitle: String(localized: L10n.ProducerCard.minePrintDetail),
                                systemImage: "printer")
                 }
                 .buttonStyle(.imasRow)
                 .environment(\.imasRowPosition, .following)
                 Button { showingImage = true } label: {
-                    ImasNavRow(title: "SNS に貼る画像", subtitle: "履歴書の様式で、担当・好きな曲・記録を 1 枚に",
+                    ImasNavRow(title: String(localized: L10n.ProducerCard.imageTitle), subtitle: String(localized: L10n.ProducerCard.mineImageDetail),
                                systemImage: "doc.richtext")
                 }
                 .buttonStyle(.imasRow)
                 .environment(\.imasRowPosition, .following)
                 Button { showingCase = true } label: {
-                    ImasNavRow(title: "名刺入れ", subtitle: "受け取った名刺を公演ごとに",
-                               systemImage: "tray.full", value: "\(caseCount)枚")
+                    ImasNavRow(title: String(localized: L10n.ProducerCard.caseTitle), subtitle: String(localized: L10n.ProducerCard.mineCaseDetail),
+                               systemImage: "tray.full", value: String(localized: L10n.ProducerCard.count(count: caseCount)))
                 }
                 .buttonStyle(.imasRow)
                 .environment(\.imasRowPosition, .following)

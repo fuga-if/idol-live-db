@@ -57,6 +57,14 @@ pub struct NaturalSearchAnswer {
     pub unreadable: bool,
 }
 
+/// 前のやり取り 1 回ぶん (「ChatGPTに聞く」で続けて聞くとき)。
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct NaturalSearchTurn {
+    pub question: String,
+    pub interpretation: String,
+    pub song_ids: Vec<String>,
+}
+
 /// この語を自然文検索に出してよいか (長さ)。
 #[uniffi::export]
 pub fn natural_search_accepts(query: String) -> bool {
@@ -92,6 +100,31 @@ pub fn natural_search_pick_model(available: Vec<String>, saved: Option<String>) 
 
 #[uniffi::export]
 impl SnapshotStore {
+    /// 会話の形のリクエスト (「ChatGPTに聞く」)。楽曲一覧の検索欄での読み取り (札と拾えなかった語) を
+    /// 添え、前のやり取りがあれば先に積む。語が受けられない長さなら None。
+    pub fn natural_search_chat_request(
+        &self,
+        query: String,
+        history: Vec<NaturalSearchTurn>,
+        today_key: String,
+    ) -> Result<Option<PlanTaskRequest>, SnapshotError> {
+        let snap = self.current()?;
+        let turns: Vec<ns::Turn> = history
+            .into_iter()
+            .map(|t| ns::Turn { question: t.question, interpretation: t.interpretation, song_ids: t.song_ids })
+            .collect();
+        Ok(ns::chat_request(&snap, &turns, &query, &today_key).map(|r| PlanTaskRequest {
+            too_many_rounds_message: "調べものが長くなりすぎたので止めました。文を短くして試してください".into(),
+            ..r.into()
+        }))
+    }
+
+    /// 答えの下の入力欄に添える、続けて聞く例 (当たった曲で実際に絞れる言い方)。無ければ None。
+    pub fn natural_search_follow_up_hint(&self, song_ids: Vec<String>) -> Result<Option<String>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(ns::follow_up_hint(&snap, &song_ids))
+    }
+
     /// 1 往復の応答を受けて、次にどうするかを決める (1 往復 = 1 呼び出し)。
     ///
     /// 関数呼び出しがあればここで全部実行し、次のリクエストの input を返す。無ければ

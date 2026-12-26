@@ -6,10 +6,12 @@
 //
 // 書き手のページの解決 (@ID → 書き手、手放した @ID → 今の @ID) は routes/notes.ts の handleWriter。
 
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser } from "../users";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { readJsonBody, requireActiveUser } from "./guards";
 
 /** 変えてから次に変えられるまでの日数。手放した @ID を伏せておく日数も同じ。 */
@@ -66,22 +68,23 @@ function changeableAt(changedAt: string | null): string | null {
   return t > Date.now() ? new Date(t).toISOString() : null;
 }
 
-/** /users/me/handle・/handles/:handle。どれでもなければ null。 */
-export async function handleHandles(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
+/** /users/me/handle・/handles/:handle。 */
+export const handlesRoutes: readonly Route[] = [
+  { method: "GET", path: "/handles/:handle{[^/]{1,40}}", handler: (ctx, p) => checkHandle(ctx, p.handle) },
+  // method を見る前にログインを確かめる (どの method でも未ログインは 401)。GET / PUT 以外は 404。
+  { method: "ALL", path: "/users/me/handle", handler: guarded(authUser)(myHandle) },
+];
 
-  const check = path.match(/^\/handles\/([^/]{1,40})$/);
-  if (check && request.method === "GET") {
-    const user = await getAuthUser(request, env);
-    const handle = normalizeHandle(decodeURIComponent(check[1]));
-    const problem = await availability(ctx, handle, user?.uid ?? null);
-    return json({ handle, available: problem === null, ...(problem ? { reason: problem } : {}) }, 200, { "Cache-Control": "no-store" });
-  }
-
-  if (path !== "/users/me/handle") return null;
+async function checkHandle(ctx: RouteContext, rawHandle: string): Promise<Response> {
+  const { request, env, json } = ctx;
   const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+  const handle = normalizeHandle(decodeURIComponent(rawHandle));
+  const problem = await availability(ctx, handle, user?.uid ?? null);
+  return json({ handle, available: problem === null, ...(problem ? { reason: problem } : {}) }, 200, { "Cache-Control": "no-store" });
+}
 
+async function myHandle(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { request, env, json } = ctx;
   if (request.method === "GET") {
     const row = await env.DB.prepare("SELECT handle, handle_changed_at FROM users WHERE id = ?")
       .bind(user.uid)

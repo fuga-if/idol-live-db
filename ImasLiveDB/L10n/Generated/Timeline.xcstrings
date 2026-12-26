@@ -1,0 +1,222 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "timeline.all_brands" : {
+      "comment" : "絞らない札 (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 브랜드"
+          }
+        }
+      }
+    },
+    "timeline.empty.message" : {
+      "comment" : "年表 (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このブランドにはまだライブ・楽曲の日付が登録されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 브랜드에는 아직 라이브·곡의 날짜가 등록되지 않았어요."
+          }
+        }
+      }
+    },
+    "timeline.empty.title" : {
+      "comment" : "年表 (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年表を描けるデータがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연표로 보여 줄 데이터가 없어요"
+          }
+        }
+      }
+    },
+    "timeline.jump_now" : {
+      "comment" : "今日の位置へ動かす (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘로"
+          }
+        }
+      }
+    },
+    "timeline.month.a11y" : {
+      "comment" : "帯の始まりと終わり。読み上げ (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年%2$@月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 %2$@월"
+          }
+        }
+      }
+    },
+    "timeline.period.a11y" : {
+      "comment" : "帯の期間。読み上げ (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@〜%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@~%2$@"
+          }
+        }
+      }
+    },
+    "timeline.title_brand" : {
+      "comment" : "画面の題 (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の年表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 연표"
+          }
+        }
+      }
+    },
+    "timeline.year_range" : {
+      "comment" : "年表 (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年 〜 %2$@年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 ~ %2$@년"
+          }
+        }
+      }
+    },
+    "timeline.zoom.a11y" : {
+      "comment" : "読み上げ (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示倍率"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시 배율"
+          }
+        }
+      }
+    },
+    "timeline.zoom_default" : {
+      "comment" : "倍率のメニュー (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본"
+          }
+        }
+      }
+    },
+    "timeline.zoom_fit" : {
+      "comment" : "倍率のメニュー (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全体を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 보기"
+          }
+        }
+      }
+    },
+    "timeline.zoom_in" : {
+      "comment" : "倍率のメニュー (i18n/catalog/timeline.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拡大"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확대"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

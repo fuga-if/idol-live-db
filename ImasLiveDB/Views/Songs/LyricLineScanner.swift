@@ -25,7 +25,7 @@ struct LyricLineScannerView: View {
             }
             .ignoresSafeArea(edges: .bottom)
             .safeAreaInset(edge: .bottom) { tray }
-            .navigationTitle("歌詞を押した順に入ります")
+            .navigationTitle(String(localized: L10n.Songs.lyricTapOrder))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.select(canFinish: !chunks.isEmpty,
                                       onCancel: { dismiss() },
@@ -40,12 +40,12 @@ struct LyricLineScannerView: View {
     private var tray: some View {
         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
             HStack {
-                Text(chunks.isEmpty ? "歌詞を上から順に押してください" : "\(chunks.count) か所 · \(chunks.joined().count) 行")
+                Text(chunks.isEmpty ? String(localized: L10n.Songs.lyricTapPrompt) : String(localized: L10n.Songs.lyricTapCount(places: chunks.count, lines: chunks.joined().count)))
                     .font(.imasFootnote.weight(.semibold))
                     .foregroundStyle(DS.ink2)
                 Spacer(minLength: DS.Space.gap)
                 if !chunks.isEmpty {
-                    Button("1 つ戻す") { withAnimation(.imasStandard) { _ = chunks.popLast() } }
+                    Button(String(localized: L10n.Songs.lyricUndo)) { withAnimation(.imasStandard) { _ = chunks.popLast() } }
                         .buttonStyle(.imas(.plain, size: .small))
                 }
             }

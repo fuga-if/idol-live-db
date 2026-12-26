@@ -1,0 +1,76 @@
+{
+  "source": "https://itunes.apple.com/lookup?id=6836256519,6836256382,6836256484,6835879137,6835878906,6835879118,6835878974&country=JP",
+  "note": "2026-12-20 配信開始の 7 曲 (ランティス公式の告知どおりの曲名・名義で 1 件ずつ一致)。配信直後は isStreamable=false (ダウンロード販売のみの扱い)。",
+  "fixes": [
+    {
+      "table": "songs",
+      "id": "sc_monad",
+      "fields": {
+        "apple_music_id": "6836256519",
+        "apple_music_album_id": "6836256518",
+        "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/74/94/f5/7494f56e-ef4e-3a0e-1960-36356041999c/4540774751525.png/600x600bb.jpg",
+        "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/02/5d/f8025df7-4158-7460-46a4-e4a8cf5c1918/mzaf_11926623254447046442.plus.aac.p.m4a"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_ロンリーデイト水性白書",
+      "fields": {
+        "apple_music_id": "6836256382",
+        "apple_music_album_id": "6836256381",
+        "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e4/42/4d/e4424dee-b819-b2af-389f-3fb8aaa26541/4540774752072.png/600x600bb.jpg",
+        "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ca/b0/60/cab06017-f336-c638-ce15-fd4ea0e41251/mzaf_4343070293207806870.plus.aac.p.m4a"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_完全上昇days",
+      "fields": {
+        "apple_music_id": "6836256484",
+        "apple_music_album_id": "6836256483",
+        "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/91/e1/95/91e195b4-24ba-b1b5-b4d6-a1d47e4290e0/4540774752089.png/600x600bb.jpg",
+        "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/95/3b/52953bbc-bba9-b993-8b06-26c0e8ba8be3/mzaf_11112438048833970637.plus.aac.p.m4a"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_broken_halo",
+      "fields": {
+        "apple_music_id": "6835879137",
+        "apple_music_album_id": "6835879136",
+        "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ff/37/a9/ff37a94a-3486-bbc2-2b60-1804e0a6098c/4540774752119.png/600x600bb.jpg",
+        "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1a/67/6c/1a676c8d-6480-84f2-5644-acb1ddbc708b/mzaf_3265958350629507661.plus.aac.p.m4a"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_還り水-kaerimizu-",
+      "fields": {
+        "apple_music_id": "6835878906",
+        "apple_music_album_id": "6835878905",
+        "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/93/9e/12/939e1214-ceac-01ef-5d9e-18249300610f/4540774752102.png/600x600bb.jpg",
+        "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1b/a2/2c/1ba22c36-57a6-84cb-a7f2-f0a6a193d2ae/mzaf_13046865923108102366.plus.aac.p.m4a"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_キミ恋cue世主",
+      "fields": {
+        "apple_music_id": "6835879118",
+        "apple_music_album_id": "6835879117",
+        "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b1/51/6f/b1516f88-11e2-851f-a66f-8ed0bcb4ae9e/4540774752126.png/600x600bb.jpg",
+        "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/ea/3a/d5ea3afe-3fba-98d4-ba19-8b53686e58e6/mzaf_9880917150146645300.plus.aac.p.m4a"
+      }
+    },
+    {
+      "table": "songs",
+      "id": "sc_2400_lazy_blue",
+      "fields": {
+        "apple_music_id": "6835878974",
+        "apple_music_album_id": "6835878973",
+        "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fc/93/f0/fc93f062-d0d4-2430-9539-5b7adc30cd65/4540774752096.png/600x600bb.jpg",
+        "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/34/ef/7434ef8a-6e0b-0a62-6f11-0f455a315b4a/mzaf_656906517627790360.plus.aac.p.m4a"
+      }
+    }
+  ]
+}

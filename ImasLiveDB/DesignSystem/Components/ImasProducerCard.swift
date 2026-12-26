@@ -100,9 +100,9 @@ struct ImasProducerCard: View {
         /// QR にする中身 (交換用の名刺の URL か、自分の QR の URL)。
         let qr: String
         /// QR の読み上げ (「交換用の QR コード」)。
-        var qrLabel: String = "交換用の QR コード"
+        var qrLabel: String = String(localized: L10n.Design.cardQrA11y)
         /// QR の横の案内。
-        var note: String = "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。"
+        var note: String = String(localized: L10n.Design.cardQrNote)
         var showCount: UInt32? = nil
         var songCount: UInt32? = nil
         /// 「2026.10.06 時点」。
@@ -147,6 +147,8 @@ struct ImasProducerCard: View {
     var stickers: [ImasMeishiSticker] = []
     /// トレカのデザインのステータス。
     var stats: [ImasMeishiFront.Stat] = []
+    /// 付けている称号 (称号ガチャ)。表の右上に刷る。
+    var title: CardTitle? = nil
     /// 裏。nil なら返さない (自作の画像に裏の画像があればそれを裏にする)。
     var back: Back? = nil
     /// 押して裏返せる (編集画面の固定の見本は返さない)。
@@ -200,12 +202,12 @@ struct ImasProducerCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(flipped ? backLabel : frontLabel)
             .accessibilityAddTraits(canFlip ? [.isImage, .isButton] : .isImage)
-            .accessibilityHint(canFlip ? (flipped ? "押すと表を見せます" : "押すと裏を見せます") : "")
+            .accessibilityHint(canFlip ? (flipped ? String(localized: L10n.Design.cardFlipFrontA11y) : String(localized: L10n.Design.cardFlipBackA11y)) : "")
             .accessibilityAction { flip() }
             if canFlip {
                 HStack(spacing: DS.Space.gap) {
-                    Text("表").imasText(.imprint, color: flipped ? DS.ink3 : DS.ink)
-                    Text("裏").imasText(.imprint, color: flipped ? DS.ink : DS.ink3)
+                    Text(String(localized: L10n.Design.cardFront)).imasText(.imprint, color: flipped ? DS.ink3 : DS.ink)
+                    Text(String(localized: L10n.Design.cardBack)).imasText(.imprint, color: flipped ? DS.ink : DS.ink3)
                 }
                 .accessibilityHidden(true)
             }
@@ -262,7 +264,8 @@ struct ImasProducerCard: View {
                 stickers: stickers,
                 stats: stats,
                 ink: ink,
-                scale: scale
+                scale: scale,
+                title: title
             )
         }
     }
@@ -312,8 +315,8 @@ struct ImasProducerCard: View {
     // MARK: 読み上げ
 
     private var frontLabel: String {
-        if case .face = design { return "\(name)の名刺の画像" }
-        var parts = ["\(name)の名刺"]
+        if case .face = design { return String(localized: L10n.Design.cardFaceA11y(name: name)) }
+        var parts = [String(localized: L10n.Design.cardOfA11y(name: name))]
         if let sinceImprint { parts.append(sinceImprint) }
         if !faceGroups.isEmpty {
             // 読み上げはブランドごとに「765AS 星井美希」(1 ブランドなら名前だけ)。
@@ -321,20 +324,20 @@ struct ImasProducerCard: View {
                 let members = group.oshi.map(\.name).joined(separator: "、")
                 return faceGroups.count > 1 && !group.label.isEmpty ? "\(group.label) \(members)" : members
             }.joined(separator: "、")
-            parts.append("担当 \(names)")
+            parts.append(String(localized: L10n.Design.cardOshiNamesA11y(names: names)))
             if let moreOshiLine { parts.append(moreOshiLine) }
         }
         if let handle { parts.append(handle) }
-        if portraitURL != nil { parts.append("写真あり") }
+        if portraitURL != nil { parts.append(String(localized: L10n.Design.cardHasPhotoA11y)) }
         return parts.joined(separator: "。")
     }
 
     private var backLabel: String {
-        if case .face(_, _?) = design { return "\(name)の名刺の画像の裏" }
-        guard let back else { return "\(name)の名刺の裏" }
-        var parts = ["\(name)の名刺の裏", back.qrLabel]
-        if let shows = back.showCount { parts.append("参加公演 \(shows)") }
-        if let songs = back.songCount { parts.append("回収曲 \(songs)") }
+        if case .face(_, _?) = design { return String(localized: L10n.Design.cardFaceBackA11y(name: name)) }
+        guard let back else { return String(localized: L10n.Design.cardBackOfA11y(name: name)) }
+        var parts = [String(localized: L10n.Design.cardBackOfA11y(name: name)), back.qrLabel]
+        if let shows = back.showCount { parts.append(String(localized: L10n.Design.cardShowsA11y(number: Int(shows)))) }
+        if let songs = back.songCount { parts.append(String(localized: L10n.Design.cardSongsA11y(number: Int(songs)))) }
         if !back.issuedLabel.isEmpty { parts.append(back.issuedLabel) }
         return parts.joined(separator: "。")
     }
@@ -350,7 +353,7 @@ struct ImasProducerCardDetails: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.section) {
             if let message = card.message, !message.isEmpty {
-                ImasSection("ひとこと", style: .small) {
+                ImasSection(String(localized: L10n.Design.cardMessage), style: .small) {
                     ImasCard {
                         Text(message).imasText(.body)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -359,7 +362,7 @@ struct ImasProducerCardDetails: View {
                 }
             }
             if !card.oshi.isEmpty {
-                ImasSection("担当", style: .small) {
+                ImasSection(String(localized: L10n.Common.myPick), style: .small) {
                     ImasCardList {
                         if let photoURL = card.photoURL { oshiPhoto(photoURL) }
                         ForEach(Array(card.oshi.enumerated()), id: \.element.id) { index, item in
@@ -370,7 +373,7 @@ struct ImasProducerCardDetails: View {
                 }
             }
             if !card.links.isEmpty {
-                ImasSection("リンク", style: .small) {
+                ImasSection(String(localized: L10n.Design.cardLinks), style: .small) {
                     ImasCardList {
                         ForEach(Array(card.links.enumerated()), id: \.element.id) { index, link in
                             linkRow(link)
@@ -395,7 +398,7 @@ struct ImasProducerCardDetails: View {
             .overlay { ImasMeishiPictureView(picture: .url(url)) }
             .clipped()
             .accessibilityElement()
-            .accessibilityLabel(card.oshi.first.map { "\($0.name)の写真" } ?? "担当の写真")
+            .accessibilityLabel(card.oshi.first.map { String(localized: L10n.Design.cardPhotoOfA11y(name: $0.name)) } ?? String(localized: L10n.Design.cardMyPickPhotoA11y))
     }
 
     @ViewBuilder
@@ -405,7 +408,7 @@ struct ImasProducerCardDetails: View {
             subtitle: item.subtitle,
             leading: .avatar(label: item.shortName, seed: item.seed, brand: item.brand,
                              imageURL: item.imageURL, isPick: true),
-            trailing: item.isShared ? .badge(ImasBadge(text: "担当被り", kind: .new)) : .badge(ImasBadge(text: "担当", kind: .lead)),
+            trailing: item.isShared ? .badge(ImasBadge(text: String(localized: L10n.Design.cardSharedPick), kind: .new)) : .badge(ImasBadge(text: String(localized: L10n.Common.myPick), kind: .lead)),
             density: .compact
         )
         if let onOpenOshi = card.onOpenOshi {
@@ -421,7 +424,7 @@ struct ImasProducerCardDetails: View {
         if let onOpenLink = card.onOpenLink {
             Button { onOpenLink(link) } label: { row }
                 .buttonStyle(.imasRow)
-                .accessibilityHint("開く")
+                .accessibilityHint(String(localized: L10n.Design.open))
         } else {
             row
         }
@@ -434,7 +437,7 @@ struct ImasProducerCardDetails: View {
 /// 名刺入れの行の先頭・デザインの札・編集画面。名刺そのものは `ImasProducerCard` の `.face`。
 struct ImasCardFace: View {
     let front: URL
-    var label: String = "名刺の画像"
+    var label: String = String(localized: L10n.Design.cardImageA11y)
 
     /// 日本の名刺の比 (91:55)。
     static var aspect: CGFloat { ImasMeishi.aspect }
@@ -462,7 +465,7 @@ struct ImasCornerAdjuster: View {
     @State private var dragStart: [Int: CGPoint] = [:]
     @ScaledMetric(relativeTo: .body) private var handle: CGFloat = 28
 
-    private static let names = ["左上", "右上", "右下", "左下"]
+    private static var names: [String] { [String(localized: L10n.Design.cornerTopLeft), String(localized: L10n.Design.cornerTopRight), String(localized: L10n.Design.cornerBottomRight), String(localized: L10n.Design.cornerBottomLeft)] }
 
     var body: some View {
         GeometryReader { geo in
@@ -500,7 +503,7 @@ struct ImasCornerAdjuster: View {
                                     .onEnded { _ in dragStart[index] = nil }
                             )
                             .accessibilityElement()
-                            .accessibilityLabel("\(Self.names[index])の角")
+                            .accessibilityLabel(String(localized: L10n.Design.cornerA11y(corner: Self.names[index])))
                             .accessibilityAdjustableAction { direction in
                                 // 読み上げでは、角を写真の真ん中へ寄せる・外へ広げるで直す。
                                 let step: CGFloat = direction == .increment ? -0.02 : 0.02
@@ -534,7 +537,7 @@ struct ImasCornerAdjuster: View {
 /// 3:4 の枠ではその中に丸く置く。
 struct ImasCardPortrait: View {
     let url: URL?
-    var label: String = "名刺の写真"
+    var label: String = String(localized: L10n.Design.cardPhotoA11y)
     var frame: ImasPortraitCrop.Frame = .card
     /// 丸く切る (X のアイコン。切り方はコアの `cardPhotoShape`)。
     var round = false
@@ -702,8 +705,8 @@ struct ImasPortraitCropper: View {
         .frame(maxWidth: maxWidth)
         .frame(maxWidth: .infinity)
         .accessibilityElement()
-        .accessibilityLabel("名刺の写真の位置")
-        .accessibilityHint("引いて動かし、2 本の指で広げます")
+        .accessibilityLabel(String(localized: L10n.Design.cardPhotoPositionA11y))
+        .accessibilityHint(String(localized: L10n.Design.cardPhotoPositionHintA11y))
         .accessibilityAdjustableAction { direction in
             var next = crop
             next.zoom += direction == .increment ? 0.25 : -0.25
@@ -776,7 +779,7 @@ struct ImasCardDesignPicker: View {
         }
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("名刺のデザイン")
+        .accessibilityLabel(String(localized: L10n.Design.cardDesignA11y))
     }
 
     private var accent: Color {
@@ -990,7 +993,7 @@ struct ImasCardDesignPicker: View {
             } else {
                 VStack(spacing: DS.Space.gapTight) {
                     Image(systemName: "photo.on.rectangle").foregroundStyle(DS.ink2)
-                    Text("画像を選ぶ").imasText(.note)
+                    Text(String(localized: L10n.Design.cardPickImage)).imasText(.note)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay(
@@ -1009,7 +1012,7 @@ struct ImasQRCode: View {
     let text: String
     var caption: String? = nil
     /// 読み上げの名前 (「名刺の QR コード」「自分の QR コード」)。
-    var label: String = "名刺の QR コード"
+    var label: String = String(localized: L10n.Design.cardOwnQrA11y)
 
     @State private var image: UIImage?
     @State private var renderedText: String?
@@ -1080,6 +1083,6 @@ struct ImasCameraFrame<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
             .imasSurfaceEdge(cornerRadius: DS.rCard)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("カメラ")
+            .accessibilityLabel(String(localized: L10n.Design.cameraA11y))
     }
 }

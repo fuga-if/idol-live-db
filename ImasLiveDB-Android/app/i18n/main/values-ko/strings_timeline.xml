@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/timeline.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="timeline_all_brands">전체 브랜드</string>
+    <string name="timeline_empty_message">이 브랜드에는 아직 라이브·곡의 날짜가 등록되지 않았어요.</string>
+    <string name="timeline_empty_title">연표로 보여 줄 데이터가 없어요</string>
+    <string name="timeline_jump_now">오늘로</string>
+    <string name="timeline_title_brand">%1$s 연표</string>
+    <string name="timeline_zoom_a11y">표시 배율</string>
+    <string name="timeline_zoom_default">기본</string>
+    <string name="timeline_zoom_fit">전체 보기</string>
+    <string name="timeline_zoom_in">확대</string>
+</resources>

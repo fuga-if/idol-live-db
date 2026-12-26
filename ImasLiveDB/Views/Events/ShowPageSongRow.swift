@@ -5,7 +5,7 @@ import SwiftUI
 /// 記録のためのボタンや印は置かない (自分の記録は「参加レポ」のタブ)。歌唱者の 1 行の組み方は
 /// コア (`showPagePerformerLine`)。見た目は `ImasQuietSongRow`。
 ///
-/// 詳細表示 (`isDetailed`) は同じ行に 3 つ足す: 曲名の右の添え書き・歌唱者の後ろのオリメンの札・
+/// 詳細表示 (`isDetailed`) は同じ行に 3 つ足す: 曲名の右の添え書き・歌唱者の末尾の `・オリメン` (薄い文字)・
 /// 3 行目の印 (`初披露` `初回収` `7か月ぶり`。何を言うかはコア `SetlistRowMetaRecord.rowMarks`)。
 /// 回数などの細かい情報は、行を押して開く 1 曲ずつ振り返る画面にある。
 struct ShowPageSongRow: View {
@@ -95,7 +95,7 @@ struct ShowPageSongRow: View {
         // 長押し → 感想カード (曲名 + コメントのシェア画像)。曲ごとに List の行が分かれているので、この曲のメニューになる。
         .contextMenu {
             Button { showCommentShare = true } label: {
-                Label("感想カードを作る", systemImage: "square.and.arrow.up")
+                Label(String(localized: L10n.Events.setlistMakeCard), systemImage: "square.and.arrow.up")
             }
         }
         .sheet(isPresented: $showCommentShare) {

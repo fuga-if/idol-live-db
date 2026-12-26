@@ -43,6 +43,9 @@ import com.fugaif.imaslivedb.data.games.answeredCaption
 import com.fugaif.imaslivedb.data.games.streak
 import com.fugaif.imaslivedb.data.games.streakBrokeAt
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -263,7 +266,7 @@ fun SetlistQuizScreen(
     }
 
     QuizStageScaffold(
-        title = "セトリ当て",
+        title = L10n.Games.setlistTitle.resolve(),
         header = header,
         onClose = onBack,
         scrollKey = state.plays.size to (verdict == null),
@@ -271,7 +274,7 @@ fun SetlistQuizScreen(
             if (result != null) {
                 // 背景には答えの曲のジャケットを敷く。
                 QuizStageShareButton(
-                    cardTitle = "セトリ当て", shareName = "セトリ当てクイズ", result = result,
+                    cardTitle = L10n.Games.setlistTitle.resolve(), shareName = QuizShareName.SETLIST_QUIZ, result = result,
                     plays = state.plays, isNewBest = state.isNewBest, fileNamePrefix = "setlist_quiz",
                     artworkUrls = state.questions.take(state.plays.size).mapNotNull { it.answerArtworkUrl }
                 )
@@ -309,7 +312,7 @@ fun SetlistQuizScreen(
                     ) { viewModel.pick(it.id) }
                 }
             }
-            else -> ImasEmptyState(Icons.Filled.FormatListNumbered, "出題できる公演がありません")
+            else -> ImasEmptyState(Icons.Filled.FormatListNumbered, L10n.Games.setlistEmpty.resolve())
         }
     }
 }
@@ -325,7 +328,7 @@ private fun SetlistTicket(
 ) {
     QuizTicket {
         QuizTicketTitleBlock(
-            label = "SETLIST", question = "空欄に入る曲は？",
+            label = "SETLIST", question = L10n.Games.setlistQuestion.resolve(),
             value = hint.currentValue.toInt(), base = hint.baseValue.toInt()
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -368,7 +371,7 @@ private fun SetlistLines(q: SetlistQuizQuestion, hint: SetlistQuizHintState) {
     val to = hint.visibleTo.toInt()
     val visible = if (from in q.lines.indices && to in q.lines.indices && from <= to) q.lines.subList(from, to + 1) else emptyList()
     Column(Modifier.fillMaxWidth().animateContentSize().padding(start = 18.dp, end = 18.dp, bottom = 12.dp)) {
-        if (hint.hiddenBefore > 0u) HiddenRow("前に ${hint.hiddenBefore} 曲")
+        if (hint.hiddenBefore > 0u) HiddenRow(L10n.Games.setlistBefore(count = hint.hiddenBefore.toInt()).resolve())
         visible.forEachIndexed { offset, line ->
             val i = offset + from
             val label = setlistSectionLabel(line.section)
@@ -381,7 +384,7 @@ private fun SetlistLines(q: SetlistQuizQuestion, hint: SetlistQuizHintState) {
             }
             LineRow(line, reveal = hint.revealAnswer)
         }
-        if (hint.hiddenAfter > 0u) HiddenRow("後に ${hint.hiddenAfter} 曲")
+        if (hint.hiddenAfter > 0u) HiddenRow(L10n.Games.setlistAfter(count = hint.hiddenAfter.toInt()).resolve())
     }
 }
 
@@ -415,7 +418,7 @@ private fun LineRow(line: SetlistQuizLine, reveal: Boolean) {
                     .padding(vertical = 2.dp)
                     .dashedBorder(QS.stamp, 2.dp, 10.dp, dashed = !reveal)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
-                    .semantics { contentDescription = if (reveal) line.songTitle else "空欄" }
+                    .semantics { contentDescription = if (reveal) line.songTitle else L10n.Games.setlistBlankA11y.text() }
             ) {
                 QSFitText(
                     if (reveal) line.songTitle else "？？？", QS.text(16, FontWeight.Black),
@@ -439,7 +442,7 @@ private fun SetlistPerformers(q: SetlistQuizQuestion) {
             .background(QS.paperTile)
             .padding(12.dp)
     ) {
-        Text("歌唱メンバー", style = QS.text(11, FontWeight.Bold), color = QS.paperSub)
+        Text(L10n.Games.setlistPerformers.resolve(), style = QS.text(11, FontWeight.Bold), color = QS.paperSub)
         Text(q.performers.joinToString("、") { it.name }, style = QS.text(14, FontWeight.Bold), color = QS.paperInk)
         ImasStagePenlightBars(colors = q.performers.take(16).mapIndexed { i, p -> qsColor(p.color, QS.penlight(i)) })
     }
@@ -448,13 +451,13 @@ private fun SetlistPerformers(q: SetlistQuizQuestion) {
 // MARK: - ヒント
 
 private fun SetlistQuizHintKind.title(): String = when (this) {
-    SetlistQuizHintKind.WIDER -> "前後をもっと見る"
-    SetlistQuizHintKind.PERFORMERS -> "歌唱メンバー"
-    SetlistQuizHintKind.FIFTY_FIFTY -> "2択にする"
+    SetlistQuizHintKind.WIDER -> L10n.Games.setlistHintWider.text()
+    SetlistQuizHintKind.PERFORMERS -> L10n.Games.setlistPerformers.text()
+    SetlistQuizHintKind.FIFTY_FIFTY -> L10n.Games.hintFifty.text()
 }
 
 private fun SetlistQuizHintKind.openedValue(q: SetlistQuizQuestion): String = when (this) {
-    SetlistQuizHintKind.WIDER -> "全${q.lines.size}曲"
-    SetlistQuizHintKind.PERFORMERS -> "${q.performers.size}人"
-    SetlistQuizHintKind.FIFTY_FIFTY -> "2曲に"
+    SetlistQuizHintKind.WIDER -> L10n.Games.setlistHintWiderOpen(count = q.lines.size).text()
+    SetlistQuizHintKind.PERFORMERS -> L10n.Games.setlistHintPerformersOpen(count = q.performers.size).text()
+    SetlistQuizHintKind.FIFTY_FIFTY -> L10n.Games.setlistHintFiftyOpen.text()
 }

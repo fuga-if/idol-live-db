@@ -7,6 +7,7 @@
 //! 入力は OS が絞り込んだ後の並びの射影、出力は「見出し + 入力への添字」
 //! (呼び出し側は自分の配列を添字で引き直す)。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_grouping::year_key;
 use std::collections::HashMap;
 
@@ -58,7 +59,8 @@ pub fn group_venues_by_area(venues: &[VenueAreaEntry]) -> Vec<IndexGroup> {
         .into_iter()
         .map(|area| {
             let indices = groups.remove(&area).map(|(_, idx)| idx).unwrap_or_default();
-            IndexGroup { label: area, indices }
+            let label = if area == OTHER_AREA_LABEL { tr(OTHER_AREA_LABEL).to_string() } else { area };
+            IndexGroup { label, indices }
         })
         .collect()
 }
@@ -82,7 +84,7 @@ pub fn group_indices_by_year_desc(dates: &[String]) -> Vec<IndexGroup> {
     groups
         .into_iter()
         .map(|(key, indices)| IndexGroup {
-            label: key.map_or_else(|| UNKNOWN_YEAR_LABEL.to_string(), |y| format!("{y}年")),
+            label: key.map_or_else(|| tr(UNKNOWN_YEAR_LABEL).to_string(), |y| trf("{y}年", &[("y", &y)])),
             indices,
         })
         .collect()

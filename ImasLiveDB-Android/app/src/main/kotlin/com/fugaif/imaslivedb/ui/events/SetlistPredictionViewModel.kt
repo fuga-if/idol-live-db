@@ -12,6 +12,8 @@ import com.fugaif.imaslivedb.data.community.SetlistPredictionService
 import com.fugaif.imaslivedb.data.core.hydrateInOrder
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -151,8 +153,8 @@ class SetlistPredictionViewModel(
                 }
             }
             val notice = when {
-                failed > 0 -> "${failed}曲の追加に失敗しました"
-                plan.overflow > 0u -> "1公演${voteLimitPerTarget()}票までなので、${plan.overflow}曲は投票できませんでした"
+                failed > 0 -> L10n.Events.predictionAddFailed(count = failed).text()
+                plan.overflow > 0u -> L10n.Events.predictionOverLimit(max = voteLimitPerTarget().toInt(), count = plan.overflow.toInt()).text()
                 else -> null
             }
             loadPredictions(notice)

@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.net.Uri
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -215,12 +217,12 @@ object ProducerCardFiles {
      * (元の写真が残っていれば書き直さない。書き直すたびに JPEG の画質が落ちる)。書けなければ投げる。
      */
     fun saveMyPhoto(context: Context, source: Bitmap, crop: ImasPortraitCrop, origin: CardPhotoSource, writeSource: Boolean = true) {
-        val cropped = crop.render(source, ImasPortraitCrop.Frame.CARD) ?: throw IOException("名刺の写真を切り抜けませんでした")
-        val photo = jpeg(cropped, maxPixels = 1600) ?: throw IOException("名刺の写真を書き出せませんでした")
+        val cropped = crop.render(source, ImasPortraitCrop.Frame.CARD) ?: throw IOException(L10n.Errors.cardCrop.text())
+        val photo = jpeg(cropped, maxPixels = 1600) ?: throw IOException(L10n.Errors.cardPhoto.text())
         val dir = myFolder(context).apply { mkdirs() }
         val sourceFile = File(dir, "photo_source.jpg")
         if (writeSource || !sourceFile.exists()) {
-            val original = jpeg(source, maxPixels = 3000) ?: throw IOException("名刺の写真を書き出せませんでした")
+            val original = jpeg(source, maxPixels = 3000) ?: throw IOException(L10n.Errors.cardPhoto.text())
             writeAtomically(sourceFile, original)
         }
         writeAtomically(File(dir, "photo_crop.json"), crop.toJson().toByteArray())
@@ -312,7 +314,7 @@ object ProducerCardFiles {
 
     /** 名刺用の担当の画像を書く (前の画像は消す)。書けなければ投げる。 */
     fun saveMyOshiImage(context: Context, image: Bitmap, idolId: String) {
-        val data = jpeg(image, maxPixels = 2000) ?: throw IOException("担当の画像を書き出せませんでした")
+        val data = jpeg(image, maxPixels = 2000) ?: throw IOException(L10n.Errors.cardOshiImage.text())
         val dir = myOshiFolder(context).apply { mkdirs() }
         val previous = myOshiFiles(context, idolId)
         writeAtomically(File(dir, "${safeName(idolId)}-${UUID.randomUUID().toString().take(8)}.jpg"), data)
@@ -345,7 +347,7 @@ object ProducerCardFiles {
 
     /** 自作の名刺の画像を書く (長辺 2000px まで。比率はそのまま)。書けなければ投げる。 */
     fun saveMyFace(context: Context, image: Bitmap, side: Side) {
-        val data = jpeg(image, maxPixels = 2000, quality = 90) ?: throw IOException("自作の名刺の画像を書き出せませんでした")
+        val data = jpeg(image, maxPixels = 2000, quality = 90) ?: throw IOException(L10n.Errors.cardFaceImage.text())
         val dir = myFaceFolder(context).apply { mkdirs() }
         val previous = myFaceFiles(context, side)
         writeAtomically(File(dir, "${side.key}-${UUID.randomUUID().toString().take(8)}.jpg"), data)

@@ -15,8 +15,8 @@ struct MyOshiView: View {
                 if picks.isEmpty {
                     if isLoaded {
                         ImasCard {
-                            ImasEmptyState(systemImage: "heart", title: "担当アイドルがいません",
-                                           message: "アイドル詳細の「担当」を付けると、ここに並びます。")
+                            ImasEmptyState(systemImage: "heart", title: String(localized: L10n.Mypage.oshiEmptyTitle),
+                                           message: String(localized: L10n.Mypage.oshiEmptyMessage))
                         }
                     }
                 } else {
@@ -24,7 +24,7 @@ struct MyOshiView: View {
                         ForEach(picks) { idol in
                             let brand = brands[idol.brandId]
                             NavigationLink(value: idol) {
-                                ImasPass(leftImprint: "PRODUCER PASS", rightImprint: "担当", title: idol.name,
+                                ImasPass(leftImprint: "PRODUCER PASS", rightImprint: String(localized: L10n.Common.myPick), title: idol.name,
                                          subtitle: metaLine(idol, brand: brand),
                                          seed: idol.color, brand: brand?.color, onOpen: nil) {
                                     // アイコンは写真か判子で必ず出す (担当なので二重の輪)。
@@ -37,7 +37,7 @@ struct MyOshiView: View {
                     }
                 }
             }
-            .navigationTitle("担当アイドル")
+            .navigationTitle(String(localized: L10n.Mypage.oshiTitle))
             .navigationDestination(for: Idol.self) { IdolDetailView(idol: $0) }
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .task { await load() }

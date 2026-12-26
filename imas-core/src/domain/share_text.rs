@@ -26,6 +26,9 @@ use std::borrow::Cow;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::{is_nfc_quick, IsNormalized, UnicodeNormalization};
 
+use crate::domain::community_limits::poll_scope_brand_selectable;
+use crate::domain::display_language::trf;
+use crate::domain::poll_v2::BrandShortName;
 use crate::domain::quiz_generation::QuizGrade;
 
 /// Universal Links を受ける imas-live-api worker のベース URL。
@@ -147,30 +150,57 @@ fn escaped_id(id: &str) -> String {
     encode_url_path(&id.replace('@', "%40"))
 }
 
-/// イベント詳細への共有 URL。
+/// ライブへの共有 URL = 公開サイトのライブのページ (`{WEB_ORIGIN}/events/{key}/`)。
+///
+/// 2026-12-19 までは API ドメインの着地ページ (`{UNIVERSAL_LINK_BASE}/app/events/{id}`) を
+/// 指していたが、あれは App Store への誘導しか無く、開いた人に中身が見えなかった。
+/// パスは出面の書き出しと同じ規約 ([`crate::domain::web_path`]。`@` などは `encodeURIComponent` と
+/// 同じく `%40` にするので、SNS のリンク検出で切れない)。
 pub fn event_url(id: &str) -> String {
-    format!("{UNIVERSAL_LINK_BASE}/app/events/{}", escaped_id(id))
+    web_detail_url("events", id)
 }
 
-/// 公演セトリへの共有 URL。
+/// 公演への共有 URL = 公開サイトの公演のページ (`{WEB_ORIGIN}/shows/{key}/`)。[`event_url`] と同じ理由。
 pub fn show_url(id: &str) -> String {
-    format!("{UNIVERSAL_LINK_BASE}/app/shows/{}", escaped_id(id))
+    web_detail_url("shows", id)
+}
+
+fn web_detail_url(collection: &str, id: &str) -> String {
+    use crate::domain::web_path::{detail_path, path_key, reserved_for};
+    let key = path_key(id, reserved_for(collection), collection);
+    format!("{WEB_ORIGIN}{}", detail_path(collection, &key))
 }
 
 /// お題の一覧ページで、1 つのお題の節を指す断片の接頭辞。
 /// Web の節の `id` (`poll-{id}`) と同じ形にして、ブラウザでそのお題まで飛ばす。
 const POLL_FRAGMENT_PREFIX: &str = "poll-";
 
+/// お題の共有 URL の問い合わせの名前 (`/polls/?poll={id}`)。
+const POLL_QUERY_KEY: &str = "poll";
+
 /// みんなの投票のお題への共有 URL。
 ///
-/// **公開サイトのお題一覧の、そのお題の節** (`{WEB_ORIGIN}/polls/#poll-{id}`) を指す。
+/// **`{WEB_ORIGIN}/polls/?poll={id}#poll-{id}`**。2 つの形を 1 本に重ねている:
+/// - `#poll-{id}` は公開サイトのお題一覧の、そのお題の節。アプリの入った端末では、この形で
+///   Universal Links / App Links がお題の画面を開く ([`poll_id_from_url`]。apple-app-site-association は
+///   `/polls/` と断片 `poll-*` で受ける)。断片だけでは X などのカードが一覧の共通の画像になる
+///   (断片はサーバに届かない) ので、
+/// - `?poll={id}` を足す。サーバ (web/worker) はこの形をお題ごとのページ (`/polls/{id}/`) へ回し、
+///   カードにはそのお題の共有画像が出る (2026-12-22)。
+///
 /// 旧来の API ドメインの着地ページ (`/app/polls/{id}`) は App Store への誘導しか無く、
-/// 開いた人に中身が見えなかった。お題ごとのページにしないのは、お題が利用者の手で
-/// いつでも立つのに出面は日に 1 度しか作り直さないため (立てた直後のお題が 404 になる)。
-/// 一覧ページなら常に開け、OGP も付き、載っていれば節まで飛ぶ。
-/// アプリの入った iOS 端末では Universal Links でお題の画面が開く ([`poll_id_from_url`])。
+/// 開いた人に中身が見えなかった。
 pub fn poll_url(id: &str) -> String {
-    format!("{WEB_ORIGIN}/polls/#{POLL_FRAGMENT_PREFIX}{}", escaped_id(id))
+    let id = escaped_id(id);
+    format!("{WEB_ORIGIN}/polls/?{POLL_QUERY_KEY}={id}#{POLL_FRAGMENT_PREFIX}{id}")
+}
+
+/// お題の共有画像 (投稿に付ける縦長) の URL (`{WEB_ORIGIN}/polls/{id}/share.png`)。
+///
+/// 公開サイトの Worker が今の票で描く (web/worker/poll-og.ts)。アプリは「その他でシェア」で
+/// これを読み、本文と一緒に共有シートへ渡す (X では画像付きの投稿になる)。読めなければ本文だけ。
+pub fn poll_share_image_url(id: &str) -> String {
+    format!("{WEB_ORIGIN}/polls/{}/share.png", escaped_id(id))
 }
 
 /// アプリでお題を開くカスタムスキームの URL の頭。
@@ -192,7 +222,7 @@ pub fn poll_app_url(id: &str) -> String {
 /// 公開サイトの形 (`{WEB_ORIGIN}/polls/#poll-{id}`)、API の着地ページの形
 /// (`{UNIVERSAL_LINK_BASE}/app/polls/{id}`、旧い共有 URL もこれ)、
 /// アプリのスキーム (`imaslivedb://polls/{id}`、公開サイト・着地ページの「アプリで…」) を受ける。
-/// どれでもなければ `None`。公開サイトの形は `?` の付いたもの (`/polls/?s=x#poll-…`) も受ける。
+/// どれでもなければ `None`。公開サイトの形は `?` の付いたもの (`/polls/?poll=…#poll-…`、`/polls/?s=x#poll-…`) も受ける。
 pub fn poll_id_from_url(url: &str) -> Option<String> {
     let id = if let Some(rest) = url.strip_prefix(WEB_ORIGIN) {
         let (path, fragment) = rest.split_once('#')?;
@@ -283,9 +313,9 @@ pub fn lyric_share_lines_label(line_texts: &[String], from_line: u32, to_line: u
     };
     let (a, b) = (shown_no(lo), shown_no(hi));
     if a == b {
-        format!("{a}行目")
+        trf("{n}行目", &[("n", &a)])
     } else {
-        format!("{a}〜{b}行目")
+        trf("{from}〜{to}行目", &[("from", &a), ("to", &b)])
     }
 }
 
@@ -415,8 +445,131 @@ pub fn poll_votes_payload(
 /// 結果の画像に添える一言 (「お題「〇〇」の結果\n\n#imas_みんなの投票 #アイドルライブDB」)。画像に見出し・順位が刷ってあるので、
 /// 本文はお題名とタグだけにする (公式アカウントの結果ポストと同じ形)。タグは画像に刷ってあっても
 /// 本文に無いと X で検索・タグ一覧に出ないので必ず付ける。
-pub fn poll_result_share_text(title: &str) -> String {
-    format!("お題「{title}」の結果\n\n{POLL_HASHTAG} {HASHTAG}")
+///
+/// ブランド限定のお題は `scope_note` ([`poll_scope_note`] の「シャイニーカラーズ限定」「学マス以外」) を渡すと
+/// 「お題「〇〇」の結果（シャイニーカラーズ限定）」と後ろに注釈が付く。
+///
+/// `description` はお題を立てた人の説明文。あれば題の下に「投稿者より：…」と添える。
+pub fn poll_result_share_text(title: &str, description: Option<&str>, scope_note: Option<&str>) -> String {
+    poll_message(&format!("お題「{title}」の結果{}", scope_suffix(scope_note)), description, false)
+}
+
+/// X の 1 投稿の長さの上限 (重み)。全角は 2、半角は 1 と数える。
+const X_POST_WEIGHT: usize = 280;
+/// X は URL を長さによらず 23 と数える。前の改行 1 つと合わせて 24。
+const X_URL_LINE_WEIGHT: usize = 24;
+/// 説明文の頭に付ける言葉。無いと、シェアした人自身の言葉に読める。
+const POLL_DESCRIPTION_LEAD: &str = "投稿者より：";
+/// 切った説明文に残す長さの下限 (全角 8 字)。これより短くなるなら説明文ごと落とす。
+const POLL_DESCRIPTION_MIN_WEIGHT: usize = 16;
+
+/// X の数え方での文字列の長さ。
+fn x_weight(text: &str) -> usize {
+    text.chars().map(x_char_weight).sum()
+}
+
+fn x_char_weight(c: char) -> usize {
+    match c as u32 {
+        0..=0x10FF | 0x2000..=0x200D | 0x2010..=0x201F | 0x2032..=0x2037 => 1,
+        _ => 2,
+    }
+}
+
+/// お題のシェアの本文。`head` (「お題「…」の結果」など)、説明文、タグの行を空行で分ける。
+///
+/// 説明文は X の 1 投稿に収まるところで「…」と切る。改行は残し、空行と行の前後の空白は詰める
+/// (本文の区切りの空行と紛れるため)。空の説明文は無いものとして扱う。
+fn poll_message(head: &str, description: Option<&str>, has_url: bool) -> String {
+    let tags = format!("{POLL_HASHTAG} {HASHTAG}");
+    let plain = format!("{head}\n\n{tags}");
+    let lines: Vec<&str> =
+        description.unwrap_or_default().lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    if lines.is_empty() {
+        return plain;
+    }
+    let body = lines.join("\n");
+    let used = x_weight(&plain)
+        + x_weight(POLL_DESCRIPTION_LEAD)
+        + "\n\n".len()
+        + if has_url { X_URL_LINE_WEIGHT } else { 0 };
+    let room = X_POST_WEIGHT.saturating_sub(used);
+    let body = if x_weight(&body) <= room {
+        body
+    } else {
+        if room < POLL_DESCRIPTION_MIN_WEIGHT {
+            return plain;
+        }
+        let limit = room - x_char_weight('…');
+        let mut weight = 0;
+        let cut: String = body
+            .chars()
+            .take_while(|c| {
+                weight += x_char_weight(*c);
+                weight <= limit
+            })
+            .collect();
+        format!("{}…", cut.trim_end())
+    };
+    format!("{head}\n\n{POLL_DESCRIPTION_LEAD}{body}\n\n{tags}")
+}
+
+/// ブランド限定のお題の注釈の中身。文 (日本語のまま) と画像 (表示言語) で言い回しだけ変える。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum PollScope {
+    /// 「シャイニーカラーズ・SideM限定」。
+    Only(String),
+    /// 「学マス以外」。
+    Except(String),
+}
+
+/// ブランド限定のお題の候補ブランドを、短く言えるほうで表す。
+///
+/// 選べるブランドの大半を選んだお題 (8 つのうち 7 つなど) は、選んだ名前を並べると題より長くなる。
+/// 外したブランドのほうが少なければ「〇〇以外」、そうでなければ「〇〇限定」。
+/// 限定でない (空)・全部のブランドを選んだお題と、題にブランドの名前が全部入っている「限定」は `None`
+/// (「学マスで一番好きな曲（学マス限定）」と同じ言葉を並べない)。`brands` は全ブランド (「その他」は中で除く)。
+pub(crate) fn poll_scope(title: &str, scope_brand_ids: &[String], brands: &[BrandShortName]) -> Option<PollScope> {
+    let mut scope: Vec<&str> = Vec::new();
+    for id in scope_brand_ids.iter().map(|id| id.trim()) {
+        if !id.is_empty() && !scope.contains(&id) {
+            scope.push(id);
+        }
+    }
+    if scope.is_empty() {
+        return None;
+    }
+    let selectable: Vec<&BrandShortName> =
+        brands.iter().filter(|b| poll_scope_brand_selectable(&b.brand_id)).collect();
+    let left_out: Vec<&str> = selectable
+        .iter()
+        .filter(|b| !scope.contains(&b.brand_id.as_str()))
+        .map(|b| b.short_name.as_str())
+        .collect();
+    if !selectable.is_empty() && left_out.is_empty() {
+        return None;
+    }
+    if !left_out.is_empty() && left_out.len() < scope.len() {
+        return Some(PollScope::Except(left_out.join("・")));
+    }
+    // 名前の引けないブランドは id のまま。
+    let names: Vec<&str> = scope
+        .iter()
+        .map(|id| brands.iter().find(|b| b.brand_id == *id).map_or(*id, |b| b.short_name.as_str()))
+        .collect();
+    (!names.iter().all(|name| title.contains(name))).then(|| PollScope::Only(names.join("・")))
+}
+
+/// シェアの文に付けるブランド限定の注釈 (「シャイニーカラーズ限定」「学マス以外」)。付けないお題は `None`。
+pub fn poll_scope_note(title: &str, scope_brand_ids: &[String], brands: &[BrandShortName]) -> Option<String> {
+    poll_scope(title, scope_brand_ids, brands).map(|scope| match scope {
+        PollScope::Only(names) => format!("{names}限定"),
+        PollScope::Except(names) => format!("{names}以外"),
+    })
+}
+
+/// 文の後ろに付ける形 (「（学マス以外）」)。注釈が無ければ空。
+fn scope_suffix(scope_note: Option<&str>) -> String {
+    scope_note.filter(|note| !note.is_empty()).map(|note| format!("（{note}）")).unwrap_or_default()
 }
 
 /// お題そのもののシェア。
@@ -424,23 +577,28 @@ pub fn poll_result_share_text(title: &str) -> String {
 /// 開催中はまだ投票していない人への誘い (「投票しよう！」と締切)。
 /// **終了済みはもう投票できないので誘わず、結果が出たことを伝える。**
 /// 締切は開催中のときだけ載せる。`ends_at_epoch_ms` が `None` なら締切節は落ちる。
+/// `scope_note` はブランド限定のお題の注釈 ([`poll_scope_note`]) で、終了済みの文面の後ろにだけ付く
+/// (誘いの文面は変えない)。`description` はお題を立てた人の説明文で、題の下に「投稿者より：…」と添える。
 pub fn poll_invite_payload(
     poll_id: &str,
     title: &str,
+    description: Option<&str>,
     ends_at_epoch_ms: Option<i64>,
     is_active: bool,
     tz_offset_seconds: i32,
+    scope_note: Option<&str>,
 ) -> SharePayload {
-    let message = if is_active {
+    let head = if is_active {
         let deadline = ends_at_epoch_ms
             .map(|ms| format!(" 締切は{}！", month_day(ms, tz_offset_seconds)))
             .unwrap_or_default();
-        format!("お題「{title}」に投票しよう！{deadline}\n\n{POLL_HASHTAG} {HASHTAG}")
+        format!("お題「{title}」に投票しよう！{deadline}")
     } else {
-        format!("お題「{title}」の結果が出ました！\n\n{POLL_HASHTAG} {HASHTAG}")
+        // 結果の知らせは結果の画像の本文とそろえて、ブランド限定なら後ろに注釈を付ける。
+        format!("お題「{title}」の結果が出ました！{}", scope_suffix(scope_note))
     };
     SharePayload {
-        message,
+        message: poll_message(&head, description, true),
         url: Some(poll_url(poll_id)),
     }
 }
@@ -450,14 +608,23 @@ pub fn poll_invite_payload(
 /// タイムゾーンは呼び出し側が渡した固定オフセットで解決する。夏時間は
 /// 「その瞬間のオフセット」を渡してもらう前提なので、ここでは扱わない。
 pub(crate) fn month_day(epoch_ms: i64, tz_offset_seconds: i32) -> String {
+    local_month_day(epoch_ms, tz_offset_seconds).map(|(m, d)| format!("{m}月{d}日")).unwrap_or_default()
+}
+
+/// [`month_day`] を表示言語で (画像に刷る日付)。投稿文は日本語で組むので [`month_day`] のまま。
+pub(crate) fn month_day_label(epoch_ms: i64, tz_offset_seconds: i32) -> String {
+    local_month_day(epoch_ms, tz_offset_seconds)
+        .map(|(m, d)| trf("{m}月{d}日", &[("m", &m), ("d", &d)]))
+        .unwrap_or_default()
+}
+
+fn local_month_day(epoch_ms: i64, tz_offset_seconds: i32) -> Option<(u32, u32)> {
     use chrono::{DateTime, Datelike, FixedOffset};
     // 表現不能な epoch でだけ None。サーバ由来の締切では到達しない。
     let utc = DateTime::from_timestamp_millis(epoch_ms).unwrap_or(DateTime::UNIX_EPOCH);
-    let Some(offset) = FixedOffset::east_opt(tz_offset_seconds) else {
-        return String::new();
-    };
+    let offset = FixedOffset::east_opt(tz_offset_seconds)?;
     let local = utc.with_timezone(&offset);
-    format!("{}月{}日", local.month(), local.day())
+    Some((local.month(), local.day()))
 }
 
 // ---------------------------------------------------------------------------
@@ -835,33 +1002,23 @@ mod tests {
 
     // -- 共有 URL ------------------------------------------------------------
 
-    /// `@` を含む実データの公演 ID (`shows` に 46 件)。素の `@` のままだと SNS の
-    /// リンク検出が `sh_the_idolm` で切って 404 になる。
+    /// 公演・ライブの共有 URL は公開サイトのページ。`@` は `%40` (SNS のリンク検出で切れない)。
     #[test]
-    fn at_sign_in_id_becomes_percent40() {
+    fn show_and_event_urls_are_web_pages() {
         assert_eq!(
-            show_url("sh_the_idolm@ster_shiny_colors_8th_live_ito_yume_1"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_the_idolm%40ster_shiny_colors_8th_live_ito_yume_1"
+            show_url("sh_shiny_the_first_refrac7ions_still_blue_1"),
+            "https://idollivedb.fugaapp.site/shows/sh_shiny_the_first_refrac7ions_still_blue_1/"
         );
-        assert_eq!(
-            event_url("ev_the_idolm@ster_shiny_colors_8th_live_ito_yume"),
-            "https://imas-live-api.tokata3011.workers.dev/app/events/ev_the_idolm%40ster_shiny_colors_8th_live_ito_yume"
-        );
-    }
-
-    /// 非 ASCII を含む実データの ID (`shows`/`events` に 682 件)。
-    /// Swift `URL(string:)` の実測値と一致すること。
-    #[test]
-    fn non_ascii_id_is_utf8_percent_encoded() {
-        assert_eq!(
-            show_url("sh_765_production_×_961_production_idol_ultimate_once_and_for_all_1"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_765_production_%C3%97_961_production_idol_ultimate_once_and_for_all_1"
-        );
-        // Swift 実測: "sh_×_ふたご" → "sh_%C3%97_%E3%81%B5%E3%81%9F%E3%81%94"
-        assert_eq!(
-            show_url("sh_×_ふたご"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_%C3%97_%E3%81%B5%E3%81%9F%E3%81%94"
-        );
+        let at = show_url("sh_the_idolm@ster_shiny_colors_8th_live_ito_yume_1");
+        assert!(at.starts_with("https://idollivedb.fugaapp.site/shows/"), "{at}");
+        assert!(!at.contains('@'), "{at}");
+        let ev = event_url("ev_the_idolm@ster_shiny_colors_8th_live_ito_yume");
+        assert!(ev.starts_with("https://idollivedb.fugaapp.site/events/") && ev.ends_with('/'), "{ev}");
+        assert!(!ev.contains('@'), "{ev}");
+        // 非 ASCII の id も、出面の書き出しと同じパスになる。
+        let id = "sh_the_idolm@ster_shiny_colors_song_for_prism_karma_naraku_発売記念イベント_1";
+        use crate::domain::web_path::{detail_path, path_key, reserved_for};
+        assert_eq!(show_url(id), format!("{WEB_ORIGIN}{}", detail_path("shows", &path_key(id, reserved_for("shows"), "shows"))));
     }
 
     /// 空白・不正な `%`・絵文字は encode される (Swift `URL(string:)` の実測値)。
@@ -875,14 +1032,14 @@ mod tests {
         assert_eq!(escaped_id("a%40b"), "a%40b");
     }
 
-    /// `@` と非 ASCII を両方持つ ID では、`@`→`%40` の後で `URL(string:)` が
-    /// **`%` ごと encode し直す**ため `%2540` になる。素朴に `%40` を保つと実機と 1 バイト違う。
-    /// (実データ: `shows` に「発売記念イベント」系が該当)
+    /// `escaped_id` (お題の URL が使う): `@` と非 ASCII を両方持つ ID では、`@`→`%40` の後で
+    /// `URL(string:)` が **`%` ごと encode し直す**ため `%2540` になる。公演の URL は公開サイトの
+    /// パス規約 (`web_path`) なので `%40` のまま (下の 1 つ目の比較)。
     #[test]
     fn at_sign_gets_double_encoded_when_id_also_has_non_ascii() {
         assert_eq!(
             show_url("sh_the_idolm@ster_shiny_colors_song_for_prism_karma_naraku_発売記念イベント_1"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_the_idolm%2540ster_shiny_colors_song_for_prism_karma_naraku_%E7%99%BA%E5%A3%B2%E8%A8%98%E5%BF%B5%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88_1"
+            "https://idollivedb.fugaapp.site/shows/sh_the_idolm%40ster_shiny_colors_song_for_prism_karma_naraku_%E7%99%BA%E5%A3%B2%E8%A8%98%E5%BF%B5%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88_1/"
         );
         // Swift 実測の最小形。
         assert_eq!(escaped_id("a@b×"), "a%2540b%C3%97");
@@ -899,7 +1056,7 @@ mod tests {
         };
         assert_eq!(
             p.plain_text(),
-            "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB\nhttps://idollivedb.fugaapp.site/polls/#poll-p1"
+            "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB\nhttps://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"
         );
     }
 
@@ -942,7 +1099,7 @@ mod tests {
 
     #[test]
     fn poll_result_share_text_wraps_title() {
-        assert_eq!(poll_result_share_text("ベストソング"), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
+        assert_eq!(poll_result_share_text("ベストソング", None, None), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     #[test]
@@ -979,7 +1136,7 @@ mod tests {
                 "ev_the_idolm@ster_shiny_colors_8th_live_ito_yume",
                 "THE IDOLM@STER SHINY COLORS 8th LIVE iと夢"
             ),
-            "THE IDOLM@STER SHINY COLORS 8th LIVE iと夢\nhttps://imas-live-api.tokata3011.workers.dev/app/events/ev_the_idolm%40ster_shiny_colors_8th_live_ito_yume"
+            "THE IDOLM@STER SHINY COLORS 8th LIVE iと夢\nhttps://idollivedb.fugaapp.site/events/ev_the_idolm%40ster_shiny_colors_8th_live_ito_yume/"
         );
     }
 
@@ -992,7 +1149,7 @@ mod tests {
             p.message,
             "お題「一番好きな夏曲」で「Q&A」「LOVE & PEACH」に投票しました！\n\n#imas_みんなの投票 #アイドルライブDB"
         );
-        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/#poll-p1"));
+        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"));
     }
 
     #[test]
@@ -1008,7 +1165,7 @@ mod tests {
         );
         assert_eq!(
             p.url.as_deref(),
-            Some("https://imas-live-api.tokata3011.workers.dev/app/shows/sh_the_idolm%40ster_million_live_13thlive_1")
+            Some("https://idollivedb.fugaapp.site/shows/sh_the_idolm%40ster_million_live_13thlive_1/")
         );
     }
 
@@ -1016,7 +1173,7 @@ mod tests {
     /// Swift `DateFormatter(dateFormat: "M月d日", locale: ja_JP)` の実測値と一致。
     #[test]
     fn poll_invite_includes_deadline_while_active() {
-        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), true, 9 * 3600);
+        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), true, 9 * 3600, None);
         assert_eq!(
             p.message,
             "お題「ベストソング」に投票しよう！ 締切は9月1日！\n\n#imas_みんなの投票 #アイドルライブDB"
@@ -1026,27 +1183,141 @@ mod tests {
     /// 終了済み (`is_active == false`) は誘わず、結果が出たことを伝える (締切も載せない)。
     #[test]
     fn poll_invite_tells_result_when_finished() {
-        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600);
+        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, None);
         assert_eq!(p.message, "お題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB");
-        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/#poll-p1"));
+        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"));
+    }
+
+    /// 立てた人の説明文は題の下に添える。誰の言葉か分かるように「投稿者より：」を付ける。
+    #[test]
+    fn poll_texts_carry_the_description() {
+        assert_eq!(
+            poll_result_share_text("勉強を応援してくれる曲といえば？", Some("試験が近いので作業用BGMにします"), None),
+            "お題「勉強を応援してくれる曲といえば？」の結果\n\n投稿者より：試験が近いので作業用BGMにします\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        let p = poll_invite_payload("p1", "ベストソング", Some(" 1行目 \n\n2行目\n"), None, true, 9 * 3600, None);
+        assert_eq!(
+            p.message,
+            "お題「ベストソング」に投票しよう！\n\n投稿者より：1行目\n2行目\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        // 空の説明文は無いのと同じ。
+        assert_eq!(poll_result_share_text("ベストソング", Some(" \n "), None), poll_result_share_text("ベストソング", None, None));
+    }
+
+    /// 長い説明文は X の 1 投稿 (重み 280) に収まるところで切る。リンクの分も数える。
+    #[test]
+    fn poll_description_is_cut_to_fit_one_post() {
+        let long = "あ".repeat(300);
+        let result = poll_result_share_text("ベストソング", Some(&long), None);
+        assert!(result.contains("あ…\n\n#imas"));
+        assert!((279..=280).contains(&x_weight(&result)), "{}", x_weight(&result));
+
+        let invite = poll_invite_payload("p1", "ベストソング", Some(&long), Some(1_756_652_400_000), true, 9 * 3600, None);
+        let weight = x_weight(&invite.message) + X_URL_LINE_WEIGHT;
+        assert!((279..=280).contains(&weight), "{weight}");
+
+        // 題だけでいっぱいなら説明文ごと落とす。
+        let title = "題".repeat(120);
+        assert_eq!(poll_result_share_text(&title, Some(&long), None), poll_result_share_text(&title, None, None));
+    }
+
+    /// 選べる 8 ブランドと、選べない「その他」。
+    fn all_brands() -> Vec<BrandShortName> {
+        [
+            ("765as", "765AS"),
+            ("961", "961"),
+            ("876", "876"),
+            ("cg", "シンデレラ"),
+            ("ml", "ミリオン"),
+            ("sidem", "SideM"),
+            ("sc", "シャイニーカラーズ"),
+            ("gakuen", "学マス"),
+            ("other", "Other"),
+        ]
+        .iter()
+        .map(|(id, name)| BrandShortName { brand_id: id.to_string(), short_name: name.to_string() })
+        .collect()
+    }
+
+    fn note(title: &str, ids: &[&str]) -> Option<String> {
+        let ids: Vec<String> = ids.iter().map(|id| id.to_string()).collect();
+        poll_scope_note(title, &ids, &all_brands())
+    }
+
+    /// 選んだブランドと外したブランドの、少ないほうで言う。同じ数なら選んだほう。
+    #[test]
+    fn poll_scope_note_uses_the_shorter_side() {
+        assert_eq!(note("夏の曲", &["sc"]).as_deref(), Some("シャイニーカラーズ限定"));
+        assert_eq!(note("夏の曲", &["sc", " ", "sidem", "sc"]).as_deref(), Some("シャイニーカラーズ・SideM限定"));
+        assert_eq!(note("夏の曲", &["765as", "961", "876", "cg"]).as_deref(), Some("765AS・961・876・シンデレラ限定"));
+        assert_eq!(note("夏の曲", &["765as", "876", "961", "cg", "ml"]).as_deref(), Some("SideM・シャイニーカラーズ・学マス以外"));
+        assert_eq!(note("夏の曲", &["765as", "876", "961", "cg", "ml", "sc", "sidem"]).as_deref(), Some("学マス以外"));
+        // 限定でない・全部選んだお題には付けない。
+        assert_eq!(note("夏の曲", &[]), None);
+        assert_eq!(note("夏の曲", &["765as", "876", "961", "cg", "ml", "sc", "sidem", "gakuen"]), None);
+        // ブランドの一覧がまだ読めていなければ id のまま。
+        assert_eq!(poll_scope_note("夏の曲", &["sc".to_string()], &[]).as_deref(), Some("sc限定"));
+    }
+
+    /// 題にブランドの名前がもう入っている「限定」は付けない。「以外」は題に名前があっても要る。
+    #[test]
+    fn poll_scope_note_skips_brands_already_in_title() {
+        assert_eq!(note("学マスで一番好きな曲", &["gakuen"]), None);
+        assert_eq!(note("学マスで一番好きな曲", &["gakuen", "sc"]).as_deref(), Some("学マス・シャイニーカラーズ限定"));
+        assert_eq!(
+            note("SideMの属性分けだとフィジカルなアイドルは？", &["765as", "876", "961", "cg", "gakuen", "ml", "sc"]).as_deref(),
+            Some("SideM以外")
+        );
+    }
+
+    /// 結果の文は後ろに注釈が付く。
+    #[test]
+    fn poll_result_text_puts_scope_note_after_title() {
+        assert_eq!(
+            poll_result_share_text("夏に聴きたい曲", None, Some("学マス以外")),
+            "お題「夏に聴きたい曲」の結果（学マス以外）\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+    }
+
+    /// 終了済みの知らせは注釈が付き、開催中の誘いは今のまま。
+    #[test]
+    fn poll_invite_has_scope_note_only_when_finished() {
+        let scope = Some("シャイニーカラーズ限定");
+        let done = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, scope);
+        assert_eq!(
+            done.message,
+            "お題「ベストソング」の結果が出ました！（シャイニーカラーズ限定）\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        let open = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, scope);
+        assert_eq!(open.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     /// 開催中で締切が未知 (一覧で詳細未取得) なら締切節だけ落ちる。
     #[test]
     fn poll_invite_without_deadline_while_active() {
-        let q = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600);
+        let q = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, None);
         assert_eq!(q.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
-    /// 共有 URL と id の往復。旧い API ドメインの形も読む。
+    #[test]
+    fn poll_share_image_url_points_at_the_worker() {
+        assert_eq!(poll_share_image_url("p1"), "https://idollivedb.fugaapp.site/polls/p1/share.png");
+        assert_eq!(poll_share_image_url("p@1"), "https://idollivedb.fugaapp.site/polls/p%401/share.png");
+    }
+
+    /// 共有 URL と id の往復。旧い形 (断片だけ・API ドメイン) も読む。
     #[test]
     fn poll_url_round_trips_and_reads_legacy_form() {
         let id = "27384517-a77f-4d30-b654-84d08b79e105";
         assert_eq!(
             poll_url(id),
-            "https://idollivedb.fugaapp.site/polls/#poll-27384517-a77f-4d30-b654-84d08b79e105"
+            "https://idollivedb.fugaapp.site/polls/?poll=27384517-a77f-4d30-b654-84d08b79e105#poll-27384517-a77f-4d30-b654-84d08b79e105"
         );
         assert_eq!(poll_id_from_url(&poll_url(id)).as_deref(), Some(id));
+        assert_eq!(
+            poll_id_from_url("https://idollivedb.fugaapp.site/polls/#poll-27384517-a77f-4d30-b654-84d08b79e105").as_deref(),
+            Some(id)
+        );
         assert_eq!(poll_id_from_url(&poll_url("p@1")).as_deref(), Some("p@1"));
         assert_eq!(
             poll_id_from_url(&format!("https://imas-live-api.tokata3011.workers.dev/app/polls/{id}"))
@@ -1111,7 +1382,7 @@ mod tests {
              02. ∞ Possibilities\n\
              03. バーニン・クールで輝いて\n\
              \n\
-             https://imas-live-api.tokata3011.workers.dev/app/shows/sh_L1115"
+             https://idollivedb.fugaapp.site/shows/sh_L1115/"
         );
     }
 
@@ -1127,7 +1398,7 @@ mod tests {
         assert_eq!(lines[24], "");
         assert_eq!(
             lines[25],
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_L1115"
+            "https://idollivedb.fugaapp.site/shows/sh_L1115/"
         );
         assert_eq!(lines.len(), 26);
         // ちょうど 20 曲なら畳まない。
@@ -1254,7 +1525,7 @@ mod tests {
             text,
             "THE IDOLM@STER SideM 10th ANNIVERSARY ST@GE ～P@SSION-ING!!!～ DAY2\n\
              \n\
-             https://imas-live-api.tokata3011.workers.dev/app/shows/sh_L1115"
+             https://idollivedb.fugaapp.site/shows/sh_L1115/"
         );
     }
 

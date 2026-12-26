@@ -15,7 +15,7 @@ struct IdolPickerView: View {
 
     /// ナビバーのタイトル。ツールバー項目が最大 4 つ並ぶので **短く** すること
     /// (長いと iOS が「アイド…」のように省略する)。
-    var title: String = "アイドル"
+    var title: String = String(localized: L10n.Idols.listTabIdols)
     var mode: Mode = .multi
     /// 呼び出し元が既に持っているアイドル配列。空なら自力でロードする。
     var idols: [Idol] = []
@@ -38,7 +38,7 @@ struct IdolPickerView: View {
     @AppStorage("idol_picker_mode") private var displayModeRaw: String = IdolListMode.grid.rawValue
 
     init(
-        title: String = "アイドル",
+        title: String = String(localized: L10n.Idols.listTabIdols),
         mode: Mode = .multi,
         idols: [Idol] = [],
         selected: Set<String> = [],
@@ -97,8 +97,35 @@ struct IdolPickerView: View {
         }
     }
 
+    /// 決まった人数 (ペアの 2 人) のときは「ペア (1/2)」と上限まで出す。
+    /// 出さないと、何人でも選べそうに見える (3 人目は押しても入らない)。
+    private var navigationTitle: String {
+        guard mode == .multi else { return title }
+        if let exactCount { return "\(title) (\(selection.count)/\(exactCount))" }
+        return "\(title) (\(selection.count))"
+    }
+
+    /// 決まった人数を選び切った。残りのアイドルは押しても入らないので薄くする。
+    private var isFull: Bool {
+        exactCount.map { selection.count >= $0 } ?? false
+    }
+
     private var selectedIdols: [Idol] {
         sourceIdols.filter { selection.contains($0.id) }
+    }
+
+    /// 絞り込みの条件 (ブランド・語)。一覧の `.id` に使い、変わったら一覧を作り直して先頭から見せる。
+    ///
+    /// 作り直さないと、全ブランドで下の方までスクロールしてから 1 ブランドに絞ったとき、
+    /// スクロール位置だけが残って中身の無い所に放り出される (ScrollView も List も、
+    /// 中身が縮んでも位置を詰め直さない)。`scrollTo` で先頭の行へ寄せる手は、
+    /// List の上に貼り付くブランドの見出しが先頭の行に被るので使わない。
+    private var filterKey: String {
+        Self.filterKey(brandIds: selectedBrandIds, query: query)
+    }
+
+    fileprivate static func filterKey(brandIds: Set<String>, query: String) -> String {
+        brandIds.sorted().joined(separator: ",") + "|" + query.trimmingCharacters(in: .whitespaces)
     }
 
     var body: some View {
@@ -128,10 +155,10 @@ struct IdolPickerView: View {
             // 打鍵のたびに人数ぶんの配列を組み直すことにならない。
             .imasThemePrewarm(population: sourceIdols.count, colorSeeds: { sourceIdols.map(\.color) })
             .background(DS.bg)
-            .navigationTitle(mode == .multi ? "\(title) (\(selection.count))" : title)
+            .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .searchable(text: $query, prompt: "アイドル名 / CV名で検索")
+            .searchable(text: $query, prompt: String(localized: L10n.Components.idolPickerSearchPrompt))
             .sheet(isPresented: $showUnitPicker) {
                 UnitMemberAddPicker { addedIdolIds in
                     selection.formUnion(addedIdolIds)
@@ -152,7 +179,7 @@ struct IdolPickerView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("キャンセル") { dismiss() }
+            Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
@@ -161,7 +188,7 @@ struct IdolPickerView: View {
             } label: {
                 Image(systemName: displayMode == .grid ? "list.bullet" : "square.grid.3x2")
             }
-            .accessibilityLabel(displayMode == .grid ? "リスト表示" : "グリッド表示")
+            .accessibilityLabel(displayMode == .grid ? String(localized: L10n.Units.listViewModeListA11y) : String(localized: L10n.Units.listViewModeGridA11y))
         }
         if mode == .multi {
             if exactCount == nil {
@@ -171,11 +198,11 @@ struct IdolPickerView: View {
                     } label: {
                         Image(systemName: "person.3.fill")
                     }
-                    .accessibilityLabel("ユニットから追加")
+                    .accessibilityLabel(String(localized: L10n.Components.idolPickerAddFromUnit))
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("決定") {
+                Button(String(localized: L10n.Components.pickerCommit)) {
                     AppAnalytics.tap("idol_picker.commit")
                     onCommit(selection)
                     dismiss()
@@ -191,10 +218,10 @@ struct IdolPickerView: View {
             Spacer()
             ImasEmptyState(
                 systemImage: "magnifyingglass",
-                title: "見つかりません",
+                title: String(localized: L10n.Components.pickerEmpty),
                 message: query.isEmpty
-                    ? "このブランドに該当するアイドルがいません"
-                    : "「\(query)」に一致するアイドルがいません"
+                    ? String(localized: L10n.Components.idolPickerEmptyBrand)
+                    : String(localized: L10n.Idols.listSearchEmpty(query: query))
             )
             Spacer()
         }
@@ -229,6 +256,7 @@ struct IdolPickerView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(DS.bg)
+        .id(filterKey)
     }
 
     private func idolRow(_ idol: Idol) -> some View {
@@ -242,6 +270,7 @@ struct IdolPickerView: View {
             seed: idol.color,
             action: { toggle(idol) }
         )
+        .opacity(isFull && !isSelected ? 0.4 : 1)
         .accessibilityLabel(idol.name)
     }
 
@@ -267,6 +296,7 @@ struct IdolPickerView: View {
             .padding(.bottom, DS.sp7)
         }
         .background(DS.bg)
+        .id(filterKey)
     }
 
     private var gridColumns: [GridItem] {
@@ -276,6 +306,7 @@ struct IdolPickerView: View {
     private func gridCell(_ idol: Idol) -> some View {
         let isSelected = selection.contains(idol.id)
         return ImasIdolCell(idol: idol, isPick: false, isSelected: isSelected)
+            .opacity(isFull && !isSelected ? 0.4 : 1)
             .contentShape(Rectangle())
             .onTapGesture { toggle(idol) }
             .accessibilityLabel(idol.name)
@@ -357,7 +388,7 @@ private struct UnitMemberAddPicker: View {
                     } label: {
                         ImasRow(
                             title: unit.name,
-                            subtitle: unit.nameAlt,
+                            subtitle: DisplayLocale.current.languageTag == "ja" ? unit.nameAlt : nil,
                             leading: .icon("person.3.fill", tone: .neutral),
                             trailing: .custom(AnyView(Image(systemName: "plus.circle").imasText(.value)))
                         )
@@ -369,15 +400,17 @@ private struct UnitMemberAddPicker: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .background(DS.bg)
+                // アイドルの側と同じ理由で、絞り込みを変えたら先頭から見せる。
+                .id(IdolPickerView.filterKey(brandIds: selectedBrandIds, query: query))
             }
-            .navigationTitle("ユニットから追加")
+            .navigationTitle(String(localized: L10n.Components.idolPickerAddFromUnit))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
             }
-            .searchable(text: $query, prompt: "ユニット名で検索")
+            .searchable(text: $query, prompt: String(localized: L10n.Components.unitPickerSearchPrompt))
             .task {
                 brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
                 units = (try? await AppContainer.shared.unitReading.allUnits()) ?? []

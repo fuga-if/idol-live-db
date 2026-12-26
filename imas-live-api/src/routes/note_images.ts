@@ -9,10 +9,12 @@
 // 見せる条件と消すときの決まりは migrations/0061_note_images.sql。
 // 他人の著作物の無断転載は規約で禁止し、通報 (権利侵害) が集まったノートは伏せる = 画像も出なくなる。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser } from "../users";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { requireActiveUser } from "./guards";
 
 /** Web に出すときの URL の頭。imas-article の OWN_IMAGE_PREFIX と同じにする。 */
@@ -220,68 +222,64 @@ export async function sweepUnusedImages(db: D1Database, bucket: R2Bucket | undef
   await deleteImages(db, bucket, results ?? []);
 }
 
-export async function handleNoteImages(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  const method = request.method;
+export const noteImagesRoutes: readonly Route[] = [
+  { method: "POST", path: "/notes/images", handler: guarded(authUser)(postNoteImage) },
+  { method: "DELETE", path: "/me/note-images/:id{[a-z0-9]{8,32}}", handler: guarded(authUser)(deleteNoteImage) },
+  { method: "GET", path: "/note-images/:file{[a-z0-9]{8,32}\\.(?:jpg|png|webp|gif)}", handler: (ctx, p) => getNoteImageFile(ctx, p) },
+];
 
-  if (path === "/notes/images" && method === "POST") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    if (!env.NOTE_IMAGES) return error("image upload is not available", 503);
-    const declared = Number(request.headers.get("Content-Length") ?? "0");
-    if (declared > MAX_IMAGE_BYTES) return error("image is too large", 413);
-    const [inactive, rl] = await Promise.all([requireActiveUser(ctx, user), checkRateLimit(env.DB, user.uid, "note_image")]);
-    if (inactive) return inactive;
-    if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
-    const raw = new Uint8Array(await request.arrayBuffer());
-    if (raw.length > MAX_IMAGE_BYTES) return error("image is too large", 413);
-    const ext = sniffImage(raw);
-    if (!ext) return error("only JPEG, PNG, WebP and GIF images can be uploaded", 415);
-    const clean = stripMetadata(raw, ext);
-    if (!clean) return error("image is broken", 400);
-    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM note_images WHERE author_id = ?").bind(user.uid).first<{ n: number }>();
-    if ((count?.n ?? 0) >= MAX_IMAGES_PER_USER) return error("too many images", 429);
-    await upsertUser(env, user.uid);
-    const id = newImageId();
-    await env.NOTE_IMAGES.put(key(id, ext), clean, { httpMetadata: { contentType: TYPES[ext] } });
-    await env.DB.prepare("INSERT INTO note_images (id, author_id, ext, bytes) VALUES (?, ?, ?, ?)").bind(id, user.uid, ext, clean.length).run();
-    return json({ id, url: `${NOTE_IMAGE_PREFIX}${id}.${ext}` }, 201);
-  }
+async function postNoteImage(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  if (!env.NOTE_IMAGES) return error("image upload is not available", 503);
+  const declared = Number(request.headers.get("Content-Length") ?? "0");
+  if (declared > MAX_IMAGE_BYTES) return error("image is too large", 413);
+  const [inactive, rl] = await Promise.all([requireActiveUser(ctx, user), checkRateLimit(env.DB, user.uid, "note_image")]);
+  if (inactive) return inactive;
+  if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+  const raw = new Uint8Array(await request.arrayBuffer());
+  if (raw.length > MAX_IMAGE_BYTES) return error("image is too large", 413);
+  const ext = sniffImage(raw);
+  if (!ext) return error("only JPEG, PNG, WebP and GIF images can be uploaded", 415);
+  const clean = stripMetadata(raw, ext);
+  if (!clean) return error("image is broken", 400);
+  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM note_images WHERE author_id = ?").bind(user.uid).first<{ n: number }>();
+  if ((count?.n ?? 0) >= MAX_IMAGES_PER_USER) return error("too many images", 429);
+  await upsertUser(env, user.uid);
+  const id = newImageId();
+  await env.NOTE_IMAGES.put(key(id, ext), clean, { httpMetadata: { contentType: TYPES[ext] } });
+  await env.DB.prepare("INSERT INTO note_images (id, author_id, ext, bytes) VALUES (?, ?, ?, ?)").bind(id, user.uid, ext, clean.length).run();
+  return json({ id, url: `${NOTE_IMAGE_PREFIX}${id}.${ext}` }, 201);
+}
 
-  const del = path.match(/^\/me\/note-images\/([a-z0-9]{8,32})$/);
-  if (del && method === "DELETE") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const row = await env.DB.prepare("SELECT id, ext FROM note_images WHERE id = ? AND author_id = ?").bind(del[1], user.uid).first<{ id: string; ext: string }>();
-    if (!row) return error("Image not found", 404);
-    await deleteImages(env.DB, env.NOTE_IMAGES, [row]);
-    return json({ deleted: true });
-  }
+async function deleteNoteImage(ctx: RouteContext, { user }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
+  const { env, json, error } = ctx;
+  const row = await env.DB.prepare("SELECT id, ext FROM note_images WHERE id = ? AND author_id = ?").bind(p.id, user.uid).first<{ id: string; ext: string }>();
+  if (!row) return error("Image not found", 404);
+  await deleteImages(env.DB, env.NOTE_IMAGES, [row]);
+  return json({ deleted: true });
+}
 
-  const file = path.match(/^\/note-images\/([a-z0-9]{8,32})\.(jpg|png|webp|gif)$/);
-  if (file && method === "GET") {
-    const [, id, ext] = file;
-    const row = await env.DB.prepare(
-      `SELECT i.ext,
-              EXISTS (SELECT 1 FROM note_image_uses u JOIN notes n ON n.id = u.note_id WHERE u.image_id = i.id AND n.status = 'published') AS shown,
-              EXISTS (SELECT 1 FROM note_image_uses u JOIN notes n ON n.id = u.note_id WHERE u.image_id = i.id AND n.status <> 'removed') AS used,
-              i.created_at >= datetime('now', ?) AS fresh
-         FROM note_images i WHERE i.id = ?`
-    ).bind(`-${UNUSED_IMAGE_DAYS} days`, id).first<{ ext: string; shown: number; used: number; fresh: number }>();
-    const visible = row && row.ext === ext && (row.shown === 1 || (row.used === 0 && row.fresh === 1));
-    const obj = visible && env.NOTE_IMAGES ? await env.NOTE_IMAGES.get(key(id, ext)) : null;
-    if (!obj) return error("Image not found", 404);
-    return new Response(obj.body, {
-      headers: {
-        "Content-Type": TYPES[ext as ImageExt],
-        // 伏せたら早めに見えなくなるよう、長くは持たせない。
-        "Cache-Control": "public, max-age=600",
-        "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; sandbox",
-        "Cross-Origin-Resource-Policy": "same-site",
-      },
-    });
-  }
-
-  return null;
+async function getNoteImageFile(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { env, error } = ctx;
+  const [id, ext] = p.file.split(".");
+  const row = await env.DB.prepare(
+    `SELECT i.ext,
+            EXISTS (SELECT 1 FROM note_image_uses u JOIN notes n ON n.id = u.note_id WHERE u.image_id = i.id AND n.status = 'published') AS shown,
+            EXISTS (SELECT 1 FROM note_image_uses u JOIN notes n ON n.id = u.note_id WHERE u.image_id = i.id AND n.status <> 'removed') AS used,
+            i.created_at >= datetime('now', ?) AS fresh
+       FROM note_images i WHERE i.id = ?`
+  ).bind(`-${UNUSED_IMAGE_DAYS} days`, id).first<{ ext: string; shown: number; used: number; fresh: number }>();
+  const visible = row && row.ext === ext && (row.shown === 1 || (row.used === 0 && row.fresh === 1));
+  const obj = visible && env.NOTE_IMAGES ? await env.NOTE_IMAGES.get(key(id, ext)) : null;
+  if (!obj) return error("Image not found", 404);
+  return new Response(obj.body, {
+    headers: {
+      "Content-Type": TYPES[ext as ImageExt],
+      // 伏せたら早めに見えなくなるよう、長くは持たせない。
+      "Cache-Control": "public, max-age=600",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "Cross-Origin-Resource-Policy": "same-site",
+    },
+  });
 }

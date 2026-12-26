@@ -1,0 +1,2922 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "design",
+  "strings": {
+    "absent.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{name}, absent",
+      "ja": "{name} 欠席",
+      "ko": "{name} 불참",
+      "note": "その公演に出ていない人",
+      "zh-Hans": "{name} 缺席"
+    },
+    "all": {
+      "en": "All",
+      "ja": "すべて",
+      "ko": "전체",
+      "note": "絞り込みなし",
+      "zh-Hans": "全部"
+    },
+    "all_brands": {
+      "en": "All brands",
+      "ja": "すべてのブランド",
+      "ko": "모든 브랜드",
+      "note": "ブランドの絞り込みの行",
+      "zh-Hans": "全部企划"
+    },
+    "amount.too_large": {
+      "en": "Too many digits",
+      "ja": "桁が多すぎます",
+      "ko": "금액이 너무 커요",
+      "note": "金額の欄のエラー",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "位数过多"
+    },
+    "badge_count.a11y": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} item",
+        "other": "{count} items"
+      },
+      "ja": "{count} 件",
+      "ko": "{count}건",
+      "note": "ボタンの右上の札の数の読み上げ",
+      "zh-Hans": "{count}项"
+    },
+    "brand.open_idols.a11y": {
+      "en": "See idols from this brand",
+      "ja": "このブランドのアイドルを見る",
+      "ko": "이 브랜드의 아이돌 보기",
+      "note": "共通の部品",
+      "zh-Hans": "查看此企划的偶像"
+    },
+    "breadcrumb.a11y": {
+      "en": "Parent levels",
+      "ja": "上の階層",
+      "ko": "상위 단계",
+      "note": "パンくずの読み上げ",
+      "zh-Hans": "上一级"
+    },
+    "button.loading.a11y": {
+      "en": "Working",
+      "ja": "処理中",
+      "ko": "처리 중",
+      "note": "ボタンの処理が終わるのを待つ間の読み上げ",
+      "zh-Hans": "处理中"
+    },
+    "call.a11y": {
+      "args": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "en": "Call: {text}",
+      "ja": "コール {text}",
+      "ko": "콜 {text}",
+      "note": "歌詞のコールの読み上げ",
+      "zh-Hans": "Call {text}"
+    },
+    "call.over.a11y": {
+      "args": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "en": "Over the vocals: {text}",
+      "ja": "被せ {text}",
+      "ko": "겹치는 콜 {text}",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "叠喊 {text}"
+    },
+    "call.over_legend": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "en": "{label} Over the vocals",
+      "ja": "{label} 歌に被せる",
+      "ko": "{label} 노래에 겹치기",
+      "note": "コール表の凡例。歌に被せるコールの印の説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{label} 与歌声叠喊"
+    },
+    "call_name.to.a11y": {
+      "args": [
+        {
+          "name": "from",
+          "type": "string"
+        },
+        {
+          "name": "to",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "en": "{from} calls {to} “{value}”",
+      "ja": "{from}から{to}へは「{value}」",
+      "ko": "{from}, {to}에게 “{value}”",
+      "note": "2 人の呼び方",
+      "zh-Hans": "{from}称{to}为“{value}”"
+    },
+    "call_name.unregistered.a11y": {
+      "args": [
+        {
+          "name": "from",
+          "type": "string"
+        },
+        {
+          "name": "to",
+          "type": "string"
+        }
+      ],
+      "en": "What {from} calls {to} hasn't been added",
+      "ja": "{from}から{to}への呼び方は未登録",
+      "ko": "{from}, {to}에게 쓰는 호칭 미등록",
+      "note": "2 人の呼び方",
+      "zh-Hans": "{from}对{to}的称呼尚未登记"
+    },
+    "camera.a11y": {
+      "en": "Camera",
+      "ja": "カメラ",
+      "ko": "카메라",
+      "note": "共通の部品",
+      "zh-Hans": "相机"
+    },
+    "card.back": {
+      "en": "Back",
+      "ja": "裏",
+      "ko": "뒷면",
+      "note": "名刺の裏",
+      "zh-Hans": "背面"
+    },
+    "card.back_of.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Back of {name}'s card",
+      "ja": "{name}の名刺の裏",
+      "ko": "{name}의 명함 뒷면",
+      "note": "共通の部品",
+      "zh-Hans": "{name}的名片背面"
+    },
+    "card.design.a11y": {
+      "en": "Card design",
+      "ja": "名刺のデザイン",
+      "ko": "명함 디자인",
+      "note": "共通の部品",
+      "zh-Hans": "名片设计"
+    },
+    "card.face.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Image of {name}'s card",
+      "ja": "{name}の名刺の画像",
+      "ko": "{name}의 명함 이미지",
+      "note": "共通の部品",
+      "zh-Hans": "{name}的名片图片"
+    },
+    "card.face_back.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Image of the back of {name}'s card",
+      "ja": "{name}の名刺の画像の裏",
+      "ko": "{name}의 명함 이미지 뒷면",
+      "note": "共通の部品",
+      "zh-Hans": "{name}的名片图片背面"
+    },
+    "card.flip_back.a11y": {
+      "en": "Tap to show the back",
+      "ja": "押すと裏を見せます",
+      "ko": "누르면 뒷면을 보여 줘요",
+      "note": "共通の部品",
+      "zh-Hans": "按下显示背面"
+    },
+    "card.flip_front.a11y": {
+      "en": "Tap to show the front",
+      "ja": "押すと表を見せます",
+      "ko": "누르면 앞면을 보여 줘요",
+      "note": "共通の部品",
+      "zh-Hans": "按下显示正面"
+    },
+    "card.front": {
+      "en": "Front",
+      "ja": "表",
+      "ko": "앞면",
+      "note": "名刺の表",
+      "zh-Hans": "正面"
+    },
+    "card.has_photo.a11y": {
+      "en": "Has photo",
+      "ja": "写真あり",
+      "ko": "사진 있음",
+      "note": "共通の部品",
+      "zh-Hans": "有照片"
+    },
+    "card.image.a11y": {
+      "en": "Card image",
+      "ja": "名刺の画像",
+      "ko": "명함 이미지",
+      "note": "共通の部品",
+      "zh-Hans": "名片图片"
+    },
+    "card.links": {
+      "en": "Links",
+      "ja": "リンク",
+      "ko": "링크",
+      "note": "名刺の SNS などのリンクの見出し",
+      "zh-Hans": "链接"
+    },
+    "card.message": {
+      "en": "Message",
+      "ja": "ひとこと",
+      "ko": "한마디",
+      "note": "名刺の自己紹介の見出し",
+      "zh-Hans": "一句话"
+    },
+    "card.my_pick_photo.a11y": {
+      "en": "Photo of my idol",
+      "ja": "担当の写真",
+      "ko": "담당 사진",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "担当的照片"
+    },
+    "card.of.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{name}'s card",
+      "ja": "{name}の名刺",
+      "ko": "{name}의 명함",
+      "note": "共通の部品",
+      "zh-Hans": "{name}的名片"
+    },
+    "card.oshi_names.a11y": {
+      "args": [
+        {
+          "name": "names",
+          "type": "string"
+        }
+      ],
+      "en": "My idol: {names}",
+      "ja": "担当 {names}",
+      "ko": "담당 {names}",
+      "note": "共通の部品",
+      "zh-Hans": "担当 {names}"
+    },
+    "card.own_qr.a11y": {
+      "en": "QR code for the card",
+      "ja": "名刺の QR コード",
+      "ko": "명함 QR 코드",
+      "note": "共通の部品",
+      "zh-Hans": "名片的二维码"
+    },
+    "card.photo.a11y": {
+      "en": "Card photo",
+      "ja": "名刺の写真",
+      "ko": "명함 사진",
+      "note": "共通の部品",
+      "zh-Hans": "名片照片"
+    },
+    "card.photo_of.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Photo of {name}",
+      "ja": "{name}の写真",
+      "ko": "{name}의 사진",
+      "note": "共通の部品",
+      "zh-Hans": "{name}的照片"
+    },
+    "card.photo_position.a11y": {
+      "en": "Card photo position",
+      "ja": "名刺の写真の位置",
+      "ko": "명함 사진 위치",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "名片照片的位置"
+    },
+    "card.photo_position_guide.a11y": {
+      "en": "Card photo position. Drag to move, pinch to zoom",
+      "ja": "名刺の写真の位置。引いて動かし、2 本の指で広げます",
+      "ko": "명함 사진 위치. 끌어서 옮기고 두 손가락으로 확대해요",
+      "note": "名刺の写真の切り抜きの枠の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "名片照片的位置。拖移可移动，双指张开可放大"
+    },
+    "card.photo_position_hint.a11y": {
+      "en": "Drag to move, pinch to zoom",
+      "ja": "引いて動かし、2 本の指で広げます",
+      "ko": "끌어서 옮기고 두 손가락으로 확대해요",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "拖移可移动，双指张开可放大"
+    },
+    "card.photo_zoom_in.a11y": {
+      "en": "Zoom in",
+      "ja": "広げる",
+      "ko": "확대",
+      "note": "名刺の写真を拡大する操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "放大"
+    },
+    "card.photo_zoom_out.a11y": {
+      "en": "Zoom out",
+      "ja": "縮める",
+      "ko": "축소",
+      "note": "名刺の写真を縮小する操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "缩小"
+    },
+    "card.pick_image": {
+      "en": "Pick image",
+      "ja": "画像を選ぶ",
+      "ko": "이미지 고르기",
+      "note": "共通の部品",
+      "zh-Hans": "选择图片"
+    },
+    "card.qr.a11y": {
+      "en": "QR code for exchanging cards",
+      "ja": "交換用の QR コード",
+      "ko": "교환용 QR 코드",
+      "note": "共通の部品",
+      "zh-Hans": "交换用二维码"
+    },
+    "card.qr_note": {
+      "en": "Scan to add this card to your card holder in the app. If you don't have the app, it opens on the web.",
+      "ja": "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
+      "ko": "스캔하면 앱의 명함첩에 들어가요. 앱이 없으면 웹에서 열려요.",
+      "note": "P名刺の裏の QR の説明",
+      "zh-Hans": "扫描后会存入应用的名片夹。没有应用时会在网页中打开。"
+    },
+    "card.shared_pick": {
+      "en": "Same idol",
+      "ja": "担当被り",
+      "ko": "담당 겹침",
+      "note": "名刺の相手と担当アイドルが同じ",
+      "zh-Hans": "同担"
+    },
+    "card.show_back.a11y": {
+      "en": "Show back",
+      "ja": "裏を見せる",
+      "ko": "뒷면 보기",
+      "note": "名刺を裏返す操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "显示背面"
+    },
+    "card.show_front.a11y": {
+      "en": "Show front",
+      "ja": "表を見せる",
+      "ko": "앞면 보기",
+      "note": "名刺を裏返す操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "显示正面"
+    },
+    "card.shows": {
+      "en": "Shows attended",
+      "ja": "参加公演",
+      "ko": "참가 공연",
+      "note": "P名刺の裏の数字の見出し",
+      "zh-Hans": "参加场次"
+    },
+    "card.shows.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "Shows attended: {number}",
+      "ja": "参加公演 {number}",
+      "ko": "참가 공연 {number}회",
+      "note": "共通の部品",
+      "zh-Hans": "参加场次 {number}"
+    },
+    "card.since_vertical": {
+      "args": [
+        {
+          "name": "year",
+          "type": "string"
+        }
+      ],
+      "en": "Producer since {year}",
+      "ja": "{year}年就任",
+      "ko": "{year}년 취임",
+      "note": "P名刺の縦書きのデザインに刷る、プロデューサーになった年。ja は漢数字、ほかの言語は算用数字",
+      "zh-Hans": "{year}年就任"
+    },
+    "card.songs": {
+      "en": "Songs heard live",
+      "ja": "回収曲",
+      "ko": "회수한 곡",
+      "note": "P名刺の裏の数字の見出し",
+      "zh-Hans": "回收歌曲"
+    },
+    "card.songs.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "Songs heard live: {number}",
+      "ja": "回収曲 {number}",
+      "ko": "회수한 곡 {number}곡",
+      "note": "共通の部品",
+      "zh-Hans": "回收歌曲 {number}"
+    },
+    "card.title.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "rarity",
+          "type": "string"
+        }
+      ],
+      "en": "Title: {title}, {rarity}",
+      "ja": "称号 {title} {rarity}",
+      "ko": "칭호 {title} {rarity}",
+      "note": "P名刺に付けた称号。rarity は SR など",
+      "zh-Hans": "称号 {title} {rarity}"
+    },
+    "char_count.a11y": {
+      "args": [
+        {
+          "name": "counter",
+          "type": "string"
+        }
+      ],
+      "en": "Character count: {counter}",
+      "ja": "字数 {counter}",
+      "ko": "글자 수 {counter}",
+      "note": "counter は「12/200」",
+      "zh-Hans": "字数 {counter}"
+    },
+    "chat.attached_image.a11y": {
+      "en": "Attached image",
+      "ja": "添えた画像",
+      "ko": "첨부한 이미지",
+      "note": "共通の部品",
+      "zh-Hans": "附加的图片"
+    },
+    "chat.generated_image.a11y": {
+      "en": "Generated image",
+      "ja": "描いてもらった画像",
+      "ko": "그려 준 이미지",
+      "note": "チャットで描いてもらった画像の読み上げ",
+      "zh-Hans": "绘制的图片"
+    },
+    "chat.image_share_title": {
+      "en": "Chat image",
+      "ja": "チャットの画像",
+      "ko": "채팅 이미지",
+      "note": "共有シートに出る画像の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "聊天图片"
+    },
+    "chat.remove_image.a11y": {
+      "en": "Remove image",
+      "ja": "画像を外す",
+      "ko": "이미지 빼기",
+      "note": "送る前に添えた画像を外す",
+      "zh-Hans": "移除图片"
+    },
+    "chat.save_share": {
+      "en": "Save/share",
+      "ja": "保存・共有",
+      "ko": "저장·공유",
+      "note": "画像の下のボタン",
+      "zh-Hans": "保存、分享"
+    },
+    "chat.send.a11y": {
+      "en": "Send",
+      "ja": "送る",
+      "ko": "보내기",
+      "note": "チャットを送るボタンの読み上げ",
+      "zh-Hans": "发送"
+    },
+    "chat.stop.a11y": {
+      "en": "Stop",
+      "ja": "止める",
+      "ko": "멈추기",
+      "note": "返事を作るのを止めるボタンの読み上げ",
+      "zh-Hans": "停止"
+    },
+    "chip.clear.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "en": "Clear {label}",
+      "ja": "{label} を解除",
+      "ko": "{label} 해제",
+      "note": "選んだ条件のチップの × の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "取消{label}"
+    },
+    "chip.remove.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Remove {name}",
+      "ja": "{name} を外す",
+      "ko": "{name} 해제",
+      "note": "選んだ条件の札を外す",
+      "zh-Hans": "移除{name}"
+    },
+    "clear_input.a11y": {
+      "en": "Clear input",
+      "ja": "入力を消す",
+      "ko": "입력 지우기",
+      "note": "共通の部品",
+      "zh-Hans": "清除输入"
+    },
+    "collapse.a11y": {
+      "en": "Collapse",
+      "ja": "畳む",
+      "ko": "접기",
+      "note": "共通の部品",
+      "zh-Hans": "收起"
+    },
+    "collapsed.a11y": {
+      "en": "Collapsed",
+      "ja": "畳んでいる",
+      "ko": "접힘",
+      "note": "開閉する行の状態の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已收起"
+    },
+    "color.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Color: {name}",
+      "ja": "カラー: {name}",
+      "ko": "컬러: {name}",
+      "note": "色の見本の読み上げ",
+      "zh-Hans": "颜色：{name}"
+    },
+    "color.custom": {
+      "en": "Pick a custom color",
+      "ja": "カスタム色を選ぶ",
+      "ko": "직접 색 고르기",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "选择自定义颜色"
+    },
+    "color.none.a11y": {
+      "en": "No color",
+      "ja": "色なし",
+      "ko": "색 없음",
+      "note": "共通の部品",
+      "zh-Hans": "无颜色"
+    },
+    "comment.a11y": {
+      "en": "Comment",
+      "ja": "コメント",
+      "ko": "댓글",
+      "note": "共通の部品",
+      "zh-Hans": "评论"
+    },
+    "condition.remove.a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Remove {kind}: {name}",
+      "ja": "{kind} {name}を外す",
+      "ko": "{kind} {name} 해제",
+      "note": "検索の条件の札を外す",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "移除{kind} {name}"
+    },
+    "condition.remove_name.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Remove {name}",
+      "ja": "{name}を外す",
+      "ko": "{name} 해제",
+      "note": "検索の条件の札の読み上げ (種類・名前・添え字を空白でつないだもの)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "移除{name}"
+    },
+    "copied": {
+      "en": "Copied",
+      "ja": "コピー済み",
+      "ko": "복사됨",
+      "note": "共通の部品",
+      "zh-Hans": "已复制"
+    },
+    "copy": {
+      "en": "Copy",
+      "ja": "コピー",
+      "ko": "복사",
+      "note": "共通の部品",
+      "zh-Hans": "复制"
+    },
+    "copy_item": {
+      "args": [
+        {
+          "name": "item",
+          "type": "string"
+        }
+      ],
+      "en": "Copy {item}",
+      "ja": "{item}をコピー",
+      "ko": "{item} 복사",
+      "note": "item は行の見出し (作詞 など)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "复制{item}"
+    },
+    "corner.a11y": {
+      "args": [
+        {
+          "name": "corner",
+          "type": "string"
+        }
+      ],
+      "en": "{corner} corner",
+      "ja": "{corner}の角",
+      "ko": "{corner} 모서리",
+      "note": "corner は「左上」など",
+      "zh-Hans": "{corner}角"
+    },
+    "corner.bottom_left": {
+      "en": "Bottom left",
+      "ja": "左下",
+      "ko": "왼쪽 아래",
+      "note": "紙の名刺の写真の角",
+      "zh-Hans": "左下"
+    },
+    "corner.bottom_right": {
+      "en": "Bottom right",
+      "ja": "右下",
+      "ko": "오른쪽 아래",
+      "note": "紙の名刺の写真の角",
+      "zh-Hans": "右下"
+    },
+    "corner.nudge_in.a11y": {
+      "en": "Move inward",
+      "ja": "内側へ寄せる",
+      "ko": "안쪽으로 옮기기",
+      "note": "名刺の紙の角のつまみを動かす操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "向内收"
+    },
+    "corner.nudge_out.a11y": {
+      "en": "Move outward",
+      "ja": "外へ広げる",
+      "ko": "바깥쪽으로 옮기기",
+      "note": "名刺の紙の角のつまみを動かす操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "向外扩"
+    },
+    "corner.top_left": {
+      "en": "Top left",
+      "ja": "左上",
+      "ko": "왼쪽 위",
+      "note": "紙の名刺の写真の角",
+      "zh-Hans": "左上"
+    },
+    "corner.top_right": {
+      "en": "Top right",
+      "ja": "右上",
+      "ko": "오른쪽 위",
+      "note": "紙の名刺の写真の角",
+      "zh-Hans": "右上"
+    },
+    "countdown.prefix": {
+      "en": "In",
+      "ja": "あと",
+      "ko": "남은 날",
+      "note": "チケットの半券。下に日数と「DAYS」が付く",
+      "zh-Hans": "还有"
+    },
+    "delete": {
+      "en": "Delete",
+      "ja": "削除",
+      "ko": "삭제",
+      "note": "消す確認のボタン",
+      "zh-Hans": "删除"
+    },
+    "discard.confirm": {
+      "en": "Discard changes",
+      "ja": "変更を破棄",
+      "ko": "변경 사항 버리기",
+      "note": "共通の部品",
+      "zh-Hans": "放弃更改"
+    },
+    "discard.keep": {
+      "en": "Keep editing",
+      "ja": "編集を続ける",
+      "ko": "계속 편집하기",
+      "note": "共通の部品",
+      "zh-Hans": "继续编辑"
+    },
+    "discard.title": {
+      "en": "Discard changes?",
+      "ja": "変更を破棄しますか？",
+      "ko": "변경 사항을 버릴까요?",
+      "note": "共通の部品",
+      "zh-Hans": "要放弃更改吗？"
+    },
+    "event_banner.a11y": {
+      "en": "Concert banner",
+      "ja": "ライブのバナー",
+      "ko": "라이브 배너",
+      "note": "共通の部品",
+      "zh-Hans": "演唱会横幅"
+    },
+    "expand.a11y": {
+      "en": "Expand",
+      "ja": "開く",
+      "ko": "펼치기",
+      "note": "開閉する行を開く操作の読み上げ (畳む と対)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "展开"
+    },
+    "expanded.a11y": {
+      "en": "Expanded",
+      "ja": "開いている",
+      "ko": "펼쳐짐",
+      "note": "開閉する行の状態の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已展开"
+    },
+    "favorite.off.a11y": {
+      "en": "Remove from favorites",
+      "ja": "お気に入りを外す",
+      "ko": "즐겨찾기 해제",
+      "note": "共通の部品",
+      "zh-Hans": "取消收藏"
+    },
+    "favorite.on.a11y": {
+      "en": "Add to favorites",
+      "ja": "お気に入りに入れる",
+      "ko": "즐겨찾기에 추가",
+      "note": "共通の部品",
+      "zh-Hans": "加入收藏"
+    },
+    "filter.clear.a11y": {
+      "en": "Clear filter",
+      "ja": "絞り込みを解除",
+      "ko": "필터 해제",
+      "note": "絞り込みの欄の × の読み上げ",
+      "zh-Hans": "取消筛选"
+    },
+    "filter.clear_all": {
+      "en": "Clear all",
+      "ja": "すべて解除",
+      "ko": "모두 해제",
+      "note": "効いている条件を全部外す",
+      "zh-Hans": "全部取消"
+    },
+    "filter.menu.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Filter: {title}",
+      "ja": "絞り込み {title}",
+      "ko": "필터: {title}",
+      "note": "見出しの右の絞り込みのメニューの読み上げ。title は今の値",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "筛选 {title}"
+    },
+    "filter.reset": {
+      "en": "Reset",
+      "ja": "リセット",
+      "ko": "초기화",
+      "note": "絞り込みの条件を全部外すボタン",
+      "zh-Hans": "重置"
+    },
+    "filter.title": {
+      "en": "Filter",
+      "ja": "フィルタ",
+      "ko": "필터",
+      "note": "絞り込みシートの題",
+      "zh-Hans": "筛选"
+    },
+    "forecast.vote": {
+      "en": "Predict",
+      "ja": "予想する",
+      "ko": "예상하기",
+      "note": "この曲をセトリの予想に入れるボタン",
+      "zh-Hans": "预测"
+    },
+    "forecast.voted": {
+      "en": "Predicted",
+      "ja": "予想した",
+      "ko": "예상함",
+      "note": "自分が予想に入れた曲",
+      "zh-Hans": "已预测"
+    },
+    "gacha.again": {
+      "en": "Draw again",
+      "ja": "もう1回",
+      "ko": "한 번 더",
+      "note": "ガチャをもう 1 回引くボタン",
+      "zh-Hans": "再抽1次"
+    },
+    "gacha.again_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Draw {count} more",
+        "other": "Draw {count} more"
+      },
+      "ja": "もう{count}回",
+      "ko": "{count}번 더",
+      "note": "ガチャをもう 10 回引くボタン",
+      "zh-Hans": "再抽{count}次"
+    },
+    "gacha.balance": {
+      "en": "Balance",
+      "ja": "持っている",
+      "ko": "보유",
+      "note": "ガチャのポイントの残り。下に「120pt」",
+      "zh-Hans": "持有"
+    },
+    "gacha.flip.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "Flip card {number}",
+      "ja": "{number}枚目をめくる",
+      "ko": "{number}번째 카드 뒤집기",
+      "note": "共通の部品",
+      "zh-Hans": "翻开第{number}张"
+    },
+    "gacha.row.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "rarity",
+          "type": "string"
+        }
+      ],
+      "en": "{title}, {rarity}",
+      "ja": "{title} {rarity}",
+      "ko": "{title} {rarity}",
+      "note": "称号の一覧の行の読み上げ (名刺に付けていないとき)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{title} {rarity}"
+    },
+    "gacha.titles": {
+      "en": "Titles",
+      "ja": "称号",
+      "ko": "칭호",
+      "note": "ガチャで当てた称号の数",
+      "zh-Hans": "称号"
+    },
+    "gacha.today": {
+      "en": "Today",
+      "ja": "今日",
+      "ko": "오늘",
+      "note": "今日もらったポイント。下に「20/50」",
+      "zh-Hans": "今天"
+    },
+    "gacha.wear": {
+      "en": "Put on card",
+      "ja": "名刺に付ける",
+      "ko": "명함에 달기",
+      "note": "称号を名刺に付けるボタン",
+      "zh-Hans": "佩戴到名片"
+    },
+    "gacha.worn": {
+      "en": "On card",
+      "ja": "名刺",
+      "ko": "명함",
+      "note": "名刺に付けている称号の札",
+      "zh-Hans": "名片"
+    },
+    "gacha.worn_row.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "rarity",
+          "type": "string"
+        }
+      ],
+      "en": "{title}, {rarity}, on your card",
+      "ja": "{title} {rarity} 名刺に付けている",
+      "ko": "{title} {rarity} 명함에 달려 있음",
+      "note": "称号の行の読み上げ。rarity は SR など",
+      "zh-Hans": "{title} {rarity} 已佩戴到名片"
+    },
+    "good.off.a11y": {
+      "en": "Remove Good",
+      "ja": "Good を取り消す",
+      "ko": "Good 취소",
+      "note": "公演の曲に付けた Good",
+      "zh-Hans": "取消Good"
+    },
+    "good.on.a11y": {
+      "en": "Mark this song as Good",
+      "ja": "この曲が良かった",
+      "ko": "이 곡이 좋았어요",
+      "note": "公演の曲に Good を付ける",
+      "zh-Hans": "给这首歌点Good"
+    },
+    "guess.answer_is": {
+      "en": "The answer is…",
+      "ja": "答えの曲は…",
+      "ko": "정답 곡은…",
+      "note": "共通の部品",
+      "zh-Hans": "正确答案是…"
+    },
+    "guess.answered": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} song guessed",
+        "other": "{count} songs guessed"
+      },
+      "ja": "{count} 曲答えました",
+      "ko": "{count}곡 답했어요",
+      "note": "共通の部品",
+      "zh-Hans": "已答{count}首"
+    },
+    "guess.brand": {
+      "en": "Brand",
+      "ja": "ブランド",
+      "ko": "브랜드",
+      "note": "曲当ての手がかり",
+      "zh-Hans": "企划"
+    },
+    "guess.close_clues.a11y": {
+      "en": "Hide breakdown",
+      "ja": "内訳を閉じる",
+      "ko": "내역 닫기",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "收起明细"
+    },
+    "guess.composer": {
+      "en": "Composer",
+      "ja": "作曲",
+      "ko": "작곡",
+      "note": "曲当ての手がかり",
+      "zh-Hans": "作曲"
+    },
+    "guess.correct": {
+      "en": "Correct",
+      "ja": "正解",
+      "ko": "정답",
+      "note": "共通の部品",
+      "zh-Hans": "答对了"
+    },
+    "guess.correct_title.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "{title}, correct",
+      "ja": "{title} 正解",
+      "ko": "{title} 정답",
+      "note": "曲当ての回答の行の読み上げ。title は答えた曲",
+      "zh-Hans": "{title} 答对了"
+    },
+    "guess.counting.a11y": {
+      "en": "Counting candidates",
+      "ja": "候補を数えています",
+      "ko": "후보를 세고 있어요",
+      "note": "共通の部品",
+      "zh-Hans": "正在统计候选"
+    },
+    "guess.earlier": {
+      "en": "The answer is older",
+      "ja": "正解はもっと前",
+      "ko": "정답은 더 앞",
+      "note": "正解の曲の初出年は、答えた曲より前",
+      "zh-Hans": "答案更早"
+    },
+    "guess.later": {
+      "en": "The answer is newer",
+      "ja": "正解はもっと後",
+      "ko": "정답은 더 뒤",
+      "note": "正解の曲の初出年は、答えた曲より後",
+      "zh-Hans": "答案更晚"
+    },
+    "guess.lyricist": {
+      "en": "Lyricist",
+      "ja": "作詞",
+      "ko": "작사",
+      "note": "曲当ての手がかり",
+      "zh-Hans": "作词"
+    },
+    "guess.match.a11y": {
+      "en": "Match",
+      "ja": "一致",
+      "ko": "일치",
+      "note": "共通の部品",
+      "zh-Hans": "一致"
+    },
+    "guess.miss.a11y": {
+      "en": "No match",
+      "ja": "不一致",
+      "ko": "불일치",
+      "note": "共通の部品",
+      "zh-Hans": "不一致"
+    },
+    "guess.no_limit": {
+      "en": "No limit on guesses",
+      "ja": "回数の上限はありません",
+      "ko": "횟수 제한이 없어요",
+      "note": "共通の部品",
+      "zh-Hans": "没有次数上限"
+    },
+    "guess.open_clues.a11y": {
+      "en": "Show breakdown",
+      "ja": "内訳を開く",
+      "ko": "내역 열기",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "展开明细"
+    },
+    "guess.partial.a11y": {
+      "en": "Partial match",
+      "ja": "一部一致",
+      "ko": "일부 일치",
+      "note": "共通の部品",
+      "zh-Hans": "部分一致"
+    },
+    "guess.remaining": {
+      "en": "Left",
+      "ja": "残り",
+      "ko": "남은 후보",
+      "note": "条件に合う曲の残り。下に「123 曲」",
+      "zh-Hans": "剩余"
+    },
+    "guess.remaining.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "{number} candidates left",
+      "ja": "候補は残り{number}曲",
+      "ko": "남은 후보 {number}곡",
+      "note": "共通の部品",
+      "zh-Hans": "候选还剩{number}首"
+    },
+    "guess.row.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "clues",
+          "type": "string"
+        }
+      ],
+      "en": "{title}. {clues}",
+      "ja": "{title}。{clues}",
+      "ko": "{title}. {clues}",
+      "note": "曲当ての盤面の 1 行の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{title}。{clues}"
+    },
+    "guess.share.a11y": {
+      "en": "Share results",
+      "ja": "結果をシェア",
+      "ko": "결과 공유",
+      "note": "共通の部品",
+      "zh-Hans": "分享结果"
+    },
+    "guess.singers": {
+      "en": "Singers",
+      "ja": "歌唱",
+      "ko": "가창",
+      "note": "曲当ての手がかり",
+      "zh-Hans": "演唱"
+    },
+    "guess.turns_left": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} guess left",
+        "other": "{count} guesses left"
+      },
+      "ja": "あと {count} 回",
+      "ko": "{count}회 남음",
+      "note": "答えられる残りの回数",
+      "zh-Hans": "还剩{count}次"
+    },
+    "guess.unknown.a11y": {
+      "en": "No info",
+      "ja": "情報なし",
+      "ko": "정보 없음",
+      "note": "共通の部品",
+      "zh-Hans": "暂无信息"
+    },
+    "guess.year": {
+      "en": "Release year",
+      "ja": "初出年",
+      "ko": "첫 공개 연도",
+      "note": "曲当ての手がかり (その曲が最初に出た年)",
+      "zh-Hans": "首发年份"
+    },
+    "how_to.here": {
+      "en": "Here",
+      "ja": "ここ",
+      "ko": "여기",
+      "note": "使い方の図で、押す所や入れる所に付ける札",
+      "zh-Hans": "这里"
+    },
+    "how_to.unused": {
+      "en": "Not used",
+      "ja": "使わない",
+      "ko": "사용 안 함",
+      "note": "使い方の図で、使わない欄に付ける札",
+      "zh-Hans": "不使用"
+    },
+    "karaoke.after": {
+      "args": [
+        {
+          "name": "seconds",
+          "type": "int"
+        }
+      ],
+      "en": "+{seconds} sec",
+      "ja": "+{seconds}秒",
+      "ko": "+{seconds}초",
+      "note": "この先に歌う人の帯の目盛り",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "+{seconds}秒"
+    },
+    "karaoke.countdown.a11y": {
+      "args": [
+        {
+          "name": "seconds",
+          "type": "int"
+        }
+      ],
+      "en": "Your part in {seconds} sec",
+      "ja": "あと{seconds}秒であなたのパート",
+      "ko": "{seconds}초 뒤 내 파트",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "还有{seconds}秒轮到你"
+    },
+    "karaoke.lane.a11y": {
+      "args": [
+        {
+          "name": "seconds",
+          "type": "int"
+        }
+      ],
+      "en": "Who sings in the next {seconds} sec",
+      "ja": "この先{seconds}秒に歌う人の帯",
+      "ko": "앞으로 {seconds}초 동안 부를 사람",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "接下来{seconds}秒的演唱者时间条"
+    },
+    "karaoke.now": {
+      "en": "Now",
+      "ja": "今",
+      "ko": "지금",
+      "note": "この先に歌う人の帯の左端",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "现在"
+    },
+    "karaoke.offset": {
+      "args": [
+        {
+          "name": "sign",
+          "type": "string"
+        },
+        {
+          "name": "seconds",
+          "type": "string"
+        }
+      ],
+      "en": "{sign}{seconds} sec",
+      "ja": "{sign}{seconds}秒",
+      "ko": "{sign}{seconds}초",
+      "note": "歌詞の時刻を手でずらした量 (+0.3秒)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{sign}{seconds}秒"
+    },
+    "karaoke.offset.a11y": {
+      "args": [
+        {
+          "name": "offset",
+          "type": "string"
+        }
+      ],
+      "en": "Offset: {offset}",
+      "ja": "ずらし {offset}",
+      "ko": "타이밍 조정 {offset}",
+      "note": "offset は「+0.3秒」",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "偏移 {offset}"
+    },
+    "karaoke.seconds_to_you": {
+      "en": "sec until you",
+      "ja": "秒であなた",
+      "ko": "초 뒤 내 파트",
+      "note": "前に大きな数字 (3.2) が付く",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "秒后轮到你"
+    },
+    "karaoke.you": {
+      "en": "You",
+      "ja": "あなた",
+      "ko": "나",
+      "note": "自分が歌うパートの印",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "你"
+    },
+    "like.add.a11y": {
+      "en": "Add ♥",
+      "ja": "♥ を付ける",
+      "ko": "♥ 누르기",
+      "note": "共通の部品",
+      "zh-Hans": "点♥"
+    },
+    "like.remove.a11y": {
+      "en": "Remove ♥",
+      "ja": "♥ を外す",
+      "ko": "♥ 취소",
+      "note": "共通の部品",
+      "zh-Hans": "取消♥"
+    },
+    "like.remove_count.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "Remove ♥, {number}",
+      "ja": "♥ を外す {number}",
+      "ko": "♥ 취소 {number}",
+      "note": "number は ♥ の数",
+      "zh-Hans": "取消♥ {number}"
+    },
+    "load_failed.action": {
+      "en": "Try again",
+      "ja": "もう一度",
+      "ko": "다시 시도",
+      "note": "読み込みをやり直すボタン",
+      "zh-Hans": "再试一次"
+    },
+    "load_failed.message": {
+      "en": "Check your connection and try again.",
+      "ja": "通信状況を確かめて、もう一度試してください。",
+      "ko": "통신 상태를 확인하고 다시 시도해 주세요.",
+      "note": "共通の部品",
+      "zh-Hans": "请检查网络后再试一次。"
+    },
+    "load_failed.title": {
+      "en": "Couldn't load",
+      "ja": "読み込めませんでした",
+      "ko": "불러오지 못했어요",
+      "note": "共通の部品",
+      "zh-Hans": "未能加载"
+    },
+    "look.idols.a11y": {
+      "args": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "en": "Idols with {value}",
+      "ja": "{value}のアイドル",
+      "ko": "{value} 아이돌",
+      "note": "value は髪型など見た目の特徴",
+      "zh-Hans": "{value}的偶像"
+    },
+    "lyric.from.a11y": {
+      "args": [
+        {
+          "name": "time",
+          "type": "string"
+        }
+      ],
+      "en": "From {time}",
+      "ja": "{time} から",
+      "ko": "{time}부터",
+      "note": "歌詞の行の歌い出しの時刻",
+      "zh-Hans": "从{time}开始"
+    },
+    "lyric.no_time.a11y": {
+      "en": "No time set",
+      "ja": "時刻なし",
+      "ko": "시각 없음",
+      "note": "共通の部品",
+      "zh-Hans": "无时间"
+    },
+    "lyric_share.a11y": {
+      "en": "Share selected lyrics",
+      "ja": "選んだ歌詞の共有",
+      "ko": "선택한 가사 공유",
+      "note": "共通の部品",
+      "zh-Hans": "分享所选歌词"
+    },
+    "lyric_share.clear.a11y": {
+      "en": "Clear selection",
+      "ja": "選択を解除",
+      "ko": "선택 해제",
+      "note": "共通の部品",
+      "zh-Hans": "取消选择"
+    },
+    "lyric_share.copied": {
+      "en": "Link copied",
+      "ja": "リンクをコピーしました",
+      "ko": "링크를 복사했어요",
+      "note": "共通の部品",
+      "zh-Hans": "已复制链接"
+    },
+    "lyric_share.copy.a11y": {
+      "en": "Copy link to this part",
+      "ja": "この部分へのリンクをコピー",
+      "ko": "이 부분 링크 복사",
+      "note": "共通の部品",
+      "zh-Hans": "复制此段的链接"
+    },
+    "lyric_share.note": {
+      "en": "Link to this part",
+      "ja": "この部分へのリンク",
+      "ko": "이 부분의 링크",
+      "note": "共通の部品",
+      "zh-Hans": "此段的链接"
+    },
+    "lyric_share.share.a11y": {
+      "en": "Share link to this part",
+      "ja": "この部分へのリンクを共有",
+      "ko": "이 부분 링크 공유",
+      "note": "共通の部品",
+      "zh-Hans": "分享此段的链接"
+    },
+    "mark.count.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "en": "{label}, {count} people",
+      "ja": "{label}、{count} 人",
+      "ko": "{label}, {count}명",
+      "note": "担当・お気に入りのボタンの読み上げ (みんなが付けた数つき)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{label}，{count}人"
+    },
+    "mark.favorite_off.a11y": {
+      "en": "Remove from favorites",
+      "ja": "お気に入りから外す",
+      "ko": "즐겨찾기 해제",
+      "note": "共通の部品",
+      "zh-Hans": "取消收藏"
+    },
+    "mark.favorite_on.a11y": {
+      "en": "Add to favorites",
+      "ja": "お気に入りにする",
+      "ko": "즐겨찾기에 추가",
+      "note": "共通の部品",
+      "zh-Hans": "加入收藏"
+    },
+    "mark.owned_off.a11y": {
+      "en": "Remove from owned",
+      "ja": "所有から外す",
+      "ko": "소장 해제",
+      "note": "共通の部品",
+      "zh-Hans": "取消拥有"
+    },
+    "mark.owned_on.a11y": {
+      "en": "Mark as owned",
+      "ja": "所有を記録",
+      "ko": "소장 기록하기",
+      "note": "共通の部品",
+      "zh-Hans": "记录为拥有"
+    },
+    "mark.pick_add.a11y": {
+      "en": "Add to my idols",
+      "ja": "担当に追加",
+      "ko": "담당에 추가",
+      "note": "担当のボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "添加到担当"
+    },
+    "mark.pick_off.a11y": {
+      "en": "Remove from my idols",
+      "ja": "担当から外す",
+      "ko": "담당 해제",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "取消担当"
+    },
+    "mark.pick_on.a11y": {
+      "en": "Make my idol",
+      "ja": "担当にする",
+      "ko": "담당으로 설정",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "设为担当"
+    },
+    "mark.pick_release.a11y": {
+      "en": "Remove from my idols",
+      "ja": "担当解除",
+      "ko": "담당 해제",
+      "note": "担当のボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "取消担当"
+    },
+    "me.close_menu.a11y": {
+      "en": "Close menu",
+      "ja": "メニューを閉じる",
+      "ko": "메뉴 닫기",
+      "note": "共通の部品",
+      "zh-Hans": "关闭菜单"
+    },
+    "me.crop.a11y": {
+      "en": "Crop area",
+      "ja": "切り抜く範囲",
+      "ko": "자를 범위",
+      "note": "共通の部品",
+      "zh-Hans": "裁剪范围"
+    },
+    "me.open.a11y": {
+      "en": "Open your screen",
+      "ja": "自分の画面を開く",
+      "ko": "내 화면 열기",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "打开我的页面"
+    },
+    "me.signed_out.a11y": {
+      "en": "Not signed in",
+      "ja": "サインインしていません",
+      "ko": "로그인하지 않음",
+      "note": "共通の部品",
+      "zh-Hans": "未登录"
+    },
+    "media.preview.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Preview {title}",
+      "ja": "{title}を試聴",
+      "ko": "{title} 미리 듣기",
+      "note": "共通の部品",
+      "zh-Hans": "试听{title}"
+    },
+    "memo.add.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Add {title}",
+      "ja": "{title} を足す",
+      "ko": "{title} 추가",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加{title}"
+    },
+    "memo.clear.a11y": {
+      "en": "Clear",
+      "ja": "消す",
+      "ko": "지우기",
+      "note": "入力した文字を消す",
+      "zh-Hans": "清除"
+    },
+    "memo.section.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "en": "Section: {label}",
+      "ja": "区切り {label}",
+      "ko": "구분 {label}",
+      "note": "セトリのメモの区切り (MC など)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "分隔 {label}"
+    },
+    "memo.unknown_song": {
+      "en": "(Song not found)",
+      "ja": "（見つからない曲）",
+      "ko": "(찾을 수 없는 곡)",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "（未找到的歌曲）"
+    },
+    "note.align_center": {
+      "en": "Center",
+      "ja": "中央寄せ",
+      "ko": "가운데 정렬",
+      "note": "共通の部品",
+      "zh-Hans": "居中"
+    },
+    "note.align_left": {
+      "en": "Align left",
+      "ja": "左寄せ",
+      "ko": "왼쪽 정렬",
+      "note": "共通の部品",
+      "zh-Hans": "左对齐"
+    },
+    "note.align_right": {
+      "en": "Align right",
+      "ja": "右寄せ",
+      "ko": "오른쪽 정렬",
+      "note": "共通の部品",
+      "zh-Hans": "右对齐"
+    },
+    "note.back_to_edit.a11y": {
+      "en": "Back to editing",
+      "ja": "書く画面に戻る",
+      "ko": "편집 화면으로 돌아가기",
+      "note": "ブログのプレビューから編集に戻るボタン",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "返回编辑页面"
+    },
+    "note.body": {
+      "en": "Body",
+      "ja": "本文",
+      "ko": "본문",
+      "note": "共通の部品",
+      "zh-Hans": "正文"
+    },
+    "note.bold": {
+      "en": "Bold",
+      "ja": "太字",
+      "ko": "굵게",
+      "note": "共通の部品",
+      "zh-Hans": "粗体"
+    },
+    "note.down": {
+      "en": "Move down",
+      "ja": "下へ",
+      "ko": "아래로",
+      "note": "共通の部品",
+      "zh-Hans": "下移"
+    },
+    "note.format.a11y": {
+      "en": "Formatting",
+      "ja": "書式",
+      "ko": "서식",
+      "note": "共通の部品",
+      "zh-Hans": "格式"
+    },
+    "note.format_close.a11y": {
+      "en": "Returns to the keyboard",
+      "ja": "キーボードに戻ります",
+      "ko": "키보드로 돌아가요",
+      "note": "共通の部品",
+      "zh-Hans": "返回键盘"
+    },
+    "note.format_open.a11y": {
+      "en": "Shows the formatting panel in place of the keyboard",
+      "ja": "キーボードの代わりに書式のパネルを出します",
+      "ko": "키보드 대신 서식 패널을 열어요",
+      "note": "共通の部品",
+      "zh-Hans": "显示格式面板代替键盘"
+    },
+    "note.from": {
+      "en": "From",
+      "ja": "ここから",
+      "ko": "여기부터",
+      "note": "記事に載せるセトリの範囲の始まり",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "从这里"
+    },
+    "note.from_song.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "From song {number}",
+      "ja": "ここから {number} 曲目",
+      "ko": "{number}번째 곡부터",
+      "note": "共通の部品",
+      "zh-Hans": "从第{number}首开始"
+    },
+    "note.h1": {
+      "en": "Heading",
+      "ja": "大見出し",
+      "ko": "큰 제목",
+      "note": "共通の部品",
+      "zh-Hans": "大标题"
+    },
+    "note.h2": {
+      "en": "Subheading",
+      "ja": "小見出し",
+      "ko": "소제목",
+      "note": "共通の部品",
+      "zh-Hans": "小标题"
+    },
+    "note.list": {
+      "en": "Bulleted list",
+      "ja": "箇条書き",
+      "ko": "글머리표",
+      "note": "共通の部品",
+      "zh-Hans": "项目列表"
+    },
+    "note.quote": {
+      "en": "Quote",
+      "ja": "引用",
+      "ko": "인용",
+      "note": "共通の部品",
+      "zh-Hans": "引用"
+    },
+    "note.rule": {
+      "en": "Divider",
+      "ja": "区切り線",
+      "ko": "구분선",
+      "note": "共通の部品",
+      "zh-Hans": "分隔线"
+    },
+    "note.to": {
+      "en": "To",
+      "ja": "ここまで",
+      "ko": "여기까지",
+      "note": "記事に載せるセトリの範囲の終わり",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "到这里"
+    },
+    "note.to_song.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "To song {number}",
+      "ja": "ここまで {number} 曲目",
+      "ko": "{number}번째 곡까지",
+      "note": "共通の部品",
+      "zh-Hans": "到第{number}首为止"
+    },
+    "note.up": {
+      "en": "Move up",
+      "ja": "上へ",
+      "ko": "위로",
+      "note": "共通の部品",
+      "zh-Hans": "上移"
+    },
+    "open": {
+      "en": "Open",
+      "ja": "開く",
+      "ko": "열기",
+      "note": "行や節を開く",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "打开"
+    },
+    "open_browser.a11y": {
+      "en": "Opens in your browser",
+      "ja": "ブラウザで開きます",
+      "ko": "브라우저에서 열어요",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在浏览器中打开"
+    },
+    "open_browser_title.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "{title} (opens in your browser)",
+      "ja": "{title} (ブラウザで開きます)",
+      "ko": "{title} (브라우저에서 열어요)",
+      "note": "外のページへのリンクの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{title}（在浏览器中打开）"
+    },
+    "open_image.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Open image of {title}",
+      "ja": "{title} の画像を開く",
+      "ko": "{title} 이미지 열기",
+      "note": "共通の部品",
+      "zh-Hans": "打开{title}的图片"
+    },
+    "page.a11y": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "page",
+          "type": "int"
+        }
+      ],
+      "en": "Page {page} of {total}",
+      "ja": "{total} ページ中 {page} ページ目",
+      "ko": "{total}페이지 중 {page}페이지",
+      "note": "共通の部品",
+      "zh-Hans": "第{page}页，共{total}页"
+    },
+    "pair.a11y": {
+      "args": [
+        {
+          "name": "first",
+          "type": "string"
+        },
+        {
+          "name": "second",
+          "type": "string"
+        }
+      ],
+      "en": "{first} and {second}",
+      "ja": "{first}と{second}",
+      "ko": "{first}·{second}",
+      "note": "2 人組の顔",
+      "zh-Hans": "{first}和{second}"
+    },
+    "part.break.a11y": {
+      "en": "Singers change here",
+      "ja": "ここから歌う人が変わる",
+      "ko": "여기부터 부르는 사람이 바뀌어요",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "从这里更换演唱者"
+    },
+    "part.names.a11y": {
+      "args": [
+        {
+          "name": "names",
+          "type": "string"
+        }
+      ],
+      "en": "Sung by {names}",
+      "ja": "歌唱 {names}",
+      "ko": "가창 {names}",
+      "note": "行を歌う人の読み上げ",
+      "zh-Hans": "演唱 {names}"
+    },
+    "part.then.a11y": {
+      "en": ", then ",
+      "ja": "、つづいて ",
+      "keep_whitespace": true,
+      "ko": ", 이어서 ",
+      "note": "行の途中で歌う人が変わるとき、名前と名前の間に入る",
+      "zh-Hans": "，接着是 "
+    },
+    "penlight.add.a11y": {
+      "args": [
+        {
+          "name": "color",
+          "type": "string"
+        }
+      ],
+      "en": "Add one {color} penlight",
+      "ja": "{color}を 1 本足す",
+      "ko": "{color} 1개 추가",
+      "note": "ペンライトの本数を足すボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加1支{color}"
+    },
+    "penlight.add_hint.a11y": {
+      "en": "Tap to add one",
+      "ja": "押すと 1 本足します",
+      "ko": "누르면 1개 추가해요",
+      "note": "共通の部品",
+      "zh-Hans": "按下添加1支"
+    },
+    "penlight.add_one.a11y": {
+      "en": "Add one",
+      "ja": "1 本足す",
+      "ko": "1개 추가",
+      "note": "ペンライトを 1 本足す操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "添加1支"
+    },
+    "penlight.count.a11y": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} penlight",
+        "other": "{count} penlights"
+      },
+      "ja": "{count} 本",
+      "ko": "{count}개",
+      "note": "ペンライトの本数",
+      "zh-Hans": "{count}支"
+    },
+    "penlight.counter.a11y": {
+      "args": [
+        {
+          "name": "color",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "en": "Add one {color} penlight, {count} so far",
+      "ja": "{color}を 1 本足す、{count} 本",
+      "ko": "{color} 1개 추가, {count}개",
+      "note": "折ったペンライトの数のボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "添加1支{color}，{count}支"
+    },
+    "penlight.edit.a11y": {
+      "en": "Edit by color",
+      "ja": "色ごとに直す",
+      "ko": "색깔별로 고치기",
+      "note": "ペンライトの色ごとの本数を直す",
+      "zh-Hans": "按颜色修改"
+    },
+    "penlight.idol_color": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{name}'s color",
+      "ja": "{name}の色",
+      "ko": "{name}의 색",
+      "note": "ペンライトの色の名前。name はアイドル名",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{name}的颜色"
+    },
+    "penlight.minus.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Remove one {title}",
+      "ja": "{title} を 1 本減らす",
+      "ko": "{title} 1개 줄이기",
+      "note": "共通の部品",
+      "zh-Hans": "减少1支{title}"
+    },
+    "penlight.plus.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Add one {title}",
+      "ja": "{title} を 1 本足す",
+      "ko": "{title} 1개 추가",
+      "note": "共通の部品",
+      "zh-Hans": "添加1支{title}"
+    },
+    "people.a11y": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "en": "{count} people",
+      "ja": "{count} 人",
+      "ko": "{count}명",
+      "note": "共通の部品",
+      "zh-Hans": "{count}人"
+    },
+    "people_count.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{label}, {count} person",
+        "other": "{label}, {count} people"
+      },
+      "ja": "{label} {count}名",
+      "ko": "{label} {count}명",
+      "note": "並んだ顔の人数の読み上げ",
+      "zh-Hans": "{label} {count}人"
+    },
+    "percent.a11y": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "en": "{percent} percent",
+      "ja": "{percent}パーセント",
+      "ko": "{percent}퍼센트",
+      "note": "進み具合の読み上げ",
+      "zh-Hans": "百分之{percent}"
+    },
+    "performers_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} person",
+        "other": "{count} people"
+      },
+      "ja": "{count} 人",
+      "ko": "{count}명",
+      "note": "歌った人数",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{count}人"
+    },
+    "pick": {
+      "en": "Pick",
+      "ja": "選ぶ",
+      "ko": "선택",
+      "note": "選ぶ行にまだ何も入っていないとき",
+      "zh-Hans": "选择"
+    },
+    "playing": {
+      "en": "Playing",
+      "ja": "再生中",
+      "ko": "재생 중",
+      "note": "共通の部品",
+      "zh-Hans": "播放中"
+    },
+    "podium.a11y": {
+      "args": [
+        {
+          "name": "rank",
+          "type": "int"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "#{rank}, {title}",
+      "ja": "{rank}位 {title}",
+      "ko": "{rank}위 {title}",
+      "note": "共通の部品",
+      "zh-Hans": "第{rank}名 {title}"
+    },
+    "poll.add_candidate": {
+      "en": "Add candidate",
+      "ja": "候補を足す",
+      "ko": "후보 추가",
+      "note": "お題に候補を足すボタン",
+      "zh-Hans": "添加候选"
+    },
+    "poll.open_subject.a11y": {
+      "en": "Opens details for the featured entry",
+      "ja": "主役の詳細を開きます",
+      "ko": "주인공의 상세 화면을 열어요",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "打开主角的详情"
+    },
+    "poll.subject_open.a11y": {
+      "args": [
+        {
+          "name": "imprint",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{imprint}, {name}. Opens details for the featured entry",
+      "ja": "{imprint} {name}。主役の詳細を開きます",
+      "ko": "{imprint} {name}. 주인공의 상세 화면을 열어요",
+      "note": "お題の主役の札の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{imprint} {name}。打开主角的详情"
+    },
+    "poll_rank.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "rank",
+          "type": "string"
+        }
+      ],
+      "en": "{rank} in {title}",
+      "ja": "{title} で{rank}",
+      "ko": "{title}에서 {rank}",
+      "note": "title はお題、rank は「優勝」か「第N位」",
+      "zh-Hans": "{title} {rank}"
+    },
+    "poll_rank.place": {
+      "args": [
+        {
+          "name": "rank",
+          "type": "int"
+        }
+      ],
+      "en": "#{rank}",
+      "ja": "第{rank}位",
+      "ko": "{rank}위",
+      "note": "お題での順位",
+      "zh-Hans": "第{rank}名"
+    },
+    "poll_rank.winner": {
+      "en": "Winner",
+      "ja": "優勝",
+      "ko": "우승",
+      "note": "お題で 1 位だったとき",
+      "zh-Hans": "冠军"
+    },
+    "prefecture_map.a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "Map of prefectures visited, {number} prefectures",
+      "ja": "行った都道府県の地図 {number} 都道府県",
+      "ko": "다녀온 도도부현 지도, {number}곳",
+      "note": "共通の部品",
+      "zh-Hans": "去过的都道府县地图 {number}个都道府县"
+    },
+    "preview.label": {
+      "en": "Preview",
+      "ja": "試聴",
+      "ko": "미리 듣기",
+      "note": "共通の部品",
+      "zh-Hans": "试听"
+    },
+    "preview.open.a11y": {
+      "en": "Opens a full-size sample",
+      "ja": "原寸の見本を開きます",
+      "ko": "원래 크기의 미리 보기를 열어요",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "打开原尺寸预览"
+    },
+    "preview.open_full.a11y": {
+      "en": "Open full-size sample",
+      "ja": "原寸の見本を開く",
+      "ko": "원래 크기로 미리 보기 열기",
+      "note": "縮めた見本を押したときの操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "打开原尺寸预览"
+    },
+    "preview.play.a11y": {
+      "en": "Play preview",
+      "ja": "試聴する",
+      "ko": "미리 듣기",
+      "note": "共通の部品",
+      "zh-Hans": "试听"
+    },
+    "preview.stop.a11y": {
+      "en": "Stop preview",
+      "ja": "試聴を止める",
+      "ko": "미리 듣기 멈추기",
+      "note": "共通の部品",
+      "zh-Hans": "停止试听"
+    },
+    "preview.stop_title.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Stop {title}",
+      "ja": "{title}を止める",
+      "ko": "{title} 멈추기",
+      "note": "title は「試聴」など",
+      "zh-Hans": "停止{title}"
+    },
+    "preview.title": {
+      "en": "Sample",
+      "ja": "見本",
+      "ko": "미리 보기",
+      "note": "できあがりの見え方",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "预览"
+    },
+    "preview_peak.a11y": {
+      "en": "Most-liked parts",
+      "ja": "ここ好きの多い場所",
+      "ko": "‘여기 좋아’가 많은 부분",
+      "note": "「ここ好き」が集まった所の山のグラフ",
+      "zh-Hans": "“喜欢这句”较多的位置"
+    },
+    "preview_peak.mark.a11y": {
+      "en": "Recommended spot",
+      "ja": "おすすめ地点",
+      "ko": "추천 지점",
+      "note": "試聴の波形の、ここ好きが多い所の印",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "推荐位置"
+    },
+    "preview_peak.play.a11y": {
+      "en": "Play from recommended spot",
+      "ja": "おすすめ地点から再生",
+      "ko": "추천 지점부터 재생",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "从推荐位置播放"
+    },
+    "preview_peak.value.a11y": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "en": "Recommended at {percent}%",
+      "ja": "おすすめは {percent}% の位置",
+      "ko": "추천은 {percent}% 지점",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "推荐位置在{percent}%处"
+    },
+    "quiz_setup.candidates": {
+      "en": "Question pool",
+      "ja": "出題できる候補",
+      "ko": "출제할 수 있는 후보",
+      "note": "クイズの設定で、条件に合う曲の数の見出し",
+      "zh-Hans": "可出题的候选"
+    },
+    "rank.a11y": {
+      "args": [
+        {
+          "name": "rank",
+          "type": "int"
+        }
+      ],
+      "en": "#{rank}",
+      "ja": "{rank}位",
+      "ko": "{rank}위",
+      "note": "共通の部品",
+      "zh-Hans": "第{rank}名"
+    },
+    "read_divider.a11y": {
+      "en": "Read from here on",
+      "ja": "ここから既読",
+      "ko": "여기부터 읽음",
+      "note": "未読と既読の境の線の読み上げ",
+      "zh-Hans": "以下为已读"
+    },
+    "save_failed": {
+      "en": "Couldn't save",
+      "ja": "保存できませんでした",
+      "ko": "저장하지 못했어요",
+      "note": "エラーの見出し",
+      "zh-Hans": "未能保存"
+    },
+    "see_all": {
+      "en": "See all",
+      "ja": "すべて見る",
+      "ko": "모두 보기",
+      "note": "見出しの右のリンク",
+      "zh-Hans": "查看全部"
+    },
+    "selected.a11y": {
+      "en": "Selected",
+      "ja": "選択中",
+      "ko": "선택됨",
+      "note": "共通の部品",
+      "zh-Hans": "已选择"
+    },
+    "selected_count": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "en": "Selected: {number}",
+      "ja": "選んだもの {number}",
+      "ko": "선택한 항목 {number}",
+      "note": "共通の部品",
+      "zh-Hans": "已选 {number}"
+    },
+    "setlist.details": {
+      "en": "Details",
+      "ja": "詳しく",
+      "ko": "자세히",
+      "note": "歌唱者の一覧を開くリンク",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "详情"
+    },
+    "setlist.details_link": {
+      "en": "Details ›",
+      "ja": "詳しく ›",
+      "ko": "자세히 ›",
+      "note": "セトリの行の、歌唱者の一覧を開く小さな字",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "详情 ›"
+    },
+    "setlist.open_singers.a11y": {
+      "en": "Open list of singers",
+      "ja": "歌唱者の一覧を開く",
+      "ko": "가창자 목록 열기",
+      "note": "共通の部品",
+      "zh-Hans": "打开演唱者列表"
+    },
+    "sheet.apply_filter": {
+      "en": "Apply filter",
+      "ja": "この条件で絞る",
+      "ko": "필터 적용",
+      "note": "絞り込みのシートの確定ボタン",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "按此条件筛选"
+    },
+    "sheet.decide": {
+      "en": "Done",
+      "ja": "決める",
+      "ko": "정하기",
+      "note": "共通の部品",
+      "zh-Hans": "确定"
+    },
+    "sheet.done": {
+      "en": "Done",
+      "ja": "完了",
+      "ko": "완료",
+      "note": "共通の部品",
+      "zh-Hans": "完成"
+    },
+    "sheet.later": {
+      "en": "Later",
+      "ja": "あとで",
+      "ko": "나중에",
+      "note": "共通の部品",
+      "zh-Hans": "以后再说"
+    },
+    "sheet.preview": {
+      "en": "Preview",
+      "ja": "プレビュー",
+      "ko": "미리 보기",
+      "note": "投稿の見え方を確かめる",
+      "zh-Hans": "预览"
+    },
+    "sheet.publish": {
+      "en": "Publish",
+      "ja": "公開する",
+      "ko": "공개하기",
+      "note": "共通の部品",
+      "zh-Hans": "公开"
+    },
+    "sheet.record": {
+      "en": "Record",
+      "ja": "記録する",
+      "ko": "기록하기",
+      "note": "共通の部品",
+      "zh-Hans": "记录"
+    },
+    "sheet.rewrite": {
+      "en": "Rewrite",
+      "ja": "書き直す",
+      "ko": "다시 쓰기",
+      "note": "確認の画面から入力に戻る",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "重写"
+    },
+    "sheet.save": {
+      "en": "Save",
+      "ja": "保存",
+      "ko": "저장",
+      "note": "共通の部品",
+      "zh-Hans": "保存"
+    },
+    "sheet.send": {
+      "en": "Send",
+      "ja": "送信",
+      "ko": "보내기",
+      "note": "共通の部品",
+      "zh-Hans": "发送"
+    },
+    "songs_count.a11y": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} song",
+        "other": "{count} songs"
+      },
+      "ja": "{count} 曲",
+      "ko": "{count}곡",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{count}首"
+    },
+    "sort.a11y": {
+      "args": [
+        {
+          "name": "order",
+          "type": "string"
+        }
+      ],
+      "en": "Sort by: {order}",
+      "ja": "並び替え: {order}",
+      "ko": "정렬: {order}",
+      "note": "order は並びの名前",
+      "zh-Hans": "排序：{order}"
+    },
+    "sort.a11y_direction": {
+      "args": [
+        {
+          "name": "base",
+          "type": "string"
+        },
+        {
+          "name": "direction",
+          "type": "string"
+        }
+      ],
+      "en": "{base}, {direction}",
+      "ja": "{base}、{direction}",
+      "ko": "{base}, {direction}",
+      "note": "base は「並び替え: 〇〇順」、direction は「昇順」「降順」",
+      "zh-Hans": "{base}，{direction}"
+    },
+    "sort.ascending": {
+      "en": "Ascending",
+      "ja": "昇順",
+      "ko": "오름차순",
+      "note": "共通の部品",
+      "zh-Hans": "升序"
+    },
+    "sort.descending": {
+      "en": "Descending",
+      "ja": "降順",
+      "ko": "내림차순",
+      "note": "共通の部品",
+      "zh-Hans": "降序"
+    },
+    "sort.direction": {
+      "en": "Direction",
+      "ja": "方向",
+      "ko": "방향",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "方向"
+    },
+    "sort.order": {
+      "en": "Sort order",
+      "ja": "並び順",
+      "ko": "정렬",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "排列顺序"
+    },
+    "stage.color.a11y": {
+      "en": "Color",
+      "ja": "色",
+      "ko": "색",
+      "note": "色当ての色の見本。後ろに記号と色番号が付く",
+      "zh-Hans": "颜色"
+    },
+    "stage.hold_more": {
+      "en": "Touch and hold for more",
+      "ja": "長押しでもう少し",
+      "ko": "길게 눌러 조금 더",
+      "note": "共通の部品",
+      "zh-Hans": "长按多听一点"
+    },
+    "stage.play_hint.a11y": {
+      "en": "Tap to play a little more. Touch and hold to keep playing",
+      "ja": "タップで続きを流す。長押しの間は流し続けます",
+      "ko": "탭하면 이어서 재생해요. 길게 눌러 두면 그동안 계속 재생돼요",
+      "note": "共通の部品",
+      "zh-Hans": "轻点继续播放。按住时会一直播放"
+    },
+    "stage.resume": {
+      "en": "Continue",
+      "ja": "続きから",
+      "ko": "이어서 듣기",
+      "note": "イントロ当てで、続きを流すボタン",
+      "zh-Hans": "继续播放"
+    },
+    "step_pick.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "My idol for {title}",
+      "ja": "{title}の担当",
+      "ko": "{title} 담당",
+      "note": "共通の部品",
+      "zh-Hans": "{title}的担当"
+    },
+    "stepper.minus.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "en": "Decrease {label}",
+      "ja": "{label} を減らす",
+      "ko": "{label} 줄이기",
+      "note": "数を減らすボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "减少{label}"
+    },
+    "stepper.plus.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "en": "Increase {label}",
+      "ja": "{label} を増やす",
+      "ko": "{label} 늘리기",
+      "note": "数を増やすボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "增加{label}"
+    },
+    "steps.a11y": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "value",
+          "type": "int"
+        }
+      ],
+      "en": "Level {value} of {total}",
+      "ja": "{total} 段中 {value} 段",
+      "ko": "{total}단계 중 {value}단계",
+      "note": "共通の部品",
+      "zh-Hans": "第{value}级，共{total}级"
+    },
+    "sticker.a11y": {
+      "en": "Sticker",
+      "ja": "素材",
+      "ko": "스티커",
+      "note": "名刺に貼った画像",
+      "zh-Hans": "素材"
+    },
+    "sticker.canvas.a11y": {
+      "en": "Card to place stickers on",
+      "ja": "素材を置く名刺",
+      "ko": "스티커를 붙이는 명함",
+      "note": "名刺に素材を置く面の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "放置素材的名片"
+    },
+    "stopped.a11y": {
+      "en": "Stopped",
+      "ja": "停止中",
+      "ko": "멈춤",
+      "note": "共通の部品",
+      "zh-Hans": "已停止"
+    },
+    "suggestion.dismiss.a11y": {
+      "en": "Dismiss suggestion",
+      "ja": "提案を閉じる",
+      "ko": "제안 닫기",
+      "note": "共通の部品",
+      "zh-Hans": "关闭建议"
+    },
+    "tag.category.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Category: {name}",
+      "ja": "カテゴリ: {name}",
+      "ko": "카테고리: {name}",
+      "note": "共通の部品",
+      "zh-Hans": "分类：{name}"
+    },
+    "tag.color.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Tag color: {name}",
+      "ja": "タグカラー: {name}",
+      "ko": "태그 컬러: {name}",
+      "note": "共通の部品",
+      "zh-Hans": "标签颜色：{name}"
+    },
+    "tag.no_description": {
+      "en": "No description",
+      "ja": "説明なし",
+      "ko": "설명 없음",
+      "note": "共通の部品",
+      "zh-Hans": "没有说明"
+    },
+    "ticket.next.a11y": {
+      "en": "Next ticket",
+      "ja": "次のチケット",
+      "ko": "다음 티켓",
+      "note": "共通の部品",
+      "zh-Hans": "下一张门票"
+    },
+    "tier.cancel": {
+      "en": "Cancel",
+      "ja": "やめる",
+      "ko": "그만두기",
+      "note": "ティア表で、選んだものを移すのをやめる",
+      "zh-Hans": "取消"
+    },
+    "tier.edit.a11y": {
+      "en": "Edit name and tiers",
+      "ja": "名前と段を編集",
+      "ko": "이름과 티어 편집",
+      "note": "ティアー表の見出しを押したときの操作の読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "编辑名称和级别"
+    },
+    "tier.move_here.a11y": {
+      "en": "Move selected here",
+      "ja": "選んだものをここへ移す",
+      "ko": "선택한 항목을 여기로 옮기기",
+      "note": "共通の部品",
+      "zh-Hans": "将所选移到这里"
+    },
+    "tier.to_unsorted.a11y": {
+      "en": "Move to unsorted",
+      "ja": "未分類へ",
+      "ko": "미분류로",
+      "note": "ティア表の段から外す",
+      "zh-Hans": "移到未分类"
+    },
+    "timeline.a11y": {
+      "en": "Timing timeline",
+      "ja": "タイミングのタイムライン",
+      "ko": "타이밍 타임라인",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "时间点时间轴"
+    },
+    "timeline.handle.a11y": {
+      "en": "Vocal start handle",
+      "ja": "歌い出しのつまみ",
+      "ko": "노래 시작 조절점",
+      "note": "共通の部品",
+      "zh-Hans": "起唱点滑块"
+    },
+    "undo": {
+      "en": "Undo",
+      "ja": "元に戻す",
+      "ko": "되돌리기",
+      "note": "直前の操作を取り消すボタン",
+      "zh-Hans": "撤销"
+    },
+    "unit.items": {
+      "en": "items",
+      "ja": "件",
+      "ko": "건",
+      "note": "一覧の件数の単位。前に数が付く",
+      "zh-Hans": "项"
+    },
+    "unit.seconds": {
+      "en": "sec",
+      "ja": "秒",
+      "ko": "초",
+      "note": "前に残り秒数が付く",
+      "zh-Hans": "秒"
+    },
+    "unit.songs": {
+      "en": "songs",
+      "ja": "曲",
+      "ko": "곡",
+      "note": "前に曲数が付く",
+      "zh-Hans": "首"
+    },
+    "unit.times": {
+      "en": "times",
+      "ja": "回",
+      "ko": "회",
+      "note": "順位の行の数の単位",
+      "zh-Hans": "次"
+    },
+    "unit.votes": {
+      "en": "votes",
+      "ja": "票",
+      "ko": "표",
+      "note": "前に票数が付く",
+      "zh-Hans": "票"
+    },
+    "unread.a11y": {
+      "en": "Unread",
+      "ja": "未読",
+      "ko": "안 읽음",
+      "note": "お知らせの行の状態の読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未读"
+    },
+    "unselected.a11y": {
+      "en": "Not selected",
+      "ja": "未選択",
+      "ko": "선택 안 됨",
+      "note": "共通の部品",
+      "zh-Hans": "未选择"
+    },
+    "video.open_youtube": {
+      "en": "Open in YouTube",
+      "ja": "YouTube で開く",
+      "ko": "YouTube에서 열기",
+      "note": "共通の部品",
+      "zh-Hans": "在 YouTube 中打开"
+    },
+    "video.player.a11y": {
+      "en": "Video player",
+      "ja": "動画プレーヤー",
+      "ko": "영상 플레이어",
+      "note": "共通の部品",
+      "zh-Hans": "视频播放器"
+    },
+    "video.unavailable": {
+      "en": "This video can't be played in the app",
+      "ja": "この動画はアプリ内で再生できません",
+      "ko": "이 영상은 앱 안에서 재생할 수 없어요",
+      "note": "共通の部品",
+      "zh-Hans": "此视频无法在应用内播放"
+    },
+    "video.unavailable.a11y": {
+      "en": "This video can't be played in the app. Open in YouTube",
+      "ja": "この動画はアプリ内で再生できません。YouTube で開く",
+      "ko": "이 영상은 앱 안에서 재생할 수 없어요. YouTube에서 열기",
+      "note": "共通の部品",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "此视频无法在应用内播放。在 YouTube 中打开"
+    }
+  }
+}

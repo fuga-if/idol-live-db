@@ -14,6 +14,7 @@ pub mod glyph;
 pub mod idols;
 pub mod lists;
 pub mod places;
+pub mod poll_pick;
 pub mod producer_card;
 pub mod ranking;
 pub mod search;
@@ -481,13 +482,10 @@ fn write_all(
     w.write_json("index/brands.json", &brands)?;
     book.listing(RouteKind::BrandList, "/brands/", "index/brands.json", true);
 
-    // お題。焼き込んだ集計が 1 件も無ければページごと出さない
-    // (中身の無いページを sitemap に載せない)。
-    let polls = lists::poll_list(ctx);
-    let has_polls = !polls.polls.is_empty();
-    if has_polls {
-        w.write_json("index/polls.json", &polls)?;
-        book.listing(RouteKind::PollList, "/polls/", "index/polls.json", true);
+    // お題。ページ (`/polls/*`) は web の Worker がその場で組む (docs/WEB-POLLS.md) ので、
+    // ここで出すのは候補ピッカーの索引だけ。`/polls/*` は Worker が先に受けるので別の場所に置く。
+    for f in poll_pick::files(ctx) {
+        w.write_text(&format!("poll-pick/{}", f.file), &f.json)?;
     }
 
     // コールガイドの進捗。写しがあるときだけ (お題と同じ扱い)。
@@ -544,7 +542,7 @@ fn write_all(
             performer_name_options: performer_name_options(),
             setlist_display_options: setlist_display_options(),
             primary_nav: lists::primary_nav(has_calls),
-            utility_nav: lists::utility_nav(has_polls),
+            utility_nav: lists::utility_nav(),
             footer_notes: crate::web_export::content::footer_notes(),
             lyrics_license_notice: crate::web_export::content::lyrics_license_notice(),
             lyrics_search_url: crate::web_export::content::lyrics_search_url(),

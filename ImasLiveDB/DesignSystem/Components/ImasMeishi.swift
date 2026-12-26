@@ -151,11 +151,15 @@ struct ImasMeishiFront: View {
     private let baseInk: ImasMeishiInk
     /// 紙の上の寸法を何倍で描くか (画面は幅に合わせる)。
     var scale: CGFloat = 1
+    /// 付けている称号 (称号ガチャ)。表の右上に小さな札で刷る。
+    var title: CardTitle? = nil
 
     init(look: Look = .pass, name: String, sinceImprint: String? = nil, oshiGroups: [ImasMeishiOshiGroup] = [],
          hero: [ImasMeishiOshi] = [], oshiCaption: String? = nil, moreOshiLine: String? = nil, handle: String? = nil,
          nameFont: String? = nil, portrait: ImasMeishiPicture? = nil, portraitRound: Bool = false,
-         stickers: [ImasMeishiSticker] = [], stats: [Stat] = [], ink: ImasMeishiInk, scale: CGFloat = 1) {
+         stickers: [ImasMeishiSticker] = [], stats: [Stat] = [], ink: ImasMeishiInk, scale: CGFloat = 1,
+         title: CardTitle? = nil) {
+        self.title = title
         self.look = look
         self.name = name
         self.sinceImprint = sinceImprint
@@ -195,6 +199,9 @@ struct ImasMeishiFront: View {
         }
         .frame(width: p(ImasMeishi.canvas.width), height: p(ImasMeishi.canvas.height))
         .background(ink.paper)
+        .overlay(alignment: .topTrailing) {
+            if let title { ImasMeishiTitlePlate(title: title, ink: ink, scale: scale).padding(p(8)) }
+        }
         .overlay { ImasMeishiStickerLayer(stickers: stickers, scale: scale) }
         .clipped()
     }
@@ -355,7 +362,7 @@ struct ImasMeishiFront: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             HStack(alignment: .top, spacing: p(8)) {
                 if let sinceYear {
-                    ImasMeishiVerticalText(text: "\(Self.kanjiDigits(sinceYear))年就任", font: .system(size: p(7.5), weight: .regular,
+                    ImasMeishiVerticalText(text: Self.sinceText(sinceYear), font: .system(size: p(7.5), weight: .regular,
                                                                                      design: .serif),
                                            color: ink.sub, step: p(9.5))
                         .padding(.top, p(4))
@@ -367,6 +374,12 @@ struct ImasMeishiFront: View {
         }
         .padding(.horizontal, p(22))
         .padding(.vertical, p(18))
+    }
+
+    private static func sinceText(_ year: String) -> String {
+        // 漢数字にするのは日本語のときだけ (ほかの言語では算用数字のほうが読める)。
+        let digits = DisplayLocale.current.languageTag == "ja" ? kanjiDigits(year) : year
+        return String(localized: L10n.Design.cardSinceVertical(year: digits))
     }
 
     /// 縦書きの年は漢数字で (「2014」→「二〇一四」。算用数字は縦に積むと読みにくい)。
@@ -793,8 +806,8 @@ struct ImasMeishiBack: View {
             }
             .frame(width: p(164), height: p(164))
             VStack(alignment: .leading, spacing: p(8)) {
-                if let showCount { metric(showCount, label: "参加公演") }
-                if let songCount { metric(songCount, label: "回収曲") }
+                if let showCount { metric(showCount, label: String(localized: L10n.Design.cardShows)) }
+                if let songCount { metric(songCount, label: String(localized: L10n.Design.cardSongs)) }
                 Spacer(minLength: 0)
                 Text(note)
                     .font(.system(size: p(6.5), weight: .regular))
@@ -1031,5 +1044,43 @@ struct ImasMeishiStickerLayer: View {
         .frame(width: w, height: h, alignment: .topLeading)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// P名刺の表の右上に刷る称号の札 (「♪ Thank You!」と SR の箔)。
+struct ImasMeishiTitlePlate: View {
+    let title: CardTitle
+    let ink: ImasMeishiInk
+    var scale: CGFloat = 1
+
+    private func p(_ v: CGFloat) -> CGFloat { v * scale }
+
+    private var symbol: String {
+        switch title.kind {
+        case "song": return "music.note"
+        case "idol": return "person.fill"
+        case "unit": return "person.2.fill"
+        default: return "ticket.fill"
+        }
+    }
+
+    var body: some View {
+        let rarity = gachaParseRarity(rarity: title.rarity) ?? .n
+        HStack(spacing: p(3)) {
+            Image(systemName: symbol).font(.system(size: p(6.5), weight: .bold))
+            Text(title.label).font(.system(size: p(7.5), weight: .bold)).lineLimit(1)
+            Text(title.rarity).font(.system(size: p(6.5), weight: .heavy, design: .monospaced))
+                .foregroundStyle(GachaInk.chipInk(rarity))
+                .padding(.horizontal, p(3))
+                .background(ImasGachaFoil(rarity: rarity))
+                .clipShape(RoundedRectangle(cornerRadius: p(2), style: .continuous))
+        }
+        .foregroundStyle(ink.ink)
+        .padding(.horizontal, p(5)).padding(.vertical, p(2))
+        .background(ink.paper, in: RoundedRectangle(cornerRadius: p(3), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: p(3), style: .continuous).strokeBorder(ink.line, lineWidth: p(0.5)))
+        .frame(maxWidth: p(170), alignment: .trailing)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: L10n.Design.cardTitleA11y(title: title.label, rarity: title.rarity)))
     }
 }

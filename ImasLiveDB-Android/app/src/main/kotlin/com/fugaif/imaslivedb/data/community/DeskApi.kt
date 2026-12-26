@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.community
 
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -73,7 +75,7 @@ class DeskApi(private val http: WorkerHttpClient) {
             PDeskNoteInput(
                 id = id,
                 title = n.optString("title"),
-                authorName = author?.optString("name")?.ifEmpty { null } ?: "匿名",
+                authorName = author?.optString("name")?.ifEmpty { null } ?: L10n.Models.authorAnonymous.text(),
                 authorAvatarUrl = author?.takeUnless { it.isNull("avatarUrl") }?.optString("avatarUrl")?.ifEmpty { null },
                 likeCount = n.optInt("likeCount").coerceAtLeast(0).toUInt(),
                 publishedAt = n.optString("publishedAt"),

@@ -1,0 +1,18 @@
+{
+ "title": "シンデレラ 15th オーケストラコンサート 配信チケット",
+ "author": "claude (daily-data-crawl 2026-12-22)",
+ "source": "https://idolmaster-official.jp/news/01_20605",
+ "ticket_sales": [
+  {
+   "event_id": "ev_the_idolm@ster_cinderella_girls_15th_anniversary_orchestra_concert_~_シンデレラの演奏会_~",
+   "kind": "first_come",
+   "name": "配信チケット",
+   "starts_at": "2026-12-21 12:00",
+   "ends_at": "2027-01-20 18:00",
+   "url": "https://asobistage.asobistore.jp/event/cinderella_cg_15th_orchestra/ticket",
+   "note": "ASOBI STAGE。DAY1・DAY2 各 6,000円、DAY1＋DAY2 12,000円(税込・機能利用料込)。アーカイブ視聴期間 2027年1月13日18:00〜1月20日23:59(予定)。",
+   "source_url": "https://idolmaster-official.jp/news/01_20605",
+   "sort_order": 30
+  }
+ ]
+}

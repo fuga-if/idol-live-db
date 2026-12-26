@@ -28,16 +28,24 @@ final class LyricsCardOCRTests: XCTestCase {
         XCTAssertEqual(text, "きらめくステージ\n走り出そう\n\n夢のその先へ")
     }
 
+    // 見本の字は、字の形だけでは読みが決まらないものを避ける。どちらに読むかは端末で変わり
+    // (CI のシミュレータでは通るが実機で落ちる)、ここで確かめたいアプリの処理と関係が無い。
+    // - 英字の後ろに 1 字だけ置いた「へ」は波線と同じ形で、実機の Vision は「～」と読んだ。
+    // - システムフォントの「I」の後ろに「l」が続くと「H」と見分けがつかず、「I love」を「Hove」と読んだ
+    //   (「Hove」は辞書にある語なので英語で読み直しても戻らない)。
+    // 2026-12-20 に iPhone 15 Pro で、拡大の倍率を変えても読みがばらばらに入れ替わるのを確かめた。
+
     func testEnglishWordsAreReadAsWords() async {
-        let reading = await LyricsCardOCR.read([card(["I love you", "Shining stage"])])
-        XCTAssertEqual(reading.text, "I love you\nShining stage")
+        let reading = await LyricsCardOCR.read([card(["We love you", "Shining stage"])])
+        XCTAssertEqual(reading.text, "We love you\nShining stage")
         XCTAssertEqual(reading.doubtfulLines, [])
     }
 
+    /// 英単語の混じる行を英語だけで読み直すと日本語が落ちる。混じる行は読み直さない。
     func testMixedLineKeepsJapanese() async {
-        let reading = await LyricsCardOCR.read([card(["きらめく Stage へ"])])
+        let reading = await LyricsCardOCR.read([card(["きらめく Stage で歌う"])])
         XCTAssertTrue(reading.text.contains("きらめく"), reading.text)
-        XCTAssertTrue(reading.text.contains("へ"), reading.text)
+        XCTAssertTrue(reading.text.contains("歌う"), reading.text)
     }
 
     func testBlankImageReadsNothing() async {

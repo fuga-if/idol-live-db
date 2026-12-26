@@ -26,6 +26,7 @@ import com.fugaif.imaslivedb.data.model.Costume
 import com.fugaif.imaslivedb.data.model.CostumeWear
 import com.fugaif.imaslivedb.data.model.Creator
 import com.fugaif.imaslivedb.data.model.ShowTicket
+import com.fugaif.imaslivedb.data.model.SongStream
 import com.fugaif.imaslivedb.data.model.TicketSale
 import com.fugaif.imaslivedb.data.model.UnitVersion
 import com.fugaif.imaslivedb.data.model.VenueName
@@ -63,6 +64,7 @@ interface SyncDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertCostumeWears(rows: List<CostumeWear>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertShowTickets(rows: List<ShowTicket>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertTicketSales(rows: List<TicketSale>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertSongStreams(rows: List<SongStream>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertIdolFacets(rows: List<IdolFacet>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertIdolHairstyle(row: IdolHairstyle)
@@ -121,6 +123,10 @@ interface SyncDao {
 
     @Query("DELETE FROM unit_members WHERE unit_id = :unitId AND idol_id = :idolId")
     suspend fun deleteUnitMember(unitId: String, idolId: String)
+
+    // song_streams は PK が (service, song_id) の順 (recordName を前から割る順と同じ)。
+    @Query("DELETE FROM song_streams WHERE service = :service AND song_id = :songId")
+    suspend fun deleteSongStream(service: String, songId: String)
 
     @Query("DELETE FROM song_artists WHERE song_id = :songId AND idol_id = :idolId AND role = :role")
     suspend fun deleteSongArtist(songId: String, idolId: String, role: String)

@@ -4,6 +4,7 @@ import type { BrandListItem } from "./BrandListItem";
 import type { Countdown } from "./Countdown";
 import type { EmptyText } from "./EmptyText";
 import type { EventListItem } from "./EventListItem";
+import type { HomePolls } from "./HomePolls";
 import type { NavLink } from "./NavLink";
 import type { SeoBlock } from "./SeoBlock";
 import type { ShowSummary } from "./ShowSummary";
@@ -49,4 +50,8 @@ appNote: string,
 /**
  * 「最近の公演」の続き先。公演だけの一覧は無いので、開催済みのライブへ送る。
  */
-recentShowsMore: NavLink, seo: SeoBlock, };
+recentShowsMore: NavLink, 
+/**
+ * 「みんなのお題」の案内。中身 (お題と票数) は Worker が組むページにしか無いので、入口だけ。
+ */
+polls: HomePolls, seo: SeoBlock, };

@@ -76,9 +76,9 @@ struct ImasChatGeneratedImage: View {
                 .frame(maxWidth: 320)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(DS.line))
-                .accessibilityLabel("描いてもらった画像")
-            ShareLink(item: Image(uiImage: image), preview: SharePreview("チャットの画像", image: Image(uiImage: image))) {
-                Label("保存・共有", systemImage: "square.and.arrow.up")
+                .accessibilityLabel(String(localized: L10n.Design.chatGeneratedImageA11y))
+            ShareLink(item: Image(uiImage: image), preview: SharePreview(String(localized: L10n.Design.chatImageShareTitle), image: Image(uiImage: image))) {
+                Label(String(localized: L10n.Design.chatSaveShare), systemImage: "square.and.arrow.up")
                     .font(.imasHeading(13, weight: .bold))
                     .foregroundStyle(DS.ink)
             }
@@ -112,10 +112,10 @@ struct ImasChatThumbnail: View {
                     }
                     .buttonStyle(.plain)
                     .offset(x: 6, y: -6)
-                    .accessibilityLabel("画像を外す")
+                    .accessibilityLabel(String(localized: L10n.Design.chatRemoveImageA11y))
                 }
             }
-            .accessibilityLabel("添えた画像")
+            .accessibilityLabel(String(localized: L10n.Design.chatAttachedImageA11y))
     }
 }
 
@@ -176,7 +176,7 @@ struct ImasChatComposer<Accessory: View>: View {
                 .buttonStyle(.plain)
                 .disabled(!isRunning && !canSend)
                 .opacity(isRunning || canSend ? 1 : 0.3)
-                .accessibilityLabel(isRunning ? "止める" : "送る")
+                .accessibilityLabel(isRunning ? String(localized: L10n.Design.chatStopA11y) : String(localized: L10n.Design.chatSendA11y))
             }
         }
         .padding(.horizontal, DS.Space.screen)
@@ -197,5 +197,82 @@ struct ImasChatAccessoryLabel: View {
             .frame(width: 40, height: 40)
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(DS.line))
             .contentShape(Rectangle())
+    }
+}
+
+/// 相手の返事の頭に置く、誰の返事かの小さな印 (「ChatGPT」)。`detail` は印の横に薄く添える一言。
+struct ImasChatSpeaker: View {
+    let name: String
+    var systemImage: String = "sparkle"
+    var detail: String? = nil
+
+    var body: some View {
+        HStack(spacing: DS.Space.gapTight) {
+            Image(systemName: systemImage)
+                .font(.imasScaled(10, weight: .bold))
+                .foregroundStyle(DS.onSys)
+                .frame(width: 18, height: 18)
+                .background(DS.sys, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            Text(name).imasText(.eyebrow)
+            if let detail, !detail.isEmpty {
+                Text("・\(detail)").imasText(.note).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 済んだ手順の一行 (考えている途中の一行の上に積む)。
+struct ImasChatStep: View {
+    let label: String
+
+    init(_ label: String) { self.label = label }
+
+    var body: some View {
+        HStack(spacing: DS.Space.gap) {
+            Image(systemName: "checkmark")
+                .font(.imasScaled(11, weight: .bold))
+                .foregroundStyle(DS.ink3)
+                .frame(width: 18)
+            Text(label).imasText(.note).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 利用者の発言の下に添える、一緒に渡したもの (拾えた札は実線、拾えなかった語は点線) と一言。
+struct ImasChatContextChips: View {
+    let solid: [String]
+    let dashed: [String]
+    let caption: String
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
+            // 札は数個なので 1 行。収まらなければ横に送る。
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DS.Space.gapTight) {
+                    ForEach(solid, id: \.self) { chip($0, dashed: false) }
+                    ForEach(dashed, id: \.self) { chip($0, dashed: true) }
+                }
+            }
+            .defaultScrollAnchor(.trailing)
+            Text(caption).imasText(.note)
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, DS.Space.section)
+    }
+
+    private func chip(_ text: String, dashed: Bool) -> some View {
+        Text(text)
+            .imasText(.note)
+            .lineLimit(1)
+            .padding(.horizontal, DS.Space.gap)
+            .padding(.vertical, DS.Space.gapTight)
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(DS.line, style: StrokeStyle(lineWidth: 1, dash: dashed ? [3, 2] : []))
+            )
     }
 }

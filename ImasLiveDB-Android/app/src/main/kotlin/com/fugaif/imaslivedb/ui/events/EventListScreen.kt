@@ -46,6 +46,8 @@ import com.fugaif.imaslivedb.ui.components.EventAttendanceSwipeRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSkeleton
 import com.fugaif.imaslivedb.ui.designsystem.ImasStubDate
 import com.fugaif.imaslivedb.ui.designsystem.ImasStubRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerCard
+import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.designsystem.ImasTabs
 import com.fugaif.imaslivedb.ui.components.NameFilterField
 import com.fugaif.imaslivedb.ui.designsystem.SkeletonThumb
@@ -79,6 +81,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -88,6 +92,9 @@ fun EventListScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    // 取り込んだライブのバナー (「ライブ一覧をバナーで並べる」のときにカードで出す)。
+    val bannerStore = remember { AppModule.from(context).eventBannerStore }
+    val bannerState by bannerStore.state.collectAsState()
 
     var showVenuePicker by remember { mutableStateOf(false) }
     var showFilterSheet by remember { mutableStateOf(false) }
@@ -124,7 +131,7 @@ fun EventListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ライブ") },
+                title = { Text(L10n.Events.listTitle.resolve()) },
                 // 左上は自分のアイコン (押すと横メニュー)。
                 navigationIcon = { MeTopBarButton() },
                 actions = {
@@ -135,7 +142,7 @@ fun EventListScreen(
                         modifier = Modifier.padding(end = DS.Space.gap)
                     ) {
                         IconButton(onClick = { showFilterSheet = true }) {
-                            Icon(Icons.Filled.FilterList, contentDescription = "フィルター")
+                            Icon(Icons.Filled.FilterList, contentDescription = L10n.Community.pickerFilter.resolve())
                         }
                     }
                 }
@@ -144,7 +151,7 @@ fun EventListScreen(
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             ImasTabs(
-                labels = listOf("今後の予定", "開催済み"),
+                labels = listOf(L10n.Events.listUpcoming.resolve(), L10n.Events.listPast.resolve()),
                 selection = uiState.timeFilter,
                 onSelect = { viewModel.selectTimeFilter(it) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -153,7 +160,7 @@ fun EventListScreen(
             // 一覧そのものを絞る欄。虫眼鏡のシート (横断検索) だと結果がそこで完結してしまい、
             // ブランド絞り込みや期間フィルタと合わせられない。
             NameFilterField(
-                prompt = "ライブ名で絞り込み",
+                prompt = L10n.Events.listNamePrompt.resolve(),
                 value = uiState.searchText,
                 onValueChange = { viewModel.setSearchText(it) }
             )
@@ -184,17 +191,17 @@ fun EventListScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ImasFilterChip(
-                    label = uiState.venueDirectory.venue(uiState.venue)?.name ?: "会場",
+                    label = uiState.venueDirectory.venue(uiState.venue)?.name ?: L10n.Events.infoVenue.resolve(),
                     selected = uiState.venue != null,
                     onClick = { showVenuePicker = true },
                     icon = Icons.Filled.Place,
                     onClear = if (uiState.venue != null) {
                         { viewModel.selectVenue(context, null) }
                     } else null,
-                    clearContentDescription = "会場絞り込みを解除"
+                    clearContentDescription = L10n.Events.listClearVenueA11y.resolve()
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                ImasText("${uiState.filteredCount}件", role = ImasTextRole.NOTE, color = DS.ink2)
+                ImasText(L10n.Events.count(count = uiState.filteredCount).resolve(), role = ImasTextRole.NOTE, color = DS.ink2)
             }
 
             if (uiState.isLoading) {
@@ -202,11 +209,11 @@ fun EventListScreen(
             } else if (uiState.groupedByYear.isEmpty()) {
                 ImasEmptyState(
                     icon = Icons.Filled.MusicNote,
-                    title = if (uiState.timeFilter == 0) "今後の予定はありません" else "開催済みのライブがありません",
+                    title = if (uiState.timeFilter == 0) L10n.Events.listUpcomingEmptyTitle.resolve() else L10n.Events.listPastEmptyTitle.resolve(),
                     message = if (uiState.timeFilter == 0) {
-                        "現在、登録されている今後のライブはありません。「開催済み」タブもご確認ください。"
+                        L10n.Events.listUpcomingEmptyMessage.resolve()
                     } else {
-                        "開催済みのライブはまだ登録されていません。"
+                        L10n.Events.listPastEmptyMessage.resolve()
                     }
                 )
             } else {
@@ -253,7 +260,23 @@ fun EventListScreen(
                                     // 一覧は常に正式名 (ImasEventRow の「ライブ名を省略表示」設定を
                                     // 通さない。長押しの「ライブ名をコピー」も前に無いので付けない)。
                                     val spoken = remember(ew.firstDate) { ew.firstDate?.let { spokenDate(it) } }
-                                    ImasStubRow(
+                                    // 「ライブ一覧をバナーで並べる」が入っていて、バナーを取り込んであるライブだけ
+                                    // カードにする。バナーの無いライブはいつもの半券の行のまま。
+                                    val banner = if (AppPreferences.eventBannerCards && ew.event.id in bannerState.entries) {
+                                        bannerStore.bannerFile(ew.event.id)
+                                    } else null
+                                    if (banner != null) {
+                                        ImasEventBannerCard(
+                                            title = ew.event.name,
+                                            banner = banner,
+                                            modifier = Modifier
+                                                .padding(horizontal = DS.Space.screen)
+                                                .imasRowPress(onClick = { onEventClick(ew.event.id) }),
+                                            meta = ew.dateRange ?: ew.firstDate,
+                                            brand = ew.event.brandId,
+                                            rainbow = ew.isJoint
+                                        )
+                                    } else ImasStubRow(
                                         date = ew.firstDate?.let { ImasStubDate(it) } ?: ImasStubDate.Unknown,
                                         title = ew.event.name,
                                         modifier = Modifier
@@ -296,23 +319,23 @@ private fun ActiveFilterChipRow(
             add(ImasFilterBarItem(id = "brand_$id", title = brandNames[id] ?: id, onRemove = { viewModel.toggleBrand(id) }))
         }
         uiState.excludedKinds.sorted().forEach { kind ->
-            add(ImasFilterBarItem(id = "kind_$kind", title = "除外: ${eventKindLabel(kind)}", onRemove = { viewModel.removeExcludedKind(kind) }))
+            add(ImasFilterBarItem(id = "kind_$kind", title = L10n.Events.filterExcluded(kind = eventKindLabel(kind)).resolve(), onRemove = { viewModel.removeExcludedKind(kind) }))
         }
         when (uiState.attendanceFilter) {
-            "attended" -> add(ImasFilterBarItem(id = "attendance", title = "参加済み", onRemove = viewModel::clearAttendanceFilter))
-            "not_attended" -> add(ImasFilterBarItem(id = "attendance", title = "未参加", onRemove = viewModel::clearAttendanceFilter))
+            "attended" -> add(ImasFilterBarItem(id = "attendance", title = L10n.Events.filterAttended.resolve(), onRemove = viewModel::clearAttendanceFilter))
+            "not_attended" -> add(ImasFilterBarItem(id = "attendance", title = L10n.Events.filterNotAttended.resolve(), onRemove = viewModel::clearAttendanceFilter))
         }
         if (uiState.requireFavorite) {
-            add(ImasFilterBarItem(id = "favorite", title = "お気に入り", onRemove = viewModel::clearFavoriteFilter))
+            add(ImasFilterBarItem(id = "favorite", title = L10n.Events.filterFavorite.resolve(), onRemove = viewModel::clearFavoriteFilter))
         }
         if (uiState.requireNote) {
-            add(ImasFilterBarItem(id = "note", title = "メモあり", onRemove = viewModel::clearNoteFilter))
+            add(ImasFilterBarItem(id = "note", title = L10n.Events.filterHasNote.resolve(), onRemove = viewModel::clearNoteFilter))
         }
         if (uiState.showEmptyEvents) {
-            add(ImasFilterBarItem(id = "empty", title = "空イベントも表示", onRemove = viewModel::clearShowEmptyEvents))
+            add(ImasFilterBarItem(id = "empty", title = L10n.Events.filterShowEmptyChip.resolve(), onRemove = viewModel::clearShowEmptyEvents))
         }
         if (uiState.hideStreaming) {
-            add(ImasFilterBarItem(id = "stream", title = "配信を除く", onRemove = viewModel::toggleHideStreaming))
+            add(ImasFilterBarItem(id = "stream", title = L10n.Events.filterHideStream.resolve(), onRemove = viewModel::toggleHideStreaming))
         }
         uiState.venue?.let { venueId ->
             add(ImasFilterBarItem(id = "venue", title = uiState.venueDirectory.venue(venueId)?.name ?: venueId, onRemove = onClearVenue))
@@ -331,7 +354,7 @@ private fun ActiveFilterChipRow(
 private fun OpenArchivesSection(archives: List<OpenArchive>, onEventClick: (String) -> Unit, modifier: Modifier = Modifier) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val shown = if (expanded) archives else archives.take(OPEN_SALES_COLLAPSED_LIMIT)
-    ImasSection("見られるアーカイブ", modifier = modifier, count = "${archives.size}件", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Calendar.ticketArchives.resolve(), modifier = modifier, count = L10n.Events.count(count = archives.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             shown.forEachIndexed { index, archive ->
                 ImasRow(
@@ -350,10 +373,10 @@ private fun OpenArchivesSection(archives: List<OpenArchive>, onEventClick: (Stri
             if (archives.size > OPEN_SALES_COLLAPSED_LIMIT) {
                 ImasRowDivider(inset = DS.Space.rowH)
                 ImasDisclosureRow(
-                    title = if (expanded) "畳む" else "ほかのアーカイブ",
+                    title = if (expanded) L10n.Events.listCollapse.resolve() else L10n.Events.listMoreArchives.resolve(),
                     isExpanded = expanded,
                     onToggle = { expanded = !expanded },
-                    count = if (expanded) null else "${archives.size - OPEN_SALES_COLLAPSED_LIMIT}件"
+                    count = if (expanded) null else L10n.Events.count(count = archives.size - OPEN_SALES_COLLAPSED_LIMIT).resolve()
                 )
             }
         }
@@ -379,7 +402,7 @@ private fun OpenSalesSection(sales: List<OpenTicketSale>, onEventClick: (String)
         scope.launch { applications = AppModule.from(context).userMarkRepository.ticketApplications() }
     }
     val shown = if (expanded) sales else sales.take(OPEN_SALES_COLLAPSED_LIMIT)
-    ImasSection("受付中のチケット", modifier = modifier, count = "${sales.size}件", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Events.listOpenSales.resolve(), modifier = modifier, count = L10n.Events.count(count = sales.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             shown.forEachIndexed { index, open ->
                 // 席種だけ違う受付は 1 行にまとめてあるので、記録は束ねた id のどれかに
@@ -401,10 +424,10 @@ private fun OpenSalesSection(sales: List<OpenTicketSale>, onEventClick: (String)
             if (sales.size > OPEN_SALES_COLLAPSED_LIMIT) {
                 ImasRowDivider(inset = DS.Space.rowH)
                 ImasDisclosureRow(
-                    title = if (expanded) "畳む" else "ほかの受付",
+                    title = if (expanded) L10n.Events.listCollapse.resolve() else L10n.Events.listMoreSales.resolve(),
                     isExpanded = expanded,
                     onToggle = { expanded = !expanded },
-                    count = if (expanded) null else "${sales.size - OPEN_SALES_COLLAPSED_LIMIT}件"
+                    count = if (expanded) null else L10n.Events.count(count = sales.size - OPEN_SALES_COLLAPSED_LIMIT).resolve()
                 )
             }
         }

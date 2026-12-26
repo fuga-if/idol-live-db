@@ -16,15 +16,15 @@ struct AddToPlaylistSheet: View {
             List {
                 Section {
                     Button { newName = ""; isNaming = true } label: {
-                        ImasNavRow(title: "新しいプレイリスト", systemImage: "plus", showsChevron: false)
+                        ImasNavRow(title: String(localized: L10n.Playlists.createTitle), systemImage: "plus", showsChevron: false)
                     }
                     .buttonStyle(.imasRow)
                 }
                 if !summaries.isEmpty {
-                    ImasListSection("プレイリスト") {
+                    ImasListSection(String(localized: L10n.Playlists.title)) {
                         ForEach(summaries) { summary in
                             let added = containing.contains(summary.id)
-                            ImasSelectableRow(title: summary.playlist.name, subtitle: "\(summary.songCount)曲",
+                            ImasSelectableRow(title: summary.playlist.name, subtitle: String(localized: L10n.Playlists.songs(n: summary.songCount)),
                                               isSelected: added, isDisabled: added) {
                                 Task { await add(to: summary.playlist) }
                             }
@@ -34,17 +34,17 @@ struct AddToPlaylistSheet: View {
             }
             .listStyle(.plain)
             .imasForm()
-            .navigationTitle("プレイリストに追加")
+            .navigationTitle(String(localized: L10n.Playlists.addTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ImasIconButton(systemImage: "xmark", label: "閉じる", size: .small, style: .plain) { dismiss() }
+                    ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose), size: .small, style: .plain) { dismiss() }
                 }
             }
-            .alert("新しいプレイリスト", isPresented: $isNaming) {
-                TextField("名前", text: $newName)
-                Button("作って足す") { Task { await createAndAdd() } }
-                Button("やめる", role: .cancel) {}
+            .alert(String(localized: L10n.Playlists.createTitle), isPresented: $isNaming) {
+                TextField(String(localized: L10n.Playlists.name), text: $newName)
+                Button(String(localized: L10n.Playlists.addCreate)) { Task { await createAndAdd() } }
+                Button(String(localized: L10n.Playlists.cancel), role: .cancel) {}
             }
         }
         .task { await load() }
@@ -66,7 +66,7 @@ struct AddToPlaylistSheet: View {
             try await store.append(playlistId: playlist.id, songIds: [song.id])
             dismiss()
         } catch {
-            LocalWriteFailure.report(error, action: "プレイリストへの追加")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeAdd))
         }
     }
 
@@ -77,7 +77,7 @@ struct AddToPlaylistSheet: View {
             let playlist = try await store.create(name: name)
             await add(to: playlist)
         } catch {
-            LocalWriteFailure.report(error, action: "プレイリストの作成")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeCreate))
         }
     }
 }

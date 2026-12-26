@@ -19,6 +19,7 @@
 //! 3,000 曲で 3,000 回の境界越えになる。
 
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::performer_label::{performer_label, PerformerNaming};
 use crate::domain::text_search_index::FoldedNeedle;
 use std::collections::HashMap;
@@ -235,7 +236,7 @@ fn group_of(song: &MasterySong, axis: MasteryAxis) -> (String, String) {
                 let n = normalize_disc_name(cd);
                 return (n.clone(), n);
             }
-            ("__none__".to_string(), "シリーズなし".to_string())
+            ("__none__".to_string(), tr("シリーズなし").to_string())
         }
         MasteryAxis::Unit => {
             // 名義の決め方は performer_label が唯一の出どころ。ここに書き写すと、
@@ -247,7 +248,7 @@ fn group_of(song: &MasterySong, axis: MasteryAxis) -> (String, String) {
                 performer_names: Vec::new(),
             }) {
                 Some(label) => (label.clone(), label),
-                None => ("__none__".to_string(), "その他".to_string()),
+                None => ("__none__".to_string(), tr("その他").to_string()),
             }
         }
         MasteryAxis::Year => {
@@ -259,8 +260,8 @@ fn group_of(song: &MasterySong, axis: MasteryAxis) -> (String, String) {
                     .then_some(head)
             });
             match year {
-                Some(y) => (y.clone(), format!("{y}年")),
-                None => ("__none__".to_string(), "発売日なし".to_string()),
+                Some(y) => (y.clone(), trf("{y}年", &[("y", &y)])),
+                None => ("__none__".to_string(), tr("発売日なし").to_string()),
             }
         }
     }
@@ -597,7 +598,7 @@ mod tests {
     }
 
     /// 照合は `imas-text-fold` に一本化してあること。畳むのは大文字小文字と
-    /// ひらがな↔カタカナだけで、**全角半角は畳まない** (あちらの規則がそう決めている)。
+    /// ひらがな↔カタカナ・全角半角を畳む (あちらの規則がそう決めている)。
     /// 画面側で `contains` を書くとこの規則から外れるので、ここを通す。
     #[test]
     fn name_filter_uses_the_shared_folding_not_raw_contains() {
@@ -611,8 +612,8 @@ mod tests {
                                  MasteryGroupSort::Name, MasteryProgressFilter::All, needle)
                 .len()
         };
-        assert_eq!(got("canvas"), 1, "大文字小文字は畳む");
-        assert_eq!(got("ＣＡＮＶＡＳ"), 1, "全角は全角にだけ当たる (畳まない規則)");
+        assert_eq!(got("canvas"), 2, "大文字小文字と全角半角は畳む");
+        assert_eq!(got("ＣＡＮＶＡＳ"), 2, "全角でも半角に当たる");
         assert_eq!(got("しゃいにー"), 1, "ひらがな↔カタカナは畳む");
         assert_eq!(got(""), 3, "空は絞らない");
     }

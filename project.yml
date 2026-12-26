@@ -27,13 +27,30 @@ packages:
 # ウィジェット拡張は 46 のまま取り残されていた (App Store 提出時に
 # 「app extension の CFBundleVersion は本体と一致していること」で弾かれる)。
 settings:
+  # 文言 (i18n) の設定は下の settingGroups.i18n と、この configs。版の行と離しておく
+  groups:
+    - i18n
+  configs:
+    # 出荷ゲート: i18n/config.json の channel=release の言語だけを Release に入れる。
+    # i18n.py check (i18n-guard) が照合する。ターゲット側の configs には書かない
+    # (ターゲット設定がこれを上書きするため)。Debug は未指定 = 全言語 (dev チャネルの言語も入る)
+    Release:
+      XCSTRINGS_LANGUAGES_TO_COMPILE: ja ko
   base:
     # シミュレータは arm64 だけ。imas-core の xcframework に x86_64 シミュレータの
     # スライスを作らないので (imas-core/build.sh)、Release をシミュレータで作るとき
     # (ONLY_ACTIVE_ARCH=NO) に x86_64 を探してリンクで落ちないようにする。
     EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
-    MARKETING_VERSION: "2.13.0"
-    CURRENT_PROJECT_VERSION: "79"
+    MARKETING_VERSION: "2.14.0"
+    CURRENT_PROJECT_VERSION: "80"
+
+settingGroups:
+  i18n:
+    # 文言の正は i18n/catalog。カタログ (.xcstrings) を書くのは tools/i18n だけ
+    # (Xcode の文字列抽出・シンボル生成は使わない。既定値に頼らず明示する)
+    SWIFT_EMIT_LOC_STRINGS: NO
+    LOCALIZED_STRING_SWIFTUI_SUPPORT: NO
+    STRING_CATALOG_GENERATE_SYMBOLS: NO
 
 targets:
   ImasLiveDB:
@@ -91,7 +108,7 @@ targets:
         # P名刺のすれちがいモード (Bluetooth Low Energy で近くの端末と名刺を自動で交換する。StreetPassService)。
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "P名刺のすれちがいモードで、近くでオンにしている人と名刺を交換するために使用します"
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "セットリストの写真を選択してOCRで曲名を認識します"
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "ティアー表の画像を写真に保存します"
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "ティアー表やセトリの画像を写真に保存します"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "イントロドンで曲名を音声で答えるときと、カラオケモードで鳴っている曲のどこを歌っているかを聞き取るときに使用します"
         INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription: "ライブの予定をカレンダーに追加するために使用します"
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "お手持ちのカレンダーの予定をアプリ内のスケジュールに重ねて表示するために使用します"

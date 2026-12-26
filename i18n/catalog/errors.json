@@ -1,0 +1,1236 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "errors",
+  "strings": {
+    "api.banned": {
+      "en": "This action is restricted.",
+      "ja": "この操作は制限されています。",
+      "ko": "이 기능은 사용이 제한되어 있어요.",
+      "note": "運営に投稿を止められている人が送ろうとしたとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "此操作受到限制。"
+    },
+    "api.conflict": {
+      "en": "Already exists",
+      "ja": "重複しています",
+      "ko": "중복된 항목이에요",
+      "note": "サーバの通信の失敗 (同じものがもうある)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "内容重复"
+    },
+    "api.decoding": {
+      "en": "Response format error",
+      "ja": "レスポンス形式エラー",
+      "ko": "응답 형식 오류",
+      "note": "サーバの答えを読めなかった",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "响应格式错误"
+    },
+    "api.not_found": {
+      "en": "Not found.",
+      "ja": "見つかりませんでした",
+      "ko": "찾지 못했어요",
+      "note": "サーバの通信の失敗",
+      "zh-Hans": "未找到"
+    },
+    "api.rate_limited": {
+      "en": "You've reached today's limit. Try again tomorrow",
+      "ja": "1日の上限に達しました。明日また試してください",
+      "ko": "하루 한도에 도달했어요. 내일 다시 시도해 주세요",
+      "note": "サーバの通信の失敗",
+      "zh-Hans": "已达到今日上限。请明天再试"
+    },
+    "api.server": {
+      "en": "Server error",
+      "ja": "サーバーエラー",
+      "ko": "서버 오류",
+      "note": "詳しい理由が無いとき",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "服务器错误"
+    },
+    "api.server_detail": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "en": "Server error ({status}): {detail}",
+      "ja": "サーバーエラー ({status}): {detail}",
+      "ko": "서버 오류 ({status}): {detail}",
+      "note": "status は HTTP の番号、detail はサーバの文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "服务器错误（{status}）：{detail}"
+    },
+    "api.server_status": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "en": "Server error ({status})",
+      "ja": "サーバーエラー ({status})",
+      "ko": "서버 오류 ({status})",
+      "note": "status は HTTP の番号",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "服务器错误（{status}）"
+    },
+    "api.transport": {
+      "en": "Connection error",
+      "ja": "通信エラー",
+      "ko": "통신 오류",
+      "note": "サーバにつながらなかった",
+      "zh-Hans": "网络错误"
+    },
+    "api.unauthorized": {
+      "en": "Authentication error",
+      "ja": "認証エラー",
+      "ko": "인증 오류",
+      "note": "サーバの通信の失敗 (ログインが切れている)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "认证错误"
+    },
+    "assistant.attachment_missing": {
+      "en": "Couldn't find the attached image. Attach an image and ask again",
+      "ja": "添えた画像が見つかりませんでした。画像を添えて、もう一度頼んでください",
+      "ko": "첨부한 이미지를 찾지 못했어요. 이미지를 첨부해서 다시 부탁해 주세요",
+      "note": "チャットに頼んだ操作の失敗",
+      "zh-Hans": "未找到附加的图片。请附上图片后重新发送"
+    },
+    "assistant.attendance_type": {
+      "en": "Unknown attendance type",
+      "ja": "参加の種類が分かりません",
+      "ko": "참가 종류를 알 수 없어요",
+      "note": "チャットに頼んだ操作の失敗",
+      "zh-Hans": "无法识别参加类型"
+    },
+    "assistant.calendar_app": {
+      "en": "Couldn't find a calendar app",
+      "ja": "カレンダーアプリが見つかりませんでした",
+      "ko": "캘린더 앱을 찾지 못했어요",
+      "note": "チャットで頼んだ操作の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未找到日历应用"
+    },
+    "assistant.calendar_denied": {
+      "en": "Adding to your calendar isn't allowed. Allow it in the Settings app",
+      "ja": "カレンダーへの追加が許可されていません。設定アプリで許可してください",
+      "ko": "캘린더에 추가할 권한이 없어요. 설정 앱에서 허용해 주세요",
+      "note": "チャットに頼んだ操作の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未获准添加到日历。请在系统设置中允许"
+    },
+    "assistant.cutout": {
+      "en": "Couldn't cut out the sticker's background. Place it without cutting it out, or try another image",
+      "ja": "素材の背景を切り抜けませんでした。切り抜かずに置くか、別の画像で試してください",
+      "ko": "소재의 배경을 지우지 못했어요. 배경을 그대로 두거나 다른 이미지로 시도해 주세요",
+      "note": "チャットに頼んだ P名刺の直しの失敗",
+      "zh-Hans": "未能抠出素材的背景。请不抠图直接放置，或换一张图片"
+    },
+    "assistant.destination_missing": {
+      "en": "Couldn't find where to go",
+      "ja": "開く先が見つかりませんでした",
+      "ko": "열 화면을 찾지 못했어요",
+      "note": "チャットに頼んだ操作の失敗",
+      "zh-Hans": "未找到要打开的页面"
+    },
+    "assistant.no_card_art": {
+      "en": "No card art was drawn. Ask again with “draw my card art”",
+      "ja": "名刺の絵が描かれていませんでした。もう一度「名刺の絵を描いて」と頼んでください",
+      "ko": "명함 그림이 그려지지 않았어요. ‘명함 그림을 그려 줘’라고 다시 부탁해 주세요",
+      "note": "チャットに頼んだ P名刺の直しの失敗",
+      "zh-Hans": "还没有绘制名片图。请再说一次“画名片图”"
+    },
+    "assistant.note_target": {
+      "en": "You can't write a note for this",
+      "ja": "メモを書けない対象です",
+      "ko": "메모를 쓸 수 없는 대상이에요",
+      "note": "チャットに頼んだ操作の失敗",
+      "zh-Hans": "此对象无法写备注"
+    },
+    "assistant.notification": {
+      "en": "This notification can't be set",
+      "ja": "この通知は設定できません",
+      "ko": "이 알림은 설정할 수 없어요",
+      "note": "チャットで頼んだ操作の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "无法设置此通知"
+    },
+    "assistant.playback": {
+      "en": "To keep playing, you need an Apple Music subscription or a linked Spotify account",
+      "ja": "続けて流すには Apple Music の契約か Spotify の連携が要ります",
+      "ko": "이어서 재생하려면 Apple Music 구독이나 Spotify 연동이 필요해요",
+      "note": "チャットに頼んだ操作の失敗",
+      "zh-Hans": "连续播放需要订阅 Apple Music 或连接 Spotify"
+    },
+    "assistant.show_missing": {
+      "en": "Couldn't find the show",
+      "ja": "公演が見つかりませんでした",
+      "ko": "공연을 찾지 못했어요",
+      "note": "チャットに頼んだ操作の失敗",
+      "zh-Hans": "未找到场次"
+    },
+    "assistant.sticker_image": {
+      "en": "Couldn't load the sticker image",
+      "ja": "素材の画像を読み込めませんでした",
+      "ko": "소재 이미지를 불러오지 못했어요",
+      "note": "チャットに頼んだ P名刺の直しの失敗",
+      "zh-Hans": "未能加载素材图片"
+    },
+    "assistant.sticker_limit": {
+      "en": "You can't place any more stickers",
+      "ja": "素材はこれ以上置けません",
+      "ko": "소재를 더 놓을 수 없어요",
+      "note": "チャットに頼んだ P名刺の直しの失敗",
+      "zh-Hans": "无法再放置更多素材"
+    },
+    "assistant.tag": {
+      "en": "Couldn't add the tag (a tag with the same name may already exist)",
+      "ja": "タグを付けられませんでした (同じ名前のタグがあるかもしれません)",
+      "ko": "태그를 달지 못했어요 (같은 이름의 태그가 있을 수 있어요)",
+      "note": "チャットに頼んだ操作の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能添加标签（可能已有同名标签）"
+    },
+    "assistant.x_icon": {
+      "en": "Couldn't get your X icon",
+      "ja": "X のアイコンを取れませんでした",
+      "ko": "X 아이콘을 가져오지 못했어요",
+      "note": "チャットに頼んだ操作の失敗",
+      "zh-Hans": "未能获取 X 的头像"
+    },
+    "backup.broken": {
+      "en": "The file is broken",
+      "ja": "壊れたファイルです",
+      "ko": "손상된 파일이에요",
+      "note": "バックアップの読み込みの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "文件已损坏"
+    },
+    "backup.checksum": {
+      "en": "The data is corrupted",
+      "ja": "データが破損しています",
+      "ko": "데이터가 손상됐어요",
+      "note": "バックアップの読み込みの失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "数据已损坏"
+    },
+    "backup.malformed": {
+      "en": "The file format isn't valid",
+      "ja": "ファイルの形式が正しくありません",
+      "ko": "파일 형식이 올바르지 않아요",
+      "note": "バックアップの読み込みの失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "文件格式不正确"
+    },
+    "backup.newer_app": {
+      "en": "This file was made with a newer version of the app",
+      "ja": "新しいバージョンのアプリで作成されたファイルです",
+      "ko": "더 새로운 버전의 앱에서 만든 파일이에요",
+      "note": "バックアップの読み込みの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "此文件由更新版本的应用创建"
+    },
+    "backup.schema_version": {
+      "args": [
+        {
+          "name": "version",
+          "type": "int"
+        }
+      ],
+      "en": "This backup format isn't supported (schemaVersion: {version})",
+      "ja": "対応していないバックアップ形式です (schemaVersion: {version})",
+      "ko": "지원하지 않는 백업 형식이에요 (schemaVersion: {version})",
+      "note": "バックアップの読み込みの失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "不支持的备份格式（schemaVersion：{version}）"
+    },
+    "backup.tampered": {
+      "en": "The data may be corrupted or tampered with",
+      "ja": "データが破損しているか改ざんされている可能性があります",
+      "ko": "데이터가 손상됐거나 변조됐을 수 있어요",
+      "note": "バックアップの読み込みの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "数据可能已损坏或被篡改"
+    },
+    "banner.bad_json": {
+      "en": "The JSON format isn't valid",
+      "ja": "JSON の形式が正しくありません",
+      "ko": "JSON 형식이 올바르지 않아요",
+      "note": "ライブのバナーの取り込みの失敗",
+      "zh-Hans": "JSON 格式不正确"
+    },
+    "banner.bad_url": {
+      "en": "The URL isn't valid",
+      "ja": "URL が正しくありません",
+      "ko": "URL이 올바르지 않아요",
+      "note": "ライブのバナーの取り込みの失敗",
+      "zh-Hans": "URL 不正确"
+    },
+    "banner.failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't load ({reason})",
+      "ja": "読み込めませんでした ({reason})",
+      "ko": "불러오지 못했어요 ({reason})",
+      "note": "ライブのバナーの取り込みの失敗。reason は OS のエラー文",
+      "zh-Hans": "未能加载（{reason}）"
+    },
+    "banner.http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "en": "Couldn't load (HTTP {status})",
+      "ja": "読み込めませんでした (HTTP {status})",
+      "ko": "불러오지 못했어요 (HTTP {status})",
+      "note": "ライブのバナーの取り込みの失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能加载（HTTP {status}）"
+    },
+    "calendar.invalid_date": {
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't read the date: {date}",
+      "ja": "日付の解析に失敗しました: {date}",
+      "ko": "날짜를 읽지 못했어요: {date}",
+      "note": "公演をカレンダーに足せなかった",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能解析日期：{date}"
+    },
+    "calendar.no_default": {
+      "en": "Couldn't find a default calendar. Allow calendar access in settings.",
+      "ja": "デフォルトカレンダーが見つかりませんでした。設定でカレンダーへのアクセスを許可してください。",
+      "ko": "기본 캘린더를 찾지 못했어요. 설정에서 캘린더 접근을 허용해 주세요.",
+      "note": "公演をカレンダーに足せなかった",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未找到默认日历。请在设置中允许访问日历。"
+    },
+    "card.crop": {
+      "en": "Couldn't crop the card photo",
+      "ja": "名刺の写真を切り抜けませんでした",
+      "ko": "명함 사진을 자르지 못했어요",
+      "note": "P名刺の画像の保存の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能裁剪名片照片"
+    },
+    "card.face_image": {
+      "en": "Couldn't export your custom card image",
+      "ja": "自作の名刺の画像を書き出せませんでした",
+      "ko": "직접 만든 명함 이미지를 저장하지 못했어요",
+      "note": "P名刺の画像の保存の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能导出自制名片的图片"
+    },
+    "card.oshi_image": {
+      "en": "Couldn't export the image of my idol",
+      "ja": "担当の画像を書き出せませんでした",
+      "ko": "담당 이미지를 저장하지 못했어요",
+      "note": "P名刺の画像の保存の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能导出担当的图片"
+    },
+    "card.photo": {
+      "en": "Couldn't export the card photo",
+      "ja": "名刺の写真を書き出せませんでした",
+      "ko": "명함 사진을 저장하지 못했어요",
+      "note": "P名刺の画像の保存の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能导出名片照片"
+    },
+    "chatgpt.browser": {
+      "en": "Couldn't open the browser",
+      "ja": "ブラウザを開けませんでした",
+      "ko": "브라우저를 열지 못했어요",
+      "note": "ChatGPT 連携の失敗",
+      "zh-Hans": "未能打开浏览器"
+    },
+    "chatgpt.call_sheet": {
+      "en": "Couldn't read the lyrics and calls. Try an image with clear text",
+      "ja": "歌詞とコールを読み取れませんでした。字がはっきり写った画像で試してください",
+      "ko": "가사와 콜을 읽지 못했어요. 글자가 또렷하게 찍힌 이미지로 시도해 주세요",
+      "note": "コール表の画像の失敗",
+      "zh-Hans": "未能识别歌词和Call。请换一张文字清晰的图片"
+    },
+    "chatgpt.callback.app_name": {
+      "en": "Idol Live DB",
+      "ja": "アイドルライブDB",
+      "ko": "아이돌 라이브 DB",
+      "note": "ChatGPT 連携のあとブラウザに一瞬出るページの題 (アプリ名)",
+      "zh-Hans": "偶像Live DB"
+    },
+    "chatgpt.callback.done": {
+      "en": "ChatGPT connection received",
+      "ja": "ChatGPT との連携を受け取りました",
+      "ko": "ChatGPT 연동을 확인했어요",
+      "note": "ChatGPT 連携のあとブラウザに一瞬出るページ",
+      "zh-Hans": "已收到与 ChatGPT 的连接"
+    },
+    "chatgpt.callback.failed": {
+      "en": "Connection wasn't completed",
+      "ja": "連携は完了しませんでした",
+      "ko": "연동을 완료하지 못했어요",
+      "note": "ChatGPT 連携のあとブラウザに一瞬出るページ",
+      "zh-Hans": "未能完成连接"
+    },
+    "chatgpt.callback.return": {
+      "en": "Returning to the app. You can close this page.",
+      "ja": "アプリに戻ります。この画面は閉じて大丈夫です。",
+      "ko": "앱으로 돌아가요. 이 화면은 닫아도 괜찮아요.",
+      "note": "ChatGPT 連携のあとブラウザに一瞬出るページ",
+      "zh-Hans": "即将返回应用。可以关闭此页面。"
+    },
+    "chatgpt.connect": {
+      "en": "Couldn't connect to ChatGPT",
+      "ja": "ChatGPT とつなげませんでした",
+      "ko": "ChatGPT에 연결하지 못했어요",
+      "note": "ChatGPT 連携の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能连接 ChatGPT"
+    },
+    "chatgpt.dj_failed": {
+      "en": "Couldn't put together a set",
+      "ja": "うまく組めませんでした",
+      "ko": "곡 흐름을 잘 짜지 못했어요",
+      "note": "予習 DJ の失敗",
+      "zh-Hans": "未能顺利编排"
+    },
+    "chatgpt.dj_unavailable": {
+      "en": "Can't put together a set for this show",
+      "ja": "この公演の流れは組めません",
+      "ko": "이 공연은 곡 흐름을 짤 수 없어요",
+      "note": "予習 DJ の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "无法编排此场次的流程"
+    },
+    "chatgpt.exchange": {
+      "en": "Couldn't communicate with ChatGPT",
+      "ja": "ChatGPT とのやりとりに失敗しました",
+      "ko": "ChatGPT와 주고받지 못했어요",
+      "note": "ChatGPT とのやりとりの失敗",
+      "zh-Hans": "未能与 ChatGPT 通信"
+    },
+    "chatgpt.image": {
+      "en": "Couldn't load the image",
+      "ja": "画像を読み込めませんでした",
+      "ko": "이미지를 불러오지 못했어요",
+      "note": "コール表の画像の失敗",
+      "zh-Hans": "未能加载图片"
+    },
+    "chatgpt.image_retry": {
+      "en": "Couldn't load the image. Try another image",
+      "ja": "画像を読み込めませんでした。別の画像で試してください",
+      "ko": "이미지를 불러오지 못했어요. 다른 이미지로 시도해 주세요",
+      "note": "チャットに添えた画像の失敗",
+      "zh-Hans": "未能加载图片。请换一张图片"
+    },
+    "chatgpt.listen": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't listen on 127.0.0.1: {detail}",
+      "ja": "127.0.0.1 で待ち受けできませんでした: {detail}",
+      "ko": "127.0.0.1에서 대기하지 못했어요: {detail}",
+      "note": "ChatGPT 連携のログインの戻り先を開けなかった",
+      "zh-Hans": "未能在 127.0.0.1 上监听：{detail}"
+    },
+    "chatgpt.listen_cancelled": {
+      "en": "Stopped listening",
+      "ja": "待ち受けを止めました",
+      "ko": "대기를 중단했어요",
+      "note": "ChatGPT 連携のログインの途中でやめた",
+      "zh-Hans": "已停止监听"
+    },
+    "chatgpt.no_model": {
+      "en": "No models available for this ChatGPT account",
+      "ja": "この ChatGPT アカウントで使えるモデルがありません",
+      "ko": "이 ChatGPT 계정에서 쓸 수 있는 모델이 없어요",
+      "note": "ChatGPT 連携の失敗",
+      "zh-Hans": "此 ChatGPT 账号没有可用的模型"
+    },
+    "chatgpt.not_signed_in": {
+      "en": "Not signed in to ChatGPT",
+      "ja": "ChatGPT にログインしていません",
+      "ko": "ChatGPT에 로그인하지 않았어요",
+      "note": "ChatGPT 連携の失敗",
+      "zh-Hans": "尚未登录 ChatGPT"
+    },
+    "chatgpt.random": {
+      "en": "Couldn't generate a random number",
+      "ja": "乱数を作れませんでした",
+      "ko": "난수를 만들지 못했어요",
+      "note": "ChatGPT 連携の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能生成随机数"
+    },
+    "chatgpt.search_length": {
+      "en": "Can't search with text of this length",
+      "ja": "この長さの文は探せません",
+      "ko": "이 길이의 문장으로는 찾을 수 없어요",
+      "note": "「文で探す」の失敗",
+      "zh-Hans": "无法搜索这个长度的句子"
+    },
+    "chatgpt.too_long": {
+      "en": "This chat has gotten long. Start a new chat",
+      "ja": "会話が長くなりました。新しい会話を始めてください",
+      "ko": "대화가 길어졌어요. 새 대화를 시작해 주세요",
+      "note": "チャットの失敗",
+      "zh-Hans": "对话太长了。请开始新对话"
+    },
+    "credit.save_failed": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "en": "Couldn't save the setting (HTTP {status})",
+      "ja": "設定を保存できませんでした (HTTP {status})",
+      "ko": "설정을 저장하지 못했어요 (HTTP {status})",
+      "note": "セトリに名前を載せるかの設定の失敗。status は HTTP の番号",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能保存设置（HTTP {status}）"
+    },
+    "discord.closed": {
+      "en": "Not available right now",
+      "ja": "いまは受け付けていません",
+      "ko": "지금은 받고 있지 않아요",
+      "note": "Discord 連携を止めているとき",
+      "zh-Hans": "目前暂不开放"
+    },
+    "discord.open_failed": {
+      "en": "Couldn't open the Discord page. Wait a while and try again.",
+      "ja": "Discordのページを開けませんでした。時間をおいて再試行してください。",
+      "ko": "Discord 페이지를 열지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "note": "Discord 連携の失敗",
+      "zh-Hans": "未能打开 Discord 页面。请稍后重试。"
+    },
+    "edit.save_failed": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "en": "Couldn't save ({status})",
+      "ja": "保存に失敗しました ({status})",
+      "ko": "저장하지 못했어요 ({status})",
+      "note": "編集を送れなかった理由。status は HTTP の番号",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能保存（{status}）"
+    },
+    "edit.transport": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't connect: {reason}",
+      "ja": "通信に失敗しました: {reason}",
+      "ko": "연결하지 못했어요: {reason}",
+      "note": "編集を送れなかった理由。reason は OS のエラー文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "网络连接失败：{reason}"
+    },
+    "generic": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Error: {reason}",
+      "ja": "エラー: {reason}",
+      "ko": "오류: {reason}",
+      "note": "reason は OS・同期のエラー文",
+      "zh-Hans": "错误：{reason}"
+    },
+    "image_import.bad_json": {
+      "en": "The JSON format isn't valid",
+      "ja": "JSONの形式が正しくありません",
+      "ko": "JSON 형식이 올바르지 않아요",
+      "note": "画像の一括取り込みの失敗",
+      "zh-Hans": "JSON 格式不正确"
+    },
+    "image_import.bad_url": {
+      "en": "The URL isn't valid",
+      "ja": "無効なURLです",
+      "ko": "잘못된 URL이에요",
+      "note": "画像の一括取り込みの失敗",
+      "zh-Hans": "URL 无效"
+    },
+    "image_import.clear_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't delete: {reason}",
+      "ja": "削除エラー: {reason}",
+      "ko": "삭제 오류: {reason}",
+      "note": "カスタム画像の全削除の失敗。reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "删除错误：{reason}"
+    },
+    "image_import.decode_failed": {
+      "en": "Couldn't decode image",
+      "ja": "画像デコード失敗",
+      "ko": "이미지 디코딩 실패",
+      "note": "取り込めなかった 1 件の理由",
+      "zh-Hans": "图片解码失败"
+    },
+    "image_import.download_failed": {
+      "en": "Couldn't download",
+      "ja": "取得失敗",
+      "ko": "내려받기 실패",
+      "note": "画像の一括取り込みで 1 件ずつの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "获取失败"
+    },
+    "image_import.id_missing": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "en": "{kind} ID not found",
+      "ja": "{kind} ID が見つからない",
+      "ko": "{kind} ID를 찾을 수 없음",
+      "note": "取り込めなかった 1 件の理由。kind は ブランド・ユニット・アイドル",
+      "zh-Hans": "未找到{kind} ID"
+    },
+    "image_import.item_bad_url": {
+      "en": "Invalid URL",
+      "ja": "URL が不正",
+      "ko": "잘못된 URL",
+      "note": "取り込めなかった 1 件の理由",
+      "zh-Hans": "URL 无效"
+    },
+    "image_import.resolve_failed": {
+      "en": "Couldn't match the names",
+      "ja": "名前の解決に失敗しました",
+      "ko": "이름에 맞는 항목을 찾지 못했어요",
+      "note": "画像の一括取り込みの失敗。JSON の名前をアイドルなどに結び付けられなかった",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能识别名称"
+    },
+    "like.sign_in": {
+      "en": "Sign in to like",
+      "ja": "Like するにはログインが必要です",
+      "ko": "좋아요를 누르려면 로그인해야 해요",
+      "note": "セトリの曲への Like の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "点赞需要登录"
+    },
+    "like.unauthorized": {
+      "en": "Sign in with Apple to like",
+      "ja": "Like するには Apple Sign In が必要です",
+      "ko": "좋아요를 누르려면 Apple로 로그인해야 해요",
+      "note": "セトリの曲への Like の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "点赞需要通过 Apple 登录"
+    },
+    "local_write.message": {
+      "args": [
+        {
+          "name": "action",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't complete this action: {action}. Your changes weren't saved. Try again.",
+      "ja": "{action}に失敗しました。変更は保存されていません。もう一度お試しください。",
+      "ko": "{action} 실패: 변경한 내용이 저장되지 않았어요. 다시 시도해 주세요.",
+      "note": "action は「参加の記録」「マイタグの追加」など名詞の形の操作名",
+      "zh-Hans": "{action}失败。更改未保存。请再试一次。"
+    },
+    "local_write.title": {
+      "en": "Couldn't save",
+      "ja": "保存できませんでした",
+      "ko": "저장하지 못했어요",
+      "note": "端末への書き込みの失敗の知らせの題",
+      "zh-Hans": "未能保存"
+    },
+    "lyrics.edit_line": {
+      "en": "Couldn't edit the line",
+      "ja": "行を直せませんでした",
+      "ko": "줄을 수정하지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能修改该行"
+    },
+    "lyrics.like": {
+      "en": "Couldn't send your like for this part",
+      "ja": "ここ好きを送れませんでした",
+      "ko": "‘여기 좋아’를 보내지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能发送“喜欢这句”"
+    },
+    "lyrics.load_failed": {
+      "en": "Couldn't load the lyrics",
+      "ja": "歌詞を読み込めませんでした",
+      "ko": "가사를 불러오지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能加载歌词"
+    },
+    "lyrics.load_failed_status": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "en": "Couldn't load the lyrics ({status})",
+      "ja": "歌詞を読み込めませんでした ({status})",
+      "ko": "가사를 불러오지 못했어요 ({status})",
+      "note": "歌詞・コールガイドの失敗。status は HTTP の番号",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能加载歌词（{status}）"
+    },
+    "lyrics.offline": {
+      "en": "Couldn't connect",
+      "ja": "通信できませんでした",
+      "ko": "연결하지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "无法连接网络"
+    },
+    "lyrics.parts": {
+      "en": "Couldn't save the part assignments",
+      "ja": "パート分けを保存できませんでした",
+      "ko": "파트 분배를 저장하지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能保存演唱分配"
+    },
+    "lyrics.publish": {
+      "en": "Couldn't change the visibility",
+      "ja": "公開状態を変えられませんでした",
+      "ko": "공개 상태를 바꾸지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能更改公开状态"
+    },
+    "lyrics.report": {
+      "en": "Couldn't send the report",
+      "ja": "報告を送れませんでした",
+      "ko": "신고를 보내지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能发送报告"
+    },
+    "lyrics.restore": {
+      "en": "Couldn't restore the previous version",
+      "ja": "前の版に戻せませんでした",
+      "ko": "이전 버전으로 되돌리지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能恢复到之前的版本"
+    },
+    "lyrics.structure": {
+      "en": "Couldn't change the line breaks",
+      "ja": "行の区切りを変えられませんでした",
+      "ko": "줄 나눔을 바꾸지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能更改分行"
+    },
+    "lyrics.submit": {
+      "en": "Couldn't submit the lyrics",
+      "ja": "歌詞を送信できませんでした",
+      "ko": "가사를 보내지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能发送歌词"
+    },
+    "lyrics.timing": {
+      "en": "Couldn't save the timing",
+      "ja": "タイミングを保存できませんでした",
+      "ko": "타이밍을 저장하지 못했어요",
+      "note": "歌詞・コールガイドの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能保存时间点"
+    },
+    "playlist.offline": {
+      "en": "Couldn't connect.",
+      "ja": "通信できませんでした。",
+      "ko": "연결하지 못했어요.",
+      "note": "プレイリストを公開できなかった理由",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "无法连接网络。"
+    },
+    "playlist.rate_limited": {
+      "en": "You've reached today's limit. Wait a while and try again.",
+      "ja": "今日の上限に達しました。しばらくしてからお試しください。",
+      "ko": "오늘 한도에 도달했어요. 잠시 후 다시 시도해 주세요.",
+      "note": "プレイリストを公開できなかった理由",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已达到今日上限。请过一段时间再试。"
+    },
+    "playlist.unauthorized": {
+      "en": "You need to sign in.",
+      "ja": "ログインが必要です。",
+      "ko": "로그인이 필요해요.",
+      "note": "プレイリストを公開できなかった理由",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "需要登录。"
+    },
+    "poll.unauthorized": {
+      "en": "Sign in to create a topic",
+      "ja": "お題の作成にはサインインが必要です",
+      "ko": "주제를 만들려면 로그인해야 해요",
+      "note": "お題を作れなかった理由",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "创建主题需要登录"
+    },
+    "prediction.invalid_response": {
+      "en": "Invalid response from the server",
+      "ja": "サーバーからの応答が不正です",
+      "ko": "서버 응답이 올바르지 않아요",
+      "note": "セトリ予想の投票の失敗",
+      "zh-Hans": "服务器响应无效"
+    },
+    "prediction.not_found": {
+      "en": "Not found",
+      "ja": "対象が見つかりませんでした",
+      "ko": "대상을 찾지 못했어요",
+      "note": "セトリ予想の投票の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未找到对象"
+    },
+    "prediction.offline": {
+      "en": "Couldn't connect. Try again where you have a better signal",
+      "ja": "通信に失敗しました。電波の良いところでもう一度お試しください",
+      "ko": "연결하지 못했어요. 통신이 잘되는 곳에서 다시 시도해 주세요",
+      "note": "セトリ予想の投票の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "网络连接失败。请在信号良好的地方再试一次"
+    },
+    "prediction.rate_limited": {
+      "en": "You've reached the voting limit. Try again tomorrow",
+      "ja": "投票の制限に達しました。明日またお試しください",
+      "ko": "투표 한도에 도달했어요. 내일 다시 시도해 주세요",
+      "note": "セトリ予想の投票の失敗",
+      "zh-Hans": "已达到投票上限。请明天再试"
+    },
+    "prediction.server": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "en": "Server error: {detail}",
+      "ja": "サーバーエラー: {detail}",
+      "ko": "서버 오류: {detail}",
+      "note": "セトリ予想の投票の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "服务器错误：{detail}"
+    },
+    "prediction.server_status": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "en": "Server error (HTTP {status})",
+      "ja": "サーバーエラー (HTTP {status})",
+      "ko": "서버 오류 (HTTP {status})",
+      "note": "セトリ予想の投票の失敗。status は HTTP の番号",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "服务器错误（HTTP {status}）"
+    },
+    "prediction.too_many_performers": {
+      "en": "You can predict up to 8 singers per song",
+      "ja": "1曲につき予想できるのは8人までです",
+      "ko": "한 곡에 8명까지만 예상할 수 있어요",
+      "note": "歌う人の予想の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "每首歌最多可预测8人"
+    },
+    "prediction.unauthorized": {
+      "en": "Sign in with Apple to vote",
+      "ja": "投票にはApple Sign Inが必要です",
+      "ko": "투표하려면 Apple로 로그인해야 해요",
+      "note": "セトリ予想の投票の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "投票需要通过 Apple 登录"
+    },
+    "prediction.vote_limit": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "You can vote for up to {count} song per show",
+        "other": "You can vote for up to {count} songs per show"
+      },
+      "ja": "1公演につき投票できるのは{count}曲までです",
+      "ko": "공연 하나에 {count}곡까지만 투표할 수 있어요",
+      "note": "セトリ予想の投票の失敗",
+      "zh-Hans": "每个场次最多可投{count}首"
+    },
+    "reseed.message": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't apply the latest data update. You can keep using your current data (we'll try again next time you open the app).\n(Details: {reason})",
+      "ja": "最新のデータ更新を取り込めませんでした。これまでのデータのまま使えます (次に起動したときにもう一度試します)。\n(詳細: {reason})",
+      "ko": "최신 데이터 업데이트를 가져오지 못했어요. 지금까지의 데이터로 계속 쓸 수 있어요 (다음에 앱을 열 때 다시 시도해요).\n(자세한 내용: {reason})",
+      "note": "起動のときの知らせの本文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能导入最新的数据更新。仍可使用现有数据（下次启动时会再次尝试）。\n（详情：{reason}）"
+    },
+    "sign_in.storage": {
+      "en": "This device can't save your sign-in info",
+      "ja": "この端末ではサインイン情報を保存できません",
+      "ko": "이 기기에서는 로그인 정보를 저장할 수 없어요",
+      "note": "サインインの失敗 (端末の保存先を開けない)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "此设备无法保存登录信息"
+    },
+    "snapshot.no_database": {
+      "en": "No database yet",
+      "ja": "DB がまだ無い",
+      "ko": "아직 DB가 없어요",
+      "note": "端末のデータベースを読めなかった理由 (詳細に出る)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "数据库尚不存在"
+    },
+    "snapshot.unavailable": {
+      "en": "Couldn't load the master data",
+      "ja": "マスタデータを読み込めませんでした",
+      "ko": "기본 데이터를 불러오지 못했어요",
+      "note": "端末のデータベースを読めなかったとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能加载主数据"
+    },
+    "sync.failed": {
+      "en": "Couldn't sync",
+      "ja": "同期に失敗しました",
+      "ko": "동기화하지 못했어요",
+      "note": "データの同期の失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能同步"
+    },
+    "sync.icloud_status": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't check iCloud status: {reason}",
+      "ja": "iCloud状態の確認に失敗: {reason}",
+      "ko": "iCloud 상태 확인 실패: {reason}",
+      "note": "データの同期の失敗。reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能确认 iCloud 状态：{reason}"
+    },
+    "sync.icloud_unavailable": {
+      "en": "iCloud account isn't available",
+      "ja": "iCloudアカウントが利用できません",
+      "ko": "iCloud 계정을 사용할 수 없어요",
+      "note": "データの同期の失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "iCloud 账号不可用"
+    },
+    "sync.save_date": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't save the sync time: {reason}",
+      "ja": "同期日時の保存に失敗: {reason}",
+      "ko": "동기화 시각 저장 실패: {reason}",
+      "note": "データの同期の失敗。reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能保存同步时间：{reason}"
+    },
+    "sync.schema": {
+      "args": [
+        {
+          "name": "type",
+          "type": "string"
+        }
+      ],
+      "en": "Schema setup needed: in CloudKit Dashboard, set modifiedAt on {type} to QUERYABLE + SORTABLE",
+      "ja": "スキーマ設定が必要です: CloudKit Dashboard で {type} の modifiedAt を QUERYABLE + SORTABLE に設定してください",
+      "ko": "스키마 설정이 필요해요: CloudKit Dashboard에서 {type}의 modifiedAt을 QUERYABLE + SORTABLE로 설정해 주세요",
+      "note": "データの同期の失敗 (開発者向け)。type は CloudKit のレコードの型",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "需要设置架构：请在 CloudKit Dashboard 中将 {type} 的 modifiedAt 设为 QUERYABLE + SORTABLE"
+    },
+    "sync.seed_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't load the initial data. If restarting the app doesn't fix it, try reinstalling.\n(Details: {reason})",
+      "ja": "初期データの読み込みに失敗しました。アプリを再起動しても直らない場合は再インストールをお試しください。\n(詳細: {reason})",
+      "ko": "초기 데이터를 불러오지 못했어요. 앱을 다시 시작해도 해결되지 않으면 다시 설치해 주세요.\n(자세한 내용: {reason})",
+      "note": "最初のデータの読み込みの失敗。reason は OS のエラー文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能加载初始数据。如果重新启动应用后仍未解决，请尝试重新安装。\n（详情：{reason}）"
+    },
+    "sync.step_failed": {
+      "args": [
+        {
+          "name": "name",
+          "type": "core"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't sync {name}: {reason}",
+      "ja": "{name}の同期に失敗: {reason}",
+      "ko": "{name} 동기화 실패: {reason}",
+      "note": "データの同期の失敗。name はコアが返す種類の名前、reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能同步{name}：{reason}"
+    },
+    "transfer.bad_request": {
+      "en": "Invalid data",
+      "ja": "データが不正です",
+      "ko": "데이터가 올바르지 않아요",
+      "note": "引き継ぎコードの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "数据无效"
+    },
+    "transfer.failed": {
+      "en": "Couldn't connect",
+      "ja": "通信に失敗しました",
+      "ko": "연결하지 못했어요",
+      "note": "引き継ぎコードの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "网络连接失败"
+    },
+    "transfer.failed_status": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "en": "Couldn't connect (HTTP {status})",
+      "ja": "通信に失敗しました (HTTP {status})",
+      "ko": "연결하지 못했어요 (HTTP {status})",
+      "note": "引き継ぎコードの失敗。status は HTTP の番号",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "网络连接失败（HTTP {status}）"
+    },
+    "transfer.network": {
+      "en": "A connection error occurred",
+      "ja": "通信エラーが発生しました",
+      "ko": "통신 오류가 발생했어요",
+      "note": "引き継ぎコードの失敗",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "发生网络错误"
+    },
+    "transfer.not_found": {
+      "en": "The code is invalid or has expired",
+      "ja": "コードが無効か期限切れです",
+      "ko": "코드가 잘못됐거나 만료됐어요",
+      "note": "引き継ぎコードの失敗",
+      "zh-Hans": "代码无效或已过期"
+    },
+    "transfer.rate_limited": {
+      "en": "Wait a while and try again",
+      "ja": "しばらく待ってから再試行してください",
+      "ko": "잠시 후 다시 시도해 주세요",
+      "note": "引き継ぎコードの失敗",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "请稍后重试"
+    },
+    "transfer.unauthorized": {
+      "en": "You need to sign in",
+      "ja": "ログインが必要です",
+      "ko": "로그인이 필요해요",
+      "note": "引き継ぎコードの失敗",
+      "zh-Hans": "需要登录"
+    }
+  }
+}

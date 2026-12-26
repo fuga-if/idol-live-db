@@ -42,6 +42,9 @@ import com.fugaif.imaslivedb.data.games.TierListBoard
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -180,21 +183,25 @@ class SortMakerSetupViewModel : ViewModel() {
     }
 
     fun scopeLabel(state: SortMakerSetupUiState = _uiState.value): String {
+        val separator = L10n.Sortmaker.scopeSeparator.text()
         val parts = mutableListOf<String>()
         val names = state.brands.filter { state.scope.brandIds.contains(it.id) }.map { it.shortName }
-        parts.add(if (names.isEmpty()) "全ブランド" else names.joinToString("・"))
+        parts.add(if (names.isEmpty()) L10n.Sortmaker.scopeAllBrands.text() else names.joinToString(separator))
         if (subject == SortMakerSubject.SONG) {
             if (state.scope.songType != SortMakerSongType.ANY) parts.add(state.scope.songType.label)
             if (state.pickedIdols.isNotEmpty()) {
                 parts.add(
-                    if (state.pickedIdols.size <= 2) state.pickedIdols.joinToString("・") { it.name }
-                    else "${state.pickedIdols.first().name}ほか"
+                    if (state.pickedIdols.size <= 2) state.pickedIdols.joinToString(separator) { it.name }
+                    else L10n.Sortmaker.scopeAndMore(name = state.pickedIdols.first().name).text()
                 )
             }
         }
-        val base = parts.joinToString("・") + " ${state.candidates.size}${subject.counter}"
+        val base = parts.joinToString(separator) + " ${state.candidates.size}${subject.counter}"
         if (purpose != SortMakerPurpose.SORT) return base
-        return base + "から" + state.depth.label
+        return when (state.depth) {
+            SortMakerDepth.TOP10 -> L10n.Sortmaker.scopeTop10(scope = base).text()
+            SortMakerDepth.ALL -> L10n.Sortmaker.scopeAll(scope = base).text()
+        }
     }
 
     private suspend fun reload() {
@@ -248,7 +255,7 @@ fun SortMakerSetupScreen(
         topBar = {
             TopAppBar(
                 title = { Text(if (purpose == SortMakerPurpose.SORT) subject.title else subject.tierTitle, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         },
         bottomBar = {
@@ -291,16 +298,16 @@ fun SortMakerSetupScreen(
     }
 
     ImasConfirmDestructive(
-        title = if (savedSession?.isFinished == true) "前回の結果を消して新しく始めますか？" else "前回の続きを消して最初から始めますか？",
+        title = if (savedSession?.isFinished == true) L10n.Sortmaker.setupRestartFinished.resolve() else L10n.Sortmaker.setupRestartUnfinished.resolve(),
         isPresented = confirmRestart,
         onDismiss = { confirmRestart = false },
         onConfirm = { onPlay(viewModel.start()) },
-        actionTitle = "最初から始める"
+        actionTitle = L10n.Sortmaker.setupRestart.resolve()
     )
 
     deletingBoard?.let { board ->
         ImasConfirmDestructive(
-            title = "「${board.displayTitle}」を削除しますか？",
+            title = L10n.Sortmaker.boardsDeleteConfirm(title = board.displayTitle).resolve(),
             isPresented = true,
             onDismiss = { deletingBoard = null },
             onConfirm = { AppModule.from(context).tierListStore.delete(board.id) }
@@ -339,11 +346,11 @@ private fun rememberCoroutineScopeCompat() = androidx.compose.runtime.rememberCo
 private fun Header(subject: SortMakerSubject, purpose: SortMakerPurpose) {
     ImasSetupHeader(
         icon = if (purpose == SortMakerPurpose.SORT) Icons.Filled.SwapHoriz else Icons.Filled.Layers,
-        title = if (purpose == SortMakerPurpose.SORT) "2つから好きな方を選ぶだけ" else "段に振り分けて1枚の画像に",
+        title = if (purpose == SortMakerPurpose.SORT) L10n.Sortmaker.setupSortTitle.resolve() else L10n.Sortmaker.setupTierTitle.resolve(),
         message = if (purpose == SortMakerPurpose.SORT)
-            "対戦を重ねると、あなたの${if (subject == SortMakerSubject.SONG) "好きな曲" else "好きなアイドル"}ランキングができあがります。途中でやめても続きから遊べます。"
+            (if (subject == SortMakerSubject.SONG) L10n.Sortmaker.setupSortSongsLead else L10n.Sortmaker.setupSortIdolsLead).resolve()
         else
-            "選んだ対象がぜんぶ未分類に並びます。段の数・名前・色は自由に変えられ、何枚でも端末に保存できます。"
+            L10n.Sortmaker.setupTierLead.resolve()
     )
 }
 
@@ -355,18 +362,18 @@ private fun SavedCard(s: SortMakerSession, onOpen: () -> Unit) {
     ImasCard {
         Row(horizontalArrangement = Arrangement.spacedBy(DS.sp4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
-                ImasText(if (s.isFinished) "前回の結果" else "つづきから", ImasTextRole.META)
+                ImasText(if (s.isFinished) L10n.Sortmaker.setupLastResult.resolve() else L10n.Sortmaker.setupResumeLabel.resolve(), ImasTextRole.META)
                 if (s.isFinished) {
-                    ImasText(s.topNames.firstOrNull()?.let { "1位 $it" } ?: s.scopeLabel, ImasTextRole.ROW_TITLE, maxLines = 1)
+                    ImasText(s.topNames.firstOrNull()?.let { L10n.Sortmaker.setupTopName(name = it).resolve() } ?: s.scopeLabel, ImasTextRole.ROW_TITLE, maxLines = 1)
                 } else {
-                    ImasText("${stateResult.progressPercent}% · ${stateResult.answered}戦 済み", ImasTextRole.ROW_TITLE)
+                    ImasText(L10n.Sortmaker.setupProgress(percent = stateResult.progressPercent.toInt(), count = stateResult.answered.toInt()).resolve(), ImasTextRole.ROW_TITLE)
                 }
                 ImasText(s.scopeLabel, ImasTextRole.META, maxLines = 1)
                 if (!s.isFinished) {
                     ImasProgressBar(fraction = stateResult.progressPercent.toDouble() / 100, modifier = Modifier.padding(top = DS.Space.gapTight))
                 }
             }
-            ImasButton(title = if (s.isFinished) "見る" else "再開", onClick = onOpen, role = ImasButtonRole.PRIMARY, size = ImasButtonSize.MEDIUM)
+            ImasButton(title = if (s.isFinished) L10n.Sortmaker.setupOpenResult.resolve() else L10n.Sortmaker.setupResume.resolve(), onClick = onOpen, role = ImasButtonRole.PRIMARY, size = ImasButtonSize.MEDIUM)
         }
     }
 }
@@ -376,13 +383,13 @@ private fun SavedCard(s: SortMakerSession, onOpen: () -> Unit) {
 @Composable
 private fun SavedBoardsSection(boards: List<TierListBoard>, onOpen: (TierListBoard) -> Unit, onRequestDelete: (TierListBoard) -> Unit) {
     val fmt = remember { java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.getDefault()) }
-    ImasSection(title = "保存したティアー表", count = "${boards.size}", footer = "長押しで削除できます。") {
+    ImasSection(title = L10n.Sortmaker.boardsTitle.resolve(), count = "${boards.size}", footer = L10n.Sortmaker.boardsDeleteNote.resolve()) {
         ImasCardList(style = ImasCardListStyle.PANEL) {
             boards.forEachIndexed { i, b ->
                 if (i > 0) ImasRowDivider(inset = DS.sp4)
                 ImasRow(
                     title = b.displayTitle,
-                    subtitle = "${b.placedCount} / ${b.itemIds.size} 振り分け済み · ${fmt.format(java.util.Date(b.savedAt))}",
+                    subtitle = L10n.Sortmaker.boardsSummary(placed = b.placedCount, total = b.itemIds.size, date = fmt.format(java.util.Date(b.savedAt))).resolve(),
                     trailing = ImasRowTrailing.Chevron,
                     modifier = Modifier.combinedClickable(onClick = { onOpen(b) }, onLongClick = { onRequestDelete(b) })
                 )
@@ -395,7 +402,7 @@ private fun SavedBoardsSection(boards: List<TierListBoard>, onOpen: (TierListBoa
 
 @Composable
 private fun BrandSection(state: SortMakerSetupUiState, onChange: (Set<String>) -> Unit) {
-    Section(title = "ブランド", note = "複数選択可 · 空=全ブランド") {
+    Section(title = L10n.Sortmaker.setupBrands.resolve(), note = L10n.Sortmaker.setupBrandsNote.resolve()) {
         ImasBrandPicker(
             brands = state.brands,
             selection = state.scope.brandIds,
@@ -414,7 +421,7 @@ private fun SongSection(
     onOpenIdolPicker: () -> Unit,
     onClearIdols: () -> Unit
 ) {
-    Section(title = "曲の種類", note = null) {
+    Section(title = L10n.Sortmaker.setupType.resolve(), note = null) {
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp5)) {
             val options = SortMakerSongType.entries.toList()
             ImasSegmented(
@@ -424,15 +431,15 @@ private fun SongSection(
             )
 
             ImasNavRow(
-                title = "歌っているアイドルで絞る",
-                subtitle = if (state.scope.idolIds.isEmpty()) "指定なし" else state.pickedIdols.joinToString("、") { it.name },
+                title = L10n.Sortmaker.setupBySinger.resolve(),
+                subtitle = if (state.scope.idolIds.isEmpty()) L10n.Sortmaker.setupSingerNone.resolve() else state.pickedIdols.joinToString("、") { it.name },
                 onClick = onOpenIdolPicker
             )
             if (state.scope.idolIds.isNotEmpty()) {
-                ImasButton(title = "アイドルの指定を外す", onClick = onClearIdols, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
+                ImasButton(title = L10n.Sortmaker.setupSingerClear.resolve(), onClick = onClearIdols, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
             }
 
-            ImasToggleRow(title = "リミックス・別バージョンも入れる", isOn = state.scope.includeRemixes, onCheckedChange = onRemixesChange)
+            ImasToggleRow(title = L10n.Sortmaker.setupRemixes.resolve(), isOn = state.scope.includeRemixes, onCheckedChange = onRemixesChange)
         }
     }
 }
@@ -442,8 +449,8 @@ private fun SongSection(
 @Composable
 private fun DepthSection(depth: SortMakerDepth, onChange: (SortMakerDepth) -> Unit) {
     Section(
-        title = "決める順位",
-        note = if (depth == SortMakerDepth.TOP10) "上位だけ決めるので対戦が少なく済みます" else "全部に順位をつけます"
+        title = L10n.Sortmaker.setupDepth.resolve(),
+        note = if (depth == SortMakerDepth.TOP10) L10n.Sortmaker.setupDepthTopNote.resolve() else L10n.Sortmaker.setupDepthAllNote.resolve()
     ) {
         val options = SortMakerDepth.entries.toList()
         ImasSegmented(
@@ -460,9 +467,9 @@ private fun DepthSection(depth: SortMakerDepth, onChange: (SortMakerDepth) -> Un
 private fun Summary(state: SortMakerSetupUiState, subject: SortMakerSubject, purpose: SortMakerPurpose) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.note)) {
         ImasStatGrid(columns = if (purpose == SortMakerPurpose.SORT) 2 else 1) {
-            ImasStatTile(icon = null, value = if (state.isLoading) "…" else "${state.candidates.size}", label = "対象", unit = subject.counter)
+            ImasStatTile(icon = null, value = if (state.isLoading) "…" else "${state.candidates.size}", label = L10n.Sortmaker.setupTarget.resolve(), unit = subject.counter)
             if (purpose == SortMakerPurpose.SORT) {
-                ImasStatTile(icon = null, value = if (state.isLoading) "…" else "約${state.estimate}", label = "対戦の目安", unit = "戦")
+                ImasStatTile(icon = null, value = if (state.isLoading) "…" else L10n.Sortmaker.setupAbout(number = state.estimate).resolve(), label = L10n.Sortmaker.setupBattles.resolve(), unit = L10n.Sortmaker.unitBattles.resolve())
             }
         }
         val hint = hintFor(state, subject, purpose)
@@ -474,15 +481,16 @@ private fun Summary(state: SortMakerSetupUiState, subject: SortMakerSubject, pur
 
 /** 対戦が長すぎる / 少なすぎるときのひとこと。 */
 private fun hintFor(state: SortMakerSetupUiState, subject: SortMakerSubject, purpose: SortMakerPurpose): String? {
-    if (state.candidates.size < 2) return "2${subject.counter}以上になるように絞り込みをゆるめてください。"
+    if (state.candidates.size < 2) return L10n.Sortmaker.setupTooFew(unit = subject.counter).text()
     if (purpose == SortMakerPurpose.TIER) {
-        return if (state.candidates.size > 200) "未分類は名前で絞り込めるので、全${subject.counter}からでも探して振り分けられます。" else null
+        if (state.candidates.size <= 200) return null
+        return (if (subject == SortMakerSubject.SONG) L10n.Sortmaker.setupManySongs else L10n.Sortmaker.setupManyIdols).text()
     }
     if (state.estimate > 600) {
         return if (state.depth == SortMakerDepth.ALL) {
-            "かなり長くなります。ブランドを絞るか「ベスト10」がおすすめです。途中保存されるので少しずつでも大丈夫です。"
+            L10n.Sortmaker.setupVeryLong.text()
         } else {
-            "長めです。途中保存されるので、少しずつ進めても大丈夫です。"
+            L10n.Sortmaker.setupLong.text()
         }
     }
     return null
@@ -493,7 +501,7 @@ private fun hintFor(state: SortMakerSetupUiState, subject: SortMakerSubject, pur
 @Composable
 private fun StartBar(canStart: Boolean, purpose: SortMakerPurpose, onStart: () -> Unit) {
     ImasButton(
-        title = if (purpose == SortMakerPurpose.SORT) "はじめる" else "ティアー表をつくる",
+        title = if (purpose == SortMakerPurpose.SORT) L10n.Sortmaker.setupStart.resolve() else L10n.Sortmaker.setupStartTier.resolve(),
         onClick = onStart,
         role = ImasButtonRole.PRIMARY,
         size = ImasButtonSize.LARGE,

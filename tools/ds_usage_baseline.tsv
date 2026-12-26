@@ -7,7 +7,6 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/components/SongR
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/MasterEditForm.kt	3
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/SetlistEditHistorySheet.kt	1
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/SetlistPredictionSection.kt	58
-ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/SetlistScreen.kt	37
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/UserMarkBar.kt	2
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/VenuePickerSheet.kt	1
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/filtered/FilteredSongsScreen.kt	1

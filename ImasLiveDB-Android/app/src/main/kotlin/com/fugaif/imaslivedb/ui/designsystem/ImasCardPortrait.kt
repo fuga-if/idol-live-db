@@ -82,6 +82,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.graphicsLayer
 import coil3.compose.SubcomposeAsyncImage
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.ImasType
@@ -115,7 +118,7 @@ import org.json.JSONObject
 fun ImasCardPortrait(
     url: String?,
     modifier: Modifier = Modifier,
-    label: String = "名刺の写真",
+    label: String = L10n.Design.cardPhotoA11y.resolve(),
     frame: ImasPortraitCrop.Frame = ImasPortraitCrop.Frame.CARD,
     round: Boolean = false
 ) {
@@ -154,7 +157,7 @@ fun ImasCardPortraitThumbnail(
     modifier: Modifier = Modifier,
     frame: ImasPortraitCrop.Frame = ImasPortraitCrop.Frame.CARD,
     round: Boolean = false,
-    label: String = "名刺の写真"
+    label: String = L10n.Design.cardPhotoA11y.resolve()
 ) {
     val width = with(LocalDensity.current) { 60.sp.toDp() }
     ImasCardPortrait(url = url, modifier = modifier.width(width), label = label, frame = frame, round = round)
@@ -262,10 +265,10 @@ fun ImasPortraitCropper(
                 .imasSurfaceEdge(shape)
                 .clip(shape)
                 .semantics {
-                    contentDescription = "名刺の写真の位置。引いて動かし、2 本の指で広げます"
+                    contentDescription = L10n.Design.cardPhotoPositionGuideA11y.text()
                     customActions = listOf(
-                        CustomAccessibilityAction("広げる") { change(current.copy(zoom = current.zoom + 0.25f).clamped(pxW, pxH, frame)); true },
-                        CustomAccessibilityAction("縮める") { change(current.copy(zoom = current.zoom - 0.25f).clamped(pxW, pxH, frame)); true }
+                        CustomAccessibilityAction(L10n.Design.cardPhotoZoomInA11y.text()) { change(current.copy(zoom = current.zoom + 0.25f).clamped(pxW, pxH, frame)); true },
+                        CustomAccessibilityAction(L10n.Design.cardPhotoZoomOutA11y.text()) { change(current.copy(zoom = current.zoom - 0.25f).clamped(pxW, pxH, frame)); true }
                     )
                 }
                 .pointerInput(image) {
@@ -397,7 +400,7 @@ fun ImasCardDesignPicker(
             onDragCancel = { scope.launch { pager.animateScrollToPage(pager.currentPage) } }
         )
     }
-    BoxWithConstraints(modifier.fillMaxWidth().then(swipe).semantics { contentDescription = "名刺のデザイン" }) {
+    BoxWithConstraints(modifier.fillMaxWidth().then(swipe).semantics { contentDescription = L10n.Design.cardDesignA11y.text() }) {
         val inset = ((maxWidth - tileWidth) / 2).coerceAtLeast(0.dp)
         HorizontalPager(
             state = pager,
@@ -601,7 +604,7 @@ private fun DesignLook(option: ImasCardDesignOption, name: String, accent: Color
                     verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight, Alignment.CenterVertically)
                 ) {
                     Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, tint = DS.ink2)
-                    Text("画像を選ぶ", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                    Text(L10n.Design.cardPickImage.resolve(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
                 }
             }
         }
@@ -675,10 +678,10 @@ fun ImasCornerAdjuster(
                             }
                         }
                         .semantics {
-                            contentDescription = "${CORNER_NAMES[index]}の角"
+                            contentDescription = L10n.Design.cornerA11y(corner = CORNER_NAMES[index]).text()
                             customActions = listOf(
-                                CustomAccessibilityAction("内側へ寄せる") { nudge(true); true },
-                                CustomAccessibilityAction("外へ広げる") { nudge(false); true }
+                                CustomAccessibilityAction(L10n.Design.cornerNudgeInA11y.text()) { nudge(true); true },
+                                CustomAccessibilityAction(L10n.Design.cornerNudgeOutA11y.text()) { nudge(false); true }
                             )
                         }
                 )
@@ -687,4 +690,4 @@ fun ImasCornerAdjuster(
     }
 }
 
-private val CORNER_NAMES = listOf("左上", "右上", "右下", "左下")
+private val CORNER_NAMES: List<String> get() = listOf(L10n.Design.cornerTopLeft.text(), L10n.Design.cornerTopRight.text(), L10n.Design.cornerBottomRight.text(), L10n.Design.cornerBottomLeft.text())

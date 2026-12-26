@@ -23,7 +23,7 @@
 
 use crate::domain::snapshot::{
     Anniversary, Brand, Costume, CostumeWear, Creator, Event, EventRelease, Idol, IdolVoiceActor,
-    SetlistItem, Show, ShowArchiveRow, Snapshot, Song, Staff, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
+    SetlistItem, Show, ShowArchiveRow, Snapshot, Song, SongStreamRow, Staff, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
 };
 use crate::domain::ticket_sales::ticket_sale_kind_from_raw;
 use rusqlite::{Connection, OpenFlags};
@@ -33,6 +33,15 @@ use crate::domain::snapshot_build::{self, RawTables};
 /// DB から `Snapshot` を組む。索引構築は `domain::snapshot_build` が持つ。
 pub fn load_snapshot(db_path: &str) -> Result<Snapshot, String> {
     Ok(snapshot_build::build(load_raw_tables(db_path)?))
+}
+
+/// 名前を表示する言語の表記にした `Snapshot` を組む。訳の表が無い言語では [`load_snapshot`] と同じ。
+pub fn load_snapshot_in(db_path: &str, language: &str) -> Result<Snapshot, String> {
+    let mut raw = load_raw_tables(db_path)?;
+    let originals = crate::domain::name_translations::translate_names(&mut raw, language);
+    let mut snap = snapshot_build::build(raw);
+    crate::domain::name_translations::add_original_spellings(&mut snap, originals);
+    Ok(snap)
 }
 
 /// DB から生テーブルだけを読む。
@@ -97,6 +106,7 @@ pub fn load_raw_tables(db_path: &str) -> Result<RawTables, String> {
 
     let ticket_sales = load_ticket_sales(&conn, &event_index_by_id)?;
     let show_archives = load_show_archives(&conn, &show_index_by_id)?;
+    let song_streams = load_song_streams(&conn, &song_index_by_id)?;
     let idol_facets = load_idol_facets(&conn)?;
     let idol_hairstyles = load_idol_hairstyles(&conn)?;
 
@@ -131,6 +141,7 @@ pub fn load_raw_tables(db_path: &str) -> Result<RawTables, String> {
         costume_wears,
         ticket_sales,
         show_archives,
+        song_streams,
         idol_facets,
         idol_hairstyles,
         song_artists,
@@ -928,6 +939,49 @@ fn load_ticket_sales(
 
 /// 配信のアーカイブ期間 (`show_tickets` の期間の入った行だけ)。表や列が無い DB
 /// (期間の列を足す前の端末 DB) では空を返す。宙に浮いた show_id の行は捨てる。
+/// song_streams (曲がサブスク・ストアにあるか) をロードする。表が無い DB (この移行より前の
+/// Documents DB) では空。宙に浮いた song_id の行は落とす。
+fn load_song_streams(
+    conn: &Connection,
+    song_index_by_id: &HashMap<String, u32>,
+) -> Result<Vec<SongStreamRow>, String> {
+    if !table_exists(conn, "song_streams")? {
+        return Ok(Vec::new());
+    }
+    let mut stmt = conn
+        .prepare(
+            "SELECT song_id, service, service_id, available, checked_at
+             FROM song_streams ORDER BY song_id, service",
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Option<String>>(2)?,
+                r.get::<_, Option<i64>>(3)?,
+                r.get::<_, Option<String>>(4)?,
+            ))
+        })
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(song_id, service, service_id, available, checked_at)| {
+            let &song = song_index_by_id.get(&song_id)?;
+            Some(SongStreamRow {
+                song,
+                service,
+                service_id: service_id.filter(|v| !v.is_empty()),
+                available: available.unwrap_or(0) != 0,
+                checked_at: checked_at.unwrap_or_default(),
+            })
+        })
+        .collect())
+}
+
 fn load_show_archives(
     conn: &Connection,
     show_index_by_id: &HashMap<String, u32>,

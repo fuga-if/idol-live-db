@@ -42,6 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.community.CommunityApi
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.NameFilterField
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
@@ -64,7 +67,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 
-private val SORT_OPTIONS = listOf("popular" to "人気", "recent" to "新着", "name" to "名前")
+private val SORT_OPTIONS get() = listOf("popular" to L10n.Tags.listSortPopular.text(), "recent" to L10n.Tags.listSortRecent.text(), "name" to L10n.Tags.listSortName.text())
 
 /** タグ一覧。iOS TagListView の移植 (人気/新着/名前順 + カテゴリ絞り込み + 新規作成)。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,10 +91,10 @@ fun TagListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("タグ") },
+                title = { Text(L10n.Tags.listTitle.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 },
                 actions = {
@@ -100,12 +103,12 @@ fun TagListScreen(
                     if (articleNavigator != null) {
                         ImasToolbarButton(
                             icon = Icons.AutoMirrored.Outlined.MenuBook,
-                            label = "用語辞典",
+                            label = L10n.Articles.glossaryTitle.resolve(),
                             onClick = { articleNavigator.openGlossary() }
                         )
                     }
                     Box {
-                        ImasToolbarButton(icon = Icons.Filled.Sort, label = "並び順", onClick = { showSortMenu = true })
+                        ImasToolbarButton(icon = Icons.Filled.Sort, label = L10n.Tags.listSort.resolve(), onClick = { showSortMenu = true })
                         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
                             SORT_OPTIONS.forEach { (value, label) ->
                                 DropdownMenuItem(text = { Text(label, color = DS.ink) }, onClick = {
@@ -118,7 +121,7 @@ fun TagListScreen(
                     Box {
                         ImasToolbarButton(
                             icon = Icons.Filled.FilterList,
-                            label = "カテゴリで絞り込み",
+                            label = L10n.Tags.listFilterCategory.resolve(),
                             badge = uiState.activeFilterCount,
                             onClick = { showCategoryMenu = true }
                         )
@@ -131,7 +134,7 @@ fun TagListScreen(
                             }
                         }
                     }
-                    ImasToolbarButton(icon = Icons.Filled.Add, label = "新規タグ作成", onClick = { showCreateSheet = true })
+                    ImasToolbarButton(icon = Icons.Filled.Add, label = L10n.Tags.createTitle.resolve(), onClick = { showCreateSheet = true })
                 }
             )
         }
@@ -139,7 +142,7 @@ fun TagListScreen(
         ImasListBackdrop(modifier = Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
                 NameFilterField(
-                    prompt = "タグ名で絞り込み",
+                    prompt = L10n.Tags.listNameFilter.resolve(),
                     value = uiState.nameFilter,
                     onValueChange = { viewModel.setNameFilter(it) }
                 )
@@ -162,11 +165,11 @@ fun TagListScreen(
                     empty = {
                         // 「まだ 1 つも無い」と「絞り込んで 0 件」を言い分ける。
                         if (uiState.nameFilter.isEmpty()) {
-                            ImasEmptyState(icon = Icons.Filled.Sell, title = "タグはまだありません")
+                            ImasEmptyState(icon = Icons.Filled.Sell, title = L10n.Tags.listEmptyTitle.resolve())
                         } else {
                             ImasEmptyState(
                                 ImasEmptyStateKind.NO_RESULTS,
-                                title = "「${uiState.nameFilter}」に一致するタグがありません"
+                                title = L10n.Tags.listNoMatchMessage(query = uiState.nameFilter).resolve()
                             )
                         }
                     }
@@ -235,12 +238,12 @@ private fun TagListRow(tag: CommunityApi.CommunityTag, rank: Int?, onClick: () -
                         ImasBadge(tagCategoryLabel(tag.category), kind = ImasBadgeKind.NEUTRAL)
                     }
                     if (tag.totalUses > 0) {
-                        Text("${tag.totalUses}曲", style = ImasTextRole.META.style, color = ImasTextRole.META.color)
+                        Text(L10n.Tags.filterUses(n = tag.totalUses).resolve(), style = ImasTextRole.META.style, color = ImasTextRole.META.color)
                     }
                 }
             },
             density = ImasRowDensity.COMPACT,
-            titleAccessibilityLabel = "タグ: ${tag.name}"
+            titleAccessibilityLabel = L10n.Tags.listRowA11y(name = tag.name).resolve()
         )
     }
 }

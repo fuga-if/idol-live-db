@@ -87,7 +87,13 @@ KIND_TABLES = {
     # (唯一の正は imas-core/src/domain/idol_facets.rs)。運用は docs/ARCHITECTURE-facets.md。
     "idol_facets": ["idol_facets"],
     "idol_hairstyles": ["idol_hairstyles"],
+    # 曲がサブスク・ストアで聴ける (買える) か。1 曲 1 サービス 1 行 (主キー (service, song_id))。
+    # fixes は id 列で 1 行を直す口なので、行を作り・置き換えるこの表は別の種類にしている。
+    # 作るのは tools/fill_streamable.py。判定の規則は imas-core domain/song_streams.rs。
+    "song_streams": ["song_streams"],
 }
+# song_streams.service に書ける値。itunes は「買える」でサブスクには数えない。
+SONG_STREAM_SERVICES = {"apple_music", "itunes", "spotify", "youtube_music", "amazon_music", "line_music"}
 # data/fixes/ で既存レコードを UPDATE 可能なテーブル (id 列を持つ事実情報のみ)
 ALLOWED_FIX_TABLES = {
     "idols", "songs", "events", "shows", "units", "brands", "venues", "venue_names", "creators",
@@ -818,6 +824,28 @@ def validate(conn):
             problems.append(f"idol_hairstyles: {idol_id} の is_main が {mains} 個 (ちょうど 1 個。"
                             "最初の髪型は is_main: true、付け替えは set_main)")
 
+    # サブスク・ストアの記録 (data/song_streams/)。曲が在ること・サービス名・0/1・日付だけを見る。
+    for path, data in load("song_streams"):
+        seen_streams = set()
+        for i, r in enumerate(data.get("song_streams", [])):
+            tag = f"song_streams/{path.name}[{i}]"
+            song_id, service = r.get("song_id"), r.get("service")
+            if not song_id or not exists(conn, "songs", song_id):
+                problems.append(f"{tag}: song_id '{song_id}' が songs に無い")
+            if service not in SONG_STREAM_SERVICES:
+                problems.append(f"{tag}: service '{service}' は未知 (許可: {sorted(SONG_STREAM_SERVICES)})")
+            if r.get("available") not in (0, 1, True, False):
+                problems.append(f"{tag}: available は 0 / 1")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("checked_at") or "")):
+                problems.append(f"{tag}: checked_at は YYYY-MM-DD")
+            sid = r.get("service_id")
+            if sid is not None and not isinstance(sid, str):
+                problems.append(f"{tag}: service_id は文字列")
+            key = (service, song_id)
+            if key in seen_streams:
+                problems.append(f"{tag}: 同じ曲・サービスが 2 行ある ({song_id} / {service})")
+            seen_streams.add(key)
+
     # 修正 (data/fixes/): 既存レコードのフィールド UPDATE
     for path, data in load("fixes"):
         for i, fx in enumerate(data.get("fixes", [])):
@@ -1174,6 +1202,17 @@ def apply_all(conn):
             affected["ticket_sales"].add(event_id)
         print(f"  ✓ ticket_sales/{path.name}: {len(data['ticket_sales'])} 件")
 
+    for path, data in load("song_streams"):
+        for r in data["song_streams"]:
+            # 確かめ直した結果で置き換える (主キー (service, song_id) で 1 行)。
+            conn.execute(
+                "INSERT OR REPLACE INTO song_streams (song_id, service, service_id, available, checked_at)"
+                " VALUES (?,?,?,?,?)",
+                (r["song_id"], r["service"], r.get("service_id"), int(bool(r["available"])), r["checked_at"]),
+            )
+            affected["song_streams"].add(r["song_id"])
+        print(f"  ✓ song_streams/{path.name}: {len(data['song_streams'])} 件")
+
     for path, data in load("fixes"):
         for fx in data["fixes"]:
             table, rid, fields = fx["table"], fx["id"], fx.get("fields") or {}
@@ -1337,6 +1376,14 @@ def main():
     if not args.apply:
         print("\n(--check のみ。投入するには --apply)")
         return
+
+    if load("song_streams") and not table_exists(conn, "song_streams"):
+        print(
+            "\n✗ song_streams 表が master.sqlite に無い (imas-core 側の DDL がこの master.sqlite に"
+            " まだ無い)。db/master.sql の CREATE TABLE song_streams を当ててから流してください。",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     if load("ticket_sales") and not table_exists(conn, "ticket_sales"):
         # imas-core 側の DDL (db/master.sql の ticket_sales 表) がまだこの master.sqlite に

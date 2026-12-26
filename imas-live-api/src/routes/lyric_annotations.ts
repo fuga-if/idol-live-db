@@ -10,14 +10,18 @@
 // ページは song_id の昇順で `after` の次から。`next` が null なら最後のページ。
 // キャッシュキーは URL なので、ページごとにエッジに載る (max-age=600)。
 
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 
 export const ANNOTATIONS_DEFAULT_LIMIT = 1000;
 export const ANNOTATIONS_MAX_LIMIT = 2000;
 
-export async function handleLyricAnnotations(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json, error } = ctx;
-  if (path !== "/lyrics/annotations" || request.method !== "GET") return null;
+export const lyricAnnotationsRoutes: readonly Route[] = [
+  { method: "GET", path: "/lyrics/annotations", handler: (ctx) => handleLyricAnnotations(ctx) },
+];
+
+async function handleLyricAnnotations(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
 
   const after = url.searchParams.get("after") ?? "";
   if (after.length > 200) return error("after too long", 400);

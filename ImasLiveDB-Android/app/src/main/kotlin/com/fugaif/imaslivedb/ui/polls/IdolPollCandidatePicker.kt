@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items as lazyColumnItems
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -23,6 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.BrandFilterChips
 import com.fugaif.imaslivedb.ui.components.BrandFilterItem
 import com.fugaif.imaslivedb.ui.components.ImasIdolCell
@@ -97,7 +103,7 @@ fun IdolPollCandidatePicker(
     restrictedBrandIds: Set<String>? = null,
     /** ちょうどこの人数を選ぶ (ペアの投票は 2、主役は 1)。決まった人数のときは、その人数になるまで「決定」を押せない。 */
     exactCount: Int? = null,
-    title: String = "出演者を選択",
+    title: String = L10n.Polls.pickIdols.resolve(),
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: IdolPickerViewModel = viewModel()
@@ -139,6 +145,15 @@ fun IdolPollCandidatePicker(
             if (list.isEmpty()) null else brand to list
         }
     }
+    // 絞り込み (ブランド・語) を変えたら一覧の先頭へ戻す (iOS IdolPickerView と同じ)。
+    // 下の方までスクロールしてから 1 ブランドに絞ると、残った位置から中身の端だけが見える。
+    val gridState = rememberLazyGridState()
+    val listState = rememberLazyListState()
+    LaunchedEffect(selectedBrandId, query.trim()) {
+        if (displayMode == PickerDisplayMode.GRID) gridState.scrollToItem(0) else listState.scrollToItem(0)
+    }
+    // 決まった人数を選び切ったら、残りは押しても入らないので薄くする (iOS IdolPickerView と同じ)。
+    val isFull = exactCount != null && selection.size >= exactCount
     val newlyAddedCount = (selection - alreadySelected).size
     val overRemaining = newlyAddedCount > remaining
 
@@ -171,7 +186,7 @@ fun IdolPollCandidatePicker(
             Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
                 ImasIconButton(
                     icon = if (displayMode == PickerDisplayMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                    label = if (displayMode == PickerDisplayMode.GRID) "リスト表示" else "グリッド表示",
+                    label = if (displayMode == PickerDisplayMode.GRID) L10n.Units.listViewModeListA11y.resolve() else L10n.Units.listViewModeGridA11y.resolve(),
                     size = ImasIconButtonSize.SMALL,
                     style = ImasIconButtonStyle.PLAIN,
                     onClick = {
@@ -190,7 +205,7 @@ fun IdolPollCandidatePicker(
             }
 
             ImasSearchField(
-                prompt = "アイドル名 / CV名で検索",
+                prompt = L10n.Components.idolPickerSearchPrompt.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -199,7 +214,7 @@ fun IdolPollCandidatePicker(
             if (overRemaining) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "残り${remaining}人まで選べます (現在+${newlyAddedCount}人)",
+                    message = L10n.Polls.pickRemainingPeople(remaining = remaining, added = newlyAddedCount).resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
                 )
             }
@@ -209,6 +224,7 @@ fun IdolPollCandidatePicker(
             } else if (displayMode == PickerDisplayMode.GRID) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(4),
+                    state = gridState,
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = DS.Space.gap),
                     contentPadding = PaddingValues(vertical = DS.Space.gap)
                 ) {
@@ -221,13 +237,15 @@ fun IdolPollCandidatePicker(
                                 idol = idol,
                                 isPick = false,
                                 isSelected = selection.contains(idol.id),
-                                modifier = Modifier.padding(DS.Space.gapTight).imasPress { toggle(idol) }
+                                modifier = Modifier
+                                    .alpha(if (isFull && !selection.contains(idol.id)) 0.4f else 1f)
+                                    .padding(DS.Space.gapTight).imasPress { toggle(idol) }
                             )
                         }
                     }
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), state = listState) {
                     grouped.forEach { (brand, idols) ->
                         item(key = "h_${brand.id}") {
                             ImasSectionHeader(
@@ -241,6 +259,7 @@ fun IdolPollCandidatePicker(
                                 title = idol.name,
                                 isSelected = selection.contains(idol.id),
                                 onClick = { toggle(idol) },
+                                modifier = Modifier.alpha(if (isFull && !selection.contains(idol.id)) 0.4f else 1f),
                                 leading = ImasRowLeading.Avatar(label = idol.shortName, seed = idol.color, brand = idol.brandId, entityId = idol.id),
                                 seed = idol.color
                             )

@@ -106,17 +106,20 @@ describe("IP 枠の読み書き行数 (api_rate_limits の文だけ)", () => {
     const headers = withAuth ? await bearer(UID) : {};
     for (const id of ["a", "b", "c", "d"]) await seedSong(`${kind}_${id}`);
 
+    // 枠は分と日を 1 つの batch で取る (rate_limit.ts の reserveIpRateLimit)。読んでから足す形だった
+    // ときと比べて、書く行数は同じ。読む行数は、分・日とも行があるとき (いちばん多い) は同じで、
+    // それ以外は 1 行多い (分の行を取る文の中で日の行を読むため)。
     // その日の最初: 分・日とも行が無い。
-    expect(await rateUsage(`/songs/${kind}_a/${kind}`, headers)).toMatchObject({ read: 0, written: 6 });
+    expect(await rateUsage(`/songs/${kind}_a/${kind}`, headers)).toMatchObject({ read: 1, written: 6 });
     // 分をまたいだ 2 回目 (たまに開く人): 日の行だけある。
     await exec("DELETE FROM api_rate_limits WHERE minute_bucket = ?", minuteBucket());
-    expect(await rateUsage(`/songs/${kind}_b/${kind}`, headers)).toMatchObject({ read: 2, written: 4 });
+    expect(await rateUsage(`/songs/${kind}_b/${kind}`, headers)).toMatchObject({ read: 3, written: 4 });
     // 同じ分の続けての要求: 分・日とも行がある。
     expect(await rateUsage(`/songs/${kind}_c/${kind}`, headers)).toMatchObject({ read: 4, written: 2 });
     // 日の上限: 数えずに断る (単体は 429、束ねは歌詞だけ外す)。
     await exec("UPDATE api_rate_limits SET count = ? WHERE minute_bucket = ?", LYRICS_IP_LIMITS.perDay, dayBucket());
     await exec("DELETE FROM api_rate_limits WHERE minute_bucket = ?", minuteBucket());
     expect(await rateUsage(`/songs/${kind}_d/${kind}`, headers))
-      .toMatchObject({ status: kind === "lyrics" ? 429 : 200, read: 1, written: 0 });
+      .toMatchObject({ status: kind === "lyrics" ? 429 : 200, read: 2, written: 0 });
   });
 });

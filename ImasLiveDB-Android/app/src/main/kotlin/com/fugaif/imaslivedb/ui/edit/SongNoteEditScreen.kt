@@ -11,6 +11,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.edit.EditApi
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import kotlinx.coroutines.launch
 
 /** サーバの上限 (`master_validators.ts` の Song.note) と揃える。 */
@@ -26,6 +28,17 @@ private const val NOTE_MAX_LENGTH = 200
  */
 @Composable
 fun SongNoteEditScreen(
+    song: Song,
+    onDismiss: () -> Unit,
+    onSaved: () -> Unit
+) {
+    // 補足も訳して出しているので、直すのは DB の文にする。
+    val master = rememberMasterRow(song, song.id) { db, id -> db.songDao().masterSong(id) } ?: return
+    SongNoteEditForm(master, onDismiss, onSaved)
+}
+
+@Composable
+private fun SongNoteEditForm(
     song: Song,
     onDismiss: () -> Unit,
     onSaved: () -> Unit
@@ -84,25 +97,25 @@ fun SongNoteEditScreen(
     }
 
     MasterEditScaffold(
-        title = if (song.note == null) "補足を書く" else "補足を直す",
+        title = if (song.note == null) L10n.Songs.noteWrite.resolve() else L10n.Songs.noteFix.resolve(),
         canSave = !isUnchanged && !isTooLong,
         isSaving = isSaving,
         onCancel = onDismiss,
         onSave = { submit() }
     ) {
-        EditSection("補足", footer = "由来や位置づけを 1 文で。曲詳細の曲名の下に表示されます。") {
+        EditSection(L10n.Songs.note.resolve(), footer = L10n.Songs.noteFooter.resolve()) {
             EditTextField(
-                "例: ミリシタ 1 周年記念楽曲", note, { note = it },
+                L10n.Songs.noteExample.resolve(), note, { note = it },
                 singleLine = false, minLines = 2,
                 isError = isTooLong,
                 supportingText = "${trimmedNote.length}/$NOTE_MAX_LENGTH"
             )
         }
         EditSection(
-            "出典",
-            footer = "公式の告知や CD のクレジットなど、確かめられるものを書いてください。確認の目安にします。"
+            L10n.Songs.source.resolve(),
+            footer = L10n.Songs.sourceFooter.resolve()
         ) {
-            EditTextField("公式サイトの URL など", source, { source = it }, singleLine = false)
+            EditTextField(L10n.Songs.sourcePrompt.resolve(), source, { source = it }, singleLine = false)
         }
     }
 

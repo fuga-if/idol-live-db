@@ -3,7 +3,10 @@
 // bad は通報と同じもの (2026-12-07 fuga「低評価と通報同じ」)。poll_reports に reason='bad' で入る。
 // コメントの通報 (poll_comments.ts) と同じ作り (docs/POLL-REPORTS.md)。
 //   - サインインした人だけ。1 アカウント 1 お題 1 件 (重ねて押しても数えない)。自分のお題には付けられない。
-//   - bad (通報) 3 人で自動で hidden にする。一覧・Web・結果の知らせから消え、投票もできなくなる。
+//   - bad (通報) が 3 件以上で、投票した人数の 10% 以上になったら自動で hidden にする
+//     (2026-12-25 fuga「お題をGoodすることあまりない　ので　すでにある投票数とBad数の比率にしようか」)。good は数えない。
+//     割るのは票数でなく人数。1 人で 3 票まで入れられるので、1 人 1 件の bad と単位を揃える。
+//     一覧・Web・結果の知らせから消え、投票もできなくなる。
 //     詳細は立てた本人と運営にだけ見える (アプリは「隠しています」の帯を出す)。
 //   - good は数を表に出さない。運営にだけ詳細で件数を返す。good と bad はどちらか片方。
 //   - bad のたびに Discord の運営チャンネルへ知らせる。戻す・消すのは PUT /admin/polls/:id。
@@ -17,11 +20,25 @@ import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
+import { awardPoints } from "../points";
 
-/** この人数の bad (通報) で自動で隠す (コメントと同じ)。 */
+/** 自動で隠すのに要る bad の最低の件数。投票した人が少ないお題は、割合によらずこの件数で隠す。 */
 export const POLL_AUTO_HIDE_REPORTS = 3;
+/** 自動で隠すのに要る、投票した人数に対する bad の割合 (%)。 */
+export const POLL_AUTO_HIDE_PERCENT = 10;
+
+/** 隠すのに要る bad の件数 (3 件か、投票した人数の 10% を切り上げた数の、多いほう)。 */
+export function pollAutoHideThreshold(voters: number): number {
+  return Math.max(POLL_AUTO_HIDE_REPORTS, Math.ceil((voters * POLL_AUTO_HIDE_PERCENT) / 100));
+}
+
+/** bad (運営が最後に見たあとの分) と投票した人数から、自動で隠すかを決める。 */
+export function shouldAutoHidePoll(c: { bad: number; voters: number }): boolean {
+  return c.bad >= pollAutoHideThreshold(c.voters);
+}
 /** 理由つきの通報の値 (開発版の旧画面)。アプリの Bad ボタンは POLL_BAD_REASON。 */
 export const POLL_REPORT_REASONS = ["rivalry", "abuse", "inappropriate", "spoiler", "spam", "other"] as const;
 /** bad ボタンの通報の理由 (理由は聞かない)。 */
@@ -57,16 +74,11 @@ function notifyMods(ctx: RouteContext, text: string) {
 
 const quote = (s: string) => `> ${s.replace(/\n/g, "\n> ")}`;
 
-export async function handlePollReports(ctx: RouteContext): Promise<Response | null> {
-  const { path, request } = ctx;
-  const report = path.match(/^\/polls\/([^/]+)\/report$/);
-  if (report && request.method === "POST") return reportPoll(ctx, report[1]);
-  const rating = path.match(/^\/polls\/([^/]+)\/rating$/);
-  if (rating && request.method === "PUT") return ratePoll(ctx, rating[1]);
-  const admin = path.match(/^\/admin\/polls\/([^/]+)$/);
-  if (admin && request.method === "PUT") return moderate(ctx, admin[1]);
-  return null;
-}
+export const pollReportsRoutes: readonly Route[] = [
+  { method: "POST", path: "/polls/:id/report", handler: (ctx, p) => reportPoll(ctx, p.id) },
+  { method: "PUT", path: "/polls/:id/rating", handler: (ctx, p) => ratePoll(ctx, p.id) },
+  { method: "PUT", path: "/admin/polls/:id", handler: (ctx, p) => moderate(ctx, p.id) },
+];
 
 /** POST /polls/:id/report { reason, detail? } */
 async function reportPoll(ctx: RouteContext, rawId: string): Promise<Response> {
@@ -122,6 +134,7 @@ async function ratePoll(ctx: RouteContext, rawId: string): Promise<Response> {
   if (rating === "bad") {
     await db.prepare("DELETE FROM poll_goods WHERE poll_id = ? AND user_id = ?").bind(id, uid).run();
     const added = await addBad(ctx, poll, uid, POLL_BAD_REASON, null);
+    await queueRatingPoints(ctx, id, uid, null);
     return json({ rating, hidden: added.status === "hidden" }, 200, PRIVATE);
   }
   // good・外す: 自分の bad (通報) を外して数え直す。隠れたあとは戻さない (戻すのは運営)。
@@ -136,11 +149,30 @@ async function ratePoll(ctx: RouteContext, rawId: string): Promise<Response> {
       )
       .bind(id)
   );
-  await db.batch(stmts);
+  const written = await db.batch(stmts);
+  if (rating === "good") await queueRatingPoints(ctx, id, uid, written[1]?.meta.changes ? poll.created_by : null);
   return json({ rating, hidden: false }, 200, PRIVATE);
 }
 
-/** bad (通報) を 1 件足し、数え直して 3 人なら隠す。2 回目は数えない。新しく足したときだけ運営へ知らせる。 */
+/**
+ * Good / Bad を付けた人にポイント (投票したお題だけ。points.ts の rate)。
+ * Good を新しく付けたときは、お題を立てた人にもポイント (付けた人ごとに 1 回。good_received)。
+ */
+async function queueRatingPoints(ctx: RouteContext, pollId: string, uid: string, goodTo: string | null): Promise<void> {
+  const db = ctx.env.DB;
+  const p = (async () => {
+    const voted = await db.prepare("SELECT 1 FROM poll_votes WHERE poll_id = ? AND user_id = ? LIMIT 1").bind(pollId, uid).first();
+    if (!voted) return;
+    await awardPoints(db, uid, "rate", pollId);
+    if (goodTo) await awardPoints(db, goodTo, "good_received", `${pollId}:${uid}`);
+  })().catch((e: unknown) => {
+    console.error(`[points] rating award failed: ${String((e as Error)?.message ?? e)}`);
+  });
+  if (ctx.waitUntil) ctx.waitUntil(p);
+  else await p;
+}
+
+/** bad (通報) を 1 件足し、数え直して「3 件以上、かつ投票した人数の 10% 以上」なら隠す。2 回目は数えない。新しく足したときだけ運営へ知らせる。 */
 async function addBad(
   ctx: RouteContext,
   poll: PollRow,
@@ -156,22 +188,29 @@ async function addBad(
   // 2 回目は数えない (同じ人の重ね押しで隠れないように)。
   if (!res.meta.changes) return { status: poll.status };
 
-  // 数えるのは運営が最後に見た (reviewed_at) あとの通報だけ。
+  // bad は運営が最後に見た (reviewed_at) あとの通報だけ数える。投票した人数はいつの分も数える。
+  // 判定は shouldAutoHidePoll と同じ (割り算をせず、bad × 100 を「?2 × 100」と「人数 × ?3」の大きいほうと比べる)。
   const after = await env.DB.prepare(
     `UPDATE polls SET
         report_count = (SELECT COUNT(*) FROM poll_reports r WHERE r.poll_id = ?1 AND r.created_at > COALESCE(polls.reviewed_at, '')),
         status = CASE WHEN status = 'active'
-                       AND (SELECT COUNT(*) FROM poll_reports r WHERE r.poll_id = ?1 AND r.created_at > COALESCE(polls.reviewed_at, '')) >= ?2
+                       AND (SELECT COUNT(*) FROM poll_reports r WHERE r.poll_id = ?1 AND r.created_at > COALESCE(polls.reviewed_at, '')) * 100
+                         >= MAX(?2 * 100, (SELECT COUNT(DISTINCT v.user_id) FROM poll_votes v WHERE v.poll_id = ?1) * ?3)
                       THEN 'hidden' ELSE status END
       WHERE id = ?1
       RETURNING status, report_count`
   )
-    .bind(id, POLL_AUTO_HIDE_REPORTS)
+    .bind(id, POLL_AUTO_HIDE_REPORTS, POLL_AUTO_HIDE_PERCENT)
     .first<{ status: string; report_count: number }>();
   const hiddenNow = poll.status === "active" && after?.status === "hidden";
+  const tally = await env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS voters FROM poll_votes WHERE poll_id = ?")
+    .bind(id)
+    .first<{ voters: number }>();
+  const voters = tally?.voters ?? 0;
 
   const lines = [
     `お題の${reason === POLL_BAD_REASON ? " bad" : `通報 (${reason})`}${hiddenNow ? "・自動で隠しました" : ""} ${after?.report_count ?? 1} 件目: poll=${id} 立てた人「${poll.creator_name ?? "?"}」`,
+    `投票 ${voters} 人 (bad が ${pollAutoHideThreshold(voters)} 件以上で隠す)`,
     quote(poll.title),
   ];
   if (poll.description) lines.push(quote(poll.description.slice(0, 300)));

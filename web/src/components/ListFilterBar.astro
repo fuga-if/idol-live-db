@@ -1,10 +1,10 @@
 ---
 import type { IdolQuery } from "../lib/schema/IdolQuery";
-import type { SongQuery } from "../lib/schema/SongQuery";
 import type { SortOption } from "../lib/schema/SortOption";
 
 /**
- * 件数と並び順の行 (アプリの `ImasListSummary`、DESIGN_SYSTEM §8.9) + 絞り込みの島 (曲・アイドル共通)。
+ * 件数と並び順の行 (アプリの `ImasListSummary`、DESIGN_SYSTEM §8.9) + 絞り込みの島 (アイドル一覧)。
+ * 楽曲一覧は検索欄 + 札 + 絞り込みシートの `SongSearchBar.astro` を使う。
  *
  *   [2,058 件]                                   [↓ 読み順]
  *
@@ -20,10 +20,10 @@ import type { SortOption } from "../lib/schema/SortOption";
  * それまでは入力欄の器 (`data-filter-controls`) を畳んでおく (Q-14)。開いても閉じても件数の行は残る。
  */
 interface Props {
-  /** どの一覧か。島の実装をこれで選ぶ。 */
-  kind: "songs" | "idols";
-  /** 島の絞り込みの土台。Rust が `*ListPage.queryBase` で出す (ページの行を必ず含む条件)。 */
-  queryBase: SongQuery | IdolQuery;
+  /** どの一覧か。 */
+  kind: "idols";
+  /** 島の絞り込みの土台。Rust が `IdolListPage.queryBase` で出す (ページの行を必ず含む条件)。 */
+  queryBase: IdolQuery;
   /** ページが値を決めている軸 (島に出さない)。Rust の `*ListPage.fixedAxes`。 */
   fixedAxes: readonly string[];
   total: number;
@@ -70,13 +70,7 @@ const { kind, queryBase, fixedAxes, total, pageSort } = Astro.props;
   const root = document.querySelector<HTMLElement>("[data-list-filter]");
   if (root) {
     root.querySelector<HTMLElement>("[data-filter-open]")!.hidden = false;
-    // 一覧ごとの設定は動的 import で分ける (曲のページにアイドルの設定を配らない)。
-    if (root.dataset.filterKind === "idols") {
-      const { mountIdolFilter } = await import("../lib/listfilter/idols");
-      mountIdolFilter(root);
-    } else {
-      const { mountSongFilter } = await import("../lib/listfilter/songs");
-      mountSongFilter(root);
-    }
+    const { mountIdolFilter } = await import("../lib/listfilter/idols");
+    mountIdolFilter(root);
   }
 </script>

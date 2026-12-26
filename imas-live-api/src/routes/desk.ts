@@ -22,8 +22,10 @@
 
 import { jstDay } from "../p_desk";
 import { parseScopeIds } from "../validation";
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 
 // 取り込み (30 分ごと) の直後に古い空の応答が長く残らないよう、短めに持つ。
 const DESK_MAX_AGE_SECONDS = 120;
@@ -50,9 +52,12 @@ function parseIds(v: unknown): string[] {
   }
 }
 
-export async function handleDesk(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json } = ctx;
-  if (path !== "/desk" || request.method !== "GET") return null;
+export const deskRoutes: readonly Route[] = [
+  { method: "GET", path: "/desk", handler: (ctx) => handleDesk(ctx) },
+];
+
+async function handleDesk(ctx: RouteContext): Promise<Response> {
+  const { env, url, json } = ctx;
   const n = parseInt(url.searchParams.get("days") ?? "", 10);
   const days = Number.isFinite(n) ? Math.min(Math.max(n, 1), MAX_DAYS) : DEFAULT_DAYS;
   const now = Date.now();
@@ -220,12 +225,12 @@ async function loadReads(ctx: RouteContext, uid: string): Promise<DeskReads> {
   };
 }
 
-export async function handleDeskReads(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  if (path !== "/me/desk-reads") return null;
-  if (request.method !== "GET" && request.method !== "PUT") return null;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+export const deskReadsRoutes: readonly Route[] = [
+  { method: ["GET", "PUT"], path: "/me/desk-reads", handler: guarded(authUser)(handleDeskReads) },
+];
+
+async function handleDeskReads(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response> {
+  const { request, env, json, error } = ctx;
   const PRIVATE = { "Cache-Control": "private, no-store" };
   if (request.method === "GET") return json(await loadReads(ctx, user.uid), 200, PRIVATE);
 

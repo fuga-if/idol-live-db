@@ -147,7 +147,7 @@ final class PollCommentsViewModel {
         } catch {
             mine = before.0
             if let i = comments.firstIndex(where: { $0.id == id }) { comments[i].likeCount = before.1 }
-            errorMessage = "♥ を付けられませんでした。時間をおいてもう一度試してください"
+            errorMessage = String(localized: L10n.Polls.commentLikeFailed)
         }
     }
 
@@ -188,7 +188,7 @@ final class PollCommentsViewModel {
             }
             return true
         } catch {
-            errorMessage = "通報できませんでした。時間をおいてもう一度試してください"
+            errorMessage = String(localized: L10n.Polls.commentReportFailedRetry)
             return false
         }
     }
@@ -235,10 +235,10 @@ final class PollCommentsViewModel {
             rejection = failure.status == 0
                 ? nil
                 : pollCommentRejection(status: UInt16(clamping: failure.status), responseJson: failure.body, sentBody: body)
-            if failure.status == 0 { errorMessage = "通信できませんでした。電波のよい所でもう一度送ってください" }
+            if failure.status == 0 { errorMessage = String(localized: L10n.Polls.commentOffline) }
             return false
         } catch {
-            errorMessage = "送れませんでした"
+            errorMessage = String(localized: L10n.Polls.commentSendFailed)
             return false
         }
     }
@@ -257,7 +257,7 @@ final class PollCommentsViewModel {
                 if mineComment.status == .published, total > 0 { total -= 1 }
             }
         } catch {
-            errorMessage = "消せませんでした。時間をおいてもう一度試してください"
+            errorMessage = String(localized: L10n.Polls.commentDeleteFailed)
         }
     }
 }

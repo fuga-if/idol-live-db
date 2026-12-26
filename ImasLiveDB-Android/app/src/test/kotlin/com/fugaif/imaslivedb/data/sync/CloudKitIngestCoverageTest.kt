@@ -25,6 +25,7 @@ import uniffi.imas_core.CkShowCastRow
 import uniffi.imas_core.CkShowRow
 import uniffi.imas_core.CkShowTicketRow
 import uniffi.imas_core.CkSongArtistRow
+import uniffi.imas_core.CkSongStreamRow
 import uniffi.imas_core.CkTicketSaleRow
 import uniffi.imas_core.CkSongRow
 import uniffi.imas_core.CkSongVideoRow
@@ -73,6 +74,7 @@ class CloudKitIngestCoverageTest {
         "SongVideo" to CkSongVideoRow::class.java,
         "ShowTicket" to CkShowTicketRow::class.java,
         "TicketSale" to CkTicketSaleRow::class.java,
+        "SongStream" to CkSongStreamRow::class.java,
         "IdolFacet" to CkIdolFacetRow::class.java,
         "IdolHairstyle" to CkIdolHairstyleRow::class.java,
     )

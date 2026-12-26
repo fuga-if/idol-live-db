@@ -10,6 +10,7 @@
 
 import { APP_ID } from "../appattest";
 import { cloudKitLookup } from "../cloudkit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 
 /** アイドルライブDB の App Store ページ (未インストールユーザーの誘導先)。 */
@@ -160,140 +161,142 @@ function renderAppFallbackPage(opts: {
 </html>`;
 }
 
-/** AASA と着地ページ。どちらでもなければ null。 */
-export async function handleAppLinks(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, requestId } = ctx;
+/** AASA と着地ページ。 */
+export const appLinksRoutes: readonly Route[] = [
+  { method: "GET", path: "/.well-known/apple-app-site-association", handler: (ctx) => appleAppSiteAssociation(ctx) },
+  { method: "GET", path: "/.well-known/assetlinks.json", handler: (ctx) => assetLinks(ctx) },
+  { method: "GET", path: "/app/:kind{events|shows|polls}/:id", handler: (ctx, p) => appLinkFallback(ctx, p.kind, p.id) },
+];
 
-  // ----------------------------------------------------------------
-  // GET /.well-known/apple-app-site-association — Universal Links 定義
-  //   Apple CDN 要件: リダイレクトなし・Content-Type: application/json。
-  // ----------------------------------------------------------------
-  if (path === "/.well-known/apple-app-site-association" && request.method === "GET") {
-    return new Response(
-      JSON.stringify({
-        applinks: {
-          details: [
-            {
-              appIDs: [APP_ID],
-              // アプリが実際に処理できるパスだけに絞る (それ以外は素直にブラウザで開かせる)。
-              components: [
-                { "/": "/app/events/*" },
-                { "/": "/app/shows/*" },
-                { "/": "/app/polls/*" },
-              ],
-            },
-          ],
-        },
-      }),
-      {
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "public, max-age=3600",
-          "X-Request-Id": requestId,
-        },
-      }
-    );
-  }
-
-  if (path === "/.well-known/assetlinks.json" && request.method === "GET") {
-    return new Response(JSON.stringify(ANDROID_ASSET_LINKS), {
+// ----------------------------------------------------------------
+// GET /.well-known/apple-app-site-association — Universal Links 定義
+//   Apple CDN 要件: リダイレクトなし・Content-Type: application/json。
+// ----------------------------------------------------------------
+function appleAppSiteAssociation(ctx: RouteContext): Response {
+  const { requestId } = ctx;
+  return new Response(
+    JSON.stringify({
+      applinks: {
+        details: [
+          {
+            appIDs: [APP_ID],
+            // アプリが実際に処理できるパスだけに絞る (それ以外は素直にブラウザで開かせる)。
+            components: [
+              { "/": "/app/events/*" },
+              { "/": "/app/shows/*" },
+              { "/": "/app/polls/*" },
+            ],
+          },
+        ],
+      },
+    }),
+    {
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "public, max-age=3600",
         "X-Request-Id": requestId,
       },
-    });
-  }
-
-  // ----------------------------------------------------------------
-  // GET /app/events/:id, /app/shows/:id, /app/polls/:id — Universal Links フォールバック
-  //   アプリ未インストールのブラウザアクセスに App Store 誘導 HTML を返す。
-  //   (インストール済み端末では iOS がアプリを直接開くため通常表示されない)
-  // ----------------------------------------------------------------
-  const appLinkMatch = path.match(/^\/app\/(events|shows|polls)\/([^/]+)$/);
-  if (appLinkMatch && request.method === "GET") {
-    const kind = appLinkMatch[1] as "events" | "shows" | "polls";
-    let id: string;
-    try {
-      id = decodeURIComponent(appLinkMatch[2]);
-    } catch {
-      // 不正な percent-encoding (%G0 等) は URIError → 500 にせず 404 ページを返す。
-      return new Response(
-        renderAppFallbackPage({ kind, id: appLinkMatch[2], title: null, subtitle: null }),
-        {
-          status: 404,
-          headers: {
-            "Content-Type": "text/html; charset=utf-8",
-            "X-Request-Id": requestId,
-          },
-        }
-      );
     }
-    if (kind !== "polls") {
-      const webUrl = await webPageUrl(kind, id);
-      if (webUrl !== null) {
-        return new Response(null, {
-          status: 302,
-          headers: {
-            Location: webUrl,
-            "Cache-Control": "public, max-age=600",
-            "X-Request-Id": requestId,
-          },
-        });
+  );
+}
+
+function assetLinks(ctx: RouteContext): Response {
+  const { requestId } = ctx;
+  return new Response(JSON.stringify(ANDROID_ASSET_LINKS), {
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "public, max-age=3600",
+      "X-Request-Id": requestId,
+    },
+  });
+}
+
+// ----------------------------------------------------------------
+// GET /app/events/:id, /app/shows/:id, /app/polls/:id — Universal Links フォールバック
+//   アプリ未インストールのブラウザアクセスに App Store 誘導 HTML を返す。
+//   (インストール済み端末では iOS がアプリを直接開くため通常表示されない)
+// ----------------------------------------------------------------
+async function appLinkFallback(ctx: RouteContext, rawKind: string, rawId: string): Promise<Response> {
+  const { env, requestId } = ctx;
+  const kind = rawKind as "events" | "shows" | "polls";
+  let id: string;
+  try {
+    id = decodeURIComponent(rawId);
+  } catch {
+    // 不正な percent-encoding (%G0 等) は URIError → 500 にせず 404 ページを返す。
+    return new Response(
+      renderAppFallbackPage({ kind, id: rawId, title: null, subtitle: null }),
+      {
+        status: 404,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "X-Request-Id": requestId,
+        },
+      }
+    );
+  }
+  if (kind !== "polls") {
+    const webUrl = await webPageUrl(kind, id);
+    if (webUrl !== null) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: webUrl,
+          "Cache-Control": "public, max-age=600",
+          "X-Request-Id": requestId,
+        },
+      });
+    }
+  }
+  // 名前は CloudKit (唯一の正) を S2S lookup で直読みする。recordName = id。
+  // 旧実装は Worker D1 の master ミラーを読んでいたが、ミラーは CloudKit と
+  // 同期されず古くなるため廃止。lookup 失敗時は title=null の graceful degrade。
+  let title: string | null = null;
+  let subtitle: string | null = null;
+  try {
+    if (kind === "polls") {
+      // お題は CloudKit ではなく D1 (polls テーブル) が正。
+      const poll = await env.DB.prepare(
+        "SELECT title, description, ends_at FROM polls WHERE id = ? AND status = 'active'"
+      )
+        .bind(id)
+        .first<{ title: string; description: string | null; ends_at: string }>();
+      if (poll) {
+        title = poll.title;
+        subtitle = poll.description || null;
+      }
+    } else if (kind === "events") {
+      const res = await cloudKitLookup([id], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
+      const fields = res.records?.get(id)?.fields;
+      title = (fields?.name?.value as string | undefined) ?? null;
+    } else {
+      const res = await cloudKitLookup([id], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
+      const show = res.records?.get(id)?.fields;
+      if (show) {
+        const showName = (show.name?.value as string | undefined) ?? "";
+        const date = (show.date?.value as string | undefined) ?? null;
+        const venue = (show.venue?.value as string | undefined) ?? null;
+        const eventId = show.eventId?.value as string | undefined;
+        let eventName: string | null = null;
+        if (eventId) {
+          const evRes = await cloudKitLookup([eventId], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
+          eventName = (evRes.records?.get(eventId)?.fields?.name?.value as string | undefined) ?? null;
+        }
+        title = eventName && !showName.includes(eventName)
+          ? `${eventName} ${showName}`
+          : showName || null;
+        subtitle = [date, venue].filter(Boolean).join(" ・ ") || null;
       }
     }
-    // 名前は CloudKit (唯一の正) を S2S lookup で直読みする。recordName = id。
-    // 旧実装は Worker D1 の master ミラーを読んでいたが、ミラーは CloudKit と
-    // 同期されず古くなるため廃止。lookup 失敗時は title=null の graceful degrade。
-    let title: string | null = null;
-    let subtitle: string | null = null;
-    try {
-      if (kind === "polls") {
-        // お題は CloudKit ではなく D1 (polls テーブル) が正。
-        const poll = await env.DB.prepare(
-          "SELECT title, description, ends_at FROM polls WHERE id = ? AND status = 'active'"
-        )
-          .bind(id)
-          .first<{ title: string; description: string | null; ends_at: string }>();
-        if (poll) {
-          title = poll.title;
-          subtitle = poll.description || null;
-        }
-      } else if (kind === "events") {
-        const res = await cloudKitLookup([id], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
-        const fields = res.records?.get(id)?.fields;
-        title = (fields?.name?.value as string | undefined) ?? null;
-      } else {
-        const res = await cloudKitLookup([id], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
-        const show = res.records?.get(id)?.fields;
-        if (show) {
-          const showName = (show.name?.value as string | undefined) ?? "";
-          const date = (show.date?.value as string | undefined) ?? null;
-          const venue = (show.venue?.value as string | undefined) ?? null;
-          const eventId = show.eventId?.value as string | undefined;
-          let eventName: string | null = null;
-          if (eventId) {
-            const evRes = await cloudKitLookup([eventId], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
-            eventName = (evRes.records?.get(eventId)?.fields?.name?.value as string | undefined) ?? null;
-          }
-          title = eventName && !showName.includes(eventName)
-            ? `${eventName} ${showName}`
-            : showName || null;
-          subtitle = [date, venue].filter(Boolean).join(" ・ ") || null;
-        }
-      }
-    } catch {
-      // CloudKit 到達不可等 → title=null のまま誘導ページのみ返す。
-      title = null;
-    }
-    return new Response(renderAppFallbackPage({ kind, id, title, subtitle }), {
-      status: title !== null ? 200 : 404,
-      headers: {
-        "Content-Type": "text/html; charset=utf-8",
-        "X-Request-Id": requestId,
-      },
-    });
+  } catch {
+    // CloudKit 到達不可等 → title=null のまま誘導ページのみ返す。
+    title = null;
   }
-
-  return null;
+  return new Response(renderAppFallbackPage({ kind, id, title, subtitle }), {
+    status: title !== null ? 200 : 404,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "X-Request-Id": requestId,
+    },
+  });
 }

@@ -4,21 +4,18 @@
 import {
   handleGetMyFeedback, handleGetShowCredits, handlePostCreditOptIn, handlePostShowViews,
 } from "../contribution_feedback";
-import type { RouteContext } from "./context";
+import type { Route } from "../routing";
 import { decodePathParam } from "./guards";
 
-export async function handleContributionFeedback(ctx: RouteContext): Promise<Response | null> {
-  const { request, path } = ctx;
-
-  if (path === "/me/feedback" && request.method === "GET") return handleGetMyFeedback(ctx);
-  if (path === "/shows/views" && request.method === "POST") return handlePostShowViews(ctx);
-  if (path === "/users/me/credit" && request.method === "POST") return handlePostCreditOptIn(ctx);
-
-  const credits = path.match(/^\/shows\/([^/]+)\/credits$/);
-  if (credits && request.method === "GET") {
-    const showId = decodePathParam(ctx, credits[1], "show_id");
-    if (showId instanceof Response) return showId;
-    return handleGetShowCredits(ctx, showId);
-  }
-  return null;
-}
+export const contributionFeedbackRoutes: readonly Route[] = [
+  { method: "GET", path: "/me/feedback", handler: (ctx) => handleGetMyFeedback(ctx) },
+  { method: "POST", path: "/shows/views", handler: (ctx) => handlePostShowViews(ctx) },
+  { method: "POST", path: "/users/me/credit", handler: (ctx) => handlePostCreditOptIn(ctx) },
+  {
+    method: "GET", path: "/shows/:showId/credits", handler: (ctx, p) => {
+      const showId = decodePathParam(ctx, p.showId, "show_id");
+      if (showId instanceof Response) return showId;
+      return handleGetShowCredits(ctx, showId);
+    },
+  },
+];

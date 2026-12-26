@@ -20,6 +20,8 @@ import java.util.Locale
 import android.content.Context
 import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.data.producercard.StickerFile
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeishiPicture
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeishiSticker
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeishiStat
@@ -184,9 +186,9 @@ object ProducerCardDisplay {
     /** トレカのデザインのステータス (担当の数・参加公演・回収曲。名刺に載せているものだけ)。 */
     fun stats(card: ProducerCard, oshiCount: Int): List<ImasMeishiStat> = buildList {
         val number = java.text.NumberFormat.getIntegerInstance(java.util.Locale.JAPAN)
-        if (oshiCount > 0) add(ImasMeishiStat("担当", number.format(oshiCount)))
-        card.showCount?.let { add(ImasMeishiStat("参加公演", number.format(it.toLong()))) }
-        card.songCount?.let { add(ImasMeishiStat("回収曲", number.format(it.toLong()))) }
+        if (oshiCount > 0) add(ImasMeishiStat(L10n.ProducerCard.oshi.text(), number.format(oshiCount)))
+        card.showCount?.let { add(ImasMeishiStat(L10n.ProducerCard.statShows.text(), number.format(it.toLong()))) }
+        card.songCount?.let { add(ImasMeishiStat(L10n.ProducerCard.statSongs.text(), number.format(it.toLong()))) }
     }
 
     /** 素材の置き方と画像を名刺に重ねる形にする。 */
@@ -215,9 +217,9 @@ object ProducerCardDisplay {
 
     /** 記録の数 (参加公演・回収曲・次の現場)。載っていない数は出さない。 */
     fun cells(card: ProducerCard, directory: ProducerCardDirectory): List<ImasBoardCell> = buildList {
-        card.showCount?.let { add(ImasBoardCell(value = number(it.toLong()), label = "参加公演", unit = "公演")) }
-        card.songCount?.let { add(ImasBoardCell(value = number(it.toLong()), label = "回収曲", unit = "曲")) }
-        card.nextShowId?.let { directory.shows[it] }?.let { add(ImasBoardCell(value = monthDay(it.date), label = "次の現場")) }
+        card.showCount?.let { add(ImasBoardCell(value = number(it.toLong()), label = L10n.ProducerCard.statShows.text(), unit = L10n.ProducerCard.statShowsUnit.text())) }
+        card.songCount?.let { add(ImasBoardCell(value = number(it.toLong()), label = L10n.ProducerCard.statSongs.text(), unit = L10n.ProducerCard.statSongsUnit.text())) }
+        card.nextShowId?.let { directory.shows[it] }?.let { add(ImasBoardCell(value = monthDay(it.date), label = L10n.ProducerCard.statNextShow.text())) }
     }
 
     /** 掲示板の右上 (「2014 — 2026」)。P 歴が無ければ名刺を作った年だけ。 */
@@ -240,9 +242,9 @@ object ProducerCardDisplay {
         val parts = mutableListOf<String>()
         val names = card.oshiIdolIds.mapNotNull { directory.idols[it]?.name }
         names.firstOrNull()?.let { first ->
-            parts += if (names.size > 1) "$first ほか${names.size - 1}人" else first
+            parts += if (names.size > 1) L10n.ProducerCard.oshiAndOthers(name = first, others = names.size - 1).text() else first
         }
-        card.showCount?.let { parts += "${number(it.toLong())} 公演" }
+        card.showCount?.let { parts += L10n.ProducerCard.statShowsValue(shows = number(it.toLong())).text() }
         if (parts.isEmpty()) card.links.firstOrNull()?.let { parts += cardLinkView(it).display }
         return parts.joinToString(" · ")
     }
@@ -315,6 +317,7 @@ fun rememberProducerCardContent(
             sumiInk = cardFace.accentIdolId == null,
             stickers = stickers,
             stats = if (showsRecord) ProducerCardDisplay.stats(card, oshi.size) else emptyList(),
+            title = card.title,
             back = back ?: ImasProducerCardBack(
                 qr = producerCardUrlFromPayload(payload ?: producerCardPayload(card)),
                 issuedLabel = cardFace.issuedLabel,
@@ -327,8 +330,8 @@ fun rememberProducerCardContent(
 
 /** 自分の QR の裏 (「自分の QR」を選んだとき)。iOS `ProducerCardDisplay.ownQRBack`。 */
 fun ownQrBack(card: ProducerCard, url: String): ImasProducerCardBack = ImasProducerCardBack(
-    qr = url, issuedLabel = cardIssuedLabel(card.issuedOn), qrLabel = "自分の QR コード",
-    note = "読み取ると ${cardQrLinkView(url).display} が開きます。",
+    qr = url, issuedLabel = cardIssuedLabel(card.issuedOn), qrLabel = L10n.ProducerCard.qrOwnCode.text(),
+    note = L10n.ProducerCard.qrOpens(url = cardQrLinkView(url).display).text(),
     showCount = card.showCount?.toLong(), songCount = card.songCount?.toLong()
 )
 

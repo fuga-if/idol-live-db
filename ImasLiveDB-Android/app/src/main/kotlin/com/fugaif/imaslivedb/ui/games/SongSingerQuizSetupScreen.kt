@@ -22,6 +22,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCandidateCount
 import com.fugaif.imaslivedb.ui.designsystem.ImasCandidateMetric
 import com.fugaif.imaslivedb.ui.designsystem.ImasNotice
@@ -123,34 +126,34 @@ fun SongSingerQuizSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ソロ曲クイズ", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Games.soloTitle.resolve(), fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             ImasSetupHeader(
                 icon = Icons.Filled.MusicNote,
-                title = "ソロ曲クイズ",
-                message = "ソロ曲を聴いてその歌手を 4 択で当てよう"
+                title = L10n.Games.soloTitle.resolve(),
+                message = L10n.Games.soloLead.resolve()
             )
             QuizSetupBrandSection(
                 brands = state.brands, selectedBrandIds = state.selectedBrandIds,
                 onToggle = { viewModel.toggleBrand(it) }, onClearAll = { viewModel.clearBrands() }
             )
             ImasCandidateCount(
-                count = state.estimatedSongs, unit = "曲", label = "出題候補",
-                secondary = ImasCandidateMetric(count = state.estimatedSingers, unit = "歌手"),
-                note = "4択の選択肢は歌手数が基準です",
-                isLoading = state.isEstimating, loadingText = "候補を計算中…"
+                count = state.estimatedSongs, unit = L10n.Games.unitSongs.resolve(), label = L10n.Games.setupPool.resolve(),
+                secondary = ImasCandidateMetric(count = state.estimatedSingers, unit = L10n.Games.unitSingers.resolve()),
+                note = L10n.Games.soloPoolNote.resolve(),
+                isLoading = state.isEstimating, loadingText = L10n.Games.setupCounting.resolve()
             )
             if (!state.isEstimating && !state.canStart) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "4 択を出すには原唱歌手が最低 4 名必要です。ブランドの選択を増やしてください。"
+                    message = L10n.Games.soloNeedMore.resolve()
                 )
             }
-            QuizPrimaryButton(title = "スタート", enabled = state.canStart) { onStart(state.selectedBrandIds) }
+            QuizPrimaryButton(title = L10n.Games.setupStart.resolve(), enabled = state.canStart) { onStart(state.selectedBrandIds) }
         }
     }
 }

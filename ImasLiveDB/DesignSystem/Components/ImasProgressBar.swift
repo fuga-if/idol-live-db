@@ -29,6 +29,6 @@ struct ImasProgressBar: View {
         .frame(height: 6)
         .animation(.easeOut(duration: 0.3), value: fraction)
         .accessibilityElement()
-        .accessibilityLabel("\(Int((fraction * 100).rounded()))パーセント")
+        .accessibilityLabel(String(localized: L10n.Design.percentA11y(percent: Int((fraction * 100).rounded()))))
     }
 }

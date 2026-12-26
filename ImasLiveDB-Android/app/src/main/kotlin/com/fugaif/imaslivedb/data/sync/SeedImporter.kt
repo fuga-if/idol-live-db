@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.fugaif.imaslivedb.data.db.AppDatabase
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.imas_core.reseedCommonColumns
@@ -79,7 +81,7 @@ object SeedImporter {
             packageUpdateTime(context)?.let { markChecked(prefs(context), it) }
         } catch (e: Exception) {
             Log.e(TAG, "seed import 失敗 (CloudKit 同期にフォールバック)", e)
-            lastImportError = "初期データの読み込みに失敗しました。アプリを再起動しても直らない場合は再インストールをお試しください。\n(詳細: ${e.message})"
+            lastImportError = L10n.Errors.syncSeedFailed(reason = e.message.toString()).text()
         }
         db.syncDao().brandCount() > 0  // 投入後の状態を返す
     }

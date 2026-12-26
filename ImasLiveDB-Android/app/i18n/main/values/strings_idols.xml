@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/idols.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- idols.calls.both: アイドルの画面 -->
+    <string name="idols_calls_both">両方</string>
+    <!-- idols.calls.copy: アイドルの画面 -->
+    <string name="idols_calls_copy">呼び方をコピー</string>
+    <!-- idols.calls.credit: アイドルの画面 -->
+    <string name="idols_calls_credit">呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。</string>
+    <!-- idols.calls.empty.message: アイドルの画面 -->
+    <string name="idols_calls_empty_message">この向きの呼び方はまだ登録されていません。</string>
+    <!-- idols.calls.empty.title: アイドルの画面 -->
+    <string name="idols_calls_empty_title">呼び方がありません</string>
+    <!-- idols.calls.incoming: 向きの切り替え。相手がその人を呼ぶ -->
+    <string name="idols_calls_incoming">%1$sを呼ぶ</string>
+    <!-- idols.calls.incoming_header: 列の題 -->
+    <string name="idols_calls_incoming_header">相手 → %1$s</string>
+    <!-- idols.calls.open: アイドルの画面 -->
+    <string name="idols_calls_open">%1$sを見る</string>
+    <!-- idols.calls.outgoing: 向きの切り替え。その人が相手を呼ぶ -->
+    <string name="idols_calls_outgoing">%1$sが呼ぶ</string>
+    <!-- idols.calls.outgoing_header: 列の題 -->
+    <string name="idols_calls_outgoing_header">%1$s → 相手</string>
+    <!-- idols.calls.screen_title: アイドルの画面 -->
+    <string name="idols_calls_screen_title">%1$sの呼び方</string>
+    <!-- idols.calls.search_empty.message: アイドルの画面 -->
+    <string name="idols_calls_search_empty_message">名前・読み・呼び方を変えてみてください。</string>
+    <!-- idols.calls.search_empty.title: アイドルの画面 -->
+    <string name="idols_calls_search_empty_title">見つかりません</string>
+    <!-- idols.calls.search_prompt: アイドルの画面 -->
+    <string name="idols_calls_search_prompt">名前・呼び方で探す</string>
+    <!-- idols.calls.see_all: 呼び方の一覧を開くボタン -->
+    <string name="idols_calls_see_all">全員</string>
+    <!-- idols.calls.title: アイドルの画面 -->
+    <string name="idols_calls_title">呼び方</string>
+    <!-- idols.copy.kana: アイドルの画面 -->
+    <string name="idols_copy_kana">よみをコピー</string>
+    <!-- idols.copy.name: アイドルの画面 -->
+    <string name="idols_copy_name">アイドル名をコピー</string>
+    <!-- idols.detail.more.a11y: アイドルの詳細の右上の ⋮ の読み上げ -->
+    <string name="idols_detail_more_a11y">その他</string>
+    <!-- idols.edit.aliases: アイドルの画面 -->
+    <string name="idols_edit_aliases">別名 (カンマ区切り)</string>
+    <!-- idols.edit.attribute: アイドルの画面 -->
+    <string name="idols_edit_attribute">属性 (cute/cool/passion 等)</string>
+    <!-- idols.edit.birth_place: アイドルの画面 -->
+    <string name="idols_edit_birth_place">出身地</string>
+    <!-- idols.edit.birthday: アイドルの画面 -->
+    <string name="idols_edit_birthday">誕生日 (MM-DD)</string>
+    <!-- idols.edit.blood_type: アイドルの画面 -->
+    <string name="idols_edit_blood_type">血液型</string>
+    <!-- idols.edit.category: アイドルの画面 -->
+    <string name="idols_edit_category">分類</string>
+    <!-- idols.edit.color: アイドルの画面 -->
+    <string name="idols_edit_color">カラー (#hex)</string>
+    <!-- idols.edit.color_footer: 入力欄の下の説明 -->
+    <string name="idols_edit_color_footer">カラーは #RRGGBB。# を省いても保存時に補います。</string>
+    <!-- idols.edit.debut_date: ゲームに登場した日 -->
+    <string name="idols_edit_debut_date">実装日 (YYYY-MM-DD)</string>
+    <!-- idols.edit.kana: アイドルの画面 -->
+    <string name="idols_edit_kana">カナ</string>
+    <!-- idols.edit.name: 編集画面の見出しと入力欄 -->
+    <string name="idols_edit_name">名前</string>
+    <!-- idols.edit.romaji: アイドルの画面 -->
+    <string name="idols_edit_romaji">ローマ字</string>
+    <!-- idols.edit.screen: アイドルの画面 -->
+    <string name="idols_edit_screen">アイドル編集</string>
+    <!-- idols.filter.show_cv_note: 「CV名を併記」の説明 -->
+    <string name="idols_filter_show_cv_note">アイドル名表示中、CV名を別行で表示する</string>
+    <!-- idols.gallery.action.add: ギャラリーの見出し右の、画像を選んで足すボタン -->
+    <string name="idols_gallery_action_add">追加</string>
+    <!-- idols.gallery.action.delete: ギャラリーの画像の長押しメニュー。画像を消す -->
+    <string name="idols_gallery_action_delete">削除</string>
+    <!-- idols.gallery.action.set_icon: ギャラリーの画像の長押しのメニュー -->
+    <string name="idols_gallery_action_set_icon">アイコンにする</string>
+    <!-- idols.gallery.empty_hint_local: ギャラリーが空のときの説明 -->
+    <string name="idols_gallery_empty_hint_local">画像を追加すると、先頭の1枚がアイコンになります。画像はこの端末の中だけに保存され、どこにも送信されません。</string>
+    <!-- idols.gallery.header: 取り込んだ画像のギャラリーの節の見出し (右に枚数) -->
+    <string name="idols_gallery_header">ギャラリー</string>
+    <!-- idols.gallery.long_press_hint_all: ギャラリーの下の説明 -->
+    <string name="idols_gallery_long_press_hint_all">長押しでアイコン設定・ウィジェットのスライドショー対象・削除を切り替えられます。</string>
+    <!-- idols.gallery.primary_badge: ギャラリーの先頭の画像に付くバッジ (その画像がアイコンになる)。iOS の GallerySectionView では呼称 (entityLabel) の既定値にも使う -->
+    <string name="idols_gallery_primary_badge">アイコン</string>
+    <!-- idols.gallery.slideshow.add: ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出す -->
+    <string name="idols_gallery_slideshow_add">スライドショーに入れる</string>
+    <!-- idols.gallery.slideshow.remove: ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出さない -->
+    <string name="idols_gallery_slideshow_remove">スライドショーから外す</string>
+    <!-- idols.history: アイドルの画面 -->
+    <string name="idols_history">出演履歴</string>
+    <!-- idols.icon.change.a11y: 顔のアイコンを押すと写真を選べることの読み上げ -->
+    <string name="idols_icon_change_a11y">アイコン写真を変更</string>
+    <!-- idols.list.filter_empty: アイドルの画面 -->
+    <string name="idols_list_filter_empty">該当するアイドルがいません</string>
+    <!-- idols.list.filter_no_match: 名前で絞り込んだ結果が空のとき -->
+    <string name="idols_list_filter_no_match">「%1$s」に一致するアイドルはいません。</string>
+    <!-- idols.list.filter_prompt: アイドル一覧の名前の欄の薄い字 -->
+    <string name="idols_list_filter_prompt">アイドル・CV名で絞り込み</string>
+    <!-- idols.list.sorted_count: order は「年齢」「身長」など -->
+    <plurals name="idols_list_sorted_count">
+        <item quantity="other">%1$s順 ・ %2$,d人</item>
+    </plurals>
+    <!-- idols.list.tab.idols: 一覧の上の切り替え (アイドル / ユニット) -->
+    <string name="idols_list_tab_idols">アイドル</string>
+    <!-- idols.list.tab.units: 一覧の上の切り替え (アイドル / ユニット) -->
+    <string name="idols_list_tab_units">ユニット</string>
+    <!-- idols.list.target_empty.action: アイドルの画面 -->
+    <string name="idols_list_target_empty_action">%1$sで探す</string>
+    <!-- idols.list.target_empty.message: アイドルの画面 -->
+    <plurals name="idols_list_target_empty_message">
+        <item quantity="other">「%1$s」は%2$sで %3$,d 人見つかります</item>
+    </plurals>
+    <!-- idols.list.target_empty.title: target は「アイドル名」か「CV名」 -->
+    <string name="idols_list_target_empty_title">%1$sには見つかりません</string>
+    <!-- idols.live_empty.message: アイドルの画面 -->
+    <string name="idols_live_empty_message">このアイドルのライブ出演・歌唱記録はまだ登録されていません。</string>
+    <!-- idols.live_empty.title_records: アイドルの詳細のライブのタブが空のとき -->
+    <string name="idols_live_empty_title_records">ライブ記録はまだありません</string>
+    <!-- idols.live_songs: アイドルの画面 -->
+    <string name="idols_live_songs">ライブ歌唱曲</string>
+    <!-- idols.look: アイドルの画面 -->
+    <string name="idols_look">見た目</string>
+    <!-- idols.look_hairstyle: label は衣装や時期の名前 -->
+    <string name="idols_look_hairstyle">%1$sの髪型</string>
+    <!-- idols.next_show: アイドルの画面 -->
+    <string name="idols_next_show">次の出演</string>
+    <!-- idols.picker.search_prompt: 検索欄のヒント -->
+    <string name="idols_picker_search_prompt">アイドル名で検索</string>
+    <!-- idols.profile.birth_place: 同じ出身地のアイドルを探す札。place は出身地の名前 (データ) -->
+    <string name="idols_profile_birth_place">%1$s出身</string>
+    <!-- idols.profile.blood_type: 同じ血液型のアイドルを探す札 -->
+    <string name="idols_profile_blood_type">%1$s型</string>
+    <!-- idols.profile.same: 出身地・血液型などが同じアイドルを探す札の見出し -->
+    <string name="idols_profile_same">同じプロフィールのアイドル</string>
+    <!-- idols.similar.title: アイドルの画面 -->
+    <string name="idols_similar_title">タグが似ているアイドル</string>
+    <!-- idols.song_history.empty.message: アイドルの画面 -->
+    <string name="idols_song_history_empty_message">%1$s による「%2$s」の披露記録はありません</string>
+    <!-- idols.song_history.empty.title: アイドルの画面 -->
+    <string name="idols_song_history_empty_title">披露履歴がありません</string>
+    <!-- idols.song_history.title: アイドルの画面 -->
+    <string name="idols_song_history_title">披露履歴</string>
+    <!-- idols.songs_empty.message_units: アイドルの詳細の楽曲・ユニットのタブが空のとき -->
+    <string name="idols_songs_empty_message_units">原曲・所属ユニットの情報はまだ登録されていません。</string>
+    <!-- idols.songs_empty.title_units: アイドルの詳細の楽曲・ユニットのタブが空のとき -->
+    <string name="idols_songs_empty_title_units">楽曲・ユニットがありません</string>
+    <!-- idols.speech.producer: アイドルの画面 -->
+    <string name="idols_speech_producer">Pの呼び方</string>
+    <!-- idols.speech.title: アイドルの画面 -->
+    <string name="idols_speech_title">話し方</string>
+    <!-- idols.stats.appearances: 数の札 -->
+    <string name="idols_stats_appearances">出演</string>
+    <!-- idols.stats.songs: 数の札 -->
+    <string name="idols_stats_songs">歌唱曲</string>
+    <!-- idols.tab.profile: アイドルの画面 -->
+    <string name="idols_tab_profile">プロフィール</string>
+    <!-- idols.tab.songs_units: アイドルの詳細のタブ -->
+    <string name="idols_tab_songs_units">楽曲・ユニット</string>
+    <!-- idols.tags.add: アイドルの画面 -->
+    <string name="idols_tags_add">タグを追加</string>
+    <!-- idols.tags.empty.title: アイドルの画面 -->
+    <string name="idols_tags_empty_title">タグはまだありません</string>
+    <!-- idols.tags.sign_in: アイドルの画面 -->
+    <string name="idols_tags_sign_in">タグ付け・投票にはログインが必要です</string>
+    <!-- idols.target.cv: 一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか -->
+    <string name="idols_target_cv">CV名</string>
+    <!-- idols.target.name: 一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか -->
+    <string name="idols_target_name">アイドル名</string>
+    <!-- idols.units: アイドルの画面 -->
+    <string name="idols_units">所属ユニット</string>
+    <!-- idols.units_without_songs: アイドルの画面 -->
+    <string name="idols_units_without_songs">曲なしユニット</string>
+    <!-- idols.write.my_pick: 保存に失敗したときの「〇〇に失敗しました」に入る名前 -->
+    <string name="idols_write_my_pick">担当の切り替え</string>
+</resources>

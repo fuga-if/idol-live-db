@@ -29,6 +29,7 @@
 //! [`crate::domain::sync_planning`] と同じく **秒 (f64)**。Android は
 //! `System.currentTimeMillis()` を 1000 で割ってから渡すこと。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::sync_planning::{steps_for, supports_orphan_cleanup};
 
 // ---------------------------------------------------------------------------
@@ -305,16 +306,14 @@ pub fn step_failure_plan(
         },
         SyncErrorKind::SchemaNotQueryable => SyncStepFailure {
             action: SyncStepFailureAction::Abort,
-            message: Some(format!(
-                "スキーマ設定が必要です: CloudKit Dashboard で {record_type} の modifiedAt を QUERYABLE + SORTABLE に設定してください"
-            )),
+            message: Some(trf("スキーマ設定が必要です: CloudKit Dashboard で {record_type} の modifiedAt を QUERYABLE + SORTABLE に設定してください", &[("record_type", &record_type)])),
             requires_schema_setup: true,
             should_report_analytics: false,
         },
         // Retryable がここへ来るのは再試行を使い切った後。もう一度待つ理由は無いので中断。
         SyncErrorKind::Retryable | SyncErrorKind::Fatal => SyncStepFailure {
             action: SyncStepFailureAction::Abort,
-            message: Some(format!("{display_name}の同期に失敗: {}", signal.message)),
+            message: Some(trf("{name}の同期に失敗: {reason}", &[("name", &display_name), ("reason", &signal.message)])),
             requires_schema_setup: false,
             should_report_analytics: !signal.is_cloudkit_error,
         },
@@ -495,10 +494,10 @@ pub fn preflight(credentials_configured: bool, account: &SyncAccountStatus) -> S
     match account {
         SyncAccountStatus::Available | SyncAccountStatus::NotApplicable => SyncPreflight::Proceed,
         SyncAccountStatus::Unavailable => SyncPreflight::Fail {
-            message: "iCloudアカウントが利用できません".to_string(),
+            message: tr("iCloudアカウントが利用できません").to_string(),
         },
         SyncAccountStatus::CheckFailed { message } => SyncPreflight::Fail {
-            message: format!("iCloud状態の確認に失敗: {message}"),
+            message: trf("iCloud状態の確認に失敗: {reason}", &[("reason", &message)]),
         },
     }
 }
@@ -949,10 +948,10 @@ mod tests {
 
     #[test]
     fn progress_fraction_matches_ios_step_position() {
-        // iOS は全ステップ数を分母にする (SongCall 廃止で -1、衣装 2 つ + チケット価格で +3、チケット受付・アイドルの項目と髪型で +3)。
-        assert_eq!(progress_fraction("ブランド", &[]), Some(1.0 / 24.0));
+        // iOS は全ステップ数を分母にする (SongCall 廃止で -1、衣装 2 つ + チケット価格で +3、チケット受付・アイドルの項目と髪型で +3、サブスクの配信で +1)。
+        assert_eq!(progress_fraction("ブランド", &[]), Some(1.0 / 25.0));
         assert_eq!(progress_fraction("参考動画", &[]), Some(1.0));
-        assert_eq!(progress_fraction("公演", &[]), Some(12.0 / 24.0));
+        assert_eq!(progress_fraction("公演", &[]), Some(12.0 / 25.0));
         // 未知のラベル (同期中でない) は None。
         assert_eq!(progress_fraction("存在しない", &[]), None);
     }

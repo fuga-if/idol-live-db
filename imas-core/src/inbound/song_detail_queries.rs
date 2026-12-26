@@ -9,6 +9,7 @@ use crate::domain::song_detail_queries::{
     SongDetailRecord, SongWithRolesRecord,
 };
 use crate::domain::song_dates::{self, SongDateRow};
+use crate::domain::song_streams::{self, SongStreamLink, SubscriptionStatus};
 use std::collections::HashMap;
 
 #[uniffi::export]
@@ -18,6 +19,19 @@ impl SnapshotStore {
     pub fn song_date_rows(&self, song_id: String) -> Result<Vec<SongDateRow>, SnapshotError> {
         let snap = self.current()?;
         Ok(song_dates::song_date_rows(&snap, &song_id))
+    }
+
+    /// 曲の詳細の「サブスク」の行の下に並べるリンク (今は未解禁で買える曲の
+    /// 「iTunes Store で買う」だけ)。出すかどうかは domain::song_streams が決める。
+    pub fn song_stream_links(&self, song_id: String) -> Result<Vec<SongStreamLink>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(song_streams::song_stream_links(&snap, &song_id))
+    }
+
+    /// 曲のサブスクの状態 (聴ける / 未解禁 / 未確認)。
+    pub fn song_subscription_status(&self, song_id: String) -> Result<SubscriptionStatus, SnapshotError> {
+        let snap = self.current()?;
+        Ok(song_streams::subscription_status(&snap, &song_id))
     }
 
     /// 曲 id 群の一括取得 (入力 id 順・未知 id は読み飛ばし)。fetchSongs(ids:) 相当。

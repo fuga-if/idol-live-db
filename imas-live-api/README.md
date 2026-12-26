@@ -71,7 +71,9 @@ npx wrangler dev
 ## テスト
 
 ```bash
-npm test          # 1 回実行
+npm run test:quick # 普段の確認 (カバレッジなし)
+npm test           # カバレッジ付き (CI と同じ)
+npm run test:parity # 旧の実装 (Hono 移行前) と応答・D1・R2・外への要求・ログを比べる (test/parity/)
 npm run test:watch
 npm run typecheck # src と test の両方
 ```
@@ -83,8 +85,11 @@ Node の polyfill と挙動が割れる事故 (署名検証・ヘッダの大小
 `vitest.config.mts` は `wrangler.jsonc` をそのまま読む。`nodejs_compat` は vitest-plugin の要件なので
 テスト実行時だけ `miniflare.compatibilityFlags` で足しており、本番 Worker のフラグは変えていない。
 
-D1 は miniflare のローカル DB で、各テストの前に `reset()` で中身を消してから `migrations/` を
-番号順に当てる (`test/support/apply_migrations.ts`)。本番の D1 には触らない。テストはどれも空の DB から
+D1 は miniflare のローカル DB で、各テストの前に `reset()` で中身を消し、`migrations/` を当てた直後の
+状態に作り直す (`test/support/apply_migrations.ts`)。migrations は設定を読むときに 1 回だけ Node の SQLite に
+当て、表・索引・トリガー・初期データを作り直す文の列にしておく (`test/support/d1_snapshot.mts`)。本番の D1 には触らない。
+ランタイムは同じ worker の次のテストファイルに使い回し (`isolate: false`)、`src` のモジュールはファイルごとに
+読み直す (`test/support/fresh_modules.ts`)。テストはどれも空の DB から
 始まる (vitest-plugin はテスト内の書き込みを巻き戻さないので、前のテストの行は残らないようにしてある)。ルートは `test/support/worker.ts` の `call` / `callJson` で `index.ts` の
 入口から通すので、ルーティング・App Attest のゲート・エッジキャッシュも本番と同じ経路を通る。
 外部への通信は `test/support/no_network.ts` が止めている (Apple / Google の JWKS 等は
@@ -93,6 +98,13 @@ D1 は miniflare のローカル DB で、各テストの前に `reset()` で中
 
 発行する SQL そのものを検査したいテスト (歌詞本文の列を読まない等) は、今までどおりスタブの D1
 (`test/support/stub_d1.ts`) を渡す。
+
+D1・R2・Cache API などのバインディングを使わないテスト (関数を直接呼ぶもの、Hono のインスタンスに
+スタブの D1 を渡すもの) は、ファイル名を `*.node.test.ts` にして Node で走らせる (`vitest.config.mts` の
+`projects` の `node`)。workerd を起こさず、各テストの前の D1 の作り直しも通らないので速い
+(今の 11 ファイルで、workerd の合計 28 秒が Node で 2 秒ほどになった)。`cloudflare:test` や
+`test/support/worker.ts` を使うテストを `*.node.test.ts` にすると、env が無くて落ちる。
+`npx vitest run --project node` で Node のテストだけを走らせられる。
 
 ## Cron 確認
 

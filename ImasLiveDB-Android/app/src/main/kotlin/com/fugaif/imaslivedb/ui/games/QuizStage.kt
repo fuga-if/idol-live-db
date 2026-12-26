@@ -90,6 +90,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.games.QuizStagePlay
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
 import com.fugaif.imaslivedb.ui.navigation.BottomBarVisibility
 import com.fugaif.imaslivedb.ui.theme.ImasAlwaysDark
@@ -248,7 +251,7 @@ private fun QuizStageTitle(title: String, current: Int, total: Int) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(1.dp),
-        modifier = Modifier.semantics { contentDescription = "$title 第${current}問 全${total}問" }
+        modifier = Modifier.semantics { contentDescription = L10n.Games.stagePositionA11y(title = title, number = current, count = total).text() }
     ) {
         Text(title, style = QS.text(11, FontWeight.Bold).copy(letterSpacing = 0.8.sp), color = QS.dim)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -265,7 +268,7 @@ private fun QuizStageScore(points: Int) {
     Column(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(1.dp),
-        modifier = Modifier.semantics { contentDescription = "スコア $points" }
+        modifier = Modifier.semantics { contentDescription = L10n.Games.stageScoreA11y(count = points).text() }
     ) {
         Text("SCORE", style = QS.mono(9, 1f), color = QS.dim)
         Text("$shown", style = QS.num(22), color = QS.ink)
@@ -379,10 +382,10 @@ fun QuizStageProgress(slots: List<QuizPenlight>, caption: String, streak: Int, s
             if (streak >= 2) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.ArrowDropUp, contentDescription = null, tint = QS.ink, modifier = Modifier.size(18.dp))
-                    Text("$streak 連続正解中", style = QS.text(12, FontWeight.Bold), color = QS.ink)
+                    Text(L10n.Games.stageStreak(count = streak).resolve(), style = QS.text(12, FontWeight.Bold), color = QS.ink)
                 }
             } else if (streakBrokeAt != null && streakBrokeAt >= 2) {
-                Text("連続正解 $streakBrokeAt でストップ", style = QS.text(12, FontWeight.Bold), color = QS.dim)
+                Text(L10n.Games.stageStreakBroken(count = streakBrokeAt).resolve(), style = QS.text(12, FontWeight.Bold), color = QS.dim)
             }
         }
     }
@@ -402,10 +405,10 @@ fun QuizValueMeter(value: Int, base: Int, note: String) {
             .clip(RoundedCornerShape(16.dp))
             .background(QS.panel)
             .padding(horizontal = 16.dp, vertical = 10.dp)
-            .semantics { contentDescription = "正解でもらえる点 ${value}点。$note" }
+            .semantics { contentDescription = L10n.Games.hintMeterA11y(count = value, note = note).text() }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("正解でもらえる点", style = QS.text(12, FontWeight.Bold), color = QS.dim)
+            Text(L10n.Games.hintMeter.resolve(), style = QS.text(12, FontWeight.Bold), color = QS.dim)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("+$shown", style = QS.num(42), color = QS.ink)
                 if (value < base) {
@@ -506,7 +509,7 @@ fun QuizTicketHintHeader(opened: Int, total: Int) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 2.dp)
     ) {
-        Text("ヒント — 開くほど点が下がる", style = QS.text(11, FontWeight.Bold), color = QS.paperSub, modifier = Modifier.weight(1f))
+        Text(L10n.Games.hintHeading.resolve(), style = QS.text(11, FontWeight.Bold), color = QS.paperSub, modifier = Modifier.weight(1f))
         Text("$opened / $total", style = QS.mono(11), color = QS.paperSub)
     }
 }
@@ -549,12 +552,12 @@ fun QuizTicketHintRow(
                 } else {
                     Text(
                         "••••••", style = QS.text(16, FontWeight.Black).copy(letterSpacing = 2.sp), color = QS.paperMuted,
-                        modifier = Modifier.semantics { contentDescription = "未開封" }
+                        modifier = Modifier.semantics { contentDescription = L10n.Games.hintClosedA11y.text() }
                     )
                 }
             }
             // 0 点のヒント (1 枚目) は「無料」と出す。
-            val costLabel = if (cost == 0) "無料" else "−$cost"
+            val costLabel = if (cost == 0) L10n.Games.hintFree.resolve() else "−$cost"
             val costStyle = if (cost == 0) QS.text(14, FontWeight.Bold) else QS.num(18)
             if (isOpen) {
                 Text(costLabel, style = costStyle, color = QS.paperSub)
@@ -569,11 +572,11 @@ fun QuizTicketHintRow(
                         .quizPress(onClick = onOpen)
                         .padding(horizontal = 16.dp)
                         .semantics {
-                            contentDescription = if (cost == 0) "${label}のヒントを開く。点は下がりません"
-                            else "${label}のヒントを開く。${cost}点下がります"
+                            contentDescription = if (cost == 0) L10n.Games.hintOpenFreeA11y(name = label).text()
+                            else L10n.Games.hintOpenCostA11y(name = label, count = cost).text()
                         }
                 ) {
-                    Text("開く", style = QS.text(14, FontWeight.Bold), color = QS.ink)
+                    Text(L10n.Games.hintOpen.resolve(), style = QS.text(14, FontWeight.Bold), color = QS.ink)
                     Text(costLabel, style = costStyle, color = QS.paperTile.copy(alpha = 0.85f))
                 }
             }
@@ -720,14 +723,14 @@ private fun VerdictCorrect(v: QuizVerdict) {
             .background(cardColor)
             .padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 22.dp)
             .semantics {
-                contentDescription = if (v.showsPoints) "正解。${v.answerName}。${v.earned}点" else "正解。${v.answerName}"
+                contentDescription = if (v.showsPoints) L10n.Games.verdictCorrectPointsA11y(name = v.answerName, count = v.earned).text() else L10n.Games.verdictCorrectA11y(name = v.answerName).text()
             }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Q.${twoDigits(v.number)} — CORRECT", style = QS.mono(12, 1.4f), color = fg, modifier = Modifier.weight(1f))
             Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = fg, modifier = Modifier.size(28.dp))
         }
-        QSFitText("正解！", QS.text(68, FontWeight.Black), fg)
+        QSFitText(L10n.Games.verdictCorrect.resolve(), QS.text(68, FontWeight.Black), fg)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             v.artworkUrl?.let { ArtworkImage(url = it, size = 64.dp) }
             QSFitText(v.answerName, QS.text(26, FontWeight.Black), fg, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
@@ -767,19 +770,19 @@ private fun VerdictWrong(v: QuizVerdict) {
             .background(QS.panel)
             .border(1.dp, QS.line, RoundedCornerShape(24.dp))
             .padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 22.dp)
-            .semantics { contentDescription = "不正解。正解は${v.answerName}" }
+            .semantics { contentDescription = L10n.Games.verdictWrongA11y(name = v.answerName).text() }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Q.${twoDigits(v.number)} — MISS", style = QS.mono(12, 1.4f), color = QS.dim, modifier = Modifier.weight(1f))
             Icon(Icons.Outlined.Cancel, contentDescription = null, tint = QS.dim, modifier = Modifier.size(28.dp))
         }
         Row(verticalAlignment = Alignment.Bottom) {
-            QSFitText("不正解", QS.text(58, FontWeight.Black), QS.dim, modifier = Modifier.weight(1f))
+            QSFitText(L10n.Games.verdictWrong.resolve(), QS.text(58, FontWeight.Black), QS.dim, modifier = Modifier.weight(1f))
             if (v.showsPoints) Text("+0", style = QS.num(52, FontWeight.Black), color = QS.faint)
         }
         v.pickedName?.let { picked ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("あなたの回答", style = QS.text(13, FontWeight.Bold), color = QS.dim)
+                Text(L10n.Games.verdictYourAnswer.resolve(), style = QS.text(13, FontWeight.Bold), color = QS.dim)
                 Text(
                     picked, style = QS.text(16, FontWeight.Bold), color = QS.dim, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, textDecoration = TextDecoration.LineThrough
@@ -788,7 +791,7 @@ private fun VerdictWrong(v: QuizVerdict) {
         }
         QuizDashedRule(QS.line)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("正解は", style = QS.text(13, FontWeight.Bold), color = QS.dim)
+            Text(L10n.Games.verdictAnswer.resolve(), style = QS.text(13, FontWeight.Bold), color = QS.dim)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -813,7 +816,7 @@ private fun VerdictWrong(v: QuizVerdict) {
 @Composable
 fun QuizVerdictStats(before: Int, after: Int, streak: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        StatTile("スコア", Modifier.weight(1f)) {
+        StatTile(L10n.Games.stageScore.resolve(), Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("$before", style = QS.num(20), color = QS.faint, modifier = Modifier.padding(bottom = 3.dp))
                 Icon(
@@ -823,7 +826,7 @@ fun QuizVerdictStats(before: Int, after: Int, streak: Int) {
                 Text("$after", style = QS.num(30), color = QS.ink)
             }
         }
-        StatTile("連続正解", Modifier.weight(1f)) { Text("$streak", style = QS.num(30), color = QS.ink) }
+        StatTile(L10n.Games.stageStreakLabel.resolve(), Modifier.weight(1f)) { Text("$streak", style = QS.num(30), color = QS.ink) }
     }
 }
 
@@ -908,7 +911,7 @@ fun QuizStageSecondaryButton(title: String, modifier: Modifier = Modifier, onCli
 @Composable
 fun QuizStageNextButton(isLastQuestion: Boolean, onNext: () -> Unit, onFinish: () -> Unit) {
     QuizStagePrimaryButton(
-        title = if (isLastQuestion) "結果を見る" else "次の問題へ",
+        title = if (isLastQuestion) L10n.Games.stageSeeResult.resolve() else L10n.Games.stageNext.resolve(),
         trailingArrow = true,
         modifier = Modifier.padding(top = 4.dp)
     ) { if (isLastQuestion) onFinish() else onNext() }
@@ -928,8 +931,8 @@ fun QuizVerdictFootnote() {
     ) {
         Icon(Icons.Filled.Refresh, contentDescription = null, tint = QS.dim, modifier = Modifier.size(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("この問題は結果画面から見直せます", style = QS.text(13, FontWeight.Bold), color = QS.ink)
-            Text("次に正解すると連続記録がまた始まります", style = QS.text(11), color = QS.dim)
+            Text(L10n.Games.verdictReviewLater.resolve(), style = QS.text(13, FontWeight.Bold), color = QS.ink)
+            Text(L10n.Games.verdictStreakRestart.resolve(), style = QS.text(11), color = QS.dim)
         }
     }
 }
@@ -963,8 +966,8 @@ fun QuizStageResultView(
         if (slots.isNotEmpty() && slots.size <= 20) ResultSetlist(slots)
         if (misses.isNotEmpty()) ResultMissList(misses)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            QuizStageSecondaryButton("一覧へ", modifier = Modifier.weight(0.8f), onClick = onClose)
-            QuizStagePrimaryButton("もう一度", modifier = Modifier.weight(1.2f), icon = Icons.Filled.Refresh, onClick = onReplay)
+            QuizStageSecondaryButton(L10n.Games.resultToList.resolve(), modifier = Modifier.weight(0.8f), onClick = onClose)
+            QuizStagePrimaryButton(L10n.Games.resultAgain.resolve(), modifier = Modifier.weight(1.2f), icon = Icons.Filled.Refresh, onClick = onReplay)
         }
     }
 }
@@ -1002,7 +1005,7 @@ private fun ResultTicket(result: QuizSessionResult, isNewBest: Boolean, previous
                     )
                 }
                 Text(
-                    "${result.correct} / ${result.questions} 正解 · 最大 $longestStreak 連続",
+                    L10n.Games.resultCorrectStreak(correct = result.correct.toString(), total = result.questions.toString(), count = longestStreak).resolve(),
                     style = QS.text(13, FontWeight.Bold), color = QS.paperInk, textAlign = TextAlign.End
                 )
                 if (isNewBest) {
@@ -1020,7 +1023,7 @@ private fun ResultTicket(result: QuizSessionResult, isNewBest: Boolean, previous
                             .border(2.dp, QS.stamp, RoundedCornerShape(8.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Text("自己ベスト更新", style = QS.text(13, FontWeight.Black), color = QS.stamp)
+                        Text(L10n.Games.resultNewBest.resolve(), style = QS.text(13, FontWeight.Black), color = QS.stamp)
                         previousBest?.let { Text("$it → ${result.points}", style = QS.mono(11), color = QS.stamp) }
                     }
                 }
@@ -1071,11 +1074,11 @@ private fun ResultSetlist(slots: List<QuizPenlight>) {
             .clip(RoundedCornerShape(16.dp))
             .background(QS.panel)
             .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)
-            .semantics { contentDescription = "${slots.size}問中${lit}問正解" }
+            .semantics { contentDescription = L10n.Games.resultLitA11y(total = slots.size, count = lit).text() }
     ) {
         Row {
-            Text("今回のセトリ", style = QS.text(12, FontWeight.Bold), color = QS.dim, modifier = Modifier.weight(1f))
-            Text("$lit 本点灯", style = QS.text(12, FontWeight.Bold), color = QS.dim)
+            Text(L10n.Games.resultSetlist.resolve(), style = QS.text(12, FontWeight.Bold), color = QS.dim, modifier = Modifier.weight(1f))
+            Text(L10n.Games.resultLit(count = lit).resolve(), style = QS.text(12, FontWeight.Bold), color = QS.dim)
         }
         QuizPenlightRow(slots, numbered = true)
     }
@@ -1091,7 +1094,7 @@ private fun ResultMissList(misses: List<QuizMissItem>) {
             .padding(bottom = 4.dp)
     ) {
         Text(
-            "見直す", style = QS.text(12, FontWeight.Bold), color = QS.dim,
+            L10n.Games.resultReview.resolve(), style = QS.text(12, FontWeight.Bold), color = QS.dim,
             modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp)
         )
         misses.forEachIndexed { i, miss ->
@@ -1106,7 +1109,7 @@ private fun ResultMissList(misses: List<QuizMissItem>) {
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f)) {
                     Text(miss.title, style = QS.text(15, FontWeight.Bold), color = QS.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     miss.picked?.let {
-                        Text("あなた: $it", style = QS.text(11), color = QS.faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(L10n.Games.resultPicked(name = it).resolve(), style = QS.text(11), color = QS.faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -1162,7 +1165,7 @@ fun QuizStageScaffold(
                     ),
                     navigationIcon = {
                         Box(Modifier.padding(start = 12.dp)) {
-                            QuizStageRoundButton(Icons.Filled.Close, "クイズを終了", onClick = onClose)
+                            QuizStageRoundButton(Icons.Filled.Close, L10n.Games.stageQuitA11y.resolve(), onClick = onClose)
                         }
                     },
                     title = {
@@ -1170,7 +1173,7 @@ fun QuizStageScaffold(
                             is QuizStageHeader.Question -> QuizStageTitle(title, header.current, header.total)
                             is QuizStageHeader.Result -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("RESULT", style = QS.num(24).copy(letterSpacing = 1.sp), color = QS.ink)
-                                Text("$title · 全${header.total}問", style = QS.text(11, FontWeight.Bold), color = QS.dim)
+                                Text(L10n.Games.resultTitle(title = title, count = header.total).resolve(), style = QS.text(11, FontWeight.Bold), color = QS.dim)
                             }
                             QuizStageHeader.None -> Text(title, style = QS.text(15, FontWeight.Bold), color = QS.ink)
                         }
@@ -1222,7 +1225,7 @@ fun QuizTicketTitleBlock(
             Row(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.semantics { contentDescription = "正解で${value}点" }
+                modifier = Modifier.semantics { contentDescription = L10n.Games.hintWorthA11y(count = value).text() }
             ) {
                 Text("+$shown", style = QS.num(22), color = QS.paperInk)
                 if (value < base) {
@@ -1267,7 +1270,7 @@ fun QuizTicketHintTile(title: String, phase: QuizHintPhase, modifier: Modifier =
                 .quizPress(onClick = phase.onOpen)
                 .dashedBorder(QS.paperMuted, 1.5.dp, 14.dp)
                 .padding(horizontal = 4.dp, vertical = 6.dp)
-                .semantics { contentDescription = "${title}のヒントを開く。${phase.cost}点下がります" }
+                .semantics { contentDescription = L10n.Games.hintOpenCostA11y(name = title, count = phase.cost).text() }
         ) {
             Text(title, style = QS.text(13, FontWeight.Bold), color = QS.paperInk, maxLines = 2, textAlign = TextAlign.Center)
             Text("−${phase.cost}", style = QS.num(16), color = QS.paperSub)
@@ -1297,7 +1300,7 @@ fun QuizTicketHintTile(title: String, phase: QuizHintPhase, modifier: Modifier =
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = base.dashedBorder(QS.paperLine, 1.5.dp, 14.dp).padding(horizontal = 4.dp, vertical = 6.dp)
-                .semantics { contentDescription = "${title}のヒント (前のヒントを開くと開けます)" }
+                .semantics { contentDescription = L10n.Games.hintLockedA11y(name = title).text() }
         ) {
             Text(title, style = QS.text(13, FontWeight.Bold), color = QS.paperMuted, maxLines = 2, textAlign = TextAlign.Center)
             Text("−${phase.cost}", style = QS.num(16), color = QS.paperMuted)
@@ -1314,7 +1317,7 @@ fun QuizTicketHintTiles(tiles: List<QuizHintTileSpec>, showsHeading: Boolean = t
     ) {
         if (showsHeading) {
             Text(
-                "ヒント — 開くほど点が下がる", style = QS.text(11, FontWeight.Bold), color = QS.paperSub,
+                L10n.Games.hintHeading.resolve(), style = QS.text(11, FontWeight.Bold), color = QS.paperSub,
                 modifier = Modifier.padding(start = 8.dp)
             )
         }

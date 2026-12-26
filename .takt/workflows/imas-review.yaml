@@ -1,0 +1,158 @@
+name: imas-review
+description: 変更のレビュー (コードは変えない)。対象の収集 → CI と同じ機械検査 → セキュリティ・テスト・iOS/Android の対応・AI 特有の問題・データの並列レビュー → 総合判定。
+# 機械検査はいまチェックアウトしている作業ツリーに対して走る。レビューしたいブランチをチェックアウトしてから回す。
+# 判定を出すだけで、指摘は直さない (直すときは imas-dual / imas-bugfix / imas-data を使う)。
+max_steps: 8
+initial_step: gather
+
+all_steps:
+  rules:
+    - ref: findings-handling
+      position: before_instruction
+
+steps:
+  - name: gather
+    description: レビュー対象の差分と目的を集める
+    persona: planner
+    capabilities: readonly
+    edit: false
+    knowledge: [imas-architecture]
+    instruction: [gather-review, imas-review-gather]
+    output_contracts:
+      report:
+        - name: review-target.md
+          format: review-gather
+    rules:
+      - condition: レビュー対象の情報収集完了
+        next: checks
+      - condition: レビュー対象を特定できない、情報不足
+        next: ABORT
+
+  - name: checks
+    description: CI と同じ機械検査を回し、PASS / SKIP / FAIL を分けて記録する
+    persona: testing-reviewer
+    session_key: review-checks
+    capabilities: readonly
+    edit: false
+    pass_previous_response: false
+    knowledge: [imas-architecture]
+    instruction: imas-review-checks
+    # レビューでは直さないので、落ちても 1 回で止め、FAIL のまま後ろへ渡す
+    machine_checks:
+      - { uses: project/ios-build, max_attempts: 1, on_exhausted: continue }
+      - { uses: project/android-build, max_attempts: 1, on_exhausted: continue }
+      - { uses: project/android-static, max_attempts: 1, on_exhausted: continue }
+      - { uses: project/core-test, max_attempts: 1, on_exhausted: continue }
+      - { uses: project/worker-test, max_attempts: 1, on_exhausted: continue }
+      - { uses: project/schema-check, max_attempts: 1, on_exhausted: continue }
+      - { uses: project/ui-static, max_attempts: 1, on_exhausted: continue }
+      - { uses: project/data-check, max_attempts: 1, on_exhausted: continue }
+    output_contracts:
+      report:
+        - name: checks.md
+          format: review-checks
+    rules:
+      - condition: 機械検査の結果をまとめた
+        next: reviewers
+
+  - name: reviewers
+    description: セキュリティ・テスト・iOS/Android の対応・AI 特有の問題・データを並列にレビューする
+    parallel:
+      - name: security-review
+        persona: security-reviewer
+        capabilities: readonly
+        edit: false
+        pass_previous_response: false
+        policy: [contract-change, security-review, imas-project]
+        # Worker (imas-live-api) と Web (web/) があるので API と Web の観点も常に入れる
+        knowledge: [security, security-data, security-dependencies, security-api, security-web, imas-architecture]
+        instruction: review-security
+        output_contracts:
+          report:
+            - name: security-review.md
+              format: security-review
+        rules:
+          - condition: approved
+          - condition: needs_fix
+      - name: testing-review
+        persona: testing-reviewer
+        capabilities: readonly
+        edit: false
+        pass_previous_response: false
+        policy: [testing, contract-change, review, imas-project]
+        knowledge: [unit-testing, imas-architecture]
+        instruction: review-test
+        output_contracts:
+          report:
+            - name: testing-review.md
+              format: testing-review
+        rules:
+          - condition: approved
+          - condition: needs_fix
+      - name: parity-review
+        persona: parity-reviewer
+        capabilities: readonly
+        edit: false
+        pass_previous_response: false
+        policy: [review, imas-parity]
+        knowledge: [imas-architecture]
+        instruction: imas-review-parity
+        output_contracts:
+          report:
+            - name: parity-review.md
+              format: parity-review
+        rules:
+          - condition: approved
+          - condition: needs_fix
+      - name: ai-antipattern-review
+        persona: ai-antipattern-reviewer
+        capabilities: readonly
+        edit: false
+        pass_previous_response: false
+        policy: [contract-change, ai-antipattern, review, imas-project]
+        instruction: ai-antipattern-review
+        output_contracts:
+          report:
+            - name: ai-antipattern-review.md
+              format: ai-antipattern-review
+        rules:
+          - condition: approved
+          - condition: needs_fix
+      - name: data-review
+        persona: data-reviewer
+        capabilities: readonly
+        edit: false
+        pass_previous_response: false
+        policy: [imas-data]
+        knowledge: [imas-data]
+        instruction: imas-review-data
+        output_contracts:
+          report:
+            - name: data-review.md
+              format: data-review
+        rules:
+          - condition: approved
+          - condition: needs_fix
+    rules:
+      - condition: all("approved")
+        next: summary
+      - condition: any("needs_fix")
+        next: summary
+
+  - name: summary
+    description: 機械検査とレビューの結果をまとめ、総合判定を出す
+    persona: supervisor
+    capabilities: readonly
+    edit: false
+    pass_previous_response: false
+    policy: [review, imas-project]
+    instruction: imas-review-summary
+    output_contracts:
+      report:
+        - name: review-summary.md
+          format: imas-review-summary
+    rules:
+      - condition: APPROVE
+        next: COMPLETE
+      - condition: REJECT
+        next: COMPLETE

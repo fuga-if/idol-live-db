@@ -285,7 +285,7 @@ fn site_meta() -> SiteMeta {
         setlist_display_options: super::emit::setlist_display_options(),
         // 代表値にはお題が無いので、ナビにも出ない (本番と同じ判断を通す)。
         primary_nav: super::emit::lists::primary_nav(true),
-        utility_nav: super::emit::lists::utility_nav(false),
+        utility_nav: super::emit::lists::utility_nav(),
         footer_notes: content::footer_notes(),
         lyrics_license_notice: content::lyrics_license_notice(),
         lyrics_search_url: content::lyrics_search_url(),
@@ -499,6 +499,7 @@ fn show_page() -> ShowPage {
                         }),
                         is_cover: false,
                         first_performance_label: None,
+                        first_performance_note: None,
                     new_performer_debut_labels: Vec::new(),
                         history: Vec::new(),
                         // 共通衣装は「全員」と書かず、着用者の括弧を付けない。
@@ -525,6 +526,7 @@ fn show_page() -> ShowPage {
                             label: "ソロステージ衣装（春日未来）".to_string(),
                         }],
                         first_performance_label: None,
+                        first_performance_note: None,
                     new_performer_debut_labels: Vec::new(),
                         history: Vec::new(),
                     },
@@ -559,6 +561,7 @@ fn show_page() -> ShowPage {
                     }),
                     is_cover: false,
                     first_performance_label: None,
+                    first_performance_note: None,
                     new_performer_debut_labels: Vec::new(),
                         history: Vec::new(),
                     // 衣装の記録が無い行 (実データではこちらが大多数)。
@@ -1778,6 +1781,7 @@ fn home_page() -> HomePage {
         recent_shows: vec![show_summary(ShowContext::Home)],
         recent_shows_empty: None,
         recent_shows_more: nav("開催済みのライブへ", "/events/past/", false, None, None),
+        polls: super::emit::lists::home_polls(),
         app_note: content::app_note(),
         stat_tiles: site_tiles(true, false),
         brands: vec![brand_list_item(&brand_ml()), brand_list_item(&brand_cg())],
@@ -1828,13 +1832,15 @@ fn fold_parity() -> FoldParity {
     // 代表値では手で書いた期待値を置く (実データ版は C3 が
     // `text_search_index::prepare_needle` の出力から生成する)。
     let cases = [
-        ("Thank You!", "thank you!"),
-        ("オネガイ！シンデレラ", "おねがい！しんでれら"),
+        ("Thank You!", "thankyou"),
+        ("オネガイ！シンデレラ", "おねがいしんでれら"),
         ("ハルカ", "はるか"),
         ("HARUKA", "haruka"),
         ("か\u{3099}っこう", "がっこう"),
         ("ヴィジョン", "ゔぃじょん"),
-        ("ラ・ラ・ラ", "ら・ら・ら"),
+        ("ラ・ラ・ラ", "ららら"),
+        ("ＧＯ ＭＹ ＷＡＹ！！", "gomyway"),
+        ("ｱｲﾄﾞﾙ", "あいどる"),
         ("ー", "ー"),
         ("ΑΣ", "ασ"),
         ("", ""),

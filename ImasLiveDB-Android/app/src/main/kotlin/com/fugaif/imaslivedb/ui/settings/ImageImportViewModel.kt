@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import com.fugaif.imaslivedb.data.image.BulkImageImporter
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -12,12 +14,18 @@ import kotlinx.coroutines.withContext
 
 /** 一括インポート/型紙の対象。UI 文言・ファイル名・呼ぶ API がこれで決まる。 */
 enum class ImageImportTarget(
-    val label: String,
     val templateFileName: String,
 ) {
-    IDOL("アイドル", "idol_images_template.json"),
-    BRAND("ブランド", "brand_images_template.json"),
-    UNIT("ユニット", "unit_images_template.json"),
+    IDOL("idol_images_template.json"),
+    BRAND("brand_images_template.json"),
+    UNIT("unit_images_template.json");
+
+    val label: String
+        get() = when (this) {
+            IDOL -> L10n.Mypage.imageImportTargetIdol.text()
+            BRAND -> L10n.Mypage.imageImportTargetBrand.text()
+            UNIT -> L10n.Mypage.imageImportTargetUnit.text()
+        }
 }
 
 /**
@@ -32,6 +40,16 @@ class ImageImportViewModel(app: Application) : AndroidViewModel(app) {
     private val importer: BulkImageImporter = module.bulkImageImporter
 
     val state: StateFlow<BulkImageImporter.State> = importer.state
+
+    private val banners = module.eventBannerStore
+
+    /** ライブのバナーの取り込み状態 (件数・取り込み元・最後に読み込んだ時刻)。 */
+    val bannerState: StateFlow<com.fugaif.imaslivedb.data.image.EventBannerStore.State> = banners.state
+
+    /** ライブのバナーの JSON の URL を覚えて、すぐに読み込む。以後はアプリを開いたときに 1 日 1 回読み直す。 */
+    fun setBannerSource(url: String) {
+        module.appScope.launch { banners.setSource(url) }
+    }
 
     fun import(target: ImageImportTarget, url: String) {
         module.appScope.launch {
@@ -60,6 +78,10 @@ class ImageImportViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun clearAll() {
-        module.appScope.launch { importer.clearAllImages() }
+        module.appScope.launch {
+            importer.clearAllImages()
+            // ライブのバナーも消し、取り込み元の URL も外す (残すと次に開いたときに取り直す)。
+            banners.clearAll()
+        }
     }
 }

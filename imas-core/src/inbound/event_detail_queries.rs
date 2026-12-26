@@ -144,13 +144,13 @@ pub fn setlist_lineup(
 #[uniffi::export]
 pub fn setlist_full_cast_label(performer_ids: Vec<String>, cast_ids: Vec<String>) -> Option<String> {
     setlist_lineup::is_full_cast(&id_set(&cast_ids), &id_set(&performer_ids))
-        .then(|| setlist_lineup::FULL_CAST_LABEL.to_string())
+        .then(|| crate::domain::display_language::tr(setlist_lineup::FULL_CAST_LABEL).to_string())
 }
 
 /// セトリの区切りの見出し。`encore` / `ENCORE` / `アンコール` は 1 つに畳み、空は区切り無し。
 #[uniffi::export]
 pub fn setlist_section_label(raw: Option<String>) -> Option<String> {
-    setlist_sections::section_label(raw.as_deref())
+    setlist_sections::section_label(raw.as_deref()).map(|label| setlist_sections::display_heading(&label))
 }
 
 #[uniffi::export]

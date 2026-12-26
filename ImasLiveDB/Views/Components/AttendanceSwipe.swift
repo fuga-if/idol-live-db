@@ -34,14 +34,14 @@ struct AttendanceSwipeActions: ViewModifier {
                         Text(type.label)
                     }
                     .tint(on ? DS.ink3 : UserMarkKind.attended.tint)
-                    .accessibilityLabel(on ? "\(type.label)を外す" : "\(type.label)で参加")
+                    .accessibilityLabel(on ? String(localized: L10n.Components.attendanceRemoveA11y(kind: type.label)) : String(localized: L10n.Components.attendanceAddKindA11y(kind: type.label)))
                 }
                 if !current.isEmpty {
                     Button(role: .destructive) {
                         AppAnalytics.tap("attendance_swipe.cancel")
                         clear()
                     } label: {
-                        Text("取消")
+                        Text(String(localized: L10n.Components.attendanceClear))
                     }
                 }
             }
@@ -51,7 +51,7 @@ struct AttendanceSwipeActions: ViewModifier {
         do {
             try marks.setAttendance(entity: .show, id: show.id, type: type, on: on)
         } catch {
-            LocalWriteFailure.report(error, action: "参加の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeAttendance))
         }
         onChange()
     }
@@ -60,7 +60,7 @@ struct AttendanceSwipeActions: ViewModifier {
         do {
             try marks.clearAttendance(entity: .show, id: show.id)
         } catch {
-            LocalWriteFailure.report(error, action: "参加の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeAttendance))
         }
         onChange()
     }
@@ -97,7 +97,7 @@ struct EventAttendanceSwipeActions: ViewModifier {
                         showSheet = true
                     }
                 } label: {
-                    Label("参加を登録", systemImage: UserMarkKind.attended.icon)
+                    Label(String(localized: L10n.Components.attendanceAdd), systemImage: UserMarkKind.attended.icon)
                 }
                 .tint(UserMarkKind.attended.tint)
             }

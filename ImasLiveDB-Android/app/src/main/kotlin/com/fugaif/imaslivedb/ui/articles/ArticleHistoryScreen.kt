@@ -22,6 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextDecoration
 import com.fugaif.imaslivedb.data.community.ArticleFailure
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.signInWithFeedback
 import com.fugaif.imaslivedb.ui.designsystem.ImasArticleProse
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -118,25 +121,25 @@ fun ArticleHistoryScreen(
 
     ImasListBackdrop(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "編集履歴")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Articles.bodyActionHistory.resolve())
             LazyColumn(Modifier.fillMaxSize()) {
                 when {
                     isLoading && revisions.isEmpty() -> item { ImasInlineLoading() }
                     failed && revisions.isEmpty() -> item {
                         ImasEmptyState(
                             ImasEmptyStateKind.FAILED,
-                            title = "履歴を読み込めませんでした",
-                            actionTitle = "もう一度",
+                            title = L10n.Articles.historyLoadFailed.resolve(),
+                            actionTitle = L10n.Articles.loadErrorAction.resolve(),
                             onAction = { scope.launch { load(reset = true) } }
                         )
                     }
-                    revisions.isEmpty() -> item { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = "まだ版がありません") }
+                    revisions.isEmpty() -> item { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = L10n.Articles.historyEmpty.resolve()) }
                     else -> item {
-                        ImasListSection(title = "版", count = "${revisions.size}") {
+                        ImasListSection(title = L10n.Articles.historySection.resolve(), count = "${revisions.size}") {
                             revisions.forEachIndexed { i, rev ->
                                 val note = when {
-                                    rev.hidden -> "運営が伏せた版"
-                                    rev.revertedFrom != null -> "版 ${rev.revertedFrom} に戻した"
+                                    rev.hidden -> L10n.Articles.historyHidden.resolve()
+                                    rev.revertedFrom != null -> L10n.Articles.historyReverted(id = (rev.revertedFrom ?: 0uL).toInt()).resolve()
                                     else -> rev.summary.orEmpty()
                                 }
                                 ImasRow(
@@ -151,7 +154,7 @@ fun ArticleHistoryScreen(
                             }
                             if (nextBefore != null) {
                                 ImasButton(
-                                    "もっと古い版",
+                                    L10n.Articles.historyOlder.resolve(),
                                     onClick = { scope.launch { load(reset = false) } },
                                     role = ImasButtonRole.PLAIN,
                                     size = ImasButtonSize.SMALL,
@@ -219,13 +222,13 @@ private fun ArticleRevisionScreen(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                ArticleSaveOutcome.Rejected("戻せませんでした。もう一度試してください。")
+                ArticleSaveOutcome.Rejected(L10n.Articles.revisionFailedRetry.text())
             } finally {
                 isReverting = false
             }
             when (outcome) {
                 is ArticleSaveOutcome.Saved -> onReverted(outcome.article)
-                is ArticleSaveOutcome.Conflict -> errorMessage = "ほかの人が先に書き換えました。履歴を開き直してください。"
+                is ArticleSaveOutcome.Conflict -> errorMessage = L10n.Articles.revisionFailedConflict.text()
                 is ArticleSaveOutcome.Rejected -> errorMessage = outcome.message
             }
         }
@@ -233,11 +236,11 @@ private fun ArticleRevisionScreen(
 
     ImasListBackdrop(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onBack), title = "${revision.editorLabel} の版")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onBack), title = L10n.Articles.revisionTitle(editor = revision.editorLabel).resolve())
             LazyColumn(Modifier.fillMaxSize()) {
                 item {
                     ImasSegmented(
-                        labels = listOf("前の版との違い", "この版の本文"),
+                        labels = listOf(L10n.Articles.revisionDiff.resolve(), L10n.Articles.revisionBody.resolve()),
                         selection = showsDiff,
                         onSelect = { showsDiff = it },
                         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
@@ -270,21 +273,21 @@ private fun ArticleRevisionScreen(
                             verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
                         ) {
                             ImasButton(
-                                "この版に戻す",
+                                L10n.Articles.revisionRevert.resolve(),
                                 onClick = { revert() },
                                 role = ImasButtonRole.SECONDARY,
                                 enabled = !isReverting,
                                 fillsWidth = true
                             )
-                            ImasNote("この版の本文を、新しい版として積みます。今までの版は履歴に残ります。")
+                            ImasNote(L10n.Articles.revisionRevertNote.resolve())
                         }
                     }
                 }
             }
         }
-        ImasSavingOverlay(isReverting, label = "戻しています")
+        ImasSavingOverlay(isReverting, label = L10n.Articles.revisionReverting.resolve())
     }
-    ImasErrorAlert(errorMessage, onDismiss = { errorMessage = null }, title = "戻せませんでした")
+    ImasErrorAlert(errorMessage, onDismiss = { errorMessage = null }, title = L10n.Articles.revisionFailedTitle.resolve())
 }
 
 @Composable

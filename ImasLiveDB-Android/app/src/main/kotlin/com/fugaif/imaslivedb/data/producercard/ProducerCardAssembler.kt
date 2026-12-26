@@ -84,7 +84,11 @@ object ProducerCardAssembler {
         ProducerCardDirectory.load(module, oshi, emptyList()).oshiEntries(oshi)
 
     /** 名刺の入力。外した項目は空にする。担当は本人の選択 (まだ選んでいなければ自動の選び方) で。 */
-    fun input(card: MyProducerCard, record: ProducerCardMyRecord): ProducerCardInput {
+    fun input(
+        card: MyProducerCard,
+        record: ProducerCardMyRecord,
+        wornTitle: com.fugaif.imaslivedb.data.gacha.GachaOwnedTitle? = null
+    ): ProducerCardInput {
         val summary = record.summary
         val limits = producerCardLimits()
         return ProducerCardInput(
@@ -103,13 +107,19 @@ object ProducerCardAssembler {
             showBrandLabels = card.shows(ProducerCardField.BRAND_LABELS),
             // 名刺 id を載せるかはコアの定数 1 か所 (公開中の 2.5.0 が読めないので今は載せない)。
             cardId = producerCardIdToEmbed(card.cardId),
-            ink = card.cardInk
+            ink = card.cardInk,
+            // 称号を載せるかはコアの定数 1 か所 (読めない版があるうちは載せない)。
+            title = uniffi.imas_core.producerCardTitleToEmbed(wornTitle?.cardTitle)
         )
     }
 
     /** 自分の名刺。まだ作っていない (名前が無い) なら null。 */
-    fun encode(card: MyProducerCard, record: ProducerCardMyRecord): EncodedProducerCard? {
-        val input = input(card, record)
+    fun encode(
+        card: MyProducerCard,
+        record: ProducerCardMyRecord,
+        wornTitle: com.fugaif.imaslivedb.data.gacha.GachaOwnedTitle? = null
+    ): EncodedProducerCard? {
+        val input = input(card, record, wornTitle)
         if (validateProducerCard(input) != null) return null
         return encodeProducerCard(input)
     }

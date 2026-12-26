@@ -54,35 +54,35 @@ struct TagCreateSheet: View {
         NavigationStack {
             ImasFormPage {
                 ImasFormCard {
-                    ImasFormField(label: "タグ名", imprint: "NAME") {
+                    ImasFormField(label: String(localized: L10n.Tags.formName), imprint: "NAME") {
                         VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
-                            TextField("例: エモい", text: $name)
+                            TextField(String(localized: L10n.Tags.formNamePrompt), text: $name)
                                 .autocorrectionDisabled()
                                 .onAppear { if name.isEmpty { name = initialName } }
                                 .onChange(of: name) { _, new in
                                     let clamped = InputLimits.clamp(.tagName, new)
                                     if clamped != new { name = clamped }
                                 }
-                            Text(InputLimits.counter(.tagName, name))
+                            Text(InputLimits.displayCounter(.tagName, name))
                                 .font(.imasCaption.monospacedDigit())
                                 .foregroundStyle((!isNameValid && !name.isEmpty) ? DS.danger : DS.ink3)
                         }
                     }
-                    ImasFormField(label: "説明文（任意）", imprint: "DESCRIPTION", systemImage: "text.alignleft") {
+                    ImasFormField(label: String(localized: L10n.Tags.formDescription), imprint: "DESCRIPTION", systemImage: "text.alignleft") {
                         VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
-                            TextField("どんな時に使うタグか（任意）", text: $description, axis: .vertical)
+                            TextField(String(localized: L10n.Tags.formDescriptionPrompt), text: $description, axis: .vertical)
                                 .font(.imasBody)
                                 .lineLimit(2...5)
                                 .onChange(of: description) { _, new in
                                     let clamped = InputLimits.clamp(.tagDescription, new)
                                     if clamped != new { description = clamped }
                                 }
-                            Text(InputLimits.counter(.tagDescription, description))
+                            Text(InputLimits.displayCounter(.tagDescription, description))
                                 .font(.imasCaption.monospacedDigit())
                                 .foregroundStyle(DS.ink3)
                         }
                     }
-                    ImasFormField(label: "カテゴリ（任意）", imprint: "CATEGORY") {
+                    ImasFormField(label: String(localized: L10n.Tags.formCategory), imprint: "CATEGORY") {
                         ImasChipFlow {
                             categoryChip(value: "", label: Vocab.table.tagCategoryNoneLabel)
                             ForEach(TagCategoryOptions.options(for: domain), id: \.value) { cat in
@@ -90,7 +90,7 @@ struct TagCreateSheet: View {
                             }
                         }
                     }
-                    ImasFormField(label: "色（任意）", imprint: "COLOR") {
+                    ImasFormField(label: String(localized: L10n.Tags.formColor), imprint: "COLOR") {
                         ImasColorPicker(selectedHex: $selectedColor)
                     }
                 }
@@ -99,7 +99,7 @@ struct TagCreateSheet: View {
                     ImasNotice(kind: .error, message: errorMessage)
                 }
             }
-            .navigationTitle("新規タグ作成")
+            .navigationTitle(String(localized: L10n.Tags.createTitle))
             .navigationBarTitleDisplayMode(.inline)
             .trackScreen("tag_create")
             .imasSheetToolbar(.edit(canSave: isNameValid && !isCreating, onCancel: { dismiss() }, onSave: {
@@ -143,12 +143,12 @@ struct TagCreateSheet: View {
             dismiss()
         } catch let error as CommunityAPIError {
             if case .rateLimited = error {
-                errorMessage = "1日10件まで作成できます。明日試してください"
+                errorMessage = String(localized: L10n.Tags.createLimit)
             } else {
-                errorMessage = error.errorDescription ?? "作成に失敗しました"
+                errorMessage = error.errorDescription ?? String(localized: L10n.Tags.createFailed)
             }
         } catch {
-            errorMessage = "作成に失敗しました: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Tags.createFailedReason(reason: error.localizedDescription))
         }
     }
 }

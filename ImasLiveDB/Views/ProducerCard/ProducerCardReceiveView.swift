@@ -53,24 +53,24 @@ struct ProducerCardReceiveView: View {
                 display.details
                 commonSection(card)
                 ImasFormCard {
-                    ImasFormLink(label: "受け取った公演", imprint: "SHOW", systemImage: "ticket",
-                                 value: show?.label, placeholder: "公演に紐づけない") {
+                    ImasFormLink(label: String(localized: L10n.ProducerCard.receivedShow), imprint: "SHOW", systemImage: "ticket",
+                                 value: show?.label, placeholder: String(localized: L10n.ProducerCard.receivedShowNone)) {
                         pickingShow = true
                     }
                 }
                 nearbyNote
             } else {
                 ImasCard {
-                    ImasEmptyState(.failed, title: "名刺を読めませんでした",
-                                   message: "新しい版のアプリで作られた名刺かもしれません。アプリを最新にしてからもう一度読んでください。")
+                    ImasEmptyState(.failed, title: String(localized: L10n.ProducerCard.receiveFailed),
+                                   message: String(localized: L10n.ProducerCard.receiveFailedMessage))
                 }
             }
         }
-        .navigationTitle("名刺を受け取る")
+        .navigationTitle(String(localized: L10n.ProducerCard.receiveTitle))
         .navigationBarTitleDisplayMode(.inline)
         .imasSheetToolbar(.edit(canSave: card != nil && !isSaving, onCancel: { close() }, onSave: { Task { await save() } }))
-        .imasSavingOverlay(isSaving, label: "保存中")
-        .imasErrorAlert("名刺入れに入れられませんでした", message: $error)
+        .imasSavingOverlay(isSaving, label: String(localized: L10n.Common.statusSaving))
+        .imasErrorAlert(String(localized: L10n.ProducerCard.caseSaveFailed), message: $error)
         .sheet(isPresented: $pickingShow) {
             LedgerShowPicker(options: showOptions) { option in
                 show = option.map { ProducerCardShowInfo(id: $0.id, eventId: $0.eventId, date: $0.date,
@@ -93,14 +93,14 @@ struct ProducerCardReceiveView: View {
             let common = producerCardCommon(card: card, myOshiIds: record.oshiIds, myAttended: record.summary.attendedPast)
             let sharedNames = common.sharedOshiIds.compactMap { directory.idols[$0]?.name }
             if !sharedNames.isEmpty || !common.sharedShowIds.isEmpty {
-                ImasSection("あなたとの共通点", style: .small) {
+                ImasSection(String(localized: L10n.ProducerCard.commonTitle), style: .small) {
                     ImasCardList {
                         if !sharedNames.isEmpty {
-                            ImasValueRow(key: "同じ担当", value: sharedNames.joined(separator: "・"))
+                            ImasValueRow(key: String(localized: L10n.ProducerCard.commonOshi), value: sharedNames.joined(separator: "・"))
                                 .environment(\.imasRowPosition, .first)
                         }
                         if !common.sharedShowIds.isEmpty {
-                            ImasValueRow(key: "同じ公演にいた", value: "\(common.sharedShowIds.count)回", monospaced: true)
+                            ImasValueRow(key: String(localized: L10n.ProducerCard.commonShows), value: String(localized: L10n.ProducerCard.commonTimes(count: common.sharedShowIds.count)), monospaced: true)
                                 .environment(\.imasRowPosition, sharedNames.isEmpty ? .first : .following)
                         }
                     }
@@ -153,11 +153,11 @@ struct ProducerCardReceiveView: View {
         if let nearby, incoming.via == .cameraQr {
             switch nearby.phase {
             case .searching, .connected, .waiting:
-                ImasNote("近くの相手の iPhone から写真と担当の画像を受け取っています…。繋がると、あなたの名刺も相手の名刺入れに渡ります (× でやめると相手には渡りません)。")
+                ImasNote(String(localized: L10n.ProducerCard.receiveNearbyReceiving))
             case .received:
-                ImasNote(images.isEmpty ? "相手の名刺を受け取りました (写真・担当の画像は設定されていません)。" : "写真と画像を受け取りました。")
+                ImasNote(images.isEmpty ? String(localized: L10n.ProducerCard.receiveNearbyReceivedPlain) : String(localized: L10n.ProducerCard.receiveNearbyReceived))
             case .notFound, .idle:
-                ImasNote("近くに相手の iPhone が見つかりませんでした。名刺は QR の中身だけで保存できます。写真と担当の画像は、相手に「名刺ファイルで送る」で送ってもらうと届きます。")
+                ImasNote(String(localized: L10n.ProducerCard.receiveNearbyNotFound))
             }
         }
     }

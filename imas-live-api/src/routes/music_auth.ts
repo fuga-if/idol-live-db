@@ -14,6 +14,7 @@
 // イントロドンの intro-server/src/routes/music_auth.ts と同じ作り。
 
 import { commitIpRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { requireIpQuota } from "./guards";
 
@@ -28,22 +29,27 @@ const MUSIC_AUTH_IP_LIMITS = { perMinute: 30, perDay: 300 } as const;
 const isCode = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v);
 const isDevice = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200;
 
-export async function handleMusicAuth(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json, error } = ctx;
-  if (!path.startsWith("/music-auth")) return null;
+type MusicAuthRoute = "POST /music-auth/start" | "POST /music-auth/deposit" | "GET /music-auth/take";
 
-  if (path === "/music-auth" && request.method === "GET") {
-    const code = url.searchParams.get("code");
-    if (!isCode(code)) return error("code is required");
-    return new Response(page(code), {
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
-    });
-  }
+export const musicAuthRoutes: readonly Route[] = [
+  { method: "GET", path: "/music-auth", handler: (ctx) => musicAuthPage(ctx) },
+  { method: "POST", path: "/music-auth/start", handler: (ctx) => handleMusicAuth(ctx, "POST /music-auth/start") },
+  { method: "POST", path: "/music-auth/deposit", handler: (ctx) => handleMusicAuth(ctx, "POST /music-auth/deposit") },
+  { method: "GET", path: "/music-auth/take", handler: (ctx) => handleMusicAuth(ctx, "GET /music-auth/take") },
+];
 
-  const route = `${request.method} ${path}`;
-  if (route !== "POST /music-auth/start" && route !== "POST /music-auth/deposit" && route !== "GET /music-auth/take") {
-    return null;
-  }
+function musicAuthPage(ctx: RouteContext): Response {
+  const { url, error } = ctx;
+  const code = url.searchParams.get("code");
+  if (!isCode(code)) return error("code is required");
+  return new Response(page(code), {
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+/** 受け渡しの 3 つの口。どれも IP の枠を確かめてから (数えるのは成功の地点)。 */
+async function handleMusicAuth(ctx: RouteContext, route: MusicAuthRoute): Promise<Response> {
+  const { request, env, url, json, error } = ctx;
   const quota = await requireIpQuota(ctx, "music_auth", MUSIC_AUTH_IP_LIMITS);
   if (quota instanceof Response) return quota;
 

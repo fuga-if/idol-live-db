@@ -4,8 +4,14 @@
 //! 畳み方が 1 箇所でも分かれると「iOS では当たって Android では当たらない」という形で、
 //! そのまま使う人にとっての不具合になる。規則を変えるときは必ずここから変えること。
 //!
-//! 畳むのは**大文字小文字**と**ひらがな↔カタカナ**、それに**単独の濁点・半濁点の合成**の
-//! 3 つだけ。濁点の有無そのものと全角半角は畳まない (`ラブ` と `ラフ` は別の曲)。
+//! 畳むもの:
+//! - **大文字小文字**、**ひらがな↔カタカナ**、**単独の濁点・半濁点の合成**
+//! - **全角英数記号 → 半角** (U+FF01〜FF5E)、**半角カナ → 全角**
+//! - **空白と記号は無視する** (`GO MY WAY！！` と `GO MY WAY!!`、`IDOLM＠STER` と
+//!   `idolm@ster`、`菊地 真` と `菊地真` を同じものとして当てる。記号の範囲は [`is_ignorable`])
+//!
+//! 畳まないもの: 濁点の有無そのもの (`ラブ` と `ラフ` は別の曲) と長音 `ー`
+//! (`ハモニー` と `ハーモニー` は別)。
 //!
 //! **例外: 歌詞検索はこの規則を使っていない** (Q-06 で「変えない・記録だけする」と決めた)。
 //! 歌詞本文はサーバ (D1) にしか無く、Worker の `normalizeForSearch`
@@ -39,7 +45,7 @@ pub fn fold(text: &str) -> String {
     // 直前の文字は変数で持つ。`out.chars().next_back()` で取り直すと 1 文字ごとに
     // 逆方向 UTF-8 デコードが走り、実測ではそこが支配的だった (3,154 曲の走査で 1.4ms 差)。
     let mut prev: Option<char> = None;
-    for ch in text.chars().flat_map(char::to_lowercase).map(fold_kana) {
+    for ch in text.chars().flat_map(fold_char) {
         match prev.and_then(|p| compose_voiced_mark(p, ch)) {
             Some(composed) => {
                 out.pop();
@@ -53,6 +59,75 @@ pub fn fold(text: &str) -> String {
         }
     }
     out
+}
+
+/// 1 文字を畳んだ文字列 (0 文字以上)。`fold` と `fold_with_offsets` が同じ規則を通る唯一の口。
+///
+/// 順番に意味がある: 全角→半角と半角カナ→全角を先に済ませてから小文字化・かなの寄せを掛け、
+/// 最後に無視する文字を落とす (全角の `！` は半角の `!` にしてから落とす)。
+#[inline]
+fn fold_char(ch: char) -> impl Iterator<Item = char> {
+    widen(ch)
+        .to_lowercase()
+        .map(fold_kana)
+        .filter(|c| !is_ignorable(*c))
+}
+
+/// 全角英数記号を半角に、半角カナを全角に寄せる (1 文字 → 1 文字)。
+///
+/// 半角カナの濁点 `ﾞ` / 半濁点 `ﾟ` は結合文字 (U+3099 / U+309A) にする。直前のかなとの
+/// 合成は [`compose_voiced_mark`] が受け持つので、`ｶﾞ` は `が` に、`ｶ` 単独は `か` になる
+/// (濁点の有無は区別したまま)。
+#[inline]
+fn widen(ch: char) -> char {
+    match ch as u32 {
+        // 全角 ASCII (！〜～)。並びが ASCII と平行なので差を引くだけ。
+        0xFF01..=0xFF5E => char::from_u32(ch as u32 - 0xFEE0).unwrap_or(ch),
+        0xFF61..=0xFF9F => HALFWIDTH_KANA[(ch as u32 - 0xFF61) as usize],
+        _ => ch,
+    }
+}
+
+/// U+FF61〜U+FF9F (半角の句読点・カナ) の全角。並びが JIS の順で Unicode の全角と平行していない
+/// ので表で持つ。
+const HALFWIDTH_KANA: [char; 63] = [
+    '。', '「', '」', '、', '・', 'ヲ', 'ァ', 'ィ', 'ゥ', 'ェ', 'ォ', 'ャ', 'ュ', 'ョ', 'ッ', //
+    'ー', 'ア', 'イ', 'ウ', 'エ', 'オ', 'カ', 'キ', 'ク', 'ケ', 'コ', 'サ', 'シ', 'ス', 'セ', 'ソ', //
+    'タ', 'チ', 'ツ', 'テ', 'ト', 'ナ', 'ニ', 'ヌ', 'ネ', 'ノ', 'ハ', 'ヒ', 'フ', 'ヘ', 'ホ', //
+    'マ', 'ミ', 'ム', 'メ', 'モ', 'ヤ', 'ユ', 'ヨ', 'ラ', 'リ', 'ル', 'レ', 'ロ', 'ワ', 'ン', //
+    '\u{3099}', '\u{309A}',
+];
+
+/// 照合で無視する文字 (空白と記号)。
+///
+/// 曲名・ライブ名は記号の書き方が揺れる (`！！` と `!!`、`＠` と `@`、`☆` の有無、
+/// `’` と `'`)。人は記号まで合わせて打たないので、両側から落として当てる。
+///
+/// 落とさないもの:
+/// - 長音 `ー` (U+30FC) と波ダッシュ以外のかな記号。`ー` は表記の弁別に効く (`ハモニー` ≠ `ハーモニー`)
+/// - 濁点の結合文字 (U+3099 / U+309A)。直前のかなと合成する
+/// - `々` `〆` `〇` (U+3005〜U+3007)。文字として読む
+#[inline]
+pub fn is_ignorable(ch: char) -> bool {
+    if ch.is_whitespace() || ch.is_ascii_punctuation() {
+        return true;
+    }
+    matches!(ch as u32,
+        // Latin-1 の記号 (¡ « » · ¿ ´ ¨ など。数字・序数標識・µ・分数は除く) と × ÷
+        0xA1..=0xA9 | 0xAB..=0xB1 | 0xB4 | 0xB6..=0xB8 | 0xBB | 0xBF | 0xD7 | 0xF7
+        // 一般句読点 (– — ‘ ’ “ ” … ‥ ※ ‼ ⁉ など)
+        | 0x2010..=0x205E
+        // 矢印 (↑↑ など)
+        | 0x2190..=0x21FF
+        // その他の記号・装飾記号 (☆ ★ ♡ ♥ ♪ ✨ ❤ など)
+        | 0x2600..=0x27BF
+        // 全角の句読点・括弧 (、。「」『』【】〜 など)。々〆〇 は除く
+        | 0x3001..=0x3004 | 0x3008..=0x303F
+        // 中黒 (・) と ゠
+        | 0x30A0 | 0x30FB
+        // 全角の括弧の残り (｟｠)
+        | 0xFF5F..=0xFF60
+    )
 }
 
 /// 単独の濁点・半濁点を直前のかなに合成する (か + ゛ → が)。合成できなければ None。
@@ -109,7 +184,9 @@ pub fn fold_with_offsets(text: &str) -> (Vec<u8>, Vec<usize>, Vec<usize>) {
     let mut buf = [0u8; 4];
     for (offset, ch) in text.char_indices() {
         let end = offset + ch.len_utf8();
-        for folded in ch.to_lowercase().map(fold_kana) {
+        // 無視する文字は何も積まない (対応表にも載らない)。範囲は当たった両端の文字から
+        // 取るので、間に挟まった記号 (`M@S` の `@`) はそのまま範囲に含まれる。
+        for folded in fold_char(ch) {
             // 直前の文字と合成できるなら、積んだ 1 文字ぶんを差し替える。
             // 元の 2 文字ぶんを覆うので、始まりは前の文字のまま・終わりだけ伸ばす。
             if let Some(composed) = last_char(&bytes).and_then(|prev| compose_voiced_mark(prev, folded)) {
@@ -210,9 +287,8 @@ mod tests {
 
     #[test]
     fn marks_without_a_hiragana_counterpart_are_left_alone() {
-        // ー (U+30FC) と ・ (U+30FB) は対応するひらがなが無く、表記の弁別に効く。
+        // ー (U+30FC) は対応するひらがなが無く、表記の弁別に効く。
         assert_eq!(fold("ハーモニー"), "はーもにー");
-        assert_eq!(fold("ラ・ラ・ラ"), "ら・ら・ら");
         // ヷヸヹヺ (U+30F7..=U+30FA) も対応が無いのでそのまま。
         assert_eq!(fold("ヷ"), "ヷ");
     }
@@ -241,12 +317,85 @@ mod tests {
     #[test]
     fn folding_is_idempotent() {
         // 索引側と検索語側の両方をこれに通す以上、2 回通しても変わらないこと。
-        for s in ["ΑΣ", "オネガイ", "ムケ\u{3099}ンタ\u{3099}イ", "İstanbul", "ハーモニー", ""] {
+        for s in ["ΑΣ", "オネガイ", "ムケ\u{3099}ンタ\u{3099}イ", "İstanbul", "ハーモニー", "", "ＧＯ ＭＹ！", "ｶﾞｯ", "☆"] {
             assert_eq!(fold(&fold(s)), fold(s), "{s:?}");
         }
     }
 
+    // --- 全角半角・空白・記号 ---
+
+    #[test]
+    fn fullwidth_ascii_folds_to_halfwidth() {
+        assert_eq!(fold("ＧＯ　ＭＹ　ＷＡＹ"), "gomyway");
+        assert_eq!(fold("１０ｔｈ"), "10th");
+        assert_eq!(fold("ＩＤＯＬＭ＠ＳＴＥＲ"), fold("idolm@ster"));
+    }
+
+    #[test]
+    fn halfwidth_kana_folds_to_fullwidth_keeping_dakuten() {
+        assert_eq!(fold("ｱｲﾄﾞﾙ"), fold("アイドル"));
+        assert_eq!(fold("ﾊﾟｽﾃﾙ"), "ぱすてる");
+        // 濁点の有無は区別したまま。
+        assert_ne!(fold("ﾗﾌﾞ"), fold("ラフ"));
+        assert_eq!(fold("ﾗﾌﾞ"), fold("ラブ"));
+        assert_eq!(fold("ﾊｰﾓﾆｰ"), fold("ハーモニー"));
+    }
+
+    #[test]
+    fn spaces_and_symbols_are_ignored() {
+        assert_eq!(fold("GO MY WAY！！"), fold("GO MY WAY!!"));
+        assert_eq!(fold("GO MY WAY!!"), "gomyway");
+        assert_eq!(fold("お願い!シンデレラ"), fold("お願い！シンデレラ"));
+        assert_eq!(fold("菊地 真"), fold("菊地真"));
+        assert_eq!(fold("☆★♡・!?！？＠@ ’”“"), "");
+        assert_eq!(fold("ラ・ラ・ラ"), "ららら");
+        assert_eq!(fold("自己肯定感爆上げ↑↑"), "自己肯定感爆上げ");
+    }
+
+    #[test]
+    fn prolonged_sound_mark_and_dakuten_still_distinguish() {
+        assert_ne!(fold("ハモニー"), fold("ハーモニー"));
+        assert_ne!(fold("ラブ"), fold("ラフ"));
+        // 々 は文字として読む。
+        assert_eq!(fold("時々"), "時々");
+    }
+
     // --- ハイライト用の対応表 ---
+
+    /// 当たった範囲 (元の文字列のバイト位置)。`imas-core` の `match_range` と同じ取り方。
+    fn range_of<'a>(text: &'a str, needle: &str) -> Option<&'a str> {
+        let (bytes, starts, ends) = fold_with_offsets(text);
+        let needle = fold(needle);
+        let at = find(&bytes, needle.as_bytes())?;
+        Some(&text[starts[at]..ends[at + needle.len() - 1]])
+    }
+
+    #[test]
+    fn offsets_agree_with_fold() {
+        for s in ["GO MY WAY！！", "ｱｲﾄﾞﾙ", "THE IDOLM＠STER", "菊地 真", "☆★", "か\u{3099}", "İ"] {
+            let (bytes, starts, ends) = fold_with_offsets(s);
+            assert_eq!(std::str::from_utf8(&bytes).unwrap(), fold(s), "{s:?}");
+            assert_eq!(starts.len(), bytes.len());
+            assert_eq!(ends.len(), bytes.len());
+            for (&a, &b) in starts.iter().zip(&ends) {
+                assert!(s.is_char_boundary(a) && s.is_char_boundary(b) && a < b, "{s:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn highlight_covers_the_original_text_across_ignored_characters() {
+        assert_eq!(range_of("GO MY WAY！！", "go my way!!"), Some("GO MY WAY"));
+        assert_eq!(range_of("GO MY WAY！！", "myway"), Some("MY WAY"));
+        assert_eq!(range_of("THE IDOLM＠STER", "idolm@ster"), Some("IDOLM＠STER"));
+        assert_eq!(range_of("THE IDOLM＠STER", "mster"), Some("M＠STER"));
+        assert_eq!(range_of("如月千早 菊地 真", "菊地真"), Some("菊地 真"));
+        assert_eq!(range_of("ｱｲﾄﾞﾙ", "どる"), Some("ﾄﾞﾙ"));
+        assert_eq!(range_of("お願い！シンデレラ", "お願い!シンデレラ"), Some("お願い！シンデレラ"));
+        // 端の記号は範囲に入れない (当たった文字の範囲だけ)。
+        assert_eq!(range_of("「蒼い鳥」", "蒼い鳥"), Some("蒼い鳥"));
+    }
+
 
     #[test]
     fn a_composed_match_covers_both_original_characters() {

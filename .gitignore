@@ -147,3 +147,6 @@ target-shared/
 
 # uv が作る仮想環境 (pyproject.toml / uv.lock が正)
 .venv/
+
+# Quint の全探索 (Apalache) が実行のたびに書き出す作業ログ
+_apalache-out/

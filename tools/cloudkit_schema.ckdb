@@ -465,6 +465,25 @@ DEFINE SCHEMA
         GRANT READ TO "_world"
     );
 
+    RECORD TYPE SongStream (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE,
+        available       INT64,
+        checkedAt       STRING,
+        deletedAt       TIMESTAMP QUERYABLE SORTABLE,
+        modifiedAt      TIMESTAMP QUERYABLE SORTABLE,
+        service         STRING QUERYABLE SEARCHABLE SORTABLE,
+        serviceId       STRING,
+        songId          STRING QUERYABLE SEARCHABLE SORTABLE,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
     RECORD TYPE SongVideo (
         "___createTime"   TIMESTAMP,
         "___createdBy"    REFERENCE,

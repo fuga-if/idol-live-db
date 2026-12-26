@@ -30,14 +30,14 @@ struct GlowstickEditSheet: View {
                             HStack(spacing: DS.Space.gap) {
                                 ImasPenlightStick(fill: .rgb(kind.rgb), height: 22)
                                 Spacer(minLength: 0)
-                                ImasMetric(value: "\(counts[kind.key] ?? 0)", unit: "本", size: .medium,
+                                ImasMetric(value: "\(counts[kind.key] ?? 0)", unit: String(localized: L10n.Events.glowstickUnit), size: .medium,
                                            emphasized: (counts[kind.key] ?? 0) > 0)
                                 ImasStepper(label: kind.name, value: binding(kind.key), range: 0...maxCount)
                             }
                         }
                     }
                 }
-                Text("このセトリの「\(target.songTitle)」で折った本数です。この端末の中だけに残ります。")
+                Text(String(localized: L10n.Events.glowstickFooter(title: target.songTitle)))
                     .font(.imasFootnote)
                     .foregroundStyle(DS.ink2)
                     .fixedSize(horizontal: false, vertical: true)

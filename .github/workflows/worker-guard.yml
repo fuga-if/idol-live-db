@@ -9,15 +9,19 @@ name: Worker Guard
 #    (デプロイはオーナーの手元操作)。
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**']
     paths:
       - 'imas-live-api/**'
       - 'imas-article/**'
+      # ck_schema_sync.test.ts が中身を読む
+      - 'tools/cloudkit_schema.ckdb'
       - '.github/workflows/worker-guard.yml'
   pull_request:
     paths:
       - 'imas-live-api/**'
       - 'imas-article/**'
+      # ck_schema_sync.test.ts が中身を読む
+      - 'tools/cloudkit_schema.ckdb'
       - '.github/workflows/worker-guard.yml'
   workflow_dispatch:
 
@@ -58,7 +62,7 @@ jobs:
 
       # vitest (Workers ランタイム上)。型が通っても契約は壊れうる —
       # 特に GET /calls/dashboard は「応答にも発行 SQL にも歌詞の断片を出さない」ことを
-      # テストでしか担保できない (test/calls_dashboard.test.ts)。
+      # テストでしか担保できない (test/calls_dashboard.node.test.ts)。
       # coverage は vitest.config.mts で常時 on。レポートは coverage/ に出る。
       - name: Test
         run: npm test

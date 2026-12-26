@@ -35,7 +35,7 @@ struct ImasToolbarButton: View {
                 }
         }
         .accessibilityLabel(label)
-        .accessibilityValue(badge > 0 ? "\(badge) 件" : "")
+        .accessibilityValue(badge > 0 ? String(localized: L10n.Design.badgeCountA11y(count: badge)) : "")
     }
 }
 
@@ -74,7 +74,7 @@ struct ImasNameFilterField: View {
                     .foregroundStyle(DS.ink3)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("絞り込みを解除")
+            .accessibilityLabel(String(localized: L10n.Design.filterClearA11y))
             .opacity(text.isEmpty ? 0 : 1)
             .disabled(text.isEmpty)
             .accessibilityHidden(text.isEmpty)
@@ -89,7 +89,7 @@ struct ImasNameFilterField: View {
 ///
 /// iOS が描くボタン背景をスクリーンショットから実測した値 (44pt)。入力欄の高さを
 /// 中身任せにすると 31pt にしかならず、隣のボタンより一回り低くなって収まりが悪い。
-private let imasSearchFieldHeight: CGFloat = 44
+let imasSearchFieldHeight: CGFloat = 44
 
 /// ナビゲーションバーの中に収める、1 行ぶんの絞り込みフィールド。
 ///
@@ -139,7 +139,7 @@ struct ImasSearchField<Leading: View>: View {
                     .foregroundStyle(DS.ink3)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("絞り込みを解除")
+            .accessibilityLabel(String(localized: L10n.Design.filterClearA11y))
             .opacity(text.isEmpty ? 0 : 1)
             .disabled(text.isEmpty)
             .accessibilityHidden(text.isEmpty)

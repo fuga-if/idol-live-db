@@ -7,11 +7,11 @@ enum BadgeTier: String, Codable, Sendable, CaseIterable {
 
     var label: String {
         switch self {
-        case .none: return "なし"
-        case .bronze: return "ブロンズ"
-        case .silver: return "シルバー"
-        case .gold: return "ゴールド"
-        case .platinum: return "プラチナ"
+        case .none: return String(localized: L10n.Models.badgeNone)
+        case .bronze: return String(localized: L10n.Models.badgeBronze)
+        case .silver: return String(localized: L10n.Models.badgeSilver)
+        case .gold: return String(localized: L10n.Models.badgeGold)
+        case .platinum: return String(localized: L10n.Models.badgePlatinum)
         }
     }
 

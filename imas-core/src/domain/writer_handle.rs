@@ -14,6 +14,8 @@ use super::date_display;
 use super::jst_day::{jst, jst_today};
 use super::share_text::WEB_ORIGIN;
 
+use crate::domain::display_language::{tr, trf};
+
 pub const HANDLE_MIN_CHARS: u32 = 3;
 pub const HANDLE_MAX_CHARS: u32 = 20;
 /// 変えてから次に変えられるまでの日数 (手放した @ID がつながる日数も同じ)。
@@ -126,18 +128,18 @@ pub fn check_note(check: HandleCheck, handle: &str) -> HandleCheckNote {
         can_submit,
     };
     match check {
-        HandleCheck::Empty => note(format!("英小文字・数字・_ で {HANDLE_MIN_CHARS}〜{HANDLE_MAX_CHARS} 字"), false, false, false),
+        HandleCheck::Empty => note(trf("英小文字・数字・_ で {min}〜{max} 字", &[("min", &HANDLE_MIN_CHARS), ("max", &HANDLE_MAX_CHARS)]), false, false, false),
         HandleCheck::TooShort => {
             let rest = HANDLE_MIN_CHARS - handle.chars().count() as u32;
-            note(format!("あと {rest} 字"), false, false, false)
+            note(trf("あと {n} 字", &[("n", &rest)]), false, false, false)
         }
-        HandleCheck::Shape => note("数字と _ だけの ID、_ で始まる・終わる ID は使えません".into(), true, false, false),
-        HandleCheck::Checking => note("確かめています".into(), false, false, false),
-        HandleCheck::Reserved => note("この ID は使えません".into(), true, false, false),
-        HandleCheck::Taken => note("ほかの人が使っています".into(), true, false, false),
-        HandleCheck::Current => note("いまの ID です".into(), false, true, false),
-        HandleCheck::Available => note("使えます".into(), false, true, true),
-        HandleCheck::Unknown => note("使えるか確かめられませんでした。決めるときにもう一度確かめます".into(), false, false, true),
+        HandleCheck::Shape => note(tr("数字と _ だけの ID、_ で始まる・終わる ID は使えません").into(), true, false, false),
+        HandleCheck::Checking => note(tr("確かめています").into(), false, false, false),
+        HandleCheck::Reserved => note(tr("この ID は使えません").into(), true, false, false),
+        HandleCheck::Taken => note(tr("ほかの人が使っています").into(), true, false, false),
+        HandleCheck::Current => note(tr("いまの ID です").into(), false, true, false),
+        HandleCheck::Available => note(tr("使えます").into(), false, true, true),
+        HandleCheck::Unknown => note(tr("使えるか確かめられませんでした。決めるときにもう一度確かめます").into(), false, false, true),
     }
 }
 
@@ -164,36 +166,34 @@ pub fn change_note(changeable_at: Option<&str>, now_epoch_seconds: i64) -> Handl
     match changeable_at.and_then(parse_iso_epoch).filter(|t| *t > now_epoch_seconds) {
         Some(t) => HandleChangeNote {
             can_change_now: false,
-            text: format!("次に変えられるのは {} から", jst_moment_label(t, now_epoch_seconds)),
+            text: trf("次に変えられるのは {date} から", &[("date", &jst_moment_label(t, now_epoch_seconds))]),
         },
         None => HandleChangeNote {
             can_change_now: true,
-            text: format!("変えると、次に変えられるのは {HANDLE_COOLDOWN_DAYS} 日後です"),
+            text: trf("変えると、次に変えられるのは {days} 日後です", &[("days", &HANDLE_COOLDOWN_DAYS)]),
         },
     }
 }
 
 /// 変える画面の補足 (前の @ID がどうなるか)。
 pub fn change_caution() -> String {
-    format!(
-        "前の ID のページは {HANDLE_COOLDOWN_DAYS} 日のあいだ新しい ID のページへつながり、そのあいだは誰も使えません。変えたあと {HANDLE_COOLDOWN_DAYS} 日は、次の変更ができません。"
-    )
+    trf("前の ID のページは {days} 日のあいだ新しい ID のページへつながり、そのあいだは誰も使えません。変えたあと {days} 日は、次の変更ができません。", &[("days", &HANDLE_COOLDOWN_DAYS)])
 }
 
 /// `PUT /users/me/handle` が失敗したときの 1 行。
 /// `status` は HTTP の状態、`reason` は本文の `reason`、`changeable_at` は 429 の本文の `changeableAt`。
 pub fn save_error(status: u16, reason: Option<&str>, changeable_at: Option<&str>, now_epoch_seconds: i64) -> String {
     match status {
-        409 => "ほかの人が先に使いました。別の ID にしてください".into(),
-        400 if reason == Some("reserved") => "この ID は使えません".into(),
-        400 => "英小文字・数字・_ の 3〜20 字にしてください".into(),
+        409 => tr("ほかの人が先に使いました。別の ID にしてください").into(),
+        400 if reason == Some("reserved") => tr("この ID は使えません").into(),
+        400 => tr("英小文字・数字・_ の 3〜20 字にしてください").into(),
         429 => match changeable_at.and_then(parse_iso_epoch) {
-            Some(t) => format!("次に変えられるのは {} からです", jst_moment_label(t, now_epoch_seconds)),
-            None => "少し時間をおいてから、もう一度お試しください".into(),
+            Some(t) => trf("次に変えられるのは {date} からです", &[("date", &jst_moment_label(t, now_epoch_seconds))]),
+            None => tr("少し時間をおいてから、もう一度お試しください").into(),
         },
-        401 => "ログインし直してください".into(),
-        403 => "この操作はできません".into(),
-        _ => "保存できませんでした。通信の状態を確かめて、もう一度お試しください".into(),
+        401 => tr("ログインし直してください").into(),
+        403 => tr("この操作はできません").into(),
+        _ => tr("保存できませんでした。通信の状態を確かめて、もう一度お試しください").into(),
     }
 }
 

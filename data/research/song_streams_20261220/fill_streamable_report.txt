@@ -1,0 +1,7 @@
+聴ける 2407 曲 / 聴けない (iTunes で買える) 89 曲 / lookup に無い 0 曲
+
+## 聴けない曲の差し替え候補 (自動では書き換えない)
+- 765as_grtitude	GR@TITUDE	今 1588673722 → 候補 1717753819	GR@TITUDE (シャイニーカラーズVer.) / THE IDOLM@STER STARLIT SEASON 00 GR@TITUDE【ランティス盤】 - Single / シャイニーカラーズ, 白瀬咲耶 (CV.八巻アンナ), 小宮果穂 (CV.河野ひより), 杜野凛世 (CV.丸岡和佳奈), 大崎甘奈 (CV.黒木ほの香) & 大崎甜花 (CV.前川涼子)
+- 765as_grtitude	GR@TITUDE	今 1588673722 → 候補 1717753696	GR@TITUDE (ミリオンライブ!Ver.) / THE IDOLM@STER STARLIT SEASON 00 GR@TITUDE【ランティス盤】 - Single / MILLIONSTARS, 春日未来 (CV.山崎はるか), 最上静香 (CV.田所あずさ), 伊吹 翼 (CV.Machico), 白石 紬 (CV.南 早紀) & 桜守歌織 (CV.香里有佐)
+
+書いた: data/song_streams/20261220_apple_music_streamable.json (2585 行)

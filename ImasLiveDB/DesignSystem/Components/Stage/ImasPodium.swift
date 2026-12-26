@@ -88,7 +88,7 @@ struct ImasPodium: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(entry.rank)位 \(entry.title)")
+        .accessibilityLabel(String(localized: L10n.Design.podiumA11y(rank: entry.rank, title: entry.title)))
     }
 
     private func card(_ entry: Entry, large: Bool) -> some View {
@@ -121,7 +121,7 @@ struct ImasPodium: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(entry.rank)位 \(entry.title)")
+        .accessibilityLabel(String(localized: L10n.Design.podiumA11y(rank: entry.rank, title: entry.title)))
     }
 }
 

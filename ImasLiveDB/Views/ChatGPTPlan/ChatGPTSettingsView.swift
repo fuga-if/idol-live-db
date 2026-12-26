@@ -9,12 +9,12 @@ struct ChatGPTSettingsRow: View {
             ChatGPTSettingsView()
         } label: {
             ImasNavRow(
-                title: session.isSignedIn ? (session.registration?.email ?? "ChatGPT") : "ChatGPT とつなぐ",
+                title: session.isSignedIn ? (session.registration?.email ?? "ChatGPT") : String(localized: L10n.Assistant.connectTitle),
                 subtitle: session.isSignedIn
-                    ? "文で探せます"
-                    : "文で探せるようになります",
+                    ? String(localized: L10n.Assistant.connectRowOn)
+                    : String(localized: L10n.Assistant.connectRowOff),
                 systemImage: "text.magnifyingglass",
-                value: session.isSignedIn ? "連携中" : nil,
+                value: session.isSignedIn ? String(localized: L10n.Assistant.connectConnected) : nil,
                 showsChevron: false
             )
         }
@@ -63,7 +63,7 @@ struct ChatGPTSettingsView: View {
         .imasForm()
         .navigationTitle("ChatGPT")
         .navigationBarTitleDisplayMode(.inline)
-        .imasErrorAlert("ChatGPT とつなげませんでした", message: $errorMessage)
+        .imasErrorAlert(String(localized: L10n.Assistant.connectFailed), message: $errorMessage)
         .sheet(item: $searchQuery) { NaturalSearchSheet(initialQuery: $0.text) }
         .sheet(item: $assistantOrder) { AssistantSheet(initialOrder: $0.text) }
         .task { try? await session.loadModelsIfNeeded() }
@@ -71,16 +71,16 @@ struct ChatGPTSettingsView: View {
         .onChange(of: session.canUsePlan) { old, new in
             if !old, new, !chatTab.alreadyIn { offersChatTab = true }
         }
-        .confirmationDialog("チャットをタブバーに入れますか？", isPresented: $offersChatTab, titleVisibility: .visible) {
+        .confirmationDialog(String(localized: L10n.Assistant.tabConfirmTitle), isPresented: $offersChatTab, titleVisibility: .visible) {
             if chatTab.hasRoom {
-                Button("空いている枠に入れる") { putChatInTabBar(replacing: nil) }
+                Button(String(localized: L10n.Assistant.tabAddEmpty)) { putChatInTabBar(replacing: nil) }
             }
             ForEach(chatTab.replaceable, id: \.analyticsKey) { item in
-                Button("「\(item.label)」と入れ替える") { putChatInTabBar(replacing: item.analyticsKey) }
+                Button(String(localized: L10n.Assistant.tabReplace(tab: item.destination.label))) { putChatInTabBar(replacing: item.analyticsKey) }
             }
-            Button("入れない", role: .cancel) {}
+            Button(String(localized: L10n.Assistant.tabSkip), role: .cancel) {}
         } message: {
-            Text("タブバーに置けるのは 5 つまでです。入れ替えた画面は、プロデュースの「そのほか」から開けます。あとで設定の「タブバー」で変えられます。")
+            Text(String(localized: L10n.Assistant.tabConfirmMessage))
         }
         .trackScreen("chatgpt_settings")
     }
@@ -91,18 +91,18 @@ struct ChatGPTSettingsView: View {
     private var connectedSections: some View {
         ImasListSection("ChatGPT", footer: signOutNote) {
             ImasRow(
-                title: session.registration?.email ?? "ChatGPT アカウント",
-                subtitle: session.canUsePlan ? "連携中" : "プランの利用が許可されていません",
+                title: session.registration?.email ?? String(localized: L10n.Assistant.connectAccount),
+                subtitle: session.canUsePlan ? String(localized: L10n.Assistant.connectConnected) : String(localized: L10n.Assistant.connectPlanDenied),
                 leading: .icon(session.canUsePlan ? "checkmark.seal.fill" : "exclamationmark.triangle.fill", tone: .solid),
                 titleRole: .rowLabel
             )
             if !session.canUsePlan {
-                ImasActionRow(title: "ChatGPT プランの利用を許可する", systemImage: "checkmark.seal",
+                ImasActionRow(title: String(localized: L10n.Assistant.connectAllowPlan), systemImage: "checkmark.seal",
                               isLoading: session.isSigningIn) {
                     startSignIn(.enablePlan)
                 }
             } else if session.models.count > 1 {
-                ImasMenuRow(title: "モデル", systemImage: "cpu",
+                ImasMenuRow(title: String(localized: L10n.Assistant.connectModel), systemImage: "cpu",
                             options: session.models.map(\.slug),
                             selection: modelSelection) { slug in
                     session.models.first { $0.slug == slug }?.label ?? slug
@@ -110,7 +110,7 @@ struct ChatGPTSettingsView: View {
             }
         }
         if session.canUsePlan {
-            ImasListSection("文で探す", footer: "曲・アイドル・ライブの一覧の検索欄に文を打つと、「文で探す」が出ます。出てくるのはデータベースにあるものだけです。ライブのセトリ画面の ♪ メニューにある「予習 DJ」では、注文を聞いて曲を並べ、1 曲ごとの語りを付けます。") {
+            ImasListSection(String(localized: L10n.Assistant.searchTitle), footer: String(localized: L10n.Assistant.searchFooter)) {
                 ForEach(naturalSearchExamples(), id: \.self) { example in
                     Button {
                         AppAnalytics.tap("natural_search.example")
@@ -123,37 +123,37 @@ struct ChatGPTSettingsView: View {
             }
         }
         if session.canUsePlan {
-            ImasListSection("チャット", footer: "データベースを引いて質問に答えます。参加の記録・お気に入り・プレイリスト・収支など、アプリの中で自分でできる操作も頼めます。頼んだ操作は一覧で確かめてから実行します。歌詞やコールのように人が書くものは、その画面を開くところまでです。あなたの記録 (参加・お気に入り・担当・収支など) は、訊かれたことに答えるのに要るときだけ ChatGPT に送ります。") {
+            ImasListSection(String(localized: L10n.Nav.destinationChat), footer: String(localized: L10n.Assistant.chatFooter)) {
                 Button {
                     AppAnalytics.tap("assistant.open")
                     assistantOrder = AssistantOrder(text: "")
                 } label: {
-                    ImasNavRow(title: "チャットを開く", systemImage: "bubble.left.and.text.bubble.right", iconTone: .neutral)
+                    ImasNavRow(title: String(localized: L10n.Assistant.chatOpen), systemImage: "bubble.left.and.text.bubble.right", iconTone: .neutral)
                 }
                 .buttonStyle(.plain)
                 if !chatTab.alreadyIn {
-                    ImasActionRow(title: "チャットをタブバーに入れる", systemImage: "dock.rectangle") {
+                    ImasActionRow(title: String(localized: L10n.Assistant.tabAdd), systemImage: "dock.rectangle") {
                         offersChatTab = true
                     }
                 }
             }
         }
-        ImasListSection(footer: "探すたび・話すたびに ChatGPT のプランの利用量を使います。このアプリからの請求はありません。") {
+        ImasListSection(footer: String(localized: L10n.Assistant.connectUsageFooter)) {
             Link(destination: Self.usageURL) {
-                ImasNavRow(title: "ChatGPT の設定を開く", systemImage: "arrow.up.right.square", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Assistant.connectOpenSettings), systemImage: "arrow.up.right.square", showsChevron: false)
             }
-            ImasActionRow(title: "連携を解除", systemImage: "rectangle.portrait.and.arrow.right", kind: .destructive) {
+            ImasActionRow(title: String(localized: L10n.Assistant.connectDisconnect), systemImage: "rectangle.portrait.and.arrow.right", kind: .destructive) {
                 confirmSignOut = true
             }
         }
-        .confirmationDialog("ChatGPT との連携を解除しますか？", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("解除する", role: .destructive) {
+        .confirmationDialog(String(localized: L10n.Assistant.connectDisconnectConfirm), isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button(String(localized: L10n.Assistant.connectDisconnectAction), role: .destructive) {
                 Task {
                     let revoked = await session.signOut()
-                    signOutNote = revoked ? nil : "ChatGPT 側の解除は確認できませんでした。ChatGPT の設定から連携を外せます。"
+                    signOutNote = revoked ? nil : String(localized: L10n.Assistant.connectRevokeUnknown)
                 }
             }
-            Button("やめる", role: .cancel) {}
+            Button(String(localized: L10n.Assistant.stop), role: .cancel) {}
         }
     }
 
@@ -171,28 +171,28 @@ struct ChatGPTSettingsView: View {
     @ViewBuilder
     private var setupSections: some View {
         ImasListSection {
-            Text("ChatGPT とつなぐと、「去年の合同ライブに出たシャニマスのアイドル」のような文で探せるようになります。")
+            Text(String(localized: L10n.Assistant.connectLead))
                 .imasText(.body)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, DS.Space.gapTight)
         }
-        ImasListSection("つなぐ", footer: "ブラウザで ChatGPT にログインして許可すると、自動でアプリに戻ります。") {
+        ImasListSection(String(localized: L10n.Assistant.connectSection), footer: String(localized: L10n.Assistant.connectSectionFooter)) {
             ImasPointList(points: [
-                .init("waveform", "ライブ前の「予習 DJ」で、注文どおりに曲を並べて語りを付けてもらえます。"),
-                .init("person.crop.circle.badge.checkmark", "ChatGPT Plus か Pro のアカウントが要ります。"),
-                .init("yensign.circle", "料金は ChatGPT のプランに含まれます。このアプリからの請求はありません。"),
-                .init("lock", "ログインの情報はこの端末の中にだけ保存します。"),
+                .init("waveform", String(localized: L10n.Assistant.connectPointDj)),
+                .init("person.crop.circle.badge.checkmark", String(localized: L10n.Assistant.connectPointPlan)),
+                .init("yensign.circle", String(localized: L10n.Assistant.connectPointPrice)),
+                .init("lock", String(localized: L10n.Assistant.connectPointPrivacy)),
             ])
             .padding(.vertical, DS.Space.gapTight)
-            ImasButton(title: "ChatGPT でログイン", systemImage: "person.crop.circle.badge.checkmark",
+            ImasButton(title: String(localized: L10n.Assistant.connectSignIn), systemImage: "person.crop.circle.badge.checkmark",
                        role: .primary, size: .large, fillsWidth: true, isLoading: session.isSigningIn) {
                 startSignIn(.signIn)
             }
             .padding(.vertical, DS.Space.gapTight)
             if session.isSigningIn {
-                ImasActionRow(title: "ログインをやめる", systemImage: "xmark") { session.cancelSignIn() }
+                ImasActionRow(title: String(localized: L10n.Assistant.connectCancelSignIn), systemImage: "xmark") { session.cancelSignIn() }
             } else if session.registration != nil {
-                ImasActionRow(title: "別のアカウントでログイン", systemImage: "person.2") { startSignIn(.newAccount) }
+                ImasActionRow(title: String(localized: L10n.Assistant.connectOtherAccount), systemImage: "person.2") { startSignIn(.newAccount) }
             }
         }
     }

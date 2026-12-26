@@ -32,6 +32,6 @@ struct ImasDisclosureRow: View {
         }
         .buttonStyle(.imasRow)
         .accessibilityLabel([title, count].compactMap { $0 }.joined(separator: " "))
-        .accessibilityHint(isExpanded ? "畳む" : "開く")
+        .accessibilityHint(isExpanded ? String(localized: L10n.Design.collapseA11y) : String(localized: L10n.Design.open))
     }
 }

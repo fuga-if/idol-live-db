@@ -74,6 +74,9 @@ import kotlinx.coroutines.launch
 import uniffi.imas_core.IntroSessionKind
 import uniffi.imas_core.introQuestionCount
 import androidx.compose.foundation.layout.systemBarsPadding
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 
 // =============================================================================
 // パーティ対戦 (1台2人・分割画面・早押し)。iOS IntroPartySession + IntroPartyGameView の移植。
@@ -128,7 +131,7 @@ class IntroDonPartyViewModel(app: Application, private val settings: IntroDonSet
                 // 始められるか (4 曲の門) と何問出すかはコア。
                 val count = introQuestionCount(IntroSessionKind.STANDARD, pool.size.toUInt(), settings.questionCount.toUInt())
                 if (count == null) {
-                    _uiState.value = _uiState.value.copy(errorMessage = "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。")
+                    _uiState.value = _uiState.value.copy(errorMessage = L10n.Introdon.setupNoSongs.text())
                     return@launch
                 }
                 val questions = buildIntroDonQuestions(pool, count.toInt())
@@ -138,7 +141,7 @@ class IntroDonPartyViewModel(app: Application, private val settings: IntroDonSet
                 throw e
             } catch (e: Exception) {
                 // 失敗しても「問題を生成中…」のまま止まらないようにする。
-                _uiState.value = _uiState.value.copy(errorMessage = "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。")
+                _uiState.value = _uiState.value.copy(errorMessage = L10n.Introdon.setupNoSongs.text())
             }
         }
     }
@@ -279,16 +282,16 @@ fun IntroDonPartyScreen(
             }
 
             IconButton(onClick = { showExitDialog = true }, modifier = Modifier.padding(DS.Space.gapTight)) {
-                Icon(Icons.Filled.Close, "終了", tint = QS.dim)
+                Icon(Icons.Filled.Close, L10n.Introdon.gameQuit.resolve(), tint = QS.dim)
             }
         }
 
         ImasConfirmDestructive(
-            title = "対戦を終了しますか？",
+            title = L10n.Introdon.partyQuitConfirm.resolve(),
             isPresented = showExitDialog,
             onDismiss = { showExitDialog = false },
             onConfirm = onExit,
-            actionTitle = "終了"
+            actionTitle = L10n.Introdon.gameQuit.resolve()
         )
     }
 }
@@ -300,11 +303,11 @@ private fun LoadingOverlay(errorMessage: String?, onExit: () -> Unit) {
             ImasEmptyState(
                 kind = ImasEmptyStateKind.FAILED,
                 title = errorMessage,
-                actionTitle = "戻る",
+                actionTitle = L10n.Common.actionBack.resolve(),
                 onAction = onExit
             )
         } else {
-            ImasLoadingState(title = "問題を生成中...")
+            ImasLoadingState(title = L10n.Introdon.loading.resolve())
         }
     }
 }
@@ -343,7 +346,7 @@ private fun PlayerHalf(index: Int, rotationDeg: Float, state: IntroDonPartyUiSta
         Box(Modifier.graphicsLayer(rotationZ = rotationDeg)) {
             when {
                 state.phase == PartyPhase.BUZZED && state.buzzedPlayer == index -> AnswerChoices(index, state, viewModel)
-                state.phase == PartyPhase.BUZZED -> ImasText("相手が回答中…", ImasTextRole.ROW_LABEL, color = QS.faint)
+                state.phase == PartyPhase.BUZZED -> ImasText(L10n.Introdon.partyOpponentAnswering.resolve(), ImasTextRole.ROW_LABEL, color = QS.faint)
                 state.phase == PartyPhase.REVEALED -> RevealHalfContent(index, state)
                 else -> BuzzContent(player, color, eliminated)
             }
@@ -362,7 +365,7 @@ private fun BuzzContent(player: PartyPlayer, backgroundColor: androidx.compose.u
         } else {
             val onColor = ImasTheme.onColor(backgroundColor)
             ImasText(player.name, ImasTextRole.HERO_TITLE, color = onColor)
-            ImasText("タップで早押し！", ImasTextRole.ROW_LABEL, color = onColor)
+            ImasText(L10n.Introdon.partyBuzz.resolve(), ImasTextRole.ROW_LABEL, color = onColor)
         }
     }
 }
@@ -375,7 +378,7 @@ private fun AnswerChoices(index: Int, state: IntroDonPartyUiState, viewModel: In
         verticalArrangement = Arrangement.spacedBy(DS.Space.gap),
         modifier = Modifier.padding(horizontal = DS.Space.screen)
     ) {
-        ImasText("${partyPlayers[index].name} 回答中", ImasTextRole.SECTION_LABEL)
+        ImasText(L10n.Introdon.partyAnswering(name = partyPlayers[index].name).resolve(), ImasTextRole.SECTION_LABEL)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
@@ -400,7 +403,7 @@ private fun RevealHalfContent(index: Int, state: IntroDonPartyUiState) {
         val iconSize = with(LocalDensity.current) { 28.sp.toDp() }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
             Icon(Icons.Filled.CheckCircle, null, tint = DS.success, modifier = Modifier.size(iconSize))
-            ImasText("正解！ +1", ImasTextRole.CARD_TITLE, color = DS.success)
+            ImasText(L10n.Introdon.partyCorrectPoint.resolve(), ImasTextRole.CARD_TITLE, color = DS.success)
         }
     } else {
         val q = state.currentQuestion ?: return
@@ -409,7 +412,7 @@ private fun RevealHalfContent(index: Int, state: IntroDonPartyUiState) {
             verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight),
             modifier = Modifier.padding(horizontal = DS.Space.rowH)
         ) {
-            ImasText("正解", ImasTextRole.META, color = QS.faint)
+            ImasText(L10n.Introdon.partyAnswer.resolve(), ImasTextRole.META, color = QS.faint)
             ImasText(q.title, ImasTextRole.ROW_LABEL, color = QS.ink, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
@@ -431,7 +434,7 @@ private fun CenterStrip(state: IntroDonPartyUiState, viewModel: IntroDonPartyVie
             PartyPhase.REVEALED -> {
                 val isLast = state.currentIndex + 1 >= state.totalRounds
                 ImasButton(
-                    title = if (isLast) "結果を見る" else "次のラウンドへ",
+                    title = if (isLast) L10n.Introdon.partySeeResult.resolve() else L10n.Introdon.partyNextRound.resolve(),
                     onClick = { viewModel.nextRound() },
                     role = ImasButtonRole.PRIMARY,
                     size = ImasButtonSize.SMALL,
@@ -439,7 +442,7 @@ private fun CenterStrip(state: IntroDonPartyUiState, viewModel: IntroDonPartyVie
                 )
             }
             PartyPhase.BUZZED -> ImasText(
-                "早押し成立！回答してください",
+                L10n.Introdon.partyBuzzed.resolve(),
                 ImasTextRole.ROW_SUBTITLE,
                 color = QS.ink,
                 modifier = Modifier.padding(top = DS.Space.gap)
@@ -453,13 +456,13 @@ private fun CenterStrip(state: IntroDonPartyUiState, viewModel: IntroDonPartyVie
                 ImasStagePlaybackControl(
                     isPlaying = state.isPlayingIntro,
                     style = ImasStagePlaybackStyle.CIRCLE,
-                    pausedLabel = "頭から再生",
-                    accessibilityHintText = "タップで頭から再生します。長押しの間は流し続けます",
+                    pausedLabel = L10n.Introdon.partyPlayFromStart.resolve(),
+                    accessibilityHintText = L10n.Introdon.partyPlayA11y.resolve(),
                     onTap = { viewModel.replayIntro() },
                     onHoldBegin = { viewModel.continueHeld() },
                     onHoldEnd = { viewModel.pauseHeld() }
                 )
-                ImasButton(title = "わからない", onClick = { viewModel.giveUp() }, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL)
+                ImasButton(title = L10n.Introdon.partyGiveUp.resolve(), onClick = { viewModel.giveUp() }, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL)
             }
         }
     }
@@ -470,11 +473,11 @@ private fun FinishedOverlay(state: IntroDonPartyUiState, onReplay: () -> Unit, o
     val winner = state.winner
     ImasStageVersusResult(
         winnerColorHex = winner?.let { partyPlayers[it].colorHex },
-        headline = winner?.let { "${partyPlayers[it].name} の勝ち！" } ?: "引き分け",
+        headline = winner?.let { L10n.Introdon.partyWinner(name = partyPlayers[it].name).resolve() } ?: L10n.Introdon.partyDraw.resolve(),
         players = ImasStageVersusPlayer(partyPlayers[0].name, partyPlayers[0].colorHex, state.scores[0]) to
             ImasStageVersusPlayer(partyPlayers[1].name, partyPlayers[1].colorHex, state.scores[1])
     ) {
-        ImasButton(title = "もう一度", onClick = onReplay, role = ImasButtonRole.PRIMARY, size = ImasButtonSize.LARGE, fillsWidth = true)
-        ImasButton(title = "退出", onClick = onExit, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.LARGE, fillsWidth = true)
+        ImasButton(title = L10n.Introdon.partyAgain.resolve(), onClick = onReplay, role = ImasButtonRole.PRIMARY, size = ImasButtonSize.LARGE, fillsWidth = true)
+        ImasButton(title = L10n.Introdon.partyLeave.resolve(), onClick = onExit, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.LARGE, fillsWidth = true)
     }
 }

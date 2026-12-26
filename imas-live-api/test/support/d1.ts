@@ -51,6 +51,8 @@ export interface D1Usage {
 export function meterD1(db: D1Database = env.DB): { db: D1Database; usage: D1Usage; reset(): void } {
   const usage: D1Usage = { rowsRead: 0, rowsWritten: 0, statements: 0, log: [] };
   const record = (sql: string, meta: { rows_read?: number; rows_written?: number } | undefined) => {
+    // parity (test/parity/setup.ts) で旧の実装に同じ要求を流している間は数えない (テストが見る数は新の実装の分)。
+    if ((globalThis as { __paritySide?: string }).__paritySide === "old") return;
     const rowsRead = meta?.rows_read ?? 0;
     const rowsWritten = meta?.rows_written ?? 0;
     usage.rowsRead += rowsRead;

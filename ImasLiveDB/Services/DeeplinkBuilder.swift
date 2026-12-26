@@ -10,13 +10,15 @@ enum DeeplinkBuilder {
     /// 開発・テスト用 custom URL scheme (imaslivedb://)。
     static let customScheme = "imaslivedb"
 
-    /// イベント詳細への共有 URL (https://…/app/events/{eventId})。
+    /// ライブへの共有 URL = 公開サイトのライブのページ (https://idollivedb.fugaapp.site/events/{eventId}/)。
     ///
     /// 組み立て (ID の `@` を `%40` にする等) はコアが持つ。`@` を生で残すと、SNS の
     /// リンク検出がメールアドレスの境界と誤認して URL をそこで切る。
+    /// 以前の API ドメインの着地ページ (…/app/events/{id}) は App Store への誘導しか無かった
+    /// (受ける側の `DeeplinkRouter` は、出回っている古いリンクのために残してある)。
     static func eventURL(id: String) -> URL { url(shareEventUrl(id: id)) }
 
-    /// 公演セトリへの共有 URL (https://…/app/shows/{showId})。
+    /// 公演への共有 URL = 公開サイトの公演のページ (https://idollivedb.fugaapp.site/shows/{showId}/)。
     static func showURL(id: String) -> URL { url(shareShowUrl(id: id)) }
 
     /// みんなの投票のお題への共有 URL (公開サイトのお題一覧の、そのお題の節)。

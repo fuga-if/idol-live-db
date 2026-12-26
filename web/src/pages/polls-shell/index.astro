@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { SeoBlock } from "../../lib/schema/SeoBlock";
+import { meta } from "../../lib/data";
+
+/**
+ * お題のページの枠 (直接は開かない)。
+ *
+ * お題 (`/polls/*`) は利用者がいつでも立て、票もいつでも動くので、日次ビルドでは焼けない
+ * (docs/WEB-POLLS.md)。web の Worker (`web/worker/polls.ts`) がこの HTML を土台にし、
+ * <head> の値と `[data-poll-root]` の中身をその場で差し込む。ここの文言は差し込みに失敗したときにだけ見える。
+ * サイトマップからは外し (astro.config)、直接来ても検索に載らないよう noindex。
+ */
+const seo: SeoBlock = {
+  title: "みんなのお題 | アイドルライブDB",
+  description: "アイマスのプロデューサーが出し合ったお題と、いまの得票。",
+  canonical: "/polls/",
+  ogImage: "/og/default.png",
+  robots: "noindex,follow",
+  jsonLd: {},
+  breadcrumbs: [
+    { name: "ホーム", path: "/" },
+    { name: "みんなのお題", path: "/polls/" },
+  ],
+};
+// 投票に添える P 歴の区分を数える年。「今日」はビルドが決めた meta.todayJst だけを使う (src/ に new Date を書かない)。
+const currentYear = meta().todayJst.slice(0, 4);
+---
+
+<BaseLayout seo={seo}>
+  <div data-poll-root data-current-year={currentYear}></div>
+</BaseLayout>
+
+<script>
+  import { startPolls } from "../../lib/poll-vote";
+  startPolls();
+</script>

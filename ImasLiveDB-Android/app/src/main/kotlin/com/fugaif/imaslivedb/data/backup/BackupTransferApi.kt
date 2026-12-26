@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.backup
 
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -22,13 +24,13 @@ class BackupTransferApi(private val http: WorkerHttpClient) {
                 Log.w(TAG, "POST /transfer -> HTTP ${response.code} body=${response.body}")
                 throw statusException(response.code)
             }
-            val json = JSONObject(response.body ?: throw BackupTransferException("サーバーからの応答が不正です"))
+            val json = JSONObject(response.body ?: throw BackupTransferException(L10n.Errors.predictionInvalidResponse.text()))
             TransferCodeResult(json.getString("code"), json.getString("expiresAt"))
         } catch (e: BackupTransferException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "POST /transfer failed: ${e.message}")
-            throw BackupTransferException("通信に失敗しました")
+            throw BackupTransferException(L10n.Errors.transferFailed.text())
         }
     }
 
@@ -40,22 +42,22 @@ class BackupTransferApi(private val http: WorkerHttpClient) {
                 Log.w(TAG, "GET /transfer/:code -> HTTP ${response.code} body=${response.body}")
                 throw statusException(response.code)
             }
-            val json = JSONObject(response.body ?: throw BackupTransferException("サーバーからの応答が不正です"))
+            val json = JSONObject(response.body ?: throw BackupTransferException(L10n.Errors.predictionInvalidResponse.text()))
             json.getString("payload")
         } catch (e: BackupTransferException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "GET /transfer/:code failed: ${e.message}")
-            throw BackupTransferException("通信に失敗しました")
+            throw BackupTransferException(L10n.Errors.transferFailed.text())
         }
     }
 
     private fun statusException(httpCode: Int): BackupTransferException = when (httpCode) {
-        401 -> BackupTransferException("ログインが必要です")
-        404 -> BackupTransferException("コードが無効か期限切れです")
-        429 -> BackupTransferException("しばらく待ってから再試行してください")
-        400 -> BackupTransferException("データが不正です")
-        else -> BackupTransferException("通信に失敗しました (HTTP $httpCode)")
+        401 -> BackupTransferException(L10n.Errors.transferUnauthorized.text())
+        404 -> BackupTransferException(L10n.Errors.transferNotFound.text())
+        429 -> BackupTransferException(L10n.Errors.transferRateLimited.text())
+        400 -> BackupTransferException(L10n.Errors.transferBadRequest.text())
+        else -> BackupTransferException(L10n.Errors.transferFailedStatus(status = httpCode).text())
     }
 
     private fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")

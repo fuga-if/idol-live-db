@@ -1,0 +1,1560 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "ledger.backfill.banner" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去の参加からチケット代を取り込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 참가 기록에서 티켓값 가져오기"
+          }
+        }
+      }
+    },
+    "ledger.backfill.banner_detail" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "チケット代が未記録の公演が%arg件あります"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "티켓값을 기록하지 않은 공연이 %arg건 있어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ledger.backfill.footer" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "券種が複数ある公演は、選んだものだけ記録します。金額はあとから明細で直せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓 종류가 여러 개인 공연은 고른 것만 기록해요. 금액은 나중에 내역에서 고칠 수 있어요."
+          }
+        }
+      }
+    },
+    "ledger.backfill.include.a11y" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록하기"
+          }
+        }
+      }
+    },
+    "ledger.backfill.pick_ticket" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "券種を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓 종류 고르기"
+          }
+        }
+      }
+    },
+    "ledger.backfill.skip" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 안 함"
+          }
+        }
+      }
+    },
+    "ledger.backfill.title" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット代を取り込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓값 가져오기"
+          }
+        }
+      }
+    },
+    "ledger.delete" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "ledger.edit.amount" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액"
+          }
+        }
+      }
+    },
+    "ledger.edit.category" : {
+      "comment" : "支出の分類 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "費目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항목"
+          }
+        }
+      }
+    },
+    "ledger.edit.date" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜"
+          }
+        }
+      }
+    },
+    "ledger.edit.error.amount" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額を入れてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액을 입력해 주세요"
+          }
+        }
+      }
+    },
+    "ledger.edit.error.date" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜를 골라 주세요"
+          }
+        }
+      }
+    },
+    "ledger.edit.error.too_large" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "桁が多すぎます (1 億円未満)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액이 너무 커요 (1억 엔 미만)"
+          }
+        }
+      }
+    },
+    "ledger.edit.link_note" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紐づけると「この遠征でいくら使ったか」が出ます。課金やグッズの通販は紐づけなくて構いません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연에 연결하면 “이 원정에 얼마를 썼는지”를 볼 수 있어요. 게임 과금이나 굿즈 통판은 연결하지 않아도 괜찮아요."
+          }
+        }
+      }
+    },
+    "ledger.edit.memo" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모"
+          }
+        }
+      }
+    },
+    "ledger.edit.show" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연"
+          }
+        }
+      }
+    },
+    "ledger.edit.title" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出を直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 수정"
+          }
+        }
+      }
+    },
+    "ledger.edit.title_new" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出を足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 추가"
+          }
+        }
+      }
+    },
+    "ledger.edit.unlink" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演との紐づけを外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 연결 해제"
+          }
+        }
+      }
+    },
+    "ledger.empty.message" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右上の + から、チケット代や遠征費を足してください。アソビストアのグッズ代は「アソビストアの明細を入力」から購入履歴をまとめて取り込めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 위 +에서 티켓값이나 원정비를 추가해 주세요. ASOBI STORE 굿즈값은 “ASOBI STORE 내역 입력”에서 구매 내역을 한꺼번에 가져올 수 있어요."
+          }
+        }
+      }
+    },
+    "ledger.empty.title" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ記録がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 기록이 없어요"
+          }
+        }
+      }
+    },
+    "ledger.filter.all" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "ledger.filter.linked" : {
+      "comment" : "公演に紐づけた支出だけ (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演あり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 있음"
+          }
+        }
+      }
+    },
+    "ledger.filter.unlinked" : {
+      "comment" : "公演に紐づけていない支出だけ (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 없음"
+          }
+        }
+      }
+    },
+    "ledger.filter.year" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년"
+          }
+        }
+      }
+    },
+    "ledger.menu.add" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出を入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출 입력"
+          }
+        }
+      }
+    },
+    "ledger.menu.store" : {
+      "comment" : "アソビストア = 公式の通販サイト (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アソビストアの明細を入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASOBI STORE 내역 입력"
+          }
+        }
+      }
+    },
+    "ledger.period.all" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全期間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 기간"
+          }
+        }
+      }
+    },
+    "ledger.period.month" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월별"
+          }
+        }
+      }
+    },
+    "ledger.period.year" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연도별"
+          }
+        }
+      }
+    },
+    "ledger.record" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록"
+          }
+        }
+      }
+    },
+    "ledger.record_count" : {
+      "comment" : "記録するボタン (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件を記録"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건 기록"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ledger.show.empty.message" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブに「参加」を付けると、ここに並びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브에 “참가”를 표시하면 여기에 나와요."
+          }
+        }
+      }
+    },
+    "ledger.show.empty.title" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加した公演がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 공연이 없어요"
+          }
+        }
+      }
+    },
+    "ledger.show.linked" : {
+      "comment" : "名前が引けないときの代わり (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紐づけた公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결한 공연"
+          }
+        }
+      }
+    },
+    "ledger.show.none" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演に紐づけない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연에 연결 안 함"
+          }
+        }
+      }
+    },
+    "ledger.show.pick" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 고르기"
+          }
+        }
+      }
+    },
+    "ledger.show.search" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 검색"
+          }
+        }
+      }
+    },
+    "ledger.store.adjustment.discount" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポイント・値引き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포인트·할인"
+          }
+        }
+      }
+    },
+    "ledger.store.adjustment.fee" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送料・手数料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배송비·수수료"
+          }
+        }
+      }
+    },
+    "ledger.store.adjustment.note" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一番多い費目に含めて記録します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액이 가장 큰 항목에 포함해서 기록해요"
+          }
+        }
+      }
+    },
+    "ledger.store.adjustment.unread" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の品目・送料など"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 밖의 상품·배송비 등"
+          }
+        }
+      }
+    },
+    "ledger.store.already_recorded" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この注文は記録済みです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 기록한 주문이에요"
+          }
+        }
+      }
+    },
+    "ledger.store.amount_note" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送料やポイントの値引きも含めて、実際に払った額で記録します。チケット代は公演の参加から記録するので、チケットは最初から外してあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배송비와 포인트 할인을 포함해 실제로 낸 금액으로 기록해요. 티켓값은 공연 참가에서 기록하므로 티켓은 처음부터 빼 두었어요."
+          }
+        }
+      }
+    },
+    "ledger.store.category.a11y" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "費目: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항목: %1$@"
+          }
+        }
+      }
+    },
+    "ledger.store.date" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年%2$@月%3$@日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 %2$@월 %3$@일"
+          }
+        }
+      }
+    },
+    "ledger.store.exclude.a11y" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録から外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록에서 빼기"
+          }
+        }
+      }
+    },
+    "ledger.store.guide" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り込み方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가져오는 방법"
+          }
+        }
+      }
+    },
+    "ledger.store.include.a11y" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録に含める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록에 넣기"
+          }
+        }
+      }
+    },
+    "ledger.store.mail_note" : {
+      "comment" : "購入完了のご連絡 はメールの件名 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「購入完了のご連絡」メールの本文を貼っても読めます。メールなら品名まで入ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“購入完了のご連絡” 메일의 본문을 붙여넣어도 읽을 수 있어요. 메일에서는 상품명까지 들어가요."
+          }
+        }
+      }
+    },
+    "ledger.store.open_history" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入履歴を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매 내역 열기"
+          }
+        }
+      }
+    },
+    "ledger.store.order_number" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注文番号 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주문 번호 %1$@"
+          }
+        }
+      }
+    },
+    "ledger.store.parse_failed" : {
+      "comment" : "【…】はアソビストアのメールの文字 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注文を読み取れませんでした。購入履歴は表の見出しの行から、メールは「【注文番号】」から「【お買上金額】」までが入るように貼ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주문을 읽지 못했어요. 구매 내역은 표의 제목 줄부터, 메일은 “【注文番号】”부터 “【お買上金額】”까지 들어가도록 붙여넣어 주세요."
+          }
+        }
+      }
+    },
+    "ledger.store.paste" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貼り付け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "붙여넣기"
+          }
+        }
+      }
+    },
+    "ledger.store.paste_prompt" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "または、ここに直接貼り付け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "또는 여기에 직접 붙여넣기"
+          }
+        }
+      }
+    },
+    "ledger.store.quantity_amount" : {
+      "comment" : "数量と小計 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@点 %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@개 %2$@"
+          }
+        }
+      }
+    },
+    "ledger.store.quantity_unit" : {
+      "comment" : "商品の個数の単位 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개"
+          }
+        }
+      }
+    },
+    "ledger.store.record_quantity" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録する数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록할 개수"
+          }
+        }
+      }
+    },
+    "ledger.store.reset" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の明細を貼り直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 내역 붙여넣기"
+          }
+        }
+      }
+    },
+    "ledger.store.step_copy" : {
+      "comment" : "購入履歴一覧 はアソビストアの画面の文字 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「購入履歴一覧」の表を、見出しから最後の行まで選んでコピーする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“購入履歴一覧” 표를 제목 줄부터 마지막 줄까지 선택해 복사하기"
+          }
+        }
+      }
+    },
+    "ledger.store.step_open" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アソビストアの購入履歴を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASOBI STORE 구매 내역 열기"
+          }
+        }
+      }
+    },
+    "ledger.store.step_paste" : {
+      "comment" : "ペースト は iOS の標準のボタン (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下の「ペースト」を押す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 “붙여넣기” 누르기"
+          }
+        }
+      }
+    },
+    "ledger.store.title" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アソビストアの明細"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASOBI STORE 내역"
+          }
+        }
+      }
+    },
+    "ledger.store.total" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録する額"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록할 금액"
+          }
+        }
+      }
+    },
+    "ledger.store.unread_items" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取れなかった品目があります。額は合計に含めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽지 못한 상품이 있어요. 금액은 합계에 포함돼 있어요"
+          }
+        }
+      }
+    },
+    "ledger.summary.count" : {
+      "comment" : "記録の件数 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ledger.summary.per_show" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1公演あたり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 1회당"
+          }
+        }
+      }
+    },
+    "ledger.summary.shows" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 수"
+          }
+        }
+      }
+    },
+    "ledger.summary.title" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使った額"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓴 금액"
+          }
+        }
+      }
+    },
+    "ledger.summary.travel" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遠征費"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원정비"
+          }
+        }
+      }
+    },
+    "ledger.ticket.amount" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録する金額"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록할 금액"
+          }
+        }
+      }
+    },
+    "ledger.ticket.attended_as" : {
+      "comment" : "kind は 現地・配信 など (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@で参加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 참가"
+          }
+        }
+      }
+    },
+    "ledger.ticket.estimate" : {
+      "comment" : "チケット代の推定額の印 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추정"
+          }
+        }
+      }
+    },
+    "ledger.ticket.note" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手数料や先行の差額を含めたいときは、ここで直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수수료나 선예매 차액을 포함하려면 여기서 고쳐 주세요."
+          }
+        }
+      }
+    },
+    "ledger.ticket.this_show" : {
+      "comment" : "公演の名前が引けないときの代わり (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 공연"
+          }
+        }
+      }
+    },
+    "ledger.ticket.title" : {
+      "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット代を記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓값 기록"
+          }
+        }
+      }
+    },
+    "ledger.title" : {
+      "comment" : "家計簿の画面の題 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収支"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가계부"
+          }
+        }
+      }
+    },
+    "ledger.write.delete" : {
+      "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家計簿の削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가계부 삭제"
+          }
+        }
+      }
+    },
+    "ledger.write.save" : {
+      "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家計簿の保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가계부 저장"
+          }
+        }
+      }
+    },
+    "ledger.write.ticket" : {
+      "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/ledger.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット代の記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓값 기록"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

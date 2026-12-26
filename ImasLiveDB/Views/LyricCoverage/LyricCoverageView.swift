@@ -28,11 +28,11 @@ struct LyricCoverageView: View {
                 shareSection(coverage)
             }
             if !isLoading && loadFailed {
-                ImasNotice(kind: .error, message: "歌詞の投稿状況を取得できませんでした。",
-                           actionTitle: "再試行", actionSystemImage: "arrow.clockwise") { Task { await load() } }
+                ImasNotice(kind: .error, message: String(localized: L10n.Songs.coverageFailed),
+                           actionTitle: String(localized: L10n.Common.actionRetry), actionSystemImage: "arrow.clockwise") { Task { await load() } }
             }
         }
-        .navigationTitle("歌詞の投稿状況")
+        .navigationTitle(String(localized: L10n.Songs.coverageTitle))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheetDestination) { dest in
             DetailSheetView(destination: dest)
@@ -62,7 +62,7 @@ struct LyricCoverageView: View {
         Task {
             guard let ids = try? await AppContainer.shared.statsReading.lyricSongIds(
                 publishedSongIds: publishedIds, brandId: brand?.brandId), !ids.isEmpty else { return }
-            let title = brand.map { "歌詞のある曲（\($0.shortName)）" } ?? "歌詞のある曲"
+            let title = brand.map { String(localized: L10n.Songs.coverageSongsBrand(brand: $0.shortName)) } ?? String(localized: L10n.Songs.coverageSongs)
             sheetDestination = .filteredSongs(.songIds(ids, title: title))
         }
     }
@@ -77,17 +77,17 @@ struct LyricCoverageView: View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
             ImasStatGrid(columns: 3) {
                 Button { openSongs(brand: nil) } label: {
-                    ImasStatTile(systemImage: "text.quote", value: "\(c.published)", unit: "曲", label: "歌詞あり",
+                    ImasStatTile(systemImage: "text.quote", value: "\(c.published)", unit: String(localized: L10n.Songs.song), label: String(localized: L10n.Songs.coverageWithLyrics),
                                  tappable: c.published > 0)
                 }
                 .buttonStyle(.plain)
                 .disabled(c.published == 0)
-                ImasStatTile(systemImage: "music.note.list", value: "\(c.eligible)", unit: "曲", label: "投稿できる曲")
-                ImasStatTile(systemImage: "chart.bar.fill", value: Self.percent(c.coverage), label: "掲載率")
+                ImasStatTile(systemImage: "music.note.list", value: "\(c.eligible)", unit: String(localized: L10n.Songs.song), label: String(localized: L10n.Songs.coverageEligible))
+                ImasStatTile(systemImage: "chart.bar.fill", value: Self.percent(c.coverage), label: String(localized: L10n.Songs.coverageRate))
             }
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                Text("歌詞はみんなの投稿で増えています。曲の歌詞タブから、CD の歌詞カードなどを見て投稿できます。")
-                Text("投稿できるのはアイドルマスターシリーズのオリジナル曲です (カバー曲と別バージョンは数えていません)。公開の反映は 30 分ほど遅れることがあります。")
+                Text(String(localized: L10n.Songs.coverageNotePost))
+                Text(String(localized: L10n.Songs.coverageNoteEligible))
             }
             .imasText(.meta)
             .fixedSize(horizontal: false, vertical: true)
@@ -97,8 +97,8 @@ struct LyricCoverageView: View {
     // MARK: - ブランド別
 
     private func coverageSection(_ c: LyricCoverageRecord) -> some View {
-        ImasSection("ブランド別の掲載率", style: .small,
-                    footer: "歌詞のある曲 / 投稿できる曲。ブランドを押すと、歌詞のある曲の一覧が開きます。") {
+        ImasSection(String(localized: L10n.Songs.coverageByBrand), style: .small,
+                    footer: String(localized: L10n.Songs.coverageByBrandNote)) {
             ImasCard {
                 VStack(spacing: 0) {
                     ForEach(c.brands, id: \.brandId) { b in
@@ -118,7 +118,7 @@ struct LyricCoverageView: View {
     @ViewBuilder
     private func shareSection(_ c: LyricCoverageRecord) -> some View {
         if c.published > 0 {
-            ImasSection("公開された歌詞の内訳", style: .small, footer: "歌詞のある \(c.published) 曲のうち、そのブランドの曲の割合") {
+            ImasSection(String(localized: L10n.Songs.coverageShare), style: .small, footer: String(localized: L10n.Songs.coverageShareNote(total: Int(c.published)))) {
                 ImasCard {
                     VStack(spacing: 0) {
                         ForEach(c.brands.filter { $0.published > 0 }, id: \.brandId) { b in

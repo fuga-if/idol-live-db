@@ -65,6 +65,8 @@
 
 use std::collections::HashSet;
 
+use crate::domain::display_language::tr;
+
 // ---------------------------------------------------------------------------
 // 1. 起動時の同期モード判定
 // ---------------------------------------------------------------------------
@@ -594,6 +596,8 @@ const STEPS_IN_FK_ORDER: &[(&str, &str)] = &[
     ("ShowTicket", "チケット価格"),
     // チケット受付。events にだけ依存 (show_ids は検査しない生の CSV なので FK ではない)。
     ("TicketSale", "チケット受付"),
+    // 曲がサブスク・ストアにあるか。songs にだけ依存する。
+    ("SongStream", "サブスクの配信"),
     // Phase 6: コミュニティコンテンツ (songs に依存)
     ("SongVideo", "参考動画"),
 ];
@@ -604,7 +608,7 @@ pub fn all_steps() -> Vec<SyncStep> {
         .iter()
         .map(|(record_type, display_name)| SyncStep {
             record_type: (*record_type).to_string(),
-            display_name: (*display_name).to_string(),
+            display_name: tr(display_name).to_string(),
         })
         .collect()
 }
@@ -870,6 +874,9 @@ pub fn table_info(record_type: &str) -> Option<SyncTableInfo> {
         "CostumeWear" => ("costume_wears", &["id"]),
         "ShowTicket" => ("show_tickets", &["id"]),
         "TicketSale" => ("ticket_sales", &["id"]),
+        // 主キーは (service, song_id) の順。recordName `song_streams-<service>-<song_id>` を
+        // 前から割るので、`-` を含みうる曲 id を最後に置く。
+        "SongStream" => ("song_streams", &["service", "song_id"]),
         _ => return None,
     };
     Some(SyncTableInfo {
@@ -1603,7 +1610,7 @@ mod tests {
     #[test]
     fn all_steps_keeps_parents_before_children() {
         let steps = all_steps();
-        assert_eq!(steps.len(), 24);
+        assert_eq!(steps.len(), 25);
         let index = |record_type: &str| {
             steps
                 .iter()

@@ -77,7 +77,9 @@ enum ProducerCardAssembler {
             showBrandLabels: card.shows(.brandLabels),
             // 名刺 id を載せるかはコアの定数 1 か所 (公開中の 2.5.0 が読めないので今は載せない)。
             cardId: producerCardIdToEmbed(cardId: card.cardId),
-            ink: card.cardInk
+            ink: card.cardInk,
+            // 称号を載せるかはコアの定数 1 か所 (読めない版があるうちは載せない)。
+            title: producerCardTitleToEmbed(title: GachaStore.shared.worn?.cardTitle)
         )
     }
 

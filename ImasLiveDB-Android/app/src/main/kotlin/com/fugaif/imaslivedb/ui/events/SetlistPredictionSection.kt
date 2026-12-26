@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.auth.canEdit
 import com.fugaif.imaslivedb.data.auth.startCommunityEdit
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -97,7 +99,7 @@ fun SetlistPredictionSection(
     ) {
         PredictionHeader(
             totalVotes = state.totalVotes,
-            remainingLabel = if (isSignedIn) "残り$remaining/$limit" else null,
+            remainingLabel = if (isSignedIn) L10n.Events.predictionLeft(left = remaining, max = limit).resolve() else null,
             remainingIsZero = remaining <= 0,
             canAdd = canAddVote,
             accent = t.accent,
@@ -112,8 +114,8 @@ fun SetlistPredictionSection(
             state.isLoading && state.predictions.isEmpty() -> InlineLoading()
             state.predictions.isEmpty() -> ImasEmptyState(
                 icon = Icons.Filled.LibraryMusic,
-                title = "まだ予想がありません",
-                message = "「予想を追加」から、来そうな曲に投票しよう",
+                title = L10n.Events.predictionEmptyTitle.resolve(),
+                message = L10n.Events.predictionEmptyMessage.resolve(),
                 seed = seed
             )
             else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,7 +135,7 @@ fun SetlistPredictionSection(
                 val mine = state.myVotedSongIds.size
                 if (mine > 0) {
                     Text(
-                        "あなたの予想 $mine/$limit",
+                        L10n.Events.predictionYours(voted = mine, max = limit).resolve(),
                         fontSize = 12.sp,
                         color = DS.ink3,
                         modifier = Modifier.padding(start = 4.dp)
@@ -167,7 +169,7 @@ fun SetlistPredictionSection(
 
     if (showLoginPrompt) {
         CommunityLoginPromptDialog(
-            message = "セトリ予想の投票にはログインが必要です。",
+            message = L10n.Events.predictionSignInRequired.resolve(),
             onDismiss = viewModel::dismissLoginPrompt
         )
     }
@@ -184,10 +186,10 @@ private fun PredictionHeader(
     onAdd: () -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("セトリ予想", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = DS.ink)
+        Text(L10n.Events.predictionTitle.resolve(), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = DS.ink)
         if (totalVotes > 0) {
             Text(
-                "${totalVotes}票",
+                L10n.Events.predictionVotes(count = totalVotes).resolve(),
                 fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DS.ink3,
                 modifier = Modifier.padding(start = 8.dp)
             )
@@ -212,7 +214,7 @@ private fun PredictionHeader(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
-            Text("予想を追加", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = fg)
+            Text(L10n.Events.predictionAdd.resolve(), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = fg)
         }
     }
 }
@@ -230,11 +232,11 @@ private fun LoginHintRow(accent: Color, onLogin: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "セトリ予想の投票にはログインが必要です",
+            L10n.Events.predictionSignInPrompt.resolve(),
             fontSize = 13.sp, color = DS.ink2,
             modifier = Modifier.weight(1f)
         )
-        Text("ログイン", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = accent)
+        Text(L10n.Common.actionLogin.resolve(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = accent)
     }
 }
 
@@ -260,7 +262,7 @@ private fun PredictionRowView(
             Text(row.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DS.ink, maxLines = 2)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Filled.ThumbUp, contentDescription = null, tint = DS.ink3, modifier = Modifier.size(11.dp))
-                Text("${row.voteCount}票", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = DS.ink2)
+                Text(L10n.Events.predictionVotes(count = row.voteCount).resolve(), fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = DS.ink2)
             }
         }
         CapsuleButton(
@@ -269,14 +271,14 @@ private fun PredictionRowView(
             accent = t.accent,
             onAccent = t.onAccent,
             chipBg = t.chipBg,
-            description = if (row.hasUserVoted) "投票を取り消す" else "この曲に投票",
+            description = if (row.hasUserVoted) L10n.Events.predictionVoteCancelA11y.resolve() else L10n.Events.predictionVoteSongA11y.resolve(),
             onClick = onVote
         ) { fg ->
             Icon(
                 if (row.hasUserVoted) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                 contentDescription = null, tint = fg, modifier = Modifier.size(15.dp)
             )
-            Text(if (row.hasUserVoted) "投票済" else "予想", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = fg)
+            Text(if (row.hasUserVoted) L10n.Events.predictionVoted.resolve() else L10n.Events.predictionVote.resolve(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = fg)
         }
     }
 }
@@ -322,8 +324,8 @@ private fun ForecastBlock(
 @Composable
 private fun ForecastHeading(note: String?) {
     Column(modifier = Modifier.padding(start = 4.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("機械予測", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = DS.ink)
-        Text("過去のセトリから推定", fontSize = 12.sp, color = DS.ink3)
+        Text(L10n.Events.predictionMachine.resolve(), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = DS.ink)
+        Text(L10n.Events.predictionMachineNote.resolve(), fontSize = 12.sp, color = DS.ink3)
         if (note != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = DS.ink2, modifier = Modifier.size(13.dp))
@@ -394,13 +396,13 @@ private fun ForecastRowView(
             accent = t.accent,
             onAccent = t.onAccent,
             chipBg = t.chipBg,
-            description = "${song.title}を予想に入れる",
+            description = L10n.Events.predictionPromoteA11y(name = song.title).resolve(),
             onClick = onPromote
         ) { fg ->
             if (isPromoting) {
                 CircularProgressIndicator(color = t.accent, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
             } else {
-                Text("予想に入れる", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = fg)
+                Text(L10n.Events.predictionPromote.resolve(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = fg)
             }
         }
     }

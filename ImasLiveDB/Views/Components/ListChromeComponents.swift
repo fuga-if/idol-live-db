@@ -72,7 +72,7 @@ func standardListToolbar<SearchField: View>(
             } label: {
                 Image(systemName: filterBadge > 0 ? "ellipsis.circle.fill" : "ellipsis.circle")
             }
-            .accessibilityLabel("その他の操作")
+            .accessibilityLabel(String(localized: L10n.Components.moreActions))
         }
     }
 }

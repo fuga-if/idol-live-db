@@ -42,7 +42,17 @@ enum DeeplinkRouter {
             return deeplink(kind: host, id: id)
         }
 
-        // Universal Link: https://{worker}/app/(events|shows)/{id}
+        // 公開サイトの公演・ライブのページ: https://idollivedb.fugaapp.site/(shows|events)/{id}/
+        // (2026-12-19 からの共有 URL。アプリ内に貼られたリンクや、今後 Universal Links にしたときに読む)。
+        if url.scheme == "https", url.host()?.lowercased() == Self.webHost {
+            let components = url.pathComponents.filter { $0 != "/" }
+            guard components.count == 2, ["shows", "events"].contains(components[0]),
+                  let id = components.last, !id.isEmpty
+            else { return nil }
+            return deeplink(kind: components[0], id: id)
+        }
+
+        // Universal Link (旧い共有 URL): https://{worker}/app/(events|shows)/{id}
         guard url.scheme == "https",
               url.host()?.lowercased() == DeeplinkBuilder.universalLinkBase.host()
         else { return nil }
@@ -52,6 +62,9 @@ enum DeeplinkRouter {
         else { return nil }
         return deeplink(kind: components[1], id: id)
     }
+
+    /// 公開サイトのホスト (共有 URL の組み立てはコアの `shareShowUrl` / `shareEventUrl`)。
+    private static let webHost = "idollivedb.fugaapp.site"
 
     private static func deeplink(kind: String, id: String) -> Deeplink? {
         switch kind {
@@ -68,9 +81,9 @@ enum DeeplinkRouter {
     static func destination(for link: Deeplink, database: AppDatabase) throws -> DetailDestination? {
         switch link {
         case .event(let id):
-            return try database.fetchEvent(id: id).map(DetailDestination.event)
+            return try database.fetchEvent(id: id).map { DetailDestination.event($0.withDisplayName()) }
         case .show(let id):
-            return try database.fetchShow(id: id).map(DetailDestination.show)
+            return try database.fetchShow(id: id).map { DetailDestination.show($0.withDisplayName()) }
         case .poll(let id):
             // お題は API 側にしか存在しないので local 解決はしない。存在しない ID は
             // PollDetailView 側が「読み込みに失敗しました」を出す。

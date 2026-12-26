@@ -48,5 +48,16 @@ final class SocialShareTests: XCTestCase {
             return XCTFail("show として解析できること")
         }
         XCTAssertEqual(parsed, id)
+        // 配布済みの旧い API ドメインの形も読める。
+        let legacy = URL(string: "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_the_idolm%40ster_20th_anniversary_2026_1")!
+        XCTAssertEqual(DeeplinkRouter.parse(legacy), .show(id: id))
+    }
+
+    /// 公演・ライブの共有 URL は公開サイトのページ。
+    func testShowAndEventShareURLsAreWebPages() {
+        XCTAssertEqual(
+            DeeplinkBuilder.showURL(id: "sh_shiny_the_first_refrac7ions_still_blue_1").absoluteString,
+            "https://idollivedb.fugaapp.site/shows/sh_shiny_the_first_refrac7ions_still_blue_1/")
+        XCTAssertEqual(DeeplinkRouter.parse(DeeplinkBuilder.eventURL(id: "ev_x")), .event(id: "ev_x"))
     }
 }

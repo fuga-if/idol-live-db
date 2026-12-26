@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.eventShortName
 
@@ -40,13 +42,15 @@ object AppPreferences {
     private const val KEY_THEME_OSHI_COLOR = "theme_oshi_color"
     /** 下のタブバーの並び (行き先の計測キーをカンマで繋ぐ。空なら既定)。iOS と同じキー。 */
     private const val KEY_TAB_BAR_ORDER = "tab_bar_order"
+    /** ライブ一覧をバナーのカードで並べるか。iOS と同じキー。 */
+    private const val KEY_EVENTS_BANNER_CARDS = "events_banner_cards"
 
     /**
      * 文字サイズの選択肢 (極小 / 小 / 中 / 大 / 特大)。iOS `MyPageView.textScaleOptions` と同値。
      * 中 (1.0) を境に縮小・拡大の両方向へ振れる。
      */
     val textScaleOptions = listOf(0.7f, 0.85f, 1.0f, 1.15f, 1.3f)
-    val textScaleLabels = listOf("極小", "小", "中", "大", "特大")
+    val textScaleLabels: List<String> get() = listOf(L10n.Mypage.textSizeXs.text(), L10n.Mypage.textSizeS.text(), L10n.Mypage.textSizeM.text(), L10n.Mypage.textSizeL.text(), L10n.Mypage.textSizeXl.text())
 
     private var prefs: SharedPreferences? = null
 
@@ -62,8 +66,10 @@ object AppPreferences {
     private var oshiIdolIdState by mutableStateOf("")
     private var oshiColorHexState by mutableStateOf("")
     private var performerNameRawState by mutableStateOf(PerformerNamePref.defaultRaw)
-    private var masteryLabelsState by mutableStateOf(MasteryScale.defaultLabels)
+    /** 利用者が決めた段の名前。null なら既定 (表示中の言語で出す)。 */
+    private var masteryLabelsState by mutableStateOf<List<String>?>(null)
     private var tabBarOrderState by mutableStateOf("")
+    private var eventBannerCardsState by mutableStateOf(false)
 
     /**
      * アプリ内の文字サイズ倍率。OS のフォントサイズ設定に**乗算**で重ねる追加倍率で、
@@ -73,6 +79,9 @@ object AppPreferences {
 
     /** ライブ名の作品名プレフィックスを一覧で省略するか。既定 ON (iOS と同じ)。 */
     val abbreviateEventNames: Boolean get() = abbreviateState
+
+    /** ライブ一覧を、バナーを取り込んだライブだけバナー付きのカードで並べるか。既定 OFF。 */
+    val eventBannerCards: Boolean get() = eventBannerCardsState
 
     /** 披露回収の判定に配信参加を含めるか。既定 OFF = 現地参加のみ。 */
     val includeStreamInCollection: Boolean get() = includeStreamState
@@ -113,8 +122,8 @@ object AppPreferences {
         masteryLabelsState = p.getString(KEY_MASTERY_LABELS, null)
             ?.split(LABEL_SEPARATOR)?.filter { it.isNotBlank() }
             ?.takeIf { it.isNotEmpty() }
-            ?: MasteryScale.defaultLabels
         tabBarOrderState = p.getString(KEY_TAB_BAR_ORDER, "").orEmpty()
+        eventBannerCardsState = p.getBoolean(KEY_EVENTS_BANNER_CARDS, false)
 
         pushCollectionScope(context)
     }
@@ -129,7 +138,7 @@ object AppPreferences {
     }
 
     /** 習熟度の段階。保存は序数なので、ここを変えても付けた記録は壊れない。 */
-    val masteryScale: MasteryScale get() = MasteryScale(masteryLabelsState)
+    val masteryScale: MasteryScale get() = MasteryScale(masteryLabelsState ?: MasteryScale.defaultLabels)
 
     fun setMasteryLabels(value: List<String>) {
         val cleaned = value.map { it.trim() }.filter { it.isNotEmpty() }.take(8)
@@ -141,6 +150,11 @@ object AppPreferences {
     fun setTextScale(value: Float) {
         textScaleState = value
         prefs?.edit()?.putFloat(KEY_TEXT_SCALE, value)?.apply()
+    }
+
+    fun setEventBannerCards(value: Boolean) {
+        eventBannerCardsState = value
+        prefs?.edit()?.putBoolean(KEY_EVENTS_BANNER_CARDS, value)?.apply()
     }
 
     fun setAbbreviateEventNames(value: Boolean) {

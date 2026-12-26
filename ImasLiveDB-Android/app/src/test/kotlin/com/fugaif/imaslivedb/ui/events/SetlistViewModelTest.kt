@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.MutableCreationExtras
+import com.fugaif.imaslivedb.data.model.AttendanceType
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.di.AppModule
 import kotlinx.coroutines.delay
@@ -22,19 +23,42 @@ class SetlistViewModelTest {
 
     private val app: Application = RuntimeEnvironment.getApplication()
 
-    /** お気に入りを押した直後に画面 (ViewModel) が破棄されても、書き込みは最後まで入る。 */
+    /** 「会場で見た」を押した直後に画面 (ViewModel) が破棄されても、書き込みは最後まで入る。 */
     @Test
-    fun favoriteIsSavedEvenAfterTheScreenGoesAway() = runBlocking {
-        val showId = "sh_test_favorite"
+    fun seenRecordIsSavedEvenAfterTheScreenGoesAway() = runBlocking {
+        val showId = "sh_test_seen"
         val marks = AppModule.from(app).userMarkRepository
         val store = ViewModelStore()
 
-        viewModel(store, showId).toggleFavorite()
+        viewModel(store, showId).recordVenue("アリーナ A1")
         store.clear()
 
         withTimeout(10_000) {
-            while (!marks.isOn(UserMark.SHOW, showId, UserMark.FAVORITE)) delay(20)
+            while (!marks.isOn(UserMark.SHOW, showId, UserMark.ATTENDED)) delay(20)
         }
+        assertEquals(listOf(AttendanceType.LIVE), marks.attendedTypes(UserMark.SHOW, showId))
+    }
+
+    /** 「配信・LVで見た」に替えると現地が外れ、取り消すと参加も視聴済みも外れる (座席は残す)。 */
+    @Test
+    fun switchingToRemoteDropsVenueAndClearingRemovesTheRecord() = runBlocking {
+        val showId = "sh_test_switch"
+        val marks = AppModule.from(app).userMarkRepository
+        val vm = viewModel(ViewModelStore(), showId)
+        marks.setAttendance(UserMark.SHOW, showId, AttendanceType.LIVE, true)
+        marks.setSeat(UserMark.SHOW, showId, "2F 3列")
+        marks.setOn(UserMark.SHOW, showId, UserMark.WATCHED, true)
+
+        vm.recordRemote(null, null)
+        withTimeout(10_000) {
+            while (marks.attendedTypes(UserMark.SHOW, showId) != listOf(AttendanceType.STREAM)) delay(20)
+        }
+
+        vm.clearRecord()
+        withTimeout(10_000) {
+            while (marks.isOn(UserMark.SHOW, showId, UserMark.ATTENDED) || marks.isOn(UserMark.SHOW, showId, UserMark.WATCHED)) delay(20)
+        }
+        assertEquals("2F 3列", marks.seat(UserMark.SHOW, showId))
     }
 
     /** 表示の詳しさは端末に残り、次に開いた公演でも同じ見方になる。 */

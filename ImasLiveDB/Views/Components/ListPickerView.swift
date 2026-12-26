@@ -28,13 +28,13 @@ struct ListPickerView: View {
     var body: some View {
         List {
             // 「選択なし」= 絞り込み解除
-            row(label: "選択なし", value: nil)
+            row(label: String(localized: L10n.Components.pickerNone), value: nil)
 
             if filteredItems.isEmpty {
                 ImasEmptyState(
                     systemImage: "magnifyingglass",
-                    title: "見つかりません",
-                    message: "「\(searchText)」に一致する項目がありません"
+                    title: String(localized: L10n.Components.pickerEmpty),
+                    message: String(localized: L10n.Components.pickerNoMatch(query: searchText))
                 )
                 .listRowBackground(Color.clear)
             } else {
@@ -44,7 +44,7 @@ struct ListPickerView: View {
             }
         }
         .imasList()
-        .searchable(text: $searchText, prompt: "\(title)を検索")
+        .searchable(text: $searchText, prompt: String(localized: L10n.Components.pickerSearchPrompt(title: title)))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .task { catalog = TextSearchCatalog(fieldsPerItem: items.map { [$0] }) }

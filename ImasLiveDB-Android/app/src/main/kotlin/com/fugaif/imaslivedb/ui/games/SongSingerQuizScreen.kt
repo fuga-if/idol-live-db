@@ -33,6 +33,9 @@ import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.SoloOriginalSingerRow
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.AudioPreviewManager
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
 import kotlin.random.Random
@@ -334,7 +337,7 @@ fun SongSingerQuizScreen(
     }
 
     QuizStageScaffold(
-        title = "ソロ曲クイズ",
+        title = L10n.Games.soloTitle.resolve(),
         header = header,
         onClose = onBack,
         scrollKey = state.plays.size to (verdict == null),
@@ -342,7 +345,7 @@ fun SongSingerQuizScreen(
             if (result != null) {
                 // 背景には遊んだ曲のジャケットを敷く。
                 QuizStageShareButton(
-                    cardTitle = "ソロ曲クイズ", shareName = "ソロ曲クイズ", result = result,
+                    cardTitle = L10n.Games.soloTitle.resolve(), shareName = QuizShareName.SONG_SINGER_QUIZ, result = result,
                     plays = state.plays, isNewBest = state.isNewBest, fileNamePrefix = "song_quiz",
                     artworkUrls = state.questions.take(state.plays.size).mapNotNull { it.song.artworkUrl }
                 )
@@ -378,7 +381,7 @@ fun SongSingerQuizScreen(
                     }
                 }
             }
-            else -> ImasEmptyState(Icons.Filled.MusicNote, "出題できるソロ曲が不足しています")
+            else -> ImasEmptyState(Icons.Filled.MusicNote, L10n.Games.soloEmpty.resolve())
         }
     }
 }
@@ -394,7 +397,7 @@ private fun SongTicket(
 ) {
     QuizTicket {
         QuizTicketTitleBlock(
-            label = "SOLO SONG", question = "この曲を歌っているのは？",
+            label = "SOLO SONG", question = L10n.Games.soloQuestion.resolve(),
             value = hint.currentValue.toInt(), base = hint.baseValue.toInt()
         ) {
             Row(
@@ -426,11 +429,11 @@ private fun SongTicket(
 }
 
 private fun SongQuizHintKind.title(): String = when (this) {
-    SongQuizHintKind.CD -> "収録CD"
-    SongQuizHintKind.BRAND -> "ブランド"
-    SongQuizHintKind.COLOR -> "イメージカラー"
-    SongQuizHintKind.ARTWORK -> "ジャケット"
-    SongQuizHintKind.PREVIEW -> "試聴"
+    SongQuizHintKind.CD -> L10n.Games.soloHintCd.text()
+    SongQuizHintKind.BRAND -> L10n.Games.soloHintBrand.text()
+    SongQuizHintKind.COLOR -> L10n.Games.soloHintColor.text()
+    SongQuizHintKind.ARTWORK -> L10n.Games.soloHintArtwork.text()
+    SongQuizHintKind.PREVIEW -> L10n.Games.soloHintPreview.text()
 }
 
 /** 1 枚のタイル。開いたか・コスト・ロックはすべてコアの [SongSingerQuizHintState] が返す。 */
@@ -446,8 +449,8 @@ private fun hintTile(
             SongQuizHintKind.CD -> QuizHintPhase.Open(q.song.cdTitle ?: "—")
             SongQuizHintKind.BRAND -> QuizHintPhase.Open(brandNames[q.answer.brandId] ?: "—")
             SongQuizHintKind.COLOR -> QuizHintPhase.OpenSwatch(q.answer.color ?: "", q.answer.color ?: "")
-            SongQuizHintKind.ARTWORK -> QuizHintPhase.Open("表示中")
-            SongQuizHintKind.PREVIEW -> QuizHintPhase.Open("再生中")
+            SongQuizHintKind.ARTWORK -> QuizHintPhase.Open(L10n.Games.hintShown.text())
+            SongQuizHintKind.PREVIEW -> QuizHintPhase.Open(L10n.Games.hintPlaying.text())
         }
     } else {
         val option = hint.hints.firstOrNull { it.kind == kind } ?: return null

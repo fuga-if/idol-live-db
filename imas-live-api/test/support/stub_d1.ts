@@ -56,13 +56,14 @@ export function stubD1(reply: Responder = () => undefined): StubD1 {
   const db = {
     prepare: (sql: string) => statement(sql, []),
     batch: async (statements: any[]) => {
-      for (const s of statements) {
+      return statements.map((s) => {
         calls.push({ sql: s.sql, params: s.params, kind: "batch" });
         // responder に書き込みを見せる (書いた内容を後続の SELECT に反映させたい
-        // テストのため)。戻り値は使わない — batch の結果形は D1 が決める。
-        reply(s.sql, s.params);
-      }
-      return statements.map(() => ({ success: true, meta: { changes: 1 }, results: [] }));
+        // テストのため)。戻り値は、D1 の結果の形 ({ meta, ... }) を返したときだけ使う
+        // (IP の枠のように、batch の meta.changes で分かれる処理を試すため)。
+        const v = reply(s.sql, s.params);
+        return v && typeof v === "object" && "meta" in v ? v : { success: true, meta: { changes: 1 }, results: [] };
+      });
     },
   } as unknown as D1Database;
 

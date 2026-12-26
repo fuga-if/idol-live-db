@@ -33,6 +33,8 @@ import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.ShowWithEventName
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.BrandFilterChips
 import com.fugaif.imaslivedb.ui.components.BrandFilterItem
 import com.fugaif.imaslivedb.ui.components.ImasIdolCell
@@ -99,9 +101,9 @@ fun ShowSearchPickerSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f)) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = "公演を選択")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Community.pickerShowTitle.resolve())
             ImasSearchField(
-                prompt = "公演名・イベント名で検索",
+                prompt = L10n.Community.pickerShowPrompt.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -109,8 +111,8 @@ fun ShowSearchPickerSheet(
             if (results.isEmpty()) {
                 ImasEmptyState(
                     icon = Icons.Filled.ConfirmationNumber,
-                    title = "見つかりません",
-                    message = if (query.isEmpty()) "最近の公演がここに表示されます" else "「$query」に一致する公演がありません"
+                    title = L10n.Community.pickerNoResults.resolve(),
+                    message = if (query.isEmpty()) L10n.Community.pickerShowRecent.resolve() else L10n.Community.pickerNoShow(query = query).resolve()
                 )
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -164,9 +166,9 @@ fun SongPickerSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f)) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = "曲を選択")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Songs.pickerTitle.resolve())
             ImasSearchField(
-                prompt = "曲名で検索",
+                prompt = L10n.Community.pickerSongPrompt.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -174,7 +176,7 @@ fun SongPickerSheet(
             if (songs == null) {
                 ImasLoadingState(Modifier.weight(1f))
             } else if (results.isEmpty()) {
-                ImasEmptyState(Icons.Filled.MusicNote, "見つかりません", "「$query」に一致する楽曲がありません")
+                ImasEmptyState(Icons.Filled.MusicNote, L10n.Community.pickerNoResults.resolve(), L10n.Community.pickerNoSong(query = query).resolve())
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     lazyColumnItems(results, key = { it.id }) { song ->
@@ -229,7 +231,7 @@ fun IdolMultiSelectSheet(
     selected: Set<String>,
     onDismiss: () -> Unit,
     onConfirm: (Set<String>) -> Unit,
-    title: String = "出演者を選択",
+    title: String = L10n.Events.setlistEditPickPerformers.resolve(),
     viewModel: IdolMultiSelectViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -275,7 +277,7 @@ fun IdolMultiSelectSheet(
                 onBrandSelected = { selectedBrandId = it }
             )
             ImasSearchField(
-                prompt = "アイドル名で検索",
+                prompt = L10n.Idols.pickerSearchPrompt.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)

@@ -24,8 +24,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import uniffi.imas_core.KamisabiCompletion
 import uniffi.imas_core.SongDateRow
+import uniffi.imas_core.SongStreamLink
 import uniffi.imas_core.ShowWithEventNameRecord
 import com.fugaif.imaslivedb.data.local.localWrite
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 data class SongDetailUiState(
     val isLoading: Boolean = true,
@@ -37,6 +40,8 @@ data class SongDetailUiState(
     val performanceHistory: List<PerformanceHistoryRow> = emptyList(),
     /** 日付の行 (初出・CD 発売日・配信開始日)。並びと出す条件はコアが決める。 */
     val dateRows: List<SongDateRow> = emptyList(),
+    /** 「サブスク」の行の下に並べるリンク (未解禁で買える曲の購入)。出すかはコアが決める。 */
+    val streamLinks: List<SongStreamLink> = emptyList(),
     val unit: ImasUnit? = null,
     val brand: Brand? = null,
     /** 現地回収済み (参加ライブでこの曲が披露された) 公演一覧。 */
@@ -112,6 +117,7 @@ class SongDetailViewModel : ViewModel() {
             val performerArtistsJob = async { songs.fetchSongArtists(songId, "performer") }
             val historyJob = async { songs.fetchSongPerformanceHistory(songId) }
             val dateRowsJob = async { songs.fetchSongDateRows(songId) }
+            val streamLinksJob = async { runCatching { songs.fetchSongStreamLinks(songId) }.getOrDefault(emptyList()) }
             val unitJob = async { song?.unitId?.let { module.unitRepository.fetchUnit(it) } }
             val brandJob = async { song?.brandId?.let { module.eventRepository.fetchBrand(it) } }
             val collectedShowsJob = async { songs.fetchCollectedShows(songId) }
@@ -141,6 +147,7 @@ class SongDetailViewModel : ViewModel() {
                 performerArtists = performerArtistsJob.await(),
                 performanceHistory = historyJob.await(),
                 dateRows = dateRowsJob.await(),
+                streamLinks = streamLinksJob.await(),
                 unit = unitJob.await(),
                 brand = brandJob.await(),
                 collectedShows = collectedShowsJob.await(),
@@ -241,7 +248,7 @@ class SongDetailViewModel : ViewModel() {
         val songId = currentSongId ?: return
         val module = appModule ?: return
         viewModelScope.launch {
-            val now = localWrite("お気に入りの切り替え") {
+            val now = localWrite(L10n.Songs.writeFavorite.text()) {
                 module.userMarkRepository.toggle(UserMark.SONG, songId, UserMark.FAVORITE)
             } ?: return@launch
             _uiState.value = _uiState.value.copy(isFavorite = now)
@@ -260,7 +267,7 @@ class SongDetailViewModel : ViewModel() {
         val module = appModule ?: return
         val brandId = _uiState.value.song?.brandId
         viewModelScope.launch {
-            val now = localWrite("カード所持の記録") {
+            val now = localWrite(L10n.Songs.writeCard.text()) {
                 module.userMarkRepository.toggle(UserMark.SONG, songId, UserMark.OWNED)
             } ?: return@launch
             val ownedIds = module.userMarkRepository.ownedSongIds()

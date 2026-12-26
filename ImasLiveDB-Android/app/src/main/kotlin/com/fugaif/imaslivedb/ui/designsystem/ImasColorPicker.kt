@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
@@ -62,7 +64,7 @@ fun ImasColorPicker(selectedHex: String, onSelect: (String) -> Unit, modifier: M
                 Modifier
                     .size(diameter)
                     .clearAndSetSemantics {
-                        contentDescription = "色なし"
+                        contentDescription = L10n.Design.colorNoneA11y.text()
                         role = Role.Button
                         selected = noneSelected
                         onClick { pick(""); true }
@@ -86,7 +88,7 @@ fun ImasColorPicker(selectedHex: String, onSelect: (String) -> Unit, modifier: M
                 Box(
                     Modifier
                         .clearAndSetSemantics {
-                            contentDescription = "カラー: ${ImasColorNames.of(hex)}"
+                            contentDescription = L10n.Design.colorA11y(name = ImasColorNames.of(hex)).text()
                             role = Role.Button
                             selected = on
                             onClick { pick(hex); true }

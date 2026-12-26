@@ -105,13 +105,16 @@ class AppModule private constructor(context: Context) {
     }
     /** ユーザーが端末に取り込んだアイドル/ユニット/ブランド画像。filesDir 配下でウィジェットと共有する。 */
     val customImageStore: CustomImageStore by lazy { CustomImageStore(appContext) }
+    /** ライブのバナー (利用者が指定した外部 JSON から取り込む)。1 日 1 回読み直すので、アプリで 1 つ。 */
+    val eventBannerStore: com.fugaif.imaslivedb.data.image.EventBannerStore by lazy {
+        com.fugaif.imaslivedb.data.image.EventBannerStore(appContext)
+    }
     /** 画像の一括インポート。進捗を画面をまたいで持つため、アプリで 1 つ。 */
     val bulkImageImporter: BulkImageImporter by lazy {
         BulkImageImporter(
             store = customImageStore,
             idolRepository = idolRepository,
-            statsRepository = statsRepository,
-            snapshots = snapshotStoreProvider,
+            db = database,
         )
     }
     val userMarkRepository: UserMarkRepository by lazy {
@@ -224,7 +227,13 @@ class AppModule private constructor(context: Context) {
     /** Worker (imas-live-api) への HTTP。セッションはリクエストの時点の値を付ける。 */
     val workerHttpClient: WorkerHttpClient by lazy { WorkerHttpClient(appContext, { authService.sessionToken }, renewer = authService) }
     val communityApi: CommunityApi by lazy { CommunityApi(workerHttpClient) }
+    /** 称号ガチャのポイント・称号 (ガチャ画面と P名刺で共有)。 */
+    val gachaRepository: com.fugaif.imaslivedb.data.gacha.GachaRepository by lazy {
+        com.fugaif.imaslivedb.data.gacha.GachaRepository(workerHttpClient)
+    }
     val deskApi: com.fugaif.imaslivedb.data.community.DeskApi by lazy { com.fugaif.imaslivedb.data.community.DeskApi(workerHttpClient) }
+    /** ノート (ブログ) の読み書き。 */
+    val noteApi: com.fugaif.imaslivedb.data.community.NoteApi by lazy { com.fugaif.imaslivedb.data.community.NoteApi(workerHttpClient) }
     /** 記事 (用語辞典) の口。実体は [communityApi]。 */
     val articleSending: com.fugaif.imaslivedb.data.community.ArticleSending get() = communityApi
     /** お題のひとこと (公開コメント) の口と、非表示を覚える端末の置き場。 */

@@ -11,6 +11,7 @@
 //!
 //! 理由は UI に出すので回数を添える (`together`)。過去の実績であって予言ではない。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::performance_stats::CoOccurIndex;
 use crate::domain::snapshot::Snapshot;
 use std::collections::HashSet;
@@ -36,13 +37,13 @@ pub struct NextSongPick {
 
 fn label(snap: &Snapshot, reason: &NextSongReason) -> String {
     match reason {
-        NextSongReason::PerformedTogether { together } => format!("同じ公演で {together} 回"),
+        NextSongReason::PerformedTogether { together } => trf("同じ公演で {n} 回", &[("n", together)]),
         NextSongReason::SameSinger { idol_id } => snap
             .idol_index_by_id
             .get(idol_id)
-            .map(|&i| format!("{}の曲", snap.idols[i as usize].name))
-            .unwrap_or_else(|| "同じ人の曲".to_string()),
-        NextSongReason::SameBrand => "同じブランド".to_string(),
+            .map(|&i| trf("{name}の曲", &[("name", &snap.idols[i as usize].name)]))
+            .unwrap_or_else(|| tr("同じ人の曲").to_string()),
+        NextSongReason::SameBrand => tr("同じブランド").to_string(),
     }
 }
 

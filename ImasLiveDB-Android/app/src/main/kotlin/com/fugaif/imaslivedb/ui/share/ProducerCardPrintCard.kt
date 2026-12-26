@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeishi
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeishiBack
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeishiFront
@@ -162,7 +164,7 @@ fun ProducerCardPrintBack(
     /** QR にする中身 (交換用の名刺の URL か、自分の QR の URL)。 */
     url: String,
     /** QR の横に刷る案内。 */
-    note: String = "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
+    note: String = L10n.Events.shareCardPrintNote.resolve(),
     showCount: Long? = null,
     songCount: Long? = null,
     /** 「2026.10.06 時点」(コアの `CardFace.issuedLabel`)。 */

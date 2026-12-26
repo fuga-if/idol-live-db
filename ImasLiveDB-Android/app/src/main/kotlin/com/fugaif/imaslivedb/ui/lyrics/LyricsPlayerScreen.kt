@@ -55,6 +55,8 @@ import com.fugaif.imaslivedb.data.lyrics.LyricPartCast
 import com.fugaif.imaslivedb.data.lyrics.Lyrics
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.LyricsPip
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -245,9 +247,9 @@ fun LyricsPlayerScreen(
                 item {
                     if (!hasTiming) {
                         Column(Modifier.padding(vertical = DS.sp4)) {
-                            ImasNote("この曲はまだ行の時刻が記録されていないので、追従できません。")
+                            ImasNote(L10n.Songs.playerNoTiming.resolve())
                             Spacer(Modifier.height(DS.sp3))
-                            ImasButton(title = "タイミングを記録する", onClick = onEditTimings, role = ImasButtonRole.SECONDARY)
+                            ImasButton(title = L10n.Songs.timingRecord.resolve(), onClick = onEditTimings, role = ImasButtonRole.SECONDARY)
                         }
                     }
                     AppleMusicSignInNotice(appleMusic, onSignIn = playback::signIn, modifier = Modifier.padding(vertical = DS.sp2))
@@ -291,7 +293,7 @@ fun LyricsPlayerScreen(
                 if (allCalls.isNotEmpty()) {
                     ImasIconButton(
                         icon = if (callHaptics) Icons.Filled.Vibration else ImasIcons.VibrationOff,
-                        label = if (callHaptics) "コールで震わせる: オン" else "コールで震わせる: オフ",
+                        label = if (callHaptics) L10n.Songs.playerHapticsOn.resolve() else L10n.Songs.playerHapticsOff.resolve(),
                         onClick = { toggleCallHaptics() },
                         size = ImasIconButtonSize.SMALL,
                         style = ImasIconButtonStyle.PLAIN
@@ -300,19 +302,19 @@ fun LyricsPlayerScreen(
                 if (hasTiming && isFullLoaded && LyricsPip.isSupported(context)) {
                     ImasIconButton(
                         icon = Icons.Filled.PictureInPictureAlt,
-                        label = "ピクチャ・イン・ピクチャで歌詞を出す",
+                        label = L10n.Songs.playerPipStart.resolve(),
                         onClick = { LyricsPip.enter(context, playback) },
                         style = ImasIconButtonStyle.PLAIN
                     )
                 }
                 ImasIconButton(
                     icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-                    label = "プレイリストに追加",
+                    label = L10n.Songs.playerAddToPlaylist.resolve(),
                     onClick = { showsAddToPlaylist = true },
                     style = ImasIconButtonStyle.PLAIN
                 )
-                ImasIconButton(icon = Icons.Filled.Speed, label = "タイミング・パートを編集", onClick = onEditTimings, style = ImasIconButtonStyle.PLAIN)
-                ImasIconButton(icon = Icons.Filled.ExpandMore, label = "閉じる", onClick = onClose, style = ImasIconButtonStyle.PLAIN)
+                ImasIconButton(icon = Icons.Filled.Speed, label = L10n.Songs.timingStart.resolve(), onClick = onEditTimings, style = ImasIconButtonStyle.PLAIN)
+                ImasIconButton(icon = Icons.Filled.ExpandMore, label = L10n.Common.actionClose.resolve(), onClick = onClose, style = ImasIconButtonStyle.PLAIN)
             }
 
             // 下の操作 (浮いている枠。API 31 以降は後ろの歌詞が透けて見えるガラス)
@@ -344,7 +346,7 @@ fun LyricsPlayerScreen(
                         // 次に流れる曲と自動再生 (∞) は、Apple Music と同じく下の操作の並びに置く。
                         ImasIconButton(
                             icon = Icons.AutoMirrored.Filled.List,
-                            label = "次に流れる曲",
+                            label = L10n.Songs.queueTitle.resolve(),
                             size = ImasIconButtonSize.SMALL,
                             style = ImasIconButtonStyle.PLAIN,
                             onClick = { showsQueue = true }
@@ -356,21 +358,21 @@ fun LyricsPlayerScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.sp8), verticalAlignment = Alignment.CenterVertically) {
                     Spacer(Modifier.weight(1f))
                     if (hasQueue) {
-                        ImasIconButton(icon = Icons.Filled.SkipPrevious, label = "前の曲", onClick = { playback.skipPrevious() })
+                        ImasIconButton(icon = Icons.Filled.SkipPrevious, label = L10n.Songs.playerPrevious.resolve(), onClick = { playback.skipPrevious() })
                     }
-                    ImasIconButton(icon = Icons.Filled.Replay10, label = "10 秒戻す", onClick = { playback.seek(maxOf(0, (positionMs ?: 0) - 10_000)) })
+                    ImasIconButton(icon = Icons.Filled.Replay10, label = L10n.Songs.playerBack10.resolve(), onClick = { playback.seek(maxOf(0, (positionMs ?: 0) - 10_000)) })
                     ImasIconButton(
                         icon = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        label = if (isPlaying) "一時停止" else "再生",
+                        label = if (isPlaying) L10n.Songs.playerPause.resolve() else L10n.Songs.playerPlay.resolve(),
                         style = ImasIconButtonStyle.FILLED,
                         onClick = {
                             if (isFullLoaded) playback.togglePlay()
                             else scope.launch { startFailed = !playback.startFull(song.id, song.appleMusicId ?: "") }
                         }
                     )
-                    ImasIconButton(icon = Icons.Filled.Forward10, label = "10 秒進める", onClick = { playback.seek(minOf(durationMs, (positionMs ?: 0) + 10_000)) })
+                    ImasIconButton(icon = Icons.Filled.Forward10, label = L10n.Songs.playerForward10.resolve(), onClick = { playback.seek(minOf(durationMs, (positionMs ?: 0) + 10_000)) })
                     if (hasQueue) {
-                        ImasIconButton(icon = Icons.Filled.SkipNext, label = "次の曲", enabled = canSkipNext, onClick = { playback.skipNext() })
+                        ImasIconButton(icon = Icons.Filled.SkipNext, label = L10n.Songs.playerNext.resolve(), enabled = canSkipNext, onClick = { playback.skipNext() })
                     }
                     Spacer(Modifier.weight(1f))
                 }

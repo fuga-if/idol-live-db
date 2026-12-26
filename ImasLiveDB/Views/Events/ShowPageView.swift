@@ -56,6 +56,8 @@ struct ShowPageView: View {
     @State private var eventVM = EventDetailViewModel()
     /// 公演から開いたときに読んだライブ。
     @State private var loadedEvent: Event?
+    /// バナーを全画面で見ている。
+    @State private var showBannerFull = false
     /// 選んでいる日 (公演 id)。
     @State private var selectedShowId: String
     @State private var selectedTab: ShowPageTab
@@ -80,6 +82,14 @@ struct ShowPageView: View {
     /// 「配信参加も回収に含める」設定。**回収の答えが変わる**ので、変わったら読み直す。
     @AppStorage(AppDatabase.collectionIncludeStreamKey) private var collectionIncludeStream = false
 
+    /// セトリタブの見せ方 (一覧 / 歌唱表)。
+    @State private var setlistView: ShowPageSetlistView = .list
+    /// 歌唱表の中身 (画像と同じコアの答え)。歌唱表を開いたときに読む。
+    @State private var singingMatrix: SetlistShareImageRecord?
+    /// ライブ中のセトリのメモ (運営だけ)。
+    @State private var showLiveMemo = false
+    /// セトリ画像 (X 共有) のシート。
+    @State private var showSetlistImage = false
     @State private var showPlaylistAlert = false
     @State private var playlistMessage = ""
     @State private var isCreatingPlaylist = false
@@ -157,9 +167,19 @@ struct ShowPageView: View {
     /// 公演が未来か (今日も含む)。「今日」は JST 固定 (`JSTDay`)。
     private var isFutureShow: Bool { show.map { JSTDay.isTodayOrLater($0.date) } ?? false }
 
+    /// ライブ中のセトリのメモを書けるか (運営・セトリ無し・公演の日を迎えた。決めるのはコア)。
+    private var canLiveMemo: Bool {
+        guard let show else { return false }
+        var isAdmin = AuthService.shared.isAdmin
+        #if DEBUG
+        if ShowPagePreviewHarness.forcesLiveMemo { isAdmin = true }
+        #endif
+        return liveMemoAvailable(showDate: show.date, today: JSTDay.today(), hasSetlist: !setlist.isEmpty, isAdmin: isAdmin)
+    }
+
     /// 出すタブ (並びと言葉はコア)。
     private var tabs: [ShowPageTabItem] {
-        showPageTabs(isUpcoming: isFutureShow, hasSetlist: !setlist.isEmpty)
+        liveMemoShowTabs(isUpcoming: isFutureShow, hasSetlist: !setlist.isEmpty, memoAvailable: canLiveMemo)
     }
 
     /// いま中身を出すタブ。選んでいたタブが出せないとき (日を替えたら予想が無い等) は先頭。
@@ -250,7 +270,7 @@ struct ShowPageView: View {
                 result[last].items.append(item)
             } else {
                 result.append(ShowPageSetlistSection(
-                    id: item.position, name: meta?.sectionHeading ?? "本編", items: [item]))
+                    id: item.position, name: meta?.sectionHeading ?? String(localized: L10n.Events.setlistMainSection), items: [item]))
             }
         }
         return result
@@ -288,6 +308,32 @@ struct ShowPageView: View {
         .background(DS.bg)
         .modifier(ShowReportPresentations(report: report, show: show))
         .fullScreenCover(item: $songPager) { _ in songPagerCover }
+        .fullScreenCover(isPresented: $showBannerFull) {
+            if let banner = EventBannerService.shared.bannerURL(for: event?.id) {
+                ImasEventBannerViewer(url: banner) { showBannerFull = false }
+            }
+        }
+        .fullScreenCover(isPresented: $showLiveMemo) {
+            if let show {
+                LiveMemoView(
+                    show: show,
+                    subtitle: [show.name, model.venueDirectory.displayName(for: show) ?? show.venue]
+                        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "・")
+                ) {
+                    Task { await reloadSetlist() }
+                }
+                .environment(database)
+                .imasTheme(seed: seed, brand: brandSeed)
+            }
+        }
+        .sheet(isPresented: $showSetlistImage) {
+            if let show {
+                SetlistShareImageSheet(
+                    showId: show.id,
+                    venue: model.venueDirectory.displayName(for: show) ?? show.venue
+                )
+            }
+        }
         .imasTheme(seed: seed, brand: brandSeed)
         .navigationTitle(event?.name ?? show?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
@@ -296,11 +342,23 @@ struct ShowPageView: View {
         .imasSavingOverlay(
             isCreatingPlaylist,
             label: playlistProgress.total > 0
-                ? "プレイリスト作成中… \(playlistProgress.current)/\(playlistProgress.total)"
-                : "プレイリスト作成中…"
+                ? String(localized: L10n.Events.playlistProgress(done: playlistProgress.current, all: playlistProgress.total))
+                : String(localized: L10n.Events.playlistCreating)
         )
         .imasLoadAfterTransition { await loadEvent() }
-        .task(id: show?.id) { await loadShow() }
+        .task(id: show?.id) {
+            await loadShow()
+            #if DEBUG
+            if let view = ShowPagePreviewHarness.setlistViewOverride { setlistView = view }
+            if ShowPagePreviewHarness.opensShareImage, !setlist.isEmpty { showSetlistImage = true }
+            if ShowPagePreviewHarness.opensLiveMemo, canLiveMemo { showLiveMemo = true }
+            if ShowPagePreviewHarness.envTarget != nil {
+                await ShowPagePreviewHarness.dumpWindow(
+                    name: ShowPagePreviewHarness.opensShareImage ? "screen_sheet" : "screen_\(setlistView.rawValue)",
+                    after: 4)
+            }
+            #endif
+        }
         // 歌唱者の表示名・表示モード・見た記録・「配信も回収に含める」で行の添え物と回収の要約が変わる。
         .task(
             id: "\(show?.id ?? "")|\(performerNameRaw)|\(displayModeRaw)|\(legacySimpleMode)|\(report.recordVersion)|\(collectionIncludeStream)"
@@ -351,6 +409,18 @@ struct ShowPageView: View {
     /// パンくず (ブランド › ツアー)・公演名とお気に入りの星・会場の行・日の切り替え。
     @ViewBuilder
     private var headRows: some View {
+        // 利用者がバナーを取り込んでいれば、頭の上に切らずに出す (押すと全画面)。
+        if let banner = EventBannerService.shared.bannerURL(for: event?.id) {
+            Button {
+                AppAnalytics.tap("show_page.banner")
+                showBannerFull = true
+            } label: {
+                ImasEventBanner(url: banner, maxPointSize: 900)
+            }
+            .buttonStyle(.plain)
+            .quietRow()
+        }
+
         VStack(alignment: .leading, spacing: 0) {
             if !crumbs.isEmpty {
                 ImasQuietBreadcrumb(crumbs: crumbs)
@@ -361,9 +431,13 @@ struct ShowPageView: View {
                 onToggleFavorite: toggleFavorite
             )
             .padding(.top, ImasQuiet.titleTop)
-            .imasCopyable(event?.name ?? titleParts.title, label: "ライブ名をコピー", key: "event_name")
+            .imasCopyable(event?.name ?? titleParts.title, label: String(localized: L10n.Events.menuCopyName), key: "event_name")
             if !venueLine.isEmpty {
                 ImasQuietMeta(text: venueLine).padding(.top, ImasQuiet.metaTop)
+            }
+            if let page = officialPageURL {
+                ImasQuietLink(title: String(localized: L10n.Events.menuOpenOfficial), url: page)
+                    .padding(.top, ImasQuiet.daysTop)
             }
         }
         .padding(.horizontal, ImasQuiet.headInset)
@@ -373,6 +447,11 @@ struct ShowPageView: View {
             ImasQuietDays(items: dayItems, selection: daySelection)
                 .quietRow(top: ImasQuiet.daysTop)
         }
+    }
+
+    /// 公式ページ。取り込んだバナーの JSON にあればそれ、無ければライブに登録された案内の URL。
+    private var officialPageURL: URL? {
+        EventBannerService.shared.pageURL(for: event?.id) ?? URL.safeHTTP(string: event?.ticketUrl)
     }
 
     private var crumbs: [ImasQuietBreadcrumb.Crumb] {
@@ -399,7 +478,7 @@ struct ShowPageView: View {
         do {
             try UserMarkService.shared.toggle(.favorite, entity: .event, id: event.id)
         } catch {
-            LocalWriteFailure.report(error, action: "お気に入りの記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeFavorite))
         }
     }
 
@@ -412,9 +491,9 @@ struct ShowPageView: View {
             if eventLoaded {
                 ImasEmptyState(
                     systemImage: "music.mic",
-                    title: "公演がまだありません",
-                    message: EditPermission.showEditAffordance ? "「追加」から公演を登録できます" : nil,
-                    actionTitle: EditPermission.showEditAffordance ? "公演を追加" : nil,
+                    title: String(localized: L10n.Events.pageNoShowTitle),
+                    message: EditPermission.showEditAffordance ? String(localized: L10n.Events.pageNoShowMessage) : nil,
+                    actionTitle: EditPermission.showEditAffordance ? String(localized: L10n.Events.menuAddShow) : nil,
                     action: EditPermission.showEditAffordance ? { start(.createShow) } : nil,
                     seed: seed, brand: brandSeed
                 )
@@ -444,17 +523,83 @@ struct ShowPageView: View {
 
     @ViewBuilder
     private var setlistRows: some View {
-        if setlist.isEmpty {
+        if setlist.isEmpty, canLiveMemo {
+            let texts = LiveMemoModel.texts
+            ImasLiveMemoEntry(
+                title: texts.entryTitle,
+                message: texts.entryMessage,
+                buttonTitle: show.map { LiveMemoStore.exists(showId: $0.id) } == true ? texts.entryResumeButton : texts.entryButton
+            ) {
+                AppAnalytics.tap("show_page.live_memo.open")
+                showLiveMemo = true
+            }
+            .quietRow(top: ImasQuiet.groupTop)
+        } else if setlist.isEmpty {
             ImasEmptyState(
                 systemImage: "music.note.list",
-                title: "セトリ未登録",
-                message: "このライブのセトリはまだ登録されていません。ログインして編集に参加できます",
-                actionTitle: EditPermission.showEditAffordance ? "セトリを追加" : nil,
+                title: String(localized: L10n.Events.pageNoSetlistTitle),
+                message: String(localized: L10n.Events.pageNoSetlistMessage),
+                actionTitle: EditPermission.showEditAffordance ? String(localized: L10n.Events.pageAddSetlist) : nil,
                 action: EditPermission.showEditAffordance ? { start(.setlist) } : nil,
                 seed: seed, brand: brandSeed
             )
             .quietRow(top: ImasQuiet.groupTop)
         } else {
+            if !simpleMode {
+                ImasSegmented(options: ShowPageSetlistView.allCases, selection: setlistViewBinding) { $0.label }
+                    .frame(maxWidth: 200)
+                    .padding(.horizontal, DS.Space.screen)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .quietRow(top: ImasQuiet.groupTop)
+            }
+            if !simpleMode, setlistView == .matrix {
+                singingMatrixRows
+            } else {
+                setlistListRows
+            }
+        }
+    }
+
+    private var setlistViewBinding: Binding<ShowPageSetlistView> {
+        Binding(
+            get: { setlistView },
+            set: { view in
+                AppAnalytics.tap("show_page.setlist_view.\(view.rawValue)")
+                setlistView = view
+            }
+        )
+    }
+
+    /// 歌唱表。中身はコアの答え (公演・名前の出し方が変わったら読み直す)。
+    @ViewBuilder
+    private var singingMatrixRows: some View {
+        Group {
+            if let singingMatrix {
+                ImasQuietSingingMatrix(record: singingMatrix) { itemId in
+                    openSongPager(at: setlist.first { $0.id == itemId })
+                }
+            } else {
+                ImasInlineLoading().frame(maxWidth: .infinity, minHeight: 160)
+            }
+        }
+        .quietRow(top: ImasQuiet.sectionTop)
+        .task(id: "\(show?.id ?? "")|\(performerNameRaw)|\(setlist.count)") { await loadSingingMatrix() }
+        Color.clear.frame(height: DS.Space.section).quietRow()
+    }
+
+    private func loadSingingMatrix() async {
+        guard let show else { return }
+        do {
+            singingMatrix = try await AppContainer.shared.showReading.setlistShareImage(
+                showId: show.id, nameMode: performerName, venue: nil)
+        } catch {
+            Logger.database.error("load_failed singing_matrix: \(error.localizedDescription)")
+        }
+    }
+
+    @ViewBuilder
+    private var setlistListRows: some View {
+        Group {
             ForEach(Array(sections.enumerated()), id: \.element.id) { sectionIndex, section in
                 // 最初の見出しの右に「1曲ずつ見る」(1 曲目から開く)。シンプル表示は撮るための形なので置かない。
                 ImasQuietSectionHeader(
@@ -547,7 +692,7 @@ struct ShowPageView: View {
     @ViewBuilder
     private var creditsRows: some View {
         if !creditLines.isEmpty {
-            ImasQuietSectionHeader("このセトリを入れた人").quietRow(top: ImasQuiet.sectionTop, bottom: ImasQuiet.captionGap)
+            ImasQuietSectionHeader(String(localized: L10n.Events.creditTitle)).quietRow(top: ImasQuiet.sectionTop, bottom: ImasQuiet.captionGap)
             ImasQuietGroup {
                 ForEach(Array(creditLines.enumerated()), id: \.offset) { index, line in
                     ImasValueRow(key: Self.creditRoleLabel(line.role), value: Self.creditNames(line))
@@ -555,16 +700,16 @@ struct ShowPageView: View {
                 }
             }
             .quietRow()
-            ImasQuietFootnote(text: "名前は、入れた人がマイページで「公演ページに名前を載せる」を選んだときだけ出ます。")
+            ImasQuietFootnote(text: String(localized: L10n.Events.creditFooter))
                 .quietRow(top: ImasQuiet.captionGap)
         }
     }
 
     private static func creditRoleLabel(_ role: ShowCreditRole) -> String {
         switch role {
-        case .setlist: "セトリ入力"
-        case .performers: "歌唱者"
-        case .lyrics: "歌詞入力"
+        case .setlist: String(localized: L10n.Events.creditRoleSetlist)
+        case .performers: String(localized: L10n.Events.creditRolePerformers)
+        case .lyrics: String(localized: L10n.Events.creditRoleLyrics)
         }
     }
 
@@ -572,7 +717,7 @@ struct ShowPageView: View {
     private static func creditNames(_ line: ShowCreditLine) -> String {
         let names = line.names.joined(separator: "・")
         if line.unnamedCount == 0 { return names }
-        return names.isEmpty ? "\(line.unnamedCount) 人" : "\(names) ほか \(line.unnamedCount) 人"
+        return names.isEmpty ? String(localized: L10n.Events.creditUnnamed(count: Int(line.unnamedCount))) : String(localized: L10n.Events.creditNamesAnd(names: names, count: Int(line.unnamedCount)))
     }
 
     // MARK: 予想
@@ -594,8 +739,8 @@ struct ShowPageView: View {
             if setlist.isEmpty {
                 ImasEmptyState(
                     systemImage: "calendar.badge.clock",
-                    title: "公演前です",
-                    message: "セトリは公演後に登録されます",
+                    title: String(localized: L10n.Events.pageBeforeShowTitle),
+                    message: String(localized: L10n.Events.pageBeforeShowMessage),
                     seed: seed, brand: brandSeed
                 )
                 .quietRow()
@@ -621,8 +766,8 @@ struct ShowPageView: View {
                 ImasCardList {
                     ImasEmptyState(
                         systemImage: "person.2",
-                        title: "出演情報がありません",
-                        message: "セトリ・出演者が登録されると表示されます",
+                        title: String(localized: L10n.Events.pageNoCastTitle),
+                        message: String(localized: L10n.Events.pageNoCastMessage),
                         seed: seed, brand: brandSeed
                     )
                 }
@@ -657,16 +802,33 @@ struct ShowPageView: View {
         // navigationTitle 自体は戻るボタンの長押し履歴と VoiceOver のために残す。
         ToolbarItem(placement: .principal) { Text("").accessibilityHidden(true) }
         ToolbarItem(placement: .topBarTrailing) {
-            // SNS シェア (Universal Links)。リンクを踏むとこの公演に直接着地する。
-            ShareLink(item: shareText) {
-                Image(systemName: "square.and.arrow.up")
+            if setlist.isEmpty {
+                // SNS シェア (Universal Links)。リンクを踏むとこの公演に直接着地する。
+                ShareLink(item: shareText) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(String(localized: L10n.Events.menuShareShow))
+            } else {
+                Menu {
+                    Button {
+                        AppAnalytics.tap("show_page.share.setlist_image")
+                        showSetlistImage = true
+                    } label: {
+                        Label(String(localized: L10n.Events.menuSetlistImage), systemImage: "photo.on.rectangle")
+                    }
+                    ShareLink(item: shareText) {
+                        Label(String(localized: L10n.Events.menuShareLink), systemImage: "link")
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(String(localized: L10n.Events.menuShareShow))
             }
-            .accessibilityLabel("この公演をシェア")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 // 並びも文言も imas-core (`setlistDisplayModes`) が持つ。
-                Picker("表示", selection: displayModeBinding) {
+                Picker(String(localized: L10n.Events.menuDisplay), selection: displayModeBinding) {
                     ForEach(setlistDisplayModes(), id: \.raw) { option in
                         Text(option.label).tag(option.raw)
                     }
@@ -674,30 +836,30 @@ struct ShowPageView: View {
                 .pickerStyle(.inline)
 
                 if EditPermission.showEditAffordance {
-                    Button { start(.setlist) } label: { Label("セトリを編集", systemImage: "pencil") }
-                    Button { start(.show) } label: { Label("公演を編集", systemImage: "calendar.badge.clock") }
-                    Button { start(.createShow) } label: { Label("公演を追加", systemImage: "plus.circle") }
-                    Button { start(.event) } label: { Label("ライブを編集", systemImage: "square.and.pencil") }
+                    Button { start(.setlist) } label: { Label(String(localized: L10n.Events.menuEditSetlist), systemImage: "pencil") }
+                    Button { start(.show) } label: { Label(String(localized: L10n.Events.menuEditShow), systemImage: "calendar.badge.clock") }
+                    Button { start(.createShow) } label: { Label(String(localized: L10n.Events.menuAddShow), systemImage: "plus.circle") }
+                    Button { start(.event) } label: { Label(String(localized: L10n.Events.menuEditEvent), systemImage: "square.and.pencil") }
                 }
                 Button {
                     AppAnalytics.tap("show_page.create_performance_poll")
                     if AuthService.shared.isSignedIn { showPollCreate = true } else { showPollLogin = true }
                 } label: {
-                    Label("この公演の披露で投票を作る", systemImage: "chart.bar.doc.horizontal")
+                    Label(String(localized: L10n.Events.menuMakePoll), systemImage: "chart.bar.doc.horizontal")
                 }
                 // セトリ編集は show 単位スナップショット (ShowSetlist) として履歴化される。
                 if let show {
                     NavigationLink {
                         EditHistoryView(recordType: "ShowSetlist", recordName: show.id, title: show.name)
                     } label: {
-                        Label("セトリの編集履歴", systemImage: "clock.arrow.circlepath")
+                        Label(String(localized: L10n.Events.menuSetlistHistory), systemImage: "clock.arrow.circlepath")
                     }
                 }
                 if let event {
                     NavigationLink {
                         EditHistoryView(recordType: "Event", recordName: event.id, title: event.name)
                     } label: {
-                        Label("ライブの編集履歴", systemImage: "clock.arrow.circlepath")
+                        Label(String(localized: L10n.Events.menuEventHistory), systemImage: "clock.arrow.circlepath")
                     }
                 }
             } label: {
@@ -718,26 +880,26 @@ struct ShowPageView: View {
                 Button {
                     Task { await addToAppleMusicPlaylist() }
                 } label: {
-                    Label("Apple Musicプレイリストに追加", systemImage: "music.note.list")
+                    Label(String(localized: L10n.Events.menuAppleMusic), systemImage: "music.note.list")
                 }
                 Button {
                     showSpotifyExport = true
                 } label: {
-                    Label("Spotifyプレイリストに追加", systemImage: "square.and.arrow.up")
+                    Label(String(localized: L10n.Events.menuSpotify), systemImage: "square.and.arrow.up")
                 }
                 .disabled(setlist.isEmpty)
 
                 Button {
                     Task { await playAllPreview() }
                 } label: {
-                    Label("全曲プレビュー再生", systemImage: "play.fill")
+                    Label(String(localized: L10n.Events.menuPlayPreviews), systemImage: "play.fill")
                 }
 
                 if MusicKitService.shared.isPlaying {
                     Button {
                         MusicKitService.shared.stop()
                     } label: {
-                        Label("再生停止", systemImage: "stop.fill")
+                        Label(String(localized: L10n.Events.menuStop), systemImage: "stop.fill")
                     }
                 }
             } label: {
@@ -852,7 +1014,7 @@ struct ShowPageView: View {
         // 認可は起動時に取らないので、使う直前に取る (契約の有無もここで読み直す)。
         await MusicKitService.shared.requestAuthorization()
         guard MusicKitService.shared.hasAppleMusicSubscription else {
-            playlistMessage = "Apple Musicのサブスクリプションが必要です"
+            playlistMessage = String(localized: L10n.Events.playlistNeedSubscription)
             showPlaylistAlert = true
             return
         }
@@ -863,7 +1025,7 @@ struct ShowPageView: View {
         }
 
         guard !songIds.isEmpty else {
-            playlistMessage = "Apple Music IDが登録されている曲がありません"
+            playlistMessage = String(localized: L10n.Events.playlistNoSongs)
             showPlaylistAlert = true
             return
         }
@@ -885,17 +1047,17 @@ struct ShowPageView: View {
             playlistProgress = (0, songs.count)
             let playlist = try await MusicLibrary.shared.createPlaylist(
                 name: name,
-                description: "アイドルライブDB から作成"
+                description: String(localized: L10n.Events.playlistDescription)
             )
             for (index, song) in songs.enumerated() {
                 try await MusicLibrary.shared.add(song, to: playlist)
                 playlistProgress = (index + 1, songs.count)
             }
 
-            playlistMessage = "「\(name)」プレイリストを作成しました（\(songs.count)曲）"
+            playlistMessage = String(localized: L10n.Events.playlistCreated(name: name, count: songs.count))
             showPlaylistAlert = true
         } catch {
-            playlistMessage = "プレイリスト作成に失敗しました: \(error.localizedDescription)"
+            playlistMessage = String(localized: L10n.Events.playlistFailed(reason: error.localizedDescription))
             showPlaylistAlert = true
         }
     }
@@ -960,7 +1122,7 @@ private struct ShowPageSheets: ViewModifier {
             .sheet(isPresented: $showSpotifyExport) {
                 SpotifyExportSheet(name: show?.name ?? "", songs: setlist.map { ($0.songId, $0.songTitle) })
             }
-            .alert("プレイリスト", isPresented: $showPlaylistAlert) {
+            .alert(String(localized: L10n.Events.playlistTitle), isPresented: $showPlaylistAlert) {
                 Button("OK") {}
             } message: {
                 Text(playlistMessage)

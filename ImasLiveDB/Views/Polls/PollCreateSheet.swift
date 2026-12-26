@@ -2,6 +2,9 @@ import SwiftUI
 
 /// お題作成シート (申込書)。上に一覧での見え方の見本を固定し、種類を大きな札で先に選ぶ。
 ///
+/// 種類は初期値なしで開く (「このお題」から種類付きで開いたときだけ選んだ状態)。曲とアイドルの取り違えが多かったため。
+/// 種類を選ぶまでカテゴリと投票候補の欄は出さず、投稿もできない。
+///
 /// 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → カテゴリ (必須) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
 /// 主役が公演で種類が披露のときは、その公演のセトリ全曲を指定候補にする。
 struct PollCreateSheet: View {
@@ -10,12 +13,20 @@ struct PollCreateSheet: View {
     var initialTarget: PollTargetType? = nil
     let onCreate: (Poll) -> Void
 
+    init(initialSubject: PollSubject? = nil, initialTarget: PollTargetType? = nil, onCreate: @escaping (Poll) -> Void) {
+        self.initialSubject = initialSubject
+        self.initialTarget = initialTarget
+        self.onCreate = onCreate
+        // 種類付きで開いたときは最初の描画から選んだ状態にする (未選択の注記を一瞬も出さない)。
+        _targetType = State(initialValue: initialTarget)
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDatabase.self) private var database
 
     @State private var title = ""
     @State private var description = ""
-    @State private var targetType: PollTargetType = .song
+    @State private var targetType: PollTargetType?
     /// カテゴリの値 (必須)。選べる組は種類で変わる (コアの `pollCategoryOptions`)。
     @State private var category: String?
     @State private var dayIndex = 1   // 0:7 / 1:14 / 2:30
@@ -54,12 +65,12 @@ struct PollCreateSheet: View {
 
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespaces) }
     private var manualCount: Int { manualIds.count }
-    private var targetLabel: String { targetType.label }
+    private var targetLabel: String { targetType?.label ?? "" }
 
     private var canSubmit: Bool {
         guard InputLimits.isAcceptable(.pollTitle, title), !isSubmitting else { return false }
         if quotaNote?.isExhausted == true { return false }
-        guard category != nil else { return false }
+        guard targetType != nil, category != nil else { return false }
         switch scope {
         case .all: return true
         case .brand: return !selectedBrandIds.isEmpty
@@ -70,23 +81,26 @@ struct PollCreateSheet: View {
     var body: some View {
         NavigationStack {
             ImasFormPage {
-                ImasNote("お題を作って、みんなに推しを投票してもらおう。期間中は誰でも\(CommunityVoteLimit.perTarget)票まで投票できます。")
+                ImasNote(String(localized: L10n.Polls.createIntro(max: CommunityVoteLimit.perTarget)))
 
                 quotaSection
 
                 VStack(alignment: .leading, spacing: DS.Space.header) {
-                    ImasSectionHeader("投票対象", style: .small)
+                    ImasSectionHeader(String(localized: L10n.Polls.createTarget), style: .small)
                     let kinds = PollTargetType.inCreateOrder
                     ImasChoiceCards(choices: kinds.prefix(4).map(choice), selection: $targetType)
                     ImasChoiceCards(choices: kinds.dropFirst(4).map(choice), selection: $targetType)
+                    if targetType == nil {
+                        ImasNote(String(localized: L10n.Polls.createTargetHint), systemImage: "info.circle")
+                    }
                 }
 
-                categorySection
+                if let targetType { categorySection(targetType) }
 
                 ImasFormCard {
-                    ImasFormField(label: "タイトル", imprint: "TITLE") {
+                    ImasFormField(label: String(localized: L10n.Polls.createFieldTitle), imprint: "TITLE") {
                         VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
-                            TextField("例: 夏に聴きたい曲は？", text: $title, axis: .vertical)
+                            TextField(String(localized: L10n.Polls.createTitlePrompt), text: $title, axis: .vertical)
                                 .lineLimit(1...3)
                                 .onChange(of: title) { _, new in
                                     let clamped = InputLimits.clamp(.pollTitle, new)
@@ -97,9 +111,9 @@ struct PollCreateSheet: View {
                                 .foregroundStyle(DS.ink3)
                         }
                     }
-                    ImasFormField(label: "説明（任意）", imprint: "DESCRIPTION", systemImage: "text.alignleft") {
+                    ImasFormField(label: String(localized: L10n.Polls.createFieldDescription), imprint: "DESCRIPTION", systemImage: "text.alignleft") {
                         VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
-                            TextField("補足やルールがあれば（任意）", text: $description, axis: .vertical)
+                            TextField(String(localized: L10n.Polls.createDescriptionPrompt), text: $description, axis: .vertical)
                                 .font(.imasBody)
                                 .lineLimit(2...5)
                                 .onChange(of: description) { _, new in
@@ -111,33 +125,33 @@ struct PollCreateSheet: View {
                                 .foregroundStyle(DS.ink3)
                         }
                     }
-                    ImasFormLink(label: "主役（任意）", imprint: "SUBJECT", systemImage: "person.crop.square",
-                                 value: subjectCandidate.map { "\($0.title)（\(subjectKindLabel)）" },
-                                 placeholder: "選ばない") {
+                    ImasFormLink(label: String(localized: L10n.Polls.createFieldSubject), imprint: "SUBJECT", systemImage: "person.crop.square",
+                                 value: subjectCandidate.map { String(localized: L10n.Polls.createSubjectValue(name: $0.title, kind: subjectKindLabel)) },
+                                 placeholder: String(localized: L10n.Polls.createSubjectNone)) {
                         AppAnalytics.tap("poll_create.subject")
                         showSubjectKinds = true
                     }
                 }
 
-                scopeSection
+                if targetType != nil { scopeSection }
 
                 VStack(alignment: .leading, spacing: DS.Space.header) {
-                    ImasSectionHeader("募集期間", style: .small)
-                    ImasSegmented(labels: dayOptions.map { "\($0)日間" }, selection: $dayIndex)
+                    ImasSectionHeader(String(localized: L10n.Polls.createPeriod), style: .small)
+                    ImasSegmented(labels: dayOptions.map { String(localized: L10n.Polls.createDays(count: $0)) }, selection: $dayIndex)
                 }
 
                 ImasFormCard {
-                    ImasFormToggle(label: "順位", imprint: "HIDE", systemImage: "eye.slash",
-                                   title: "締切まで順位を伏せる", isOn: $hideInterim)
+                    ImasFormToggle(label: String(localized: L10n.Polls.createRank), imprint: "HIDE", systemImage: "eye.slash",
+                                   title: String(localized: L10n.Polls.hideRank), isOn: $hideInterim)
                 }
-                ImasNote("伏せると、締切まで票数と順位が誰にも見えません。")
+                ImasNote(String(localized: L10n.Polls.createHideRankNote))
 
                 if let msg = errorMessage {
                     ImasNotice(kind: .error, message: msg)
                 }
             }
             .imasPinnedPreview { preview }
-            .navigationTitle("お題を投稿")
+            .navigationTitle(String(localized: L10n.Polls.createTitle))
             .navigationBarTitleDisplayMode(.inline)
             .trackScreen("poll_create")
             .imasSheetToolbar(.submit(canSubmit: canSubmit, onCancel: { dismiss() }, onSubmit: {
@@ -159,7 +173,7 @@ struct PollCreateSheet: View {
                 // 種類を切り替えたら指定候補をリセット (混在不可)
                 manualIds.removeAll()
                 // カテゴリはその種類の組に無ければ外す (アイドル⇄ユニットのように同じ組なら選んだまま)。
-                if pollCategory(target: new.cardTarget, wire: category) == nil { category = nil }
+                if let new, pollCategory(target: new.cardTarget, wire: category) == nil { category = nil }
                 Task { await fillSetlistIfNeeded() }
             }
             .onChange(of: subject) { _, _ in
@@ -176,18 +190,19 @@ struct PollCreateSheet: View {
                 Task {
                     let missing = ids.filter { manualCandidates[$0] == nil }
                     guard !missing.isEmpty else { return }
+                    guard let targetType else { return }
                     let found = await PollCandidateResolver.resolve(ids: missing, target: targetType)
                     manualCandidates.merge(found) { _, new in new }
                 }
             }
-            .confirmationDialog("主役の種類", isPresented: $showSubjectKinds, titleVisibility: .visible) {
+            .confirmationDialog(String(localized: L10n.Polls.createSubjectKind), isPresented: $showSubjectKinds, titleVisibility: .visible) {
                 ForEach([PollSubjectKind.idol, .unit, .song, .event, .show], id: \.self) { kind in
                     Button(kind.candidateTarget.label) { subjectPicker = kind }
                 }
                 if subject != nil {
-                    Button("主役を外す", role: .destructive) { subject = nil }
+                    Button(String(localized: L10n.Polls.createSubjectRemove), role: .destructive) { subject = nil }
                 }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             }
             .sheet(item: $subjectPicker) { kind in subjectPickerSheet(kind) }
             .sheet(item: $candidatePicker, onDismiss: {
@@ -202,8 +217,8 @@ struct PollCreateSheet: View {
         }
     }
 
-    private func choice(_ kind: PollTargetType) -> ImasChoiceCards<PollTargetType>.Choice {
-        .init(value: kind, title: kind.label, systemImage: kind.systemImage)
+    private func choice(_ kind: PollTargetType) -> ImasChoiceCards<PollTargetType?>.Choice {
+        .init(value: Optional(kind), title: kind.label, systemImage: kind.systemImage)
     }
 
     private var subjectKindLabel: String { subject?.kind.candidateTarget.label ?? "" }
@@ -211,9 +226,9 @@ struct PollCreateSheet: View {
     // MARK: - カテゴリ
 
     /// 種類を選んだ直後に必須で 1 つ選ぶ。並び・名前・例はコア。例は選択肢の下の小さな文字。
-    private var categorySection: some View {
+    private func categorySection(_ targetType: PollTargetType) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
-            ImasSectionHeader("カテゴリ", style: .small)
+            ImasSectionHeader(String(localized: L10n.Polls.category), style: .small)
             ImasChoiceCards(
                 choices: pollCategoryOptions(target: targetType.cardTarget).map {
                     .init(value: Optional($0.wire), title: $0.label, subtitle: $0.hint)
@@ -221,25 +236,33 @@ struct PollCreateSheet: View {
                 selection: $category,
                 style: .row)
             if category == nil {
-                ImasNote("1つ選んでください", systemImage: "info.circle")
+                ImasNote(String(localized: L10n.Polls.createPickOne), systemImage: "info.circle")
             }
         }
     }
 
     // MARK: - 見本
 
+    /// いま作ったときの締切 (サーバと同じ計算。N 日後の、次の朝 4 時)。
+    private var previewEndsAt: Date {
+        let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+        return Date(timeIntervalSince1970: Double(pollEndsAtMs(days: UInt32(days), nowMs: nowMs)) / 1000)
+    }
+
     /// 一覧での見え方 (題の上の印字・主役の顔)。
     private var preview: some View {
         ImasCardList {
             PollRowView(poll: Poll(
-                id: "preview", title: trimmedTitle.isEmpty ? "お題のタイトル" : trimmedTitle, description: nil,
-                targetType: targetType, createdBy: nil, createdAt: Date(),
-                endsAt: Date().addingTimeInterval(TimeInterval(days * 86_400)), status: "active",
+                id: "preview", title: trimmedTitle.isEmpty ? String(localized: L10n.Polls.createSampleTitle) : trimmedTitle, description: nil,
+                targetType: targetType ?? .song, createdBy: nil, createdAt: Date(),
+                endsAt: previewEndsAt, status: "active",
                 totalVotes: nil, entryCount: nil, candidateScope: scope,
                 scopeBrandIds: scope == .brand ? Array(selectedBrandIds) : nil,
                 scopeEntityIds: scope == .manual ? manualIds : nil, topEntityId: nil,
-                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim, category: category))
-            .id("\(targetType.rawValue)-\(subject?.queryKey ?? "")")
+                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim, category: category),
+                // 種類を選ぶまでは種類の印字・記号を出さない (曲と決めつけて見せない)。
+                placeholderImprint: targetType == nil ? String(localized: L10n.Polls.createSampleKind) : nil)
+            .id("\(targetType?.rawValue ?? "none")-\(subject?.queryKey ?? "")")
         }
     }
 
@@ -267,7 +290,6 @@ struct PollCreateSheet: View {
     private func applyInitial() async {
         guard !didApplyInitial else { return }
         didApplyInitial = true
-        if let initialTarget { targetType = initialTarget }
         if let initialSubject { subject = initialSubject }
     }
 
@@ -276,7 +298,7 @@ struct PollCreateSheet: View {
         let set: (String) -> Void = { id in subject = PollSubject(kind: kind, id: id) }
         switch kind {
         case .idol:
-            IdolPickerView(title: "主役", mode: .single, idols: allIdolsForPicker) { ids in
+            IdolPickerView(title: String(localized: L10n.Polls.createSubject), mode: .single, idols: allIdolsForPicker) { ids in
                 if let id = ids.first { set(id) }
             }
             .environment(database)
@@ -312,12 +334,12 @@ struct PollCreateSheet: View {
 
     private var scopeSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
-            ImasSectionHeader("投票候補", style: .small)
-            ImasSegmented(labels: ["全て", "ブランド限定", "候補指定"], selection: $scopeIndex)
+            ImasSectionHeader(String(localized: L10n.Polls.createCandidates), style: .small)
+            ImasSegmented(labels: [String(localized: L10n.Polls.createScopeAll), String(localized: L10n.Polls.scopeBrand), String(localized: L10n.Polls.createScopeManual)], selection: $scopeIndex)
 
             switch scope {
             case .all:
-                ImasNote("全\(targetLabel)から自由に投票できます。")
+                ImasNote(String(localized: L10n.Polls.createScopeAllNote(target: targetLabel)))
             case .brand:
                 brandScopePicker
             case .manual:
@@ -328,14 +350,14 @@ struct PollCreateSheet: View {
 
     private var brandScopePicker: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
-            ImasNote("チェックしたブランドの\(targetLabel)だけが候補になります。複数選択可。")
+            ImasNote(String(localized: L10n.Polls.createScopeBrandNote(target: targetLabel)))
 
             ImasCard {
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds, includesAll: false)
             }
 
             if selectedBrandIds.isEmpty {
-                ImasNote("1つ以上選択してください", systemImage: "info.circle")
+                ImasNote(String(localized: L10n.Polls.createPickSome), systemImage: "info.circle")
             }
         }
     }
@@ -343,9 +365,9 @@ struct PollCreateSheet: View {
     private var manualScopePicker: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
             HStack {
-                ImasNote("候補は2件以上必要です。")
+                ImasNote(String(localized: L10n.Polls.createNeedTwo))
                 Spacer()
-                Text("\(manualCount)件選択中")
+                Text(String(localized: L10n.Polls.createSelectedCount(count: manualCount)))
                     .imasText(.meta, color: manualCount >= 2 ? DS.ink2 : DS.danger)
             }
 
@@ -353,19 +375,19 @@ struct PollCreateSheet: View {
                 ForEach(Array(manualIds.enumerated()), id: \.element) { idx, id in
                     if idx > 0 { ImasRowDivider() }
                     let c = manualCandidates[id]
-                    manualRow(label: c?.title ?? "読み込み中", subtitle: c?.subtitle) {
+                    manualRow(label: c?.title ?? String(localized: L10n.Polls.loading), subtitle: c?.subtitle) {
                         manualIds.removeAll { $0 == id }
                     }
                 }
 
                 if manualCount == 0 {
-                    ImasEmptyState(.empty, title: "「候補を追加」から選んでください")
+                    ImasEmptyState(.empty, title: String(localized: L10n.Polls.createCandidatesEmpty))
                 }
             }
 
-            ImasActionRow(title: "候補を追加", systemImage: "plus.circle.fill") {
+            ImasActionRow(title: String(localized: L10n.Polls.createAddCandidate), systemImage: "plus.circle.fill") {
                 AppAnalytics.tap("poll_create.add_manual_candidate")
-                candidatePicker = PollPickerKind(target: targetType)
+                if let targetType { candidatePicker = PollPickerKind(target: targetType) }
             }
         }
     }
@@ -375,7 +397,7 @@ struct PollCreateSheet: View {
             title: label,
             subtitle: subtitle,
             trailing: .custom(AnyView(
-                ImasIconButton(systemImage: "minus.circle.fill", label: "候補から外す", size: .small, style: .plain,
+                ImasIconButton(systemImage: "minus.circle.fill", label: String(localized: L10n.Polls.createRemoveCandidate), size: .small, style: .plain,
                                action: onRemove)
             )),
             density: .compact,
@@ -402,7 +424,7 @@ struct PollCreateSheet: View {
             }
             .environment(database)
         case .idol:
-            IdolPickerView(title: "候補アイドル", idols: allIdolsForPicker, selected: Set(manualIds)) { ids in
+            IdolPickerView(title: String(localized: L10n.Polls.createCandidateIdols), idols: allIdolsForPicker, selected: Set(manualIds)) { ids in
                 applySelection(ids, ordered: allIdolsForPicker.map(\.id))
             }
             .environment(database)
@@ -411,7 +433,7 @@ struct PollCreateSheet: View {
                 applySelection(ids, ordered: allUnitsForPicker.map(\.id))
             }
         case .pair:
-            IdolPickerView(title: "ペア", idols: allIdolsForPicker, exactCount: 2) { ids in
+            IdolPickerView(title: String(localized: L10n.Polls.pair), idols: allIdolsForPicker, exactCount: 2) { ids in
                 let list = Array(ids)
                 if list.count == 2, let key = pollPairKey(a: list[0], b: list[1]) { appendManual(key) }
             }
@@ -429,6 +451,7 @@ struct PollCreateSheet: View {
     // MARK: - Submit
 
     private func submit() async {
+        guard let targetType else { return }
         isSubmitting = true
         defer { isSubmitting = false }
         errorMessage = nil
@@ -455,7 +478,7 @@ struct PollCreateSheet: View {
         } catch {
             // APIClientError の説明 (認証エラー/上限到達等) をそのまま見せる
             errorMessage = (error as? APIClientError)?.errorDescription
-                ?? "作成に失敗しました。時間をおいて再試行してください。"
+                ?? String(localized: L10n.Polls.createFailed)
             // 弾かれた送信も枠に数えられるので、残りを読み直す (上限に達していれば送信を止める)。
             await loadQuota()
         }

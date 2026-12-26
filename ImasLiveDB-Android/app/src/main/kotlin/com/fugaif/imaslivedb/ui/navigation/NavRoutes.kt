@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.navigation
 
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.AppDestination
 
 sealed class NavRoutes(val route: String) {
@@ -34,6 +35,11 @@ sealed class NavRoutes(val route: String) {
     data object Schedule : NavRoutes("schedule")
     data object Produce : NavRoutes("produce")
     data object Polls : NavRoutes("polls")
+
+    /** ブログ (みんな / 自分)。`mine` が true なら自分のブログから開く。 */
+    data object Notes : NavRoutes("notes?mine={mine}") {
+        fun createRoute(mine: Boolean) = "notes?mine=$mine"
+    }
     data class PollDetail(val pollId: String) : NavRoutes("poll_detail/{pollId}") {
         companion object {
             const val ROUTE = "poll_detail/{pollId}"
@@ -118,6 +124,8 @@ sealed class NavRoutes(val route: String) {
         }
     }
     data object TagActivity : NavRoutes("tag_activity")
+    data object CallGuideDashboard : NavRoutes("call_guide_dashboard")
+    data object LyricCoverage : NavRoutes("lyric_coverage")
     data object GamesHub : NavRoutes("games_hub")
     data object IntroDonHome : NavRoutes("introdon_home")
     data object IntroDonSetup : NavRoutes("introdon_setup")
@@ -285,11 +293,24 @@ sealed class NavRoutes(val route: String) {
         }
     }
     data object GamesSongGuessSetup : NavRoutes("games_songguess_setup")
+    /** 称号ガチャ (iOS `GachaView`)。演出と結果は同じ画面の上に全面で出す。 */
+    data object GamesGacha : NavRoutes("games_gacha")
+    data object GamesGachaTitles : NavRoutes("games_gacha_titles")
+    /** P名刺に付ける称号を選ぶ (iOS `GachaTitlePickerView`)。 */
+    data object GachaTitlePicker : NavRoutes("gacha_title_picker")
     data class GamesSongGuess(val brandIds: String, val mode: String) : NavRoutes("games_songguess/{brandIds}/{mode}") {
         companion object {
             const val ROUTE = "games_songguess/{brandIds}/{mode}"
             fun createRoute(brandIds: Set<String>, mode: String) =
                 "games_songguess/" + (if (brandIds.isEmpty()) "all" else brandIds.sorted().joinToString(",")) + "/" + mode
+        }
+    }
+    data object GamesLyricsQuizSetup : NavRoutes("games_lyricsquiz_setup")
+    data class GamesLyricsQuiz(val brandIds: String) : NavRoutes("games_lyricsquiz/{brandIds}/{mode}") {
+        companion object {
+            const val ROUTE = "games_lyricsquiz/{brandIds}/{mode}"
+            fun createRoute(brandIds: Set<String>, mode: String) =
+                "games_lyricsquiz/" + (if (brandIds.isEmpty()) "all" else brandIds.sorted().joinToString(",")) + "/" + mode
         }
     }
     data object GamesSetlistQuizSetup : NavRoutes("games_setlistquiz_setup")
@@ -307,12 +328,15 @@ fun decodeGameBrandIds(raw: String?): Set<String> =
     if (raw.isNullOrEmpty() || raw == "all") emptySet() else raw.split(",").filter { it.isNotEmpty() }.toSet()
 
 // Top-level tab routes (iOS の確定 IA に合わせる: スケジュール/ライブ/楽曲/アイドル/プロデュース)
-enum class TopLevelTab(val route: String, val label: String) {
-    Schedule("tab_schedule", "スケジュール"),
-    Events("tab_events", "ライブ"),
-    Songs("tab_songs", "楽曲"),
-    Idols("tab_idols", "アイドル"),
-    Produce("tab_produce", "Pデスク");
+enum class TopLevelTab(val route: String) {
+    Schedule("tab_schedule"),
+    Events("tab_events"),
+    Songs("tab_songs"),
+    Idols("tab_idols"),
+    Produce("tab_produce");
+
+    /** 表示する名前 (下のタブバーと同じ)。 */
+    val label: String get() = destination.displayLabel.text()
 
     /** タブとしての行き先 (並びと文言はコアの `appNavigationSections` が持つ)。 */
     val destination: AppDestination

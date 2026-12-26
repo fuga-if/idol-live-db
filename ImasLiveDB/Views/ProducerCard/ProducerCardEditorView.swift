@@ -145,16 +145,16 @@ struct ProducerCardEditorView: View {
           ScrollViewReader { proxy in
             ImasFormPage {
                 ImasFormCard {
-                    ImasFormTextField(label: "名前", imprint: "NAME", text: $name, prompt: "ふがP",
-                                      error: name.count > Int(limits.maxNameChars) ? "\(limits.maxNameChars)文字までです" : nil,
+                    ImasFormTextField(label: String(localized: L10n.ProducerCard.name), imprint: "NAME", text: $name, prompt: String(localized: L10n.ProducerCard.editNamePrompt),
+                                      error: name.count > Int(limits.maxNameChars) ? String(localized: L10n.ProducerCard.nameTooLong(max: Int(limits.maxNameChars))) : nil,
                                       isTitle: true)
-                    ImasFormTextArea(label: "ひとこと", imprint: "MESSAGE", systemImage: nil, text: $message,
-                                     prompt: "現地派・ライブ皆勤目指してます", limit: Int(limits.maxMessageChars))
-                    ImasFormField(label: "P歴の始まり", imprint: "SINCE") {
-                        Picker("P歴の始まり", selection: $sinceYear) {
-                            Text("載せない").tag(Int?.none)
+                    ImasFormTextArea(label: String(localized: L10n.ProducerCard.editMessage), imprint: "MESSAGE", systemImage: nil, text: $message,
+                                     prompt: String(localized: L10n.ProducerCard.editMessagePrompt), limit: Int(limits.maxMessageChars))
+                    ImasFormField(label: String(localized: L10n.ProducerCard.editSince), imprint: "SINCE") {
+                        Picker(String(localized: L10n.ProducerCard.editSince), selection: $sinceYear) {
+                            Text(String(localized: L10n.ProducerCard.editHidden)).tag(Int?.none)
                             ForEach(Self.years, id: \.self) { year in
-                                Text(verbatim: "\(year)年").tag(Int?.some(year))
+                                Text(verbatim: String(localized: L10n.ProducerCard.editYear(year: String(year)))).tag(Int?.some(year))
                             }
                         }
                         .pickerStyle(.menu)
@@ -163,6 +163,7 @@ struct ProducerCardEditorView: View {
                 }
 
                 designCard.id("look")
+                titleCard
                 photoCard
                 oshiCard.id("oshi")
                 linksCard.id("links")
@@ -177,11 +178,11 @@ struct ProducerCardEditorView: View {
                 }
                 if producerCardEmbedsCardId() {
                     cardIdCard
-                    ImasNote("名刺には同じ人と分かる名刺 id が入るので、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。")
+                    ImasNote(String(localized: L10n.ProducerCard.editNoteCardId))
                 } else if design != designs[0].key || ink != nil || !qrUrl.trimmingCharacters(in: .whitespaces).isEmpty {
-                    ImasNote("デザインや自分の QR を載せた名刺は、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。")
+                    ImasNote(String(localized: L10n.ProducerCard.editNoteNewDesign))
                 }
-                ImasNote("名刺の中身は QR に全部入ります。サーバには何も置かないので、圏外の会場でも交換できます。後から名刺を直したら、もう一度交換すると相手の名刺入れの名刺も新しくなります。")
+                ImasNote(String(localized: L10n.ProducerCard.editNoteOffline))
             }
             #if DEBUG
             .onAppear {
@@ -195,12 +196,12 @@ struct ProducerCardEditorView: View {
             }
             #endif
             .imasPinnedPreview { preview }
-            .navigationTitle(card.name.isEmpty ? "P名刺を作る" : "P名刺を編集")
+            .navigationTitle(card.name.isEmpty ? String(localized: L10n.ProducerCard.editTitleNew) : String(localized: L10n.ProducerCard.editTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(canSave: canSave, onCancel: cancel, onSave: { Task { await save() } }))
-            .imasSavingOverlay(isSaving || isReadingFace, label: isReadingFace ? "画像を整えています" : "保存中")
+            .imasSavingOverlay(isSaving || isReadingFace, label: isReadingFace ? String(localized: L10n.ProducerCard.editProcessingImage) : String(localized: L10n.Common.statusSaving))
             .imasDiscardConfirmation(isPresented: $confirmDiscard) { dismiss() }
-            .imasConfirmDestructive("名刺 id を作り直しますか？", isPresented: $confirmRenewCardId, actionTitle: "作り直す",
+            .imasConfirmDestructive(String(localized: L10n.ProducerCard.editRenewIdConfirm), isPresented: $confirmRenewCardId, actionTitle: String(localized: L10n.ProducerCard.editRenewIdAction),
                                     message: Self.renewCardIdNote) {
                 renewedCardId = producerCardNewId(seed: UUID().uuidString)
             }
@@ -216,7 +217,7 @@ struct ProducerCardEditorView: View {
                 stickerPick = nil
                 Task {
                     guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
-                        error = "画像を読み込めませんでした。"
+                        error = String(localized: L10n.ProducerCard.editImageFailed)
                         return
                     }
                     stickerSource = StickerSource(image: image)
@@ -234,12 +235,12 @@ struct ProducerCardEditorView: View {
                 oshiImagePick = nil
                 Task { await loadOshiImage(item, idolId: id) }
             }
-            .confirmationDialog(oshiImageMenuTarget.map { "\($0.name)の名刺用の画像" } ?? "",
+            .confirmationDialog(oshiImageMenuTarget.map { String(localized: L10n.ProducerCard.editOshiImageForIdol(name: $0.name)) } ?? "",
                                 isPresented: Binding(get: { oshiImageMenuTarget != nil },
                                                      set: { if !$0 { oshiImageMenuTarget = nil } }),
                                 titleVisibility: .visible, presenting: oshiImageMenuTarget) { idol in
-                Button("画像を選び直す") { pickOshiImage(idol.id) }
-                Button("アプリの担当の画像に戻す", role: .destructive) { oshiImageDraft[idol.id] = .some(nil) }
+                Button(String(localized: L10n.ProducerCard.editOshiImageChange)) { pickOshiImage(idol.id) }
+                Button(String(localized: L10n.ProducerCard.editOshiImageReset), role: .destructive) { oshiImageDraft[idol.id] = .some(nil) }
             }
             .onChange(of: photoPick) { _, item in
                 guard let item else { return }
@@ -290,14 +291,14 @@ struct ProducerCardEditorView: View {
         var display = previewCard(withStickers: true)
         display.isFlippable = false
         return display
-            .accessibilityLabel("名刺の見本")
+            .accessibilityLabel(String(localized: L10n.ProducerCard.editPreviewA11y))
     }
 
     /// 今の入力で組んだ名刺。
     private func previewCard(withStickers: Bool) -> ImasProducerCard {
         let rec = record ?? ProducerCardMyRecord(oshiIds: [], attended: [], songCount: 0)
         var sample = draft
-        if sample.name.isEmpty { sample.name = "名前" }
+        if sample.name.isEmpty { sample.name = String(localized: L10n.ProducerCard.name) }
         let card = encodeProducerCard(input: ProducerCardAssembler.input(card: sample, record: rec)).card
         let placed = withStickers ? stickers.compactMap { s in stickerImages[s.id].map { (sticker: s, url: $0) } } : []
         return ProducerCardDisplay.view(
@@ -309,6 +310,27 @@ struct ProducerCardEditorView: View {
             stickers: ProducerCardDisplay.stickers(placed),
             onOpenLink: nil, onOpenOshi: nil
         )
+    }
+
+    // MARK: - 称号
+
+    /// 付けている称号 (称号ガチャ)。付け外しはガチャのサーバー (PUT /me/title) に置く。
+    @ViewBuilder
+    private var titleCard: some View {
+        if AuthService.shared.isSignedIn {
+            ImasFormCard {
+                ImasFormField(label: String(localized: L10n.ProducerCard.editHonor), imprint: "TITLE") {
+                    NavigationLink { GachaTitlePickerView() } label: {
+                        ImasNavRow(title: GachaStore.shared.worn?.title ?? String(localized: L10n.ProducerCard.editHonorNone),
+                                   subtitle: GachaStore.shared.worn.map { String(localized: L10n.ProducerCard.editHonorFromGacha(rarity: $0.rarity)) }
+                                       ?? String(localized: L10n.ProducerCard.editHonorHint),
+                                   systemImage: "rosette", subtitleLineLimit: 2)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .task { await GachaStore.shared.refresh() }
+        }
     }
 
     // MARK: - デザイン
@@ -329,7 +351,7 @@ struct ProducerCardEditorView: View {
         case nil: oshi.first
         }
         return ImasFormCard {
-            ImasFormField(label: "名刺のデザイン", imprint: "DESIGN") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.editDesign), imprint: "DESIGN") {
                 ImasCardDesignPicker(
                     options: designs.map { info in
                         .init(id: info.key, label: info.label, look: look(info.design),
@@ -352,7 +374,7 @@ struct ProducerCardEditorView: View {
     /// 素材: 表に重ねる好きな画像 (背景を切り抜いた透過の画像も)。3 枚まで。
     private var stickerField: some View {
         let max = Int(cardStickersMax())
-        return ImasFormField(label: "素材", imprint: "STICKER") {
+        return ImasFormField(label: String(localized: L10n.ProducerCard.sticker), imprint: "STICKER") {
             VStack(alignment: .leading, spacing: DS.Space.gap) {
                 if !stickers.isEmpty {
                     HStack(spacing: DS.Space.gap) {
@@ -361,21 +383,21 @@ struct ProducerCardEditorView: View {
                         }
                     }
                     Button { placingStickers = true } label: {
-                        ImasNavRow(title: "素材を置く", subtitle: "名刺の上で動かす・大きさ・傾き・重なり",
+                        ImasNavRow(title: String(localized: L10n.ProducerCard.stickerPlace), subtitle: String(localized: L10n.ProducerCard.stickerPlaceDetail),
                                    systemImage: "hand.draw")
                     }
                     .buttonStyle(.plain)
                 }
                 if stickers.count < max {
                     PhotosPicker(selection: $stickerPick, matching: .images) {
-                        ImasNavRow(title: "素材を足す", subtitle: "写真から選んで、背景を切り抜くこともできます",
+                        ImasNavRow(title: String(localized: L10n.ProducerCard.stickerAdd), subtitle: String(localized: L10n.ProducerCard.stickerAddDetail),
                                    systemImage: "plus.square.on.square", showsChevron: false, subtitleLineLimit: 2)
                     }
                     .buttonStyle(.plain)
                 } else {
-                    Text("素材は \(max) 枚までです。").imasText(.note)
+                    Text(String(localized: L10n.ProducerCard.stickerMax(max: max))).imasText(.note)
                 }
-                Text("素材は名刺ファイルと近くの端末で渡した相手に届きます。QR だけで受け取った人と Web では出ません。")
+                Text(String(localized: L10n.ProducerCard.stickerDeliveryNote))
                     .imasText(.note)
             }
         }
@@ -385,13 +407,13 @@ struct ProducerCardEditorView: View {
     private var inkField: some View {
         let byId = Dictionary(oshi.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let choices = cardInkChoices(ink: ink, oshiIdolIds: oshi.map(\.id))
-        return ImasFormField(label: "刷る色", imprint: "INK") {
+        return ImasFormField(label: String(localized: L10n.ProducerCard.editInk), imprint: "INK") {
             ImasInkSwatches(items: choices.enumerated().map { i, choice in
                 let idol = choice.idolId.flatMap { byId[$0] }
                 return ImasInkSwatches.Item(
                     id: "\(i)", name: idol?.name ?? choice.label, stamp: idol?.shortName, seed: idol?.color,
                     brand: idol.flatMap { brands[$0.brandId]?.color }, isSelected: choice.selected,
-                    accessibilityLabel: idol.map { "\($0.name)の色" } ?? "墨一色")
+                    accessibilityLabel: idol.map { String(localized: L10n.ProducerCard.editInkIdolA11y(name: $0.name)) } ?? String(localized: L10n.ProducerCard.editInkBlackA11y))
             }) { item in
                 if let i = Int(item.id) { ink = choices[i].ink }
             }
@@ -417,14 +439,14 @@ struct ProducerCardEditorView: View {
 
     /// 自作の名刺の画像 (表・裏)。
     private var faceField: some View {
-        ImasFormField(label: "自作の画像", imprint: "FACE",
-                      error: facePreview[.front] == nil ? "表の画像を選んでください" : nil) {
+        ImasFormField(label: String(localized: L10n.ProducerCard.editFace), imprint: "FACE",
+                      error: facePreview[.front] == nil ? String(localized: L10n.ProducerCard.editFaceFrontRequired) : nil) {
             VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                 HStack(alignment: .top, spacing: DS.Space.gapLoose) {
-                    faceSlot(.front, title: "表", pick: $faceFrontPick)
-                    faceSlot(.back, title: "裏 (なくてもよい)", pick: $faceBackPick)
+                    faceSlot(.front, title: String(localized: L10n.ProducerCard.sideFront), pick: $faceFrontPick)
+                    faceSlot(.back, title: String(localized: L10n.ProducerCard.editFaceBackOptional), pick: $faceBackPick)
                 }
-                Text("自分で作った名刺の画像がそのまま名刺の顔になります (91:55 の比が基本、違う比率でも切りません)。紙の名刺を撮った写真なら、四隅を見つけて平らにします。画像の QR は自分の QR に入ります。")
+                Text(String(localized: L10n.ProducerCard.editFaceNote))
                     .imasText(.note)
                 if let faceNotice {
                     Text(faceNotice).imasText(.note, color: DS.ink)
@@ -435,11 +457,11 @@ struct ProducerCardEditorView: View {
 
     private func faceSlot(_ side: ProducerCardFiles.Side, title: String, pick: Binding<PhotosPickerItem?>) -> some View {
         // PhotosPicker の label は古い SDK で Sendable な closure なので、状態は外で読んでおく。
-        let pickTitle = facePreview[side] == nil ? "画像を選ぶ" : "選び直す"
+        let pickTitle = facePreview[side] == nil ? String(localized: L10n.ProducerCard.editFacePick) : String(localized: L10n.ProducerCard.editFaceRepick)
         return VStack(alignment: .leading, spacing: DS.Space.gap) {
             Text(title).imasText(.rowLabel, color: DS.ink2)
             if let url = facePreview[side] {
-                ImasCardFace(front: url, label: "自作の名刺の\(title)")
+                ImasCardFace(front: url, label: String(localized: L10n.ProducerCard.editFaceSideA11y(side: title)))
             }
             PhotosPicker(selection: pick, matching: .images) {
                 CardEditorActionLabel(title: pickTitle, systemImage: "photo.on.rectangle")
@@ -447,13 +469,13 @@ struct ProducerCardEditorView: View {
             .buttonStyle(.plain)
             if let source = faceSources[side] {
                 Button { faceCorners = FaceCornerDraft(side: side, source: source) } label: {
-                    CardEditorActionLabel(title: "四隅を直す", systemImage: "crop")
+                    CardEditorActionLabel(title: String(localized: L10n.ProducerCard.cornersTitle), systemImage: "crop")
                 }
                 .buttonStyle(.plain)
             }
             if facePreview[side] != nil {
                 Button(role: .destructive) { removeFace(side) } label: {
-                    CardEditorActionLabel(title: "外す", systemImage: "minus.circle")
+                    CardEditorActionLabel(title: String(localized: L10n.ProducerCard.actionRemove), systemImage: "minus.circle")
                 }
                 .buttonStyle(.plain)
             }
@@ -464,10 +486,10 @@ struct ProducerCardEditorView: View {
     // MARK: - 名刺の写真
 
     private var photoCard: some View {
-        let pickTitle = photoSource == nil ? "写真を選ぶ" : "写真を変える"
+        let pickTitle = photoSource == nil ? String(localized: L10n.ProducerCard.editPhotoPick) : String(localized: L10n.ProducerCard.editPhotoChange)
         let handle = cardXAvatarHandle(links: draft.links)
         return ImasFormCard {
-            ImasFormField(label: "名刺の写真", imprint: "PHOTO") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.editPhoto), imprint: "PHOTO") {
                 HStack(alignment: .top, spacing: DS.Space.gapLoose) {
                     if let previewPortrait {
                         ImasCardPortrait(url: previewPortrait, round: cardPhotoShape(source: photoOrigin) == .round)
@@ -481,7 +503,7 @@ struct ProducerCardEditorView: View {
                         if let handle {
                             Button { Task { await useXAvatar(handle) } } label: {
                                 CardEditorActionLabel(
-                                    title: isFetchingAvatar ? "X のアイコンを取っています…" : "X のアイコンを使う (@\(handle))",
+                                    title: isFetchingAvatar ? String(localized: L10n.ProducerCard.editPhotoXLoading) : String(localized: L10n.ProducerCard.editPhotoXUse(handle: handle)),
                                     systemImage: "person.crop.circle")
                             }
                             .buttonStyle(.plain)
@@ -489,18 +511,18 @@ struct ProducerCardEditorView: View {
                         }
                         if let photoSource {
                             Button { cropping = CropDraft(image: photoSource, crop: crop, origin: photoOrigin) } label: {
-                                CardEditorActionLabel(title: "位置を直す", systemImage: "crop")
+                                CardEditorActionLabel(title: String(localized: L10n.ProducerCard.editPhotoPosition), systemImage: "crop")
                             }
                             .buttonStyle(.plain)
                             Button(role: .destructive) { removePhoto() } label: {
-                                CardEditorActionLabel(title: "写真を外す", systemImage: "minus.circle")
+                                CardEditorActionLabel(title: String(localized: L10n.ProducerCard.editPhotoRemove), systemImage: "minus.circle")
                             }
                             .buttonStyle(.plain)
                         }
                         if let avatarNotice {
                             Text(avatarNotice).imasText(.note, color: DS.danger)
                         } else if photoSource == nil {
-                            Text("名前の横に正方形で載ります (X のアイコンは丸く)。担当の画像とは別です。").imasText(.note)
+                            Text(String(localized: L10n.ProducerCard.editPhotoNote)).imasText(.note)
                         }
                     }
                 }
@@ -514,7 +536,7 @@ struct ProducerCardEditorView: View {
 
     private var qrCard: some View {
         ImasFormCard {
-            ImasFormField(label: "自分の QR", imprint: "QR", error: qrInvalid ? qrErrorMessage : nil) {
+            ImasFormField(label: String(localized: L10n.ProducerCard.qrOwn), imprint: "QR", error: qrInvalid ? qrErrorMessage : nil) {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     HStack(spacing: DS.Space.gap) {
                         TextField("https://lit.link/…", text: $qrUrl)
@@ -527,7 +549,7 @@ struct ProducerCardEditorView: View {
                                 Image(systemName: "minus.circle").foregroundStyle(DS.ink3)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("自分の QR を外す")
+                            .accessibilityLabel(String(localized: L10n.ProducerCard.editQrRemoveA11y))
                         }
                     }
                     let linkViews = draft.links.map { cardLinkView(link: $0) }
@@ -537,11 +559,11 @@ struct ProducerCardEditorView: View {
                                 Button("\(view.label) \(view.display)") { qrUrl = view.url }
                             }
                         } label: {
-                            CardEditorActionLabel(title: "名刺のリンクから選ぶ", systemImage: "link")
+                            CardEditorActionLabel(title: String(localized: L10n.ProducerCard.editQrFromLinks), systemImage: "link")
                         }
                     }
                     PhotosPicker(selection: $qrPick, matching: .images) {
-                        CardEditorActionLabel(title: "写真の QR を読む", systemImage: "qrcode.viewfinder")
+                        CardEditorActionLabel(title: String(localized: L10n.ProducerCard.editQrFromPhoto), systemImage: "qrcode.viewfinder")
                     }
                     .buttonStyle(.plain)
                     if let qrNotice {
@@ -571,9 +593,9 @@ struct ProducerCardEditorView: View {
     private var oshiCard: some View {
         let byHand = producerCardOshiPicks(chosen: oshiChoice, oshi: oshiEntries).chosenByHand
         return ImasFormCard {
-            ImasFormField(label: "担当 · アプリから", imprint: "OSHI") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.editOshiTitle), imprint: "OSHI") {
                 if oshi.isEmpty {
-                    Text("アイドル詳細で「担当」を付けると、ここに入ります").imasText(.note)
+                    Text(String(localized: L10n.ProducerCard.editOshiEmpty)).imasText(.note)
                 } else {
                     VStack(alignment: .leading, spacing: DS.Space.gap) {
                         ForEach(oshi) { idol in
@@ -583,11 +605,11 @@ struct ProducerCardEditorView: View {
                                 VStack(alignment: .leading, spacing: 0) {
                                     Text(idol.name).imasText(.rowTitle)
                                     if hasCardOshiImage(idol.id) {
-                                        Text("名刺用の画像").imasText(.note)
+                                        Text(String(localized: L10n.ProducerCard.editOshiImage)).imasText(.note)
                                     }
                                 }
                                 Spacer(minLength: 0)
-                                ImasIconButton(systemImage: "photo", label: "\(idol.name)の名刺用の画像", size: .small) {
+                                ImasIconButton(systemImage: "photo", label: String(localized: L10n.ProducerCard.editOshiImageForIdol(name: idol.name)), size: .small) {
                                     if hasCardOshiImage(idol.id) {
                                         oshiImageMenuTarget = idol
                                     } else {
@@ -600,19 +622,19 @@ struct ProducerCardEditorView: View {
                             CardOshiPickerView(chosen: oshiChoice, oshi: oshiEntries, idols: oshiIdols,
                                                brands: brands) { oshiChoice = $0 }
                         } label: {
-                            ImasNavRow(title: "名刺に載せる担当を選ぶ",
-                                       subtitle: byHand ? "選んだ \(oshi.count) 人 (この順に載ります)"
-                                                        : "おまかせ (ブランドごとに 1 人)",
+                            ImasNavRow(title: String(localized: L10n.ProducerCard.editOshiPick),
+                                       subtitle: byHand ? String(localized: L10n.ProducerCard.editOshiPicked(count: oshi.count))
+                                                        : String(localized: L10n.ProducerCard.editOshiAuto),
                                        systemImage: "person.crop.rectangle.stack", subtitleLineLimit: 2)
                         }
                         .buttonStyle(.plain)
-                        Text("画像の印から、名刺だけに使う担当の画像を選べます (アプリの担当の画像はそのまま)。")
+                        Text(String(localized: L10n.ProducerCard.editOshiImageNote))
                             .imasText(.note)
                     }
                 }
             }
-            toggle(.oshi, title: "担当を載せる")
-            toggle(.brandLabels, title: "判子の下にブランド名を刷る")
+            toggle(.oshi, title: String(localized: L10n.ProducerCard.editShowOshi))
+            toggle(.brandLabels, title: String(localized: L10n.ProducerCard.editShowBrand))
         }
     }
 
@@ -620,7 +642,7 @@ struct ProducerCardEditorView: View {
 
     private var linksCard: some View {
         ImasFormCard {
-            ImasFormField(label: "リンク", imprint: "LINKS") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.editLinks), imprint: "LINKS") {
                 VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                     ForEach($links) { $link in
                         linkEditor($link)
@@ -631,13 +653,13 @@ struct ProducerCardEditorView: View {
                                 Button(info.label) { links.append(EditableLink(kind: info.kind, value: "")) }
                             }
                         } label: {
-                            Label("リンクを足す", systemImage: "plus")
+                            Label(String(localized: L10n.ProducerCard.editLinksAdd), systemImage: "plus")
                                 .imasText(.rowLabel, color: DS.ink)
                         }
                     }
                 }
             }
-            toggle(.links, title: "リンクを載せる")
+            toggle(.links, title: String(localized: L10n.ProducerCard.editShowLinks))
         }
     }
 
@@ -660,10 +682,10 @@ struct ProducerCardEditorView: View {
                         .foregroundStyle(DS.ink3)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(info?.label ?? "リンク")を外す")
+                .accessibilityLabel(String(localized: L10n.ProducerCard.editLinksRemoveA11y(label: info?.label ?? String(localized: L10n.ProducerCard.editLinks))))
             }
             if invalid {
-                Text("リンクの書き方を確かめてください").imasText(.note, color: DS.danger)
+                Text(String(localized: L10n.ProducerCard.editLinksInvalid)).imasText(.note, color: DS.danger)
             }
         }
     }
@@ -673,10 +695,10 @@ struct ProducerCardEditorView: View {
     private var recordCard: some View {
         let summary = record?.summary
         return ImasFormCard {
-            toggle(.showCount, title: "参加公演数", value: summary.map { "\($0.showCount.formatted()) 公演" })
-            toggle(.songCount, title: "回収曲数", value: record.map { "\($0.songCount.formatted()) 曲" })
-            toggle(.next, title: "次の現場", value: summary?.nextShowId == nil ? "参加予定なし" : nil)
-            toggle(.attended, title: "参加した公演の一覧", value: "共通点を出すのに使う")
+            toggle(.showCount, title: String(localized: L10n.ProducerCard.editShowCount), value: summary.map { String(localized: L10n.ProducerCard.statShowsValue(shows: $0.showCount.formatted())) })
+            toggle(.songCount, title: String(localized: L10n.ProducerCard.editSongCount), value: record.map { String(localized: L10n.ProducerCard.statSongsValue(songs: $0.songCount.formatted())) })
+            toggle(.next, title: String(localized: L10n.ProducerCard.statNextShow), value: summary?.nextShowId == nil ? String(localized: L10n.ProducerCard.editNoNext) : nil)
+            toggle(.attended, title: String(localized: L10n.ProducerCard.editAttended), value: String(localized: L10n.ProducerCard.editAttendedDetail))
         }
     }
 
@@ -693,13 +715,13 @@ struct ProducerCardEditorView: View {
 
     // MARK: - 名刺 id
 
-    private static let renewCardIdNote = "作り直すと、相手の名刺入れではあなたの名刺が別の人の名刺になります (今までの会った記録とはつながりません)。"
+    private static let renewCardIdNote = String(localized: L10n.ProducerCard.editRenewIdNote)
 
     /// 名刺 id を作り直す (名刺 id を名刺に載せている間だけ出す。コアの `producerCardEmbedsCardId`)。
     private var cardIdCard: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
             ImasCardList {
-                ImasActionRow(title: renewedCardId == nil ? "名刺 id を作り直す" : "名刺 id を作り直しました (✓ で保存)",
+                ImasActionRow(title: renewedCardId == nil ? String(localized: L10n.ProducerCard.editRenewId) : String(localized: L10n.ProducerCard.editRenewIdDone),
                               systemImage: "arrow.triangle.2.circlepath") {
                     confirmRenewCardId = true
                 }
@@ -713,24 +735,24 @@ struct ProducerCardEditorView: View {
     /// 好きな曲と担当ブランド。名刺 (QR) には入らず、P名刺の画像 (SNS に貼る画像) に載る。
     private var imageCard: some View {
         ImasFormCard {
-            ImasFormField(label: "好きな曲 · お気に入りから", imprint: "SONGS") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.editSongsTitle), imprint: "SONGS") {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     NavigationLink {
                         FavoriteSongPickerView(chosen: songs) { songs = $0 }
                     } label: {
-                        ImasNavRow(title: "載せる曲を選ぶ", subtitle: songsSummary,
+                        ImasNavRow(title: String(localized: L10n.ProducerCard.songsPick), subtitle: songsSummary,
                                    systemImage: "music.note.list", subtitleLineLimit: 2)
                     }
                     .buttonStyle(.plain)
-                    Text("好きな曲と担当ブランドは名刺の QR には入らず、SNS に貼る画像に載ります。")
+                    Text(String(localized: L10n.ProducerCard.editSongsNote))
                         .imasText(.note)
                 }
             }
-            ImasFormField(label: "担当ブランド · アプリ全体の設定", imprint: "BRANDS") {
+            ImasFormField(label: String(localized: L10n.ProducerCard.editBrandsTitle), imprint: "BRANDS") {
                 NavigationLink {
                     BrandRoleSettingsView()
                 } label: {
-                    ImasNavRow(title: "担当ブランドを選ぶ", subtitle: brandRoleSummary,
+                    ImasNavRow(title: String(localized: L10n.ProducerCard.editBrandsPick), subtitle: brandRoleSummary,
                                systemImage: "circle.circle", subtitleLineLimit: 2)
                 }
                 .buttonStyle(.plain)
@@ -740,11 +762,11 @@ struct ProducerCardEditorView: View {
 
     /// 選んだ曲の題 (まだ選んでいなければお気に入りの新しい順。並べ方はコア)。
     private var songsSummary: String {
-        guard !favorites.isEmpty else { return "お気に入りの曲がありません" }
+        guard !favorites.isEmpty else { return String(localized: L10n.ProducerCard.songsEmptyTitle) }
         let picks = favoriteSongPicks(chosen: songs, favorites: favorites)
         let titles = picks.picked.map { "「\($0.title)」" }.joined()
-        if titles.isEmpty { return "載せない" }
-        return picks.chosenByHand ? titles : "おまかせ (お気に入りの新しい順)  \(titles)"
+        if titles.isEmpty { return String(localized: L10n.ProducerCard.editHidden) }
+        return picks.chosenByHand ? titles : String(localized: L10n.ProducerCard.editSongsAuto(titles: titles))
     }
 
     private func loadImageMaterials() async {
@@ -757,9 +779,9 @@ struct ProducerCardEditorView: View {
         let main = rows.filter { $0.role == .main }.map(\.label)
         let oshi = rows.filter { $0.role == .oshi }.map(\.label)
         var parts: [String] = []
-        if !main.isEmpty { parts.append("メイン \(main.joined(separator: "・"))") }
-        if !oshi.isEmpty { parts.append("担当 \(oshi.joined(separator: "・"))") }
-        brandRoleSummary = parts.isEmpty ? "まだありません" : parts.joined(separator: " / ")
+        if !main.isEmpty { parts.append(String(localized: L10n.ProducerCard.editBrandsMain(names: main.joined(separator: "・")))) }
+        if !oshi.isEmpty { parts.append(String(localized: L10n.ProducerCard.editBrandsOshi(names: oshi.joined(separator: "・")))) }
+        brandRoleSummary = parts.isEmpty ? String(localized: L10n.ProducerCard.editBrandsNone) : parts.joined(separator: " / ")
     }
 
     // MARK: - 保存
@@ -855,7 +877,7 @@ struct ProducerCardEditorView: View {
             AppAnalytics.tap("producer_card.save")
             dismiss()
         } catch {
-            self.error = "保存できませんでした。\(error.localizedDescription)"
+            self.error = String(localized: L10n.ProducerCard.editSaveFailedReason(reason: error.localizedDescription))
         }
     }
 
@@ -911,7 +933,7 @@ struct ProducerCardEditorView: View {
     private func loadOshiImage(_ item: PhotosPickerItem, idolId: String) async {
         guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
               let jpeg = ProducerCardFiles.jpeg(PaperCardRectifier.upright(image), maxPixels: 2000) else {
-            error = "画像を読み込めませんでした。"
+            error = String(localized: L10n.ProducerCard.editImageFailed)
             return
         }
         let dir = Self.previewFolder
@@ -935,7 +957,7 @@ struct ProducerCardEditorView: View {
 
     private func loadPhoto(_ item: PhotosPickerItem) async {
         guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
-            error = "写真を読み込めませんでした。"
+            error = String(localized: L10n.ProducerCard.editPhotoFailed)
             return
         }
         let upright = PaperCardRectifier.upright(image)
@@ -1002,7 +1024,7 @@ struct ProducerCardEditorView: View {
     private func loadFace(_ item: PhotosPickerItem, side: ProducerCardFiles.Side) async {
         faceNotice = nil
         guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
-            faceNotice = "画像を読み込めませんでした。"
+            faceNotice = String(localized: L10n.ProducerCard.editImageFailed)
             return
         }
         isReadingFace = true
@@ -1061,7 +1083,7 @@ struct ProducerCardEditorView: View {
                   let normalized = normalizeCardQrUrl(raw: url) else { continue }
             if normalizeCardQrUrl(raw: qrUrl) != normalized {
                 qrUrl = normalized
-                faceNotice = "画像の QR (\(cardQrLinkView(url: normalized).display)) を自分の QR に入れました。"
+                faceNotice = String(localized: L10n.ProducerCard.editQrFromFace(url: cardQrLinkView(url: normalized).display))
             }
             return
         }
@@ -1078,11 +1100,11 @@ struct ProducerCardEditorView: View {
     private func readQR(_ item: PhotosPickerItem) async {
         qrNotice = nil
         guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
-            qrNotice = "写真を読み込めませんでした。"
+            qrNotice = String(localized: L10n.ProducerCard.editPhotoFailed)
             return
         }
         guard let code = await PhotoQRReader.firstCode(in: image) else {
-            qrNotice = "写真に QR が見つかりませんでした。"
+            qrNotice = String(localized: L10n.ProducerCard.editQrNotFound)
             return
         }
         switch classifyScannedCode(text: code) {
@@ -1090,12 +1112,12 @@ struct ProducerCardEditorView: View {
             if normalizeCardQrUrl(raw: url) != nil {
                 qrUrl = url
             } else {
-                qrNotice = "この QR の URL は自分の QR にできません。"
+                qrNotice = String(localized: L10n.ProducerCard.editQrUnusable)
             }
         case .card:
-            qrNotice = "アプリの P名刺の QR です。交換用の QR は名刺に初めから入っています。"
+            qrNotice = String(localized: L10n.ProducerCard.editQrIsCard)
         case .text:
-            qrNotice = "URL の QR ではありません。"
+            qrNotice = String(localized: L10n.ProducerCard.editQrNotUrl)
         }
     }
 
@@ -1141,9 +1163,9 @@ struct CardPhotoCropSheet: View {
         NavigationStack {
             ImasFormPage {
                 ImasPortraitCropper(image: image, crop: $crop, frame: .card, round: round)
-                ImasNote("引いて動かし、2 本の指で広げると、名刺の写真の枠に合わせられます。写真は端末の中と、名刺ファイル・近くの iPhone で渡した相手にだけ届きます (QR には入りません)。")
+                ImasNote(String(localized: L10n.ProducerCard.editPhotoCropNote))
             }
-            .navigationTitle("写真の位置")
+            .navigationTitle(String(localized: L10n.ProducerCard.editPhotoCropTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(onCancel: { dismiss() }, onSave: {
                 onDone(crop)

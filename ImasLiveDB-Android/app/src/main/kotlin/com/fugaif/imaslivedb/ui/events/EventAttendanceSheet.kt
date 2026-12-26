@@ -25,6 +25,9 @@ import com.fugaif.imaslivedb.data.model.AttendanceType
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
@@ -72,7 +75,7 @@ fun EventAttendanceSheet(
 
     fun set(showId: String, type: AttendanceType, on: Boolean) {
         scope.launch {
-            localWrite("参加の記録") { marks.setAttendance(UserMark.SHOW, showId, type, on) }
+            localWrite(L10n.Events.writeAttendance.text()) { marks.setAttendance(UserMark.SHOW, showId, type, on) }
             reload()
             onChange()
         }
@@ -82,7 +85,7 @@ fun EventAttendanceSheet(
     fun toggleAllLive() {
         val on = !allLive
         scope.launch {
-            localWrite("参加の記録") { shows.forEach { marks.setAttendance(UserMark.SHOW, it.id, AttendanceType.LIVE, on) } }
+            localWrite(L10n.Events.writeAttendance.text()) { shows.forEach { marks.setAttendance(UserMark.SHOW, it.id, AttendanceType.LIVE, on) } }
             reload()
             onChange()
         }
@@ -91,12 +94,12 @@ fun EventAttendanceSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = DS.bg) {
         ImasFormBackdrop(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                ImasSheetHeading("参加した公演")
+                ImasSheetHeading(L10n.Events.attendanceTitle.resolve())
 
-                ImasListSection(footer = "公演ごとに参加形態を選べます。現地と配信のように複数付けられます。回収率には現地参加だけが数えられます。") {
+                ImasListSection(footer = L10n.Events.attendanceFooterShort.resolve()) {
                     ImasSelectableRow(
-                        title = "全公演に現地参加",
-                        trailing = ImasRowTrailing.Value("${shows.size}公演"),
+                        title = L10n.Events.attendanceAllLive.resolve(),
+                        trailing = ImasRowTrailing.Value(L10n.Events.showCount(count = shows.size).resolve()),
                         isSelected = allLive,
                         seed = seed,
                         brand = brand,

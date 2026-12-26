@@ -12,7 +12,7 @@ struct StackedAvatars: View {
     var body: some View {
         ImasAvatarStack(people: idols.map(performer), maxVisible: maxVisible, size: size, onTap: onTap)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("出演者 \(idols.count)名")
+            .accessibilityLabel(String(localized: L10n.Components.performersA11y(count: idols.count)))
     }
 
     private func performer(_ idol: Idol) -> ImasPerformer {

@@ -10,6 +10,11 @@ use imas_core::domain::show_naming::distinguishing_show_name;
 use imas_core::web_export::dto::*;
 use imas_core::web_export::url::{is_safe_segment, path_key, reserved_for, url_segment};
 use imas_core::web_export::{fixture, Args};
+
+/// web の Worker が組むページ (お題など)。routes.json には無いが、リンク先としては在る。
+fn is_worker_page(path: &str) -> bool {
+    imas_core::web_export::content::WORKER_PAGE_PATHS.contains(&path)
+}
 use std::path::{Path, PathBuf};
 
 // 実データ DB は lib のテストと同じものを読む (db/master.sql から復元。IMAS_CORE_TEST_DB で差し替え)。
@@ -344,7 +349,7 @@ fn every_ref_path_in_the_fixture_is_a_known_route() {
         let mut paths = Vec::new();
         collect(&serde_json::from_str(&text).unwrap(), &mut paths);
         for p in paths {
-            if !known.contains(p.as_str()) {
+            if !known.contains(p.as_str()) && !is_worker_page(&p) {
                 missing.push(format!("{rel} → {p}"));
             }
         }
@@ -851,7 +856,7 @@ mod real {
             let mut paths = Vec::new();
             collect_paths(&serde_json::from_str(&text).unwrap(), &mut paths);
             for p in &paths {
-                if !known.contains_key(p.as_str()) {
+                if !known.contains_key(p.as_str()) && !is_worker_page(p) {
                     dangling.push(format!("{} → {p}", entry.path));
                 }
             }
@@ -862,7 +867,7 @@ mod real {
         let meta: SiteMeta =
             serde_json::from_str(&std::fs::read_to_string(root.join("meta.json")).unwrap()).unwrap();
         for nav in meta.primary_nav.iter().chain(&meta.utility_nav) {
-            if !known.contains_key(nav.path.as_str()) {
+            if !known.contains_key(nav.path.as_str()) && !is_worker_page(&nav.path) {
                 dangling.push(format!("meta.json → {}", nav.path));
             }
             links.entry("/".to_string()).or_default().push(nav.path.clone());

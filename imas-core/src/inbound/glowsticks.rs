@@ -38,7 +38,7 @@ pub fn glowstick_mark_kind() -> String {
 /// 見出しの語 (「折ったサイリウム」)。
 #[uniffi::export]
 pub fn glowstick_heading() -> String {
-    domain::GLOWSTICK_HEADING.into()
+    crate::domain::display_language::tr(domain::GLOWSTICK_HEADING).into()
 }
 
 /// `text_value` → 色ごとの本数 (定義の順・0 本は含めない)。

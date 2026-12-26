@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import uniffi.imas_core.PollCardTarget
 import com.fugaif.imaslivedb.data.community.CommunityApi
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -37,9 +39,9 @@ private fun ScopeBadge(scope: CommunityApi.PollCandidateScope, brandCount: Int, 
     val (icon, label) = when (scope) {
         CommunityApi.PollCandidateScope.ALL -> return
         CommunityApi.PollCandidateScope.BRAND ->
-            Icons.Filled.Sell to if (brandCount <= 1) "ブランド限定" else "ブランド限定×$brandCount"
+            Icons.Filled.Sell to if (brandCount <= 1) L10n.Polls.scopeBrand.resolve() else L10n.Polls.scopeBrands(count = brandCount).resolve()
         CommunityApi.PollCandidateScope.MANUAL ->
-            Icons.AutoMirrored.Filled.List to "指定候補${entityCount}件"
+            Icons.AutoMirrored.Filled.List to L10n.Polls.scopeManual(count = entityCount).resolve()
     }
     ImasBadge(text = label, icon = icon, kind = ImasBadgeKind.NEUTRAL, modifier = modifier.padding(start = DS.Space.gapTight))
 }

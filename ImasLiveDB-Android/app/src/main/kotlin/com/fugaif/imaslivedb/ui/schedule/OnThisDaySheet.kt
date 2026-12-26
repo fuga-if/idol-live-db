@@ -43,6 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.repository.OnThisDayDigest
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ImasSongRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -93,7 +96,7 @@ fun OnThisDaySheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = DS.bg
     ) {
-        ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "何の日")
+        ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Calendar.onThisDayTitle.resolve())
         Column(
             Modifier
                 .fillMaxWidth()
@@ -118,8 +121,8 @@ fun OnThisDaySheet(
             if (day.anniversaries.isEmpty() && day.birthdays.isEmpty() && day.lives.isEmpty() && day.releases.isEmpty()) {
                 ImasEmptyState(
                     icon = Icons.Filled.CalendarMonth,
-                    title = "記録なし",
-                    message = "この日にあった記念日・ライブ・リリースはまだ記録がありません"
+                    title = L10n.Calendar.onThisDayEmptyTitle.resolve(),
+                    message = L10n.Calendar.onThisDayEmptyMessage.resolve()
                 )
                 return@Column
             }
@@ -135,8 +138,8 @@ private fun Header(date: LocalDate, digest: OnThisDayDigest?, onShift: (Long) ->
             ImasMasthead("ON THIS DAY", date.toString().replace('-', '.'))
             ImasText(digest?.day?.title.orEmpty(), ImasTextRole.HERO_TITLE)
         }
-        ImasIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "前の日", { onShift(-1) }, size = ImasIconButtonSize.SMALL)
-        ImasIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, "次の日", { onShift(1) }, size = ImasIconButtonSize.SMALL)
+        ImasIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, L10n.Calendar.previousDay.resolve(), { onShift(-1) }, size = ImasIconButtonSize.SMALL)
+        ImasIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, L10n.Calendar.nextDay.resolve(), { onShift(1) }, size = ImasIconButtonSize.SMALL)
         digest?.day?.share?.let { share ->
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
@@ -153,9 +156,9 @@ private fun Header(date: LocalDate, digest: OnThisDayDigest?, onShift: (Long) ->
                     ShareCardFiles.share(context, bitmap, "on_this_day", sharePayloadPlainText(share))
                 }
             }
-            SocialShareIconButton(share, contentDescription = "この日をシェア", leadingItems = { close ->
+            SocialShareIconButton(share, contentDescription = L10n.Calendar.onThisDayShareA11y.resolve(), leadingItems = { close ->
                 DropdownMenuItem(
-                    text = { Text("画像を付けてシェア") },
+                    text = { Text(L10n.Calendar.onThisDayShareWithImage.resolve()) },
                     leadingIcon = { Icon(Icons.Filled.Image, contentDescription = null) },
                     onClick = {
                         close()
@@ -176,7 +179,7 @@ private fun Sections(
 ) {
     val day = digest.day
     if (day.anniversaries.isNotEmpty()) {
-        ImasSection("記念日", count = "${day.anniversaries.size}件") {
+        ImasSection(L10n.Calendar.filterAnniversary.resolve(), count = L10n.Calendar.count(count = day.anniversaries.size).resolve()) {
             ImasCardList {
                 day.anniversaries.forEachIndexed { idx, ann ->
                     if (idx > 0) ImasRowDivider(inset = DS.Space.rowH + DS.Size.leadBar + DS.Space.rowGap)
@@ -192,7 +195,7 @@ private fun Sections(
     }
     val idols = day.birthdays.mapNotNull { digest.idols[it.idolId] }
     if (idols.isNotEmpty()) {
-        ImasSection("誕生日", count = "${idols.size}人") {
+        ImasSection(L10n.Calendar.filterBirthday.resolve(), count = L10n.Calendar.peopleCount(count = idols.size).resolve()) {
             ImasCardList {
                 idols.forEachIndexed { idx, idol ->
                     if (idx > 0) ImasRowDivider(inset = DS.Space.rowH + 40.dp + DS.Space.rowGap)
@@ -202,7 +205,7 @@ private fun Sections(
         }
     }
     if (day.lives.isNotEmpty()) {
-        ImasSection("ライブ", count = "${day.lives.size}件") {
+        ImasSection(L10n.Events.listTitle.resolve(), count = L10n.Calendar.count(count = day.lives.size).resolve()) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 day.lives.forEach { live ->
                     ImasShowRow(
@@ -223,7 +226,7 @@ private fun Sections(
         release.songIds.mapNotNull { digest.songs[it] }.map { it to release }
     }
     if (releaseSongs.isNotEmpty()) {
-        ImasSection("リリース", count = "${releaseSongs.size}曲") {
+        ImasSection(L10n.Calendar.filterRelease.resolve(), count = L10n.Calendar.songCount(count = releaseSongs.size).resolve()) {
             ImasCardList {
                 releaseSongs.forEachIndexed { idx, (song, release) ->
                     if (idx > 0) ImasRowDivider(inset = DS.Space.rowH + 48.dp + DS.Space.rowGap)
@@ -237,10 +240,10 @@ private fun Sections(
 }
 
 /** 「2014年 ・ 12年前」。 */
-private fun ago(years: UInt, date: String): String = "${date.take(4)}年 ・ ${years}年前"
+private fun ago(years: UInt, date: String): String = L10n.Calendar.yearsAgo(year = date.take(4), years = years.toInt()).text()
 
 /** 起点日 `2024-10-04` → 「2024年10月4日」。 */
 private fun yearMonthDay(date: String): String {
     val parts = date.split('-').mapNotNull { it.toIntOrNull() }
-    return if (parts.size == 3) "${parts[0]}年${parts[1]}月${parts[2]}日" else date
+    return if (parts.size == 3) L10n.Calendar.fullDate(year = parts[0].toString(), month = parts[1], day = parts[2]).text() else date
 }

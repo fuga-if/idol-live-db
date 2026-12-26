@@ -1,0 +1,701 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "playlists",
+  "strings": {
+    "add.create": {
+      "en": "Create and add",
+      "ja": "作って足す",
+      "ko": "만들어서 추가",
+      "note": "新しく作って、この曲を足す",
+      "zh-Hans": "创建并添加"
+    },
+    "add.title": {
+      "en": "Add to playlist",
+      "ja": "プレイリストに追加",
+      "ko": "플레이리스트에 추가",
+      "note": "画面の題",
+      "zh-Hans": "添加到播放列表"
+    },
+    "cancel": {
+      "en": "Cancel",
+      "ja": "やめる",
+      "ko": "취소",
+      "note": "プレイリスト",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "取消"
+    },
+    "community.alert_title": {
+      "en": "Community playlists",
+      "ja": "みんなのプレイリスト",
+      "ko": "모두의 플레이리스트",
+      "note": "知らせの題",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "大家的播放列表"
+    },
+    "community.empty.message": {
+      "en": "Open one of your playlists and publish it from More.",
+      "ja": "自分のプレイリストを開いて、そのほかから公開できます。",
+      "ko": "내 플레이리스트를 열고 “더 보기”에서 공개할 수 있어요.",
+      "note": "プレイリスト",
+      "zh-Hans": "打开自己的播放列表，可以从“更多”中公开。"
+    },
+    "community.empty.title": {
+      "en": "No published playlists yet",
+      "ja": "まだ公開されたプレイリストがありません",
+      "ko": "아직 공개된 플레이리스트가 없어요",
+      "note": "プレイリスト",
+      "zh-Hans": "还没有公开的播放列表"
+    },
+    "community.hide": {
+      "en": "Hide (moderator)",
+      "ja": "非表示にする (モデレーター)",
+      "ko": "숨기기 (운영자)",
+      "note": "運営だけに出る",
+      "zh-Hans": "隐藏（管理员）"
+    },
+    "community.missing": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} song that isn't on this device yet is hidden.",
+        "other": "{count} songs that aren't on this device yet are hidden."
+      },
+      "ja": "この端末にまだ無い {count} 曲は表示していません。",
+      "ko": "이 기기에 아직 없는 {count}곡은 표시하지 않아요.",
+      "note": "プレイリスト",
+      "zh-Hans": "有{count}首这台设备上还没有的歌曲，未显示。"
+    },
+    "community.remove_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't take it down. {reason}",
+      "ja": "取り下げられませんでした。{reason}",
+      "ko": "내리지 못했어요. {reason}",
+      "note": "reason は OS・サーバのエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能撤下。{reason}"
+    },
+    "community.remove_failed_short": {
+      "en": "Couldn't take it down.",
+      "ja": "取り下げられませんでした。",
+      "ko": "내리지 못했어요.",
+      "note": "公開を取り下げられなかった",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能撤下。"
+    },
+    "community.save_copy": {
+      "en": "Save to my playlists",
+      "ja": "自分のプレイリストに保存",
+      "ko": "내 플레이리스트에 저장",
+      "note": "プレイリスト",
+      "zh-Hans": "保存到我的播放列表"
+    },
+    "community.save_failed": {
+      "en": "Couldn't save.",
+      "ja": "保存できませんでした。",
+      "ko": "저장하지 못했어요.",
+      "note": "みんなのプレイリストを自分のものに保存できなかった",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能保存。"
+    },
+    "community.saved": {
+      "en": "Saved to my playlists.",
+      "ja": "自分のプレイリストに保存しました。",
+      "ko": "내 플레이리스트에 저장했어요.",
+      "note": "プレイリスト",
+      "zh-Hans": "已保存到我的播放列表。"
+    },
+    "create.action": {
+      "en": "Create",
+      "ja": "作る",
+      "ko": "만들기",
+      "note": "プレイリスト",
+      "zh-Hans": "创建"
+    },
+    "create.message": {
+      "en": "Once it's created, you can search for songs to add.",
+      "ja": "作ったら、曲を検索して足せます。",
+      "ko": "만들고 나면 곡을 검색해 추가할 수 있어요.",
+      "note": "プレイリスト",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "创建后，可以搜索并添加歌曲。"
+    },
+    "create.subtitle": {
+      "en": "Name it, create it, then search for songs to add",
+      "ja": "名前を付けて作り、曲を検索して足す",
+      "ko": "이름을 정해 만들고 곡을 검색해 추가",
+      "note": "プレイリスト",
+      "zh-Hans": "取个名字，再搜索添加歌曲"
+    },
+    "create.title": {
+      "en": "New playlist",
+      "ja": "新しいプレイリスト",
+      "ko": "새 플레이리스트",
+      "note": "プレイリスト",
+      "zh-Hans": "新建播放列表"
+    },
+    "detail.add_song": {
+      "en": "Add songs",
+      "ja": "曲を足す",
+      "ko": "곡 추가",
+      "note": "プレイリスト",
+      "zh-Hans": "添加歌曲"
+    },
+    "detail.empty.message": {
+      "en": "Search for songs to add. You can also add them from a song's page or by swiping left in the song list.",
+      "ja": "曲を検索して足しましょう。曲の詳細や曲一覧の左スワイプからも足せます。",
+      "ko": "곡을 검색해 추가해 보세요. 곡 상세나 곡 목록에서 왼쪽으로 밀어서도 추가할 수 있어요.",
+      "note": "プレイリスト",
+      "zh-Hans": "搜索歌曲来添加吧。在歌曲详情，或在歌曲列表中向左滑动，也可以添加。"
+    },
+    "detail.empty.title": {
+      "en": "No songs yet",
+      "ja": "曲がまだありません",
+      "ko": "아직 곡이 없어요",
+      "note": "プレイリスト",
+      "zh-Hans": "还没有歌曲"
+    },
+    "detail.remove.a11y": {
+      "en": "Remove",
+      "ja": "外す",
+      "ko": "빼기",
+      "note": "プレイリストから曲を外すボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "移除"
+    },
+    "list.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} playlist",
+        "other": "{count} playlists"
+      },
+      "ja": "{count}件",
+      "ko": "{count}개",
+      "note": "プレイリスト",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{count}个"
+    },
+    "list.hint": {
+      "en": "You can also add songs from a song's page, by swiping left in the song list, or from the lyrics player.",
+      "ja": "曲の詳細・曲一覧の左スワイプ・歌詞プレイヤーからも足せます。",
+      "ko": "곡 상세, 곡 목록에서 왼쪽으로 밀기, 가사 플레이어에서도 추가할 수 있어요.",
+      "note": "プレイリスト",
+      "zh-Hans": "在歌曲详情、歌词播放器，或在歌曲列表中向左滑动，也可以添加。"
+    },
+    "list.published_count": {
+      "args": [
+        {
+          "name": "songs",
+          "type": "int"
+        }
+      ],
+      "en": "{songs} songs · Published",
+      "ja": "{songs}曲 ・ 公開中",
+      "ko": "{songs}곡 · 공개 중",
+      "note": "自分のプレイリストの行。みんなに公開しているもの",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "{songs}首 · 公开中"
+    },
+    "load_failed": {
+      "en": "Couldn't load",
+      "ja": "読み込めませんでした",
+      "ko": "불러오지 못했어요",
+      "note": "プレイリスト",
+      "zh-Hans": "未能加载"
+    },
+    "more": {
+      "en": "More",
+      "ja": "そのほか",
+      "ko": "더 보기",
+      "note": "メニューのボタンの読み上げ",
+      "zh-Hans": "更多"
+    },
+    "name": {
+      "en": "Name",
+      "ja": "名前",
+      "ko": "이름",
+      "note": "プレイリストの名前の欄",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "名称"
+    },
+    "play": {
+      "en": "Play",
+      "ja": "再生",
+      "ko": "재생",
+      "note": "プレイリスト",
+      "zh-Hans": "播放"
+    },
+    "play.need_subscription": {
+      "en": "Playing playlists requires an Apple Music subscription.",
+      "ja": "プレイリストの再生には Apple Music の契約が要ります。",
+      "ko": "플레이리스트를 재생하려면 Apple Music을 구독해야 해요.",
+      "note": "プレイリスト",
+      "zh-Hans": "播放播放列表需要订阅 Apple Music。"
+    },
+    "play.skips": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} song not available on Apple Music will be skipped.",
+        "other": "{count} songs not available on Apple Music will be skipped."
+      },
+      "ja": "Apple Music で聴けない {count} 曲は飛ばします。",
+      "ko": "Apple Music에서 들을 수 없는 {count}곡은 건너뛰어요.",
+      "note": "プレイリスト",
+      "zh-Hans": "会跳过{count}首无法在 Apple Music 收听的歌曲。"
+    },
+    "publish.action": {
+      "en": "Publish",
+      "ja": "公開する",
+      "ko": "공개하기",
+      "note": "プレイリスト",
+      "zh-Hans": "公开"
+    },
+    "publish.comment_prompt": {
+      "en": "Comment (optional)",
+      "ja": "ひとこと (なくてもよい)",
+      "ko": "한마디 (없어도 돼요)",
+      "note": "プレイリスト",
+      "zh-Hans": "一句话（选填）"
+    },
+    "publish.done": {
+      "en": "Published. It'll appear in Community playlists in a few minutes.",
+      "ja": "公開しました。みんなのプレイリストに数分で並びます。",
+      "ko": "공개했어요. 몇 분 뒤 모두의 플레이리스트에 표시돼요.",
+      "note": "プレイリスト",
+      "zh-Hans": "已公开。几分钟后会显示在大家的播放列表中。"
+    },
+    "publish.failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't publish. {reason}",
+      "ja": "公開できませんでした。{reason}",
+      "ko": "공개하지 못했어요. {reason}",
+      "note": "reason は OS・サーバのエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能公开。{reason}"
+    },
+    "publish.failed_short": {
+      "en": "Couldn't publish.",
+      "ja": "公開できませんでした。",
+      "ko": "공개하지 못했어요.",
+      "note": "プレイリストを公開できなかった",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能公开。"
+    },
+    "publish.message": {
+      "en": "“Community playlists” will show the title, comment, and song order. Your name isn't shown.",
+      "ja": "タイトル・ひとこと・曲の並びが「みんなのプレイリスト」に載ります。名前は出ません。",
+      "ko": "제목·한마디·곡 순서가 “모두의 플레이리스트”에 표시돼요. 내 이름은 나오지 않아요.",
+      "note": "プレイリスト",
+      "zh-Hans": "标题、一句话和歌曲顺序会显示在“大家的播放列表”中，不会显示你的名字。"
+    },
+    "publish.need_title": {
+      "en": "Enter a title.",
+      "ja": "タイトルを入れてください。",
+      "ko": "제목을 입력해 주세요.",
+      "note": "タイトルが空のまま公開しようとした",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "请输入标题。"
+    },
+    "publish.sign_in": {
+      "en": "Sign in to publish playlists.",
+      "ja": "プレイリストの公開にはログインが必要です。",
+      "ko": "플레이리스트를 공개하려면 로그인해야 해요.",
+      "note": "ログインしていないとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "公开播放列表需要登录。"
+    },
+    "publish.start": {
+      "en": "Publish to everyone",
+      "ja": "みんなに公開する",
+      "ko": "모두에게 공개",
+      "note": "プレイリスト",
+      "zh-Hans": "向大家公开"
+    },
+    "publish.stop": {
+      "en": "Unpublish",
+      "ja": "公開をやめる",
+      "ko": "공개 중단",
+      "note": "プレイリスト",
+      "zh-Hans": "停止公开"
+    },
+    "publish.stop_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't unpublish. {reason}",
+      "ja": "公開をやめられませんでした。{reason}",
+      "ko": "공개를 중단하지 못했어요. {reason}",
+      "note": "reason は OS・サーバのエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能停止公开。{reason}"
+    },
+    "publish.stop_failed_short": {
+      "en": "Couldn't unpublish.",
+      "ja": "公開をやめられませんでした。",
+      "ko": "공개를 중단하지 못했어요.",
+      "note": "公開をやめられなかった",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能停止公开。"
+    },
+    "publish.stopped": {
+      "en": "Unpublished.",
+      "ja": "公開をやめました。",
+      "ko": "공개를 중단했어요.",
+      "note": "公開をやめたあとの知らせ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已停止公开。"
+    },
+    "publish.title_prompt": {
+      "en": "Title (up to 40 characters)",
+      "ja": "タイトル (40 文字まで)",
+      "ko": "제목 (40자까지)",
+      "note": "プレイリスト",
+      "zh-Hans": "标题（最多40字）"
+    },
+    "publish.update": {
+      "en": "Update the published version",
+      "ja": "公開中の中身を更新する",
+      "ko": "공개한 내용 업데이트",
+      "note": "プレイリスト",
+      "zh-Hans": "更新公开中的内容"
+    },
+    "publish.update_action": {
+      "en": "Update",
+      "ja": "更新する",
+      "ko": "업데이트",
+      "note": "プレイリスト",
+      "zh-Hans": "更新"
+    },
+    "rename.action": {
+      "en": "Rename",
+      "ja": "変える",
+      "ko": "바꾸기",
+      "note": "プレイリスト",
+      "zh-Hans": "更改"
+    },
+    "rename.title": {
+      "en": "Rename",
+      "ja": "名前を変える",
+      "ko": "이름 바꾸기",
+      "note": "プレイリスト",
+      "zh-Hans": "更改名称"
+    },
+    "song.detail": {
+      "en": "Details",
+      "ja": "詳細",
+      "ko": "상세",
+      "note": "スワイプで曲の詳細を開く",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "详情"
+    },
+    "song.unplayable": {
+      "en": "Unavailable",
+      "ja": "聴けない",
+      "ko": "들을 수 없음",
+      "note": "Apple Music で聴けない曲の行の印",
+      "zh-Hans": "无法收听"
+    },
+    "songs": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "{n} songs",
+      "ja": "{n}曲",
+      "ko": "{n}곡",
+      "note": "プレイリスト",
+      "zh-Hans": "{n}首"
+    },
+    "songs_published": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "{n} songs · Published",
+      "ja": "{n}曲 · 公開中",
+      "ko": "{n}곡 · 공개 중",
+      "note": "プレイリスト",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{n}首 · 公开中"
+    },
+    "spotify.client_note": {
+      "en": "Uses the Client ID of an “app” you create with your own Spotify account. You only need to set it up once.",
+      "ja": "自分の Spotify アカウントで作った「アプリ」の Client ID を使います。最初の 1 回だけ設定が要ります。",
+      "ko": "내 Spotify 계정으로 만든 “앱”의 Client ID를 사용해요. 처음 한 번만 설정하면 돼요.",
+      "note": "プレイリスト",
+      "zh-Hans": "使用你在自己的 Spotify 账号中创建的“应用”的 Client ID。只需在第一次设置。"
+    },
+    "spotify.connect": {
+      "en": "Connect with Spotify",
+      "ja": "Spotify と連携する",
+      "ko": "Spotify 연결",
+      "note": "プレイリスト",
+      "zh-Hans": "连接 Spotify"
+    },
+    "spotify.failed": {
+      "en": "Couldn't export",
+      "ja": "書き出せませんでした",
+      "ko": "내보내지 못했어요",
+      "note": "プレイリスト",
+      "zh-Hans": "未能导出"
+    },
+    "spotify.missing": {
+      "en": "Songs not found",
+      "ja": "見つからなかった曲",
+      "ko": "찾지 못한 곡",
+      "note": "プレイリスト",
+      "zh-Hans": "没找到的歌曲"
+    },
+    "spotify.missing_note": {
+      "en": "These songs aren't on Spotify, or they're listed under a different artist name and couldn't be identified.",
+      "ja": "Spotify で配信されていないか、名義が違って見分けられなかった曲です。",
+      "ko": "Spotify에 없거나 아티스트 명의가 달라 구별하지 못한 곡이에요.",
+      "note": "プレイリスト",
+      "zh-Hans": "这些歌曲在 Spotify 上没有，或因署名不同而无法识别。"
+    },
+    "spotify.name": {
+      "en": "Playlist name",
+      "ja": "プレイリスト名",
+      "ko": "플레이리스트 이름",
+      "note": "プレイリスト",
+      "zh-Hans": "播放列表名称"
+    },
+    "spotify.open": {
+      "en": "Open in Spotify",
+      "ja": "Spotify で開く",
+      "ko": "Spotify에서 열기",
+      "note": "プレイリスト",
+      "zh-Hans": "用 Spotify 打开"
+    },
+    "spotify.private_note": {
+      "en": "The playlist will be private.",
+      "ja": "非公開のプレイリストとして作ります。",
+      "ko": "비공개 플레이리스트로 만들어요.",
+      "note": "プレイリスト",
+      "zh-Hans": "会创建为不公开的播放列表。"
+    },
+    "spotify.progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{done} / {total} song",
+        "other": "{done} / {total} songs"
+      },
+      "ja": "{done} / {total} 曲",
+      "ko": "{done} / {total}곡",
+      "note": "プレイリスト",
+      "zh-Hans": "{done} / {total}首"
+    },
+    "spotify.reconnect": {
+      "en": "Sign in to Spotify again",
+      "ja": "Spotify にログインし直す",
+      "ko": "Spotify에 다시 로그인",
+      "note": "プレイリスト",
+      "zh-Hans": "重新登录 Spotify"
+    },
+    "spotify.searching": {
+      "en": "Finding songs on Spotify…",
+      "ja": "Spotify で曲を探しています",
+      "ko": "Spotify에서 곡을 찾고 있어요",
+      "note": "プレイリスト",
+      "zh-Hans": "正在 Spotify 上查找歌曲"
+    },
+    "spotify.song_count": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "{n} songs",
+      "ja": "{n} 曲",
+      "ko": "{n}곡",
+      "note": "プレイリスト",
+      "zh-Hans": "{n}首"
+    },
+    "spotify.songs": {
+      "en": "Songs",
+      "ja": "曲",
+      "ko": "곡",
+      "note": "書き出す曲数の行の見出し",
+      "zh-Hans": "歌曲"
+    },
+    "spotify.title": {
+      "en": "Export to Spotify",
+      "ja": "Spotify に書き出す",
+      "ko": "Spotify로 내보내기",
+      "note": "プレイリスト",
+      "zh-Hans": "导出到 Spotify"
+    },
+    "tab.everyone": {
+      "en": "Everyone",
+      "ja": "みんな",
+      "ko": "모두",
+      "note": "切り替え (自分 / みんな)",
+      "zh-Hans": "大家"
+    },
+    "tab.mine": {
+      "en": "Mine",
+      "ja": "自分",
+      "ko": "내 플레이리스트",
+      "note": "切り替え (自分 / みんな)",
+      "zh-Hans": "我的"
+    },
+    "title": {
+      "en": "Playlists",
+      "ja": "プレイリスト",
+      "ko": "플레이리스트",
+      "note": "プレイリスト",
+      "zh-Hans": "播放列表"
+    },
+    "unit.items": {
+      "en": "playlists",
+      "ja": "件",
+      "ko": "개",
+      "note": "自分のプレイリストの数の単位",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "个"
+    },
+    "write.add": {
+      "en": "Adding to the playlist",
+      "ja": "プレイリストへの追加",
+      "ko": "플레이리스트에 추가",
+      "note": "保存できなかったときの知らせに入る操作の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加到播放列表"
+    },
+    "write.create": {
+      "en": "Creating the playlist",
+      "ja": "プレイリストの作成",
+      "ko": "플레이리스트 만들기",
+      "note": "保存できなかったときの知らせに入る操作の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "创建播放列表"
+    },
+    "write.delete": {
+      "en": "Deleting the playlist",
+      "ja": "プレイリストの削除",
+      "ko": "플레이리스트 삭제",
+      "note": "保存できなかったときの知らせに入る操作の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "删除播放列表"
+    },
+    "write.rename": {
+      "en": "Renaming the playlist",
+      "ja": "プレイリストの名前の変更",
+      "ko": "플레이리스트 이름 변경",
+      "note": "保存できなかったときの知らせに入る操作の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "更改播放列表名称"
+    },
+    "write.reorder": {
+      "en": "Reordering the playlist",
+      "ja": "プレイリストの並び替え",
+      "ko": "플레이리스트 순서 변경",
+      "note": "保存できなかったときの知らせに入る操作の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "调整播放列表顺序"
+    },
+    "write.save": {
+      "en": "Saving the playlist",
+      "ja": "プレイリストの保存",
+      "ko": "플레이리스트 저장",
+      "note": "保存できなかったときの知らせに入る操作の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "保存播放列表"
+    }
+  }
+}

@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.fugaif.imaslivedb.data.model.Brand
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
@@ -112,20 +114,20 @@ fun IdolFilterSheet(
                         onApply(brandIds, attribute, subAttribute, displayMode, showCV, requireMyPick, requireFavorite, requireNote, sortOrder, sortAscending)
                         onDismiss()
                     },
-                    title = "フィルタ"
+                    title = L10n.Design.filterTitle.resolve()
                 )
 
-                ImasListSection(title = "表示形式") {
+                ImasListSection(title = L10n.Songs.filterListMode.resolve()) {
                     ImasSegmented(
-                        labels = listOf("アイドル名", "CV名"),
+                        labels = listOf(L10n.Idols.targetName.resolve(), L10n.Idols.targetCv.resolve()),
                         selection = if (displayMode == IdolDisplayMode.CV_NAME) 1 else 0,
                         onSelect = { displayMode = if (it == 1) IdolDisplayMode.CV_NAME else IdolDisplayMode.IDOL_NAME },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
                     )
                     // CV名表示中は併記の意味が無いので押せなくする。
                     ImasToggleRow(
-                        title = "CV名を併記",
-                        subtitle = "アイドル名表示中、CV名を別行で表示する",
+                        title = L10n.Components.filterShowCv.resolve(),
+                        subtitle = L10n.Idols.filterShowCvNote.resolve(),
                         isOn = showCV,
                         onCheckedChange = { showCV = it },
                         enabled = displayMode == IdolDisplayMode.IDOL_NAME
@@ -133,11 +135,11 @@ fun IdolFilterSheet(
                 }
 
                 ImasListSection(
-                    title = "並び順",
-                    footer = if (sortOrder.keepsBrandGrouping) null else "ブランドの区切りを外して通しで並べます"
+                    title = L10n.Components.historyFieldSortOrder.resolve(),
+                    footer = if (sortOrder.keepsBrandGrouping) null else L10n.Components.filterNoBrandGroups.resolve()
                 ) {
                     ImasMenuRow(
-                        title = "並び順",
+                        title = L10n.Components.historyFieldSortOrder.resolve(),
                         options = IdolSortOrder.entries,
                         selection = sortOrder,
                         onSelect = {
@@ -156,7 +158,7 @@ fun IdolFilterSheet(
                     )
                 }
 
-                ImasListSection(title = "ブランド") {
+                ImasListSection(title = L10n.Design.guessBrand.resolve()) {
                     ImasBrandPicker(
                         brands = brands,
                         includesAll = false,
@@ -167,9 +169,9 @@ fun IdolFilterSheet(
                 }
 
                 if (attributesForBrand.isNotEmpty()) {
-                    ImasListSection(title = "属性") {
+                    ImasListSection(title = L10n.Components.filterAttribute.resolve()) {
                         ImasChipFlow(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)) {
-                            ImasFilterChip(label = "全て", selected = attribute == null, onClick = { attribute = null; subAttribute = null })
+                            ImasFilterChip(label = L10n.Components.all.resolve(), selected = attribute == null, onClick = { attribute = null; subAttribute = null })
                             attributesForBrand.forEach { option ->
                                 ImasFilterChip(
                                     label = option.label,
@@ -181,7 +183,7 @@ fun IdolFilterSheet(
                         }
                         if (subAttributesForAttribute.isNotEmpty()) {
                             ImasChipFlow(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)) {
-                                ImasFilterChip(label = "全て", selected = subAttribute == null, onClick = { subAttribute = null })
+                                ImasFilterChip(label = L10n.Components.all.resolve(), selected = subAttribute == null, onClick = { subAttribute = null })
                                 subAttributesForAttribute.forEach { option ->
                                     ImasFilterChip(label = option.label, selected = subAttribute == option.value, onClick = { subAttribute = option.value })
                                 }
@@ -190,10 +192,10 @@ fun IdolFilterSheet(
                     }
                 }
 
-                ImasListSection(title = "マイマーク") {
-                    ImasToggleRow(title = "担当のみ", isOn = requireMyPick, onCheckedChange = { requireMyPick = it })
-                    ImasToggleRow(title = "お気に入りのみ", isOn = requireFavorite, onCheckedChange = { requireFavorite = it })
-                    ImasToggleRow(title = "メモがあるアイドルのみ", isOn = requireNote, onCheckedChange = { requireNote = it })
+                ImasListSection(title = L10n.Songs.filterMyMarks.resolve()) {
+                    ImasToggleRow(title = L10n.Components.filterMyPickOnly.resolve(), isOn = requireMyPick, onCheckedChange = { requireMyPick = it })
+                    ImasToggleRow(title = L10n.Songs.filterFavoriteOnly.resolve(), isOn = requireFavorite, onCheckedChange = { requireFavorite = it })
+                    ImasToggleRow(title = L10n.Components.filterIdolNoteOnly.resolve(), isOn = requireNote, onCheckedChange = { requireNote = it })
                 }
             }
         }

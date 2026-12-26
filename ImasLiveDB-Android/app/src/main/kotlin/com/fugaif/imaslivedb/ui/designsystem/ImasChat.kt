@@ -17,6 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
@@ -40,6 +43,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
@@ -52,6 +56,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import android.graphics.Bitmap
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -136,7 +143,7 @@ fun ImasChatGeneratedImage(image: Bitmap, onShare: () -> Unit, modifier: Modifie
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         Image(
             bitmap = image.asImageBitmap(),
-            contentDescription = "描いてもらった画像",
+            contentDescription = L10n.Design.chatGeneratedImageA11y.resolve(),
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .widthIn(max = 320.dp)
@@ -145,7 +152,7 @@ fun ImasChatGeneratedImage(image: Bitmap, onShare: () -> Unit, modifier: Modifie
                 .border(BorderStroke(1.dp, DS.line), RoundedCornerShape(12.dp)),
         )
         ImasButton(
-            title = "保存・共有",
+            title = L10n.Design.chatSaveShare.resolve(),
             onClick = onShare,
             icon = Icons.Filled.Share,
             role = ImasButtonRole.PLAIN,
@@ -165,7 +172,7 @@ fun ImasChatThumbnail(
     Box(modifier.size(side)) {
         Image(
             bitmap = image.asImageBitmap(),
-            contentDescription = "添えた画像",
+            contentDescription = L10n.Design.chatAttachedImageA11y.resolve(),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(side)
@@ -179,7 +186,7 @@ fun ImasChatThumbnail(
                     .offset(x = 6.dp, y = (-6).dp)
                     .size(20.dp)
                     .background(DS.sys, CircleShape)
-                    .semantics { contentDescription = "画像を外す" }
+                    .semantics { contentDescription = L10n.Design.chatRemoveImageA11y.text() }
                     .clickable(onClick = onRemove),
                 contentAlignment = Alignment.Center,
             ) {
@@ -196,7 +203,7 @@ class ImasChatAccessoryItem(val title: String, val onClick: () -> Unit)
 @Composable
 fun ImasChatAccessoryMenu(
     items: List<ImasChatAccessoryItem>,
-    contentDescription: String = "画像を添える",
+    contentDescription: String = L10n.Assistant.attachA11y.resolve(),
     enabled: Boolean = true,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -284,7 +291,7 @@ fun ImasChatComposer(
                     .size(40.dp)
                     .alpha(if (enabled) 1f else 0.35f)
                     .background(DS.sys, RoundedCornerShape(10.dp))
-                    .semantics { contentDescription = if (isRunning) "止める" else "送る" }
+                    .semantics { contentDescription = if (isRunning) L10n.Design.chatStopA11y.text() else L10n.Design.chatSendA11y.text() }
                     .clickable(enabled = enabled) {
                         if (isRunning) {
                             onStop()
@@ -299,5 +306,68 @@ fun ImasChatComposer(
                 Icon(if (isRunning) Icons.Filled.Stop else Icons.Filled.ArrowUpward, contentDescription = null, tint = DS.onSys)
             }
         }
+    }
+}
+
+/** 済んだ手順の一行 ([ImasChatThinking] の済んだ版)。✓ + 一言。 */
+@Composable
+fun ImasChatStepDone(label: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
+    ) {
+        Icon(Icons.Filled.Check, contentDescription = null, tint = DS.ink3, modifier = Modifier.size(16.dp))
+        ImasText(label, role = ImasTextRole.NOTE, color = DS.ink3, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** 返事の主の小さな印 (「✦ ChatGPT」)。[detail] は後ろに添える小さな字 (「・シリーズの 21 曲から選びました」)。 */
+@Composable
+fun ImasChatSender(name: String, modifier: Modifier = Modifier, detail: String? = null) {
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
+    ) {
+        Box(Modifier.size(22.dp).background(DS.sys, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = DS.onSys, modifier = Modifier.size(13.dp))
+        }
+        ImasText(name, role = ImasTextRole.SECTION_LABEL, color = DS.ink2, maxLines = 1)
+        if (!detail.isNullOrEmpty()) {
+            ImasText("・ $detail", role = ImasTextRole.META, color = DS.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        }
+    }
+}
+
+/**
+ * 利用者の発言に添えた、渡した条件の小さな札 (押せない)。[matched] = 札にできた (実線)、
+ * false = 札にできなかった語 (点線)。
+ */
+@Composable
+fun ImasChatContextChip(text: String, matched: Boolean, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(6.dp)
+    val ink3 = DS.ink3
+    Row(
+        modifier
+            .then(
+                if (matched) {
+                    Modifier.background(DS.fill, shape)
+                } else {
+                    Modifier.drawBehind {
+                        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                            width = 1.dp.toPx(),
+                            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
+                        )
+                        drawRoundRect(color = ink3, cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()), style = stroke)
+                    }
+                },
+            )
+            .padding(horizontal = DS.sp3, vertical = DS.sp2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DS.sp2),
+    ) {
+        Icon(Icons.Outlined.Sell, contentDescription = null, tint = if (matched) DS.ink2 else ink3, modifier = Modifier.size(12.dp))
+        ImasText(text, role = ImasTextRole.META, color = if (matched) DS.ink2 else ink3, maxLines = 1)
     }
 }

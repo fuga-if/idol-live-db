@@ -61,7 +61,7 @@ struct TagDetailView: View {
                 // 付いた曲セクション
                 Section {
                     ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
-                        $0.label(ranking: "付いた曲 \(votes.count)")
+                        $0.label(ranking: String(localized: L10n.Tags.detailTabSongs(n: votes.count)))
                     }
                     .imasArticleRow()
                 }
@@ -70,7 +70,7 @@ struct TagDetailView: View {
                     ArticleSections(model: article, title: detail.tag.name, navigate: { go($0) })
                 } else if !votes.isEmpty {
                     // 「このタグが一番多く付いた曲」ランキング (票数降順)。順位バッジ + 票数。
-                    ImasListSection("「\(detail.tag.name)」な曲ランキング（\(votes.count)曲）") {
+                    ImasListSection(String(localized: L10n.Tags.detailRankingSongs(tag: detail.tag.name, n: votes.count))) {
                         ForEach(Array(votes.enumerated()), id: \.element.targetId) { idx, entry in
                             songRankRow(entry: entry, rank: idx + 1)
                         }
@@ -78,7 +78,7 @@ struct TagDetailView: View {
                     }
                 } else {
                     Section {
-                        ImasEmptyState(systemImage: "tag", title: "まだこのタグが付いた曲はありません")
+                        ImasEmptyState(systemImage: "tag", title: String(localized: L10n.Tags.detailEmptySongs))
                             .listRowBackground(DS.surface)
                             .listRowSeparatorTint(DS.sep)
                         attachRow
@@ -93,7 +93,7 @@ struct TagDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ImasToolbarButton(systemImage: "plus", label: "曲に付ける") { openAttachPicker() }
+                ImasToolbarButton(systemImage: "plus", label: String(localized: L10n.Tags.detailAttachSong)) { openAttachPicker() }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -103,19 +103,19 @@ struct TagDetailView: View {
                         AppAnalytics.tap("tag_detail.edit")
                         showEditSheet = true
                     } label: {
-                        Label("タグの説明を編集", systemImage: "pencil")
+                        Label(String(localized: L10n.Tags.detailEdit), systemImage: "pencil")
                     }
                     Button {
                         AppAnalytics.tap("tag_detail.history")
                         showHistoryView = true
                     } label: {
-                        Label("タグの説明の編集履歴", systemImage: "clock.arrow.circlepath")
+                        Label(String(localized: L10n.Tags.detailHistory), systemImage: "clock.arrow.circlepath")
                     }
                     Button(role: .destructive) {
                         AppAnalytics.tap("tag_detail.report")
                         showReportAlert = true
                     } label: {
-                        Label("不適切なタグを通報", systemImage: "flag")
+                        Label(String(localized: L10n.Tags.detailReport), systemImage: "flag")
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -132,7 +132,7 @@ struct TagDetailView: View {
             }
         }
         .sheet(isPresented: $showAttachPicker) {
-            SongSearchPickerView(title: "タグを付ける") { songs in
+            SongSearchPickerView(title: String(localized: L10n.Tags.attachTitle)) { songs in
                 for song in songs { songCache[song.id] = song }
                 Task { await attachTo(songs.map(\.id)) }
             }
@@ -148,20 +148,20 @@ struct TagDetailView: View {
             DetailSheetView(destination: dest)
                 .environment(database)
         }
-        .alert("タグを通報", isPresented: $showReportAlert) {
-            Button("通報する", role: .destructive) {
+        .alert(String(localized: L10n.Tags.reportTitle), isPresented: $showReportAlert) {
+            Button(String(localized: L10n.Tags.reportAction), role: .destructive) {
                 Task { await reportTag() }
             }
-            Button("キャンセル", role: .cancel) {}
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
         } message: {
-            Text("不適切なコンテンツとして通報します")
+            Text(String(localized: L10n.Tags.reportMessage))
         }
-        .alert("通報しました", isPresented: $reportSuccessAlert) {
+        .alert(String(localized: L10n.Tags.reportDoneTitle), isPresented: $reportSuccessAlert) {
             Button("OK") {}
         } message: {
-            Text("ご報告ありがとうございます。内容を確認します。")
+            Text(String(localized: L10n.Tags.reportDoneMessage))
         }
-        .alert("通報エラー", isPresented: Binding(
+        .alert(String(localized: L10n.Tags.reportErrorTitle), isPresented: Binding(
             get: { alertError != nil },
             set: { if !$0 { alertError = nil } }
         )) {
@@ -169,9 +169,9 @@ struct TagDetailView: View {
         } message: {
             if let err = alertError {
                 if case .rateLimited = err {
-                    Text("本日通報上限です。明日また試してください。")
+                    Text(String(localized: L10n.Tags.reportErrorLimit))
                 } else {
-                    Text(err.errorDescription ?? "エラーが発生しました")
+                    Text(err.errorDescription ?? String(localized: L10n.Tags.reportErrorUnknown))
                 }
             }
         }
@@ -197,7 +197,7 @@ struct TagDetailView: View {
 
     /// ランキングの末尾の「曲を探して付ける」。
     private var attachRow: some View {
-        ImasActionRow(title: "曲を探して付ける", systemImage: "plus") { openAttachPicker() }
+        ImasActionRow(title: String(localized: L10n.Tags.detailFindSong), systemImage: "plus") { openAttachPicker() }
             .listRowBackground(DS.surface)
             .listRowSeparatorTint(DS.sep)
     }
@@ -252,7 +252,7 @@ struct TagDetailView: View {
                 ImasRankBadge(rank: rank)
                 ImasSongRow(song: song, subtitle: song.singerLine, trailing: .custom(AnyView(
                     HStack(spacing: DS.Space.gap) {
-                        ImasMetric(value: "\(entry.voteCount)", unit: "票", size: .medium)
+                        ImasMetric(value: "\(entry.voteCount)", unit: String(localized: L10n.Tags.unitVotes), size: .medium)
                         ImasRowChevron()
                     }
                 )))
@@ -264,7 +264,7 @@ struct TagDetailView: View {
         } else {
             HStack(spacing: DS.Space.gapTight) {
                 ImasRankBadge(rank: rank)
-                ImasRow(title: entry.targetId, trailing: .metric("\(entry.voteCount)", unit: "票"), emphasis: .dimmed)
+                ImasRow(title: entry.targetId, trailing: .metric("\(entry.voteCount)", unit: String(localized: L10n.Tags.unitVotes)), emphasis: .dimmed)
             }
         }
     }

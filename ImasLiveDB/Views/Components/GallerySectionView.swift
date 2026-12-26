@@ -10,7 +10,7 @@ struct GallerySectionView: View {
     let kind: GalleryKind
     let entityId: String
     /// 空状態メッセージに使う呼称 (例: "アイコン")。
-    var entityLabel: String = "アイコン"
+    var entityLabel: String = String(localized: L10n.Idols.galleryPrimaryBadge)
     /// ギャラリー変更後の追加の後始末 (ウィジェットへの反映など)。
     var onChange: () -> Void = {}
 
@@ -25,10 +25,10 @@ struct GallerySectionView: View {
         let urls = imageService.imageURLs(for: entityId, kind: kind)
         VStack(alignment: .leading, spacing: DS.sp3) {
             HStack {
-                ImasSectionHeader(title: "ギャラリー", count: urls.isEmpty ? nil : "\(urls.count)", tight: true)
+                ImasSectionHeader(title: String(localized: L10n.Idols.galleryHeader), count: urls.isEmpty ? nil : "\(urls.count)", tight: true)
                 Spacer()
                 PhotosPicker(selection: $galleryPicks, maxSelectionCount: 10, matching: .images) {
-                    Label("追加", systemImage: "plus")
+                    Label(L10n.Idols.galleryActionAdd, systemImage: "plus")
                         .font(.imasSubhead.weight(.medium))
                 }
             }
@@ -36,15 +36,15 @@ struct GallerySectionView: View {
 
             if urls.isEmpty {
                 ImasNote(showsSlideshowToggle
-                         ? "画像を追加すると、先頭の1枚が\(entityLabel)になります。ホーム画面ウィジェットにも使えます。"
-                         : "画像を追加すると、先頭の1枚が\(entityLabel)になります。")
+                         ? String(localized: L10n.Idols.galleryEmptyHintWidgetLabel(label: entityLabel))
+                         : String(localized: L10n.Idols.galleryEmptyHintLabel(label: entityLabel)))
                     .padding(.horizontal, DS.sp5)
             } else {
                 galleryGrid(urls: urls)
 
                 ImasNote(showsSlideshowToggle
-                         ? "長押しで\(entityLabel)設定・ウィジェットのスライドショー対象を切り替えられます。"
-                         : "長押しで\(entityLabel)に設定・削除できます。")
+                         ? String(localized: L10n.Idols.galleryLongPressHintWidgetLabel(label: entityLabel))
+                         : String(localized: L10n.Idols.galleryLongPressHintLabel(label: entityLabel)))
                     .padding(.horizontal, DS.sp5)
             }
         }
@@ -111,7 +111,7 @@ struct GallerySectionView: View {
             }
             .overlay(alignment: .bottomTrailing) {
                 if showsSlideshowToggle && !inSlideshow {
-                    ImasMediaBadge(systemImage: "play.slash.fill", accessibilityLabel: "スライドショー対象外")
+                    ImasMediaBadge(systemImage: "play.slash.fill", accessibilityLabel: String(localized: L10n.Idols.gallerySlideshowExcludedA11y))
                 }
             }
             .contextMenu {
@@ -120,7 +120,7 @@ struct GallerySectionView: View {
                         imageService.setPrimary(url, for: entityId, kind: kind)
                         onChange()
                     } label: {
-                        Label("\(entityLabel)にする", systemImage: "star")
+                        Label(L10n.Idols.galleryActionSetPrimaryLabel(label: entityLabel), systemImage: "star")
                     }
                 }
                 if showsSlideshowToggle {
@@ -128,7 +128,7 @@ struct GallerySectionView: View {
                         imageService.setInSlideshow(!inSlideshow, url: url, for: entityId)
                         onChange()
                     } label: {
-                        Label(inSlideshow ? "スライドショーから外す" : "スライドショーに入れる",
+                        Label(inSlideshow ? L10n.Idols.gallerySlideshowRemove : L10n.Idols.gallerySlideshowAdd,
                               systemImage: inSlideshow ? "play.slash" : "play.rectangle")
                     }
                 }
@@ -138,7 +138,7 @@ struct GallerySectionView: View {
                         onChange()
                     }
                 } label: {
-                    Label("削除", systemImage: "trash")
+                    Label(L10n.Idols.galleryActionDelete, systemImage: "trash")
                 }
             }
     }

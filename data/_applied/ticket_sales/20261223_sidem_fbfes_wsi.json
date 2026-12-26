@@ -1,0 +1,52 @@
+{
+ "title": "SideM F＠NTASTIC BATTLE FES ～Wanna step in～ 長野 一般2次・当日券、幕張 一般発売",
+ "author": "claude (daily-data-crawl 2026-12-23)",
+ "source": "https://idolmaster-official.jp/news/01_20672",
+ "ticket_sales": [
+  {
+   "event_id": "ev_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~",
+   "show_ids": [
+    "sh_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~_6"
+   ],
+   "kind": "first_come",
+   "name": "一般発売2次(長野公演)",
+   "starts_at": "2026-12-22 18:00",
+   "ends_at": "2026-12-26 23:00",
+   "url": "https://asobiticket2.asobistore.jp/receptions/b05b1189-3a0d-4f5c-9f31-177ffc2c3e3a",
+   "note": "2026年12月27日夜公演のみ(ほかの長野3公演は完売)。SP席・S席は完売。お一人様1公演につき4枚まで。予定枚数に達し次第終了。支払いはクレジットカードのみ。",
+   "source_url": "https://idolmaster-official.jp/news/01_20672",
+   "sort_order": 11
+  },
+  {
+   "event_id": "ev_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~",
+   "show_ids": [
+    "sh_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~_6"
+   ],
+   "kind": "same_day",
+   "name": "当日券(長野公演)",
+   "starts_at": "2026-12-27 00:00",
+   "ends_at": "2026-12-27 18:00",
+   "url": "https://asobiticket2.asobistore.jp/receptions/8a173361-16e9-46ca-8ef5-c80368f203b9",
+   "note": "2026年12月27日夜公演のみ。WEB販売のみで会場販売なし。お一人様1枚まで。一般発売2次で完売した場合は取り扱いなし。支払いはクレジットカードのみ。",
+   "source_url": "https://idolmaster-official.jp/news/01_20672",
+   "sort_order": 12
+  },
+  {
+   "event_id": "ev_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~",
+   "show_ids": [
+    "sh_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~_3",
+    "sh_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~_7",
+    "sh_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~_4",
+    "sh_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~_8"
+   ],
+   "kind": "first_come",
+   "name": "一般発売(S席・A席)(幕張公演)",
+   "starts_at": "2026-12-24 12:00",
+   "ends_at": "2027-01-16 23:59",
+   "url": "https://asobiticket2.asobistore.jp/receptions/28ea7585-d2a9-47fd-92be-8ccce514e772",
+   "note": "お一人様1公演につき4枚まで（複数公演申込可）。予定枚数に達し次第終了。",
+   "source_url": "https://idolmaster-official.jp/news/01_20672",
+   "sort_order": 9
+  }
+ ]
+}

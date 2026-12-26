@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.hexToColor
@@ -162,7 +164,7 @@ private fun Values(item: ImasLookItemSpec, onSelect: ((ImasLookItemSpec, String)
 private fun Tag(value: String, onClick: () -> Unit) {
     Row(
         Modifier
-            .imasPress(onClickLabel = "${value}のアイドル", onClick = onClick)
+            .imasPress(onClickLabel = L10n.Design.lookIdolsA11y(value = value).resolve(), onClick = onClick)
             .border(1.5.dp, DS.ink, RoundedCornerShape(DS.rTag / 2))
             .padding(horizontal = DS.sp3 - 1.dp, vertical = DS.sp1),
         verticalAlignment = Alignment.CenterVertically,

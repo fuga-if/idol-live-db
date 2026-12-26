@@ -31,6 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.model.Expense
 import com.fugaif.imaslivedb.data.repository.LedgerShowOption
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
@@ -103,7 +106,7 @@ fun ExpenseEditorSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
             ImasSheetToolbar(
                 ImasSheetToolbarKind.Edit(canSave = validation == null, onCancel = onDismiss, onSave = { save() }),
-                title = if (expense == null) "支出を足す" else "支出を直す"
+                title = if (expense == null) L10n.Ledger.editTitleNew.resolve() else L10n.Ledger.editTitle.resolve()
             )
 
             Column(
@@ -111,7 +114,7 @@ fun ExpenseEditorSheet(
                 verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
             ) {
                 ImasFormCard {
-                    ImasFormAmount(label = "金額", imprint = "AMOUNT", icon = Icons.Filled.AttachMoney, amount = amount, onAmountChange = { amount = it })
+                    ImasFormAmount(label = L10n.Ledger.editAmount.resolve(), imprint = "AMOUNT", icon = Icons.Filled.AttachMoney, amount = amount, onAmountChange = { amount = it })
                 }
                 // 開いた直後 (まだ何も打っていない) は叱らない。iOS も金額が入ってから出す。
                 if (amount != null && (validation == ExpenseInputError.NOT_POSITIVE || validation == ExpenseInputError.TOO_LARGE)) {
@@ -119,13 +122,13 @@ fun ExpenseEditorSheet(
                 }
 
                 ImasFormCard {
-                    ImasFormField(label = "費目", imprint = "CATEGORY") {
+                    ImasFormField(label = L10n.Ledger.editCategory.resolve(), imprint = "CATEGORY") {
                         CategoryGrid(selected = category, onSelect = { category = it })
                     }
                 }
 
                 ImasFormCard {
-                    ImasFormField(label = "日付", imprint = "DATE") {
+                    ImasFormField(label = L10n.Ledger.editDate.resolve(), imprint = "DATE") {
                         Row(
                             Modifier.fillMaxWidth().imasRowPress(onClick = { showDatePicker = true }),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -138,9 +141,9 @@ fun ExpenseEditorSheet(
                 }
 
                 ImasFormCard {
-                    ImasFormField(label = "公演", imprint = "SHOW") {
+                    ImasFormField(label = L10n.Ledger.editShow.resolve(), imprint = "SHOW") {
                         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-                            val label = showOptions.firstOrNull { it.id == showId }?.label ?: "公演に紐づけない"
+                            val label = showOptions.firstOrNull { it.id == showId }?.label ?: L10n.Ledger.showNone.resolve()
                             Row(
                                 Modifier.fillMaxWidth().imasRowPress(onClick = { showShowPicker = true }),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -152,10 +155,10 @@ fun ExpenseEditorSheet(
                         }
                     }
                 }
-                ImasNote("紐づけると「この遠征でいくら使ったか」が出ます。課金やグッズの通販は紐づけなくて構いません。")
+                ImasNote(L10n.Ledger.editLinkNote.resolve())
 
                 ImasFormCard {
-                    ImasFormTextArea(label = "メモ", imprint = "NOTE", text = note, onTextChange = { note = it }, prompt = "任意")
+                    ImasFormTextArea(label = L10n.Ledger.editMemo.resolve(), imprint = "NOTE", text = note, onTextChange = { note = it }, prompt = L10n.Common.optional.resolve())
                 }
             }
         }
@@ -174,9 +177,9 @@ fun ExpenseEditorSheet(
                         dateText = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).format(DATE_FORMAT)
                     }
                     showDatePicker = false
-                }) { Text("決定") }
+                }) { Text(L10n.Components.pickerCommit.resolve()) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("キャンセル") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(L10n.Common.actionCancel.resolve()) } }
         ) { DatePicker(state = pickerState) }
     }
 
@@ -211,9 +214,9 @@ private fun CategoryGrid(selected: ExpenseCategory, onSelect: (ExpenseCategory) 
 }
 
 private fun message(error: ExpenseInputError?): String = when (error) {
-    ExpenseInputError.BAD_DATE -> "日付を選んでください"
-    ExpenseInputError.NOT_POSITIVE -> "金額を入れてください"
-    ExpenseInputError.TOO_LARGE -> "桁が多すぎます (1 億円未満)"
+    ExpenseInputError.BAD_DATE -> L10n.Ledger.editErrorDate.text()
+    ExpenseInputError.NOT_POSITIVE -> L10n.Ledger.editErrorAmount.text()
+    ExpenseInputError.TOO_LARGE -> L10n.Ledger.editErrorTooLarge.text()
     null -> ""
 }
 
@@ -233,20 +236,20 @@ internal fun LedgerShowPickerSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = DS.bg) {
         Column(Modifier.fillMaxWidth()) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "公演を選ぶ")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Ledger.showPick.resolve())
             OutlinedTextField(
-                value = query, onValueChange = { query = it }, placeholder = { Text("公演を探す") },
+                value = query, onValueChange = { query = it }, placeholder = { Text(L10n.Ledger.showSearch.resolve()) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
             )
             LazyColumn(Modifier.padding(bottom = DS.Space.section)) {
                 item {
                     ImasListSection {
-                        ImasActionRow(title = "公演に紐づけない", icon = Icons.Filled.Close, onClick = { onPick(null) })
+                        ImasActionRow(title = L10n.Ledger.showNone.resolve(), icon = Icons.Filled.Close, onClick = { onPick(null) })
                         if (options.isEmpty()) {
                             ImasEmptyState(
                                 icon = Icons.Filled.Mic,
-                                title = "参加した公演がありません。ライブに「参加」を付けると、ここに並びます。"
+                                title = L10n.Ledger.showEmptyCombined.resolve()
                             )
                         }
                         shown.forEach { option ->

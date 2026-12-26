@@ -28,13 +28,13 @@ enum PrepDJRunner {
             try store.prepDjRequest(showId: showId, order: order, todayKey: today)
         }.value
         guard let request else {
-            throw ChatGPTPlanTaskRunner.RunnerError(message: "この公演の流れは組めません")
+            throw ChatGPTPlanTaskRunner.RunnerError(message: String(localized: L10n.Errors.chatgptDjUnavailable))
         }
         return try await ChatGPTPlanTaskRunner.run(request: request, onProgress: onProgress) { input, items, text in
             let step = try store.prepDjStep(showId: showId, input: input, outputItems: items, text: text, todayKey: today)
             if !step.nextInput.isEmpty { return .next(step.nextInput) }
             if let plan = step.plan { return .finished(plan) }
-            throw ChatGPTPlanTaskRunner.RunnerError(message: step.failureMessage ?? "うまく組めませんでした")
+            throw ChatGPTPlanTaskRunner.RunnerError(message: step.failureMessage ?? String(localized: L10n.Errors.chatgptDjFailed))
         }
     }
 }

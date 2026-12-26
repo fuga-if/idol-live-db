@@ -63,7 +63,7 @@ enum AssistantRunner {
         try Task.checkCancellation()
         // 縮められなかった画像を黙って落とさない (画像だけの発言だと、別の理由の文言が出てしまう)。
         guard encoded.count == images.count else {
-            throw ChatGPTPlanTaskRunner.RunnerError(message: "画像を読み込めませんでした。別の画像で試してください")
+            throw ChatGPTPlanTaskRunner.RunnerError(message: String(localized: L10n.Errors.chatgptImageRetry))
         }
         // 端末の側の事情 (足す先のプレイリスト・習熟度の段階の名前) を射影して渡す。決めるのはコア。
         let playlists = try await AppContainer.shared.playlists.summaries()
@@ -71,7 +71,7 @@ enum AssistantRunner {
         let device = AiDeviceContext(playlists: playlists, masteryLabels: UserMarkService.shared.scale.labels,
                                      records: try await userRecords())
         guard let request = assistantRequest(history: history, order: order, imagesBase64: encoded, todayKey: today, device: device) else {
-            throw ChatGPTPlanTaskRunner.RunnerError(message: "会話が長くなりました。新しい会話を始めてください")
+            throw ChatGPTPlanTaskRunner.RunnerError(message: String(localized: L10n.Errors.chatgptTooLong))
         }
         let store = try await AppContainer.shared.coreSnapshot.loadedStore()
         let generated = GeneratedImages()

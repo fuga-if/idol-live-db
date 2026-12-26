@@ -11,14 +11,14 @@ struct SortMakerShareSheet: View {
     @State private var isLoadingArtwork = true
 
     var body: some View {
-        ShareCardSheet(title: "結果をシェア", screenName: "sort_maker_share") {
+        ShareCardSheet(title: String(localized: L10n.Sortmaker.resultShare), screenName: "sort_maker_share") {
             VStack(spacing: DS.sp4) {
                 ShareCardActionPane(card: { size in
                     SortMakerShareCard(subject: subject, scopeLabel: scopeLabel, rows: rows,
                                        artworks: artworks, size: size)
                 }, isPreparingCard: isLoadingArtwork)
 
-                ImasButton(title: "テキストでシェア", systemImage: "text.alignleft", role: .secondary, size: .medium) {
+                ImasButton(title: String(localized: L10n.Sortmaker.shareText), systemImage: "text.alignleft", role: .secondary, size: .medium) {
                     AppAnalytics.tap("sort_maker.share_text")
                     SystemShare.present(items: [shareText])
                 }
@@ -40,7 +40,7 @@ struct SortMakerShareSheet: View {
 
     /// 文面はコアが組む (順位の書き方・件数の上限・ハッシュタグ)。
     private var shareText: String {
-        sortMakerShareText(title: subject.title, scopeLabel: scopeLabel,
+        sortMakerShareText(title: subject.shareTitle, scopeLabel: scopeLabel,
                            rows: rows.map { SortMakerShareRow(rank: UInt32($0.rank), name: $0.item.title) })
     }
 }

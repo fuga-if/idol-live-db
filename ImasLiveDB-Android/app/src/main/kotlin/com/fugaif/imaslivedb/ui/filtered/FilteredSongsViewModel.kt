@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.filtered
 
+import com.fugaif.imaslivedb.data.core.creatorDisplayName
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -8,6 +9,8 @@ import com.fugaif.imaslivedb.data.model.SongSearchFilter
 import com.fugaif.imaslivedb.data.model.SongWithArtists
 import com.fugaif.imaslivedb.data.repository.SongWithRoles
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.songs.songTypeLabel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,7 +56,7 @@ class FilteredSongsViewModel(
             SongFilterKind.CREATOR -> {
                 val withRoles = songs.fetchSongsByCreator(value)
                 emit(
-                    title = "${value}が関わった楽曲",
+                    title = L10n.Models.filterTitleSongsCreator(name = creatorDisplayName(value)).text(),
                     songs = withRoles.map { SongWithArtists(it.song, it.song.singerLabel ?: "") },
                     roles = withRoles.associate { it.song.id to it.rolesLabel }
                 )
@@ -61,11 +64,11 @@ class FilteredSongsViewModel(
             SongFilterKind.BRAND -> {
                 // 表示名が引けないブランド (同期前・未知 id) でも一覧そのものは出す。
                 val label = idols.fetchBrand(value)?.shortName ?: value
-                emit(title = "${label}の楽曲", songs = songs.fetchSongs(brandCriterionFilter()))
+                emit(title = L10n.Models.filterTitleSongs(label = label).text(), songs = songs.fetchSongs(brandCriterionFilter()))
             }
             SongFilterKind.SONG_TYPE -> {
                 emit(
-                    title = "${songTypeLabel(value)}の楽曲",
+                    title = L10n.Models.filterTitleSongs(label = songTypeLabel(value)).text(),
                     songs = songs.fetchSongs(SongSearchFilter(songType = value, excludeLiveOnly = false))
                 )
             }
@@ -78,7 +81,7 @@ class FilteredSongsViewModel(
             SongFilterKind.CD_SERIES -> emit(title = value, songs = songs.fetchSongsByCdSeries(value))
             SongFilterKind.SERIES_GROUP -> emit(title = value, songs = songs.fetchSongsBySeriesGroup(value))
             SongFilterKind.RELEASE_YEAR ->
-                emit(title = "${value}年リリースの楽曲", songs = songs.fetchSongsByReleaseYear(value))
+                emit(title = L10n.Models.filterTitleSongsYear(year = value).text(), songs = songs.fetchSongsByReleaseYear(value))
             // 未知の kind は空一覧。落とさないのは、ルートを増やした側の取りこぼしが
             // クラッシュではなく「0曲」として見えた方が直しやすいため。
             else -> emit(title = fallbackTitle(), songs = emptyList())

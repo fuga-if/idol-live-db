@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/widget.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- widget.next_live.days_left: 次のライブまでの残り -->
+    <string name="widget_next_live_days_left">あと%1$d日</string>
+    <!-- widget.next_live.empty: 次のライブが無いとき -->
+    <string name="widget_next_live_empty">次のライブ情報なし</string>
+    <!-- widget.next_live.title: 次のライブのウィジェットの名前と見出し -->
+    <string name="widget_next_live_title">次のライブ</string>
+    <!-- widget.next_live.today_short: 次のライブまでの残り (当日。Android) -->
+    <string name="widget_next_live_today_short">今日</string>
+    <!-- widget.oshi.add_image: 担当の画像のウィジェットに画像が無いとき -->
+    <string name="widget_oshi_add_image">アプリで画像を追加</string>
+    <!-- widget.oshi.add_image_hint: 担当の画像のウィジェットに画像が無いとき -->
+    <string name="widget_oshi_add_image_hint">アイドル詳細から取り込めます</string>
+    <!-- widget.oshi.configure.empty.message: 担当の画像のウィジェットの設定画面 (Android) -->
+    <string name="widget_oshi_configure_empty_message">アプリのアイドル詳細から画像を取り込むと、ここに並びます。</string>
+    <!-- widget.oshi.configure.empty.title: 担当の画像のウィジェットの設定画面 (Android) -->
+    <string name="widget_oshi_configure_empty_title">表示できるアイドルがいません。</string>
+    <!-- widget.oshi.configure.note: 担当の画像のウィジェットの設定画面 (Android) -->
+    <string name="widget_oshi_configure_note">ウィジェットに出すアイドルを選びます。画像を取り込んであるアイドルが並びます。</string>
+    <!-- widget.oshi.configure.search: 担当の画像のウィジェットの設定画面 (Android) -->
+    <string name="widget_oshi_configure_search">名前・ブランドで絞り込む</string>
+    <!-- widget.oshi.configure.title: 担当の画像のウィジェットの設定画面 (Android) -->
+    <string name="widget_oshi_configure_title">担当を選ぶ</string>
+    <!-- widget.ticket.empty: チケット締切のウィジェットに出すものが無いとき -->
+    <string name="widget_ticket_empty">締切近いチケットなし</string>
+    <!-- widget.ticket.title: チケット締切のウィジェットの名前と見出し -->
+    <string name="widget_ticket_title">チケット締切</string>
+    <!-- widget.today_song.preparing: まだ曲が決まっていないとき -->
+    <string name="widget_today_song_preparing">今日の1曲を準備中</string>
+    <!-- widget.today_song.preparing_hint: 今日の1曲がまだ無いときの説明 -->
+    <string name="widget_today_song_preparing_hint">データの取得が終わると出ます</string>
+    <!-- widget.today_song.title: 今日の1曲のウィジェットの名前と見出し -->
+    <string name="widget_today_song_title">今日の1曲</string>
+</resources>

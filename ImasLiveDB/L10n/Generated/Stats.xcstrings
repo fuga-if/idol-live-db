@@ -1,0 +1,1258 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "stats.activity.cast" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動量 ・ 出演回数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활동량 · 출연 횟수"
+          }
+        }
+      }
+    },
+    "stats.activity.songs" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動量 ・ 披露回数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활동량 · 공연 횟수"
+          }
+        }
+      }
+    },
+    "stats.by_brand" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド別の回収率"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드별 회수율"
+          }
+        }
+      }
+    },
+    "stats.by_brand.footer" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ver違いは原曲にまとめて数えています。バーを押すと未回収の曲が見られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 버전은 원곡에 합쳐서 집계해요. 막대를 누르면 미회수 곡을 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "stats.by_brand.open.a11y" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の未回収曲を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 미회수 곡 보기"
+          }
+        }
+      }
+    },
+    "stats.chance" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この公演で聴けるかも"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 공연에서 들을 수 있을지도"
+          }
+        }
+      }
+    },
+    "stats.chance.prefix" : {
+      "comment" : "このあとに「12」「곡」と続く。その公演の出演者が過去に披露した未回収の曲 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去に披露"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연한 적 있는"
+          }
+        }
+      }
+    },
+    "stats.collection" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの回収率"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 회수율"
+          }
+        }
+      }
+    },
+    "stats.collection.heard" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現地ライブで聴けた曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현장에서 들은 곡"
+          }
+        }
+      }
+    },
+    "stats.collection.performed" : {
+      "comment" : "ライブで歌われたことのある曲 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露済みの曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연된 곡"
+          }
+        }
+      }
+    },
+    "stats.collection.performed_note" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブで披露された曲のうち %1$@%% を回収"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브에서 공연된 곡 중 %1$@%% 회수"
+          }
+        }
+      }
+    },
+    "stats.collection.share" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カードでシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드로 공유"
+          }
+        }
+      }
+    },
+    "stats.heat" : {
+      "comment" : "見出し。人気・急上昇などの順位 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コミュニティの熱量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커뮤니티 열기"
+          }
+        }
+      }
+    },
+    "stats.latest" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新の動き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신 소식"
+          }
+        }
+      }
+    },
+    "stats.latest.badge" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신 공연"
+          }
+        }
+      }
+    },
+    "stats.latest.open_setlist" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 보기"
+          }
+        }
+      }
+    },
+    "stats.latest.setlist_count" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "セトリ %arg曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "세트리스트 %arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stats.ranking.all_brands" : {
+      "comment" : "ブランドで絞らない (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "stats.ranking.empty" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだデータがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 데이터가 없어요"
+          }
+        }
+      }
+    },
+    "stats.ranking.empty_message" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りや再生が増えると、ここにランキングが表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기나 재생이 늘어나면 여기에 랭킹이 표시돼요."
+          }
+        }
+      }
+    },
+    "stats.ranking.failed" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ランキングを取得できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "랭킹을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "stats.ranking.failed_message" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信を確かめてもう一度開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통신 상태를 확인하고 다시 열어 주세요."
+          }
+        }
+      }
+    },
+    "stats.ranking.favorites" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기"
+          }
+        }
+      }
+    },
+    "stats.ranking.full" : {
+      "comment" : "曲を最後まで再生した回数 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フル再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전곡 재생"
+          }
+        }
+      }
+    },
+    "stats.ranking.popular" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人気"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인기"
+          }
+        }
+      }
+    },
+    "stats.ranking.preview" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試聴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 듣기"
+          }
+        }
+      }
+    },
+    "stats.ranking.since" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年%2$@月%3$@日から集計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 %2$@월 %3$@일부터 집계"
+          }
+        }
+      }
+    },
+    "stats.ranking.title" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんなの曲ランキング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두의 곡 랭킹"
+          }
+        }
+      }
+    },
+    "stats.ranking.trending" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "急上昇"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "급상승"
+          }
+        }
+      }
+    },
+    "stats.ranking.unit_week" : {
+      "comment" : "数の単位 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回/今週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회/이번 주"
+          }
+        }
+      }
+    },
+    "stats.scale.brand_songs" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マスタ規模 ・ ブランド別楽曲数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 규모 · 브랜드별 곡 수"
+          }
+        }
+      }
+    },
+    "stats.scope.all" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全体"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "stats.scope.all_brands" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 브랜드"
+          }
+        }
+      }
+    },
+    "stats.scope.my_pick" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当のオリ曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당의 오리지널 곡"
+          }
+        }
+      }
+    },
+    "stats.see_all" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 보기"
+          }
+        }
+      }
+    },
+    "stats.song_count" : {
+      "comment" : "未回収の曲の数 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡"
+          }
+        }
+      }
+    },
+    "stats.title" : {
+      "comment" : "画面の題 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収ダッシュボード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수 대시보드"
+          }
+        }
+      }
+    },
+    "stats.uncollected" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ生で聴けていない曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 라이브에서 듣지 못한 곡"
+          }
+        }
+      }
+    },
+    "stats.uncollected.all_percent" : {
+      "comment" : "回収率 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全曲（%1$@%%）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 곡 (%1$@%%)"
+          }
+        }
+      }
+    },
+    "stats.uncollected.complete" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンプリート！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴플리트!"
+          }
+        }
+      }
+    },
+    "stats.uncollected.complete_message" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにある曲はすべて生で聴けています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기 있는 곡을 모두 라이브에서 들었어요."
+          }
+        }
+      }
+    },
+    "stats.uncollected.complete_my_pick" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当曲はコンプリート！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 곡 컴플리트!"
+          }
+        }
+      }
+    },
+    "stats.uncollected.failed" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未回収曲を読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미회수 곡을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "stats.uncollected.failed_message" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 열어 주세요."
+          }
+        }
+      }
+    },
+    "stats.uncollected.hint_all" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加ライブを記録すると、未回収曲がここに並びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 라이브를 기록하면 미회수 곡이 여기에 나와요."
+          }
+        }
+      }
+    },
+    "stats.uncollected.hint_my_pick" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加ライブを記録すると、担当のオリ曲の回収状況がここに出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 라이브를 기록하면 담당의 오리지널 곡 회수 현황이 여기에 나와요."
+          }
+        }
+      }
+    },
+    "stats.uncollected.my_pick_count" : {
+      "comment" : "担当の曲の回収した数/全部の数 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当 %1$@/%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 %1$@/%2$@"
+          }
+        }
+      }
+    },
+    "stats.uncollected.my_pick_note" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当がその曲の原曲を歌っているものを数えます。ソロVer. などの ver 違いだけで歌っている曲は入りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당이 원곡을 부른 곡만 집계해요. 솔로Ver. 등 다른 버전으로만 부른 곡은 들어가지 않아요."
+          }
+        }
+      }
+    },
+    "stats.uncollected.none" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未回収曲はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미회수 곡이 없어요"
+          }
+        }
+      }
+    },
+    "stats.uncollected.performed" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収できる曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수할 수 있는 곡"
+          }
+        }
+      }
+    },
+    "stats.uncollected.performed_footer" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブで披露されたことのある曲です。披露の多い順。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브에서 공연된 적이 있는 곡이에요. 공연 횟수가 많은 순."
+          }
+        }
+      }
+    },
+    "stats.uncollected.performed_percent" : {
+      "comment" : "回収率 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露済み（%1$@%%）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연된 곡 (%1$@%%)"
+          }
+        }
+      }
+    },
+    "stats.uncollected.title" : {
+      "comment" : "name はブランドの名前など (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の未回収"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 미회수"
+          }
+        }
+      }
+    },
+    "stats.uncollected.title_count" : {
+      "comment" : "name はブランドの名前など (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の未回収 %2$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 미회수 %2$@곡"
+          }
+        }
+      }
+    },
+    "stats.uncollected.unperformed" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ披露されていない曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 공연되지 않은 곡"
+          }
+        }
+      }
+    },
+    "stats.uncollected.unperformed_footer" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リアルライブでまだ一度も披露されていない曲です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오프라인 라이브에서 아직 한 번도 공연되지 않은 곡이에요."
+          }
+        }
+      }
+    },
+    "stats.uncollected.variants_note" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニットVer.・Game Size などの ver 違いは原曲にまとめて数えます。どれか 1 つを生で聴けば回収です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛Ver.·Game Size 등 다른 버전은 원곡에 합쳐서 집계해요. 그중 하나만 라이브에서 들어도 회수로 쳐요."
+          }
+        }
+      }
+    },
+    "stats.unit.glowsticks" : {
+      "comment" : "折ったサイリウムの本数の単位 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개"
+          }
+        }
+      }
+    },
+    "stats.unit.performed" : {
+      "comment" : "披露回数の単位 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回披露"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회 공연"
+          }
+        }
+      }
+    },
+    "stats.unit.shows" : {
+      "comment" : "出演した公演の数の単位 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회"
+          }
+        }
+      }
+    },
+    "stats.unit.songs" : {
+      "comment" : "数の単位 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "stats.unit.times" : {
+      "comment" : "数の単位 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회"
+          }
+        }
+      }
+    },
+    "stats.unperformed" : {
+      "comment" : "一度も披露されていない曲の札 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未披露"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미공연"
+          }
+        }
+      }
+    },
+    "stats.variants" : {
+      "comment" : "ソロVer. など、同じ原曲の別バージョン (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ver違い"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 버전"
+          }
+        }
+      }
+    },
+    "stats.variants_count" : {
+      "comment" : "ソロVer. など、同じ原曲の別バージョンの数 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ver違い %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 버전 %1$@"
+          }
+        }
+      }
+    },
+    "stats.variants_uncollected" : {
+      "comment" : "統計 (回収) の画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg曲・すべて未回収"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡·모두 미회수"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -28,15 +28,15 @@ struct TicketBoardView: View {
                     VStack {
                         ImasEmptyState(
                             systemImage: "ticket",
-                            title: "チケットなし",
-                            message: "受付中・これから受付・結果待ち・見られるアーカイブのいずれもありません"
+                            title: String(localized: L10n.Calendar.ticketEmptyTitle),
+                            message: String(localized: L10n.Calendar.ticketEmptyMessage)
                         )
                         Spacer(minLength: 0)
                     }
                 } else {
                     List {
                         if let board, !board.open.isEmpty {
-                            section(title: "受付中", count: board.open.count) {
+                            section(title: String(localized: L10n.Calendar.ticketOpen), count: board.open.count) {
                                 ForEach(Array(board.open.enumerated()), id: \.element.sale.id) { index, open in
                                     row(
                                         eventId: open.sale.eventId,
@@ -50,7 +50,7 @@ struct TicketBoardView: View {
                             }
                         }
                         if let board, !board.upcoming.isEmpty {
-                            section(title: "これから受付", count: board.upcoming.count) {
+                            section(title: String(localized: L10n.Calendar.ticketUpcoming), count: board.upcoming.count) {
                                 ForEach(Array(board.upcoming.enumerated()), id: \.element.saleIds) { index, sale in
                                     row(
                                         eventId: sale.sale.eventId,
@@ -64,7 +64,7 @@ struct TicketBoardView: View {
                             }
                         }
                         if let board, !board.awaiting.isEmpty {
-                            section(title: "結果待ち", count: board.awaiting.count) {
+                            section(title: String(localized: L10n.Calendar.ticketAwaiting), count: board.awaiting.count) {
                                 ForEach(Array(board.awaiting.enumerated()), id: \.element.saleIds) { index, sale in
                                     row(
                                         eventId: sale.sale.eventId,
@@ -78,7 +78,7 @@ struct TicketBoardView: View {
                             }
                         }
                         if let board, !board.archives.isEmpty {
-                            section(title: "見られるアーカイブ", count: board.archives.count) {
+                            section(title: String(localized: L10n.Calendar.ticketArchives), count: board.archives.count) {
                                 ForEach(Array(board.archives.enumerated()), id: \.element.showIds) { index, archive in
                                     row(
                                         eventId: archive.eventId,
@@ -100,7 +100,7 @@ struct TicketBoardView: View {
                 }
             }
             .background(DS.bg)
-            .navigationTitle("チケット")
+            .navigationTitle(String(localized: L10n.Calendar.ticketTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .sheet(item: $sheetDestination) { dest in
@@ -121,7 +121,7 @@ struct TicketBoardView: View {
 
     @ViewBuilder
     private func section<Content: View>(title: String, count: Int, @ViewBuilder content: () -> Content) -> some View {
-        ImasSection(title, count: "\(count)件", style: .small) {
+        ImasSection(title, count: String(localized: L10n.Calendar.count(count: count)), style: .small) {
             ImasCardList {
                 content()
             }

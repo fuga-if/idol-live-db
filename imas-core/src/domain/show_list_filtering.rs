@@ -156,6 +156,7 @@ fn events_of_brand(snap: &Snapshot, brand_id: &str) -> HashSet<u32> {
         venue: String::new(),
         venue_event_ids: Vec::new(),
         exclude_broadcast: false,
+        search_event_ids: None,
     };
     filter_event_indices(&items, &criteria).into_iter().collect()
 }

@@ -45,8 +45,8 @@ struct TabBarSettingsView: View {
 
     var body: some View {
         List {
-            ImasListSection("タブバー", count: "\(tabs.count) / \(maxCount)",
-                            footer: "Pデスクは外せません (タブから外した画面の入口があるため)。外した画面は Pデスクの「そのほか」から開けます。") {
+            ImasListSection(String(localized: L10n.AppShell.tabBarTitle), count: "\(tabs.count) / \(maxCount)",
+                            footer: String(localized: L10n.AppShell.tabBarFooter)) {
                 ForEach(tabs, id: \.self) { key in
                     if let item = item(key) {
                         ImasRow(title: item.label,
@@ -69,33 +69,33 @@ struct TabBarSettingsView: View {
 
             let rest = choices.filter { !tabs.contains($0.analyticsKey) }
             if !rest.isEmpty {
-                ImasListSection("追加できる画面",
-                                footer: tabs.count >= maxCount ? "タブバーは \(maxCount) つまでです。追加するには先にどれかを外してください。" : nil) {
+                ImasListSection(String(localized: L10n.AppShell.tabBarAddable),
+                                footer: tabs.count >= maxCount ? String(localized: L10n.AppShell.tabBarFull(max: maxCount)) : nil) {
                     ForEach(rest, id: \.analyticsKey) { item in
                         Button {
                             save(tabs + [item.analyticsKey])
                         } label: {
                             ImasRow(title: item.label,
                                     leading: .icon(item.destination.systemImage, tone: .neutral),
-                                    trailing: .value("追加"),
+                                    trailing: .value(String(localized: L10n.AppShell.tabBarAdd)),
                                     density: .compact)
                         }
                         .buttonStyle(.plain)
                         .disabled(tabs.count >= maxCount)
                         .opacity(tabs.count >= maxCount ? 0.45 : 1)
-                        .accessibilityLabel("\(item.label)をタブバーに追加")
+                        .accessibilityLabel(String(localized: L10n.AppShell.tabBarAddA11y(name: item.label)))
                     }
                 }
             }
 
             ImasListSection {
-                ImasActionRow(title: "最初の並びに戻す", systemImage: "arrow.counterclockwise") { raw = "" }
+                ImasActionRow(title: String(localized: L10n.AppShell.tabBarReset), systemImage: "arrow.counterclockwise") { raw = "" }
             }
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
         .background(DS.bg)
-        .navigationTitle("タブバー")
+        .navigationTitle(String(localized: L10n.AppShell.tabBarTitle))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

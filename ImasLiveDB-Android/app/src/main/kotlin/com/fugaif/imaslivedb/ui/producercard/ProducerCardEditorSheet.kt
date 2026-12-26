@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -119,6 +120,9 @@ import com.fugaif.imaslivedb.data.model.MyProducerCard
 import com.fugaif.imaslivedb.data.model.ProducerCardField
 import com.fugaif.imaslivedb.data.producercard.ProducerCardMyRecord
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasInkSwatch
 import com.fugaif.imaslivedb.ui.designsystem.ImasInkSwatches
@@ -163,8 +167,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
 /** 編集中のリンク 1 本。 */
 private data class EditableLink(val id: String = UUID.randomUUID().toString(), val kind: CardLinkKind, val value: String)
 
-private const val RENEW_CARD_ID_NOTE =
-    "作り直すと、相手の名刺入れではあなたの名刺が別の人の名刺になります (今までの会った記録とはつながりません)。"
+private val renewCardIdNote: String get() = L10n.ProducerCard.editRenewIdNote.text()
 
 /** 名刺 id を作り直す (名刺 id を名刺に載せている間だけ出す。コアの `producerCardEmbedsCardId`)。 */
 @Composable
@@ -172,12 +175,12 @@ private fun CardIdCard(renewedCardId: String?, onRenew: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasCardList {
             ImasActionRow(
-                title = if (renewedCardId == null) "名刺 id を作り直す" else "名刺 id を作り直しました (✓ で保存)",
+                title = if (renewedCardId == null) L10n.ProducerCard.editRenewId.resolve() else L10n.ProducerCard.editRenewIdDone.resolve(),
                 icon = Icons.Filled.Refresh,
                 onClick = onRenew
             )
         }
-        ImasNote(RENEW_CARD_ID_NOTE)
+        ImasNote(renewCardIdNote)
     }
 }
 
@@ -322,9 +325,9 @@ fun ProducerCardEditorSheet(
         val main = rows.filter { it.role == BrandRole.MAIN }.map { it.label }
         val picked = rows.filter { it.role == BrandRole.OSHI }.map { it.label }
         brandRoleSummary = listOfNotNull(
-            main.takeIf { it.isNotEmpty() }?.let { "メイン ${it.joinToString("・")}" },
-            picked.takeIf { it.isNotEmpty() }?.let { "担当 ${it.joinToString("・")}" }
-        ).joinToString(" / ").ifEmpty { "まだありません" }
+            main.takeIf { it.isNotEmpty() }?.let { L10n.ProducerCard.editBrandsMain(names = it.joinToString("・")).text() },
+            picked.takeIf { it.isNotEmpty() }?.let { L10n.ProducerCard.editBrandsOshi(names = it.joinToString("・")).text() }
+        ).joinToString(" / ").ifEmpty { L10n.ProducerCard.editBrandsNone.text() }
     }
     LaunchedEffect(Unit) {
         if (photoDirty) return@LaunchedEffect
@@ -369,7 +372,7 @@ fun ProducerCardEditorSheet(
         scope.launch {
             val image = PaperCardCodeReader.loadBitmap(context, uri)
             if (image == null) {
-                error = "写真を読み込めませんでした。"
+                error = L10n.ProducerCard.editPhotoFailed.text()
                 return@launch
             }
             cropping = CropDraft(image, ImasPortraitCrop(), CardPhotoSource.PICKED)
@@ -382,7 +385,7 @@ fun ProducerCardEditorSheet(
         scope.launch {
             val image = PaperCardCodeReader.loadBitmap(context, uri)
             if (image == null) {
-                error = "画像を読み込めませんでした。"
+                error = L10n.ProducerCard.editImageFailed.text()
                 return@launch
             }
             stickerSource = image
@@ -415,7 +418,7 @@ fun ProducerCardEditorSheet(
             val image = PaperCardCodeReader.loadBitmap(context, uri)
             val jpeg = image?.let { ProducerCardFiles.jpeg(it, maxPixels = 2000) }
             if (jpeg == null) {
-                error = "画像を読み込めませんでした。"
+                error = L10n.ProducerCard.editImageFailed.text()
                 return@launch
             }
             val file = withContext(Dispatchers.IO) {
@@ -441,20 +444,20 @@ fun ProducerCardEditorSheet(
         scope.launch {
             val image = PaperCardCodeReader.loadBitmap(context, uri)
             if (image == null) {
-                qrNotice = "写真を読み込めませんでした。"
+                qrNotice = L10n.ProducerCard.editPhotoFailed.text()
                 return@launch
             }
             val code = PhotoQRReader.firstCode(image)
             if (code == null) {
-                qrNotice = "写真に QR が見つかりませんでした。"
+                qrNotice = L10n.ProducerCard.editQrNotFound.text()
                 return@launch
             }
             when (val kind = classifyScannedCode(code)) {
                 is ScannedCode.Link ->
                     if (normalizeCardQrUrl(kind.url) != null) qrUrl = kind.url
-                    else qrNotice = "この QR の URL は自分の QR にできません。"
-                is ScannedCode.Card -> qrNotice = "アプリの P名刺の QR です。交換用の QR は名刺に初めから入っています。"
-                is ScannedCode.Text -> qrNotice = "URL の QR ではありません。"
+                    else qrNotice = L10n.ProducerCard.editQrUnusable.text()
+                is ScannedCode.Card -> qrNotice = L10n.ProducerCard.editQrIsCard.text()
+                is ScannedCode.Text -> qrNotice = L10n.ProducerCard.editQrNotUrl.text()
             }
         }
     }
@@ -469,7 +472,7 @@ fun ProducerCardEditorSheet(
             val normalized = normalizeCardQrUrl(link.url) ?: continue
             if (normalizeCardQrUrl(qrUrl) != normalized) {
                 qrUrl = normalized
-                faceNotice = "画像の QR (${cardQrLinkView(normalized).display}) を自分の QR に入れました。"
+                faceNotice = L10n.ProducerCard.editQrFromFace(url = cardQrLinkView(normalized).display).text()
             }
             return
         }
@@ -504,7 +507,7 @@ fun ProducerCardEditorSheet(
             try {
                 val image = PaperCardCodeReader.loadBitmap(context, uri)
                 if (image == null) {
-                    faceNotice = "画像を読み込めませんでした。"
+                    faceNotice = L10n.ProducerCard.editImageFailed.text()
                     return@launch
                 }
                 val result = PaperCardRectifier.rectify(PaperCardRectifier.bounded(image))
@@ -571,7 +574,7 @@ fun ProducerCardEditorSheet(
             }
             applyingCrop = false
             if (url == null) {
-                error = "写真を読み込めませんでした。"
+                error = L10n.ProducerCard.editPhotoFailed.text()
                 return@launch
             }
             if (image !== photoSource) photoSourceChanged = true
@@ -685,7 +688,7 @@ fun ProducerCardEditorSheet(
                 }
                 onDismiss()
             } catch (e: Exception) {
-                error = "保存できませんでした。${e.message.orEmpty()}"
+                error = L10n.ProducerCard.editSaveFailedReason(reason = e.message.orEmpty()).text()
             } finally {
                 isSaving = false
             }
@@ -706,7 +709,7 @@ fun ProducerCardEditorSheet(
             Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
                 ImasSheetToolbar(
                     ImasSheetToolbarKind.Edit(canSave = canSave, isSaving = isSaving, onCancel = { cancel() }, onSave = { save() }),
-                    title = if (card.name.isEmpty()) "P名刺を作る" else "P名刺を編集"
+                    title = if (card.name.isEmpty()) L10n.ProducerCard.editTitleNew.text() else L10n.ProducerCard.editTitle.text()
                 )
                 ImasPinnedPreview {
                     CardPreview(
@@ -726,23 +729,23 @@ fun ProducerCardEditorSheet(
                 ) {
                     ImasFormCard {
                         ImasFormTextField(
-                            label = "名前", imprint = "NAME", text = name, onTextChange = { name = it },
-                            prompt = "ふがP",
-                            error = if (name.length > limits.maxNameChars.toInt()) "${limits.maxNameChars}文字までです" else null,
+                            label = L10n.ProducerCard.name.text(), imprint = "NAME", text = name, onTextChange = { name = it },
+                            prompt = L10n.ProducerCard.editNamePrompt.text(),
+                            error = if (name.length > limits.maxNameChars.toInt()) L10n.ProducerCard.nameTooLong(max = limits.maxNameChars.toInt()).text() else null,
                             isTitle = true
                         )
                         ImasFormTextArea(
-                            label = "ひとこと", imprint = "MESSAGE", icon = null, text = message,
-                            onTextChange = { message = it }, prompt = "現地派・ライブ皆勤目指してます",
+                            label = L10n.ProducerCard.editMessage.text(), imprint = "MESSAGE", icon = null, text = message,
+                            onTextChange = { message = it }, prompt = L10n.ProducerCard.editMessagePrompt.text(),
                             limit = limits.maxMessageChars.toInt()
                         )
-                        ImasFormField(label = "P歴の始まり", imprint = "SINCE") {
+                        ImasFormField(label = L10n.ProducerCard.editSince.text(), imprint = "SINCE") {
                             YearPicker(selected = sinceYear, onSelect = { sinceYear = it })
                         }
                     }
 
                     ImasFormCard {
-                        ImasFormField(label = "名刺のデザイン", imprint = "DESIGN") {
+                        ImasFormField(label = L10n.ProducerCard.editDesign.text(), imprint = "DESIGN") {
                             val assets = context.assets
                             val frontFace = facePreview[ProducerCardFiles.Side.FRONT]
                             val options = remember(designs, frontFace, leadImage) {
@@ -763,12 +766,12 @@ fun ProducerCardEditorSheet(
                         }
                         if (selectedDesign.usesFaceImage) {
                             ImasFormField(
-                                label = "自作の画像", imprint = "FACE",
-                                error = if (facePreview[ProducerCardFiles.Side.FRONT] == null) "表の画像を選んでください" else null
+                                label = L10n.ProducerCard.editFace.text(), imprint = "FACE",
+                                error = if (facePreview[ProducerCardFiles.Side.FRONT] == null) L10n.ProducerCard.editFaceFrontRequired.text() else null
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), verticalAlignment = Alignment.Top) {
-                                        listOf(ProducerCardFiles.Side.FRONT to "表", ProducerCardFiles.Side.BACK to "裏 (なくてもよい)").forEach { (side, title) ->
+                                        listOf(ProducerCardFiles.Side.FRONT to L10n.ProducerCard.sideFront.text(), ProducerCardFiles.Side.BACK to L10n.ProducerCard.editFaceBackOptional.text()).forEach { (side, title) ->
                                             FaceSlot(
                                                 title = title,
                                                 preview = facePreview[side],
@@ -784,7 +787,7 @@ fun ProducerCardEditorSheet(
                                         }
                                     }
                                     Text(
-                                        "自分で作った名刺の画像がそのまま名刺の顔になります (91:55 の比が基本、違う比率でも切りません)。紙の名刺を撮った写真なら、四隅を見つけて平らにします。画像の QR は自分の QR に入ります。",
+                                        L10n.ProducerCard.editFaceNote.text(),
                                         style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color
                                     )
                                     faceNotice?.let { Text(it, style = ImasTextRole.NOTE.style, color = DS.ink) }
@@ -800,32 +803,32 @@ fun ProducerCardEditorSheet(
                         }
                     }
 
-                    ImasFormCard {
-                        ImasFormField(label = "名刺の写真", imprint = "PHOTO") {
-                            val handle = cardXAvatarHandle(draft().links)
-                            Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), verticalAlignment = Alignment.Top) {
-                                previewPortrait?.let { ImasCardPortraitThumbnail(url = it, round = cardPhotoShape(photoOrigin) == CardPhotoShape.ROUND) }
-                                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                                    CardEditorAction(Icons.Filled.Photo, if (photoSource == null) "写真を選ぶ" else "写真を変える") {
-                                        pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                    }
-                                    if (handle != null) {
-                                        CardEditorAction(
-                                            Icons.Filled.AccountCircle,
-                                            if (isFetchingAvatar) "X のアイコンを取っています…" else "X のアイコンを使う (@$handle)",
-                                            enabled = !isFetchingAvatar
-                                        ) { useXAvatar(handle) }
-                                    }
-                                    val source = photoSource
-                                    if (source != null) {
-                                        CardEditorAction(Icons.Filled.Crop, "位置を直す") { cropping = CropDraft(source, crop, photoOrigin) }
-                                        CardEditorAction(Icons.Filled.RemoveCircleOutline, "写真を外す", tint = DS.danger, onClick = { removePhoto() })
-                                    }
-                                    val notice = avatarNotice
-                                    if (notice != null) {
-                                        Text(notice, style = ImasTextRole.NOTE.style, color = DS.danger)
-                                    } else if (source == null) {
-                                        Text("名前の横に正方形で載ります (X のアイコンは丸く)。担当の画像とは別です。", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                    // 付けている称号 (称号ガチャ)。付け外しはガチャのサーバー (PUT /me/title) に置く。
+                    if (module.authService.state.collectAsState().value.isSignedIn) {
+                        val worn by module.gachaRepository.worn.collectAsState()
+                        var pickingTitle by remember { mutableStateOf(false) }
+                        LaunchedEffect(Unit) { module.gachaRepository.refresh() }
+                        ImasFormCard {
+                            ImasFormField(label = L10n.ProducerCard.editHonor.text(), imprint = "TITLE") {
+                                ImasNavRow(
+                                    title = worn?.title ?: L10n.ProducerCard.editHonorNone.text(),
+                                    subtitle = worn?.let { L10n.ProducerCard.editHonorFromGacha(rarity = it.rarity).text() } ?: L10n.ProducerCard.editHonorHint.text(),
+                                    icon = Icons.Filled.MilitaryTech,
+                                    subtitleLineLimit = 2,
+                                    onClick = { pickingTitle = true }
+                                )
+                            }
+                        }
+                        if (pickingTitle) {
+                            ModalBottomSheet(
+                                onDismissRequest = { pickingTitle = false },
+                                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                                containerColor = DS.bg
+                            ) {
+                                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
+                                    ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { pickingTitle = false }))
+                                    Box(Modifier.padding(horizontal = DS.Space.screen)) {
+                                        com.fugaif.imaslivedb.ui.games.GachaTitlePickerContent(onDone = { pickingTitle = false })
                                     }
                                 }
                             }
@@ -833,9 +836,41 @@ fun ProducerCardEditorSheet(
                     }
 
                     ImasFormCard {
-                        ImasFormField(label = "担当 · アプリから", imprint = "OSHI") {
+                        ImasFormField(label = L10n.ProducerCard.editPhoto.text(), imprint = "PHOTO") {
+                            val handle = cardXAvatarHandle(draft().links)
+                            Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), verticalAlignment = Alignment.Top) {
+                                previewPortrait?.let { ImasCardPortraitThumbnail(url = it, round = cardPhotoShape(photoOrigin) == CardPhotoShape.ROUND) }
+                                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                                    CardEditorAction(Icons.Filled.Photo, if (photoSource == null) L10n.ProducerCard.editPhotoPick.text() else L10n.ProducerCard.editPhotoChange.text()) {
+                                        pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                    }
+                                    if (handle != null) {
+                                        CardEditorAction(
+                                            Icons.Filled.AccountCircle,
+                                            if (isFetchingAvatar) L10n.ProducerCard.editPhotoXLoading.text() else L10n.ProducerCard.editPhotoXUse(handle = handle).text(),
+                                            enabled = !isFetchingAvatar
+                                        ) { useXAvatar(handle) }
+                                    }
+                                    val source = photoSource
+                                    if (source != null) {
+                                        CardEditorAction(Icons.Filled.Crop, L10n.ProducerCard.editPhotoPosition.text()) { cropping = CropDraft(source, crop, photoOrigin) }
+                                        CardEditorAction(Icons.Filled.RemoveCircleOutline, L10n.ProducerCard.editPhotoRemove.text(), tint = DS.danger, onClick = { removePhoto() })
+                                    }
+                                    val notice = avatarNotice
+                                    if (notice != null) {
+                                        Text(notice, style = ImasTextRole.NOTE.style, color = DS.danger)
+                                    } else if (source == null) {
+                                        Text(L10n.ProducerCard.editPhotoNote.text(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    ImasFormCard {
+                        ImasFormField(label = L10n.ProducerCard.editOshiTitle.text(), imprint = "OSHI") {
                             if (oshi.isEmpty()) {
-                                Text("アイドル詳細で「担当」を付けると、ここに入ります", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                                Text(L10n.ProducerCard.editOshiEmpty.text(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                                     oshi.forEach { idol ->
@@ -850,11 +885,11 @@ fun ProducerCardEditorSheet(
                                             Column(Modifier.weight(1f)) {
                                                 Text(idol.name, style = ImasTextRole.ROW_TITLE.style, color = DS.ink)
                                                 if (hasCardOshiImage(idol.id)) {
-                                                    Text("名刺用の画像", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                                                    Text(L10n.ProducerCard.editOshiImage.text(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
                                                 }
                                             }
                                             ImasIconButton(
-                                                icon = Icons.Filled.Photo, label = "${idol.name}の名刺用の画像",
+                                                icon = Icons.Filled.Photo, label = L10n.ProducerCard.editOshiImageForIdol(name = idol.name).text(),
                                                 size = ImasIconButtonSize.SMALL,
                                                 onClick = {
                                                     if (hasCardOshiImage(idol.id)) oshiImageMenuTarget = idol else startPickOshiImage(idol.id)
@@ -864,23 +899,23 @@ fun ProducerCardEditorSheet(
                                     }
                                     val byHand = producerCardOshiPicks(oshiChoice, oshiEntries).chosenByHand
                                     Text(
-                                        "画像の印から、名刺だけに使う担当の画像を選べます (アプリの担当の画像はそのまま)。",
+                                        L10n.ProducerCard.editOshiImageNote.text(),
                                         style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color
                                     )
                                     ImasNavRow(
-                                        title = "名刺に載せる担当を選ぶ",
-                                        subtitle = if (byHand) "選んだ ${oshi.size} 人 (この順に載ります)" else "おまかせ (ブランドごとに 1 人)",
+                                        title = L10n.ProducerCard.editOshiPick.text(),
+                                        subtitle = if (byHand) L10n.ProducerCard.editOshiPicked(count = oshi.size).text() else L10n.ProducerCard.editOshiAuto.text(),
                                         icon = Icons.Filled.RecentActors, subtitleLineLimit = 2
                                     ) { showingOshiPicker = true }
                                 }
                             }
                         }
-                        FieldToggle(ProducerCardField.OSHI, "担当を載せる", null, hidden) { hidden = it }
-                        FieldToggle(ProducerCardField.BRAND_LABELS, "判子の下にブランド名を刷る", null, hidden) { hidden = it }
+                        FieldToggle(ProducerCardField.OSHI, L10n.ProducerCard.editShowOshi.text(), null, hidden) { hidden = it }
+                        FieldToggle(ProducerCardField.BRAND_LABELS, L10n.ProducerCard.editShowBrand.text(), null, hidden) { hidden = it }
                     }
 
                     ImasFormCard {
-                        ImasFormField(label = "リンク", imprint = "LINKS") {
+                        ImasFormField(label = L10n.ProducerCard.editLinks.text(), imprint = "LINKS") {
                             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                                 links.forEachIndexed { index, link ->
                                     val info = kinds.firstOrNull { it.kind == link.kind }
@@ -897,12 +932,12 @@ fun ProducerCardEditorSheet(
                                 }
                             }
                         }
-                        FieldToggle(ProducerCardField.LINKS, "リンクを載せる", null, hidden) { hidden = it }
+                        FieldToggle(ProducerCardField.LINKS, L10n.ProducerCard.editShowLinks.text(), null, hidden) { hidden = it }
                     }
 
                     ImasFormCard {
                         ImasFormField(
-                            label = "自分の QR", imprint = "QR",
+                            label = L10n.ProducerCard.qrOwn.text(), imprint = "QR",
                             error = if (qrInvalid) producerCardInputErrorMessage(ProducerCardInputError.QR_URL_INVALID) else null
                         ) {
                             QrEditor(
@@ -918,37 +953,37 @@ fun ProducerCardEditorSheet(
                     val summary = record?.summary
                     ImasFormCard {
                         FieldToggle(
-                            ProducerCardField.SHOW_COUNT, "参加公演数",
-                            summary?.let { "${ProducerCardDisplay.number(it.showCount.toLong())} 公演" }, hidden
+                            ProducerCardField.SHOW_COUNT, L10n.ProducerCard.editShowCount.text(),
+                            summary?.let { L10n.ProducerCard.statShowsValue(shows = ProducerCardDisplay.number(it.showCount.toLong())).text() }, hidden
                         ) { hidden = it }
                         FieldToggle(
-                            ProducerCardField.SONG_COUNT, "回収曲数",
-                            record?.let { "${ProducerCardDisplay.number(it.songCount.toLong())} 曲" }, hidden
+                            ProducerCardField.SONG_COUNT, L10n.ProducerCard.editSongCount.text(),
+                            record?.let { L10n.ProducerCard.statSongsValue(songs = ProducerCardDisplay.number(it.songCount.toLong())).text() }, hidden
                         ) { hidden = it }
                         FieldToggle(
-                            ProducerCardField.NEXT, "次の現場",
-                            if (summary?.nextShowId == null) "参加予定なし" else null, hidden
+                            ProducerCardField.NEXT, L10n.ProducerCard.statNextShow.text(),
+                            if (summary?.nextShowId == null) L10n.ProducerCard.editNoNext.text() else null, hidden
                         ) { hidden = it }
-                        FieldToggle(ProducerCardField.ATTENDED, "参加した公演の一覧", "共通点を出すのに使う", hidden) { hidden = it }
+                        FieldToggle(ProducerCardField.ATTENDED, L10n.ProducerCard.editAttended.text(), L10n.ProducerCard.editAttendedDetail.text(), hidden) { hidden = it }
                     }
 
                     // P名刺の画像に載るもの (名刺の QR には入らない)。
                     ImasFormCard {
-                        ImasFormField(label = "好きな曲 · お気に入りから", imprint = "SONGS") {
+                        ImasFormField(label = L10n.ProducerCard.editSongsTitle.text(), imprint = "SONGS") {
                             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                                 ImasNavRow(
-                                    title = "載せる曲を選ぶ", subtitle = songsSummary(songs, favorites),
+                                    title = L10n.ProducerCard.songsPick.text(), subtitle = songsSummary(songs, favorites),
                                     icon = Icons.AutoMirrored.Filled.QueueMusic, subtitleLineLimit = 2
                                 ) { showingSongPicker = true }
                                 Text(
-                                    "好きな曲と担当ブランドは名刺の QR には入らず、SNS に貼る画像に載ります。",
+                                    L10n.ProducerCard.editSongsNote.text(),
                                     style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color
                                 )
                             }
                         }
-                        ImasFormField(label = "担当ブランド · アプリ全体の設定", imprint = "BRANDS") {
+                        ImasFormField(label = L10n.ProducerCard.editBrandsTitle.text(), imprint = "BRANDS") {
                             ImasNavRow(
-                                title = "担当ブランドを選ぶ", subtitle = brandRoleSummary,
+                                title = L10n.ProducerCard.editBrandsPick.text(), subtitle = brandRoleSummary,
                                 icon = Icons.Filled.RadioButtonChecked, subtitleLineLimit = 2
                             ) { showingBrandSettings = true }
                         }
@@ -958,14 +993,14 @@ fun ProducerCardEditorSheet(
                     shownError?.let { Text(it, style = ImasTextRole.NOTE.style, color = DS.danger) }
                     if (producerCardEmbedsCardId()) {
                         CardIdCard(renewedCardId, onRenew = { confirmRenewCardId = true })
-                        ImasNote("名刺には同じ人と分かる名刺 id が入るので、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。")
+                        ImasNote(L10n.ProducerCard.editNoteCardId.text())
                     } else if (design != designs[0].key || ink != null || qrUrl.trim().isNotEmpty()) {
-                        ImasNote("デザインや自分の QR を載せた名刺は、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。")
+                        ImasNote(L10n.ProducerCard.editNoteNewDesign.text())
                     }
-                    ImasNote("名刺の中身は QR に全部入ります。サーバには何も置かないので、圏外の会場でも交換できます。後から名刺を直したら、もう一度交換すると相手の名刺入れの名刺も新しくなります。")
+                    ImasNote(L10n.ProducerCard.editNoteOffline.text())
                 }
             }
-            ImasSavingOverlay(isSaving = isSaving || isReadingFace, label = if (isReadingFace) "画像を整えています" else "保存中")
+            ImasSavingOverlay(isSaving = isSaving || isReadingFace, label = if (isReadingFace) L10n.ProducerCard.editProcessingImage.text() else L10n.Common.statusSaving.text())
         }
     }
 
@@ -974,9 +1009,9 @@ fun ProducerCardEditorSheet(
         onDismiss()
     })
     ImasChoiceDialog(
-        title = oshiImageMenuTarget?.let { "${it.name}の名刺用の画像" }.orEmpty(),
+        title = oshiImageMenuTarget?.let { L10n.ProducerCard.editOshiImageForIdol(name = it.name).text() }.orEmpty(),
         isPresented = oshiImageMenuTarget != null,
-        options = listOf("repick" to "画像を選び直す", "revert" to "アプリの担当の画像に戻す"),
+        options = listOf("repick" to L10n.ProducerCard.editOshiImageChange.text(), "revert" to L10n.ProducerCard.editOshiImageReset.text()),
         onPick = { key ->
             val idol = oshiImageMenuTarget
             if (idol != null) {
@@ -986,11 +1021,11 @@ fun ProducerCardEditorSheet(
         onDismiss = { oshiImageMenuTarget = null }
     )
     ImasConfirmDestructive(
-        title = "名刺 id を作り直しますか？",
+        title = L10n.ProducerCard.editRenewIdConfirm.text(),
         isPresented = confirmRenewCardId,
         onDismiss = { confirmRenewCardId = false },
-        actionTitle = "作り直す",
-        message = RENEW_CARD_ID_NOTE,
+        actionTitle = L10n.ProducerCard.editRenewIdAction.text(),
+        message = renewCardIdNote,
         onConfirm = { renewedCardId = producerCardNewId(UUID.randomUUID().toString()) }
     )
     faceCorners?.let { draft ->
@@ -1078,11 +1113,11 @@ private fun designLook(design: CardDesign, frontFace: String?, leadImage: String
 
 /** 選んだ曲の題 (まだ選んでいなければお気に入りの新しい順。並べ方はコア)。 */
 private fun songsSummary(chosen: List<String>?, favorites: List<ProfileSongInput>): String {
-    if (favorites.isEmpty()) return "お気に入りの曲がありません"
+    if (favorites.isEmpty()) return L10n.ProducerCard.songsEmptyTitle.text()
     val picks = favoriteSongPicks(chosen, favorites)
     val titles = picks.picked.joinToString("") { "「${it.title}」" }
-    if (titles.isEmpty()) return "載せない"
-    return if (picks.chosenByHand) titles else "おまかせ (お気に入りの新しい順)  $titles"
+    if (titles.isEmpty()) return L10n.ProducerCard.editHidden.text()
+    return if (picks.chosenByHand) titles else L10n.ProducerCard.editSongsAuto(titles = titles).text()
 }
 
 /** 自作の名刺の画像の 1 面 (表・裏) の欄。 */
@@ -1098,10 +1133,10 @@ private fun FaceSlot(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         Text(title, style = ImasTextRole.ROW_LABEL.style, color = DS.ink2)
-        if (preview != null) ImasCardFace(front = preview, label = "自作の名刺の$title")
-        CardEditorAction(Icons.Filled.PhotoLibrary, if (preview == null) "画像を選ぶ" else "選び直す", onClick = onPick)
-        if (canAdjust) CardEditorAction(Icons.Filled.Crop, "四隅を直す", onClick = onAdjust)
-        if (preview != null) CardEditorAction(Icons.Filled.RemoveCircleOutline, "外す", tint = DS.danger, onClick = onRemove)
+        if (preview != null) ImasCardFace(front = preview, label = L10n.ProducerCard.editFaceSideA11y(side = title).resolve())
+        CardEditorAction(Icons.Filled.PhotoLibrary, if (preview == null) L10n.ProducerCard.editFacePick.resolve() else L10n.ProducerCard.editFaceRepick.resolve(), onClick = onPick)
+        if (canAdjust) CardEditorAction(Icons.Filled.Crop, L10n.ProducerCard.cornersTitle.resolve(), onClick = onAdjust)
+        if (preview != null) CardEditorAction(Icons.Filled.RemoveCircleOutline, L10n.ProducerCard.actionRemove.resolve(), tint = DS.danger, onClick = onRemove)
     }
 }
 
@@ -1121,7 +1156,7 @@ private fun CardPreview(
     stickers: List<ImasMeishiSticker>
 ) {
     val content = rememberPreviewContent(draft, record, directory, portraitUrl, portraitSource, face, oshiImageDraft, stickers)
-    ImasProducerCard(content, isFlippable = false, modifier = Modifier.semantics { contentDescription = "名刺の見本" })
+    ImasProducerCard(content, isFlippable = false, modifier = Modifier.semantics { contentDescription = L10n.ProducerCard.editPreviewA11y.text() })
 }
 
 /** 今の入力で組んだ名刺の中身 (素材を重ねるかは [stickers] で決める。素材を置く画面の下敷きは空で渡す)。 */
@@ -1137,7 +1172,7 @@ private fun rememberPreviewContent(
     stickers: List<ImasMeishiSticker>
 ): ImasProducerCardContent {
     val rec = record ?: ProducerCardMyRecord(oshiIds = emptyList(), attended = emptyList(), songCount = 0)
-    val sample = draft.copy(name = draft.name.ifEmpty { "名前" })
+    val sample = draft.copy(name = draft.name.ifEmpty { L10n.ProducerCard.name.resolve() })
     val card = encodeProducerCard(ProducerCardAssembler.input(sample, rec)).card
     return rememberProducerCardContent(
         card = card, directory = directory, ownImages = true, portraitUrl = portraitUrl, portraitSource = portraitSource, face = face,
@@ -1183,7 +1218,7 @@ private fun QrEditor(
             if (value.isNotEmpty()) {
                 ImasIconButton(
                     icon = Icons.Filled.RemoveCircleOutline,
-                    label = "自分の QR を外す",
+                    label = L10n.ProducerCard.editQrRemoveA11y.resolve(),
                     onClick = { onChange("") },
                     size = ImasIconButtonSize.SMALL,
                     style = ImasIconButtonStyle.PLAIN
@@ -1193,7 +1228,7 @@ private fun QrEditor(
         if (links.isNotEmpty()) {
             var open by remember { mutableStateOf(false) }
             Box {
-                CardEditorAction(Icons.Filled.Link, "名刺のリンクから選ぶ") { open = true }
+                CardEditorAction(Icons.Filled.Link, L10n.ProducerCard.editQrFromLinks.resolve()) { open = true }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     links.forEach { view ->
                         DropdownMenuItem(text = { Text("${view.label} ${view.display}") }, onClick = { open = false; onChange(view.url) })
@@ -1201,7 +1236,7 @@ private fun QrEditor(
                 }
             }
         }
-        CardEditorAction(Icons.Filled.QrCodeScanner, "写真の QR を読む", onClick = onReadPhoto)
+        CardEditorAction(Icons.Filled.QrCodeScanner, L10n.ProducerCard.editQrFromPhoto.resolve(), onClick = onReadPhoto)
         notice?.let { Text(it, style = ImasTextRole.NOTE.style, color = DS.danger) }
     }
 }
@@ -1237,7 +1272,7 @@ internal fun CardPhotoCropSheet(
     frame: ImasPortraitCrop.Frame = ImasPortraitCrop.Frame.CARD,
     /** 丸く切る写真 (X のアイコン)。 */
     round: Boolean = false,
-    note: String = "引いて動かし、2 本の指で広げると、名刺の写真の枠に合わせられます。写真は端末の中と、名刺ファイル・近くの Android で渡した相手にだけ届きます (QR には入りません)。"
+    note: String = L10n.ProducerCard.editPhotoCropNoteAndroid.resolve()
 ) {
     var crop by remember { mutableStateOf(initial.clamped(image.width.toFloat(), image.height.toFloat(), frame)) }
     ModalBottomSheet(
@@ -1252,7 +1287,7 @@ internal fun CardPhotoCropSheet(
                     onDone(crop)
                     onDismiss()
                 }),
-                title = "写真の位置"
+                title = L10n.ProducerCard.editPhotoCropTitle.resolve()
             )
             Column(
                 Modifier.padding(horizontal = DS.Space.screen),
@@ -1287,15 +1322,15 @@ private fun YearPicker(selected: Int?, onSelect: (Int?) -> Unit) {
     val years = remember { (LocalDate.now().year.coerceAtLeast(2005) downTo 2005).toList() }
     Box {
         Text(
-            selected?.let { "${it}年" } ?: "載せない",
+            selected?.let { L10n.ProducerCard.editYear(year = it.toString()).resolve() } ?: L10n.ProducerCard.editHidden.resolve(),
             style = ImasTextRole.VALUE.style,
             color = DS.ink,
             modifier = Modifier.imasRowPress(onClick = { open = true })
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("載せない") }, onClick = { open = false; onSelect(null) })
+            DropdownMenuItem(text = { Text(L10n.ProducerCard.editHidden.resolve()) }, onClick = { open = false; onSelect(null) })
             years.forEach { year ->
-                DropdownMenuItem(text = { Text("${year}年") }, onClick = { open = false; onSelect(year) })
+                DropdownMenuItem(text = { Text(L10n.ProducerCard.editYear(year = year.toString()).resolve()) }, onClick = { open = false; onSelect(year) })
             }
         }
     }
@@ -1311,7 +1346,7 @@ private fun AddLinkMenu(kinds: List<Pair<String, CardLinkKind>>, onAdd: (CardLin
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = DS.ink)
-            Text("リンクを足す", style = ImasTextRole.ROW_LABEL.style, color = DS.ink)
+            Text(L10n.ProducerCard.editLinksAdd.resolve(), style = ImasTextRole.ROW_LABEL.style, color = DS.ink)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             kinds.forEach { (label, kind) ->
@@ -1355,13 +1390,13 @@ private fun LinkEditor(
             )
             ImasIconButton(
                 icon = Icons.Filled.RemoveCircleOutline,
-                label = "${label.ifEmpty { "リンク" }}を外す",
+                label = L10n.ProducerCard.editLinksRemoveA11y(label = label.ifEmpty { L10n.ProducerCard.editLinks.text() }).resolve(),
                 onClick = onRemove,
                 size = ImasIconButtonSize.SMALL,
                 style = ImasIconButtonStyle.PLAIN
             )
         }
-        if (invalid) Text("リンクの書き方を確かめてください", style = ImasTextRole.NOTE.style, color = DS.danger)
+        if (invalid) Text(L10n.ProducerCard.editLinksInvalid.resolve(), style = ImasTextRole.NOTE.style, color = DS.danger)
     }
 }
 
@@ -1370,13 +1405,13 @@ private fun LinkEditor(
 private fun InkField(ink: CardInk?, oshi: List<Idol>, onSelect: (CardInk?) -> Unit) {
     val byId = remember(oshi) { oshi.associateBy { it.id } }
     val choices = remember(ink, oshi) { cardInkChoices(ink, oshi.map { it.id }) }
-    ImasFormField(label = "刷る色", imprint = "INK") {
+    ImasFormField(label = L10n.ProducerCard.editInk.resolve(), imprint = "INK") {
         ImasInkSwatches(
             items = choices.map { choice ->
                 val idol = choice.idolId?.let { byId[it] }
                 ImasInkSwatch(
                     name = idol?.name ?: choice.label, stamp = idol?.shortName, seed = idol?.color, brand = idol?.brandId,
-                    isSelected = choice.selected, accessibilityLabel = idol?.let { "${it.name}の色" } ?: "墨一色"
+                    isSelected = choice.selected, accessibilityLabel = idol?.let { L10n.ProducerCard.editInkIdolA11y(name = it.name).resolve() } ?: L10n.ProducerCard.editInkBlackA11y.resolve()
                 )
             }
         ) { i -> onSelect(choices[i].ink) }

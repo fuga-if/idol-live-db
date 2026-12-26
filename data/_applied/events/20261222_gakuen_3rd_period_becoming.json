@@ -1,0 +1,21 @@
+{
+ "title": "学園アイドルマスター The 3rd Period BeComing; の追加",
+ "author": "claude (daily-data-crawl 2026-12-22)",
+ "source": "https://idolmaster-official.jp/live_event/gkmas_3rdperiod/info/ (2027年6月12日(土)・13日(日) 15:30開場／17:00開演(予定)、Kアリーナ横浜。公式サイトは 2026-12-21 オープン)",
+ "events": [
+  {
+   "id": "ev_学園アイドルマスター_the_3rd_period_becoming",
+   "brand_id": "gakuen",
+   "name": "学園アイドルマスター The 3rd Period BeComing;",
+   "event_type": "anniversary",
+   "kind": "live",
+   "is_streaming": 0,
+   "is_solo": 0,
+   "ticket_url": "https://idolmaster-official.jp/live_event/gkmas_3rdperiod/ticket/",
+   "shows": [
+    {"id": "sh_学園アイドルマスター_the_3rd_period_becoming_1", "name": "DAY1", "date": "2027-06-12", "venue": "Kアリーナ横浜", "venue_city": "神奈川", "venue_id": "venue_kアリーナ横浜", "start_time": "17:00", "sort_order": 1, "performer_type": "cast"},
+    {"id": "sh_学園アイドルマスター_the_3rd_period_becoming_2", "name": "DAY2", "date": "2027-06-13", "venue": "Kアリーナ横浜", "venue_city": "神奈川", "venue_id": "venue_kアリーナ横浜", "start_time": "17:00", "sort_order": 2, "performer_type": "cast"}
+   ]
+  }
+ ]
+}
