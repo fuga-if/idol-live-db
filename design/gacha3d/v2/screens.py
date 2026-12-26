@@ -13,46 +13,6 @@ def _smooth(a, b, v):
     return t * t * (3 - 2 * t)
 
 
-def _curve(pts, n=14, closed=False):
-    """点を通るなめらかな曲線 (Catmull-Rom)。"""
-    P = np.array(pts, np.float32)
-    k = len(P)
-    out = []
-    for i in range(k if closed else k - 1):
-        q = [P[(i + j) % k] if closed else P[min(max(i + j, 0), k - 1)] for j in (-1, 0, 1, 2)]
-        for t in np.linspace(0, 1, n, endpoint=False):
-            out.append(0.5 * (2 * q[1] + (q[2] - q[0]) * t + (2 * q[0] - 5 * q[1] + 4 * q[2] - q[3]) * t * t
-                              + (3 * q[1] - q[0] - 3 * q[2] + q[3]) * t ** 3))
-    if not closed:
-        out.append(P[-1])
-    return np.array(out)
-
-
-def _stroke(x, y, pts):
-    """太さの変わる線 (x, y, 半径)。距離を返す。"""
-    c = _curve(pts)
-    d = np.full_like(x, 9.0)
-    for (ax, ay, ra), (bx, by, rb) in zip(c, c[1:]):
-        dx, dy = bx - ax, by - ay
-        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1)
-        d = np.minimum(d, np.hypot(x - ax - t * dx, y - ay - t * dy) - (ra + (rb - ra) * t))
-    return d
-
-
-def _fill(x, y, pts):
-    """閉じた曲線の内側。距離 (内側は負) を返す。"""
-    c = _curve(pts, 10, True)
-    d = np.full_like(x, 9.0)
-    inside = np.zeros(x.shape, bool)
-    for (ax, ay), (bx, by) in zip(c, np.roll(c, -1, 0)):
-        dx, dy = bx - ax, by - ay
-        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1)
-        d = np.minimum(d, np.hypot(x - ax - t * dx, y - ay - t * dy))
-        if ay != by:
-            inside ^= ((ay > y) != (by > y)) & (x < dx * (y - ay) / dy + ax)
-    return np.where(inside, -d, d)
-
-
 def _fbm(x, y, seed, octaves=6):
     r = np.random.default_rng(seed)
     out, amp = np.zeros_like(x), 0.5
@@ -87,31 +47,13 @@ def idle():
     return _panels(img.astype(np.float32))
 
 
-def silhouette():
-    """片手を上げ、片手を腰に当てた人の影。髪型も服も手がかりにならない形にする。"""
-    w, h = 1280, 720
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    x, y = (xx + 0.5 - w / 2) / h, (h / 2 - yy - 0.5) / h + 0.03
-    ang, rad = np.arctan2(y + 0.02, x), np.hypot(x, y + 0.02)
-    rays = _smooth(0.35, 0.95, 0.5 + 0.5 * np.cos(ang * 18 + 0.4))
-    bg = 0.10 + 1.15 * np.exp(-(rad / 0.34) ** 2) + 0.42 * rays * np.exp(-rad * 1.0)
-    hair = [(0.010, 0.350), (0.052, 0.338), (0.084, 0.304), (0.094, 0.258), (0.089, 0.212), (0.080, 0.176), (0.066, 0.158),
-            (0.030, 0.150), (-0.030, 0.150), (-0.064, 0.156), (-0.079, 0.174), (-0.090, 0.210), (-0.096, 0.256), (-0.084, 0.308),
-            (-0.046, 0.340), (-0.014, 0.344)]
-    right = [(0.034, 0.150), (0.034, 0.105), (0.044, 0.080), (0.084, 0.062), (0.132, 0.046), (0.158, 0.014), (0.152, -0.050),
-             (0.138, -0.120), (0.124, -0.190), (0.117, -0.250), (0.120, -0.320), (0.128, -0.390), (0.133, -0.470), (0.136, -0.560)]
-    body = right + [(-px, py) for px, py in reversed(right)]
-    d = np.minimum(_fill(x, y, hair), _fill(x, y, body))
-    d = np.minimum(d, (np.hypot(x / 0.064, (y - 0.222) / 0.100) - 1) * 0.064)
-    d = np.minimum(d, _stroke(x, y, [(-0.112, 0.008, 0.038), (-0.165, 0.022, 0.036), (-0.222, 0.062, 0.031), (-0.243, 0.118, 0.028),
-                                     (-0.236, 0.190, 0.024), (-0.222, 0.262, 0.0155), (-0.217, 0.292, 0.0195), (-0.214, 0.314, 0.017)]))
-    d = np.minimum(d, _stroke(x, y, [(-0.206, 0.312, 0.0075), (-0.201, 0.345, 0.0068), (-0.197, 0.382, 0.0048)]))
-    d = np.minimum(d, _stroke(x, y, [(0.112, 0.008, 0.038), (0.160, -0.030, 0.035), (0.210, -0.090, 0.030), (0.238, -0.142, 0.027),
-                                     (0.212, -0.190, 0.026), (0.168, -0.226, 0.020), (0.142, -0.244, 0.0175), (0.110, -0.262, 0.019)]))
-    a = _smooth(-0.0016, 0.0016, d)
-    rim = np.exp(-np.maximum(d, 0) / 0.010) * 0.6
-    img = (bg + rim) * a + 0.004 * (1 - a)
-    return (img * np.where(np.minimum(xx % 106.67, yy % 90) < 1.0, 0.75, 1.0)).astype(np.float32)
+def rays():
+    """アイドルが当たったときの模様: 中央から開く光の筋。人の影は出さない。色はその子の色を掛ける。"""
+    ang, rad = np.arctan2(Y, X), np.hypot(X, Y)
+    k = _smooth(0.35, 0.95, 0.5 + 0.5 * np.cos(ang * 18 + 0.4))
+    k = 0.45 + (k - 0.45) * _smooth(0.02, 0.16, rad)     # 中心は筋をほどいて光の玉にする
+    img = 0.10 + 1.15 * np.exp(-(rad / 0.34) ** 2) + 0.42 * k * np.exp(-rad * 1.0)
+    return _panels(img.astype(np.float32))
 
 
 def sky():

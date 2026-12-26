@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import people            # noqa: E402
 import screens           # noqa: E402
-from shots import SHOTS, camera_at   # noqa: E402
+from shots import BEAT, SEQS, SHOTS, camera_at   # noqa: E402
 
 NG = 7   # 虹のための組の数 (ペンライトと照明を 7 組に分ける)
 W, H = 1080, 2340
@@ -742,7 +742,8 @@ def pillar_x(i, n):
     return (i - (n - 1) / 2) * 1.52
 
 
-def build_pillars(m, n, y=0.45):
+def build_pillars(m, n, y=0.45, tag=''):
+    pil, cor = 'pil' + tag, 'core' + tag
     seg = 40
 
     def cyl(r, z0, z1, mt, name):
@@ -754,13 +755,13 @@ def build_pillars(m, n, y=0.45):
     ring = Tubes()
     for i in range(n):
         mw = Matrix.Translation((pillar_x(i, n), y, 0))
-        for me, g in ((outer, 'pil'), (core, 'core')):
+        for me, g in ((outer, pil), (core, cor)):
             o = obj('pillar', me, g, mw)
             o.visible_diffuse = o.visible_shadow = False
-        o = obj('pillight', lightm, 'pil', mw)
+        o = obj('pillight', lightm, pil, mw)
         o.visible_camera = o.visible_shadow = False
         ring.path([(pillar_x(i, n) + 0.5 * math.cos(t), y + 0.5 * math.sin(t), DECK_Z + 0.02) for t in np.linspace(0, 2 * math.pi, 40)], 0.018)
-    o = ring.done('pilring', m['ledstrip'], 'pil')
+    o = ring.done('pilring', m['ledstrip'], pil)
 
 
 def build_curtain(m, bottom):
@@ -990,11 +991,34 @@ def set_cam(cam, pos, tgt, vfov, focus, fstop):
     c.clip_start, c.clip_end = 0.05, 200
 
 
+def wait_for_idle():
+    """ほかのビルドや測定が動いている間は、次のコマを描き始めない。"""
+    import subprocess
+    busy = {'xcodebuild', 'xctrace', 'swift-frontend', 'swift-driver', 'cargo', 'rustc', 'clang', 'ld'}
+    said = False
+    while True:
+        rows = subprocess.run(['ps', '-Ao', 'pcpu=,command='], capture_output=True, text=True).stdout.splitlines()
+        hit = []
+        for r in rows:
+            pc, _, cmd = r.strip().partition(' ')
+            exe = os.path.basename(cmd.split()[0]) if cmd.split() else ''
+            if exe in busy or ('GradleDaemon' in cmd and float(pc) > 20):
+                hit.append(exe)
+        if not hit:
+            return
+        if not said:
+            print('WAIT', sorted(set(hit)), flush=True)
+            said = True
+        time.sleep(20)
+
+
 def main():
     global COL
     ap = argparse.ArgumentParser()
     ap.add_argument('--shot', default='cue')
     ap.add_argument('--anim')
+    ap.add_argument('--seq')                # shots.SEQS の名前。--frames で範囲 (0 から)
+    ap.add_argument('--frames')
     ap.add_argument('--scale', type=int, default=25)
     ap.add_argument('--samples', type=int, default=48)
     ap.add_argument('--noise', type=float, default=0.02)
@@ -1006,7 +1030,10 @@ def main():
     COL = bpy.data.collections.new('venue')
     sc.collection.children.link(COL)
     vl = sc.view_layers[0]
-    shot = SHOTS['anim' if args.anim else args.shot]
+    shot = dict(SHOTS['anim' if args.anim or args.seq else args.shot])
+    pillars = SEQS[args.seq][4] if args.seq else ()
+    if args.seq:
+        shot['groups'] = ['idle'] + [f'{k}{n}' for n in pillars for k in ('pil', 'core')]
     groups = ['base'] + [f'pen{i}' for i in range(NG)] + [f'beam{i}' for i in range(NG)] + ['led', 'mon'] + shot.get('groups', [])
     for g in groups:
         vl.lightgroups.add(name=g)
@@ -1019,6 +1046,8 @@ def main():
     build_rig(m)
     build_base_light()
     build_floor_crowd(m)
+    for n in pillars:
+        build_pillars(m, n, tag=str(n))
     if 'pil' in groups:
         build_pillars(m, shot['pillars'])
     if shot.get('curtain') is not None:
@@ -1031,6 +1060,23 @@ def main():
     print(f'build {time.time() - t0:.1f}s objects {len(bpy.data.objects)}')
     os.makedirs(args.out, exist_ok=True)
     fo = setup_render(args, groups, args.out)
+    if args.seq:
+        count, cam_f, crowd_f, smoke_f, _ = SEQS[args.seq]
+        a, b = (int(v) for v in args.frames.split('-')) if args.frames else (0, count - 1)
+        for i in range(a, b + 1):
+            name = f'{args.seq}_{i:04d}'
+            if os.path.exists(os.path.join(args.out, name + '.exr')):
+                continue
+            wait_for_idle()
+            set_cam(cam, *cam_f(i))
+            pose_crowd(crowd_f(i), BEAT)
+            m['beam'].node_tree.nodes['smoke'].inputs['W'].default_value = smoke_f(i) * 0.12
+            fo.file_name = name + '.part'
+            t1 = time.time()
+            bpy.ops.render.render()
+            os.replace(os.path.join(args.out, name + '.part.exr'), os.path.join(args.out, name + '.exr'))
+            print(f'FRAME {name} {time.time() - t1:.1f}s', flush=True)
+        return
     if args.anim:
         a, b = (int(v) for v in args.anim.split('-'))
         for f in range(a, b + 1):
@@ -1050,6 +1096,7 @@ def main():
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save), compress=True)
         return
+    wait_for_idle()
     fo.file_name = args.shot
     t1 = time.time()
     bpy.ops.render.render()

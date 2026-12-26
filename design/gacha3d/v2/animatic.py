@@ -3,6 +3,7 @@
 光の色・強さ・プチュン・柱の立ち上がりは、すべてここ (アプリならシェーダ) で付ける。3D の描き直しは要らない。
 
     python3.13 animatic.py EXR_DIR PNG_DIR [何番目 何分割]
+    python3.13 animatic.py --puchun 秒 線の秒 PNG_DIR OUT_DIR    # できた連番の、プチュンの長さだけを変える
 """
 
 import os
@@ -66,6 +67,23 @@ def puchun(h, w, u):
     return ((line * np.clip((ln - x) / 0.02, 0, 1) * (1 - u) ** 0.5)[..., None] * WHITE).astype(np.float32)
 
 
+def retime(length, line, src, dst):
+    """プチュンを length 秒にする。はじめの line 秒で線が縮んで消え、残りは真っ暗。会場の描き直しは要らない。"""
+    import shutil
+    os.makedirs(dst, exist_ok=True)
+    a, b, k = round(PUCHUN * FPS), round(CUT * FPS), round(length * FPS)     # 切れる前の数, 当たりの前の数, 新しい長さ
+    names = sorted(f for f in os.listdir(src) if f.endswith('.png'))
+    import OpenImageIO as oiio
+    spec = oiio.ImageBuf(os.path.join(src, names[0])).spec()
+    w, h = spec.width, spec.height
+    for i in range(k):
+        u = min(1.0, i / FPS / line)
+        save(os.path.join(dst, f'{a + i + 1:04d}.png'), finish(puchun(h, w, u), a + i + 1))
+    for i, f in enumerate(names):
+        if i < a or i >= b:
+            shutil.copyfile(os.path.join(src, f), os.path.join(dst, f'{i + 1 + (k - (b - a) if i >= b else 0):04d}.png'))
+
+
 def main():
     src, dst = sys.argv[1:3]
     part, parts = (int(v) for v in sys.argv[3:5]) if len(sys.argv) > 3 else (0, 1)
@@ -90,4 +108,8 @@ def main():
         save(os.path.join(dst, f'{n:04d}.png'), finish(acc, n))
 
 
-main()
+if __name__ == '__main__':
+    if sys.argv[1] == '--puchun':
+        retime(float(sys.argv[2]), float(sys.argv[3]), *sys.argv[4:6])
+    else:
+        main()
