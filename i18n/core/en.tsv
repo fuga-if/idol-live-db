@@ -161,6 +161,8 @@ iTunes Store で買う	Buy on iTunes Store
 {names} 担当	My idol: {names}	
 {names}ではない	Not {names}	
 {names}を含む	Includes {names}	
+{names}以外	All except {names}	
+{names}限定	{names} only	
 {name} ({n} 種)	{name} (types: {n})	
 {name} {n} 本	{name}: {n}	
 {name} さんとすれちがいました。名刺入れに入れました	You passed by {name}. Their card is in your card holder	

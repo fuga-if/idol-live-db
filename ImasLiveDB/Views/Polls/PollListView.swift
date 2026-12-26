@@ -35,8 +35,8 @@ struct PollListView: View {
         _vm = State(initialValue: PollListViewModel(voting: voting))
     }
     @State private var showCreateSheet = false
-    /// ブランド限定のお題の終了後のシェア文 (「シャイニーカラーズのお題「…」の結果が出ました！」) に使う。
-    @State private var brandsById: [String: Brand] = [:]
+    /// ブランド限定のお題の終了後のシェア文 (「お題「…」の結果が出ました！（シャイニーカラーズ限定）」) に使う。
+    @State private var brands: [Brand] = []
 
     private var currentPolls: [Poll] { vm.polls(active: segmentIndex == 0) }
 
@@ -107,8 +107,7 @@ struct PollListView: View {
                 }
             }
             .task {
-                let brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
-                brandsById = Dictionary(brands.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+                brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
             }
             .onChange(of: segmentIndex) { _, _ in Task { await vm.load(active: segmentIndex == 0) } }
             .refreshable { await vm.load(active: segmentIndex == 0) }
@@ -283,7 +282,7 @@ struct PollListView: View {
                 // 一覧から直接お題を拡散できるように (詳細を開かずに誘える)。
                 .contextMenu {
                     SocialShareMenuItems(
-                        payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)),
+                        payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands)),
                         analyticsKey: "poll_list.share",
                         imageURL: SharePayload.pollImageURL(pollId: poll.id)
                     )

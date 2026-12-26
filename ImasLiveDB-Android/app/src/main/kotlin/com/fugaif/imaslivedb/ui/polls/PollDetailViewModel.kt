@@ -11,6 +11,7 @@ import com.fugaif.imaslivedb.data.community.pollTargetOrSong
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.text
+import com.fugaif.imaslivedb.ui.share.ShareMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -82,6 +83,11 @@ data class PollDetailUiState(
             val byId = brands.associateBy { it.id }
             return d.scopeBrandIds.map { byId[it]?.shortName ?: it }
         }
+
+    /** ブランド限定のお題のシェア文に付ける注釈 (「学マス以外」)。それ以外は null。 */
+    val scopeNote: String?
+        get() = detail?.takeIf { it.candidateScope == CommunityApi.PollCandidateScope.BRAND }
+            ?.let { ShareMessage.pollScopeNote(it.title, it.scopeBrandIds, brands) }
 }
 
 /**

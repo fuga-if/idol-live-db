@@ -36,8 +36,8 @@ export type PollShareEntry = { name: string; color: string | null; votes: number
 export type PollShare = {
   title: string;
   description: string | null;
-  /** ブランド限定のお題のブランドの短い名前 (「シャイニーカラーズ」。複数は「・」でつなぐ)。限定でなければ空。 */
-  brandLabel: string;
+  /** ブランド限定のお題の注釈 (「シャイニーカラーズ限定」「学マス以外」)。題の下に小さく出す。付けないお題は空。 */
+  scopeNote: string;
   /** 上の帯の色 (左から)。ブランド限定ならそのブランド、それ以外は全ブランド。 */
   bandColors: string[];
   /** 締切 (UNIX 秒)。 */
@@ -252,17 +252,9 @@ function band(width: number, h: number, colors: string[]): string {
   return list.map((c, i) => rect((width * i) / list.length, 0, width / list.length + 0.5, h, c)).join("");
 }
 
-/** 「みんなの投票」と、ブランド限定ならブランドの札。y は字の下の線。 */
-function kicker(px: number, py: number, p: PollShare, size: number): string {
-  let out = text(px, py, "みんなの投票", size, "b", C.stamp);
-  if (p.brandLabel) {
-    const label = `${p.brandLabel}限定`;
-    const cx = px + widthOf("みんなの投票", size, "b") + 14;
-    const w = widthOf(label, size - 2, "b") + 28;
-    const fill = p.bandColors.find((c) => HEX.test(c)) ?? C.track;
-    out += rect(cx, py - size - 2, w, size + 12, fill, (size + 12) / 2) + text(cx + 14, py - 1, label, size - 2, "b", C.ink);
-  }
-  return out;
+/** 「みんなの投票」。y は字の下の線。 */
+function kicker(px: number, py: number, size: number): string {
+  return text(px, py, "みんなの投票", size, "b", C.stamp);
 }
 
 /** 票数 (数は太く、「票」は小さく)。右端 xr に揃える。返り値は使った幅。 */
@@ -335,12 +327,16 @@ export function pollCardSvg(p: PollShare): string {
   const R = CARD_W - 56;
   const split = 540;
   const colW = split - L - 28;
-  let svg = svgOpen(CARD_W, CARD_H) + band(CARD_W, 10, p.bandColors) + kicker(L, 80, p, 26);
+  let svg = svgOpen(CARD_W, CARD_H) + band(CARD_W, 10, p.bandColors) + kicker(L, 80, 26);
   const t = titleFit(p.title, colW, [60, 54, 48], 3);
   let y = 98;
   for (const l of t.lines) {
     y += Math.round(t.size * 1.22);
     svg += text(L, y, l, t.size, "k", C.ink);
+  }
+  if (p.scopeNote) {
+    y += 40;
+    svg += text(L, y, ellipsize(p.scopeNote, colW, 24, "b"), 24, "b", C.sub);
   }
   if (p.description) {
     y += 14;
@@ -380,12 +376,16 @@ export function pollPostSvg(p: PollShare, logo?: string): { svg: string; height:
   const L = 60;
   const R = POST_W - 60;
   const w = R - L;
-  let body = band(POST_W, 12, p.bandColors) + kicker(L, 92, p, 28);
+  let body = band(POST_W, 12, p.bandColors) + kicker(L, 92, 28);
   const t = titleFit(p.title, w, [72, 64, 56], 3);
   let y = 110;
   for (const l of t.lines) {
     y += Math.round(t.size * 1.22);
     body += text(L, y, l, t.size, "k", C.ink);
+  }
+  if (p.scopeNote) {
+    y += 46;
+    body += text(L, y, ellipsize(p.scopeNote, w, 28, "b"), 28, "b", C.sub);
   }
   if (p.description) {
     y += 16;

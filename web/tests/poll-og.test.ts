@@ -34,7 +34,7 @@ const NOW = Date.UTC(2026, 11, 22, 4, 5) / 1000;
 const share = (over: Partial<PollShare> = {}): PollShare => ({
   title: "いちばん好きなシャニマスの冬の曲",
   description: "冬に聴きたくなる曲を3つまで。",
-  brandLabel: "シャイニーカラーズ",
+  scopeNote: "シャイニーカラーズ限定",
   bandColors: ["#8dbbff"],
   endsAt: ENDS,
   open: true,

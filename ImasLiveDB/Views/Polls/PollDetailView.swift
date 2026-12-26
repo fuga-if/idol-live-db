@@ -154,7 +154,7 @@ struct PollDetailView: View {
                         Button {
                             AppAnalytics.tap("poll_detail.share_invite")
                             isPreparingInviteShare = true
-                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)))
+                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands)))
                             let imageURL = SharePayload.pollImageURL(pollId: poll.id)
                             Task {
                                 await RemoteImageShare.present(imageURL: imageURL, text: text)

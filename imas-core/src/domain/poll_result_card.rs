@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 use chrono::{DateTime, Datelike, FixedOffset};
 
 use crate::domain::display_language::{tr, trf};
+use crate::domain::share_text::{poll_scope, PollScope};
 
 /// 表彰台に上げる数 (1〜3 位の 3 つ)。
 const PODIUM_COUNT: usize = 3;
@@ -180,7 +181,7 @@ pub struct PollShareSetInput {
     pub brand_order: Vec<String>,
     pub brand_names: Vec<crate::domain::poll_v2::BrandShortName>,
     /// ブランド限定のお題の候補ブランド (お題の並び順)。全ブランド・候補指定のお題は空。
-    /// 全体の画像の小見出しを「みんなの投票 ・ シャイニーカラーズ」にする (ブランド別の画像と同じ形)。
+    /// 全体の画像の題の下の行の後ろに「シャイニーカラーズ限定」「学マス以外」と注釈を付ける。
     pub scope_brand_ids: Vec<String>,
     /// 全体の画像に刷るコメント (シートで選んだもの)。載せないときは None。
     pub comment: Option<PollCardComment>,
@@ -291,13 +292,15 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     }
 
     let mut all_card = poll_result_card_with(&input.card, input.comment.clone());
-    let scope_names: Vec<String> = input
-        .scope_brand_ids
-        .iter()
-        .map(|id| names.get(id.as_str()).copied().unwrap_or(id.as_str()).to_string())
-        .collect();
-    if let Some(label) = crate::domain::share_text::poll_scope_brand_label(&scope_names) {
-        all_card.kicker = trf("みんなの投票 ・ {name}", &[("name", &label)]);
+    // 注釈のブランドはブランド別タブと同じ並びにする。
+    let mut brands = input.brand_names.clone();
+    brands.sort_by_key(|b| order.get(b.brand_id.as_str()).copied().unwrap_or(usize::MAX));
+    if let Some(scope) = poll_scope(&input.card.title, &input.scope_brand_ids, &brands) {
+        let note = match scope {
+            PollScope::Only(names) => trf("{names}限定", &[("names", &names)]),
+            PollScope::Except(names) => trf("{names}以外", &[("names", &names)]),
+        };
+        all_card.subtitle = format!("{}{}{note}", all_card.subtitle, tr(" ・ "));
     }
     let mut images = vec![PollShareImage {
         key: "all".to_string(),
@@ -678,23 +681,29 @@ mod tests {
         }
     }
 
-    /// ブランド限定のお題は全体の画像の小見出しにブランドが付く (ブランド別の画像と同じ形)。
+    /// ブランド限定のお題は全体の画像の題の下の行の後ろに注釈が付く。小見出しは変えない。
     #[test]
-    fn share_set_names_scope_brands_in_overall_kicker() {
+    fn share_set_notes_scope_brands_after_overall_subtitle() {
         let mut one = share_input(&[("a", 3, "ml"), ("b", 1, "ml")]);
         one.scope_brand_ids = vec!["ml".into()];
-        assert_eq!(poll_share_set(&one).images[0].card.kicker, "みんなの投票 ・ ミリオン");
+        let card = &poll_share_set(&one).images[0].card;
+        assert_eq!(card.kicker, "みんなの投票");
+        assert!(card.subtitle.ends_with("締切 ・ ミリオン限定"), "{}", card.subtitle);
 
         let mut two = share_input(&[("a", 3, "ml"), ("b", 1, "cg")]);
         two.scope_brand_ids = vec!["ml".into(), "cg".into()];
         let set = poll_share_set(&two);
-        assert_eq!(set.images[0].card.kicker, "みんなの投票 ・ ミリオン・シンデレラ");
+        assert_eq!(set.images[0].card.kicker, "みんなの投票");
+        assert!(set.images[0].card.subtitle.ends_with("締切 ・ 765AS以外"), "{}", set.images[0].card.subtitle);
+        // ブランド別の画像には付けない (並んだブランドを見れば分かる)。
+        assert!(set.images[1..].iter().all(|i| !i.card.subtitle.contains("以外")));
         assert_eq!(set.images[1].card.kicker, "みんなの投票 ・ ブランド別 1位");
         assert_eq!(set.images[2].card.kicker, "みんなの投票 ・ ブランド別");
 
         // 全ブランドのお題は今のまま。
         let all = poll_share_set(&share_input(&[("a", 3, "ml")]));
         assert_eq!(all.images[0].card.kicker, "みんなの投票");
+        assert!(all.images[0].card.subtitle.ends_with("締切"));
     }
 
     #[test]

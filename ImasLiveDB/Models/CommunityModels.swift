@@ -530,9 +530,11 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     /// ブランド限定のお題の候補ブランド ID (お題の並び順)。それ以外は空。
     var scopedBrandIds: [String] { scope == .brand ? (scopeBrandIds ?? []) : [] }
 
-    /// ブランド限定のお題の候補ブランドの略称 (シェア文の頭に付ける)。引けないブランドは ID のまま。それ以外は空。
-    func scopeBrandNames(_ brandsById: [String: Brand]) -> [String] {
-        scopedBrandIds.map { brandsById[$0]?.shortName ?? $0 }
+    /// ブランド限定のお題のシェア文の後ろに付ける注釈 (「シャイニーカラーズ限定」「学マス以外」)。言い方はコア。それ以外は nil。
+    func scopeNote(_ brands: [Brand]) -> String? {
+        sharePollScopeNote(
+            title: title, scopeBrandIds: scopedBrandIds,
+            brands: brands.sorted { $0.sortOrder < $1.sortOrder }.map { BrandShortName(brandId: $0.id, shortName: $0.shortName) })
     }
 
     /// カテゴリ (種類に合わない・知らない値は nil = 未分類)。読み方はコア (`pollCategory`)。

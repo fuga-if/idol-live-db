@@ -15,8 +15,8 @@ import UIKit
 extension SharePayload {
     /// お題そのもののシェア。開催中は誘い、終了後は結果の知らせ。締切を載せるかも書き方もコアが決める。
     /// お題を立てた人の説明文も本文に添える。
-    /// `scopeBrandNames` はブランド限定のお題の候補ブランドの略称で、終了後の文面の頭に付く。
-    static func pollInvite(poll: Poll, scopeBrandNames: [String] = []) -> SharePayload {
+    /// `scopeNote` はブランド限定のお題の注釈 (`Poll.scopeNote`) で、終了後の文面の後ろに付く。
+    static func pollInvite(poll: Poll, scopeNote: String? = nil) -> SharePayload {
         sharePollInvitePayload(
             pollId: poll.id,
             title: poll.title,
@@ -25,7 +25,7 @@ extension SharePayload {
             isActive: poll.isActive,
             // 締切の日付は端末の時刻帯で読む (その時点の UTC からのずれを渡す)。
             tzOffsetSeconds: Int32(TimeZone.current.secondsFromGMT(for: poll.endsAt)),
-            scopeBrandNames: scopeBrandNames
+            scopeNote: scopeNote
         )
     }
 }

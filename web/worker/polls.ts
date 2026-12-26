@@ -108,9 +108,26 @@ export function shareCardKeys(d: PollDetail): string[] {
   return d.entries.slice(0, SHARE_ENTRIES + 4).flatMap((e) => cardKeys(d.poll.target_type, e.entity_id));
 }
 
+/** 「ブランド限定」で選べないブランド (コアの `poll_scope_brand_selectable` と同じ)。 */
+const UNSCOPABLE_BRANDS = ["other"];
+
 /**
- * お題の共有画像に載せる値。ブランド限定のお題はそのブランドの名前と色、
- * それ以外 (全て・候補指定) は名前なしで全ブランドの色を帯に並べる。
+ * ブランド限定のお題の注釈 (「シャイニーカラーズ限定」「学マス以外」)。コアの `poll_scope_note` と同じ言い方:
+ * 外したブランドのほうが少なければ「以外」、全部選んだお題と、題に名前が全部入っている「限定」は空。
+ */
+export function scopeNote(title: string, scoped: PollBrand[], brands: PollBrand[]): string {
+  if (!scoped.length) return "";
+  const ids = new Set(scoped.map((b) => b.brandId));
+  const leftOut = brands.filter((b) => !ids.has(b.brandId) && !UNSCOPABLE_BRANDS.includes(b.brandId));
+  if (!leftOut.length) return "";
+  if (leftOut.length < ids.size) return `${leftOut.map((b) => b.shortName).join("・")}以外`;
+  if (scoped.every((b) => title.includes(b.shortName))) return "";
+  return `${scoped.map((b) => b.shortName).join("・")}限定`;
+}
+
+/**
+ * お題の共有画像に載せる値。ブランド限定のお題はそのブランドの注釈と色、
+ * それ以外 (全て・候補指定) は注釈なしで全ブランドの色を帯に並べる。
  * 候補は API の並び (票の多い順) のまま、名前を引けたものを上から。伏せたお題は候補を載せない。
  */
 export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: PollBrand[], nowMs: number): PollShare {
@@ -134,7 +151,7 @@ export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: Po
   return {
     title: p.title,
     description: p.description?.trim() || null,
-    brandLabel: scoped.map((b) => b.shortName).join("・"),
+    scopeNote: scopeNote(p.title, scoped, brands),
     bandColors: scoped.length ? scoped.flatMap(color) : BAND_BRANDS.flatMap((id) => color(byId.get(id))),
     endsAt: p.ends_at,
     open: isOpen(p.status, p.ends_at, nowMs),

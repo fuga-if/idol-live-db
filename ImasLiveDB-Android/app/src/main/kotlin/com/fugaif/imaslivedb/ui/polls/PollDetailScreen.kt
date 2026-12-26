@@ -290,7 +290,7 @@ fun PollDetailScreen(
                                     showResultShare = true
                                 } else if (!isPreparingInviteShare) {
                                     // 誘いはサーバが描いた縦長の画像 (票の状況入り) を本文に添える。
-                                    val payload = ShareMessage.pollInvitePayload(detail.id, detail.title, detail.description, detail.endsAtMs, detail.isActive, state.scopeBrandNames)
+                                    val payload = ShareMessage.pollInvitePayload(detail.id, detail.title, detail.description, detail.endsAtMs, detail.isActive, state.scopeNote)
                                     isPreparingInviteShare = true
                                     scope.launch {
                                         try {
@@ -584,7 +584,7 @@ fun PollDetailScreen(
             candidates = state.candidates,
             brands = state.brands,
             // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
-            shareText = sharePollResultText(detail.title, detail.description, state.scopeBrandNames),
+            shareText = sharePollResultText(detail.title, detail.description, state.scopeNote),
             loadComment = { comments.shareComment() },
             onDismiss = { showResultShare = false }
         )

@@ -17,7 +17,7 @@ class ShareMessageTest {
         val payload = ShareMessage.pollInvitePayload("poll 1", "推し曲", "投票してね", endsAtMs = Long.MAX_VALUE, isActive = true)
 
         // 締切が未知 (Long.MAX_VALUE) の値は「締切なし」として渡る。
-        assertEquals(sharePollInvitePayload("poll 1", "推し曲", "投票してね", null, true, 0, emptyList()), payload)
+        assertEquals(sharePollInvitePayload("poll 1", "推し曲", "投票してね", null, true, 0, null), payload)
         assertEquals(sharePollUrl("poll 1"), payload.url)
         assertTrue(payload.message.contains("推し曲"))
         assertTrue(payload.message.contains("投票してね"))

@@ -96,8 +96,7 @@ struct PollShareSheet: View {
         }
         AppAnalytics.tap("poll_share.share")
         // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
-        let brandsById = Dictionary(brands.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let text = sharePollResultText(title: poll.title, description: poll.description, scopeBrandNames: poll.scopeBrandNames(brandsById))
+        let text = sharePollResultText(title: poll.title, description: poll.description, scopeNote: poll.scopeNote(brands))
         SystemShare.present(items: images.map { ShareCardImageSource($0) } + [text])
     }
 
@@ -127,7 +126,7 @@ struct PollShareSheet: View {
             entryBrands: entryBrands,
             brandOrder: brands.sorted { $0.sortOrder < $1.sortOrder }.map(\.id),
             brandNames: brands.map { BrandShortName(brandId: $0.id, shortName: $0.shortName) },
-            // ブランド限定のお題は全体の画像の小見出しにブランドを刷る。
+            // ブランド限定のお題は全体の画像の題の下にブランドの注釈を刷る。
             scopeBrandIds: poll.scopedBrandIds,
             comment: nil
         )

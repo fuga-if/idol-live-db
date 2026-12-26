@@ -6,6 +6,7 @@
 //! 1 ユーザー操作 = 1 呼び出し: 共有ボタンを出す時点で `*_payload` を 1 回、
 //! 「X にポスト」/「その他でシェア」を押した時点で `share_payload_*` を 1 回呼ぶ。
 
+use crate::domain::poll_v2::BrandShortName;
 use crate::domain::quiz_generation::QuizGrade;
 use crate::domain::share_text::{
     self, IntroDonShareInput, LyricShareEnd, SetlistShareInput, SharePayload,
@@ -77,11 +78,17 @@ pub fn share_payload_x_app_post_url(payload: SharePayload) -> String {
 
 // -- 画面ごとの共有文 --------------------------------------------------------
 
-/// みんなの投票の結果画像に添える本文。`scope_brand_names` はブランド限定のお題の候補ブランドの略称
-/// (お題の並び順)。全ブランド・候補指定のお題は空。`description` はお題を立てた人の説明文 (無ければ `None`)。
+/// ブランド限定のお題の注釈 (「シャイニーカラーズ限定」「学マス以外」)。シェアの文の後ろに付ける。付けないお題は `None`。
+/// `scope_brand_ids` はブランド限定のお題の候補ブランド (それ以外のお題は空)、`brands` は全ブランド (並び順)。
 #[uniffi::export]
-pub fn share_poll_result_text(title: String, description: Option<String>, scope_brand_names: Vec<String>) -> String {
-    share_text::poll_result_share_text(&title, description.as_deref(), &scope_brand_names)
+pub fn share_poll_scope_note(title: String, scope_brand_ids: Vec<String>, brands: Vec<BrandShortName>) -> Option<String> {
+    share_text::poll_scope_note(&title, &scope_brand_ids, &brands)
+}
+
+/// みんなの投票の結果画像に添える本文。`scope_note` は [`share_poll_scope_note`] の値。`description` はお題を立てた人の説明文 (無ければ `None`)。
+#[uniffi::export]
+pub fn share_poll_result_text(title: String, description: Option<String>, scope_note: Option<String>) -> String {
+    share_text::poll_result_share_text(&title, description.as_deref(), scope_note.as_deref())
 }
 
 /// イベント詳細のシェア文 (イベント名 + Universal Link)。
@@ -121,7 +128,7 @@ pub fn share_poll_votes_payload(
 /// `ends_at_epoch_ms` はお題の締切、`tz_offset_seconds` は **その締切時点での**
 /// 端末 TZ の UTC オフセット秒 (iOS `TimeZone.current.secondsFromGMT(for:)`)。
 /// 締切は `is_active == true` のときだけ文面に載る。
-/// `scope_brand_names` はブランド限定のお題の候補ブランドの略称で、終了済みの「結果が出ました」にだけ載る。
+/// `scope_note` は [`share_poll_scope_note`] の値で、終了済みの「結果が出ました」の後ろにだけ付く。
 /// `description` はお題を立てた人の説明文 (無ければ `None`)。
 #[uniffi::export]
 pub fn share_poll_invite_payload(
@@ -131,7 +138,7 @@ pub fn share_poll_invite_payload(
     ends_at_epoch_ms: Option<i64>,
     is_active: bool,
     tz_offset_seconds: i32,
-    scope_brand_names: Vec<String>,
+    scope_note: Option<String>,
 ) -> SharePayload {
     share_text::poll_invite_payload(
         &poll_id,
@@ -140,7 +147,7 @@ pub fn share_poll_invite_payload(
         ends_at_epoch_ms,
         is_active,
         tz_offset_seconds,
-        &scope_brand_names,
+        scope_note.as_deref(),
     )
 }
 

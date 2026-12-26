@@ -35,15 +35,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButtonStyle
 import com.fugaif.imaslivedb.ui.theme.DS
+import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.SharePayload
 import uniffi.imas_core.sharePayloadPlainText
 import uniffi.imas_core.sharePayloadXPostUrl
 import uniffi.imas_core.sharePollInvitePayload
+import uniffi.imas_core.sharePollScopeNote
 import uniffi.imas_core.sharePollVotesPayload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -131,7 +134,7 @@ object ShareMessage {
      * お題そのもののシェア。開催中は誘い (締切つき)、終了後は結果が出たことの知らせ (文面はコア)。
      * 締切を「何月何日」に直すための端末の TZ のずれは、締切の時点のものを渡す (iOS と同じ)。
      * [description] はお題を立てた人の説明文で、題の下に添える (無ければ null)。
-     * [scopeBrandNames] はブランド限定のお題の候補ブランドの略称で、終了後の文面の頭に付く。
+     * [scopeNote] はブランド限定のお題の注釈 ([pollScopeNote]) で、終了後の文面の後ろに付く。
      */
     fun pollInvitePayload(
         id: String,
@@ -139,13 +142,20 @@ object ShareMessage {
         description: String?,
         endsAtMs: Long?,
         isActive: Boolean,
-        scopeBrandNames: List<String> = emptyList()
+        scopeNote: String? = null
     ): SharePayload {
         // 締切が未知の値 (Long.MAX_VALUE) は「締切なし」として渡す。
         val endsAt = endsAtMs?.takeIf { it != Long.MAX_VALUE }
         val tzOffsetSeconds = TimeZone.getDefault().getOffset(endsAt ?: System.currentTimeMillis()) / 1000
-        return sharePollInvitePayload(id, title, description, endsAt, isActive, tzOffsetSeconds, scopeBrandNames)
+        return sharePollInvitePayload(id, title, description, endsAt, isActive, tzOffsetSeconds, scopeNote)
     }
+
+    /**
+     * ブランド限定のお題のシェア文の後ろに付ける注釈 (「シャイニーカラーズ限定」「学マス以外」)。言い方はコア。
+     * [scopeBrandIds] はブランド限定のお題の候補ブランド (それ以外のお題は空)、[brands] は全ブランド。
+     */
+    fun pollScopeNote(title: String, scopeBrandIds: List<String>, brands: List<Brand>): String? =
+        sharePollScopeNote(title, scopeBrandIds, brands.sortedBy { it.sortOrder }.map { BrandShortName(it.id, it.shortName) })
 
     /** みんなの投票で「〇〇に投票しました！」。 */
     fun pollVotesPayload(pollId: String, pollTitle: String, entityNames: List<String>): SharePayload =

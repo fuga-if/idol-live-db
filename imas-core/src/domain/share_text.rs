@@ -26,7 +26,9 @@ use std::borrow::Cow;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::{is_nfc_quick, IsNormalized, UnicodeNormalization};
 
+use crate::domain::community_limits::poll_scope_brand_selectable;
 use crate::domain::display_language::trf;
+use crate::domain::poll_v2::BrandShortName;
 use crate::domain::quiz_generation::QuizGrade;
 
 /// Universal Links を受ける imas-live-api worker のベース URL。
@@ -444,12 +446,12 @@ pub fn poll_votes_payload(
 /// 本文はお題名とタグだけにする (公式アカウントの結果ポストと同じ形)。タグは画像に刷ってあっても
 /// 本文に無いと X で検索・タグ一覧に出ないので必ず付ける。
 ///
-/// ブランド限定のお題は `scope_brand_names` (候補になるブランドの略称、お題の並び順) を渡すと
-/// 「シャイニーカラーズのお題「〇〇」の結果」と頭にブランドが付く。全ブランド・候補指定のお題は空で渡す。
+/// ブランド限定のお題は `scope_note` ([`poll_scope_note`] の「シャイニーカラーズ限定」「学マス以外」) を渡すと
+/// 「お題「〇〇」の結果（シャイニーカラーズ限定）」と後ろに注釈が付く。
 ///
 /// `description` はお題を立てた人の説明文。あれば題の下に「投稿者より：…」と添える。
-pub fn poll_result_share_text(title: &str, description: Option<&str>, scope_brand_names: &[String]) -> String {
-    poll_message(&format!("{}の結果", poll_title_phrase(title, scope_brand_names)), description, false)
+pub fn poll_result_share_text(title: &str, description: Option<&str>, scope_note: Option<&str>) -> String {
+    poll_message(&format!("お題「{title}」の結果{}", scope_suffix(scope_note)), description, false)
 }
 
 /// X の 1 投稿の長さの上限 (重み)。全角は 2、半角は 1 と数える。
@@ -511,27 +513,63 @@ fn poll_message(head: &str, description: Option<&str>, has_url: bool) -> String 
     format!("{head}\n\n{POLL_DESCRIPTION_LEAD}{body}\n\n{tags}")
 }
 
-/// ブランド限定のお題の、ブランドの言い方 (「シャイニーカラーズ」「ミリオン・シャイニーカラーズ」)。
-/// 空の名前と重複は落とす。限定でなければ `None`。結果の画像の小見出しにも使う。
-pub fn poll_scope_brand_label(scope_brand_names: &[String]) -> Option<String> {
-    let mut names: Vec<&str> = Vec::new();
-    for name in scope_brand_names.iter().map(|n| n.trim()) {
-        if !name.is_empty() && !names.contains(&name) {
-            names.push(name);
-        }
-    }
-    (!names.is_empty()).then(|| names.join("・"))
+/// ブランド限定のお題の注釈の中身。文 (日本語のまま) と画像 (表示言語) で言い回しだけ変える。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum PollScope {
+    /// 「シャイニーカラーズ・SideM限定」。
+    Only(String),
+    /// 「学マス以外」。
+    Except(String),
 }
 
-/// 「お題「〇〇」」。ブランド限定なら頭にブランドを付ける (「シャイニーカラーズのお題「〇〇」」)。
-/// お題名にそのブランドの略称がもう入っているときは、同じ言葉が 2 回並ぶので付けない。
-fn poll_title_phrase(title: &str, scope_brand_names: &[String]) -> String {
-    match poll_scope_brand_label(scope_brand_names) {
-        Some(label) if !label.split('・').any(|name| title.contains(name)) => {
-            format!("{label}のお題「{title}」")
+/// ブランド限定のお題の候補ブランドを、短く言えるほうで表す。
+///
+/// 選べるブランドの大半を選んだお題 (8 つのうち 7 つなど) は、選んだ名前を並べると題より長くなる。
+/// 外したブランドのほうが少なければ「〇〇以外」、そうでなければ「〇〇限定」。
+/// 限定でない (空)・全部のブランドを選んだお題と、題にブランドの名前が全部入っている「限定」は `None`
+/// (「学マスで一番好きな曲（学マス限定）」と同じ言葉を並べない)。`brands` は全ブランド (「その他」は中で除く)。
+pub(crate) fn poll_scope(title: &str, scope_brand_ids: &[String], brands: &[BrandShortName]) -> Option<PollScope> {
+    let mut scope: Vec<&str> = Vec::new();
+    for id in scope_brand_ids.iter().map(|id| id.trim()) {
+        if !id.is_empty() && !scope.contains(&id) {
+            scope.push(id);
         }
-        _ => format!("お題「{title}」"),
     }
+    if scope.is_empty() {
+        return None;
+    }
+    let selectable: Vec<&BrandShortName> =
+        brands.iter().filter(|b| poll_scope_brand_selectable(&b.brand_id)).collect();
+    let left_out: Vec<&str> = selectable
+        .iter()
+        .filter(|b| !scope.contains(&b.brand_id.as_str()))
+        .map(|b| b.short_name.as_str())
+        .collect();
+    if !selectable.is_empty() && left_out.is_empty() {
+        return None;
+    }
+    if !left_out.is_empty() && left_out.len() < scope.len() {
+        return Some(PollScope::Except(left_out.join("・")));
+    }
+    // 名前の引けないブランドは id のまま。
+    let names: Vec<&str> = scope
+        .iter()
+        .map(|id| brands.iter().find(|b| b.brand_id == *id).map_or(*id, |b| b.short_name.as_str()))
+        .collect();
+    (!names.iter().all(|name| title.contains(name))).then(|| PollScope::Only(names.join("・")))
+}
+
+/// シェアの文に付けるブランド限定の注釈 (「シャイニーカラーズ限定」「学マス以外」)。付けないお題は `None`。
+pub fn poll_scope_note(title: &str, scope_brand_ids: &[String], brands: &[BrandShortName]) -> Option<String> {
+    poll_scope(title, scope_brand_ids, brands).map(|scope| match scope {
+        PollScope::Only(names) => format!("{names}限定"),
+        PollScope::Except(names) => format!("{names}以外"),
+    })
+}
+
+/// 文の後ろに付ける形 (「（学マス以外）」)。注釈が無ければ空。
+fn scope_suffix(scope_note: Option<&str>) -> String {
+    scope_note.filter(|note| !note.is_empty()).map(|note| format!("（{note}）")).unwrap_or_default()
 }
 
 /// お題そのもののシェア。
@@ -539,7 +577,7 @@ fn poll_title_phrase(title: &str, scope_brand_names: &[String]) -> String {
 /// 開催中はまだ投票していない人への誘い (「投票しよう！」と締切)。
 /// **終了済みはもう投票できないので誘わず、結果が出たことを伝える。**
 /// 締切は開催中のときだけ載せる。`ends_at_epoch_ms` が `None` なら締切節は落ちる。
-/// `scope_brand_names` はブランド限定のお題のブランドの略称で、終了済みの文面にだけ使う
+/// `scope_note` はブランド限定のお題の注釈 ([`poll_scope_note`]) で、終了済みの文面の後ろにだけ付く
 /// (誘いの文面は変えない)。`description` はお題を立てた人の説明文で、題の下に「投稿者より：…」と添える。
 pub fn poll_invite_payload(
     poll_id: &str,
@@ -548,7 +586,7 @@ pub fn poll_invite_payload(
     ends_at_epoch_ms: Option<i64>,
     is_active: bool,
     tz_offset_seconds: i32,
-    scope_brand_names: &[String],
+    scope_note: Option<&str>,
 ) -> SharePayload {
     let head = if is_active {
         let deadline = ends_at_epoch_ms
@@ -556,8 +594,8 @@ pub fn poll_invite_payload(
             .unwrap_or_default();
         format!("お題「{title}」に投票しよう！{deadline}")
     } else {
-        // 結果の知らせは結果の画像の本文とそろえて、ブランド限定ならブランドを頭に付ける。
-        format!("{}の結果が出ました！", poll_title_phrase(title, scope_brand_names))
+        // 結果の知らせは結果の画像の本文とそろえて、ブランド限定なら後ろに注釈を付ける。
+        format!("お題「{title}」の結果が出ました！{}", scope_suffix(scope_note))
     };
     SharePayload {
         message: poll_message(&head, description, true),
@@ -1061,7 +1099,7 @@ mod tests {
 
     #[test]
     fn poll_result_share_text_wraps_title() {
-        assert_eq!(poll_result_share_text("ベストソング", None, &[]), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
+        assert_eq!(poll_result_share_text("ベストソング", None, None), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     #[test]
@@ -1135,7 +1173,7 @@ mod tests {
     /// Swift `DateFormatter(dateFormat: "M月d日", locale: ja_JP)` の実測値と一致。
     #[test]
     fn poll_invite_includes_deadline_while_active() {
-        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), true, 9 * 3600, &[]);
+        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), true, 9 * 3600, None);
         assert_eq!(
             p.message,
             "お題「ベストソング」に投票しよう！ 締切は9月1日！\n\n#imas_みんなの投票 #アイドルライブDB"
@@ -1145,7 +1183,7 @@ mod tests {
     /// 終了済み (`is_active == false`) は誘わず、結果が出たことを伝える (締切も載せない)。
     #[test]
     fn poll_invite_tells_result_when_finished() {
-        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, &[]);
+        let p = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, None);
         assert_eq!(p.message, "お題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB");
         assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"));
     }
@@ -1154,78 +1192,110 @@ mod tests {
     #[test]
     fn poll_texts_carry_the_description() {
         assert_eq!(
-            poll_result_share_text("勉強を応援してくれる曲といえば？", Some("試験が近いので作業用BGMにします"), &[]),
+            poll_result_share_text("勉強を応援してくれる曲といえば？", Some("試験が近いので作業用BGMにします"), None),
             "お題「勉強を応援してくれる曲といえば？」の結果\n\n投稿者より：試験が近いので作業用BGMにします\n\n#imas_みんなの投票 #アイドルライブDB"
         );
-        let p = poll_invite_payload("p1", "ベストソング", Some(" 1行目 \n\n2行目\n"), None, true, 9 * 3600, &[]);
+        let p = poll_invite_payload("p1", "ベストソング", Some(" 1行目 \n\n2行目\n"), None, true, 9 * 3600, None);
         assert_eq!(
             p.message,
             "お題「ベストソング」に投票しよう！\n\n投稿者より：1行目\n2行目\n\n#imas_みんなの投票 #アイドルライブDB"
         );
         // 空の説明文は無いのと同じ。
-        assert_eq!(poll_result_share_text("ベストソング", Some(" \n "), &[]), poll_result_share_text("ベストソング", None, &[]));
+        assert_eq!(poll_result_share_text("ベストソング", Some(" \n "), None), poll_result_share_text("ベストソング", None, None));
     }
 
     /// 長い説明文は X の 1 投稿 (重み 280) に収まるところで切る。リンクの分も数える。
     #[test]
     fn poll_description_is_cut_to_fit_one_post() {
         let long = "あ".repeat(300);
-        let result = poll_result_share_text("ベストソング", Some(&long), &[]);
+        let result = poll_result_share_text("ベストソング", Some(&long), None);
         assert!(result.contains("あ…\n\n#imas"));
         assert!((279..=280).contains(&x_weight(&result)), "{}", x_weight(&result));
 
-        let invite = poll_invite_payload("p1", "ベストソング", Some(&long), Some(1_756_652_400_000), true, 9 * 3600, &[]);
+        let invite = poll_invite_payload("p1", "ベストソング", Some(&long), Some(1_756_652_400_000), true, 9 * 3600, None);
         let weight = x_weight(&invite.message) + X_URL_LINE_WEIGHT;
         assert!((279..=280).contains(&weight), "{weight}");
 
         // 題だけでいっぱいなら説明文ごと落とす。
         let title = "題".repeat(120);
-        assert_eq!(poll_result_share_text(&title, Some(&long), &[]), poll_result_share_text(&title, None, &[]));
+        assert_eq!(poll_result_share_text(&title, Some(&long), None), poll_result_share_text(&title, None, None));
     }
 
-    /// ブランド限定のお題の結果は頭にブランドが付く。複数は「・」でつなぎ、空と重複は落とす。
-    #[test]
-    fn poll_result_text_names_scope_brands() {
-        let one = vec!["シャイニーカラーズ".to_string()];
-        assert_eq!(
-            poll_result_share_text("夏に聴きたい曲", None, &one),
-            "シャイニーカラーズのお題「夏に聴きたい曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
-        );
-        let two = vec!["ミリオン".to_string(), " ".to_string(), "シャイニーカラーズ".to_string(), "ミリオン".to_string()];
-        assert_eq!(
-            poll_result_share_text("夏に聴きたい曲", None, &two),
-            "ミリオン・シャイニーカラーズのお題「夏に聴きたい曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
-        );
-        assert_eq!(poll_scope_brand_label(&[" ".to_string()]), None);
+    /// 選べる 8 ブランドと、選べない「その他」。
+    fn all_brands() -> Vec<BrandShortName> {
+        [
+            ("765as", "765AS"),
+            ("961", "961"),
+            ("876", "876"),
+            ("cg", "シンデレラ"),
+            ("ml", "ミリオン"),
+            ("sidem", "SideM"),
+            ("sc", "シャイニーカラーズ"),
+            ("gakuen", "学マス"),
+            ("other", "Other"),
+        ]
+        .iter()
+        .map(|(id, name)| BrandShortName { brand_id: id.to_string(), short_name: name.to_string() })
+        .collect()
     }
 
-    /// お題名にブランドの略称がもう入っているときは付けない (同じ言葉を 2 回並べない)。
+    fn note(title: &str, ids: &[&str]) -> Option<String> {
+        let ids: Vec<String> = ids.iter().map(|id| id.to_string()).collect();
+        poll_scope_note(title, &ids, &all_brands())
+    }
+
+    /// 選んだブランドと外したブランドの、少ないほうで言う。同じ数なら選んだほう。
     #[test]
-    fn poll_result_text_skips_brand_already_in_title() {
-        let one = vec!["学マス".to_string()];
+    fn poll_scope_note_uses_the_shorter_side() {
+        assert_eq!(note("夏の曲", &["sc"]).as_deref(), Some("シャイニーカラーズ限定"));
+        assert_eq!(note("夏の曲", &["sc", " ", "sidem", "sc"]).as_deref(), Some("シャイニーカラーズ・SideM限定"));
+        assert_eq!(note("夏の曲", &["765as", "961", "876", "cg"]).as_deref(), Some("765AS・961・876・シンデレラ限定"));
+        assert_eq!(note("夏の曲", &["765as", "876", "961", "cg", "ml"]).as_deref(), Some("SideM・シャイニーカラーズ・学マス以外"));
+        assert_eq!(note("夏の曲", &["765as", "876", "961", "cg", "ml", "sc", "sidem"]).as_deref(), Some("学マス以外"));
+        // 限定でない・全部選んだお題には付けない。
+        assert_eq!(note("夏の曲", &[]), None);
+        assert_eq!(note("夏の曲", &["765as", "876", "961", "cg", "ml", "sc", "sidem", "gakuen"]), None);
+        // ブランドの一覧がまだ読めていなければ id のまま。
+        assert_eq!(poll_scope_note("夏の曲", &["sc".to_string()], &[]).as_deref(), Some("sc限定"));
+    }
+
+    /// 題にブランドの名前がもう入っている「限定」は付けない。「以外」は題に名前があっても要る。
+    #[test]
+    fn poll_scope_note_skips_brands_already_in_title() {
+        assert_eq!(note("学マスで一番好きな曲", &["gakuen"]), None);
+        assert_eq!(note("学マスで一番好きな曲", &["gakuen", "sc"]).as_deref(), Some("学マス・シャイニーカラーズ限定"));
         assert_eq!(
-            poll_result_share_text("学マスで一番好きな曲", None, &one),
-            "お題「学マスで一番好きな曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
+            note("SideMの属性分けだとフィジカルなアイドルは？", &["765as", "876", "961", "cg", "gakuen", "ml", "sc"]).as_deref(),
+            Some("SideM以外")
         );
     }
 
-    /// 終了済みの知らせはブランドが付き、開催中の誘いは今のまま。
+    /// 結果の文は後ろに注釈が付く。
     #[test]
-    fn poll_invite_names_scope_brands_only_when_finished() {
-        let one = vec!["シャイニーカラーズ".to_string()];
-        let done = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, &one);
+    fn poll_result_text_puts_scope_note_after_title() {
+        assert_eq!(
+            poll_result_share_text("夏に聴きたい曲", None, Some("学マス以外")),
+            "お題「夏に聴きたい曲」の結果（学マス以外）\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+    }
+
+    /// 終了済みの知らせは注釈が付き、開催中の誘いは今のまま。
+    #[test]
+    fn poll_invite_has_scope_note_only_when_finished() {
+        let scope = Some("シャイニーカラーズ限定");
+        let done = poll_invite_payload("p1", "ベストソング", None, Some(1_756_652_400_000), false, 9 * 3600, scope);
         assert_eq!(
             done.message,
-            "シャイニーカラーズのお題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB"
+            "お題「ベストソング」の結果が出ました！（シャイニーカラーズ限定）\n\n#imas_みんなの投票 #アイドルライブDB"
         );
-        let open = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, &one);
+        let open = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, scope);
         assert_eq!(open.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     /// 開催中で締切が未知 (一覧で詳細未取得) なら締切節だけ落ちる。
     #[test]
     fn poll_invite_without_deadline_while_active() {
-        let q = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, &[]);
+        let q = poll_invite_payload("p1", "ベストソング", None, None, true, 9 * 3600, None);
         assert_eq!(q.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
