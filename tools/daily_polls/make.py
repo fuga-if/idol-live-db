@@ -73,19 +73,19 @@ def main() -> int:
     sel = pick.select([p for p in polls if can_draw(p.title)], at)
 
     today = pick.split_today(sel.today)
-    images = [("1-today.png" if i == 0 else f"1-today-{i + 1}.png", "本日締切", page, True)
+    images = [("1-today.png" if i == 0 else f"1-today-{i + 1}.png", "本日締切", page, pick.closing_note(at))
               for i, page in enumerate(today)]
-    images += [("2-new.png", "新しいお題", sel.new, False), ("3-others.png", "その他のお題", sel.others, False)]
+    images += [("2-new.png", "新しいお題", sel.new, None), ("3-others.png", "その他のお題", sel.others, None)]
 
     args.out.mkdir(parents=True, exist_ok=True)
     # 前の日の画像が残っていると一緒に投稿してしまうので、先に消す。
     for old in ("1-today.png", "1-today-2.png", "2-new.png", "3-others.png", "post.txt"):
         (args.out / old).unlink(missing_ok=True)
-    for name, title, page, show_time in images:
+    for name, title, page, note in images:
         if page:
-            draw(title, page, at.date(), show_time).save(args.out / name, optimize=True)
+            draw(title, page, at.date(), note).save(args.out / name, optimize=True)
             print(f"{name}: {len(page)} 件")
-    text = pick.post_text(sel, at.date())
+    text = pick.post_text(sel, at)
     (args.out / "post.txt").write_text(text, encoding="utf-8")
     print(text)
     return 0

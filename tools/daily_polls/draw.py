@@ -191,15 +191,16 @@ def closing_time(t: dt.datetime) -> str:
     return "24:00" if (t.hour, t.minute) == (0, 0) else f"{t.hour}:{t.minute:02d}"
 
 
-def draw(title: str, polls: list[Poll], day: dt.date, show_time: bool = False) -> Image.Image:
+def draw(title: str, polls: list[Poll], day: dt.date, closing_note: str | None = None) -> Image.Image:
+    """closing_note は見出しの横の小さい字 (「明日の朝4時まで」)。渡すと、行の右に締切の時刻も出す。"""
     im = Image.new("RGB", (W * SCALE, H * SCALE), "#ffffff")
     d = ImageDraw.Draw(im)
 
     d.rectangle((0, 0, W * SCALE, HEADER * SCALE), fill=INK)
     _text(d, MARGIN, HEADER / 2 + 28, title, "ExtraBold", 76, "#ffffff")
-    if show_time:
+    if closing_note:
         x = MARGIN + width(title, "ExtraBold", 76) + 28
-        _text(d, x, HEADER / 2 + 26, "時刻は締切", "Regular", 34, "#d8d4de")
+        _text(d, x, HEADER / 2 + 26, closing_note, "Regular", 34, "#d8d4de")
     _text(d, W - MARGIN, HEADER / 2 + 22, f"{day.month}.{day.day}", "Bold", 56, "#ffffff", right=True)
 
     bottom = H - FOOTER
@@ -208,7 +209,7 @@ def draw(title: str, polls: list[Poll], day: dt.date, show_time: bool = False) -
         y = HEADER + i * h
         if i:
             d.line((MARGIN * SCALE, y * SCALE, (W - MARGIN) * SCALE, y * SCALE), fill=LINE, width=2 * SCALE)
-        _draw_row(d, poll, y, h, show_time)
+        _draw_row(d, poll, y, h, closing_note is not None)
 
     d.line((0, bottom * SCALE, W * SCALE, bottom * SCALE), fill=INK, width=4 * SCALE)
     logo = Image.open(LOGO).convert("RGBA").resize((42 * SCALE, 42 * SCALE), Image.LANCZOS)

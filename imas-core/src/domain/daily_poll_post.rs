@@ -10,6 +10,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use crate::domain::jst_day::{jst_today, JST_OFFSET_SECONDS};
+use crate::domain::poll_v2::poll_close_at_or_after;
 use crate::domain::sha256::sha256_digest;
 use crate::domain::share_text::WEB_ORIGIN;
 
@@ -73,7 +74,7 @@ pub struct DailyPollSheet {
     pub key: String,
     /// 「本日締切」「新しいお題」「その他のお題」。
     pub title: String,
-    /// 見出しの横の小さい字 (「時刻は締切」)。
+    /// 見出しの横の小さい字 (「明日の朝4時まで」)。
     pub note: Option<String>,
     /// 右上の日付 (「12.23」)。
     pub date_label: String,
@@ -108,10 +109,13 @@ pub fn daily_poll_post(polls: &[DailyPollInput], removed: &[String], now_ms: i64
     let day = jst_today(now_ms.div_euclid(1000));
     let (month, date) = month_and_day(&day);
     let date_label = format!("{month}.{date}");
+    // 日付が変わってから朝 4 時までに開いたときは、同じ日の朝なので「明日の」を付けない。
+    let is_same_day = jst_day_number(today_ends(now_ms)) == jst_day_number(now_ms);
+    let closing_note = if is_same_day { "朝4時まで" } else { "明日の朝4時まで" };
     let sheet = |key: &str, title: &str, polls: &[&Candidate], shows_closing: bool| DailyPollSheet {
         key: key.into(),
         title: title.into(),
-        note: shows_closing.then(|| "時刻は締切".into()),
+        note: shows_closing.then(|| closing_note.into()),
         date_label: date_label.clone(),
         rows: polls.iter().map(|c| c.row(shows_closing)).collect(),
     };
@@ -176,12 +180,12 @@ struct Selection<'a> {
 
 fn select<'a>(candidates: &'a [Candidate<'a>], now_ms: i64) -> Selection<'a> {
     let jst_day = jst_day_number(now_ms);
-    let midnight = (jst_day + 1) * DAY_MS - JST_OFFSET_SECONDS as i64 * 1000;
+    let today_ends = today_ends(now_ms);
     // 次の投稿は明日の同じころ。
     let next_post = now_ms + DAY_MS;
     let is_open = |c: &&Candidate| c.poll.created_at_ms <= now_ms && now_ms < c.poll.ends_at_ms;
     let (mut today, rest): (Vec<_>, Vec<_>) =
-        candidates.iter().filter(is_open).partition(|c| c.poll.ends_at_ms <= midnight);
+        candidates.iter().filter(is_open).partition(|c| c.poll.ends_at_ms <= today_ends);
     today.sort_by_key(|c| by_deadline(c));
 
     let mut newest: Vec<_> =
@@ -198,9 +202,9 @@ fn select<'a>(candidates: &'a [Candidate<'a>], now_ms: i64) -> Selection<'a> {
     others.sort_by_key(|c| by_deadline(c));
     others.truncate(PER_SHEET);
     // 次の投稿の「本日締切」に載るものは、ここでは出さない。
-    // その翌朝までのものは次の投稿で先に入るので、2 日続けて出ないように後回しにする。
+    // その次の昼までのものは次の投稿で先に入るので、2 日続けて出ないように後回しにする。
     let mut pool: Vec<_> =
-        rest.iter().copied().filter(|c| c.poll.ends_at_ms > midnight + DAY_MS && c.easy_to_read).collect();
+        rest.iter().copied().filter(|c| c.poll.ends_at_ms > today_ends + DAY_MS && c.easy_to_read).collect();
     pool.sort_by_cached_key(|c| (c.poll.ends_at_ms <= next_post + DAY_MS, turn(&c.poll.id, jst_day)));
     others.extend(take(&pool, PER_SHEET - others.len(), OTHERS_PER_AUTHOR));
     Selection { today, new, others }
@@ -254,6 +258,12 @@ fn split_today<'s, 'a>(today: &'s [&'a Candidate<'a>]) -> Vec<&'s [&'a Candidate
 
 // ── 時刻 ───────────────────────────────────────────────
 
+/// 「本日締切」に入れる締切の終わり。お題は朝 4 時に締め切るので、昼に出す画像では翌朝 4 時。
+/// 4 時に締め切るようになる前のお題 (時刻はばらばら) も、同じ区切りで分ける。
+fn today_ends(now_ms: i64) -> i64 {
+    poll_close_at_or_after(now_ms + 1)
+}
+
 fn jst_ms(epoch_ms: i64) -> i64 {
     epoch_ms + JST_OFFSET_SECONDS as i64 * 1000
 }
@@ -305,10 +315,10 @@ fn compose(titles: &[&str], day_label: &str) -> String {
     blocks.join("\n\n")
 }
 
-/// 文に入れるお題。今夜締め切るもの (18 時以降) から先に、足りなければ新しいお題などから足す。
+/// 文に入れるお題。今夜締め切るもの (18 時から翌朝 4 時) から先に、足りなければ新しいお題などから足す。
 /// 先の 2 つが曲のお題だけ・アイドルのお題だけなら、3 つ目はもう一方から選ぶ。
 fn post_picks<'a>(selection: &Selection<'a>, day_label: &str, now_ms: i64) -> Vec<&'a Candidate<'a>> {
-    let evening = jst_day_number(now_ms) * DAY_MS + 18 * HOUR_MS - JST_OFFSET_SECONDS as i64 * 1000;
+    let evening = today_ends(now_ms) - 10 * HOUR_MS;
     let (mut tonight, mut daytime): (Vec<_>, Vec<_>) =
         selection.today.iter().copied().partition(|c| c.poll.ends_at_ms >= evening);
     tonight.sort_by(|a, b| (b.poll.votes, &b.poll.id).cmp(&(a.poll.votes, &a.poll.id)));
@@ -869,27 +879,45 @@ mod tests {
     }
 
     #[test]
-    fn today_is_until_midnight_in_deadline_order() {
+    fn today_is_until_four_in_the_morning_in_deadline_order() {
         let post = daily_poll_post(
             &[
                 poll("now", "昼に終わる曲", NOON),
                 poll("night", "夜に終わる曲", NOON + 11 * HOUR + 59 * 60_000),
                 poll("midnight", "日付が変わるまでの曲", NOON + 12 * HOUR),
-                poll("next", "翌朝までの曲", NOON + 12 * HOUR + 1000),
+                poll("morning", "翌朝までの曲", NOON + 16 * HOUR),
+                poll("next", "翌朝を過ぎる曲", NOON + 16 * HOUR + 1000),
                 poll("soon", "すぐ終わる曲", NOON + 60_000),
             ],
             &[],
             NOON,
         );
-        assert_eq!(ids(&post, "today"), ["soon", "night", "midnight"]);
+        assert_eq!(ids(&post, "today"), ["soon", "night", "midnight", "morning"]);
         // 次の投稿の前に締め切るものは、本日締切に載る機会が無いのでここに出す。
         assert_eq!(ids(&post, "others"), ["next"]);
         let closing: Vec<_> = post.sheets[0].rows.iter().map(|r| r.closing.clone().unwrap()).collect();
-        assert_eq!(closing, ["12:01", "23:59", "24:00"]);
-        assert_eq!(post.sheets[0].note.as_deref(), Some("時刻は締切"));
+        assert_eq!(closing, ["12:01", "23:59", "24:00", "4:00"]);
+        assert_eq!(post.sheets[0].note.as_deref(), Some("明日の朝4時まで"));
         assert_eq!(post.sheets[0].date_label, "12.23");
         assert_eq!(post.taken_at_label, "12/23 12:00 の時点");
         assert!(post.sheets[1].rows[0].closing.is_none());
+    }
+
+    /// 夜中に開いたときは、その朝の 4 時まで。4 時を過ぎたら翌朝 4 時まで。
+    #[test]
+    fn today_after_midnight_ends_this_morning() {
+        let polls = [
+            poll("this", "今朝までの曲", NOON + 16 * HOUR),
+            poll("tomorrow", "翌朝までの曲", NOON + 40 * HOUR),
+        ];
+        let night = daily_poll_post(&polls, &[], NOON + 14 * HOUR);
+        assert_eq!(ids(&night, "today"), ["this"]);
+        assert_eq!(night.sheets[0].note.as_deref(), Some("朝4時まで"));
+        assert_eq!(night.sheets[0].date_label, "12.24");
+        assert_eq!(picks(&night), ["今朝までの曲"]);
+        let morning = daily_poll_post(&polls, &[], NOON + 16 * HOUR);
+        assert_eq!(ids(&morning, "today"), ["tomorrow"]);
+        assert_eq!(morning.sheets[0].note.as_deref(), Some("明日の朝4時まで"));
     }
 
     #[test]

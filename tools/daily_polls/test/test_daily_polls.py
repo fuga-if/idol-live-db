@@ -86,16 +86,26 @@ class TestSelect(unittest.TestCase):
         self.assertEqual(pick.parse_time("2026-12-22 15:00:00").isoformat(), "2026-12-23T00:00:00+09:00")
         self.assertEqual(pick.parse_time("2026-12-22T15:00:00.000Z").isoformat(), "2026-12-23T00:00:00+09:00")
 
-    def test_today_is_until_midnight_in_deadline_order(self):
+    def test_today_is_until_four_in_the_morning_in_deadline_order(self):
         sel = select([
             row("noon", ends="2026-12-23 03:00:00"),       # 正午ちょうどに締切 = もう投票できない
             row("night", ends="2026-12-23 14:59:00"),
             row("midnight", ends="2026-12-23 15:00:00"),
-            row("next", ends="2026-12-23 15:00:01"),
+            row("morning", ends="2026-12-23 19:00:00"),
+            row("next", ends="2026-12-23 19:00:01"),
             row("soon", ends="2026-12-23 03:01:00"),
         ])
-        self.assertEqual(ids(sel.today), ["soon", "night", "midnight"])
+        self.assertEqual(ids(sel.today), ["soon", "night", "midnight", "morning"])
         self.assertEqual(ids(sel.others), ["next"])        # 次の投稿の前に締め切る
+
+    def test_today_after_midnight_ends_this_morning(self):
+        rows = [row("this", "今朝までの曲", "2026-12-23 19:00:00"), row("tomorrow", "翌朝までの曲", "2026-12-24 19:00:00")]
+        night, morning = NOON + dt.timedelta(hours=14), NOON + dt.timedelta(hours=16)
+        self.assertEqual(ids(select(rows, night).today), ["this"])
+        self.assertEqual(pick.closing_note(night), "朝4時まで")
+        self.assertIn("・今朝までの曲\n\n", pick.post_text(select(rows, night), night))
+        self.assertEqual(ids(select(rows, morning).today), ["tomorrow"])
+        self.assertEqual([pick.closing_note(t) for t in (morning, NOON)], ["明日の朝4時まで"] * 2)
 
     def test_tomorrow_afternoon_waits_for_tomorrow(self):
         sel = select([row("tomorrow", ends="2026-12-24 08:00:00")])
@@ -139,7 +149,7 @@ class TestSelect(unittest.TestCase):
 
 class TestPostText(unittest.TestCase):
     def text(self, rows):
-        return pick.post_text(select(rows), NOON.date())
+        return pick.post_text(select(rows), NOON)
 
     def picks(self, rows):
         return [line[1:] for line in self.text(rows).splitlines() if line.startswith("・")]
