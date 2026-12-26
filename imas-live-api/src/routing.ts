@@ -55,7 +55,7 @@ export interface Route {
  * 止めるならそのまま返す応答。どれも routes/steps.ts にある。
  */
 export type Step<T extends object> = ((ctx: RouteContext, params: RawParams) => Promise<T | Response> | T | Response) & {
-  /** spec に書くこと (要ログイン・パスの値・ヘッダ)。test/support/openapi.ts が読む。 */
+  /** spec に書くこと (要ログイン・パスの値・ヘッダ)。openapi/spec.ts が読む。 */
   doc?: StepDoc;
 };
 

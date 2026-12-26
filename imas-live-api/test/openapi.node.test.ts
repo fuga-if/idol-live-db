@@ -1,9 +1,10 @@
 // ルート表の説明 (Route.doc) から作る OpenAPI の spec。openapi.json と食い違えば落ちる。
-// ルートの説明を変えたら `npx vitest run test/openapi.node.test.ts -u` で openapi.json を書き直す。
+// ルートの説明を変えたら `npm run openapi` で openapi.json を書き直す。
 
 import { describe, expect, it } from "vitest";
+import { buildSpec } from "../openapi/spec";
 import type { Route } from "../src/routing";
-import { buildSpec, checkResponse } from "./support/openapi";
+import { checkResponse } from "./support/openapi";
 
 describe("OpenAPI の spec", () => {
   it("ルート表の説明から作った spec が openapi.json と同じ", async () => {
@@ -34,6 +35,22 @@ describe("OpenAPI の spec", () => {
     ];
     expect(Object.keys((await buildSpec(routes)).paths)).toEqual(["/a"]);
   });
+
+  it("運営だけの操作は spec に出ない (adminOnly の印と /admin/ のパス)", async () => {
+    const doc = { summary: "x", tags: [], responses: { 200: { description: "ok" } } };
+    const routes: Route[] = [
+      { method: "GET", path: "/a/:id", handler: () => null, doc },
+      { method: "DELETE", path: "/a/:id", handler: () => null, doc: { ...doc, adminOnly: true } },
+      { method: "PUT", path: "/admin/a/:id", handler: () => null, doc },
+    ];
+    const { paths } = await buildSpec(routes);
+    expect(Object.keys(paths)).toEqual(["/a/{id}"]);
+    expect(Object.keys(paths["/a/{id}"] as object)).toEqual(["get"]);
+  });
+
+  it.each(["/tags/{id}", "/idol-tags/{id}", "/unit-tags/{id}"])("タグの削除 (運営だけ) は %s に出ない", async (path) => {
+    expect(Object.keys((await buildSpec()).paths[path] as object).sort()).toEqual(["get", "put"]);
+  });
 });
 
 describe("応答と説明の突き合わせ (callJson が毎回呼ぶ)", () => {
@@ -45,6 +62,10 @@ describe("応答と説明の突き合わせ (callJson が毎回呼ぶ)", () => {
     await expect(checkResponse("GET", "/me/predictions/count", 200, { count: 1, extra: true })).rejects.toThrow(
       /説明 \(Route.doc\) に無いキー/
     );
+  });
+
+  it("spec に出さない運営だけの操作も照らす", async () => {
+    await expect(checkResponse("DELETE", "/tags/t1", 200, { id: 1, status: "removed" })).rejects.toThrow(/id/);
   });
 
   it("説明の無いルートと、書いていないステータスは見ない", async () => {
