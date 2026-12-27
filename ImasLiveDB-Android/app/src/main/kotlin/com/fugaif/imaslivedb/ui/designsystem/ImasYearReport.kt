@@ -492,6 +492,8 @@ fun ImasYearShareTile(
     modifier: Modifier = Modifier,
     /** 選べる数に達していて、まだ選んでいない (印を薄くする)。 */
     isSelectable: Boolean = true,
+    /** 印を画像の角に半分はみ出して置く (大きく見せる 1 枚で、右下の文字を隠さない)。 */
+    marksCorner: Boolean = false,
     card: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(DS.rSM)
@@ -506,7 +508,7 @@ fun ImasYearShareTile(
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(DS.Space.gapTight)
+                .then(if (marksCorner) Modifier.offset(12.dp, 12.dp) else Modifier.padding(DS.Space.gapTight))
                 .graphicsLayer { alpha = if (isSelectable || isSelected) 1f else 0.35f }
                 .size(DS.Size.touch)
                 .clearAndSetSemantics {

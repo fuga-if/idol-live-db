@@ -76,6 +76,7 @@ import com.fugaif.imaslivedb.ui.share.ShareCardRatio
 import com.fugaif.imaslivedb.ui.share.ShareCardSheet
 import com.fugaif.imaslivedb.ui.share.YearReportShareAssets
 import com.fugaif.imaslivedb.ui.share.YearReportShareCard
+import com.fugaif.imaslivedb.ui.share.imageScale
 import com.fugaif.imaslivedb.ui.share.rememberShareCardCapture
 import com.fugaif.imaslivedb.ui.theme.DS
 import kotlinx.coroutines.delay
@@ -244,7 +245,8 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
             ShareCardActionPane(
                 ratios = listOf(ShareCardRatio.PORTRAIT),
                 shareText = report.shareText,
-                fileNamePrefix = "year_report_${opened.kind.name.lowercase()}"
+                fileNamePrefix = "year_report_${opened.kind.name.lowercase()}",
+                imageScale = opened.kind.imageScale
             ) { size ->
                 YearReportShareCard(report, opened, assets, size = size)
             }
@@ -394,29 +396,30 @@ private fun SharePage(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
         ) {
-            val tile: @Composable (YearShareCard, Modifier) -> Unit = { card, modifier ->
+            val tile: @Composable (YearShareCard, Modifier, Boolean) -> Unit = { card, modifier, marksCorner ->
                 ImasYearShareTile(
                     title = card.title,
                     isSelected = card.kind in selected,
                     isSelectable = selected.size < limit,
                     onToggle = { onToggle(card.kind) },
                     onOpen = { onOpen(card) },
-                    modifier = modifier
+                    modifier = modifier,
+                    marksCorner = marksCorner
                 ) {
                     val capture = rememberShareCardCapture()
                     SideEffect { captures[card.kind] = capture }
-                    ShareCardCanvas(size = ShareCardRatio.PORTRAIT.size, capture = capture) {
+                    ShareCardCanvas(size = ShareCardRatio.PORTRAIT.size, capture = capture, scale = card.kind.imageScale) {
                         YearReportShareCard(r, card, assets)
                     }
                 }
             }
-            r.shareCards.firstOrNull()?.let { tile(it, Modifier.widthIn(max = HERO_WIDTH)) }
+            r.shareCards.firstOrNull()?.let { tile(it, Modifier.widthIn(max = HERO_WIDTH), true) }
             if (r.shareCards.size > 1) {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
                 ) {
-                    r.shareCards.drop(1).forEach { tile(it, Modifier.width(TILE_WIDTH)) }
+                    r.shareCards.drop(1).forEach { tile(it, Modifier.width(TILE_WIDTH), false) }
                 }
             }
             ImasNavRow(

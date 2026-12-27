@@ -15,9 +15,10 @@ private let logger = Logger(subsystem: "com.fugaif.ImasLiveDB", category: "share
 @MainActor
 enum ShareCardRenderer {
     /// カードを scale 2x でレンダリングする (カード View が自前で frame を持つ前提)。
-    static func render(_ card: some View) -> UIImage? {
+    /// 文字の小さい画像は `scale` を上げて焼く。
+    static func render(_ card: some View, scale: CGFloat = 2) -> UIImage? {
         let renderer = ImageRenderer(content: card)
-        renderer.scale = 2
+        renderer.scale = scale
         renderer.isOpaque = true
         return renderer.uiImage
     }
@@ -192,6 +193,8 @@ struct ShareCardActionPane<Card: View>: View {
     var isPreparingCard: Bool = false
     /// 画像に添える本文。共有先 (X など) の投稿欄に画像と一緒に入る。
     var shareText: String? = nil
+    /// 焼く倍率 (`ShareCardRenderer.render`)。
+    var imageScale: CGFloat = 2
 
     @State private var showRenderError = false
 
@@ -212,7 +215,7 @@ struct ShareCardActionPane<Card: View>: View {
                 role: .primary, size: .large
             ) {
                 AppAnalytics.tap("share_card.share")
-                guard let image = ShareCardRenderer.render(card(cardSize)) else {
+                guard let image = ShareCardRenderer.render(card(cardSize), scale: imageScale) else {
                     logger.error("share_card_render_failed: ImageRenderer returned nil")
                     showRenderError = true
                     return
