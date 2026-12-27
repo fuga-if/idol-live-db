@@ -48,6 +48,8 @@ final class GachaTitlesUITests: XCTestCase {
         app.launchEnvironment = ["SCREENSHOT_MODE": "1", "ME_PREVIEW": "photo", "GACHA_FILL": "used"]
         if let demo { app.launchEnvironment["GACHA_DEMO"] = demo; app.launchEnvironment["GACHA_DEMO_STEP"] = "result" }
         app.launch()
+        // 見本の指定があると、起動してすぐ結果の画面が開く (下のタブを押すと、結果の画面のボタンに当たる)。
+        if demo != nil { return }
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 60)
         Thread.sleep(forTimeInterval: 8)
         app.tabBars.firstMatch.buttons.element(boundBy: 4).tap()
@@ -106,14 +108,17 @@ final class GachaTitlesUITests: XCTestCase {
     func testResultButtons() {
         for (demo, label) in [("song", "もう1回"), ("unit", "もう1回"), ("ten", "もう10連")] {
             launch(demo: demo)
-            let card = rows("称号ガチャ").first(where: \.isHittable)
-            print("RES[\(demo) card] \(card.map { "\($0.frame)" } ?? "無い")")
-            card?.tap()
             for n in 1...3 {
-                shot("res \(demo) \(n)", wait: 8)
+                shot("res \(demo) \(n)", wait: 12)
                 let all = rows(label)
                 print("RES[\(demo) \(n)] \(all.map { "\($0.label) \($0.frame) \($0.isHittable)" }) 画面の状態 \(app.state.rawValue)")
-                if all.contains(where: { $0.isHittable && $0.frame.width > 100 }) { break }
+                if let b = all.first(where: { $0.isHittable && $0.frame.width > 100 }) {
+                    // 押すと、もう一度引いて結果の画面に戻る。
+                    b.tap(); Thread.sleep(forTimeInterval: 8)
+                    print("RES[\(demo) 押したあと] \(rows(label).map { "\($0.frame) \($0.isHittable)" })")
+                    XCTAssertTrue(rows(label).contains { $0.isHittable && $0.frame.width > 100 }, "\(demo): 押したあとに \(label) が無い")
+                    break
+                }
                 if n == 3 { XCTFail("\(demo): \(label) が押せない") }
             }
             app.terminate()
