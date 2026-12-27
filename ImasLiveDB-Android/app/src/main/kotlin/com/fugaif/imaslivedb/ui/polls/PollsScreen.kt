@@ -79,6 +79,7 @@ import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.share.ShareMessage
+import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollFeed
@@ -248,7 +249,7 @@ fun PollsScreen(
                                 item(key = "active-empty") { ImasEmptyState(Icons.Filled.HowToVote, L10n.Polls.listEmptyActiveTitle.resolve()) }
                             }
                         } else if (state.shownFeed == PollFeed.ENDING_TODAY) {
-                            // 今日 (日本時間) のぶんの下に、明日以降を締切の近い順で続ける。
+                            // 今日 (次の朝 4 時まで) のぶんの下に、明日以降を締切の近い順で続ける。
                             val (today, later) = state.splitByToday(shown, now)
                             if (today.isEmpty()) {
                                 item(key = "today-empty") {
@@ -416,11 +417,11 @@ fun PollRow(
     val top by produceState<PollCandidate?>(null, poll.id, poll.topEntityId) {
         value = poll.topEntityId?.let { id -> runCatching { resolver.resolve(listOf(id), poll.target)[id] }.getOrNull() }
     }
-    // ブランド限定のお題の終了後のシェア文 (「シャイニーカラーズのお題「…」の結果が出ました！」) に使う略称。
-    val scopeBrandNames by produceState(emptyList<String>(), poll.id, poll.candidateScope, poll.isActive) {
+    // ブランド限定のお題の終了後のシェア文 (「お題「…」の結果が出ました！（シャイニーカラーズ限定）」) に使う注釈。
+    val scopeNote by produceState<String?>(null, poll.id, poll.candidateScope, poll.isActive) {
         if (showsShare && !poll.isActive && poll.candidateScope == CommunityApi.PollCandidateScope.BRAND) {
-            val byId = runCatching { AppModule.from(context).statsRepository.fetchBrands() }.getOrDefault(emptyList()).associateBy { it.id }
-            value = poll.scopeBrandIds.map { byId[it]?.shortName ?: it }
+            val brands = runCatching { AppModule.from(context).statsRepository.fetchBrands() }.getOrDefault(emptyList())
+            value = ShareMessage.pollScopeNote(poll.title, poll.scopeBrandIds, brands)
         }
     }
     // 順位を伏せたお題の絵 (自分が最初に入れた候補か、選べる候補 3 つ)。引けるまで null。
@@ -455,8 +456,9 @@ fun PollRow(
         eyebrow = placeholderImprint ?: pollRowImprintWithCategory(pollRowImprint(poll.target, subject?.title), poll.target, poll.category),
         trailing = if (showsShare) ImasRowTrailing.Custom {
             SocialShareIconButton(
-                payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive, scopeBrandNames),
-                contentDescription = L10n.Polls.shareThisA11y.resolve()
+                payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.description, poll.endsAtMs, poll.isActive, scopeNote),
+                contentDescription = L10n.Polls.shareThisA11y.resolve(),
+                imageUrl = SocialShare.pollImageUrl(poll.id)
             )
         } else ImasRowTrailing.None
     ) {

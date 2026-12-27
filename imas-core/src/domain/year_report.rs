@@ -15,7 +15,9 @@
 //!   含めるかは端末の設定 (一覧の回収と同じ規則)。
 //! - 担当の歌: その年の公演で担当が歌った披露の数 (セトリの歌唱メンバーに担当がいる行)。
 //! - いちばん聴いた曲: その年の公演で披露された回数の多い曲 (1 位が 2 回以上のときだけ出す)。
-//! - いちばん会えたアイドル: その年の公演で歌唱メンバーに入っていた披露の数 (外部ゲストは入れない)。
+//! - 会えたアイドル: その年の**現地**の公演のうち、歌唱メンバーに入っていた公演の数 (外部ゲストは入れない)。
+//!   配信・LV で見ただけの公演は数えない (「会えた」と言えるのは現地だけ。2026-12-26 ユーザー)。現地の公演が
+//!   無い年は順位が空になり、画像と「ぜんぶ」の節を出さない。
 //! - 遠征: 現地の公演の会場の都道府県と会場。灯す順は初めて行った順。
 //! - 使った金額: 収支を付けている人だけ。その年の全費目の合計と費目ごと。
 //! - 折った UO: その年に参加した公演の行に記録したウルトラオレンジの本数。
@@ -141,7 +143,7 @@ pub struct YearReportIdol {
     pub brand_id: Option<String>,
     /// 担当か (1 位の横に「担当」の札)。
     pub is_oshi: bool,
-    /// 歌唱メンバーに入っていた公演の数 (同数は曲の数 → アイドルの並び順)。
+    /// 歌唱メンバーに入っていた現地の公演の数 (同数は曲の数 → アイドルの並び順)。
     pub count: u32,
 }
 
@@ -305,7 +307,7 @@ pub struct YearReport {
     /// ④ の下の 1 行 (「はじめて生で聴いた曲 41 曲 · 担当の歌 18 回」)。
     pub song_note: String,
 
-    /// 会えたアイドルの順位 (全員)。
+    /// 会えたアイドルの順位 (現地の公演で歌った全員。現地の公演が無い年は空)。
     pub idols: Vec<YearReportIdol>,
     /// 画像の 2 位から下 ([`YEAR_CARD_RUNNERS_UP`] まで)。
     pub idol_runners_up: Vec<YearReportIdol>,
@@ -665,10 +667,11 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         .collect();
     // 曲 → (回数, 初めて聴いた公演の順)。
     let mut song_counts: HashMap<u32, (u32, usize)> = HashMap::new();
-    // アイドル → (歌唱メンバーに入っていた公演の数, 曲の数)。
+    // アイドル → (歌唱メンバーに入っていた現地の公演の数, 曲の数)。配信で見ただけの公演は数えない。
     let mut idol_counts: HashMap<u32, (u32, u32)> = HashMap::new();
     let mut oshi_song_count = 0u32;
     for (order, &show) in year_shows.iter().enumerate() {
+        let met_in_person = is_local(show);
         let mut idols_of_show: HashSet<u32> = HashSet::new();
         for item in items_of(snap, show) {
             let song = snap.setlist_items[item as usize].song;
@@ -676,6 +679,9 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             let performers = &snap.performers_by_item[item as usize];
             if performers.iter().any(|i| oshi.contains(i)) {
                 oshi_song_count += 1;
+            }
+            if !met_in_person {
+                continue;
             }
             let distinct: HashSet<u32> = performers.iter().copied().collect();
             for idol in distinct {
@@ -1521,6 +1527,68 @@ mod tests {
             .find(|c| c.kind == YearShareCardKind::Idols)
             .unwrap();
         assert_eq!(idol_card.value, top.count.to_string());
+    }
+
+    /// 「会えた」は現地だけ。配信・LV で見た公演の歌唱メンバーは順位にも回数にも入らない。
+    #[test]
+    fn idols_are_counted_only_at_local_shows() {
+        let snap = bundle_snapshot();
+        let (year, ids) = shows_in_a_year(4);
+        let marks = vec![
+            mark(&ids[0], None),
+            mark(&ids[1], Some("live,stream")),
+            mark(&ids[2], Some("stream")),
+            mark(&ids[3], Some("live_viewing")),
+        ];
+        let r = year_report(&snap, &input(year, marks));
+        let local_only = year_report(
+            &snap,
+            &input(year, vec![mark(&ids[0], None), mark(&ids[1], None)]),
+        );
+        assert_eq!((r.local_count, r.stream_count), (2, 2));
+        assert!(!r.idols.is_empty());
+        assert_eq!(r.idols, local_only.idols);
+        assert_eq!(r.idol_runners_up, local_only.idol_runners_up);
+        // 画像と「ぜんぶ」の数も同じ順位から出る。
+        let card = |r: &YearReport| {
+            r.share_cards
+                .iter()
+                .find(|c| c.kind == YearShareCardKind::Idols)
+                .cloned()
+        };
+        let section = |r: &YearReport| {
+            r.detail_sections
+                .iter()
+                .find(|s| s.kind == YearDetailKind::Idols)
+                .cloned()
+        };
+        assert!(card(&r).is_some() && section(&r).is_some());
+        assert_eq!(card(&r), card(&local_only));
+        assert_eq!(section(&r), section(&local_only));
+        // 聴いた曲は配信の公演も数えるまま。
+        assert!(r.heard_song_count >= local_only.heard_song_count);
+    }
+
+    /// 現地の公演が無い年: アイドルの画像と節は出さず、ほかのページは空にならない。
+    #[test]
+    fn stream_only_year_has_no_idol_card_but_keeps_the_rest() {
+        let snap = bundle_snapshot();
+        let (year, ids) = shows_in_a_year(2);
+        let r = year_report(
+            &snap,
+            &input(year, ids.iter().map(|id| mark(id, Some("stream"))).collect()),
+        );
+        assert!(!r.is_empty);
+        assert!(r.idols.is_empty() && r.idol_runners_up.is_empty());
+        assert!(!r.share_cards.iter().any(|c| c.kind == YearShareCardKind::Idols));
+        assert!(!r.detail_sections.iter().any(|s| s.kind == YearDetailKind::Idols));
+        assert!(r.share_cards.iter().any(|c| c.kind == YearShareCardKind::Shows));
+        assert!(r.heard_song_count > 0);
+        assert!(r.detail_sections.iter().any(|s| s.kind == YearDetailKind::Songs));
+        assert_eq!(r.pages.first(), Some(&YearReportPage::Shows));
+        assert_eq!(r.pages.last(), Some(&YearReportPage::Share));
+        assert!(r.share_cards.iter().all(|c| c.value != "0"));
+        assert!(r.detail_sections.iter().all(|s| s.value != "0"));
     }
 
     #[test]

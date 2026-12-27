@@ -120,7 +120,7 @@ data class PollsUiState(
         return cards.filter { it.poll.id !in insertedIds }.withIndex().associate { (i, card) -> card.poll.id to i + 1 }
     }
 
-    /** 「本日締切」の一覧を、今日 (日本時間) のぶんと明日以降に分ける。 */
+    /** 「本日締切」の一覧を、今日 (次の朝 4 時まで) のぶんと明日以降に分ける。 */
     fun splitByToday(cards: List<PollCard>, nowMs: Long): Pair<List<PollCard>, List<PollCard>> =
         cards.partition { pollEndsToday(it.poll.endsAtMs, nowMs) }
 

@@ -20,6 +20,7 @@ MAX_TODAY_PER_IMAGE = 14  # 本日締切は全部載せる。これを超えた�
 NEW_DAYS = 3
 NEW_PER_AUTHOR = 3
 OTHERS_PER_AUTHOR = 2
+CLOSE_HOUR = 4          # お題を締め切る時刻 (imas-live-api/src/poll_deadline.ts と同じ)
 ROTATION_DAYS = 14      # その他のお題は、この日数で一回りする (変えたら _FILL_ORDER も直す)
 
 
@@ -96,13 +97,27 @@ def _turn(p: Poll, day: dt.date) -> tuple[int, int]:
     return _FILL_ORDER.index(days_left), _hash(f"{p.id}:{day.toordinal() // ROTATION_DAYS}")
 
 
+def today_ends(at: dt.datetime) -> dt.datetime:
+    """「本日締切」に入れる締切の終わり。お題は朝 4 時に締め切るので、昼に出す画像では翌朝 4 時。
+
+    4 時に締め切るようになる前のお題 (時刻はばらばら) も、同じ区切りで分ける。
+    """
+    close = dt.datetime.combine(at.date(), dt.time(CLOSE_HOUR), JST)
+    return close if at < close else close + dt.timedelta(days=1)
+
+
+def closing_note(at: dt.datetime) -> str:
+    """「本日締切」の横の小さい字。日付が変わってから朝 4 時までは、同じ日の朝なので「明日の」を付けない。"""
+    return "朝4時まで" if today_ends(at).date() == at.date() else "明日の朝4時まで"
+
+
 def select(polls: list[Poll], at: dt.datetime) -> Selection:
-    midnight = dt.datetime.combine(at.date() + dt.timedelta(days=1), dt.time(), JST)
+    today_end = today_ends(at)
     next_post = at + dt.timedelta(days=1)
     is_open = [p for p in polls if p.created_at <= at < p.ends_at]
 
-    today = sorted((p for p in is_open if p.ends_at <= midnight), key=lambda p: (p.ends_at, p.id))
-    rest = [p for p in is_open if p.ends_at > midnight]
+    today = sorted((p for p in is_open if p.ends_at <= today_end), key=lambda p: (p.ends_at, p.id))
+    rest = [p for p in is_open if p.ends_at > today_end]
 
     newest = sorted((p for p in rest if p.created_at > at - dt.timedelta(days=NEW_DAYS)),
                     key=lambda p: (p.created_at, p.id), reverse=True)
@@ -113,9 +128,9 @@ def select(polls: list[Poll], at: dt.datetime) -> Selection:
     # 次の投稿までに締め切るお題は「本日締切」に載る機会が無いので、先に入れる。
     last_chance = sorted((p for p in rest if p.ends_at <= next_post), key=lambda p: (p.ends_at, p.id))
     # 次の投稿の「本日締切」に載るものは、ここでは出さない。
-    # その翌朝までのものは次の投稿で先に入るので、2 日続けて出ないように後回しにする。
+    # その次の昼までのものは次の投稿で先に入るので、2 日続けて出ないように後回しにする。
     pool = sorted(
-        (p for p in rest if p.ends_at > midnight + dt.timedelta(days=1) and _easy_to_read(p)),
+        (p for p in rest if p.ends_at > today_end + dt.timedelta(days=1) and _easy_to_read(p)),
         key=lambda p: (p.ends_at <= next_post + dt.timedelta(days=1), _turn(p, at.date())),
     )
     last_chance = last_chance[:PER_IMAGE]
@@ -152,12 +167,12 @@ def _compose(titles: list[str], day: dt.date) -> str:
     return "\n\n".join([*blocks, "投票お願いします！", POLLS_URL, "#アイドルライブDB"])
 
 
-def _post_picks(sel: Selection, day: dt.date) -> list[Poll]:
-    """文に入れるお題。今夜締め切るもの (18 時以降) から先に、足りなければ新しいお題などから足す。
+def _post_picks(sel: Selection, at: dt.datetime) -> list[Poll]:
+    """文に入れるお題。今夜締め切るもの (18 時から翌朝 4 時) から先に、足りなければ新しいお題などから足す。
 
     先の 2 つが曲のお題だけ・アイドルのお題だけなら、3 つ目はもう一方から選ぶ。
     """
-    evening = dt.datetime.combine(day, dt.time(18), JST)
+    evening = today_ends(at) - dt.timedelta(hours=10)
     tonight = sorted((p for p in sel.today if p.ends_at >= evening), key=lambda p: (p.votes, p.id), reverse=True)
     daytime = [p for p in reversed(sel.today) if p.ends_at < evening]
     ranked = []
@@ -168,7 +183,7 @@ def _post_picks(sel: Selection, day: dt.date) -> list[Poll]:
     picks: list[Poll] = []
     while len(picks) < POST_PICKS:
         fits = [p for p in ranked if p not in picks
-                and x_length(_compose([q.title for q in [*picks, p]], day)) <= POST_MAX_LENGTH]
+                and x_length(_compose([q.title for q in [*picks, p]], at.date())) <= POST_MAX_LENGTH]
         if not fits:
             break
         kinds = {p.target_type == "song" for p in picks}
@@ -177,6 +192,6 @@ def _post_picks(sel: Selection, day: dt.date) -> list[Poll]:
     return picks
 
 
-def post_text(sel: Selection, day: dt.date) -> str:
+def post_text(sel: Selection, at: dt.datetime) -> str:
     """X に出す文 (2026-12-25 に fuga が決めた形)。題は画像のとおりに写し、件数や票数は入れない。"""
-    return _compose([p.title for p in _post_picks(sel, day)], day) + "\n"
+    return _compose([p.title for p in _post_picks(sel, at)], at.date()) + "\n"

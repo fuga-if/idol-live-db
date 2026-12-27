@@ -138,7 +138,7 @@ final class PollListViewModel {
 
     func feedLabel(_ feed: PollFeed) -> String { feedOptions.first { $0.feed == feed }?.label ?? "" }
 
-    /// 「本日締切」の一覧を、今日 (日本時間) のぶんと明日以降に分ける。
+    /// 「本日締切」の一覧を、今日 (次の朝 4 時まで) のぶんと明日以降に分ける。
     func splitByToday(_ polls: [Poll], now: Date = Date()) -> (today: [Poll], later: [Poll]) {
         let split = polls.partitioned { pollEndsToday(endsAtMs: $0.endsAtMs, nowMs: Poll.epochMs(now)) }
         return (split.matching, split.rest)

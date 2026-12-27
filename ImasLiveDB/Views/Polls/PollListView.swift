@@ -38,8 +38,8 @@ struct PollListView: View {
     @State private var showCreateSheet = false
     /// 開催中の切り替えが上に貼り付くまで流れているか。
     @State private var feedScrolledPast = false
-    /// ブランド限定のお題の終了後のシェア文 (「シャイニーカラーズのお題「…」の結果が出ました！」) に使う。
-    @State private var brandsById: [String: Brand] = [:]
+    /// ブランド限定のお題の終了後のシェア文 (「お題「…」の結果が出ました！（シャイニーカラーズ限定）」) に使う。
+    @State private var brands: [Brand] = []
 
     private var currentPolls: [Poll] { vm.polls(active: segmentIndex == 0) }
 
@@ -110,8 +110,7 @@ struct PollListView: View {
                 }
             }
             .task {
-                let brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
-                brandsById = Dictionary(brands.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+                brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
             }
             .onChange(of: segmentIndex) { _, _ in Task { await vm.load(active: segmentIndex == 0) } }
             .refreshable { await vm.load(active: segmentIndex == 0) }
@@ -175,7 +174,7 @@ struct PollListView: View {
         .padding(.bottom, DS.Space.header)
     }
 
-    /// 開催中の一覧の中身。「本日締切」は今日 (日本時間) のぶんの下に、明日以降を締切の近い順で続ける。
+    /// 開催中の一覧の中身。「本日締切」は今日 (次の朝 4 時まで) のぶんの下に、明日以降を締切の近い順で続ける。
     @ViewBuilder
     private var activeRows: some View {
         let polls = currentPolls
@@ -367,8 +366,9 @@ struct PollListView: View {
                 // 一覧から直接お題を拡散できるように (詳細を開かずに誘える)。
                 .contextMenu {
                     SocialShareMenuItems(
-                        payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)),
-                        analyticsKey: "poll_list.share"
+                        payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands)),
+                        analyticsKey: "poll_list.share",
+                        imageURL: SharePayload.pollImageURL(pollId: poll.id)
                     )
                 }
             }
@@ -525,7 +525,7 @@ extension Poll {
         status == "active" && endsAt > Date()
     }
 
-    /// 一覧の札 (「残り3日」「明日締切」「本日締切」「終了」。日本時間の日付で決める。コアの `pollStatusLabel`)。
+    /// 一覧の札 (「残り3日」「明日締切」「本日締切」「終了」。朝 4 時の区切りで決める。コアの `pollStatusLabel`)。
     var statusLabel: String { statusLabel(now: Date(), precise: false) }
 
     /// 状態の札。詳細は `precise` で分まで (「残り 5時間12分」)。

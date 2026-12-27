@@ -15,7 +15,7 @@ pub fn poll_feed_default() -> PollFeed {
     poll_feed::poll_feed_default()
 }
 
-/// 今日 (日本時間) のうちに締め切るか。
+/// 今日のうち (次の朝 4 時まで、日本時間) に締め切るか。
 #[uniffi::export]
 pub fn poll_ends_today(ends_at_ms: i64, now_ms: i64) -> bool {
     poll_feed::poll_ends_today(ends_at_ms, now_ms)

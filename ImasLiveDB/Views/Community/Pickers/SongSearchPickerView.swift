@@ -150,7 +150,7 @@ struct SongSearchPickerView: View {
                 .presentationDetents([.large])
             }
             .task {
-                brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+                brands = (try? await AppContainer.shared.brandReading.songBrands()) ?? []
                 idols = (try? await AppContainer.shared.idolReading.idols(brandId: nil)) ?? []
                 seriesGroupList = (try? await AppContainer.shared.songReading.seriesGroups(brandIds: [])) ?? []
                 cdSeriesList = (try? await AppContainer.shared.songReading.cdSeriesList()) ?? []

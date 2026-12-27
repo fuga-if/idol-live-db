@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 use chrono::{DateTime, Datelike, FixedOffset};
 
 use crate::domain::display_language::{tr, trf};
+use crate::domain::share_text::{poll_scope, PollScope};
 
 /// 表彰台に上げる数 (1〜3 位の 3 つ)。
 const PODIUM_COUNT: usize = 3;
@@ -180,7 +181,7 @@ pub struct PollShareSetInput {
     pub brand_order: Vec<String>,
     pub brand_names: Vec<crate::domain::poll_v2::BrandShortName>,
     /// ブランド限定のお題の候補ブランド (お題の並び順)。全ブランド・候補指定のお題は空。
-    /// 全体の画像の小見出しを「みんなの投票 ・ シャイニーカラーズ」にする (ブランド別の画像と同じ形)。
+    /// 全体の画像の題の下の行の後ろに「シャイニーカラーズ限定」「学マス以外」と注釈を付ける。
     pub scope_brand_ids: Vec<String>,
     /// 全体の画像に刷るコメント (シートで選んだもの)。載せないときは None。
     pub comment: Option<PollCardComment>,
@@ -199,6 +200,9 @@ pub struct PollShareImage {
     /// ブランド別のまとめ (1 枚にブランドごとの上位を並べる) のときだけ。全体・各ブランドは None
     /// (見出しは `card` の kicker / title / subtitle を使い、表彰台と行は空)。
     pub digest: Option<Vec<PollDigestBrand>>,
+    /// ブランド別 1 位 (各ブランドの 1 位だけをアイコンつきで並べる) のときだけ。外側が段 (上から)、
+    /// 内側が左からの並び。見出しは `card` を使い、表彰台と行は空。
+    pub brand_tops: Option<Vec<Vec<PollBrandTop>>>,
     /// 開いたときに ✓ を付けておくか。
     pub selected_by_default: bool,
 }
@@ -212,6 +216,48 @@ pub struct PollDigestBrand {
     pub rows: Vec<PollCardRow>,
 }
 
+/// ブランド別 1 位の 1 ブランド分。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollBrandTop {
+    pub brand_id: String,
+    pub label: String,
+    /// 1 位の票数。
+    pub vote_count: u32,
+    /// 1 位の候補。同票なら 2 つまで (絵を重ねて描く)。
+    pub entity_ids: Vec<String>,
+    /// 同票が 3 つ以上のとき、1 つ目の名前の下に添える残りの数 (「ほか2人」)。2 つまでなら None。
+    pub more_label: Option<String>,
+}
+
+/// ブランド別 1 位を 1 段に並べる数。超えたら 2 段に分ける。
+const BRAND_TOP_ROW: usize = 3;
+/// 同票の 1 位を絵と名前で出す数。
+const BRAND_TOP_TIES: usize = 2;
+
+/// ブランドごとの行 (票の多い順、0 票は含まない) から 1 位を取り、段に分ける。
+/// 3 つまでは 1 段、それより多ければ 2 段で、割り切れないときは上の段を 1 つ多くする。
+fn brand_top_rows(brands: &[PollShareImage], groups: &[Vec<PollCardEntryInput>], target: PollCardTarget) -> Vec<Vec<PollBrandTop>> {
+    let tops: Vec<PollBrandTop> = brands
+        .iter()
+        .zip(groups)
+        .filter_map(|(image, entries)| {
+            let vote_count = entries.first()?.vote_count;
+            let tied: Vec<&str> =
+                entries.iter().take_while(|e| e.vote_count == vote_count).map(|e| e.entity_id.as_str()).collect();
+            Some(PollBrandTop {
+                brand_id: image.key.clone(),
+                label: image.label.clone(),
+                vote_count,
+                entity_ids: tied.iter().take(BRAND_TOP_TIES).map(|id| id.to_string()).collect(),
+                more_label: (tied.len() > BRAND_TOP_TIES)
+                    .then(|| trf("ほか{n}{unit}", &[("n", &(tied.len() - 1)), ("unit", &target.counter())])),
+            })
+        })
+        .collect();
+    let per_row = if tops.len() <= BRAND_TOP_ROW { tops.len().max(1) } else { tops.len().div_ceil(2) };
+    tops.chunks(per_row).map(<[PollBrandTop]>::to_vec).collect()
+}
+
 /// まとめの 1 ブランドに載せる数。
 const DIGEST_ROWS: usize = 3;
 
@@ -222,7 +268,7 @@ pub struct PollShareSet {
 }
 
 /// 全体とブランド別の結果画像を一度に組む。ブランドが 1 つしか無いお題は全体と同じ絵になるので
-/// ブランド別を作らない。✓ は全体とブランド別のまとめの 2 枚に付けておく。
+/// ブランド別を作らない。✓ は全体・ブランド別 1 位・ブランド別まとめの 3 枚に付けておく。
 pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     if input.card.entries.iter().all(|e| e.vote_count == 0) {
         return PollShareSet { images: vec![] };
@@ -246,13 +292,15 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     }
 
     let mut all_card = poll_result_card_with(&input.card, input.comment.clone());
-    let scope_names: Vec<String> = input
-        .scope_brand_ids
-        .iter()
-        .map(|id| names.get(id.as_str()).copied().unwrap_or(id.as_str()).to_string())
-        .collect();
-    if let Some(label) = crate::domain::share_text::poll_scope_brand_label(&scope_names) {
-        all_card.kicker = trf("みんなの投票 ・ {name}", &[("name", &label)]);
+    // 注釈のブランドはブランド別タブと同じ並びにする。
+    let mut brands = input.brand_names.clone();
+    brands.sort_by_key(|b| order.get(b.brand_id.as_str()).copied().unwrap_or(usize::MAX));
+    if let Some(scope) = poll_scope(&input.card.title, &input.scope_brand_ids, &brands) {
+        let note = match scope {
+            PollScope::Only(names) => trf("{names}限定", &[("names", &names)]),
+            PollScope::Except(names) => trf("{names}以外", &[("names", &names)]),
+        };
+        all_card.subtitle = format!("{}{}{note}", all_card.subtitle, tr(" ・ "));
     }
     let mut images = vec![PollShareImage {
         key: "all".to_string(),
@@ -260,12 +308,14 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         brand_id: None,
         card: all_card,
         digest: None,
+        brand_tops: None,
         selected_by_default: true,
     }];
     if groups.len() < 2 {
         return PollShareSet { images };
     }
 
+    let group_entries: Vec<Vec<PollCardEntryInput>> = groups.values().cloned().collect();
     let brand_images: Vec<PollShareImage> = groups
         .into_iter()
         .map(|((_, brand_id), entries)| {
@@ -284,13 +334,15 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
                 brand_id: Some(brand_id),
                 card,
                 digest: None,
+                brand_tops: None,
                 selected_by_default: false,
             }
         })
         .collect();
 
-    // 2 枚目: ブランドごとの上位を 1 枚に詰めたまとめ。全体とこの 2 枚に ✓ を付けておく
+    // 2 枚目はブランドごとの 1 位、3 枚目は上位を 1 枚に詰めたまとめ。全体とこの 2 枚に ✓ を付けておく
     // (ブランドごとの画像は X に渡せる 4 枚を超えやすいので、選びたい人だけ足す)。
+    let tops = brand_top_rows(&brand_images, &group_entries, input.card.target);
     let digest: Vec<PollDigestBrand> = brand_images
         .iter()
         .map(|image| PollDigestBrand {
@@ -300,14 +352,28 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         })
         .collect();
     let mut digest_card = poll_result_card(&PollResultCardInput { entries: vec![], ..input.card.clone() });
+    let when = digest_card.subtitle.split(tr(" ・ ")).last().unwrap_or("").to_string();
+    let mut tops_card = digest_card.clone();
+    tops_card.kicker = tr("みんなの投票 ・ ブランド別 1位").to_string();
+    tops_card.subtitle = trf("{n}ブランドの1位 ・ {when}", &[("n", &digest.len()), ("when", &when)]);
+    images.push(PollShareImage {
+        key: "brand_tops".to_string(),
+        label: tr("ブランド別 1位").to_string(),
+        brand_id: None,
+        card: tops_card,
+        digest: None,
+        brand_tops: Some(tops),
+        selected_by_default: true,
+    });
     digest_card.kicker = tr("みんなの投票 ・ ブランド別").to_string();
-    digest_card.subtitle = trf("{n}ブランドの上位 ・ {when}", &[("n", &digest.len()), ("when", &digest_card.subtitle.split(tr(" ・ ")).last().unwrap_or(""))]);
+    digest_card.subtitle = trf("{n}ブランドの上位 ・ {when}", &[("n", &digest.len()), ("when", &when)]);
     images.push(PollShareImage {
         key: "brands".to_string(),
         label: tr("ブランド別まとめ").to_string(),
         brand_id: None,
         card: digest_card,
         digest: Some(digest),
+        brand_tops: None,
         selected_by_default: true,
     });
     images.extend(brand_images);
@@ -615,22 +681,29 @@ mod tests {
         }
     }
 
-    /// ブランド限定のお題は全体の画像の小見出しにブランドが付く (ブランド別の画像と同じ形)。
+    /// ブランド限定のお題は全体の画像の題の下の行の後ろに注釈が付く。小見出しは変えない。
     #[test]
-    fn share_set_names_scope_brands_in_overall_kicker() {
+    fn share_set_notes_scope_brands_after_overall_subtitle() {
         let mut one = share_input(&[("a", 3, "ml"), ("b", 1, "ml")]);
         one.scope_brand_ids = vec!["ml".into()];
-        assert_eq!(poll_share_set(&one).images[0].card.kicker, "みんなの投票 ・ ミリオン");
+        let card = &poll_share_set(&one).images[0].card;
+        assert_eq!(card.kicker, "みんなの投票");
+        assert!(card.subtitle.ends_with("締切 ・ ミリオン限定"), "{}", card.subtitle);
 
         let mut two = share_input(&[("a", 3, "ml"), ("b", 1, "cg")]);
         two.scope_brand_ids = vec!["ml".into(), "cg".into()];
         let set = poll_share_set(&two);
-        assert_eq!(set.images[0].card.kicker, "みんなの投票 ・ ミリオン・シンデレラ");
-        assert_eq!(set.images[1].card.kicker, "みんなの投票 ・ ブランド別");
+        assert_eq!(set.images[0].card.kicker, "みんなの投票");
+        assert!(set.images[0].card.subtitle.ends_with("締切 ・ 765AS以外"), "{}", set.images[0].card.subtitle);
+        // ブランド別の画像には付けない (並んだブランドを見れば分かる)。
+        assert!(set.images[1..].iter().all(|i| !i.card.subtitle.contains("以外")));
+        assert_eq!(set.images[1].card.kicker, "みんなの投票 ・ ブランド別 1位");
+        assert_eq!(set.images[2].card.kicker, "みんなの投票 ・ ブランド別");
 
         // 全ブランドのお題は今のまま。
         let all = poll_share_set(&share_input(&[("a", 3, "ml")]));
         assert_eq!(all.images[0].card.kicker, "みんなの投票");
+        assert!(all.images[0].card.subtitle.ends_with("締切"));
     }
 
     #[test]
@@ -639,22 +712,58 @@ mod tests {
             ("a", 9, "ml"), ("b", 7, "cg"), ("c", 5, "ml"), ("d", 3, "765as"), ("e", 2, "sc"), ("f", 1, "sidem"), ("g", 0, "cg"),
         ]));
         let keys: Vec<&str> = set.images.iter().map(|i| i.key.as_str()).collect();
-        assert_eq!(keys, vec!["all", "brands", "765as", "cg", "ml", "sidem", "sc"]);
-        let ml = &set.images[4];
+        assert_eq!(keys, vec!["all", "brand_tops", "brands", "765as", "cg", "ml", "sidem", "sc"]);
+        let ml = &set.images[5];
         assert_eq!(ml.card.kicker, "みんなの投票 ・ ミリオン");
         assert_eq!(ml.card.subtitle, "ミリオンの2曲に14票 ・ 2026.10.06 締切");
         assert_eq!(ml.card.podium.iter().map(|r| (r.entity_id.as_str(), r.rank)).collect::<Vec<_>>(), vec![("a", 1), ("c", 2)]);
         // 名前の分からないブランドは id のまま。
-        assert_eq!(set.images[6].label, "sc");
-        // ✓ は全体とまとめの 2 枚。
+        assert_eq!(set.images[7].label, "sc");
+        // ✓ は全体・ブランド別 1 位・まとめの 3 枚。
         let picked: Vec<&str> = set.images.iter().filter(|i| i.selected_by_default).map(|i| i.key.as_str()).collect();
-        assert_eq!(picked, vec!["all", "brands"]);
+        assert_eq!(picked, vec!["all", "brand_tops", "brands"]);
         // まとめはブランドの並び順で、各ブランドの上位。
-        let digest = set.images[1].digest.as_ref().unwrap();
+        let digest = set.images[2].digest.as_ref().unwrap();
         assert_eq!(digest.iter().map(|b| b.brand_id.as_str()).collect::<Vec<_>>(), vec!["765as", "cg", "ml", "sidem", "sc"]);
         assert_eq!(digest[2].rows.iter().map(|r| (r.entity_id.as_str(), r.rank)).collect::<Vec<_>>(), vec![("a", 1), ("c", 2)]);
-        assert_eq!(set.images[1].card.subtitle, "5ブランドの上位 ・ 2026.10.06 締切");
-        assert!(set.images[1].card.podium.is_empty());
+        assert_eq!(set.images[2].card.subtitle, "5ブランドの上位 ・ 2026.10.06 締切");
+        assert!(set.images[2].card.podium.is_empty());
+    }
+
+    /// ブランド別 1 位はブランドの並び順に 1 位だけ。4 つ以上は 2 段で、上の段を多くする。
+    #[test]
+    fn share_set_brand_tops_take_the_winner_of_each_brand() {
+        let set = poll_share_set(&share_input(&[
+            ("a", 9, "ml"), ("b", 7, "cg"), ("c", 5, "ml"), ("d", 3, "765as"), ("e", 2, "sc"), ("f", 1, "sidem"), ("g", 0, "cg"),
+        ]));
+        let image = &set.images[1];
+        assert_eq!(image.label, "ブランド別 1位");
+        assert_eq!(image.card.subtitle, "5ブランドの1位 ・ 2026.10.06 締切");
+        assert!(image.card.podium.is_empty() && image.digest.is_none());
+        let rows: Vec<Vec<(&str, &str, u32)>> = image
+            .brand_tops
+            .as_ref()
+            .unwrap()
+            .iter()
+            .map(|row| row.iter().map(|t| (t.brand_id.as_str(), t.entity_ids[0].as_str(), t.vote_count)).collect())
+            .collect();
+        assert_eq!(rows, vec![vec![("765as", "d", 3), ("cg", "b", 7), ("ml", "a", 9)], vec![("sidem", "f", 1), ("sc", "e", 2)]]);
+        // ほかの画像には付かない。
+        assert!(set.images.iter().filter(|i| i.key != "brand_tops").all(|i| i.brand_tops.is_none()));
+    }
+
+    /// 同票の 1 位は 2 つまで並べ、3 つ以上は残りの数を添える。
+    #[test]
+    fn share_set_brand_tops_show_ties() {
+        let set = poll_share_set(&share_input(&[
+            ("a", 4, "ml"), ("b", 4, "ml"), ("c", 2, "ml"), ("d", 1, "cg"), ("e", 1, "cg"), ("f", 1, "cg"),
+        ]));
+        let rows = set.images[1].brand_tops.as_ref().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0][0].entity_ids, vec!["d", "e"]);
+        assert_eq!(rows[0][0].more_label.as_deref(), Some("ほか2曲"));
+        assert_eq!(rows[0][1].entity_ids, vec!["a", "b"]);
+        assert_eq!(rows[0][1].more_label, None);
     }
 
     #[test]

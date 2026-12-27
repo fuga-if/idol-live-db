@@ -511,7 +511,8 @@ impl ForecastPrep {
         let mut singer_group: Vec<Option<u32>> = vec![None; n_songs];
         for (si, song) in snap.songs.iter().enumerate() {
             let Some(k) = kind[si] else { continue };
-            if let Some(b) = song.brand_id.as_deref() {
+            // 合同曲は参加ブランドどれの候補にも入る (重なりは候補を集めるときに落とす)。
+            for b in song.brand_ids() {
                 candidates_by_brand.entry(b.to_string()).or_default().push(si as u32);
             }
             let o = &originals[si];

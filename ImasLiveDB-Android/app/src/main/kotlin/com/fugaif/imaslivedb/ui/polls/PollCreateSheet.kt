@@ -71,6 +71,7 @@ import uniffi.imas_core.inputLength
 import uniffi.imas_core.inputLimitMax
 import uniffi.imas_core.pollCategory
 import uniffi.imas_core.pollCategoryOptions
+import uniffi.imas_core.pollEndsAtMs
 import uniffi.imas_core.pollPairKey
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
@@ -185,7 +186,7 @@ fun PollCreateSheet(
                         title = title.trim().ifEmpty { L10n.Polls.createSampleTitle.text() },
                         // 未選択のあいだは印字を差し替えるので、ここの種類は使われない。
                         targetType = pollTargetMeta(target ?: PollCardTarget.SONG).wire,
-                        endsAtMs = System.currentTimeMillis() + DAY_OPTIONS[dayIndex] * 86_400_000L,
+                        endsAtMs = pollEndsAtMs(DAY_OPTIONS[dayIndex].toUInt(), System.currentTimeMillis()),
                         candidateScope = scope,
                         scopeBrandIds = if (scope == CommunityApi.PollCandidateScope.BRAND) selectedBrandIds.toList() else emptyList(),
                         scopeEntityIds = if (scope == CommunityApi.PollCandidateScope.MANUAL) state.candidates.map { it.id } else emptyList(),

@@ -210,15 +210,15 @@ class PollsViewModelTest {
         assertEquals(listOf("p1", "p2"), viewModel.uiState.value.cards.map { it.poll.id })
     }
 
-    /** 「本日締切」は日本時間の日付で今日と明日以降に分け、件数は今日のぶんだけを数える。 */
+    /** 「本日締切」は朝 4 時 (日本時間) で今日と明日以降に分け、件数は今日のぶんだけを数える。 */
     @Test
-    fun endingTodaySplitsByCalendarDayInJapan() {
+    fun endingTodaySplitsAtFourInTheMorning() {
         val now = 1_798_167_600_000 // 2026-12-25 12:00 JST
         fun card(id: String, hours: Long) =
             PollCard(CommunityApi.PollSummary(id = id, title = id, targetType = "song", endsAtMs = now + hours * 3_600_000), null)
-        // 11 時間後は 23:00 (今日)、13 時間後は翌 1:00 (24 時間を切っていても明日)。
+        // 16 時間後は翌朝 4:00 ちょうど (今日のぶん)、17 時間後は 5:00 (24 時間を切っていても明日)。
         val state = PollsUiState(
-            cards = listOf(card("a", 1), card("b", 11), card("c", 13), card("d", 60)),
+            cards = listOf(card("a", 1), card("b", 16), card("c", 17), card("d", 60)),
             shownFeed = PollFeed.ENDING_TODAY, totalCount = 205
         )
         val (today, later) = state.splitByToday(state.cards, now)

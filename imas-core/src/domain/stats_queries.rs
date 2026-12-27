@@ -32,7 +32,7 @@
 use crate::domain::short_year_month::ymd_components;
 use crate::domain::snapshot::{idol_short_name, Snapshot};
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 // =============================================================================
 // FFI 射影 Record (uniffi は型 derive のみ / ロジックはこのファイルの関数側)
@@ -101,24 +101,22 @@ pub struct YearlyShowCountRecord {
 ///
 /// 親のある曲 (`parent_song_id` あり: カバー・別バージョン・M@STER VERSION など) は数えない。
 /// 1 曲が版の数だけ数えられて、版の多いブランドが実際より大きく見えるため (2026-10-02 ユーザー指定)。
+///
+/// シリーズ全体の合同曲は、最後に「合同」の 1 行で数える (どのブランドの曲数にも入れない)。
 pub fn brand_song_counts(snap: &Snapshot) -> Vec<BrandSongCountRecord> {
-    let mut counts = vec![0u32; snap.brands.len()];
+    let mut counts: HashMap<&str, u32> = HashMap::new();
     for song in snap.songs.iter().filter(|s| s.parent_song_id.is_none()) {
-        if let Some(&bi) = song.brand_id.as_deref().and_then(|id| snap.brand_index_by_id.get(id)) {
-            counts[bi as usize] += 1;
+        if let Some(brand) = song.brand_id.as_deref() {
+            *counts.entry(brand).or_default() += 1;
         }
     }
-    // ORDER BY b.sort_order は brand_order (sort_order ASC, 添字) が前計算済み。
-    snap.brand_order
-        .iter()
-        .map(|&bi| {
-            let b = &snap.brands[bi as usize];
-            BrandSongCountRecord {
-                id: b.id.clone(),
-                short_name: b.short_name.clone(),
-                color: b.color.clone(),
-                song_count: counts[bi as usize],
-            }
+    snap.song_brands()
+        .into_iter()
+        .map(|b| BrandSongCountRecord {
+            song_count: counts.get(b.id.as_str()).copied().unwrap_or(0),
+            id: b.id,
+            short_name: b.short_name,
+            color: b.color,
         })
         .collect()
 }
@@ -344,7 +342,6 @@ mod tests {
     use crate::test_support::{bundle_conn, bundle_snapshot};
     use crate::outbound::sqlite_loader::load_snapshot;
     use rusqlite::{Connection, OpenFlags};
-    use std::collections::HashMap;
 
     // ---- 元 SQL の写経 (これが等価性の基準) ----
 

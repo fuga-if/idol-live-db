@@ -304,7 +304,7 @@ extension L10n {
         static var listEmptyEndedTitle: LocalizedStringResource {
             LocalizedStringResource("polls.list.empty_ended.title", defaultValue: "終了したお題がありません", table: "Polls", bundle: L10n.bundle)
         }
-        /// 今日締め切るお題はありません — お題の一覧の「本日締切」。今日 (日本時間) のぶんが無いとき。下に明日以降のお題が続く
+        /// 今日締め切るお題はありません — お題の一覧の「本日締切」。今日 (次の朝 4 時まで) のぶんが無いとき。下に明日以降のお題が続く
         static var listEmptyToday: LocalizedStringResource {
             LocalizedStringResource("polls.list.empty_today", defaultValue: "今日締め切るお題はありません", table: "Polls", bundle: L10n.bundle)
         }

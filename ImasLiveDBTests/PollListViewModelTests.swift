@@ -164,7 +164,7 @@ final class PollListViewModelTests: XCTestCase {
         XCTAssertEqual(vm.ranks(of: vm.polls(active: true)), ["p1": 1, "p2": 2])
     }
 
-    func testEndingTodaySplitsByCalendarDayInJapan() async {
+    func testEndingTodaySplitsAtFourInTheMorning() async {
         // 2026-12-25 12:00 JST。
         let now = Date(timeIntervalSince1970: 1_798_167_600)
         func poll(_ id: String, _ hours: Double) -> Poll {
@@ -174,8 +174,8 @@ final class PollListViewModelTests: XCTestCase {
         }
         let fake = FakeCommunityVoting()
         fake.countsToReturn = PollCounts(active: 205, past: 0)
-        // 11 時間後は 23:00 (今日)、13 時間後は翌 1:00 (24 時間を切っていても明日)。
-        fake.pollsByStatus["active"] = [poll("a", 1), poll("b", 11), poll("c", 13), poll("d", 60)]
+        // 16 時間後は翌朝 4:00 ちょうど (今日のぶん)、17 時間後は 5:00 (24 時間を切っていても明日)。
+        fake.pollsByStatus["active"] = [poll("a", 1), poll("b", 16), poll("c", 17), poll("d", 60)]
         let vm = PollListViewModel(voting: fake)
         await vm.load(active: true)
         XCTAssertEqual(vm.activeCount(now: now).count, 205)

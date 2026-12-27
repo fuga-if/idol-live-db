@@ -38,6 +38,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val id: String,
         val title: String,
         val targetType: String,
+        /** お題を立てた人の説明文。シェアの本文に添える。 */
+        val description: String? = null,
         /** サーバのお題ステータス ("active"/"removed" 等)。締切済みでも status は active のまま。 */
         val status: String = "active",
         /** 締切日時 (epoch millis)。未知/欠損なら Long.MAX_VALUE (常に「開催中」扱い)。 */
@@ -77,7 +79,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         /** 順位を伏せている最中か。 */
         val hidesRanking: Boolean get() = hideInterim && isActive
 
-        /** 一覧の札 (「残り3日」「明日締切」「本日締切」「終了」。日本時間の日付で決める。コアの `pollStatusLabel`)。 */
+        /** 一覧の札 (「残り3日」「明日締切」「本日締切」「終了」。朝 4 時の区切りで決める。コアの `pollStatusLabel`)。 */
         val statusLabel: String get() = statusLabel(System.currentTimeMillis(), precise = false)
 
         /** 状態の札。詳細は [precise] で分まで (「残り 5時間12分」)。 */
@@ -1028,6 +1030,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         return PollSummary(
             id = id,
             title = o.optString("title"),
+            description = o.strOrNull("description"),
             targetType = o.optString("target_type"),
             status = o.strOrNull("status") ?: "active",
             endsAtMs = epochSecToMs(o.optLong("ends_at")),

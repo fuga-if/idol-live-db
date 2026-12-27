@@ -104,24 +104,20 @@ fun SongPollCandidatePicker(
         if (restrictedBrandIds == null) state.brands else state.brands.filter { it.id in restrictedBrandIds }
     }
 
-    LaunchedEffect(query, songwriter, selectedBrandId, selectedSongType, selectedTags) {
+    LaunchedEffect(query, songwriter, selectedBrandId, restrictedBrandIds, selectedSongType, selectedTags) {
         viewModel.search(
             title = query,
             songwriter = songwriter,
-            brandId = selectedBrandId,
+            // 選んでいなければお題のブランドの範囲。合同曲が参加ブランドのお題に出るかはコアが判定する。
+            brandIds = selectedBrandId?.let { setOf(it) } ?: restrictedBrandIds.orEmpty(),
             songType = selectedSongType,
             tagIds = selectedTags.map { it.id }
         )
     }
 
-    // BRAND スコープのお題では複数ブランドがまとめて許可されうる (SongSearchFilter は単一 brandId しか
-    // 絞り込めないため) ので、取得後にスコープ内ブランドだけへさらに絞る。
-    val filtered = remember(state.songs, restrictedBrandIds) {
-        if (restrictedBrandIds == null) state.songs else state.songs.filter { it.song.brandId in restrictedBrandIds }
-    }
-    val grouped = remember(filtered, state.brands) {
+    val grouped = remember(state.songs, state.brands) {
         state.brands.mapNotNull { brand ->
-            val list = filtered.filter { it.song.brandId == brand.id }
+            val list = state.songs.filter { it.song.brandId == brand.id }
             if (list.isEmpty()) null else brand to list
         }
     }
@@ -226,7 +222,7 @@ fun SongPollCandidatePicker(
 
             if (state.isLoading) {
                 Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) { ImasLoadingState() }
-            } else if (filtered.isEmpty()) {
+            } else if (state.songs.isEmpty()) {
                 Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
                     ImasEmptyState(ImasEmptyStateKind.NO_RESULTS, title = L10n.Mastery.groupEmptyTitle.resolve())
                 }

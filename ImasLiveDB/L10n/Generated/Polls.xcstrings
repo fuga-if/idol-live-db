@@ -1448,7 +1448,7 @@
       }
     },
     "polls.list.empty_today" : {
-      "comment" : "お題の一覧の「本日締切」。今日 (日本時間) のぶんが無いとき。下に明日以降のお題が続く (i18n/catalog/polls.json)",
+      "comment" : "お題の一覧の「本日締切」。今日 (次の朝 4 時まで) のぶんが無いとき。下に明日以降のお題が続く (i18n/catalog/polls.json)",
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {

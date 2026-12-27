@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { env } from "cloudflare:test";
 import { bearer, callJson } from "./support/worker";
 import { exec, insertUser, row, rows } from "./support/d1";
-import { awardPoints, DAILY_CAP, jstDay, pointBalance } from "../src/points";
+import { ADMIN_BALANCE, awardPoints, DAILY_CAP, jstDay, pointBalance } from "../src/points";
 import { decideEffect, promotionFrom, rollRarities, rollRarity, stageOf, type Rarity } from "../src/routes/gacha";
 
 const A = "001094.gacha_a";
@@ -190,6 +190,44 @@ describe("称号ガチャ", () => {
     const [x, y] = await Promise.all([draw(A, { count: 1 }), draw(A, { count: 1 })]);
     expect([x.status, y.status].sort()).toEqual([201, 409]);
     expect(await pointBalance(env.DB, A)).toBe(0);
+  });
+
+  describe("運営 (admin) はポイントが尽きない", () => {
+    const ADMIN = "001094.gacha_admin";
+    const points = async (uid: string) => (await callJson("GET", "/me/points", { headers: await bearer(uid) })).body;
+    const limitReached = (uid: string) =>
+      exec("INSERT INTO rate_limits (user_id, date, action, count) VALUES (?, ?, 'gacha_draw', 200)", uid, new Date().toISOString().slice(0, 10));
+
+    beforeEach(() => insertUser(ADMIN, { displayName: "運営", isAdmin: true }));
+
+    it("残高が足り続け、値段と引いた記録は同じ。1 日の回数でも止まらない", async () => {
+      expect(await points(ADMIN)).toMatchObject({ balance: ADMIN_BALANCE, today: 0, cost: { all: 20, brand: 30 } });
+      await limitReached(ADMIN);
+      // 10 回引き (300pt) を 40 回 = 12,000pt。はじめの残高では足りない。
+      for (let i = 0; i < 40; i++) {
+        const r = await draw(ADMIN, { count: 10, brand: "ml" });
+        expect(r.status).toBe(201);
+        expect(r.body.draw).toMatchObject({ cost: 300, balance: ADMIN_BALANCE - 300 });
+      }
+      expect((await rows("SELECT 1 FROM gacha_draws WHERE uid = ? AND cost = 300", ADMIN)).length).toBe(40);
+      expect(await points(ADMIN)).toMatchObject({ balance: ADMIN_BALANCE, today: 0 });
+    });
+
+    it("補充は今日の点と 1 日の上限に数えず、足りているときは足さない", async () => {
+      await points(ADMIN);
+      expect(await awardPoints(env.DB, ADMIN, "note", "n1")).toBe(20);
+      expect(await points(ADMIN)).toMatchObject({ balance: ADMIN_BALANCE + 20, today: 20 });
+      expect((await rows("SELECT 1 FROM point_events WHERE uid = ? AND kind = 'admin_grant'", ADMIN)).length).toBe(1);
+    });
+
+    it("一般の人には補充せず、1 日の回数で止まる", async () => {
+      expect(await points(A)).toMatchObject({ balance: 0, today: 0 });
+      await give(A, 500);
+      await limitReached(A);
+      expect((await draw(A, { count: 1 })).status).toBe(429);
+      expect(await pointBalance(env.DB, A)).toBe(500);
+      expect(await rows("SELECT 1 FROM point_events WHERE kind = 'admin_grant'")).toEqual([]);
+    });
   });
 
   it("本文が違えば 400", async () => {

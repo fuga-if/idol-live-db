@@ -7,7 +7,7 @@
 use crate::domain::display_language::{tr, trf};
 use crate::domain::jst_day::jst;
 use crate::domain::poll_result_card::PollCardTarget;
-use crate::domain::poll_v2::{poll_pair_members, poll_performance_parts};
+use crate::domain::poll_v2::{poll_close_at_or_after, poll_pair_members, poll_performance_parts};
 use chrono::{DateTime, Datelike, Timelike};
 
 /// 開催中の一覧の並び。
@@ -60,31 +60,27 @@ pub fn poll_feed_default() -> PollFeed {
     PollFeed::Hot
 }
 
-/// 今日 (日本時間) から締切の日まで何日あるか。今日のうちなら 0。過ぎていれば負。
+/// 締切までの日数。1 日はお題を締め切る朝 4 時 (日本時間) で区切る。次の 4 時までに締め切るなら 0。
+/// 毎日の画像の「本日締切」(daily_poll_post) と同じ区切り。
 pub fn days_until_deadline(ends_at_ms: i64, now_ms: i64) -> i64 {
-    let day = |ms: i64| {
-        DateTime::from_timestamp_millis(ms)
-            .unwrap_or(DateTime::UNIX_EPOCH)
-            .with_timezone(&jst())
-            .date_naive()
-            .num_days_from_ce() as i64
-    };
-    day(ends_at_ms) - day(now_ms)
+    (poll_close_at_or_after(ends_at_ms) - poll_close_at_or_after(now_ms + 1)) / 86_400_000
 }
 
-/// 今日 (日本時間) のうちに締め切るか。「本日締切」の一覧を、今日のぶんと明日以降に分ける。
+/// 今日のうち (次の朝 4 時まで) に締め切るか。「本日締切」の一覧を、今日のぶんと明日以降に分ける。
 pub fn poll_ends_today(ends_at_ms: i64, now_ms: i64) -> bool {
     ends_at_ms > now_ms && days_until_deadline(ends_at_ms, now_ms) == 0
 }
 
-/// 「本日締切」の行の札。日本時間で「14:40 締切」「明日 14:40 締切」「12/27 14:40 締切」。
+/// 「本日締切」の行の札。時刻を出すので、日は日本時間の日付のとおりに書く
+/// (昼に見る翌朝 4 時の締切は「明日 4:00 締切」)。ほかに「14:40 締切」「12/27 4:00 締切」。
 pub fn poll_deadline_badge(ends_at_ms: i64, now_ms: i64) -> String {
     if ends_at_ms <= now_ms {
         return tr("終了").into();
     }
-    let at = DateTime::from_timestamp_millis(ends_at_ms).unwrap_or(DateTime::UNIX_EPOCH).with_timezone(&jst());
+    let in_japan = |ms: i64| DateTime::from_timestamp_millis(ms).unwrap_or(DateTime::UNIX_EPOCH).with_timezone(&jst());
+    let at = in_japan(ends_at_ms);
     let time = format!("{}:{:02}", at.hour(), at.minute());
-    match days_until_deadline(ends_at_ms, now_ms) {
+    match at.date_naive().num_days_from_ce() - in_japan(now_ms).date_naive().num_days_from_ce() {
         0 => trf("{time} 締切", &[("time", &time)]),
         1 => trf("明日 {time} 締切", &[("time", &time)]),
         _ => trf("{time} 締切", &[("time", &format!("{}/{} {time}", at.month(), at.day()))]),
@@ -155,15 +151,23 @@ mod tests {
     }
 
     #[test]
-    fn today_is_the_calendar_day_in_japan() {
-        // 23:59 は今日、0:00 は明日。残り 24 時間を切っていても明日のぶんは今日に入れない。
-        assert!(poll_ends_today(NOW + 22 * HOUR + 19 * MIN, NOW));
-        assert!(!poll_ends_today(NOW + 22 * HOUR + 20 * MIN, NOW));
+    fn today_lasts_until_four_in_the_morning() {
+        // NOW は 1:40。4:00 ちょうどの締切までが今日で、それを過ぎると明日のぶん。
+        let four = NOW + 2 * HOUR + 20 * MIN;
+        assert!(poll_ends_today(four, NOW));
+        assert!(!poll_ends_today(four + 1, NOW));
         assert!(!poll_ends_today(NOW, NOW));
+        // 4:00 になったら、次の朝 4 時までが今日。
+        assert!(!poll_ends_today(four, four));
+        assert!(poll_ends_today(four + 24 * HOUR, four));
+        assert_eq!(days_until_deadline(four + 72 * HOUR, four + 8 * HOUR), 2);
     }
 
     #[test]
     fn deadline_badge_names_the_day_only_when_not_today() {
+        // 12:00 に見る翌朝 4 時の締切は、「本日締切」に入っていても明日の時刻。
+        assert_eq!(poll_deadline_badge(NOW + 26 * HOUR + 20 * MIN, NOW + 10 * HOUR + 20 * MIN), "明日 4:00 締切");
+        assert_eq!(poll_deadline_badge(NOW + 2 * HOUR + 20 * MIN, NOW), "4:00 締切");
         assert_eq!(poll_deadline_badge(NOW + 13 * HOUR, NOW), "14:40 締切");
         assert_eq!(poll_deadline_badge(NOW + 26 * MIN, NOW), "2:06 締切");
         assert_eq!(poll_deadline_badge(NOW + 37 * HOUR, NOW), "明日 14:40 締切");

@@ -162,6 +162,8 @@ iTunes Store で買う	Buy on iTunes Store
 {names} 担当	My idol: {names}	
 {names}ではない	Not {names}	
 {names}を含む	Includes {names}	
+{names}以外	All except {names}	
+{names}限定	{names} only	
 {name} ({n} 種)	{name} (types: {n})	
 {name} {n} 本	{name}: {n}	
 {name} さんとすれちがいました。名刺入れに入れました	You passed by {name}. Their card is in your card holder	
@@ -207,6 +209,7 @@ iTunes Store で買う	Buy on iTunes Store
 {n}{unit}に付けました	Tag added · {unit}: {n}	
 {n}{unit}に投票しました{deadline}	Voted · {unit}: {n}{deadline}	
 {n}{unit}は外せませんでした。少し待ってから、その{target}の画面で外してください	Couldn't remove the tag ({unit}: {n}). Wait a moment, then remove it on the page itself ({target})	
+{n}ブランドの1位 ・ {when}	No. 1 by brand ({n}) · {when}	
 {n}ブランドの上位 ・ {when}	Top picks by brand ({n}) · {when}	
 {n}人 担当	My idols: {n}	
 {n}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。	Blog posts reported by {n} people are hidden automatically, and our team reviews them. The writer isn't told who reported them.	
@@ -401,6 +404,7 @@ iTunes Store で買う	Buy on iTunes Store
 ひとことは{max}文字までです	Your message can be up to {max} characters	
 ひとことを消す	remove message	
 ひとりずつ選ぶ	Pick one by one	
+ほか{n}{unit}	+{n} {unit}	
 ほかに {names}	Also {names}	
 ほかに {names} など{n}人	Also {names}, and more ({n})	
 ほかに {n}人	+{n} more	
@@ -420,6 +424,7 @@ iTunes Store で買う	Buy on iTunes Store
 みんなの投票	Community polls	
 みんなの投票 ・ {name}	Community polls · {name}	
 みんなの投票 ・ ブランド別	Community polls · By brand	
+みんなの投票 ・ ブランド別 1位	Community polls · No. 1 by brand	
 もう1回やってみる？	Try again?	クイズの結果の一言
 もうすぐライブ！	Concert coming up	
 よく歌われている	Performed often	
@@ -565,6 +570,7 @@ iTunes Store で買う	Buy on iTunes Store
 フリー	Freeform	
 ブランド	Brands	
 ブランドごとのはじめて	First show for each brand	
+ブランド別 1位	No. 1 by brand	
 ブランド別まとめ	Summary by brand	
 ブレイカー	Breaker	
 ブログの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。	Others can see this in places such as the author field of your blog. Use an image that follows the rights holders' guidelines and the terms of use.	
@@ -814,6 +820,7 @@ iTunes Store で買う	Buy on iTunes Store
 古い順	Oldest first	
 右	Right-handed	
 合同	Joint	
+合同曲	Joint song	
 合計 {total}本・{songs}曲	Total: {total} · Songs: {songs}	
 同じお題・同じ公演でつくのは1回だけ。1日{max}ptまで。	You earn points only once for the same topic or show. Up to {max} pt a day.	
 同じブランド	Same brand	

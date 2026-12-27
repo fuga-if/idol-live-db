@@ -27,8 +27,8 @@
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
-import { DAILY_CAP, POINT_RULES, jstDay, pointBalance, pointsToday } from "../points";
-import { upsertUser } from "../users";
+import { DAILY_CAP, POINT_RULES, jstDay, pointBalance, pointsToday, refillAdminPoints } from "../points";
+import { checkIsAdmin, upsertUser } from "../users";
 import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { readJsonBody, requireActiveUser } from "./guards";
@@ -248,6 +248,7 @@ async function getPoints(ctx: RouteContext): Promise<Response> {
   const { env, json, error } = ctx;
   const user = await getAuthUser(ctx.request, env);
   if (!user) return error("Unauthorized", 401);
+  if (await checkIsAdmin(env, user.uid)) await refillAdminPoints(env.DB, user.uid);
   const [balance, today, free] = await Promise.all([
     pointBalance(env.DB, user.uid),
     pointsToday(env.DB, user.uid),
@@ -275,13 +276,19 @@ async function draw(ctx: RouteContext, rand: Rand = defaultRand): Promise<Respon
   }
   const brand = rawBrand as string | null;
 
-  const [inactive, rl] = await Promise.all([requireActiveUser(ctx, user), checkRateLimit(env.DB, user.uid, "gacha_draw")]);
+  const [inactive, isAdmin, rl] = await Promise.all([
+    requireActiveUser(ctx, user),
+    checkIsAdmin(env, user.uid),
+    checkRateLimit(env.DB, user.uid, "gacha_draw"),
+  ]);
   if (inactive) return inactive;
-  if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+  // 運営はテストで何度も引くので、1 日の回数で止めない。
+  if (!rl.allowed && !isAdmin) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
   const master = env.MASTER_DB;
   if (!master) return error("gacha is not available", 503);
   const uid = user.uid;
   const db = env.DB;
+  if (isAdmin) await refillAdminPoints(db, uid);
 
   const free = count === 1 && (await firstDrawFree(db, uid));
   const cost = free ? 0 : count * (brand ? COST.brand : COST.all);

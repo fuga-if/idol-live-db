@@ -148,7 +148,7 @@ object L10nPolls {
     val listEmptyActiveTitle: DisplayText get() = DisplayText.Res(R.string.polls_list_empty_active_title)
     /** 終了したお題がありません — みんなの投票 */
     val listEmptyEndedTitle: DisplayText get() = DisplayText.Res(R.string.polls_list_empty_ended_title)
-    /** 今日締め切るお題はありません — お題の一覧の「本日締切」。今日 (日本時間) のぶんが無いとき。下に明日以降のお題が続く */
+    /** 今日締め切るお題はありません — お題の一覧の「本日締切」。今日 (次の朝 4 時まで) のぶんが無いとき。下に明日以降のお題が続く */
     val listEmptyToday: DisplayText get() = DisplayText.Res(R.string.polls_list_empty_today)
     /** 終了したお題 — みんなの投票 */
     val listEnded: DisplayText get() = DisplayText.Res(R.string.polls_list_ended)

@@ -14,17 +14,50 @@ import UIKit
 
 extension SharePayload {
     /// お題そのもののシェア。開催中は誘い、終了後は結果の知らせ。締切を載せるかも書き方もコアが決める。
-    /// `scopeBrandNames` はブランド限定のお題の候補ブランドの略称で、終了後の文面の頭に付く。
-    static func pollInvite(poll: Poll, scopeBrandNames: [String] = []) -> SharePayload {
+    /// お題を立てた人の説明文も本文に添える。
+    /// `scopeNote` はブランド限定のお題の注釈 (`Poll.scopeNote`) で、終了後の文面の後ろに付く。
+    static func pollInvite(poll: Poll, scopeNote: String? = nil) -> SharePayload {
         sharePollInvitePayload(
             pollId: poll.id,
             title: poll.title,
+            description: poll.description,
             endsAtEpochMs: Int64((poll.endsAt.timeIntervalSince1970 * 1000).rounded()),
             isActive: poll.isActive,
             // 締切の日付は端末の時刻帯で読む (その時点の UTC からのずれを渡す)。
             tzOffsetSeconds: Int32(TimeZone.current.secondsFromGMT(for: poll.endsAt)),
-            scopeBrandNames: scopeBrandNames
+            scopeNote: scopeNote
         )
+    }
+}
+
+/// 画像付きのシェア。サーバが描いた画像 (お題の共有画像など) を読み、本文と一緒に OS の共有シートへ渡す。
+/// 読めなければ (圏外・サーバの不調) 本文だけで出す。共有シートで X を選ぶと画像付きの投稿になる。
+enum RemoteImageShare {
+    /// 画像を待つ上限。これを越えたら本文だけで出す (押してから何も起きない時間を長くしない)。
+    private static let timeout: TimeInterval = 8
+
+    @MainActor
+    static func present(imageURL: URL?, text: String) async {
+        var items: [Any] = [text]
+        if let imageURL, let data = await load(imageURL), let image = UIImage(data: data) {
+            items.insert(ShareCardImageSource(image), at: 0)
+        }
+        SystemShare.present(items: items)
+    }
+
+    private nonisolated static func load(_ url: URL) async -> Data? {
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200
+        else { return nil }
+        return data
+    }
+}
+
+extension SharePayload {
+    /// お題の共有画像 (投稿に付ける縦長) の URL。
+    static func pollImageURL(pollId: String) -> URL? {
+        URL(string: sharePollImageUrl(id: pollId))
     }
 }
 
@@ -51,6 +84,8 @@ struct SocialShareMenuItems: View {
     let payload: SharePayload
     /// AppAnalytics のイベント名 (例: "setlist_prediction.share")。
     let analyticsKey: String
+    /// 「その他でシェア」で本文に添える画像 (サーバが描くもの)。nil なら本文だけ。
+    var imageURL: URL? = nil
 
     var body: some View {
         Button {
@@ -60,8 +95,18 @@ struct SocialShareMenuItems: View {
             Label(String(localized: L10n.Events.sharePostToX), systemImage: "paperplane")
         }
 
-        ShareLink(item: sharePayloadPlainText(payload: payload)) {
-            Label(String(localized: L10n.Events.shareOther), systemImage: "square.and.arrow.up")
+        if let imageURL {
+            Button {
+                AppAnalytics.tap("\(analyticsKey).sheet")
+                let text = sharePayloadPlainText(payload: payload)
+                Task { await RemoteImageShare.present(imageURL: imageURL, text: text) }
+            } label: {
+                Label(String(localized: L10n.Events.shareOther), systemImage: "square.and.arrow.up")
+            }
+        } else {
+            ShareLink(item: sharePayloadPlainText(payload: payload)) {
+                Label(String(localized: L10n.Events.shareOther), systemImage: "square.and.arrow.up")
+            }
         }
     }
 }

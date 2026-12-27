@@ -431,6 +431,7 @@ D1 (コミュニティ表) のすべてに反映済み (経緯は git 履歴 `22
 - **合同曲は参加ブランド全部の一覧に出す** (2026-09-07): VOY@GER・なんどでも笑おう・POPLINKS TUNE!!!!!
   のようなシリーズ横断の曲は `songs.joint_brand_ids` (カンマ区切り、events と同じ形) と
   `songs.is_collab` を持ち、`Song::belongs_to_brand` が `brand_id` と合わせて見る。
+  シリーズ全体の合同曲は主ブランドを持たない (`brand_id = 'joint'`、`snapshot::JOINT_BRAND_ID`)。色はニュートラルで、参加ブランドは 765AS も含めて `joint_brand_ids` に書く。
   行と曲ページには「合同曲」の札 (`content::SONG_COLLAB_LABEL`)、曲ページには参加ブランドの札。
   **原唱者のブランドが割れていても合同とは限らない** — ML の曲に 765AS の面々が居るのも、
   876 の曲に秋月涼が居るのも在籍の重なりで、合同ではない (機械的に導くと取り違える)。

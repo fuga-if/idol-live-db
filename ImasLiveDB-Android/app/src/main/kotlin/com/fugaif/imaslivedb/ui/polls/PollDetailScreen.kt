@@ -168,6 +168,7 @@ fun PollDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     // 結果の画像をシェアするシート。
     var showResultShare by remember { mutableStateOf(false) }
+    var isPreparingInviteShare by remember { mutableStateOf(false) }
     var showVoteShare by remember { mutableStateOf(false) }
     // はじめての投票で 1 度だけ聞くシート。閉じたら pendingVote を続ける。
     var showsVotePrompt by remember { mutableStateOf(false) }
@@ -283,14 +284,21 @@ fun PollDetailScreen(
                             icon = Icons.Filled.Share,
                             label = L10n.Polls.share.resolve(),
                             style = ImasIconButtonStyle.PLAIN,
+                            isLoading = isPreparingInviteShare,
                             onClick = {
                                 if (detail.entries.isNotEmpty() && !state.isVotesHidden) {
                                     showResultShare = true
-                                } else {
-                                    SocialShare.shareSheet(
-                                        context,
-                                        ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive, state.scopeBrandNames)
-                                    )
+                                } else if (!isPreparingInviteShare) {
+                                    // 誘いはサーバが描いた縦長の画像 (票の状況入り) を本文に添える。
+                                    val payload = ShareMessage.pollInvitePayload(detail.id, detail.title, detail.description, detail.endsAtMs, detail.isActive, state.scopeNote)
+                                    isPreparingInviteShare = true
+                                    scope.launch {
+                                        try {
+                                            SocialShare.shareSheetWithRemoteImage(context, payload, SocialShare.pollImageUrl(detail.id))
+                                        } finally {
+                                            isPreparingInviteShare = false
+                                        }
+                                    }
                                 }
                             }
                         )
@@ -575,8 +583,8 @@ fun PollDetailScreen(
             detail = detail,
             candidates = state.candidates,
             brands = state.brands,
-            // 本文はお題名とタグだけ (URL は付けない。画像に結果が刷ってある)。
-            shareText = sharePollResultText(detail.title, state.scopeBrandNames),
+            // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
+            shareText = sharePollResultText(detail.title, detail.description, state.scopeNote),
             loadComment = { comments.shareComment() },
             onDismiss = { showResultShare = false }
         )
