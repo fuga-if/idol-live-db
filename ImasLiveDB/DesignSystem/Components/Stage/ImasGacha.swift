@@ -199,11 +199,10 @@ struct ImasGachaDrawButtons: View {
     private var line: Color { surface == .page ? DS.ink : QS.line }
 
     var body: some View {
-        HStack(spacing: 10) {
+        ImasGachaDrawRow(spacing: 10) {
             ForEach(Array(buttons.enumerated()), id: \.offset) { i, b in
                 Button { onDraw(b) } label: { label(b, filled: i == buttons.count - 1 && surface == .page) }
                     .buttonStyle(.plain)
-                    .layoutPriority(i == buttons.count - 1 ? 1.4 : 1)
                     .disabled(disabled || !b.affordable)
                     .opacity(disabled || !b.affordable ? 0.45 : 1)
             }
@@ -228,6 +227,34 @@ struct ImasGachaDrawButtons: View {
         }
         .contentShape(Rectangle())
         .accessibilityLabel("\(title(b)) \(b.priceLabel)")
+    }
+}
+
+/// 引くボタンの並び。最後の 1 つ (多く引くほう) だけ 1.4 倍の幅にする。
+/// `layoutPriority` では分けられない (高いほうが幅を全部取り、もう片方の幅が 0 になる)。
+struct ImasGachaDrawRow: Layout {
+    var spacing: CGFloat = 10
+
+    static func widths(count: Int, total: CGFloat, spacing: CGFloat) -> [CGFloat] {
+        guard count > 0 else { return [] }
+        let unit = max(0, total - spacing * CGFloat(count - 1)) / (CGFloat(count - 1) + 1.4)
+        return (0..<count).map { $0 == count - 1 ? unit * 1.4 : unit }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +) + spacing * CGFloat(max(0, subviews.count - 1))
+        let total = proposal.replacingUnspecifiedDimensions(by: CGSize(width: ideal, height: 0)).width
+        let w = Self.widths(count: subviews.count, total: total, spacing: spacing)
+        let height = zip(subviews, w).map { $0.sizeThatFits(.init(width: $1, height: nil)).height }.max() ?? 0
+        return CGSize(width: total, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        var x = bounds.minX
+        for (view, w) in zip(subviews, Self.widths(count: subviews.count, total: bounds.width, spacing: spacing)) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: .init(width: w, height: bounds.height))
+            x += w + spacing
+        }
     }
 }
 
