@@ -63,7 +63,7 @@ pub struct DailyPollRow {
     /// `word` の右に小さく置く続き。無ければ空。
     pub after: String,
     pub is_song: bool,
-    /// 締切の時刻 (「21:03」)。本日締切の画像だけ。
+    /// 締切の時刻 (「21:03」)。本日締切の画像だけ。全部が朝 4 時の日は None (見出しの横の字で分かる)。
     pub closing: Option<String>,
 }
 
@@ -112,23 +112,24 @@ pub fn daily_poll_post(polls: &[DailyPollInput], removed: &[String], now_ms: i64
     // 日付が変わってから朝 4 時までに開いたときは、同じ日の朝なので「明日の」を付けない。
     let is_same_day = jst_day_number(today_ends(now_ms)) == jst_day_number(now_ms);
     let closing_note = if is_same_day { "朝4時まで" } else { "明日の朝4時まで" };
-    let sheet = |key: &str, title: &str, polls: &[&Candidate], shows_closing: bool| DailyPollSheet {
+    let shows_times = selection.today.iter().any(|c| c.poll.ends_at_ms != today_ends(now_ms));
+    let sheet = |key: &str, title: &str, polls: &[&Candidate], note: Option<&str>| DailyPollSheet {
         key: key.into(),
         title: title.into(),
-        note: shows_closing.then(|| closing_note.into()),
+        note: note.map(Into::into),
         date_label: date_label.clone(),
-        rows: polls.iter().map(|c| c.row(shows_closing)).collect(),
+        rows: polls.iter().map(|c| c.row(note.is_some() && shows_times)).collect(),
     };
 
     let mut sheets = Vec::new();
     for (key, page) in ["today", "today2"].iter().zip(split_today(&selection.today)) {
-        sheets.push(sheet(key, "本日締切", page, true));
+        sheets.push(sheet(key, "本日締切", page, Some(closing_note)));
     }
     if !selection.new.is_empty() {
-        sheets.push(sheet("new", "新しいお題", &selection.new, false));
+        sheets.push(sheet("new", "新しいお題", &selection.new, None));
     }
     if !selection.others.is_empty() {
-        sheets.push(sheet("others", "その他のお題", &selection.others, false));
+        sheets.push(sheet("others", "その他のお題", &selection.others, None));
     }
     DailyPollPost {
         taken_at_label: format!("{month}/{date} {} の時点", clock(now_ms)),
@@ -901,6 +902,25 @@ mod tests {
         assert_eq!(post.sheets[0].date_label, "12.23");
         assert_eq!(post.taken_at_label, "12/23 12:00 の時点");
         assert!(post.sheets[1].rows[0].closing.is_none());
+    }
+
+    /// 全部が朝 4 時なら、行ごとの時刻は出さない。1 つでも違えば全部の行に出す。
+    #[test]
+    fn times_are_left_out_when_every_poll_closes_at_four() {
+        let times = |hours: &[i64]| -> Vec<Option<String>> {
+            let polls: Vec<_> =
+                hours.iter().enumerate().map(|(i, h)| poll(&format!("p{i:02}"), "ドヤ顔", NOON + h * HOUR)).collect();
+            let post = daily_poll_post(&polls, &[], NOON);
+            assert!(post.sheets.iter().all(|s| s.note.as_deref() == Some("明日の朝4時まで")));
+            post.sheets.iter().flat_map(|s| s.rows.iter().map(|r| r.closing.clone())).collect()
+        };
+        assert_eq!(times(&[16, 16]), [None, None]);
+        assert_eq!(times(&[9, 16]), [Some("21:00".to_string()), Some("4:00".to_string())]);
+        // 2 枚に分かれても、同じ日の画像はそろえる。
+        assert!(times(&[16; 15]).iter().all(Option::is_none));
+        let mut mixed = [16; 15];
+        mixed[0] = 9;
+        assert!(times(&mixed).iter().all(Option::is_some));
     }
 
     /// 夜中に開いたときは、その朝の 4 時まで。4 時を過ぎたら翌朝 4 時まで。

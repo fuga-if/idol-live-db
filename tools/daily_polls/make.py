@@ -83,7 +83,7 @@ def main() -> int:
         (args.out / old).unlink(missing_ok=True)
     for name, title, page, note in images:
         if page:
-            draw(title, page, at.date(), note).save(args.out / name, optimize=True)
+            draw(title, page, at.date(), note, pick.shows_times(sel.today, at)).save(args.out / name, optimize=True)
             print(f"{name}: {len(page)} 件")
     text = pick.post_text(sel, at)
     (args.out / "post.txt").write_text(text, encoding="utf-8")

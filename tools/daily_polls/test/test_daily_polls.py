@@ -98,6 +98,11 @@ class TestSelect(unittest.TestCase):
         self.assertEqual(ids(sel.today), ["soon", "night", "midnight", "morning"])
         self.assertEqual(ids(sel.others), ["next"])        # 次の投稿の前に締め切る
 
+    def test_times_are_left_out_when_every_poll_closes_at_four(self):
+        at_four, evening = row("a", ends="2026-12-23 19:00:00"), row("b", ends="2026-12-23 12:00:00")
+        self.assertFalse(pick.shows_times(select([at_four]).today, NOON))
+        self.assertTrue(pick.shows_times(select([at_four, evening]).today, NOON))
+
     def test_today_after_midnight_ends_this_morning(self):
         rows = [row("this", "今朝までの曲", "2026-12-23 19:00:00"), row("tomorrow", "翌朝までの曲", "2026-12-24 19:00:00")]
         night, morning = NOON + dt.timedelta(hours=14), NOON + dt.timedelta(hours=16)
