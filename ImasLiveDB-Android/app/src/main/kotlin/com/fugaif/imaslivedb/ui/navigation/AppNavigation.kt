@@ -833,7 +833,15 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     composable(NavRoutes.GamesGacha.route) {
         com.fugaif.imaslivedb.ui.games.GachaScreen(
             onBack = { navController.popBackStack() },
-            onOpenTitles = { navController.navigate(NavRoutes.GamesGachaTitles.route) }
+            onOpenTitles = { navController.navigate(NavRoutes.GamesGachaTitles.route) },
+            onOpenItem = { kind, id ->
+                when (kind) {
+                    "song" -> navController.navigate(NavRoutes.SongDetail.createRoute(id))
+                    "idol" -> navController.navigate(NavRoutes.IdolDetail.createRoute(id))
+                    "unit" -> navController.navigate(NavRoutes.UnitDetail.createRoute(id))
+                    "event" -> navController.navigate(NavRoutes.EventDetail.createRoute(id))
+                }
+            }
         )
     }
     composable(NavRoutes.GamesGachaTitles.route) {

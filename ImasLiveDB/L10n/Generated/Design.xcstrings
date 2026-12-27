@@ -1559,24 +1559,6 @@
         }
       }
     },
-    "design.gacha.flip.a11y" : {
-      "comment" : "共通の部品 (i18n/catalog/design.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@枚目をめくる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@번째 카드 뒤집기"
-          }
-        }
-      }
-    },
     "design.gacha.titles" : {
       "comment" : "ガチャで当てた称号の数 (i18n/catalog/design.json)",
       "extractionState" : "manual",

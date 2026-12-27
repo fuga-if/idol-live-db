@@ -336,10 +336,6 @@ extension L10n {
         static var gachaBalance: LocalizedStringResource {
             LocalizedStringResource("design.gacha.balance", defaultValue: "持っている", table: "Design", bundle: L10n.bundle)
         }
-        /// {number}枚目をめくる — 共通の部品 — 引数: number (int)
-        static func gachaFlipA11y(number: Int) -> LocalizedStringResource {
-            LocalizedStringResource("design.gacha.flip.a11y", defaultValue: "\(String(number))枚目をめくる", table: "Design", bundle: L10n.bundle)
-        }
         /// 称号 — ガチャで当てた称号の数
         static var gachaTitles: LocalizedStringResource {
             LocalizedStringResource("design.gacha.titles", defaultValue: "称号", table: "Design", bundle: L10n.bundle)

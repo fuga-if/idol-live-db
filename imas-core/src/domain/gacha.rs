@@ -1,13 +1,12 @@
 //! 称号ガチャ (Pポイントで引き、曲・アイドル・ユニット・ライブの称号が当たる) のアプリ側の規則。
 //!
-//! 引く・当たりを決める・演出 (合図の色・寄る色・プチュン・UR の小ネタ) を決めるのはサーバー
+//! 引く・当たりを決める・演出 (合図の色・寄る色・プチュン) を決めるのはサーバー
 //! (`imas-live-api/src/routes/gacha.ts`)。ここはその結果を **どう見せるか** だけを決める:
 //!
 //! - 当たる候補の数 (サーバーの `pickCards` と同じ絞り方を手元のマスタで数える)
 //! - 値段のボタン (すべて 20pt・ブランドを選ぶ 30pt・はじめの 1 回は 0pt)
 //! - 値段と出る割合・ポイントがつくことの表
-//! - 演出の時間割 (タップしてから何 ms に何を出すか) と光の柱の色
-//! - めくるときの昇格 (from があれば 1 つ下で見せてから上げる)
+//! - 演出の時間割と光の色は [`crate::domain::gacha_show`]
 //! - 集めた称号の並べ方
 //!
 //! 2026-12-18 fuga「Pポイント的なもの作って…楽曲ガチャとかで称号手に入る」。
@@ -56,34 +55,12 @@ impl GachaRarity {
         }
     }
 
-    /// 1 つ下のレア度 (N の下は無い)。
-    pub fn below(self) -> Option<Self> {
-        match self {
-            Self::N => None,
-            Self::R => Some(Self::N),
-            Self::Sr => Some(Self::R),
-            Self::Ssr => Some(Self::Sr),
-            Self::Ur => Some(Self::Ssr),
-        }
-    }
-
     /// 開演の合図・寄るときの色の段階。
     pub fn stage(self) -> GachaStage {
         match self {
             Self::N | Self::R => GachaStage::White,
             Self::Sr => GachaStage::Gold,
             Self::Ssr | Self::Ur => GachaStage::Rainbow,
-        }
-    }
-
-    /// 光の柱の色。白 N・青 R・金 SR・虹 SSR。UR は虹 (1 本ずつ違う色) で描く。
-    pub fn pillar(self) -> GachaPillarColor {
-        match self {
-            Self::N => GachaPillarColor::White,
-            Self::R => GachaPillarColor::Blue,
-            Self::Sr => GachaPillarColor::Gold,
-            Self::Ssr => GachaPillarColor::Rainbow,
-            Self::Ur => GachaPillarColor::UltraRainbow,
         }
     }
 }
@@ -105,17 +82,6 @@ impl GachaStage {
             _ => None,
         }
     }
-}
-
-/// 光の柱の色。
-#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum GachaPillarColor {
-    White,
-    Blue,
-    Gold,
-    Rainbow,
-    /// UR。虹の柱を 1 本ずつ違う色で。
-    UltraRainbow,
 }
 
 /// 称号の種類。
@@ -148,50 +114,6 @@ impl GachaItemKind {
         }
     }
 }
-
-/// UR のブランドの小ネタ (サーバーの `effect.urBrand`)。SideM はまだ無い。
-#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum GachaUrEgg {
-    /// ミリオン: 開演ブザーが鳴りながら赤い幕が上がる。
-    Million,
-    /// シンデレラ: 吊りモニターに針の時計。12 時で重なって鐘 12 回 → ガラスの靴が片方光る。
-    Cinderella,
-    /// 学マス: 暗いままチャイムの音だけ (絵は変えない)。
-    Gakuen,
-    /// 765AS: 客席のペンライトが端から 13 人のイメージカラーに変わる。
-    As765,
-    /// シャイニーカラーズ: モニターの下から白い羽が舞い上がり、青空に抜ける。
-    ShinyColors,
-}
-
-impl GachaUrEgg {
-    pub fn parse(brand: &str) -> Option<Self> {
-        match brand {
-            "ml" => Some(Self::Million),
-            "cg" => Some(Self::Cinderella),
-            "gakuen" => Some(Self::Gakuen),
-            "765as" => Some(Self::As765),
-            "sc" => Some(Self::ShinyColors),
-            _ => None,
-        }
-    }
-}
-
-/// 765AS の小ネタで客席のペンライトが変わる 13 人の色 (端から順)。亜美・真美は 1 色。
-pub const AS765_COLORS: [&str; 12] = [
-    "#E22B30", // 春香
-    "#2743D2", // 千早
-    "#D3DDE9", // 雪歩
-    "#F39939", // やよい
-    "#01A860", // 律子
-    "#9238BE", // あずさ
-    "#FD99E1", // 伊織
-    "#515558", // 真
-    "#FFE43F", // 亜美・真美
-    "#B4E04B", // 美希
-    "#01ADB9", // 響
-    "#A6126A", // 貴音
-];
 
 // ---------------------------------------------------------------------------
 // 当たる候補の数
@@ -469,7 +391,6 @@ pub struct GachaEffectInput {
     pub cue: String,
     pub closeups: Vec<String>,
     pub puchun: bool,
-    pub ur_brand: Option<String>,
 }
 
 /// 当たった 1 枚 (演出と結果に要る分だけ)。
@@ -483,143 +404,10 @@ pub struct GachaItemInput {
     pub preview_song_id: Option<String>,
 }
 
-/// 演出の 1 区切り。
-#[derive(uniffi::Enum, Clone, Debug, PartialEq, Eq)]
-pub enum GachaEffectStepKind {
-    /// ステージに寄る (1〜3 回目)。色は `stage`。
-    Closeup { index: u32, stage: GachaStage },
-    /// プチュン (黒い画面に白い横線)。
-    Puchun,
-    /// UR のブランドの小ネタ。
-    Egg { egg: GachaUrEgg },
-    /// 当たりの色 (いちばん上のレア度の色。UR は虹のペンライト)。
-    Hit { stage: GachaStage, is_ur: bool },
-    /// アイドルが当たった: モニターにシルエット・ペンライトがその子の色・曲がソロ曲に。
-    Spotlight { color: String, preview_song_id: Option<String> },
-    /// 床から光の柱が立つ。ここで止まってめくるのを待つ。
-    Pillars,
-}
-
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct GachaEffectStep {
-    pub kind: GachaEffectStepKind,
-    /// タップで開演してからの ms。
-    pub start_ms: u32,
-    pub duration_ms: u32,
-}
-
-/// 光の柱 1 本。`from` があれば `from` の色で立ってから上 (`to`) に変わる。
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct GachaPillar {
-    pub from: Option<GachaPillarColor>,
-    pub to: GachaPillarColor,
-}
-
-/// 演出の全体。
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct GachaEffectPlan {
-    /// 「タップで開演」の文字の色 (合図)。
-    pub cue: GachaStage,
-    /// タップの前に会場を回る長さ。
-    pub tour_ms: u32,
-    pub steps: Vec<GachaEffectStep>,
-    /// 光の柱 (引いた順)。単発も 10 回のときと同じ幅で 1 本。
-    pub pillars: Vec<GachaPillar>,
-    /// 光の柱が立ち終わるまでの ms (ここからめくれる)。
-    pub total_ms: u32,
-}
-
-/// タップの前に会場を回る長さ。
-pub const TOUR_MS: u32 = 1000;
-const CLOSEUP_MS: u32 = 850;
-const PUCHUN_MS: u32 = 400;
-const EGG_MS: u32 = 1700;
-const HIT_MS: u32 = 600;
-const SPOTLIGHT_MS: u32 = 1400;
-const PILLARS_MS: u32 = 900;
-
-fn top_item(items: &[GachaItemInput]) -> Option<(GachaRarity, &GachaItemInput)> {
-    // 同じレア度なら先に引いたもの。
-    items
-        .iter()
-        .filter_map(|i| GachaRarity::parse(&i.rarity).map(|r| (r, i)))
-        .fold(None, |best: Option<(GachaRarity, &GachaItemInput)>, (r, i)| match best {
-            Some((br, _)) if br >= r => best,
-            _ => Some((r, i)),
-        })
-}
-
-/// 演出の時間割。サーバーの effect に従い、結果より上の色は出さない (effect がそうなっている)。
-///
-/// UR のときはプチュンのあとに小ネタの 1.7 秒を足す (キャンバス「URの小ネタ」の流れ:
-/// 1.9s 2回目まで金 → 2.7s プチュン → 2.7〜4.4s 小ネタ → 4.4s 虹 → 5.0s 光の柱)。
-pub fn effect_plan(effect: &GachaEffectInput, items: &[GachaItemInput]) -> GachaEffectPlan {
-    let stage_at = |i: usize| effect.closeups.get(i).and_then(|s| GachaStage::parse(s));
-    let top = top_item(items);
-    let top_rarity = top.map(|(r, _)| r).unwrap_or(GachaRarity::N);
-    let top_stage = top_rarity.stage();
-    let cue = GachaStage::parse(&effect.cue).unwrap_or(GachaStage::White).min(top_stage);
-    let c1 = stage_at(0).unwrap_or(cue).min(top_stage);
-    let c2 = stage_at(1).unwrap_or(c1).max(c1).min(top_stage);
-    let c3 = stage_at(2).unwrap_or(top_stage).max(c2).min(top_stage);
-    let is_ur = top_rarity == GachaRarity::Ur;
-    // UR はサーバーが必ずプチュンを付ける。手元でも UR なら付けて見せる。
-    let puchun = effect.puchun || is_ur;
-    let egg = if is_ur { effect.ur_brand.as_deref().and_then(GachaUrEgg::parse) } else { None };
-
-    let mut steps = Vec::new();
-    let mut t = 0u32;
-    let mut push = |steps: &mut Vec<GachaEffectStep>, kind, dur: u32, t: &mut u32| {
-        steps.push(GachaEffectStep { kind, start_ms: *t, duration_ms: dur });
-        *t += dur;
-    };
-    push(&mut steps, GachaEffectStepKind::Closeup { index: 1, stage: c1 }, CLOSEUP_MS, &mut t);
-    push(&mut steps, GachaEffectStepKind::Closeup { index: 2, stage: c2 }, CLOSEUP_MS, &mut t);
-    if puchun {
-        // 3 回目に寄る途中で切れる (2 回目までの色のまま終わりそうに見せる)。
-        match egg {
-            Some(egg) => push(&mut steps, GachaEffectStepKind::Egg { egg }, EGG_MS, &mut t),
-            None => push(&mut steps, GachaEffectStepKind::Puchun, PUCHUN_MS, &mut t),
-        }
-        push(&mut steps, GachaEffectStepKind::Hit { stage: c3, is_ur }, HIT_MS, &mut t);
-    } else {
-        // 3 回目に寄ったところが当たりの色 (ここで上がるのが昇格)。
-        push(&mut steps, GachaEffectStepKind::Closeup { index: 3, stage: c3 }, CLOSEUP_MS, &mut t);
-    }
-    if let Some((_, item)) = top.filter(|(_, i)| GachaItemKind::parse(&i.kind) == Some(GachaItemKind::Idol)) {
-        let color = item.color.clone().filter(|c| !c.is_empty()).unwrap_or_else(|| "#FFFFFF".into());
-        push(
-            &mut steps,
-            GachaEffectStepKind::Spotlight { color, preview_song_id: item.preview_song_id.clone() },
-            SPOTLIGHT_MS,
-            &mut t,
-        );
-    }
-    push(&mut steps, GachaEffectStepKind::Pillars, PILLARS_MS, &mut t);
-
-    let pillars = items
-        .iter()
-        .map(|i| {
-            let to = GachaRarity::parse(&i.rarity).unwrap_or(GachaRarity::N);
-            let from = i
-                .from
-                .as_deref()
-                .and_then(GachaRarity::parse)
-                .filter(|f| *f < to)
-                .map(|f| f.pillar());
-            GachaPillar { from, to: to.pillar() }
-        })
-        .collect();
-    GachaEffectPlan { cue, tour_ms: TOUR_MS, steps, pillars, total_ms: t }
-}
-
-/// めくるときに見せるレア度の順 (from があれば 1 つ下で見せてから上げる)。
-pub fn reveal_sequence(rarity: &str, from: Option<&str>) -> Vec<GachaRarity> {
-    let to = GachaRarity::parse(rarity).unwrap_or(GachaRarity::N);
-    match from.and_then(GachaRarity::parse).filter(|f| *f < to) {
-        Some(f) => vec![f, to],
-        None => vec![to],
-    }
+/// いちばんの当たりが何枚目か。同じレア度なら先に引いたもの。
+pub fn top_item_index(items: &[GachaItemInput]) -> usize {
+    let rank = |i: &GachaItemInput| GachaRarity::parse(&i.rarity).unwrap_or(GachaRarity::N);
+    (0..items.len()).rev().max_by_key(|&i| rank(&items[i])).unwrap_or(0)
 }
 
 // ---------------------------------------------------------------------------
@@ -708,26 +496,6 @@ mod tests {
     use super::*;
     use crate::test_support::bundle_snapshot;
 
-    fn item(kind: &str, rarity: &str, from: Option<&str>) -> GachaItemInput {
-        GachaItemInput {
-            kind: kind.into(),
-            id: "x".into(),
-            rarity: rarity.into(),
-            from: from.map(Into::into),
-            color: Some("#6495CF".into()),
-            preview_song_id: None,
-        }
-    }
-
-    fn effect(cue: &str, c: [&str; 3], puchun: bool, ur: Option<&str>) -> GachaEffectInput {
-        GachaEffectInput {
-            cue: cue.into(),
-            closeups: c.iter().map(|s| s.to_string()).collect(),
-            puchun,
-            ur_brand: ur.map(Into::into),
-        }
-    }
-
     #[test]
     fn price_first_draw_is_free_only_for_single() {
         let c = GachaCost::default();
@@ -744,46 +512,13 @@ mod tests {
     }
 
     #[test]
-    fn plan_without_puchun_ends_on_third_closeup() {
-        let p = effect_plan(&effect("white", ["white", "gold", "gold"], false, None), &[item("song", "SR", None)]);
-        assert_eq!(p.cue, GachaStage::White);
-        let kinds: Vec<_> = p.steps.iter().map(|s| &s.kind).collect();
-        assert!(matches!(kinds[2], GachaEffectStepKind::Closeup { index: 3, stage: GachaStage::Gold }));
-        assert!(matches!(kinds.last(), Some(GachaEffectStepKind::Pillars)));
-        assert_eq!(p.pillars, vec![GachaPillar { from: None, to: GachaPillarColor::Gold }]);
-    }
-
-    #[test]
-    fn plan_never_shows_color_above_result() {
-        // サーバーが誤って虹を返しても、結果が R なら白で止める。
-        let p = effect_plan(&effect("rainbow", ["rainbow", "rainbow", "rainbow"], false, None), &[item("song", "R", None)]);
-        assert_eq!(p.cue, GachaStage::White);
-        assert!(p.steps.iter().all(|s| !matches!(s.kind, GachaEffectStepKind::Closeup { stage: GachaStage::Rainbow, .. })));
-    }
-
-    #[test]
-    fn ur_adds_egg_then_rainbow() {
-        let p = effect_plan(&effect("gold", ["gold", "gold", "rainbow"], true, Some("ml")), &[item("song", "UR", None)]);
-        let egg = p.steps.iter().find(|s| matches!(s.kind, GachaEffectStepKind::Egg { .. })).unwrap();
-        assert_eq!(egg.kind, GachaEffectStepKind::Egg { egg: GachaUrEgg::Million });
-        assert_eq!(egg.start_ms, 1700);
-        assert_eq!(egg.duration_ms, 1700);
-        let hit = p.steps.iter().find(|s| matches!(s.kind, GachaEffectStepKind::Hit { .. })).unwrap();
-        assert_eq!(hit.kind, GachaEffectStepKind::Hit { stage: GachaStage::Rainbow, is_ur: true });
-        assert_eq!(hit.start_ms, 3400);
-        // SideM (null) はプチュンのあとそのまま虹。
-        let p = effect_plan(&effect("gold", ["gold", "gold", "rainbow"], true, None), &[item("song", "UR", None)]);
-        assert!(p.steps.iter().any(|s| s.kind == GachaEffectStepKind::Puchun));
-    }
-
-    #[test]
-    fn idol_on_top_gets_spotlight_and_pillar_promotes() {
-        let items = vec![item("song", "N", None), item("idol", "SSR", Some("SR"))];
-        let p = effect_plan(&effect("white", ["white", "gold", "rainbow"], false, None), &items);
-        assert!(p.steps.iter().any(|s| matches!(&s.kind, GachaEffectStepKind::Spotlight { color, .. } if color == "#6495CF")));
-        assert_eq!(p.pillars[1], GachaPillar { from: Some(GachaPillarColor::Gold), to: GachaPillarColor::Rainbow });
-        assert_eq!(reveal_sequence("SSR", Some("SR")), vec![GachaRarity::Sr, GachaRarity::Ssr]);
-        assert_eq!(reveal_sequence("SR", Some("SSR")), vec![GachaRarity::Sr]);
+    fn top_item_is_the_first_of_the_highest() {
+        let items: Vec<_> = ["N", "SR", "SSR", "SSR", "R"]
+            .iter()
+            .map(|r| GachaItemInput { kind: "song".into(), id: "x".into(), rarity: r.to_string(), from: None, color: None, preview_song_id: None })
+            .collect();
+        assert_eq!(top_item_index(&items), 2);
+        assert_eq!(top_item_index(&[]), 0);
     }
 
     #[test]

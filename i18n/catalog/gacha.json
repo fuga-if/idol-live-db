@@ -175,29 +175,6 @@
       "note": "残りの P ポイント (1 回引いたとき)",
       "zh-Hans": "剩余{count}pt"
     },
-    "show.flip": {
-      "en": "Flip",
-      "ja": "めくる",
-      "ko": "열기",
-      "note": "当たりを見せるボタン",
-      "zh-Hans": "翻开"
-    },
-    "show.flip_count": {
-      "args": [
-        {
-          "name": "count",
-          "type": "count"
-        }
-      ],
-      "en": {
-        "one": "Flip {count} card",
-        "other": "Flip {count} cards"
-      },
-      "ja": "{count}枚めくる",
-      "ko": "{count}장 열기",
-      "note": "当たりをまとめて見せるボタン",
-      "zh-Hans": "翻开{count}张"
-    },
     "show.see_titles": {
       "en": "View titles",
       "ja": "称号を見る",

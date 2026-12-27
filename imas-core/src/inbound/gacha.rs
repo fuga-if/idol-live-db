@@ -7,13 +7,12 @@
 //! | 1回引く・10回引く | [`gacha_draw_buttons`] / 足りないとき [`gacha_not_enough_text`] |
 //! | 値段と出る割合シート | [`gacha_rates_sheet`] |
 //! | ポイントがつくことシート | [`gacha_points_sheet`] |
-//! | 演出 | [`gacha_effect_plan`] / UR 765AS の客席 [`gacha_as765_colors`] |
-//! | めくる | [`gacha_reveal_sequence`] |
+//! | 演出・1 枚ずつ・リザルトの光 | [`crate::inbound::gacha_show::GachaShowScript`] |
 //! | 1 回・10 回の結果の札 | [`SnapshotStore::gacha_item_detail`] / [`gacha_dup_badge`] / [`gacha_kind_tag`] |
 //! | 称号の一覧 | [`gacha_title_groups`] |
 
 use crate::domain::gacha::{
-    self as g, GachaCost, GachaDrawButton, GachaEffectInput, GachaEffectPlan, GachaItemInput, GachaPointRuleInput,
+    self as g, GachaCost, GachaDrawButton, GachaPointRuleInput,
     GachaPointsSheet, GachaPoolCount, GachaRarity, GachaRatesSheet, GachaTitleGroup, GachaTitleInput, GachaWornInput,
 };
 use crate::inbound::snapshot_store::{SnapshotError, SnapshotStore};
@@ -65,22 +64,6 @@ pub fn gacha_rates_sheet() -> GachaRatesSheet {
 #[uniffi::export]
 pub fn gacha_points_sheet(rules: Vec<GachaPointRuleInput>, daily_cap: u32) -> GachaPointsSheet {
     g::points_sheet(&rules, if daily_cap == 0 { g::GACHA_DAILY_CAP } else { daily_cap })
-}
-
-#[uniffi::export]
-pub fn gacha_effect_plan(effect: GachaEffectInput, items: Vec<GachaItemInput>) -> GachaEffectPlan {
-    g::effect_plan(&effect, &items)
-}
-
-/// 765AS の UR の小ネタで客席のペンライトが変わる色 (端から順)。
-#[uniffi::export]
-pub fn gacha_as765_colors() -> Vec<String> {
-    g::AS765_COLORS.iter().map(|s| s.to_string()).collect()
-}
-
-#[uniffi::export]
-pub fn gacha_reveal_sequence(rarity: String, from: Option<String>) -> Vec<GachaRarity> {
-    g::reveal_sequence(&rarity, from.as_deref())
 }
 
 /// レア度の文字列 (`"SR"`) を読む。知らないものは None。

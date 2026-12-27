@@ -1,0 +1,20 @@
+{
+  "fps": 30,
+  "duration": 4.2,
+  "frames": 126,
+  "blend": "out = venue + tint(t) * mask (加算、0..1 で切る)",
+  "colors": { "white": "#FFFFFF", "gold": "#F2C12E" },
+  "tiers": {
+    "white": [ { "t": 0.0, "color": "white" } ],
+    "gold":  [ { "t": 0.0, "color": "white" }, { "t": 1.9, "color": "gold", "fade": 0.25 } ],
+    "rare":  [ { "t": 0.0, "color": "white" }, { "t": 1.9, "color": "gold", "fade": 0.25 }, { "t": 3.1, "color": "hit", "fade": 0.0 } ]
+  },
+  "events": {
+    "penlights_on": [0.6, 1.7],
+    "gold": 1.9,
+    "blackout": [2.7, 3.1],
+    "hit": 3.1,
+    "tickets_fall": 3.5
+  },
+  "stills": { "1_white": 1.5, "2_gold": 2.4, "3_blackout": 2.9, "4_hit": 3.35, "5_tickets": 4.17 }
+}

@@ -93,6 +93,9 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    /** 今の演出をリザルトまで見たか。 */
+    var resultSeen = false
+
     val brand: String? get() = _selection.value.firstOrNull()
 
     init {
@@ -103,6 +106,7 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
         }
         countPool()
         refresh()
+        if (com.fugaif.imaslivedb.BuildConfig.DEBUG) _show.value = GachaDemo.result()
     }
 
     fun refresh() = viewModelScope.launch { repo.refresh() }
@@ -123,7 +127,9 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _drawing.value = true
             try {
-                _show.value = repo.draw(button.count.toInt(), brand)
+                val result = repo.draw(button.count.toInt(), brand)
+                resultSeen = false
+                _show.value = result
             } catch (e: GachaRepository.DrawFailure) {
                 _error.value = e.message
             } finally {
@@ -142,7 +148,12 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GachaScreen(onBack: () -> Unit, onOpenTitles: () -> Unit, viewModel: GachaViewModel = viewModel()) {
+fun GachaScreen(
+    onBack: () -> Unit,
+    onOpenTitles: () -> Unit,
+    onOpenItem: (kind: String, id: String) -> Unit,
+    viewModel: GachaViewModel = viewModel()
+) {
     val context = LocalContext.current
     val auth = remember(context) { AppModule.from(context).authService }
     val authState by auth.state.collectAsState()
@@ -233,7 +244,11 @@ fun GachaScreen(onBack: () -> Unit, onOpenTitles: () -> Unit, viewModel: GachaVi
                 result = result,
                 brandSelected = selection.isNotEmpty(),
                 onClose = { viewModel.closeShow(it) },
-                onOpenTitles = { viewModel.closeShow(null); onOpenTitles() }
+                // 詳細や称号の一覧から戻ると、この画面ごと作り直される。リザルトまで見ていたらリザルトから出す。
+                startAtResult = viewModel.resultSeen,
+                onResult = { viewModel.resultSeen = true },
+                onOpenTitles = onOpenTitles,
+                onOpenItem = onOpenItem
             )
         }
     }

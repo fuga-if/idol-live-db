@@ -42,10 +42,6 @@ object L10nGacha {
     fun showBalanceMany(count: Int): DisplayText = DisplayText.Plural(R.plurals.gacha_show_balance_many, count, listOf(count))
     /** 残り {count}pt — 残りの P ポイント (1 回引いたとき) — 引数: count (count) */
     fun showBalanceOne(count: Int): DisplayText = DisplayText.Plural(R.plurals.gacha_show_balance_one, count, listOf(count))
-    /** めくる — 当たりを見せるボタン */
-    val showFlip: DisplayText get() = DisplayText.Res(R.string.gacha_show_flip)
-    /** {count}枚めくる — 当たりをまとめて見せるボタン — 引数: count (count) */
-    fun showFlipCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.gacha_show_flip_count, count, listOf(count))
     /** 称号を見る — 称号ガチャ */
     val showSeeTitles: DisplayText get() = DisplayText.Res(R.string.gacha_show_see_titles)
     /** スキップ — 演出を飛ばすボタン */

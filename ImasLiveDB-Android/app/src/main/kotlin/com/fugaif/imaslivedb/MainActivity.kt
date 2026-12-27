@@ -106,6 +106,8 @@ class MainActivity : ComponentActivity() {
                 }
                 com.fugaif.imaslivedb.ui.search.CrossTabSearch.hand(q, tab)
             }
+            // 称号ガチャの演出を見本の結果で流す (GachaDemo)。
+            com.fugaif.imaslivedb.ui.games.GachaDemo.mode = intent?.getStringExtra("gacha_demo")
             intent?.getStringExtra("initial_cd_query")?.let { com.fugaif.imaslivedb.ui.songs.DebugLaunch.cdQuery = it }
         }
         val boot = module.databaseBoot
