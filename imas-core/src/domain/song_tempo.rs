@@ -14,6 +14,7 @@
 //!
 //! 検索は**どれか 1 件でも範囲に入る曲**を拾う。
 
+use crate::domain::display_language::trf;
 use serde::{Deserialize, Serialize};
 
 /// テンポ 1 件。
@@ -54,6 +55,15 @@ pub fn tempo_overlaps(bpm: Option<&str>, min: Option<u32>, max: Option<u32>) -> 
     })
 }
 
+/// 曲のページに出す値 (`172` `120〜180`)。変わる曲は、いちばん遅い値と速い値を「〜」でつなぐ。
+/// テンポの分からない曲は `None`。
+pub fn tempo_label(bpm: Option<&str>) -> Option<String> {
+    let steps = tempo_steps(bpm);
+    let low = steps.iter().map(|s| s.range().0).reduce(f64::min)?;
+    let high = steps.iter().map(|s| s.range().1).reduce(f64::max)?;
+    Some(if low == high { low.to_string() } else { trf("{min}〜{max}", &[("min", &low), ("max", &high)]) })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -84,6 +94,18 @@ mod tests {
         assert!(tempo_overlaps(within, Some(120), None));
         assert!(!tempo_overlaps(within, Some(121), None));
         assert!(!tempo_overlaps(None, Some(1), None), "分からない曲は入れない");
+    }
+
+    #[test]
+    fn 曲のページには遅い値と速い値を出す() {
+        let label = |bpm| tempo_label(Some(bpm));
+        assert_eq!(label(r#"[{"bpm":172}]"#).as_deref(), Some("172"));
+        assert_eq!(label(r#"[{"bpm":127.5}]"#).as_deref(), Some("127.5"));
+        assert_eq!(tempo_label(CHANGING).as_deref(), Some("120〜180"));
+        assert_eq!(label(r#"[{"bpm":180},{"bpm":90},{"bpm":120}]"#).as_deref(), Some("90〜180"));
+        assert_eq!(label(r#"[{"min":80,"max":120}]"#).as_deref(), Some("80〜120"));
+        assert_eq!(tempo_label(None), None);
+        assert_eq!(label("[]"), None);
     }
 
     #[test]

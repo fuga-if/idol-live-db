@@ -171,6 +171,7 @@ import uniffi.imas_core.kamisabiCardLabel
 import uniffi.imas_core.kamisabiCompletionLabel
 import uniffi.imas_core.lyricSubmissionAllowed
 import uniffi.imas_core.shortYearMonth
+import uniffi.imas_core.songTempoLabel
 import uniffi.imas_core.splitCreditNames
 
 /**
@@ -855,6 +856,7 @@ private fun InfoTab(
                     }
                 }
                 formatDuration(song.durationSec)?.let { v -> add { FieldRow(key = L10n.Songs.infoDuration.resolve(), value = v) } }
+                songTempoLabel(song.bpm)?.let { v -> add { FieldRow(key = L10n.Songs.infoBpm.resolve(), value = v) } }
                 // クレジットは 1 欄に複数名が入るので、行ごとではなく名前ごとに押せるようにする。
                 // 欄の割り方はコア (splitCreditNames) が唯一の正。
                 song.composer?.let { v -> add { CreditRow(L10n.Songs.composer.resolve(), v, seed, song.brandId, onFilteredSongsClick) } }

@@ -3263,6 +3263,7 @@ object L10nCatalogKeys {
         L10nCatalogSample("songs.history.together_note", "songs_history_together_note", listOf("ja", "ko"), "", { L10n.Songs.historyTogetherNote }, mapOf("ja" to "同じ公演に両方あった公演数です (1 公演で 2 回歌っても 1 公演)。次のライブで一緒に来るとは限りません。", "ko" to "두 곡을 모두 부른 공연 수예요 (한 공연에서 두 번 불러도 1회). 다음 라이브에도 함께 나온다는 뜻은 아니에요.")),
         L10nCatalogSample("songs.history.total", "songs_history_total", listOf("ja", "ko"), "", { L10n.Songs.historyTotal }, mapOf("ja" to "総披露", "ko" to "총 공연")),
         L10nCatalogSample("songs.info.artist", "songs_info_artist", listOf("ja", "ko"), "", { L10n.Songs.infoArtist }, mapOf("ja" to "アーティスト", "ko" to "아티스트")),
+        L10nCatalogSample("songs.info.bpm", "songs_info_bpm", listOf("ja", "ko"), "", { L10n.Songs.infoBpm }, mapOf("ja" to "BPM", "ko" to "BPM")),
         L10nCatalogSample("songs.info.cd", "songs_info_cd", listOf("ja", "ko"), "", { L10n.Songs.infoCd }, mapOf("ja" to "収録", "ko" to "수록 CD")),
         L10nCatalogSample("songs.info.duration", "songs_info_duration", listOf("ja", "ko"), "", { L10n.Songs.infoDuration }, mapOf("ja" to "再生時間", "ko" to "재생 시간")),
         L10nCatalogSample("songs.info.kana", "songs_info_kana", listOf("ja", "ko"), "", { L10n.Songs.infoKana }, mapOf("ja" to "よみ", "ko" to "읽는 법")),
@@ -3306,10 +3307,10 @@ object L10nCatalogKeys {
         L10nCatalogSample("songs.lyric.preview", "songs_lyric_preview", listOf("ja", "ko"), "", { L10n.Songs.lyricPreview }, mapOf("ja" to "見本", "ko" to "미리 보기")),
         L10nCatalogSample("songs.lyric.proposed", "songs_lyric_proposed", listOf("ja", "ko"), "", { L10n.Songs.lyricProposed }, mapOf("ja" to "この曲には歌詞があるので、直しの提案として運営が確認します。ありがとうございました。", "ko" to "이 곡에는 이미 가사가 있어서 수정 제안으로 운영진이 확인해요. 고맙습니다.")),
         L10nCatalogSample("songs.lyric.published", "songs_lyric_published", listOf("ja", "ko"), "", { L10n.Songs.lyricPublished }, mapOf("ja" to "歌詞を公開しました。運営があとから確認します。ありがとうございました。", "ko" to "가사를 공개했어요. 운영진이 나중에 확인해요. 고맙습니다.")),
-        L10nCatalogSample("songs.lyric.remove_line", "songs_lyric_remove_line", listOf("ja", "ko"), "", { L10n.Songs.lyricRemoveLine }, mapOf("ja" to "この行を消す", "ko" to "이 줄 지우기")),
     )
 
     private fun songs2(): List<L10nCatalogSample> = listOf(
+        L10nCatalogSample("songs.lyric.remove_line", "songs_lyric_remove_line", listOf("ja", "ko"), "", { L10n.Songs.lyricRemoveLine }, mapOf("ja" to "この行を消す", "ko" to "이 줄 지우기")),
         L10nCatalogSample("songs.lyric.ruby", "songs_lyric_ruby", listOf("ja", "ko"), "", { L10n.Songs.lyricRuby }, mapOf("ja" to "読み仮名", "ko" to "읽는 법")),
         L10nCatalogSample("songs.lyric.ruby_add", "songs_lyric_ruby_add", listOf("ja", "ko"), "", { L10n.Songs.lyricRubyAdd }, mapOf("ja" to "読み仮名を付ける", "ko" to "읽는 법 달기")),
         L10nCatalogSample("songs.lyric.ruby_add_selected", "songs_lyric_ruby_add_selected", listOf("ja", "ko"), "", { L10n.Songs.lyricRubyAddSelected }, mapOf("ja" to "選んだ字に読み仮名を付ける", "ko" to "고른 글자에 읽는 법 달기")),
@@ -3409,10 +3410,10 @@ object L10nCatalogKeys {
         L10nCatalogSample("songs.structure.ruby_current", "songs_structure_ruby_current", listOf("ja", "ko"), "label=かな カナ1", { L10n.Songs.structureRubyCurrent(label = "かな カナ1") }, mapOf("ja" to "かな カナ1 (いま)", "ko" to "かな カナ1 (현재)")),
         L10nCatalogSample("songs.structure.ruby_off", "songs_structure_ruby_off", listOf("ja", "ko"), "reading=かな カナ1", { L10n.Songs.structureRubyOff(reading = "かな カナ1") }, mapOf("ja" to "「かな カナ1」をルビにしない", "ko" to "‘かな カナ1’ 루비 해제")),
         L10nCatalogSample("songs.structure.ruby_on", "songs_structure_ruby_on", listOf("ja", "ko"), "reading=かな カナ1", { L10n.Songs.structureRubyOn(reading = "かな カナ1") }, mapOf("ja" to "「かな カナ1」をルビにする", "ko" to "‘かな カナ1’ 루비로 표시")),
-        L10nCatalogSample("songs.structure.ruby_pick", "songs_structure_ruby_pick", listOf("ja", "ko"), "reading=かな カナ1", { L10n.Songs.structureRubyPick(reading = "かな カナ1") }, mapOf("ja" to "「かな カナ1」を振る字を選ぶ", "ko" to "‘かな カナ1’ 달 글자 고르기")),
     )
 
     private fun songs3(): List<L10nCatalogSample> = listOf(
+        L10nCatalogSample("songs.structure.ruby_pick", "songs_structure_ruby_pick", listOf("ja", "ko"), "reading=かな カナ1", { L10n.Songs.structureRubyPick(reading = "かな カナ1") }, mapOf("ja" to "「かな カナ1」を振る字を選ぶ", "ko" to "‘かな カナ1’ 달 글자 고르기")),
         L10nCatalogSample("songs.structure.start", "songs_structure_start", listOf("ja", "ko"), "", { L10n.Songs.structureStart }, mapOf("ja" to "歌詞の行を直す・区切る", "ko" to "가사 줄 고치기·나누기")),
         L10nCatalogSample("songs.tag", "songs_tag", listOf("ja", "ko"), "", { L10n.Songs.tag }, mapOf("ja" to "タグ", "ko" to "태그")),
         L10nCatalogSample("songs.times_unit", "songs_times_unit", listOf("ja", "ko"), "", { L10n.Songs.timesUnit }, mapOf("ja" to "回", "ko" to "회")),

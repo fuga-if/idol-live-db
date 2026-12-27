@@ -13,6 +13,12 @@ pub struct SongSingerColor {
     pub color: String,
 }
 
+/// 曲のページに出すテンポ (`172` `120〜180`)。`bpm` は曲の `bpm` 列のまま渡す。分からない曲は `None`。
+#[uniffi::export]
+pub fn song_tempo_label(bpm: Option<String>) -> Option<String> {
+    crate::domain::song_tempo::tempo_label(bpm.as_deref())
+}
+
 #[uniffi::export]
 impl SnapshotStore {
     /// 原唱者がその曲を歌うときの色 (sort_order 順)。色の無い人は入らない。

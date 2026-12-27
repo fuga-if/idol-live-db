@@ -10,6 +10,7 @@ use crate::domain::display_join::join_capped;
 use crate::domain::performance_stats;
 use crate::domain::song_dates;
 use crate::domain::song_detail_queries as detail;
+use crate::domain::song_tempo::tempo_label;
 use crate::domain::song_detail_queries::performance_ordinal_label;
 use crate::domain::lyric_sync::parts_applicable;
 use crate::domain::snapshot::idol_short_name;
@@ -246,10 +247,12 @@ fn song_fact_rows(
         style: if row.detail.is_some() { "plain" } else { "monospaced" }.to_string(),
         link: None,
     });
+    let tempo = tempo_label(record.bpm.as_deref());
     let rest = [
         ("収録", record.cd_title.as_deref(), "plain"),
         ("シリーズ", series_display, "plain"),
         ("再生時間", duration_display, "monospaced"),
+        ("BPM", tempo.as_deref(), "monospaced"),
         ("JASRAC 作品コード", record.jasrac_code.as_deref(), "monospaced"),
     ]
     .into_iter()

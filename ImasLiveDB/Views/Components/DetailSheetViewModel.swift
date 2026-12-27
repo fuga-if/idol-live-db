@@ -341,6 +341,9 @@ final class DetailSheetViewModel {
         if let dur = durationValue(for: song) {
             rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoDuration), kind: .plain(value: dur, mono: true), field: .duration))
         }
+        if let tempo = songTempoLabel(bpm: song.bpm) {
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoBpm), kind: .plain(value: tempo, mono: true)))
+        }
         if let unitId = song.unitId, let unitName = song.unitName {
             rows.append(SongInfoRow(key: String(localized: L10n.Idols.listTabUnits), kind: .unit(value: unitName, unitId: unitId)))
         }
