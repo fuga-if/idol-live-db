@@ -128,9 +128,10 @@ export function scopeNote(title: string, scoped: PollBrand[], brands: PollBrand[
 /**
  * お題の共有画像に載せる値。ブランド限定のお題はそのブランドの注釈と色、
  * それ以外 (全て・候補指定) は注釈なしで全ブランドの色を帯に並べる。
+ * idolMarks はアイドルの id → 判子の略称 (/poll-pick/idol-marks.json)。読めなければ名前をそのまま使う。
  * 候補は API の並び (票の多い順) のまま、名前を引けたものを上から。伏せたお題は候補を載せない。
  */
-export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: PollBrand[], nowMs: number): PollShare {
+export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: PollBrand[], nowMs: number, idolMarks: Record<string, string> = {}): PollShare {
   const p = d.poll;
   const byId = new Map(brands.map((b) => [b.brandId, b]));
   const color = (b: PollBrand | undefined) => (b?.color && /^#[0-9a-fA-F]{6}$/.test(b.color) ? [b.color] : []);
@@ -144,7 +145,9 @@ export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: Po
       // 色は札の色 (曲・ユニット・ライブはブランド色、アイドルはメンバーカラー)。披露は曲の札。
       const keys = cardKeys(p.target_type, e.entity_id);
       const c = cards[keys[p.target_type === "performance" ? 1 : 0]!]?.color ?? null;
-      return { name: v.title, color: c, votes: e.vote_count };
+      const people = p.target_type === "idol" || p.target_type === "pair" ? keys.map((k) => cards[k]!) : [];
+      const stamps = people.map((i) => ({ label: idolMarks[i.id] ?? i.title, color: i.color ?? null }));
+      return { name: v.title, color: c, votes: e.vote_count, ...(stamps.length ? { stamps } : {}) };
     })
     .filter((e): e is NonNullable<typeof e> => e !== null)
     .slice(0, SHARE_ENTRIES);

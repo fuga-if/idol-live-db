@@ -95,6 +95,8 @@ export type { PollCreateBrand } from "./PollCreateBrand";
 export type { PollCreateCategory } from "./PollCreateCategory";
 export type { PollCreateForm } from "./PollCreateForm";
 export type { PollCreateTarget } from "./PollCreateTarget";
+export type { PollIdolMark } from "./PollIdolMark";
+export type { PollIdolMarks } from "./PollIdolMarks";
 export type { PollPickBrand } from "./PollPickBrand";
 export type { PollPickBrands } from "./PollPickBrands";
 export type { PollPickIndex } from "./PollPickIndex";
