@@ -107,6 +107,9 @@ Production に列が無いうちに push すると弾かれる。
 > この import では、積み残していた `Costume` / `CostumeWear` も一緒に development へ入った。
 >
 > 2026-09-25: `Song` に `note` を足した (曲の注記)。Development へ import → Dashboard で Production へ昇格済み。
+>
+> 2026-12-28: `Song` に `bpm` / `bpmSource`、新しい型 `SongFacet` (曲の項目) を足した。**どちらの環境にもまだ入れていない。**
+> 昇格したあとに `data/song_facets/20261225_*.json` (12 本) と `data/fixes/20261225_songs_bpm.json` を push する。
 
 **ckdb を編集したら必ず `xcrun cktool validate-schema` を通すこと。**
 鍵の要らない事前検査 (二重定義・削除・型変更・インデックス外し) は
