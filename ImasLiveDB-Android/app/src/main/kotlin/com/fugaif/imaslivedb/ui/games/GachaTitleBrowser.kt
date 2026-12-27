@@ -201,7 +201,7 @@ private fun TitleGrid(
     Box(Modifier.fillMaxSize().nestedScroll(connection)) {
         LazyVerticalGrid(
             state = state,
-            columns = GridCells.Adaptive(if (kind == GachaItemKind.IDOL) ImasGachaGridSize.idol else ImasGachaGridSize.picture),
+            columns = GridCells.Adaptive(ImasGachaGridSize.minimum(kind == GachaItemKind.IDOL, shelf.showsJump)),
             horizontalArrangement = Arrangement.spacedBy(DS.sp4), verticalArrangement = Arrangement.spacedBy(DS.sp5),
             contentPadding = PaddingValues(
                 start = DS.sp6, end = if (shelf.showsJump) ImasGachaRarityJumpWidth + DS.sp4 else DS.sp6,

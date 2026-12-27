@@ -303,6 +303,10 @@ fun <K : GachaItemKind?> ImasGachaKindTabs(options: List<ImasGachaKindTab<K>>, s
 object ImasGachaGridSize {
     val idol = 72.dp
     val picture = 100.dp
+
+    /** 右端にレア度へ飛ぶ印を並べるときは、その分だけ狭くして、列の数を変えない。 */
+    fun minimum(isIdol: Boolean, besideJump: Boolean): Dp =
+        if (isIdol) (if (besideJump) 62.dp else idol) else (if (besideJump) 88.dp else picture)
 }
 
 /** 出る称号・好きなSSRを選ぶ の 1 つ。持っていないものは破線の枠に名前。 */
