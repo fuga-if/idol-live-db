@@ -20,6 +20,7 @@
 //     SSR より下のものが無ければ、SSR を 1 つ UR にできる。
 //   - 10 回引くと SR 以上が 1 枚入る (入らなかったら最後の 1 枚を SR 以上で引き直す)。
 //     持っていないものも 3 つ入る (残りが 3 つより少なければ、その数だけ)。
+//   - Other (カバー曲や、アイマス以外のフェス) はどのガチャにも入れない。前に引いた称号は残る。
 //   - そのガチャの中身が全部 UR になったら、もう引けない (409 all_ur)。
 //   - 出るものはマスタ (MASTER_DB の札) から。曲は Ver.・Remix・REM@STER を除く。ユニットは曲のあるものだけ。
 //     ライブは「〜出演部分」を除く。足りない種類は曲で埋める。
@@ -67,6 +68,8 @@ export const NEW_PER_TEN = 3;
 
 /** 選べるブランド (札の themeKey の brand:xxx と、アイドルの id の頭)。 */
 export const GACHA_BRANDS = ["765as", "876", "961", "cg", "ml", "sidem", "sc", "gakuen"] as const;
+/** ALL にも入れないブランド (カバー曲や、アイマス以外のフェス)。アプリのコアの GACHA_EXCLUDED_BRAND と同じ。 */
+const EXCLUDED_BRAND = "other";
 /** UR の小ネタがあるブランド。 */
 const UR_EGG_BRANDS = new Set(["ml", "cg", "765as", "gakuen", "sc"]);
 
@@ -204,27 +207,28 @@ const keyOf = (kind: ItemKind, id: string) => `${kind}:${id}`;
 /** 種類ごとの、そのガチャに入っているものの id (札の id から種類の頭を除いたもの)。 */
 type Pool = Record<ItemKind, string[]>;
 
-/** ガチャに入っているもの全部。brand を選んでいればそのブランドだけ。 */
+/** ガチャに入っているもの全部。brand を選んでいればそのブランドだけ。ALL は Other を除く全部 (ブランドの無いものは入る)。 */
 async function loadPool(master: D1Database, brand: string | null): Promise<Pool> {
   // 札の id は「種類:」で始まる。範囲で書いて、ほかの種類の札を読まない (":" の次の文字は ";")。
   const cards = (kind: ItemKind) => `kind = 'card' AND id >= '${kind}:' AND id < '${kind};'`;
   const idolBrand = "substr(id, 6, instr(substr(id, 6), '_') - 1)";
-  const theme = brand ? "AND json_extract(body, '$.themeKey') = ?" : "";
-  const themeBinds = brand ? [`brand:${brand}`] : [];
+  // IS NOT は、ブランドの無い札 (NULL) も残す。
+  const theme = `AND json_extract(body, '$.themeKey') ${brand ? "=" : "IS NOT"} ?`;
+  const themeBind = `brand:${brand ?? EXCLUDED_BRAND}`;
   const idolBrands = brand ? [brand] : [...GACHA_BRANDS];
   const res = await master.batch<{ id: string }>([
-    master.prepare(`SELECT id FROM docs WHERE ${cards("song")} AND ${ORIGINAL_SONG} ${theme}`).bind(...themeBinds),
+    master.prepare(`SELECT id FROM docs WHERE ${cards("song")} AND ${ORIGINAL_SONG} ${theme}`).bind(themeBind),
     master.prepare(`SELECT id FROM docs WHERE ${cards("idol")} AND ${idolBrand} IN (${idolBrands.map(() => "?").join(",")})`).bind(...idolBrands),
     master
       .prepare(
         `SELECT 'unit:' || u.id AS id FROM docs u JOIN docs c ON c.kind = 'card' AND c.id = 'unit:' || u.id
           WHERE u.kind = 'unit' AND json_extract(u.body, '$.song_count') >= 1
-          ${brand ? "AND json_extract(u.body, '$.brand.id') = ?" : ""}`
+            AND json_extract(u.body, '$.brand.id') ${brand ? "=" : "IS NOT"} ?`
       )
-      .bind(...(brand ? [brand] : [])),
+      .bind(brand ?? EXCLUDED_BRAND),
     master
       .prepare(`SELECT id FROM docs WHERE ${cards("event")} AND json_extract(body, '$.title') NOT LIKE '%出演部分%' ${theme}`)
-      .bind(...themeBinds),
+      .bind(themeBind),
   ]);
   const ids = (i: number) => (res[i].results ?? []).map((r) => r.id.slice(r.id.indexOf(":") + 1));
   return { song: ids(0), idol: ids(1), unit: ids(2), event: ids(3) };
