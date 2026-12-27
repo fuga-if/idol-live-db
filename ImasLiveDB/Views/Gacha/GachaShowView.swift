@@ -274,41 +274,18 @@ struct GachaShowView: View {
 
     private func resultBody(_ stage: Stage, ms: Double) -> some View {
         let u = settle(UInt32(clamping: Int(ms)))
-        let last = items.count - 1
         return ZStack(alignment: .top) {
             if !isSingle {
                 Rectangle().fill(QS.bg.opacity(0.55 * u)).padding(.top, stage.y(272))
             }
-            // いちばんの当たりをモニターに。押すと詳細。
-            if !isSingle, ms < 100, last != top {
-                board(last, rarity: plan.cards[last].rarity, fold: 1 - ImasGachaBoard.ease(ms / 100), settle: u, stage: stage)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .accessibilityHidden(true)
-            } else {
-                Button { open(top) } label: {
-                    board(top, rarity: plan.cards[top].rarity, fold: isSingle || last == top ? 1 : ImasGachaBoard.ease((ms - 100) / 120),
-                          settle: u, showsChevron: destinations[top] != nil, stage: stage)
-                        .accessibilityElement(children: .combine)
-                }
-                .buttonStyle(.imasPress)
-                .disabled(destinations[top] == nil)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
+            resultBoard(stage, ms: ms, settle: u)
             VStack(spacing: 0) {
                 resultHeader(stage)
                 if isSingle {
                     singleBar.padding(.top, stage.y(520) - stage.headerTop - 44)
                     Spacer(minLength: 0)
                 } else {
-                    ScrollView {
-                        VStack(spacing: DS.sp2) {
-                            ForEach(Array(items.indices.filter { $0 != top }.enumerated()), id: \.element) { n, i in
-                                let a = reduceMotion ? 1 : 1 - pow(1 - min(max((ms / 1000 - 0.35 - Double(n) * 0.05) / 0.25, 0), 1), 3)
-                                row(i).opacity(a).offset(y: (1 - a) * 14)
-                            }
-                        }
-                        .padding(.bottom, DS.sp3)
-                    }
+                    ScrollView { resultRows(ms: ms).padding(.bottom, DS.sp3) }
                     .scrollIndicators(.hidden)
                     .scrollBounceBehavior(.basedOnSize)
                     .padding(.horizontal, DS.sp6)
@@ -320,6 +297,44 @@ struct GachaShowView: View {
             }
             .opacity(isSingle ? u : 1)
         }
+    }
+
+    /// いちばんの当たりをモニターに。押すと詳細。
+    @ViewBuilder
+    private func resultBoard(_ stage: Stage, ms: Double, settle u: Double) -> some View {
+        let last = items.count - 1
+        if !isSingle, ms < 100, last != top {
+            board(last, rarity: plan.cards[last].rarity, fold: 1 - ImasGachaBoard.ease(ms / 100), settle: u, stage: stage)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .accessibilityHidden(true)
+        } else {
+            let fold: Double = isSingle || last == top ? 1 : ImasGachaBoard.ease((ms - 100) / 120)
+            Button { open(top) } label: {
+                board(top, rarity: plan.cards[top].rarity, fold: fold,
+                      settle: u, showsChevron: destinations[top] != nil, stage: stage)
+                    .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.imasPress)
+            .disabled(destinations[top] == nil)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    /// ほかの札の行。上から順に出てくる。
+    private func resultRows(ms: Double) -> some View {
+        let rest = Array(items.indices.filter { $0 != top }.enumerated())
+        return VStack(spacing: DS.sp2) {
+            ForEach(rest, id: \.element) { n, i in
+                let a = rowAppear(n, ms: ms)
+                row(i).opacity(a).offset(y: (1 - a) * 14)
+            }
+        }
+    }
+
+    private func rowAppear(_ n: Int, ms: Double) -> Double {
+        if reduceMotion { return 1 }
+        let t: Double = (ms / 1000 - 0.35 - Double(n) * 0.05) / 0.25
+        return 1 - pow(1 - min(max(t, 0), 1), 3)
     }
 
     /// 横向きや低い画面: モニターを出さず、一覧に全部並べる。
