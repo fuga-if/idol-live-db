@@ -1,11 +1,13 @@
 // poll-og.ts — お題 1 件の共有画像を SVG で組む。PNG にするのは og-render.ts。
 //
 // 2 枚ある (2026-12-23 に fuga さんが見本で決めた形、docs/WEB-POLLS.md「共有画像」):
-//   - リンクのカード (pollCardSvg、1200×600 = X の summary_large_image の 2:1)。左に題と説明、右に締切と順位。
+//   - リンクのカード (pollCardSvg、1200×600 = X の summary_large_image の 2:1)。アプリのシェア画像と同じ黒地に、
+//     左に題と説明、右に 1〜3 位の表彰台 (2026-12-28 に fuga さんが見本で決めた形)。
 //   - 投稿に付ける縦長 (pollPostSvg、幅 900・高さは中身に合わせて最大 1200 = 3:4)。アプリのシェアが付ける。
-// どちらも 1 位を大きく (「1位」の印字・名前と票数・太い棒)、2 位以下は小さく。票の差は棒の長さで見せる。
+// 縦長は 1 位を大きく (「1位」の印字・名前と票数・太い棒)、2 位以下は小さく。票の差は棒の長さで見せる。
 // 締切まで順位を伏せるお題は候補を並べず、ページと同じ一行を出す。
 // 書体は LINE Seed JP (SIL OFL 1.1)。ジャケ・キャラクターの画像・公式ロゴは入れない (版権物ゼロ)。
+// カードのアイドルは、アプリで画像を登録していないときと同じ判子 (メンバーカラーの丸に略称)、曲・ユニット・ライブは名前の札で見せる。
 // グラデーション・光・影は使わない (DESIGN_SYSTEM)。
 //
 // SVG の中では字の幅を測れないので、幅は LINE Seed JP の字幅を多めに見積もって決める (はみ出さない側)。
@@ -32,7 +34,15 @@ const C = {
 const W = { r: 400, b: 700, k: 800 } as const;
 type Weight = keyof typeof W;
 
-export type PollShareEntry = { name: string; color: string | null; votes: number };
+/** カードの表彰台に置く判子。1 人なら 1 つ、ペアは 2 つを斜めに重ねる。 */
+export type PollStamp = { label: string; color: string | null };
+export type PollShareEntry = {
+  name: string;
+  color: string | null;
+  votes: number;
+  /** アイドル・ペアの判子。曲・ユニット・ライブなどは無し (名前の札にする)。 */
+  stamps?: PollStamp[];
+};
 
 /** お題の共有画像に載せる値 (Worker が API のお題・札・/poll-pick/brands.json から組む。polls.ts の pollShare)。 */
 export type PollShare = {
@@ -322,50 +332,168 @@ function svgOpen(w: number, h: number): string {
 // リンクのカード (2:1)
 // ---------------------------------------------------------------------------
 
+/** 黒地 (アプリのシェア画像の `ShareInk.nearBlack` と同じ役割) と、その上の白の濃さ。 */
+const NIGHT = "#0e0e12";
+function white(alpha: number): string {
+  return `#${[14, 14, 18].map((v) => Math.round(v + (255 - v) * alpha).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** 黒地での差し色と、判子・札の地の深い色。アプリの `ShareCardPalette` と同じ帯域に寄せる (深い色だけ少し明るい)。 */
+export function nightPalette(hex: string | null): { accent: string; deep: string } {
+  const v = parseInt((hex && HEX.test(hex) ? hex : "#8a8f9a").slice(1), 16);
+  const [red, green, blue] = [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const d = max - min;
+  const l = (max + min) / 2;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  const hue = d === 0 ? 0 : max === red ? ((green - blue) / d + 6) % 6 : max === green ? (blue - red) / d + 2 : (red - green) / d + 4;
+  const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+  const color = (sa: number, li: number) => {
+    const ch = (n: number) => {
+      const k = (n + hue * 2) % 12;
+      return Math.round((li - sa * Math.min(li, 1 - li) * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, "0");
+    };
+    return `#${ch(0)}${ch(8)}${ch(4)}`;
+  };
+  const neutral = sat < 0.1;
+  return {
+    accent: color(neutral ? sat : clamp(sat, 0.45, 0.95), clamp(l, 0.52, 0.66)),
+    deep: color(neutral ? 0.06 : clamp(sat * 0.5, 0.12, 0.3), 0.16),
+  };
+}
+
+/** カードの題。短い題は大きく、長い題は字を小さくして 6 行まで。最後の行に 1〜2 字だけ残る大きさは避ける。 */
+function cardTitle(title: string, widthPx: number): { size: number; lines: string[] } {
+  const steps = [[60, 3], [54, 4], [48, 4], [42, 5], [38, 6]] as const;
+  const fits = steps.map(([size, n]) => ({ size, lines: wrapSeed(title, widthPx, size, "k", n) })).filter((t) => !t.lines.at(-1)!.endsWith("…") || title.endsWith("…"));
+  return fits.find((t) => t.lines.length === 1 || [...t.lines.at(-1)!].length > 2) ?? fits[0] ?? { size: 38, lines: wrapSeed(title, widthPx, 38, "k", 6) };
+}
+
+/** 判子 1 つ (メンバーカラーの丸に略称)。 */
+function stamp(px: number, py: number, side: number, s: PollStamp): string {
+  const c = nightPalette(s.color);
+  let size = side * ([...s.label].length >= 3 ? 0.26 : 0.34);
+  while (size > 8 && widthOf(s.label, size, "k") > side * 0.8) size -= 1;
+  const cx = px + side / 2;
+  const cy = py + side / 2;
+  return (
+    `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(side * 0.48)}" fill="${c.deep}" stroke="${c.accent}" stroke-width="${r(side * 0.035)}"/>` +
+    text(cx, cy + size * 0.36, s.label, size, "k", c.accent, "middle")
+  );
+}
+
+/** 名前の札 (上の辺にブランドの色)。言葉が 1 行に収まる大きさまで字を下げ、長すぎる言葉だけ途中で折る。 */
+function namePlate(px: number, py: number, w: number, h: number, e: PollShareEntry, base: number): string {
+  const c = nightPalette(e.color);
+  const inner = w - 28;
+  // 長いライブ名は、どれにも付く「THE IDOLM@STER」を省いて、見分けの付く後ろまで入れる。
+  const name = e.name.length > 30 ? e.name.replace(/^THE IDOLM@STER /, "") : e.name;
+  const wrap = (z: number) => wrapSeed(name, inner, z, "k", 6);
+  const words = name.match(/[ァ-ヶー]+|[一-龠々]+|[A-Za-z0-9]+/g) ?? [];
+  const whole = Math.floor(Math.min(base, ...words.map((s) => (base * inner) / widthOf(s, base, "k"))));
+  let size = whole >= base * 0.55 ? whole : base;
+  let lines = wrap(size);
+  // 札からはみ出す・「…」で切れる・「ー」や小さい仮名が行頭に来るあいだは下げる。
+  const bad = () => lines.length * size * 1.24 > h - 28 || lines.at(-1)!.endsWith("…") || lines.some((l) => /^[ーァィゥェォッャュョぁぃぅぇぉっゃゅょ、。！？]/.test(l));
+  while (size > base * 0.55 && bad()) lines = wrap(--size);
+  const top = py + (h + 8 - lines.length * size * 1.24) / 2;
+  return (
+    rect(px, py, w, h, c.deep) +
+    rect(px, py, w, 8, c.accent) +
+    lines.map((l, i) => text(px + w / 2, top + size * 0.98 + i * size * 1.24, l, size, "k", "#ffffff", "middle")).join("")
+  );
+}
+
+/** 表彰台の 1 つ: 順位・判子か札・名前・票数。下の線 bottom に票数を揃える。 */
+function podium(px: number, bottom: number, w: number, e: PollShareEntry, rank: number, first: boolean, accent: string): string {
+  const cx = px + w / 2;
+  const vs = first ? 48 : 36;
+  let top: number;
+  let svg = "";
+  if (e.stamps?.length) {
+    const side = first ? 204 : 150;
+    // 名前は 1 行に収まるまで下げ、それでも入らなければ 2 行にする。
+    let size = first ? 36 : 28;
+    const min = first ? 27 : 21;
+    while (size > min && widthOf(e.name, size, "b") > w + 10) size -= 1;
+    const lines = widthOf(e.name, size, "b") > w + 10 ? wrapSeed(e.name, w, size, "b", 2) : [e.name];
+    const nameTop = bottom - vs - 8 - lines.length * size * 1.22;
+    top = nameTop - side - 10;
+    const [a, b] = e.stamps;
+    svg = b ? stamp(cx - side / 2, top, side * 0.68, a!) + stamp(cx - side * 0.18, top + side * 0.32, side * 0.68, b) : stamp(cx - side / 2, top, side, a!);
+    svg += lines.map((l, i) => text(cx, nameTop + size * 0.95 + i * size * 1.22, l, size, "b", "#ffffff", "middle")).join("");
+  } else {
+    const h = first ? 270 : 206;
+    top = bottom - vs - 14 - h;
+    svg = namePlate(px, top, w, h, e, first ? 38 : 29);
+  }
+  const n = e.votes.toLocaleString("ja-JP");
+  const nw = n.length * vs * 0.62;
+  const right = cx + (nw - vs * 0.5) / 2;
+  return (
+    text(cx, top - 14, String(rank), first ? 52 : 40, "k", rank === 1 ? accent : white(0.78), "middle") +
+    svg +
+    text(right, bottom, n, vs, "k", "#ffffff", "end") +
+    text(right + 5, bottom, "票", vs * 0.5, "b", white(0.62))
+  );
+}
+
 /**
- * X などのリンクのカード (1200×600)。左に題 (3 行まで) と説明、右上に締切、その下に 1 位と 2〜4 位。
- * 左下は X がページ名の札を重ねるので、下の行は右に寄せる。
+ * X などのリンクのカード (1200×600)。アプリのシェア画像と同じ黒地で、左に題・注釈・説明、右上に締切、
+ * 右に 1〜3 位の表彰台 (2 位・1 位・3 位の順)。左下は X がページ名の札を重ねるので空け、下の行は右に寄せる。
  */
 export function pollCardSvg(p: PollShare): string {
   const L = 56;
   const R = CARD_W - 56;
-  const split = 540;
-  const colW = split - L - 28;
-  let svg = svgOpen(CARD_W, CARD_H) + band(CARD_W, 10, p.bandColors) + kicker(L, 80, 26);
-  const t = titleFit(p.title, colW, [60, 54, 48], 3);
-  let y = 98;
+  const colW = 452;
+  const { accent } = nightPalette(p.hidden ? null : p.entries[0]?.color ?? null);
+  const ring = (radius: number, alpha: number) => `<circle cx="1010" cy="70" r="${radius}" fill="none" stroke="${white(alpha)}" stroke-width="3"/>`;
+  let svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" font-family="${POLL_FONT}">` +
+    rect(0, 0, CARD_W, CARD_H, NIGHT) +
+    ring(330, 0.06) +
+    ring(220, 0.1) +
+    rect(L, 62, 30, 6, accent) +
+    text(L + 44, 75, "みんなの投票", 26, "b", white(0.82)) +
+    text(R, 75, cardDeadline(p.endsAt, p.open), 28, "b", white(0.82), "end");
+  const t = cardTitle(p.title, colW);
+  let y = 100;
   for (const l of t.lines) {
     y += Math.round(t.size * 1.22);
-    svg += text(L, y, l, t.size, "k", C.ink);
+    svg += text(L, y, l, t.size, "k", "#ffffff");
   }
   if (p.scopeNote) {
-    y += 46;
-    svg += text(L, y, ellipsize(p.scopeNote, colW, 24, "b"), 24, "b", C.sub);
+    y += 44;
+    svg += text(L, y, ellipsize(p.scopeNote, colW, 24, "b"), 24, "b", white(0.62));
   }
-  if (p.description) {
-    y += 14;
-    for (const l of wrapSeed(p.description, colW, 28, "r", Math.max(1, 6 - t.lines.length))) {
-      y += 40;
-      svg += text(L, y, l, 28, "r", C.sub);
+  const room = Math.min(3, Math.floor((490 - y) / 36));
+  if (p.description && room > 0) {
+    y += 10;
+    for (const l of wrapSeed(p.description, colW, 25, "r", room)) {
+      y += 36;
+      svg += text(L, y, l, 25, "r", white(0.62));
     }
   }
-  svg += text(R, 80, cardDeadline(p.endsAt, p.open), 30, "k", C.ink, "end");
-  svg += `<line x1="${split}" y1="112" x2="${split}" y2="540" stroke="${C.line}" stroke-width="2"/>`;
-  const rx = split + 28;
+  const rx = 548;
   const rw = R - rx;
   let shown = 0;
-  if (p.hidden) {
-    svg += noteBox(rx, 150, rw, 240, HIDDEN_NOTE, 28);
-  } else if (!p.entries.length) {
-    svg += text(rx, 200, EMPTY_NOTE, 30, "b", C.sub);
+  if (p.hidden || !p.entries.length) {
+    const lines = wrapSeed(p.hidden ? HIDDEN_NOTE : EMPTY_NOTE, 400, 34, "b", 2);
+    svg += rect(rx, 160, rw, 280, white(0.07), 16);
+    lines.forEach((l, i) => (svg += text(rx + rw / 2, 312 - (lines.length - 1) * 25 + i * 50, l, 34, "b", white(0.82), "middle")));
   } else {
-    const first = leader(rx, 108, rw, p.entries[0]!, 46);
-    const k = Math.min(p.entries.length - 1, 3);
-    svg += first.svg + others(rx, 108 + first.h + 24, rw, p.entries, k, 30, 72).svg;
-    shown = 1 + k;
+    const ranks = competitionRanks(p.entries.map((e) => e.votes));
+    shown = Math.min(3, p.entries.length);
+    const [w1, w2, gap] = [226, 176, 14];
+    let px = rx + (rw - w1 - (shown - 1) * (w2 + gap)) / 2;
+    for (const i of [1, 0, 2].filter((n) => n < shown)) {
+      const w = i === 0 ? w1 : w2;
+      svg += podium(px, 512, w, p.entries[i]!, ranks[i]!, i === 0, accent);
+      px += w + gap;
+    }
   }
-  svg += text(R, 576, footLabel(p, shown), 24, "b", C.sub, "end");
-  return svg + "</svg>";
+  return `${svg}${text(R, 566, footLabel(p, shown), 22, "b", white(0.55), "end")}</svg>`;
 }
 
 // ---------------------------------------------------------------------------

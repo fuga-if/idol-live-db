@@ -201,6 +201,14 @@ describe("共有画像", () => {
     expect(pollPage(detail(), cards, NOW).head.ogImage).toBe(`/polls/p1/og.png?v=${v}`);
   });
 
+  it("アイドルのお題は判子の略称を引き、無ければ名前。曲のお題には付けない", () => {
+    const idol = pollShare(detail({ target_type: "idol" }, [{ entity_id: "a", vote_count: 3 }, { entity_id: "b", vote_count: 1 }]), cards, brands, NOW, { a: "はるか" });
+    expect(idol.entries.map((e) => e.stamps?.map((m) => m.label))).toEqual([["はるか"], ["千早"]]);
+    const pair = pollShare(detail({ target_type: "pair" }, [{ entity_id: "a|b", vote_count: 3 }]), cards, brands, NOW);
+    expect(pair.entries[0]?.stamps).toHaveLength(2);
+    expect(pollShare(detail(), shareCards, brands, NOW).entries[0]?.stamps).toBeUndefined();
+  });
+
   it("ブランド限定はそのブランドの注釈と色、それ以外は注釈なしで全ブランドの帯", () => {
     const sc = pollShare(detail({ candidate_scope: "brand", scope_brand_ids: ["sc"] }), shareCards, brands, NOW);
     expect(sc.scopeNote).toBe("シャイニーカラーズ限定");

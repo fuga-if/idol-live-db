@@ -18,6 +18,7 @@ import {
   chunks,
   ellipsize,
   footLabel,
+  nightPalette,
   pollCardSvg,
   pollPostSvg,
   postDeadline,
@@ -52,6 +53,9 @@ const share = (over: Partial<PollShare> = {}): PollShare => ({
   asOf: NOW,
   ...over,
 });
+
+/** 折り返した行をつないだ文字。 */
+const words = (svg: string) => [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1]).join("");
 
 describe("折り返し", () => {
   it("言葉の途中で切らない (漢字・カナ・英数の連なりに続くひらがなを付ける)", () => {
@@ -96,27 +100,57 @@ describe("文言", () => {
 });
 
 describe("リンクのカード (2:1)", () => {
-  it("題・ブランド・締切・1 位と 2〜4 位を無害化して載せる", () => {
+  it("黒地に、題・ブランド・締切・1〜3 位を無害化して載せる", () => {
     const svg = pollCardSvg(share({ title: "<好き> & 嫌い" }));
     expect(svg).toContain(`width="${CARD_W}" height="${CARD_H}"`);
     expect(svg).toContain(`font-family="${POLL_FONT}"`);
     expect(svg).toContain("&lt;好き&gt; &amp; 嫌い");
     expect(svg).toContain(">シャイニーカラーズ限定<");
     expect(svg).toContain(">1/12（火）23:59 締切<");
-    expect(svg).toContain(">1位<");
     expect(svg).toContain(">Mythmaker<");
-    expect(svg).toContain(">ハピリリ<");
-    expect(svg).not.toContain(">Resonance+<");
-    expect(svg).toContain("ほか 8 件");
+    expect(svg).toContain(">スーパー・<");
+    expect(svg).not.toContain(">ハピリリ<");
+    expect(svg).toContain("ほか 9 件");
+    // 曲は名前の札。判子は置かない (円は地の飾りの 2 つだけ)。
+    expect(svg.match(/<circle/g)).toHaveLength(2);
     expect(svg).not.toMatch(/Gradient|filter=/);
   });
 
   it("伏せたお題は候補を並べない。票が無ければその一行", () => {
     const hidden = pollCardSvg(share({ hidden: true, entries: [], entryCount: 0 }));
-    expect(hidden).toContain(HIDDEN_NOTE);
-    expect(hidden).not.toContain(">1位<");
+    expect(words(hidden)).toContain(HIDDEN_NOTE);
+    expect(hidden).not.toContain(">1<");
     expect(hidden).not.toContain("合計");
-    expect(pollCardSvg(share({ entries: [], entryCount: 0 }))).toContain(EMPTY_NOTE);
+    expect(words(pollCardSvg(share({ entries: [], entryCount: 0 })))).toContain(EMPTY_NOTE);
+  });
+
+  it("アイドルは略称の判子、ペアは 2 つ重ねる", () => {
+    const mizuki = { label: "瑞希", color: "#99b7dc" };
+    const chihaya = { label: "千早", color: "#2743d2" };
+    const idol = pollCardSvg(share({ entries: [{ name: "真壁瑞希", color: "#99b7dc", votes: 45, stamps: [mizuki] }], entryCount: 1 }));
+    expect(idol.match(/<circle/g)).toHaveLength(3);
+    expect(idol).toContain(">瑞希<");
+    expect(idol).toContain(">真壁瑞希<");
+    const pair = pollCardSvg(share({ entries: [{ name: "真壁瑞希 × 如月千早", color: "#99b7dc", votes: 4, stamps: [mizuki, chihaya] }], entryCount: 1 }));
+    expect(pair.match(/<circle/g)).toHaveLength(4);
+  });
+
+  it("名前の札は言葉の途中で折らず、「ー」を行頭に置かない", () => {
+    const names = ["サンタクロースには早すぎる", "放課後クライマックスガールズ", "ヒカリのdestination"];
+    const svg = pollCardSvg(share({ entries: names.map((name, i) => ({ name, color: null, votes: 9 - i })) }));
+    expect(svg).toContain(">サンタクロース<");
+    expect(svg).not.toMatch(/>[ーァィゥェォッャュョ]/);
+    for (const n of names) expect(words(svg)).toContain(n);
+  });
+
+  it("長い題は字を小さくして 6 行まで入れる", () => {
+    const title = "秋葉原に着いたよ。降りないの？「違うよ、この人は10駅先の池袋で降りるんだよ」このBに当てはまるアイドルは？";
+    expect(words(pollCardSvg(share({ title })))).toContain(title);
+  });
+
+  it("黒地の差し色は明るさを寄せ、色の無い候補は灰色にする", () => {
+    expect(nightPalette("#000080").accent).not.toBe("#000080");
+    expect(nightPalette(null)).toEqual(nightPalette("bad"));
   });
 });
 
@@ -126,7 +160,8 @@ describe("投稿に付ける縦長", () => {
     const ranks = (svg: string) => [...svg.matchAll(/text-anchor="end"[^>]*>([1-9])</g)].map((m) => m[1]);
     // 右寄せの 1 桁の数は、順位と 1 桁の票数 (1 行ずつ、順位が先)。
     expect(ranks(pollPostSvg(share({ entries })).svg)).toEqual(["2", "3", "7", "3", "7", "5", "6"]);
-    expect(ranks(pollCardSvg(share({ entries })))).toEqual(["2", "3", "7", "3", "7"]);
+    expect(ranks(pollCardSvg(share({ entries })))).toEqual(["7"]);
+    expect([...pollCardSvg(share({ entries: entries.slice(1) })).matchAll(/font-size="(?:40|52)"[^>]*>(\d)</g)].map((m) => m[1])).toEqual(["2", "1", "2"]);
   });
 
   it("1 位と 2〜6 位、高さは中身に合わせて 2:1〜3:4", () => {

@@ -69,6 +69,23 @@ web_dto! {
 }
 
 web_dto! {
+    /// アイドルの判子の略称 (`poll-pick/idol-marks.json`)。お題のリンクの画像の表彰台に使う。
+    #[derive(Eq)]
+    pub struct PollIdolMarks {
+        pub schema_version: u32,
+        pub idols: Vec<PollIdolMark>,
+    }
+}
+
+web_dto! {
+    #[derive(Eq)]
+    pub struct PollIdolMark {
+        pub id: String,
+        pub mark: String,
+    }
+}
+
+web_dto! {
     /// お題のページで Web が使う決まった言葉 (`poll-pick/texts.json`)。アプリと同じ
     /// `domain::poll_comments::poll_comment_texts` から写す。Worker が静的アセットとして読む。
     #[derive(Eq)]
