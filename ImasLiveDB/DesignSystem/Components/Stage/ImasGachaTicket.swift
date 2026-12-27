@@ -60,7 +60,7 @@ struct ImasGachaTicketCard: View {
             }
             .accessibilityHidden(true)
         }
-        .foregroundStyle(ImasTheme.onColor(fill))
+        .foregroundStyle(ColorMath.onColor(fill))
         .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(fill)
