@@ -691,13 +691,24 @@ mod tests {
         assert_eq!(item_color(None), item_color(Some("bad")));
     }
 
-    /// 鳴らす音が、アプリに入れる置き場にそろっている (名前の打ち間違いは無音になるだけで気づけない)。
+    /// 鳴らす音と流す動画が、アプリに入れる置き場にそろっている (名前の打ち間違いは無音・真っ暗になるだけで気づけない)。
     #[test]
-    fn every_sound_is_in_the_app() {
+    fn every_sound_and_clip_is_in_the_app() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ImasLiveDB/Resources");
         let has = |p: String| assert!(dir.join(&p).is_file(), "{p} が無い");
         for s in sound_names() {
             has(format!("GachaSounds/{s}.m4a"));
+        }
+        has("GachaVenue/gacha_still.mp4".into());
+        for c in clip_infos() {
+            let pillars: &[&str] = match c.clip {
+                GachaClip::Tour | GachaClip::Wait => &[],
+                GachaClip::BurstIdol => &["p1"],
+                _ => &["p10", "p1"],
+            };
+            for k in ["a", "b"].iter().chain(pillars) {
+                has(format!("GachaVenue/gacha_{}_{k}.mp4", c.name));
+            }
         }
     }
 

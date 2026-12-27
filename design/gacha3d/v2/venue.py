@@ -14,6 +14,7 @@ import math
 import os
 import random
 import sys
+import signal
 import time
 
 import bmesh
@@ -1073,7 +1074,12 @@ def main():
             m['beam'].node_tree.nodes['smoke'].inputs['W'].default_value = smoke_f(i) * 0.12
             fo.file_name = name + '.part'
             t1 = time.time()
+            # GPU のメモリが足りないと、描画が返ってこないまま固まることがある。1 コマ 10 分で打ち切る
+            # (Python が動けない間も効くように、OS のアラームで落とす。続きは render_final.sh が始める)
+            signal.signal(signal.SIGALRM, signal.SIG_DFL)
+            signal.alarm(600)
             bpy.ops.render.render()
+            signal.alarm(0)
             os.replace(os.path.join(args.out, name + '.part.exr'), os.path.join(args.out, name + '.exr'))
             print(f'FRAME {name} {time.time() - t1:.1f}s', flush=True)
         return

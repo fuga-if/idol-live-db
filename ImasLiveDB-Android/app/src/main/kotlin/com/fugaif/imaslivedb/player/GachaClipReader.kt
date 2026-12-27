@@ -12,6 +12,7 @@ import java.util.ArrayDeque
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlin.math.roundToInt
 
 /** 動画 1 コマの明るさ (Y) と色差 (U・V を交互に並べたもの)。行の余りは詰めてある。 */
 class GachaPlanes(val width: Int, val height: Int) {
@@ -71,18 +72,24 @@ class GachaPlanes(val width: Int, val height: Int) {
     }
 }
 
-/** 1 ファイルを頭から順に読む。 */
-private class GachaTrack(context: Context, name: String) {
+/**
+ * 1 ファイルを頭から順に読む。
+ *
+ * @param from このファイルの最初のコマの、場面の中での番号 (柱の動画は、柱が立ち始めるコマから始まる)。
+ */
+private class GachaTrack(context: Context, name: String, private val from: Int = 0) {
     private val extractor = MediaExtractor()
     private val codec: MediaCodec
     private val info = MediaCodec.BufferInfo()
     private var inputDone = false
+    private val start: Long
     val width: Int
     val height: Int
 
     init {
         context.assets.openFd("gacha_$name.mp4").use { extractor.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
         extractor.selectTrack(0)
+        start = extractor.sampleTime
         val format = extractor.getTrackFormat(0)
         width = format.getInteger(MediaFormat.KEY_WIDTH)
         height = format.getInteger(MediaFormat.KEY_HEIGHT)
@@ -98,8 +105,23 @@ private class GachaTrack(context: Context, name: String) {
         }
     }
 
-    /** 次のコマを [into] に写す。終わりなら false。 */
-    fun next(into: GachaPlanes): Boolean {
+    private fun index(us: Long) = from + ((us - start) * FPS / 1e6).roundToInt()
+
+    /** [index] コマ目から後ろで、いちばん近い区切りのコマ (そこからなら前を読まずに始められる)。無ければ null。読む位置も動くので、続けて [jump] を呼ぶ。 */
+    fun keyAfter(index: Int): Int? {
+        extractor.seekTo(start + (index - from) * 1_000_000L / FPS, MediaExtractor.SEEK_TO_NEXT_SYNC)
+        return extractor.sampleTime.takeIf { it >= 0 }?.let(::index)?.takeIf { it >= index }
+    }
+
+    /** [index] コマ目の手前の区切りから読み直す。 */
+    fun jump(index: Int) {
+        extractor.seekTo(start + maxOf(0, index - from) * 1_000_000L / FPS + 1_000, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        codec.flush()
+        inputDone = false
+    }
+
+    /** [index] コマ目を [into] に写す。手前のコマは写さずに捨てる。終わりなら false。 */
+    fun read(index: Int, into: GachaPlanes): Boolean {
         while (true) {
             if (!inputDone) {
                 val i = codec.dequeueInputBuffer(0)
@@ -116,9 +138,9 @@ private class GachaTrack(context: Context, name: String) {
             }
             val o = codec.dequeueOutputBuffer(info, if (inputDone) 20_000 else 5_000)
             if (o < 0) continue
-            if (info.size > 0) codec.getOutputImage(o)?.use { into.copyFrom(it) }
             val end = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
-            val got = info.size > 0
+            val got = info.size > 0 && index(info.presentationTimeUs) >= index
+            if (got) codec.getOutputImage(o)?.use { into.copyFrom(it) }
             codec.releaseOutputBuffer(o, false)
             if (got) return true
             if (end) return false
@@ -130,12 +152,17 @@ private class GachaTrack(context: Context, name: String) {
         codec.release()
         extractor.release()
     }
+
+    private companion object {
+        const val FPS = 30
+    }
 }
 
 /**
  * 会場の動画 1 本分 (同じ長さの 2〜3 ファイル) を、コマをそろえて先に読んでおく。iOS `GachaClipReader` の移植。
  *
  * 絵はコアが出すコマ番号で引くので、再生の時計は持たない。遅れたら途中のコマを捨てて追いつく。
+ * 読むのが絵の速さに間に合わない端末では、次の区切りのコマまで飛ぶ (コマ送りになっても、柱が立つ所まで必ず届くように)。
  *
  * @param pillars 柱の本数。柱が出る前に終わる場面では 0 (読む動画が 1 本減る)。
  */
@@ -149,6 +176,9 @@ class GachaClipReader(private val context: Context, val info: GachaClipInfo, pil
 
     @Volatile private var stopped = false
 
+    /** いま出したいコマ。読む側が遅れを知るため。 */
+    @Volatile private var wanted = 0
+
     init {
         thread(name = "gacha-${info.name}", isDaemon = true) { runCatching { run() } }
     }
@@ -160,6 +190,7 @@ class GachaClipReader(private val context: Context, val info: GachaClipInfo, pil
 
     /** [index] コマ目。まだ読めていなければ、読めている中でいちばん近い手前のもの。返したコマは次に呼ぶまで使える。 */
     fun frame(index: Int): Frame? = synchronized(frames) {
+        wanted = index
         val first = frames.peekFirst() ?: return null
         val n = info.frames.toInt()
         var want = index - first.index
@@ -185,8 +216,9 @@ class GachaClipReader(private val context: Context, val info: GachaClipInfo, pil
                 if (stopped) return
                 if (tracks.isEmpty()) tracks = open()
                 val from = info.pillarFrom?.toInt() ?: 0
+                if (!loops && wanted > next) next = catchUp(tracks, next, from)
                 val set = synchronized(frames) { spare.pollFirst() } ?: tracks.map { GachaPlanes(it.width, it.height) }
-                val got = tracks.indices.map { (it >= 2 && next < from) || tracks[it].next(set[it]) }
+                val got = tracks.indices.map { (it >= 2 && next < from) || tracks[it].read(next, set[it]) }
                 if (got.any { !it }) return
                 val f = Frame(next, set[0], set[1], set.getOrNull(2)?.takeIf { next >= from }, set)
                 synchronized(frames) { frames.addLast(f) }
@@ -203,10 +235,21 @@ class GachaClipReader(private val context: Context, val info: GachaClipInfo, pil
         }
     }
 
+    /** 遅れているときに、次に読むコマを決める。少しの遅れは間のコマを写さずに進み、大きい遅れは次の区切りまで飛ぶ。 */
+    private fun catchUp(tracks: List<GachaTrack>, next: Int, from: Int): Int {
+        val now = minOf(wanted, info.frames.toInt() - 1)
+        if (now <= next) return next
+        if (now - next < JUMP) return now
+        val key = tracks[0].keyAfter(now)
+        val to = key ?: now
+        tracks.forEachIndexed { i, t -> if (i < 2 || to >= from) t.jump(to) }
+        return to
+    }
+
     private fun open(): List<GachaTrack> {
         val out = ArrayList<GachaTrack>()
         try {
-            names.forEach { out += GachaTrack(context, "${info.name}_$it") }
+            names.forEach { out += GachaTrack(context, "${info.name}_$it", if (it[0] == 'p') info.pillarFrom?.toInt() ?: 0 else 0) }
         } catch (e: Exception) {
             out.forEach { it.close() }
             throw e
@@ -216,6 +259,7 @@ class GachaClipReader(private val context: Context, val info: GachaClipInfo, pil
 
     companion object {
         private const val AHEAD = 4
+        private const val JUMP = 12
 
         /** 動かない絵 (1 枚ずつの場面の背景) を全部のコマまとめて読む。読めなければ空。 */
         fun stills(context: Context): List<GachaPlanes> = runCatching {
@@ -224,7 +268,7 @@ class GachaClipReader(private val context: Context, val info: GachaClipInfo, pil
                 buildList {
                     while (size < 4) {
                         val p = GachaPlanes(t.width, t.height)
-                        if (!t.next(p)) break
+                        if (!t.read(size, p)) break
                         add(p)
                     }
                 }
