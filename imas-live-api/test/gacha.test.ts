@@ -115,8 +115,7 @@ describe("レア度と演出の決め方", () => {
         expect(e.closeups[2]).toBe(stageOf(top));
         expect(order.indexOf(e.closeups[0])).toBeLessThanOrEqual(order.indexOf(e.closeups[1]));
         expect(order.indexOf(e.closeups[1])).toBeLessThanOrEqual(order.indexOf(e.closeups[2]));
-        if (top === "UR") expect(e.puchun).toBe(true);
-        if (top === "N" || top === "R" || top === "SR") expect(e.puchun).toBe(false);
+        expect(e.puchun).toBe(top === "UR");
       }
     }
   });

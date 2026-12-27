@@ -31,7 +31,7 @@
 // 結果より上の色は出さない):
 //   cue       開演の合図の色 (white | gold | rainbow)。gold は SR 以上、rainbow は SSR 以上があるときだけ出る
 //   closeups  ステージに 3 回寄るときの色。前より下がらず、3 回目はいちばん上のレア度の色
-//   puchun    プチュン (暗転)。UR は必ず、SSR はときどき
+//   puchun    プチュン (暗転)。UR のときだけ
 //   urBrand   UR のときのブランドの小ネタ (ml・cg・765as・gakuen・sc)。SideM はまだ無い (あとで募集する)
 //   各称号の from はめくるときに先に見せるレア度。もう一度出て上がったときは、持っていたレア度。
 //   新しく出たものは 2 割で 1 つ下。
@@ -160,7 +160,7 @@ export function decideEffect(items: { rarity: Rarity; brandId: string | null }[]
   const cue = Math.floor(rand() * (topStage + 1));
   const second = cue + Math.floor(rand() * (topStage - cue + 1));
   const closeups: [Stage, Stage, Stage] = [STAGES[cue], STAGES[second], STAGES[topStage]];
-  const puchun = top === "UR" || (top === "SSR" && rand() < 0.3);
+  const puchun = top === "UR";
   let urBrand: string | null = null;
   if (top === "UR") {
     const b = items.find((i) => i.rarity === "UR")?.brandId ?? null;
