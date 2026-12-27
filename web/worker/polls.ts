@@ -11,7 +11,7 @@
 
 import type { PollShare } from "./poll-og";
 import type { Page } from "./render";
-import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
+import { TARGET_LABEL, VOTE_LIMIT, cardKeys, competitionRanks, entryView, esc, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
 
 export { VOTE_LIMIT, cardKeys, entryView, rowHtml, type Card };
 
@@ -286,7 +286,8 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
     .filter((x): x is { e: { entity_id: string; vote_count: number }; v: EntryView } => x.v !== null);
   // 順位は札で絞る前の並び (API の票数の順) で数える。札の無い候補 (マスタから消えた) を飛ばしても、
   // その下の候補の順位が繰り上がらない。
-  const rankOf = new Map(d.entries.map((e, i) => [e.entity_id, i + 1]));
+  const ranks = competitionRanks(d.entries.map((e) => e.vote_count));
+  const rankOf = new Map(d.entries.map((e, i) => [e.entity_id, ranks[i]!]));
   const items = rows
     .map(
       ({ e, v }) =>

@@ -89,6 +89,11 @@ function artworkHtml(title: string, url: string | null): string {
     : `<span class="artwork artwork--sm"><span class="artwork__fallback">${esc(title)}</span></span>`;
 }
 
+/** 票の多い順の票数から順位を付ける。同票は同じ順位で、次は飛ぶ (1, 2, 2, 4)。アプリ (コアの `competition_ranks`) と同じ。 */
+export function competitionRanks(votes: number[]): number[] {
+  return votes.map((v) => votes.indexOf(v) + 1);
+}
+
 /** RankingRow.astro と同じ形の 1 行。順位と票数を伏せるときは rank / votes を null に。 */
 export function rowHtml(v: EntryView, rank: number | null, votes: number | null): string {
   const t = theme(v.themeKey);

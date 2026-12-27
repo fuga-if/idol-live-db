@@ -8,7 +8,7 @@ import { filterRows, performancesOf, pickFiles, type PickRow } from "../src/lib/
 import type { Card } from "../src/lib/poll-view";
 import { blocker, createFailure, requestBody, setlistCandidates, switchTarget, type Draft } from "../src/lib/poll-create";
 import { rowHtml as commentRowHtml, toggleHide } from "../src/lib/poll-comments";
-import { pollCardHtml } from "../src/lib/poll-view";
+import { competitionRanks, pollCardHtml } from "../src/lib/poll-view";
 
 const NOW = Date.UTC(2026, 11, 16, 3, 0, 0);
 const LATER = Math.floor(NOW / 1000) + 86400;
@@ -299,6 +299,14 @@ describe("順位", () => {
     expect(main).not.toContain('data-entity="gone"');
     expect(main).toMatch(/ranking-row__rank[^>]*>2</);
     expect(main).not.toMatch(/ranking-row__rank[^>]*>1</);
+  });
+
+  it("同票は同じ順位で、次は飛ぶ", () => {
+    expect(competitionRanks([9, 7, 7, 5])).toEqual([1, 2, 2, 4]);
+    expect(competitionRanks([3, 3, 1])).toEqual([1, 1, 3]);
+    expect(competitionRanks([])).toEqual([]);
+    const { main } = pollPage(detail({}, [{ entity_id: "s1", vote_count: 5 }, { entity_id: "s2", vote_count: 5 }]), { ...cards, "song:s2": { ...cards["song:s1"]!, id: "s2" } }, NOW);
+    expect(main.match(/ranking-row__rank[^>]*>1</g)).toHaveLength(2);
   });
 });
 
