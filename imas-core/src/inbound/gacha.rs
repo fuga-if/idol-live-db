@@ -12,13 +12,14 @@
 //! | ポイントがつくことシート | [`gacha_points_sheet`] |
 //! | 演出・1 枚ずつ・リザルトの光 | [`crate::inbound::gacha_show::GachaShowScript`] |
 //! | 1 回・10 回の結果の札 | [`SnapshotStore::gacha_item_detail`] / [`gacha_repeat_badge`] / [`gacha_kind_tag`] |
-//! | 称号の一覧 | [`gacha_title_groups`] |
+//! | 集めた称号・付ける称号を選ぶ | [`SnapshotStore::gacha_title_shelf`] |
 
 use crate::domain::gacha::{
     self as g, GachaCost, GachaDrawButton, GachaPointRuleInput,
-    GachaPointsSheet, GachaPoolCount, GachaRarity, GachaRatesSheet, GachaTitleGroup, GachaTitleInput, GachaWornInput,
+    GachaPointsSheet, GachaPoolCount, GachaRarity, GachaRatesSheet, GachaTitleInput,
 };
 use crate::domain::gacha_collection::{self as gc, GachaEntry, GachaOwnedFilter, GachaPickSheet, GachaTicket};
+use crate::domain::gacha_titles::{self as gt, GachaTitleQuery, GachaTitleShelf};
 use crate::inbound::snapshot_store::{SnapshotError, SnapshotStore};
 
 #[uniffi::export]
@@ -42,6 +43,11 @@ impl SnapshotStore {
     /// 「好きなSSRを選ぶ」の候補。`brand` は引いたガチャ (None は ALL)。
     pub fn gacha_pick_sheet(&self, brand: Option<String>, titles: Vec<GachaTitleInput>) -> Result<GachaPickSheet, SnapshotError> {
         Ok(gc::pick_sheet(&*self.current()?, brand.as_deref(), &titles))
+    }
+
+    /// 集めた称号 (種類・ブランド・並べ方・検索)。
+    pub fn gacha_title_shelf(&self, titles: Vec<GachaTitleInput>, query: GachaTitleQuery) -> Result<GachaTitleShelf, SnapshotError> {
+        Ok(gt::title_shelf(&*self.current()?, &titles, &query))
     }
 
     /// 当たる候補の数。`brand` None は ALL。
@@ -146,7 +152,3 @@ pub fn gacha_repeat_badge(rarity: String, promoted_from: Option<String>, has_pic
     g::repeat_badge(&rarity, promoted_from.as_deref(), has_pick, count)
 }
 
-#[uniffi::export]
-pub fn gacha_title_groups(titles: Vec<GachaTitleInput>, worn: Option<GachaWornInput>) -> Vec<GachaTitleGroup> {
-    g::title_groups(&titles, worn.as_ref())
-}

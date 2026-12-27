@@ -468,64 +468,11 @@ pub struct GachaTitleInput {
     pub id: String,
     pub rarity: String,
     pub title: String,
+    pub brand_id: Option<String>,
     pub color: Option<String>,
     pub count: u32,
-}
-
-/// 付けている称号 (サーバーの `worn`)。
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct GachaWornInput {
-    pub kind: String,
-    pub id: String,
-    pub rarity: String,
-}
-
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct GachaTitleRow {
-    pub kind: GachaItemKind,
-    pub id: String,
-    pub rarity: GachaRarity,
-    pub title: String,
-    /// 「SONG」「IDOL」「UNIT」「LIVE」
-    pub kind_tag: String,
-    pub color: Option<String>,
-    /// 2 枚以上なら「×3」。
-    pub dup_label: Option<String>,
-    pub is_worn: bool,
-}
-
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct GachaTitleGroup {
-    pub rarity: GachaRarity,
-    pub rows: Vec<GachaTitleRow>,
-}
-
-/// 称号をレア度ごと (UR から) にまとめる。空のレア度は出さない。並びは受け取った順 (サーバーは新しい順)。
-pub fn title_groups(titles: &[GachaTitleInput], worn: Option<&GachaWornInput>) -> Vec<GachaTitleGroup> {
-    GachaRarity::ALL
-        .iter()
-        .rev()
-        .filter_map(|&rarity| {
-            let rows: Vec<GachaTitleRow> = titles
-                .iter()
-                .filter(|t| GachaRarity::parse(&t.rarity) == Some(rarity))
-                .filter_map(|t| {
-                    let kind = GachaItemKind::parse(&t.kind)?;
-                    Some(GachaTitleRow {
-                        kind,
-                        id: t.id.clone(),
-                        rarity,
-                        title: t.title.clone(),
-                        kind_tag: kind.tag().into(),
-                        color: t.color.clone().filter(|c| !c.is_empty()),
-                        dup_label: (t.count > 1).then(|| format!("×{}", t.count)),
-                        is_worn: worn.is_some_and(|w| w.kind == t.kind && w.id == t.id && w.rarity == t.rarity),
-                    })
-                })
-                .collect();
-            (!rows.is_empty()).then_some(GachaTitleGroup { rarity, rows })
-        })
-        .collect()
+    /// はじめて出た日時 (ISO 8601)。
+    pub first_drawn_at: Option<String>,
 }
 
 /// 結果の札の右肩。もう一度出て上がったら「R→SR」、もう一度出た UR は「SSRを選べる」。
@@ -601,24 +548,6 @@ mod tests {
             .collect();
         assert_eq!(top_item_index(&items), 2);
         assert_eq!(top_item_index(&[]), 0);
-    }
-
-    #[test]
-    fn titles_group_from_ur_and_mark_worn() {
-        let t = |rarity: &str, title: &str, count| GachaTitleInput {
-            kind: "song".into(),
-            id: title.into(),
-            rarity: rarity.into(),
-            title: title.into(),
-            color: None,
-            count,
-        };
-        let titles = vec![t("N", "蒼い鳥", 3), t("SR", "Thank You!", 1), t("N", "Naraku", 1)];
-        let worn = GachaWornInput { kind: "song".into(), id: "Thank You!".into(), rarity: "SR".into() };
-        let g = title_groups(&titles, Some(&worn));
-        assert_eq!(g.iter().map(|g| g.rarity).collect::<Vec<_>>(), vec![GachaRarity::Sr, GachaRarity::N]);
-        assert!(g[0].rows[0].is_worn);
-        assert_eq!(g[1].rows[0].dup_label.as_deref(), Some("×3"));
     }
 
     #[test]
