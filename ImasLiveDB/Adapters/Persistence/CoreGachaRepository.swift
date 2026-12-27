@@ -16,6 +16,10 @@ struct CoreGachaRepository: GachaReading {
         try await snapshot.withStore { try $0.gachaPickSheet(brand: brand, titles: titles) }
     }
 
+    func titleShelf(titles: [GachaTitleInput], query: GachaTitleQuery) async throws -> GachaTitleShelf {
+        try await snapshot.withStore { try $0.gachaTitleShelf(titles: titles, query: query) }
+    }
+
     func poolCount(brand: String?) async throws -> GachaPoolCount {
         try await snapshot.withStore { try $0.gachaPoolCount(brand: brand) }
     }

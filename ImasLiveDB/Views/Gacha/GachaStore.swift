@@ -81,11 +81,6 @@ final class GachaStore {
                          dailyCap: UInt32(clamping: points?.dailyCap ?? 0))
     }
 
-    var titleGroups: [GachaTitleGroup] {
-        gachaTitleGroups(titles: titles.map(\.coreInput),
-                         worn: worn.map { GachaWornInput(kind: $0.kind, id: $0.id, rarity: $0.rarity) })
-    }
-
     func refresh() async {
         guard AuthService.shared.isSignedIn else { return }
         async let p: Void = loadPoints()
@@ -149,16 +144,30 @@ final class GachaStore {
         }
     }
 
+    /// 持っている称号 (無ければ nil)。
+    func owned(kind: GachaItemKind, id: String) -> GachaOwnedTitle? {
+        let k = gachaKindId(kind: kind)
+        return titles.first { $0.kind == k && $0.id == id }
+    }
+
+    func isWorn(kind: GachaItemKind, id: String) -> Bool {
+        worn.map { $0.kind == gachaKindId(kind: kind) && $0.id == id } ?? false
+    }
+
     func isWorn(_ t: GachaOwnedTitle) -> Bool {
         worn.map { $0.kind == t.kind && $0.id == t.id && $0.rarity == t.rarity } ?? false
     }
 
     /// 引いた分を手元の称号に足す (一覧を開き直さなくても数が合うように)。
     private func merge(_ items: [GachaDrawnItem]) {
+        let now = Date().ISO8601Format()
         for item in items {
-            // 同じものは 1 つだけ持つ。上がったら、前のレア度の分と入れ替える。
+            // 同じものは 1 つだけ持つ。上がったら、前のレア度の分と入れ替える。はじめて出た日は変えない。
+            let first = titles.first { $0.kind == item.kind && $0.id == item.id }?.firstDrawnAt
             titles.removeAll { $0.kind == item.kind && $0.id == item.id }
-            titles.insert(item.ownedTitle, at: 0)
+            var owned = item.ownedTitle
+            owned.firstDrawnAt = first ?? now
+            titles.insert(owned, at: 0)
             // 付けている称号は、上がったレア度に付いてくる。
             if let w = worn, w.kind == item.kind, w.id == item.id { worn = item.ownedTitle }
         }

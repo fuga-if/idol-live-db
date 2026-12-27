@@ -64,4 +64,36 @@ class GachaRepositoryTest {
         assertEquals(listOf("p1"), repo.picks.value.map { it.id })
         assertNull(repo.picks.value.single().brand)
     }
+
+    /** はじめて出た日は、もう一度出て上がっても変わらない。知らない前の応答では null。 */
+    @Test
+    fun keepsFirstDrawnAtWhenDrawnAgain() = runBlocking {
+        val repo = GachaRepository(
+            WorkerHttpClient(context, { "jwt" }, FakeWorkerTransport { request ->
+                when {
+                    request.url.toString().contains("/me/titles") -> WorkerResponse(
+                        200,
+                        """{"titles":[{"kind":"song","id":"ml_thank_you","rarity":"R","title":"Thank You!","brandId":"ml","color":null,"count":1,
+                            "firstDrawnAt":"2026-12-20T00:00:00.000Z"},
+                            {"kind":"idol","id":"ml_x","rarity":"N","title":"最上静香","brandId":"ml","color":"#6495CF","count":1}],"worn":null}"""
+                    )
+                    request.url.toString().contains("/gacha/draw") -> WorkerResponse(
+                        201,
+                        """{"draw":{"id":"d","cost":20,"balance":306},"effect":{"cue":"white","closeups":["white","white","gold"],"puchun":false,"urBrand":null},
+                            "items":[{"kind":"song","id":"ml_thank_you","title":"Thank You!","brandId":"ml","rarity":"SR","isNew":false,"count":2}]}"""
+                    )
+                    else -> WorkerResponse(200, """{"balance":326,"today":12,"dailyCap":100,"cost":{"all":20,"brand":30},"rules":[]}""")
+                }
+            }),
+            context.getSharedPreferences("gacha_test", Context.MODE_PRIVATE)
+        )
+        repo.refresh()
+        assertNull(repo.titles.value[1].coreInput.firstDrawnAt)
+        assertEquals("ml", repo.titles.value[1].coreInput.brandId)
+        repo.draw(1, null)
+        val song = repo.titles.value.first()
+        assertEquals("SR", song.rarity)
+        assertEquals("2026-12-20T00:00:00.000Z", song.firstDrawnAt)
+        assertEquals(2, repo.titles.value.size)
+    }
 }
