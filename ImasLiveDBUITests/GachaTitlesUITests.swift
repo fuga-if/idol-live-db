@@ -11,6 +11,23 @@ final class GachaTitlesUITests: XCTestCase {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways
         add(a)
+        dump(name)
+    }
+
+    /// 画面にあるものの名前と位置を文字で残す (画像を開けない場所からでも並びが分かるように)。
+    private func dump(_ name: String) {
+        guard let root = try? app.snapshot() else { return }
+        let w = root.frame
+        var out: [String] = []
+        func walk(_ e: any XCUIElementSnapshot) {
+            let f = e.frame
+            if !e.label.isEmpty, f.width > 0, f.intersects(w), [.button, .staticText, .textField, .image, .navigationBar, .tabBar].contains(e.elementType) {
+                out.append("\(e.label.prefix(16).replacingOccurrences(of: "\n", with: " "))@\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width))x\(Int(f.height))")
+            }
+            e.children.forEach(walk)
+        }
+        walk(root)
+        print("GEOM[\(name)] \(Int(w.width))x\(Int(w.height)) " + out.prefix(70).joined(separator: " | "))
     }
 
     private func hit(_ label: String, prefix: Bool = true) -> XCUIElement? {
@@ -23,7 +40,7 @@ final class GachaTitlesUITests: XCTestCase {
         e.tap()
     }
 
-    private func open(dark: Bool = false) {
+    private func launch(dark: Bool) {
         XCUIDevice.shared.appearance = dark ? .dark : .light
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
@@ -36,7 +53,12 @@ final class GachaTitlesUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "メニュー")).firstMatch.tap()
         Thread.sleep(forTimeInterval: 2)
         tap("称号ガチャ")
-        Thread.sleep(forTimeInterval: 5)
+    }
+
+    private func open(dark: Bool = false) {
+        launch(dark: dark)
+        shot("00 gacha", wait: 6)
+        if hit("集めた称号") == nil { app.swipeUp() }
         tap("集めた称号")
         XCTAssertTrue(app.textFields["曲名・アイドル名"].waitForExistence(timeout: 20), "検索欄が出ない")
     }
@@ -120,6 +142,22 @@ final class GachaTitlesUITests: XCTestCase {
         XCTAssertNotNil(hit("全ブランド"), "消しても元の一覧に戻らない")
         if let cell = cells().first { tap(cell.0, prefix: false); shot("13 owned sheet", wait: 3) }
         XCTAssertNotNil(hit("名刺に付ける"), "付けるボタンが無い")
+    }
+
+    /// ガチャ画面の券と、その下の行が押せるか。
+    func testGachaScreen() {
+        launch(dark: false)
+        shot("20 gacha", wait: 6)
+        for l in ["出る称号を見る", "好きなSSRを選ぶ", "値段と出る割合", "集めた称号", "1回引く", "10連引く"] {
+            let all = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", l)).allElementsBoundByIndex
+            print("GEOM[row \(l)] \(all.prefix(4).map { "\($0.elementType.rawValue) \($0.frame) \($0.isHittable)" })")
+        }
+        app.swipeUp(); shot("21 gacha scrolled")
+        XCTAssertNotNil(hit("出る称号を見る"), "送っても「出る称号を見る」が押せない")
+        XCTAssertNotNil(hit("好きなSSRを選ぶ"), "送っても「好きなSSRを選ぶ」が押せない")
+        XCTAssertNotNil(hit("集めた称号"), "送っても「集めた称号」が押せない")
+        tap("出る称号を見る"); shot("22 contents", wait: 5)
+        XCTAssertNotNil(hit("まだ"), "出る称号が開かない")
     }
 
     func testDark() {
