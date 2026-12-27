@@ -207,14 +207,7 @@ jobs:
           JA="-AppleLanguages (ja) -AppleLocale ja_JP"
           shoot share-24 24 0 share 0 "$JA" 60
           shoot collected-24 24 0 collected 0 "$JA"
-          shoot collected-2 2 0 collected 0 "$JA"
-          shoot share-2 2 0 share 0 "$JA"
-          shoot share-60 60 0 share 0 "$JA"
-          shoot share-stream 4 1 share 0 "$JA"
-          shoot shows-12 12 0 shows 0 "$JA"
           shoot travel-24 24 0 travel 0 "$JA"
-          shoot collected-ko 12 0 collected 0 "-AppleLanguages (ko) -AppleLocale ko_KR"
-          shoot detail-24 24 0 share 1 "$JA"
       - name: Print shots
         run: |
           show() { # 元 名前 長辺
@@ -222,10 +215,8 @@ jobs:
             echo "SHOT-BEGIN $2"; base64 -i "/tmp/$2.jpg" | fold -w 4000; echo; echo "SHOT-END"
           }
           for f in shots/*.png; do show "$f" "$(basename "$f" .png)" 1300; done
-          for d in share-24 share-2 share-60 share-stream; do for f in shots/$d-export/[12]_*.png; do
+          for d in share-24; do for f in shots/$d-export/[12]_*.png; do
             show "$f" "${d}__$(basename "$f" .png)" 1350; done; done
-          show shots/share-60-export/2_collected.png full-collected-60 2700
-          ls -la shots/share-60-export
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tour
