@@ -874,7 +874,7 @@ pub fn poll_ends_at_ms(days: u32, now_ms: i64) -> i64 {
     poll_close_at_or_after(now_ms + i64::from(days) * 86_400_000)
 }
 
-/// お題の状態の札。一覧は日単位 (`precise = false`: 「残り3日」「本日締切」)、
+/// お題の状態の札。一覧は朝 4 時で区切った日単位 (`precise = false`: 「残り3日」「明日締切」「本日締切」)、
 /// 詳細は分まで (`precise = true`: 「残り 2日5時間」「残り 5時間12分」「残り 12分」)。
 /// 締切を過ぎた・サーバが閉じたお題は「終了」。
 pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise: bool) -> String {
@@ -886,8 +886,12 @@ pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise:
     const HOUR: i64 = 60 * MINUTE;
     const DAY: i64 = 24 * HOUR;
     if !precise {
-        let days = left_ms / DAY;
-        return if days == 0 { tr("本日締切").into() } else { trf("残り{days}日", &[("days", &days)]) };
+        // 残り 24 時間を切ったかではなく、締切と同じ朝 4 時 (日本時間) の区切りで数える。
+        return match crate::domain::poll_feed::days_until_deadline(ends_at_ms, now_ms) {
+            0 => tr("本日締切").into(),
+            1 => tr("明日締切").into(),
+            days => trf("残り{days}日", &[("days", &days)]),
+        };
     }
     // 切り捨てで数える (「残り 1分」の間に締切が来る。切り上げると締切の瞬間まで 1 分が残る)。
     let days = left_ms / DAY;
@@ -1234,10 +1238,16 @@ mod tests {
 
     #[test]
     fn status_label_is_daily_in_lists() {
-        let now = 1_000_000_000_000;
+        let now = 1_798_167_600_000; // 2026-12-25 12:00 JST
         let h = 3_600_000;
-        assert_eq!(poll_status_label(true, now + 23 * h, now, false), "本日締切");
-        assert_eq!(poll_status_label(true, now + 50 * h, now, false), "残り2日");
+        // 翌朝 4 時の締切までが本日。残り 24 時間を切っていても、4 時を過ぎれば明日。
+        assert_eq!(poll_status_label(true, now + 11 * h, now, false), "本日締切");
+        assert_eq!(poll_status_label(true, now + 16 * h, now, false), "本日締切");
+        assert_eq!(poll_status_label(true, now + 16 * h + 1, now, false), "明日締切");
+        assert_eq!(poll_status_label(true, now + 40 * h, now, false), "明日締切");
+        assert_eq!(poll_status_label(true, now + 64 * h, now, false), "残り2日");
+        // 0 時を過ぎても 4 時までは、同じ朝 4 時の締切が本日のまま。
+        assert_eq!(poll_status_label(true, now + 16 * h, now + 14 * h, false), "本日締切");
         assert_eq!(poll_status_label(true, now - 1, now, false), "終了");
     }
 

@@ -8,6 +8,8 @@ struct FlowLayout: Layout {
     var spacing: CGFloat = 4
     /// 行と行の間。nil なら `spacing` と同じ。
     var lineSpacing: CGFloat? = nil
+    /// 1 行の中で高さの違うもの (札と文字) を、行の中央に揃えるか。
+    var centersLines: Bool = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let result = arrange(proposal: proposal, subviews: subviews)
@@ -32,6 +34,13 @@ struct FlowLayout: Layout {
         var y: CGFloat = 0
         var rowHeight: CGFloat = 0
         var usedWidth: CGFloat = 0
+        var lineStart = 0
+
+        /// 今の行に並べ終えたものを、行の高さの中央へ下げる。
+        func centerLine() {
+            guard centersLines else { return }
+            for i in lineStart..<frames.count { frames[i].origin.y += (rowHeight - frames[i].height) / 2 }
+        }
 
         for subview in subviews {
             var size = subview.sizeThatFits(.unspecified)
@@ -40,6 +49,8 @@ struct FlowLayout: Layout {
                 size.width = min(size.width, maxWidth)
             }
             if x + size.width > maxWidth, x > 0 {
+                centerLine()
+                lineStart = frames.count
                 x = 0
                 y += rowHeight + rowGap
                 rowHeight = 0
@@ -49,6 +60,7 @@ struct FlowLayout: Layout {
             x += size.width + spacing
             usedWidth = max(usedWidth, x - spacing)
         }
+        centerLine()
 
         let width = maxWidth.isFinite ? maxWidth : usedWidth
         return (CGSize(width: width, height: y + rowHeight), frames)

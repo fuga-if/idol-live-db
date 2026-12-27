@@ -135,8 +135,8 @@
     <string name="models_poll_sort_created">作成日順</string>
     <!-- models.poll_sort.deadline: お題の一覧の並び -->
     <string name="models_poll_sort_deadline">締切日順</string>
-    <!-- models.poll_sort.remaining: お題の一覧の並び -->
-    <string name="models_poll_sort_remaining">残り日数順</string>
+    <!-- models.poll_sort.hot: お題の一覧の並び。この 2 日で投票した人が多い順 -->
+    <string name="models_poll_sort_hot">急上昇</string>
     <!-- models.poll_sort.votes: お題の一覧の並び -->
     <string name="models_poll_sort_votes">票数順</string>
     <!-- models.reseed.failed: マイページの診断の「reseed 結果」 -->

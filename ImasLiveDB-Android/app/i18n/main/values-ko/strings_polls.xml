@@ -76,10 +76,12 @@
     <string name="polls_list_empty_active_message">오른쪽 위 “+”에서 새 주제를 게시할 수 있어요.</string>
     <string name="polls_list_empty_active_title">진행 중인 주제가 없어요</string>
     <string name="polls_list_empty_ended_title">종료된 주제가 없어요</string>
+    <string name="polls_list_empty_today">오늘 마감되는 주제가 없어요</string>
     <string name="polls_list_ended">종료된 주제</string>
     <string name="polls_list_filter_all">전체</string>
     <string name="polls_list_kind">종류</string>
     <string name="polls_list_kind_all">모든 종류</string>
+    <string name="polls_list_later">내일 이후</string>
     <plurals name="polls_list_month_count">
         <item quantity="other">%1$,d건</item>
     </plurals>

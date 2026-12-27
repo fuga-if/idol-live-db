@@ -23,6 +23,7 @@ ja	en	note
 1月から	From January	
 1本減らす	Remove one	
 20代	20s	
+2日で{n}人	{n} people in 2 days	
 30代	30s	
 3人から通報されたコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。	Comments reported by 3 people are hidden automatically, and our team reviews them. The other person isn't told who reported them.	
 3年以上歌われていない	Not performed in over 3 years	
@@ -240,6 +241,7 @@ iTunes Store で買う	Buy on iTunes Store
 {subject} {first}	{subject}: {first}	
 {subject} {min}〜{max} 回目	{subject}: #{min}–{max}	
 {subject} {ordinal} 回目	{subject}: #{ordinal}	
+{time} 締切	Ends {time}	
 {titles} ほか	{titles} and more	
 {unplaced} 件は場所が決まらず入れていません	Not added because their place was unclear: {unplaced}	
 {v} · まだ投票していません	{v} · You haven't voted yet	
@@ -904,6 +906,7 @@ iTunes Store で買う	Buy on iTunes Store
 応答が途中で終わりました。文を短くして試してください	The response was cut off. Try a shorter message	
 思い出の公演	Memorable shows	
 思い出・きっかけ	Memories and how it started	
+急上昇	Trending	
 性別	Gender	
 性格	Personality	
 性格・〇〇っぽい・姉にしたい・一緒に行きたい	Personality, seems like…, want as a big sister, want to go with	
@@ -957,11 +960,14 @@ iTunes Store で買う	Buy on iTunes Store
 新しい順	Newest first	
 新しく入った曲	Newly added songs	
 新曲を {n} 曲登録しました	New songs added: {n}	
+新着	New	
 日付不明	Unknown date	
 日程未定	Dates not set	
 明るい所で、影や光の反射が入らないようにすると読み取りがよくなります。縦書きの歌詞カードは読み取りが苦手です。	Scanning works better in a bright place without shadows or glare. Lyrics cards with vertical text are harder to read.	
 明日	Tomorrow	
+明日 {time} 締切	Ends tomorrow {time}	
 明日まで	Ends tomorrow	
+明日締切	Ends tomorrow	
 明朝	Serif	
 昨日	Yesterday	
 普通表示	Standard view	

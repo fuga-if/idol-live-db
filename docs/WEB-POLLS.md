@@ -9,7 +9,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 |---|---|
 | 位置づけ | 「Web は表示専用」の例外。ノート (`/notes/*`) と同じ扱い |
 | 機能の範囲 | アプリと同等 (お題を作る・投票・取り消し・まだ票の無い候補を選ぶピッカー・投票者属性とはじめての投票で聞くシート・締切後の属性別結果・コメントを読む・書く・♥・通報・非表示) |
-| ページ | 一覧 `/polls/`、お題ごとの `/polls/<id>/`、作る `/polls/new/` |
+| ページ | 一覧 `/polls/` (急上昇。ほかの並びは `/polls/?feed=ranking\|new\|today`、終了は `/polls/?status=past`)、お題ごとの `/polls/<id>/`、作る `/polls/new/` |
 | 組み方 | 静的に焼かず、`web/worker/` がノートと同じ方法で組む (下記) |
 | 票数の新しさ | 誰が見ても最大約 60 秒遅れ (エッジに置く HTML の寿命) |
 | ログインした人だけの値 | 自分の票・残り票数は、開いたときに `/api/polls/<id>` を 1 本読んで重ねる |
@@ -28,7 +28,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 
 1. 枠は Astro が焼く (`/polls-shell/`。ヘッダ・フッタ・CSS がほかのページと同じ)。
 2. 中身は `imas-live-api` の Web 専用の口 (service binding `WebReader`) から読む。ログインを持ち込まない読み取りだけなので、誰が読んでも同じ中身になる。
-   - `GET /polls?kinds=v2` (一覧)、`GET /polls/<id>?kinds=v2` (お題と候補の票数)、`GET /polls/<id>/segments` (締切後の属性別)、`GET /polls/<id>/comments` (ひとこと)
+   - `GET /polls?kinds=v2` (一覧。開催中は並びごとに `sort` を付ける)、`GET /polls/<id>?kinds=v2` (お題と候補の票数)、`GET /polls/<id>/segments` (締切後の属性別)、`GET /polls/<id>/comments` (ひとこと)
    - 候補の名前・色・Web の URL は `GET /cards?keys=song:<id>,idol:<id>,…` で引く。中身は公開データ API の D1 の札 (`docs` 表、kind = `card`。ノートの差し込みと同じもの)。ペアは `idol:a` と `idol:b`、披露は `show:<show_id>` と `song:<song_id>` の 2 枚を引く。
 3. `HTMLRewriter` で `<head>` と main の中身を差し込み、組んだ HTML をエッジに 60 秒置く。
 4. ログインしている人 (目印 `__Host-in` がある人) だけ、ページの島が `/api/polls/<id>?kinds=v2` を読んで自分の票を重ねる。
@@ -60,7 +60,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 - 字数はコアの `community_limits` (サーバと同じ UTF-16・前後の空白) を wasm の `poll_input_json` で数え、上限で切る。「今日あと何件作れるか」は `GET /api/polls/quota` をコアの `poll_create_quota_note` (wasm の `poll_create_quota_note_json`) で文にする。戻る時刻は日本時間。
 - 指定候補と主役は候補ピッカーで選ぶ (押し手の言葉だけ「追加」「主役にする」に替える)。ペア・披露の候補 id もピッカーがコアで組む。
 - 送り先は `POST /api/polls` (中継の許可リストに足した)。できたらそのお題のページへ移る。一覧はエッジに 60 秒置くので、新しいお題が一覧に出るまで最大 60 秒かかる。
-- 上に一覧での見え方の見本を出す。一覧の行と同じ `pollCardHtml` (`src/lib/poll-view.ts`) で組み、締切の行は Worker がいまの時刻から募集期間ごとに組んでページに置く (`data-create-ends`。src/ に `new Date` を書かないため)。
+- 上に一覧での見え方の見本を出す。一覧の行と同じ `pollCardHtml` (`src/lib/poll-view.ts`) で組み、締切の行は Worker がいまの時刻から募集期間ごとに組んでページに置く (`data-create-ends`。締切は API と同じで、N 日後の次の朝 4 時。src/ に `new Date` を書かないため)。
 - 主役が公演で種類が披露なら、その公演で歌った曲を全部指定候補にして「候補指定」にする (アプリの `fillSetlistIfNeeded` と同じ)。歌った曲と曲順はコアの `Snapshot::sung_items_by_show` を web-export が `/poll-pick/setlists.json` に写したもの (音源再生の行は入らない)。
 
 ## コメント

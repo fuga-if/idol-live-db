@@ -1438,7 +1438,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "ends (締切、既定)・created (作った日時)・votes (票の合計)",
+            "description": "ends (締切、既定)・created (作った日時)・votes (票の合計)・hot (急上昇、開催中だけ)",
             "schema": {
               "type": "string"
             }
@@ -1631,8 +1631,28 @@
                       "my_vote_count": {
                         "type": "number"
                       },
+                      "my_first_entity_id": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "reported_by_me": {
                         "type": "boolean"
+                      },
+                      "recent_voters": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "top_entity_id": {
                         "anyOf": [
@@ -1675,7 +1695,9 @@
                       "total_votes",
                       "entry_count",
                       "my_vote_count",
+                      "my_first_entity_id",
                       "reported_by_me",
+                      "recent_voters",
                       "top_entity_id",
                       "top_vote_count"
                     ]
@@ -2244,8 +2266,28 @@
                       "my_vote_count": {
                         "type": "number"
                       },
+                      "my_first_entity_id": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "reported_by_me": {
                         "type": "boolean"
+                      },
+                      "recent_voters": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "top_entity_id": {
                         "anyOf": [
@@ -2288,7 +2330,9 @@
                       "total_votes",
                       "entry_count",
                       "my_vote_count",
+                      "my_first_entity_id",
                       "reported_by_me",
+                      "recent_voters",
                       "top_entity_id",
                       "top_vote_count"
                     ]

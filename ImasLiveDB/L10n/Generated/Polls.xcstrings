@@ -1447,6 +1447,24 @@
         }
       }
     },
+    "polls.list.empty_today" : {
+      "comment" : "お題の一覧の「本日締切」。今日 (次の朝 4 時まで) のぶんが無いとき。下に明日以降のお題が続く (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日締め切るお題はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 마감되는 주제가 없어요"
+          }
+        }
+      }
+    },
     "polls.list.ended" : {
       "comment" : "みんなの投票 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -1533,6 +1551,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모든 종류"
+          }
+        }
+      }
+    },
+    "polls.list.later" : {
+      "comment" : "お題の一覧の「本日締切」の下に続く区画の見出し (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日以降"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일 이후"
           }
         }
       }

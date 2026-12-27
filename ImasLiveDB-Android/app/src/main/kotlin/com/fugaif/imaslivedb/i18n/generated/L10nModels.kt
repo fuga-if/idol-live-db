@@ -140,8 +140,8 @@ object L10nModels {
     val pollSortCreated: DisplayText get() = DisplayText.Res(R.string.models_poll_sort_created)
     /** 締切日順 — お題の一覧の並び */
     val pollSortDeadline: DisplayText get() = DisplayText.Res(R.string.models_poll_sort_deadline)
-    /** 残り日数順 — お題の一覧の並び */
-    val pollSortRemaining: DisplayText get() = DisplayText.Res(R.string.models_poll_sort_remaining)
+    /** 急上昇 — お題の一覧の並び。この 2 日で投票した人が多い順 */
+    val pollSortHot: DisplayText get() = DisplayText.Res(R.string.models_poll_sort_hot)
     /** 票数順 — お題の一覧の並び */
     val pollSortVotes: DisplayText get() = DisplayText.Res(R.string.models_poll_sort_votes)
     /** 失敗: {detail} — マイページの診断の「reseed 結果」 — 引数: detail (string) */

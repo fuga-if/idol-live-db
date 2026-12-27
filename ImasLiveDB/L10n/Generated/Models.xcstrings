@@ -1653,20 +1653,20 @@
         }
       }
     },
-    "models.poll_sort.remaining" : {
-      "comment" : "お題の一覧の並び (i18n/catalog/models.json)",
+    "models.poll_sort.hot" : {
+      "comment" : "お題の一覧の並び。この 2 日で投票した人が多い順 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残り日数順"
+            "value" : "急上昇"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "남은 일수순"
+            "value" : "급상승"
           }
         }
       }

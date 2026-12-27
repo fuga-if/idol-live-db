@@ -364,9 +364,9 @@ extension L10n {
         static var pollSortDeadline: LocalizedStringResource {
             LocalizedStringResource("models.poll_sort.deadline", defaultValue: "締切日順", table: "Models", bundle: L10n.bundle)
         }
-        /// 残り日数順 — お題の一覧の並び
-        static var pollSortRemaining: LocalizedStringResource {
-            LocalizedStringResource("models.poll_sort.remaining", defaultValue: "残り日数順", table: "Models", bundle: L10n.bundle)
+        /// 急上昇 — お題の一覧の並び。この 2 日で投票した人が多い順
+        static var pollSortHot: LocalizedStringResource {
+            LocalizedStringResource("models.poll_sort.hot", defaultValue: "急上昇", table: "Models", bundle: L10n.bundle)
         }
         /// 票数順 — お題の一覧の並び
         static var pollSortVotes: LocalizedStringResource {

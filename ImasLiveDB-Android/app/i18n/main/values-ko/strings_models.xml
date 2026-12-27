@@ -68,7 +68,7 @@
     <string name="models_poll_rank_winner">우승</string>
     <string name="models_poll_sort_created">작성일순</string>
     <string name="models_poll_sort_deadline">마감일순</string>
-    <string name="models_poll_sort_remaining">남은 일수순</string>
+    <string name="models_poll_sort_hot">급상승</string>
     <string name="models_poll_sort_votes">득표순</string>
     <string name="models_reseed_failed">실패: %1$s</string>
     <string name="models_revert_already">건너뜀 (이미 되돌림)</string>
