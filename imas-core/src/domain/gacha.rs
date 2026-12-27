@@ -18,6 +18,9 @@ use crate::domain::snapshot::Snapshot;
 /// 選べるブランド (ブランドの印を並べる順)。サーバーの `GACHA_BRANDS` と同じ集合。
 pub const GACHA_BRANDS: [&str; 8] = ["765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961"];
 
+/// ALL にも入れないブランド (カバー曲や、アイマス以外のフェス)。サーバーの `EXCLUDED_BRAND` と同じ。
+pub const GACHA_EXCLUDED_BRAND: &str = "other";
+
 /// 1 日にたまるポイントの上限の既定値 (サーバーの `DAILY_CAP`)。表示はサーバーの値を優先する。
 pub const GACHA_DAILY_CAP: u32 = 100;
 

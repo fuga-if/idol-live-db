@@ -11,6 +11,7 @@ use std::collections::HashMap;
 
 use crate::domain::gacha::{
     idol_brand_prefix, is_original_title, GachaItemKind, GachaRarity, GachaTitleInput, GACHA_BRANDS,
+    GACHA_EXCLUDED_BRAND,
 };
 use crate::domain::snapshot::Snapshot;
 
@@ -78,9 +79,10 @@ pub struct GachaPickSheet {
 ///
 /// サーバーの `loadPool` と同じ絞り方 (曲は Ver.・Remix・REM@STER を除く、アイドルは選べるブランドの
 /// id の頭のもの、ユニットは曲のあるもの、ライブは「〜出演部分」を除く)。
+/// Other は ALL にも入れない。ブランドの無いものは ALL に入る。
 pub fn pool_indexes(snap: &Snapshot, brand: Option<&str>, kind: GachaItemKind) -> Vec<usize> {
     let brand = brand.filter(|b| !b.is_empty());
-    let brand_ok = |b: Option<&str>| brand.is_none() || b == brand;
+    let brand_ok = |b: Option<&str>| b != Some(GACHA_EXCLUDED_BRAND) && (brand.is_none() || b == brand);
     match kind {
         GachaItemKind::Song => (0..snap.songs.len())
             .filter(|&i| is_original_title(&snap.songs[i].title) && brand_ok(snap.songs[i].brand_id.as_deref()))
@@ -367,8 +369,8 @@ mod tests {
             assert_eq!(t.total, pool_count(snap, t.brand.as_deref()).total);
             assert!(t.kinds.iter().all(|k| k.total > 0));
         }
-        // ALL には、どのブランドにも入らないもの (合同の曲など) も入る。
-        assert!(t[0].total > t[1..].iter().map(|t| t.total).sum::<u32>());
+        // ALL には、どのブランドにも入らないもの (合同の曲など) も入るが、Other は入らない。
+        assert!(t[0].total >= t[1..].iter().map(|t| t.total).sum::<u32>());
 
         let ml = tickets(snap, &everything(Some("ml"), "N"), 1).into_iter().find(|t| t.brand.as_deref() == Some("ml")).unwrap();
         assert_eq!((ml.remaining, ml.ur_remaining), (0, ml.total));
@@ -405,6 +407,23 @@ mod tests {
         assert_eq!(missing.len(), songs.len() - 1);
         let idols = contents(snap, Some("ml"), GachaItemKind::Idol, GachaOwnedFilter::All, &[]);
         assert_eq!(idols.len() as u32, pool_count(snap, Some("ml")).idols);
+    }
+
+    #[test]
+    fn other_is_left_out_everywhere_and_old_titles_do_not_count() {
+        let snap = bundle_snapshot();
+        let is_other = |e: &GachaEntry| e.brand_id.as_deref() == Some("other");
+        for kind in GachaItemKind::ALL {
+            assert!(!contents(snap, None, kind, GachaOwnedFilter::All, &[]).iter().any(is_other));
+        }
+        assert!(!pick_sheet(snap, None, &[]).entries.iter().any(is_other));
+        // 外す前に引いた Other の称号は、数にも中身にも入らない。
+        let song = snap.songs.iter().find(|s| s.brand_id.as_deref() == Some("other")).unwrap();
+        let old = GachaTitleInput {
+            kind: "song".into(), id: song.id.clone(), rarity: "SR".into(), title: song.title.clone(), color: None, count: 1,
+        };
+        assert_eq!(tickets(snap, std::slice::from_ref(&old), 1)[0], tickets(snap, &[], 1)[0]);
+        assert!(contents(snap, None, GachaItemKind::Song, GachaOwnedFilter::Owned, &[old]).is_empty());
     }
 
     #[test]

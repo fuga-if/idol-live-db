@@ -3014,7 +3014,6 @@ INSERT INTO "idols" VALUES('sidem_渡辺みのり','sidem','渡辺みのり','�
 INSERT INTO "idols" VALUES('sidem_天道輝','sidem','天道輝','てんどうてる',NULL,'#E31C1A',6034,'--02-23','B',175.0,63.0,'福島',28,NULL,NULL,NULL,'魚座','ダーツ、特撮','料理','DRAMATIC STARSのリーダー、元弁護士の28歳。明るく面倒見が良く、ダジャレを言うのが好き。CV: 仲村宗悟。','male','right','天道','輝',NULL,'2014-07-17','physical',0,NULL,NULL);
 INSERT INTO "idols" VALUES('sidem_九十九一希','sidem','九十九一希','つくもかずき',NULL,'#CF9E51',6032,'--10-13','A',178.0,64.0,'岐阜',19,NULL,NULL,NULL,'天秤座','キャンプ、読書','一度読んだ本の内容は大体覚えている、食べれるキノコを見分けられる','自らの言葉で思いを伝えるためアイドルになった博識な男性アイドル。F-LAGS所属。CV: 比留間俊哉。','male','right','九十九','一希',NULL,'2015-04-30','intelli',0,NULL,NULL);
 INSERT INTO "idols" VALUES('sidem_古論クリス','sidem','古論クリス','ころんくりす',NULL,'#1FC1DD',6024,'--10-11','AB',187.0,58.0,'埼玉',29,NULL,NULL,NULL,'天秤座','水族館めぐり','素潜り(水中息止め)','元海洋学者の29歳男性アイドル。海を心から愛し、海の話になると熱が入る紳士的な性格、Legendersメンバー。CV: 駒田航。','male','right','古論','クリス',NULL,'2016-07-22','intelli',0,NULL,NULL);
-INSERT INTO "idols" VALUES('sidem_北村想楽','sidem','北村想楽','きたむらそら',NULL,'#477525',6019,'--11-28','B',174.0,62.0,'三重',19,NULL,NULL,NULL,'射手座','一人旅','書道','生活費のためアイドルになった大学生男性アイドル。Legendersメンバー。CV: 汐谷文康。','male','right','北村','想楽',NULL,'2016-07-22','mental',0,NULL,NULL);
 INSERT INTO "idols" VALUES('sidem_神楽麗','sidem','神楽麗','かぐられい',NULL,'#3D5AC8',6014,'--06-17','B',165.0,52.0,'東京',16,NULL,NULL,NULL,'双子座','ハンドクリームを塗ること','1回聞いた音楽を正確にヴァイオリンで奏でることができる','元ヴァイオリニストの16歳の男性アイドル。堅い言葉遣いが特徴、Altessimoメンバー。CV: 永野由祐。','male','right','神楽','麗',NULL,'2014-07-17','intelli',0,NULL,NULL);
 INSERT INTO "idols" VALUES('sidem_蒼井悠介','sidem','蒼井悠介','あおいゆうすけ',NULL,'#FEE806',6002,'--07-07','B',161.0,52.0,'長野',18,NULL,NULL,NULL,'蟹座','サッカー','サッカー','明るく楽天的な性格の双子の兄。考える前に体が動くタイプ、Wメンバー。CV: 菊池勇成。','male','left','蒼井','悠介',NULL,'2014-07-17','mental',0,NULL,NULL);
 INSERT INTO "idols" VALUES('sidem_水嶋咲','sidem','水嶋咲','みずしまさき',NULL,'#FA7EB4',6042,'--08-19','B',160.0,48.0,'千葉',18,NULL,NULL,NULL,'獅子座','手品','逆立ち','女装男子で、女の子になりたいのではなく自分らしく生きることが目標。Cafe Paradeメンバー。CV: 小林大紀。','male','right','水嶋','咲',NULL,'2014-07-17','physical',0,NULL,NULL);
@@ -3380,9 +3379,10 @@ INSERT INTO "idols" VALUES('cg_高森藍子','cg','高森藍子','たかもり�
 INSERT INTO "idols" VALUES('cg_鷹富士茄子','cg','鷹富士茄子','たかふじかこ',NULL,'#5C068F',4100,'--01-01','AB',160.0,43.0,'島根',20,88.0,57.0,88.0,'山羊座','隠し芸',NULL,'島根出身の20歳の元日生まれの幸運体質アイドル。隠し芸が趣味、誠実に実力で勝負する。CV: 森下来奈。','female','right','鷹富士','茄子',NULL,'2011-12-28','cool',0,NULL,NULL);
 INSERT INTO "idols" VALUES('gakuen_氷渡香名江','gakuen','氷渡香名江','ひわたりかなえ',NULL,'#007E66',8018,'--08-20','A',165.0,NULL,NULL,15,NULL,NULL,NULL,'獅子座',NULL,NULL,'倉本家のメイドとして、倉本千奈の近侍を務める。真面目で献身的な努力家。主を中心に物事を考えており、自分自身の気持ちにはひどく鈍い。アイドルへの関心や素質を秘めているものの、本人はあくまで『お嬢様を支えるための研修』と考えている。','female',NULL,'氷渡','香名江',NULL,'2026-11-16',NULL,0,NULL,NULL);
 INSERT INTO "idols" VALUES('765as_天海春香','765as','天海春香','あまみはるか','Haruka Amami','#E22B30',1001,'--04-03','O',158.0,46.0,'神奈川',17,83.0,56.0,82.0,'牡羊座','カラオケ、長電話','お菓子作り','がんばり屋で一生懸命な女の子。 ちょっぴりドジなお茶目さん！ CV: 中村繪里子。','female','right','天海','春香',NULL,'2005-07-26','princess',0,NULL,'pretty');
+INSERT INTO "idols" VALUES('sidem_北村想楽','sidem','北村想楽','きたむらそら',NULL,'#3F7735',6019,'--11-28','B',174.0,62.0,'三重',19,NULL,NULL,NULL,'射手座','一人旅','書道','生活費のためアイドルになった大学生男性アイドル。Legendersメンバー。CV: 汐谷文康。','male','right','北村','想楽',NULL,'2016-07-22','mental',0,NULL,NULL);
 CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT);
 INSERT INTO "meta" VALUES('schema_version','1');
-INSERT INTO "meta" VALUES('data_version','156');
+INSERT INTO "meta" VALUES('data_version','157');
 INSERT INTO "meta" VALUES('migration_v14_idol_is_external','applied');
 INSERT INTO "meta" VALUES('content_hash','2aa7a46f3715a4a1ef87214b4fffccbd4137a8edc8d49048d0e084df00c7a2ce');
 CREATE TABLE setlist_items (id TEXT PRIMARY KEY NOT NULL, show_id TEXT NOT NULL, song_id TEXT NOT NULL, position INTEGER NOT NULL, section TEXT, notes TEXT, unit_name TEXT, kind TEXT, UNIQUE(show_id, position));
