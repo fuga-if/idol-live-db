@@ -4,7 +4,7 @@
 //! (`imas-live-api/src/routes/gacha.ts`)。ここはその結果を **どう見せるか** だけを決める:
 //!
 //! - 当たる候補の数 (サーバーの `pickCards` と同じ絞り方を手元のマスタで数える)
-//! - 値段のボタン (すべて 20pt・ブランドを選ぶ 30pt・はじめの 1 回は 0pt)
+//! - 値段のボタン (ALL 20pt・ブランドを選ぶ 30pt・ALL の 10 連は 1 日 1 回 無料)
 //! - 値段と出る割合・ポイントがつくことの表
 //! - 演出の時間割と光の色は [`crate::domain::gacha_show`]
 //! - 集めた称号の並べ方
@@ -94,6 +94,19 @@ pub enum GachaItemKind {
 }
 
 impl GachaItemKind {
+    /// 画面に並べる順。
+    pub const ALL: [GachaItemKind; 4] = [Self::Song, Self::Idol, Self::Unit, Self::Event];
+
+    /// 「曲」「アイドル」「ユニット」「公演」
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Song => tr("曲"),
+            Self::Idol => tr("アイドル"),
+            Self::Unit => tr("ユニット"),
+            Self::Event => tr("公演"),
+        }
+    }
+
     pub fn parse(s: &str) -> Option<Self> {
         match s {
             "song" => Some(Self::Song),
@@ -101,6 +114,16 @@ impl GachaItemKind {
             "unit" => Some(Self::Unit),
             "event" => Some(Self::Event),
             _ => None,
+        }
+    }
+
+    /// サーバーの文字列。
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Song => "song",
+            Self::Idol => "idol",
+            Self::Unit => "unit",
+            Self::Event => "event",
         }
     }
 
@@ -130,51 +153,20 @@ pub struct GachaPoolCount {
 }
 
 /// 曲として出るもの (サーバーの `ORIGINAL_SONG`: Ver.・Remix・REM@STER を除く)。
-fn is_original_title(title: &str) -> bool {
+pub(crate) fn is_original_title(title: &str) -> bool {
     !(title.contains("Ver.") || title.contains("Remix") || title.contains("REM@STER"))
 }
 
 /// アイドルの id の頭 (`ml_xxx` → `ml`)。サーバーは id の頭でブランドを見る。
-fn idol_brand_prefix(id: &str) -> &str {
+pub(crate) fn idol_brand_prefix(id: &str) -> &str {
     id.split_once('_').map(|(head, _)| head).unwrap_or("")
 }
 
-/// 当たる候補を数える。`brand` は None なら「すべて」。
-///
-/// サーバーの `pickCards` と同じ絞り方 (曲は Ver.・Remix・REM@STER を除く、アイドルは選べるブランドの
-/// id の頭のもの、ユニットは曲のあるもの、ライブは「〜出演部分」を除く)。
+/// 当たる候補を数える。`brand` は None なら ALL。絞り方は [`crate::domain::gacha_collection`]。
 pub fn pool_count(snap: &Snapshot, brand: Option<&str>) -> GachaPoolCount {
-    let brand = brand.filter(|b| !b.is_empty());
-    let brand_ok = |b: Option<&str>| match brand {
-        Some(want) => b == Some(want),
-        None => true,
-    };
-    let songs = snap
-        .songs
-        .iter()
-        .filter(|s| is_original_title(&s.title) && brand_ok(s.brand_id.as_deref()))
-        .count() as u32;
-    let idols = snap
-        .idols
-        .iter()
-        .filter(|i| {
-            let head = idol_brand_prefix(&i.id);
-            GACHA_BRANDS.contains(&head) && brand.is_none_or(|b| head == b)
-        })
-        .count() as u32;
-    let units = snap
-        .units
-        .iter()
-        .enumerate()
-        .filter(|(ui, u)| {
-            snap.songs_by_unit.get(*ui).is_some_and(|s| !s.is_empty()) && brand_ok(Some(u.brand_id.as_str()))
-        })
-        .count() as u32;
-    let events = snap
-        .events
-        .iter()
-        .filter(|e| !e.name.contains("出演部分") && brand_ok(e.brand_id.as_deref()))
-        .count() as u32;
+    let n = |kind| crate::domain::gacha_collection::pool_indexes(snap, brand, kind).len() as u32;
+    let (songs, idols, units, events) =
+        (n(GachaItemKind::Song), n(GachaItemKind::Idol), n(GachaItemKind::Unit), n(GachaItemKind::Event));
     GachaPoolCount { songs, idols, units, events, total: songs + idols + units + events }
 }
 
@@ -242,41 +234,47 @@ impl Default for GachaCost {
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct GachaDrawButton {
     pub count: u32,
-    /// 「1回引く」「10回引く」
+    /// 「1回引く」「10連引く」
     pub title: String,
-    /// 「20pt」。はじめの 1 回は「0pt」。
+    /// 「20pt」。無料のときは「今日は無料」。
     pub price_label: String,
-    /// 添え書き (10 回の「SR以上が1つ入る」)。
-    pub note: Option<String>,
     pub price: u32,
     /// 持っている pt で引けるか。
     pub affordable: bool,
 }
 
-/// 引く値段。はじめの 1 回 (単発) は 0pt。
-pub fn draw_price(cost: GachaCost, brand_selected: bool, count: u32, first_draw_free: bool) -> u32 {
-    if first_draw_free && count == 1 {
+/// 引く値段。ALL の 10 連は 1 日 1 回 無料 (`daily_free` は今日まだ使っていないか)。
+pub fn draw_price(cost: GachaCost, brand_selected: bool, count: u32, daily_free: bool) -> u32 {
+    if daily_free && count == 10 && !brand_selected {
         return 0;
     }
     count * if brand_selected { cost.brand } else { cost.all }
 }
 
-/// 1 回引く・10 回引くのボタン。
-pub fn draw_buttons(cost: GachaCost, brand_selected: bool, first_draw_free: bool, balance: u32) -> Vec<GachaDrawButton> {
+/// 1 回引く・10 連引くのボタン。
+pub fn draw_buttons(cost: GachaCost, brand_selected: bool, daily_free: bool, balance: u32) -> Vec<GachaDrawButton> {
     [1u32, 10]
         .into_iter()
         .map(|count| {
-            let price = draw_price(cost, brand_selected, count, first_draw_free);
+            let price = draw_price(cost, brand_selected, count, daily_free);
             GachaDrawButton {
                 count,
-                title: trf("{count}回引く", &[("count", &count)]),
-                price_label: format!("{price}pt"),
-                note: (count == 10).then(|| tr("SR以上が1つ入る").to_string()),
+                title: if count == 10 { tr("10連引く").into() } else { trf("{count}回引く", &[("count", &count)]) },
+                price_label: if price == 0 { tr("今日は無料").into() } else { format!("{price}pt") },
                 price,
                 affordable: balance >= price,
             }
         })
         .collect()
+}
+
+/// 引くボタンの上の一言。`complete` は、そのガチャの称号をひと通り集めたか。
+pub fn draw_note(complete: bool) -> String {
+    if complete {
+        tr("10連で SR以上が1つ入る").into()
+    } else {
+        tr("10連で SR以上が1つ、持っていない称号が3つ入る").into()
+    }
 }
 
 /// 足りないときの一言。
@@ -298,31 +296,72 @@ pub struct GachaRateRow {
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct GachaKindRateRow {
     pub label: String,
+    /// 「1つあたり 0.13%」。候補の数が分からないときは None。
+    pub each: Option<String>,
     pub rate: String,
 }
 
 /// 値段と出る割合シートの中身。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct GachaRatesSheet {
+    /// 値段の下の一言 (毎日の無料)。
+    pub price_note: String,
+    /// UR から。
     pub rarities: Vec<GachaRateRow>,
+    pub rarity_note: String,
     pub kinds: Vec<GachaKindRateRow>,
-    pub footnote: String,
+    /// もう一度出たら。
+    pub repeats: Vec<String>,
+}
+
+/// 1 つあたりの割合。小さいものは桁を増やす (0.13%・0.025%)。
+fn each_rate(percent: u32, n: u32) -> String {
+    let v = f64::from(percent) / f64::from(n);
+    if v >= 0.1 {
+        format!("{v:.2}%")
+    } else {
+        format!("{v:.3}%")
+    }
 }
 
 /// 値段と出る割合 (サーバーの `RARITY_PER_MILLE` / `KIND_WEIGHTS` と同じ値)。
-pub fn rates_sheet() -> GachaRatesSheet {
+///
+/// `pool` はそのガチャの候補の数。候補が無い種類は出ないので行を出さず、その分は曲に足す
+/// (サーバーも、足りない種類を曲で埋める)。
+pub fn rates_sheet(pool: Option<&GachaPoolCount>) -> GachaRatesSheet {
     let r = |rarity, note: &str, rate: &str| GachaRateRow { rarity, note: note.into(), rate: rate.into() };
-    let k = |label: &str, rate: &str| GachaKindRateRow { label: label.into(), rate: rate.into() };
+    let all = [
+        (tr("曲"), 60u32, pool.map(|p| p.songs)),
+        (tr("アイドル"), 20, pool.map(|p| p.idols)),
+        (tr("ユニット"), 10, pool.map(|p| p.units)),
+        (tr("公演"), 10, pool.map(|p| p.events)),
+    ];
+    let missing: u32 = all.iter().skip(1).filter(|k| k.2 == Some(0)).map(|k| k.1).sum();
+    let kinds = all
+        .iter()
+        .enumerate()
+        .filter(|(_, k)| k.2 != Some(0))
+        .map(|(i, &(label, weight, n))| {
+            let rate = if i == 0 { weight + missing } else { weight };
+            GachaKindRateRow {
+                label: label.into(),
+                each: n.map(|n| trf("1つあたり {rate}", &[("rate", &each_rate(rate, n))])),
+                rate: format!("{rate}%"),
+            }
+        })
+        .collect();
     GachaRatesSheet {
+        price_note: tr("ALLの10連は毎日1回無料。0時に戻る。").into(),
         rarities: vec![
-            r(GachaRarity::N, tr("紙"), "50%"),
-            r(GachaRarity::R, tr("銀の箔"), "30%"),
-            r(GachaRarity::Sr, tr("金の箔"), "15%"),
-            r(GachaRarity::Ssr, tr("ホロの箔"), "4.5%"),
             r(GachaRarity::Ur, tr("黒い紙に金の箔"), "0.5%"),
+            r(GachaRarity::Ssr, tr("ホロの箔"), "4.5%"),
+            r(GachaRarity::Sr, tr("金の箔"), "15%"),
+            r(GachaRarity::R, tr("銀の箔"), "30%"),
+            r(GachaRarity::N, tr("紙"), "50%"),
         ],
-        kinds: vec![k(tr("曲"), "60%"), k(tr("アイドル"), "20%"), k(tr("ユニット"), "10%"), k(tr("公演"), "10%")],
-        footnote: tr("10回引くとSR以上が1つ入る。").into(),
+        rarity_note: tr("10連で SR以上が1つ、持っていない称号が3つ入る。").into(),
+        kinds,
+        repeats: vec![tr("レア度が1つ上がる").into(), tr("URなら、好きなSSRを1つ選べる").into()],
     }
 }
 
@@ -481,9 +520,16 @@ pub fn title_groups(titles: &[GachaTitleInput], worn: Option<&GachaWornInput>) -
         .collect()
 }
 
-/// 結果の札の右肩 (2 枚目以降なら「2枚目」)。
-pub fn dup_badge(count: u32) -> Option<String> {
-    (count > 1).then(|| trf("{n}枚目", &[("n", &count)]))
+/// 結果の札の右肩。もう一度出て上がったら「R→SR」、もう一度出た UR は「SSRを選べる」。
+/// `promoted_from` が無い前の応答では、2 枚目以降なら「2枚目」。
+pub fn repeat_badge(rarity: &str, promoted_from: Option<&str>, has_pick: bool, count: u32) -> Option<String> {
+    if has_pick {
+        return Some(tr("SSRを選べる").into());
+    }
+    match (promoted_from.and_then(GachaRarity::parse), GachaRarity::parse(rarity)) {
+        (Some(from), Some(to)) if from < to => Some(format!("{}→{}", from.label(), to.label())),
+        _ => (count > 1).then(|| trf("{n}枚目", &[("n", &count)])),
+    }
 }
 
 /// 持っている称号の数 (同じものを何枚引いても 1 つ)。
@@ -497,18 +543,36 @@ mod tests {
     use crate::test_support::bundle_snapshot;
 
     #[test]
-    fn price_first_draw_is_free_only_for_single() {
+    fn only_the_daily_ten_of_all_is_free() {
         let c = GachaCost::default();
-        assert_eq!(draw_price(c, false, 1, true), 0);
-        assert_eq!(draw_price(c, false, 10, true), 200);
+        assert_eq!(draw_price(c, false, 10, true), 0);
+        assert_eq!(draw_price(c, false, 1, true), 20);
+        assert_eq!(draw_price(c, false, 10, false), 200);
+        assert_eq!(draw_price(c, true, 10, true), 300);
         assert_eq!(draw_price(c, true, 1, false), 30);
-        assert_eq!(draw_price(c, true, 10, false), 300);
-        let b = draw_buttons(c, false, false, 199);
-        assert_eq!(b[0].price_label, "20pt");
-        assert!(b[0].affordable);
-        assert_eq!(b[1].price_label, "200pt");
-        assert!(!b[1].affordable);
-        assert_eq!(b[1].note.as_deref(), Some("SR以上が1つ入る"));
+        let b = draw_buttons(c, false, true, 0);
+        assert_eq!((b[0].title.as_str(), b[0].price_label.as_str(), b[0].affordable), ("1回引く", "20pt", false));
+        assert_eq!((b[1].title.as_str(), b[1].price_label.as_str(), b[1].affordable), ("10連引く", "今日は無料", true));
+    }
+
+    #[test]
+    fn rates_show_each_and_skip_missing_kinds() {
+        let pool = GachaPoolCount { songs: 459, idols: 39, units: 72, events: 127, total: 697 };
+        let s = rates_sheet(Some(&pool));
+        assert_eq!(s.rarities[0].rarity, GachaRarity::Ur);
+        assert_eq!(s.kinds[0].each.as_deref(), Some("1つあたり 0.13%"));
+        assert_eq!(s.kinds[3].each.as_deref(), Some("1つあたり 0.079%"));
+        let s = rates_sheet(Some(&GachaPoolCount { songs: 19, idols: 1, units: 0, events: 2, total: 22 }));
+        assert_eq!(s.kinds.iter().map(|k| k.rate.as_str()).collect::<Vec<_>>(), vec!["70%", "20%", "10%"]);
+        assert_eq!(rates_sheet(None).kinds[0].each, None);
+    }
+
+    #[test]
+    fn badge_tells_what_the_repeat_did() {
+        assert_eq!(repeat_badge("SR", Some("R"), false, 2).as_deref(), Some("R→SR"));
+        assert_eq!(repeat_badge("UR", None, true, 3).as_deref(), Some("SSRを選べる"));
+        assert_eq!(repeat_badge("N", None, false, 1), None);
+        assert_eq!(repeat_badge("N", None, false, 2).as_deref(), Some("2枚目"));
     }
 
     #[test]
