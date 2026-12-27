@@ -42,10 +42,11 @@ final class GachaTitlesUITests: XCTestCase {
         e.tap()
     }
 
-    private func launch() {
+    private func launch(demo: String? = nil) {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launchEnvironment = ["SCREENSHOT_MODE": "1", "ME_PREVIEW": "photo", "GACHA_FILL": "used"]
+        if let demo { app.launchEnvironment["GACHA_DEMO"] = demo; app.launchEnvironment["GACHA_DEMO_STEP"] = "result" }
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 60)
         Thread.sleep(forTimeInterval: 8)
@@ -81,6 +82,13 @@ final class GachaTitlesUITests: XCTestCase {
         for l in ["出る称号を見る", "好きなSSRを選ぶ", "値段と出る割合", "集めた称号", "1回", "10連"] {
             print("GEOM[row \(l)] \(rows(l).prefix(4).map { "\($0.frame) \($0.isHittable)" })")
         }
+        // 1 回と 10 連が 1 : 1.4 の幅で並ぶ。
+        if let one = rows("1回").first, let ten = rows("10連").first {
+            XCTAssertTrue(one.isHittable && ten.isHittable, "引くボタンが押せない")
+            XCTAssertEqual(ten.frame.width / max(1, one.frame.width), 1.4, accuracy: 0.05, "\(one.frame) \(ten.frame)")
+            XCTAssertEqual(one.frame.height, ten.frame.height, accuracy: 0.5)
+            XCTAssertLessThanOrEqual(ten.frame.maxX, app.windows.firstMatch.frame.width)
+        } else { XCTFail("引くボタンが 2 つ無い") }
         for (l, inside) in [("好きなSSRを選ぶ", "好きなSSRを選ぶ"), ("値段と出る割合", "ブランド"), ("出る称号を見る", "まだ"), ("集めた称号", "集めた称号")] {
             if !rows(l).contains(where: \.isHittable) { app.swipeUp(); Thread.sleep(forTimeInterval: 1); print("GEOM[row \(l) 送った] \(rows(l).prefix(4).map { "\($0.frame) \($0.isHittable)" })") }
             guard let b = rows(l).first(where: \.isHittable) else { XCTFail("\(l) が押せない"); continue }
@@ -91,6 +99,19 @@ final class GachaTitlesUITests: XCTestCase {
             if let c = rows("閉じる").first(where: \.isHittable) { c.tap() } else { app.navigationBars.buttons.firstMatch.tap() }
             Thread.sleep(forTimeInterval: 2)
             XCTAssertFalse(rows("値段と出る割合").isEmpty, "\(l) から戻れない")
+        }
+    }
+
+    /// 結果の画面の「もう1回」「もう10連」も、幅が残っていて押せる。
+    func testResultButtons() {
+        for (demo, label) in [("song", "もう1回"), ("ten", "もう10連")] {
+            launch(demo: demo)
+            rows("称号ガチャ").first(where: \.isHittable)?.tap()
+            shot("22 gacha result \(demo)", wait: 12)
+            let all = rows(label)
+            print("GEOM[row \(label)] \(all.map { "\($0.frame) \($0.isHittable)" })")
+            XCTAssertTrue(all.contains { $0.isHittable && $0.frame.width > 100 }, "\(label) が押せない")
+            app.terminate()
         }
     }
 }
