@@ -631,22 +631,19 @@ object L10nCatalogKeys {
         L10nCatalogSample("design.forecast.vote", "design_forecast_vote", listOf("ja", "ko"), "", { L10n.Design.forecastVote }, mapOf("ja" to "予想する", "ko" to "예상하기")),
         L10nCatalogSample("design.forecast.voted", "design_forecast_voted", listOf("ja", "ko"), "", { L10n.Design.forecastVoted }, mapOf("ja" to "予想した", "ko" to "예상함")),
         L10nCatalogSample("design.gacha.again", "design_gacha_again", listOf("ja", "ko"), "", { L10n.Design.gachaAgain }, mapOf("ja" to "もう1回", "ko" to "한 번 더")),
-        L10nCatalogSample("design.gacha.again_count", "design_gacha_again_count", listOf("ja", "ko"), "count=1", { L10n.Design.gachaAgainCount(count = 1) }, mapOf("ja" to "もう1回", "ko" to "1번 더")),
-        L10nCatalogSample("design.gacha.again_count", "design_gacha_again_count", listOf("ja", "ko"), "count=3", { L10n.Design.gachaAgainCount(count = 3) }, mapOf("ja" to "もう3回", "ko" to "3번 더")),
-        L10nCatalogSample("design.gacha.again_count", "design_gacha_again_count", listOf("ja", "ko"), "count=1234", { L10n.Design.gachaAgainCount(count = 1234) }, mapOf("ja" to "もう1,234回", "ko" to "1,234번 더")),
-        L10nCatalogSample("design.gacha.balance", "design_gacha_balance", listOf("ja", "ko"), "", { L10n.Design.gachaBalance }, mapOf("ja" to "持っている", "ko" to "보유")),
+        L10nCatalogSample("design.gacha.again_count", "design_gacha_again_count", listOf("ja", "ko"), "count=1", { L10n.Design.gachaAgainCount(count = 1) }, mapOf("ja" to "もう1連", "ko" to "1연차 더")),
+        L10nCatalogSample("design.gacha.again_count", "design_gacha_again_count", listOf("ja", "ko"), "count=3", { L10n.Design.gachaAgainCount(count = 3) }, mapOf("ja" to "もう3連", "ko" to "3연차 더")),
+        L10nCatalogSample("design.gacha.again_count", "design_gacha_again_count", listOf("ja", "ko"), "count=1234", { L10n.Design.gachaAgainCount(count = 1234) }, mapOf("ja" to "もう1,234連", "ko" to "1,234연차 더")),
         L10nCatalogSample("design.gacha.row.a11y", "design_gacha_row_a11y", listOf("ja", "ko"), "title=かな カナ1, rarity=かな カナ2", { L10n.Design.gachaRowA11y(title = "かな カナ1", rarity = "かな カナ2") }, mapOf("ja" to "かな カナ1 かな カナ2", "ko" to "かな カナ1 かな カナ2")),
-        L10nCatalogSample("design.gacha.titles", "design_gacha_titles", listOf("ja", "ko"), "", { L10n.Design.gachaTitles }, mapOf("ja" to "称号", "ko" to "칭호")),
-        L10nCatalogSample("design.gacha.today", "design_gacha_today", listOf("ja", "ko"), "", { L10n.Design.gachaToday }, mapOf("ja" to "今日", "ko" to "오늘")),
         L10nCatalogSample("design.gacha.wear", "design_gacha_wear", listOf("ja", "ko"), "", { L10n.Design.gachaWear }, mapOf("ja" to "名刺に付ける", "ko" to "명함에 달기")),
         L10nCatalogSample("design.gacha.worn", "design_gacha_worn", listOf("ja", "ko"), "", { L10n.Design.gachaWorn }, mapOf("ja" to "名刺", "ko" to "명함")),
         L10nCatalogSample("design.gacha.worn_row.a11y", "design_gacha_worn_row_a11y", listOf("ja", "ko"), "title=かな カナ1, rarity=かな カナ2", { L10n.Design.gachaWornRowA11y(title = "かな カナ1", rarity = "かな カナ2") }, mapOf("ja" to "かな カナ1 かな カナ2 名刺に付けている", "ko" to "かな カナ1 かな カナ2 명함에 달려 있음")),
-    )
-
-    private fun design1(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("design.good.off.a11y", "design_good_off_a11y", listOf("ja", "ko"), "", { L10n.Design.goodOffA11y }, mapOf("ja" to "Good を取り消す", "ko" to "Good 취소")),
         L10nCatalogSample("design.good.on.a11y", "design_good_on_a11y", listOf("ja", "ko"), "", { L10n.Design.goodOnA11y }, mapOf("ja" to "この曲が良かった", "ko" to "이 곡이 좋았어요")),
         L10nCatalogSample("design.guess.answer_is", "design_guess_answer_is", listOf("ja", "ko"), "", { L10n.Design.guessAnswerIs }, mapOf("ja" to "答えの曲は…", "ko" to "정답 곡은…")),
+    )
+
+    private fun design1(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("design.guess.answered", "design_guess_answered", listOf("ja", "ko"), "count=1", { L10n.Design.guessAnswered(count = 1) }, mapOf("ja" to "1 曲答えました", "ko" to "1곡 답했어요")),
         L10nCatalogSample("design.guess.answered", "design_guess_answered", listOf("ja", "ko"), "count=3", { L10n.Design.guessAnswered(count = 3) }, mapOf("ja" to "3 曲答えました", "ko" to "3곡 답했어요")),
         L10nCatalogSample("design.guess.answered", "design_guess_answered", listOf("ja", "ko"), "count=1234", { L10n.Design.guessAnswered(count = 1234) }, mapOf("ja" to "1,234 曲答えました", "ko" to "1,234곡 답했어요")),
@@ -744,12 +741,12 @@ object L10nCatalogKeys {
         L10nCatalogSample("design.playing", "design_playing", listOf("ja", "ko"), "", { L10n.Design.playing }, mapOf("ja" to "再生中", "ko" to "재생 중")),
         L10nCatalogSample("design.podium.a11y", "design_podium_a11y", listOf("ja", "ko"), "rank=2026, title=かな カナ2", { L10n.Design.podiumA11y(rank = 2026, title = "かな カナ2") }, mapOf("ja" to "2026位 かな カナ2", "ko" to "2026위 かな カナ2")),
         L10nCatalogSample("design.poll.add_candidate", "design_poll_add_candidate", listOf("ja", "ko"), "", { L10n.Design.pollAddCandidate }, mapOf("ja" to "候補を足す", "ko" to "후보 추가")),
-    )
-
-    private fun design2(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("design.poll.subject_open.a11y", "design_poll_subject_open_a11y", listOf("ja", "ko"), "imprint=かな カナ1, name=かな カナ2", { L10n.Design.pollSubjectOpenA11y(imprint = "かな カナ1", name = "かな カナ2") }, mapOf("ja" to "かな カナ1 かな カナ2。主役の詳細を開きます", "ko" to "かな カナ1 かな カナ2. 주인공의 상세 화면을 열어요")),
         L10nCatalogSample("design.poll_rank.a11y", "design_poll_rank_a11y", listOf("ja", "ko"), "title=かな カナ1, rank=かな カナ2", { L10n.Design.pollRankA11y(title = "かな カナ1", rank = "かな カナ2") }, mapOf("ja" to "かな カナ1 でかな カナ2", "ko" to "かな カナ1에서 かな カナ2")),
         L10nCatalogSample("design.poll_rank.place", "design_poll_rank_place", listOf("ja", "ko"), "rank=2026", { L10n.Design.pollRankPlace(rank = 2026) }, mapOf("ja" to "第2026位", "ko" to "2026위")),
+    )
+
+    private fun design2(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("design.poll_rank.winner", "design_poll_rank_winner", listOf("ja", "ko"), "", { L10n.Design.pollRankWinner }, mapOf("ja" to "優勝", "ko" to "우승")),
         L10nCatalogSample("design.prefecture_map.a11y", "design_prefecture_map_a11y", listOf("ja", "ko"), "number=2026", { L10n.Design.prefectureMapA11y(number = 2026) }, mapOf("ja" to "行った都道府県の地図 2026 都道府県", "ko" to "다녀온 도도부현 지도, 2026곳")),
         L10nCatalogSample("design.preview.label", "design_preview_label", listOf("ja", "ko"), "", { L10n.Design.previewLabel }, mapOf("ja" to "試聴", "ko" to "미리 듣기")),
@@ -1192,8 +1189,8 @@ object L10nCatalogKeys {
         L10nCatalogSample("gacha.entry.free", "gacha_entry_free", listOf("ja", "ko"), "", { L10n.Gacha.entryFree }, mapOf("ja" to "毎日10連無料！", "ko" to "매일 10연차 무료!")),
         L10nCatalogSample("gacha.error.all_ur", "gacha_error_all_ur", listOf("ja", "ko"), "", { L10n.Gacha.errorAllUr }, mapOf("ja" to "このガチャは全部URになりました", "ko" to "이 가챠는 전부 UR이 됐어요")),
         L10nCatalogSample("gacha.error.draw", "gacha_error_draw", listOf("ja", "ko"), "", { L10n.Gacha.errorDraw }, mapOf("ja" to "引けませんでした。通信を確かめてもう一度どうぞ", "ko" to "뽑지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요")),
-        L10nCatalogSample("gacha.error.draw_title", "gacha_error_draw_title", listOf("ja", "ko"), "", { L10n.Gacha.errorDrawTitle }, mapOf("ja" to "引けませんでした", "ko" to "뽑지 못했어요")),
         L10nCatalogSample("gacha.error.pick", "gacha_error_pick", listOf("ja", "ko"), "", { L10n.Gacha.errorPick }, mapOf("ja" to "もらえませんでした。通信を確かめてもう一度どうぞ", "ko" to "받지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요")),
+        L10nCatalogSample("gacha.error.title", "gacha_error_title", listOf("ja", "ko"), "", { L10n.Gacha.errorTitle }, mapOf("ja" to "うまくいきませんでした", "ko" to "문제가 생겼어요")),
         L10nCatalogSample("gacha.error.wear", "gacha_error_wear", listOf("ja", "ko"), "", { L10n.Gacha.errorWear }, mapOf("ja" to "名刺に付けられませんでした", "ko" to "명함에 달지 못했어요")),
         L10nCatalogSample("gacha.error.wear_title", "gacha_error_wear_title", listOf("ja", "ko"), "", { L10n.Gacha.errorWearTitle }, mapOf("ja" to "付けられませんでした", "ko" to "달지 못했어요")),
         L10nCatalogSample("gacha.pick.again", "gacha_pick_again", listOf("ja", "ko"), "title=かな カナ1", { L10n.Gacha.pickAgain(title = "かな カナ1") }, mapOf("ja" to "かな カナ1 がもう一度出た", "ko" to "かな カナ1, 또 나왔어요")),

@@ -73,12 +73,14 @@ import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.AudioPreviewManager
 import com.fugaif.imaslivedb.player.GachaSoundPlayer
 import com.fugaif.imaslivedb.ui.designsystem.GachaStageSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaArt
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaBoard
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaBoardSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaCueText
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaDrawButtons
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaPreviewBar
+import com.fugaif.imaslivedb.ui.designsystem.ImasGachaRankUp
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaResultBar
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaResultRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasGachaSurface
@@ -101,9 +103,10 @@ import uniffi.imas_core.GachaEffectInput
 import uniffi.imas_core.GachaRarity
 import uniffi.imas_core.GachaShowScript
 import uniffi.imas_core.GachaTapAction
-import uniffi.imas_core.gachaDupBadge
 import uniffi.imas_core.gachaKindTag
+import uniffi.imas_core.gachaParseRarity
 import uniffi.imas_core.gachaRarityLabel
+import uniffi.imas_core.gachaRepeatBadge
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -323,6 +326,8 @@ fun GachaShow(
     val module = remember(context) { AppModule.from(context) }
     val repo = module.gachaRepository
     val worn by repo.worn.collectAsState()
+    val picks by repo.picks.collectAsState()
+    var showsPick by remember { mutableStateOf(false) }
     FillWholeScreen()
     val scope = rememberCoroutineScope()
     val state = remember(result) {
@@ -361,7 +366,8 @@ fun GachaShow(
         return ImasGachaTicketModel(
             rarity = state.plan.cards[i].rarity, kindTag = gachaKindTag(item.kind), title = item.title,
             detail = details[i] ?: item.brand, color = item.color, isNew = item.isNew,
-            dupBadge = gachaDupBadge(item.count.coerceAtLeast(0).toUInt()), art = arts[i] ?: fallbackArt(item)
+            dupBadge = gachaRepeatBadge(item.rarity, item.promotedFrom, item.pickId != null, item.count.coerceAtLeast(0).toUInt()),
+            art = arts[i] ?: fallbackArt(item)
         )
     }
 
@@ -425,6 +431,20 @@ fun GachaShow(
                         model(i), if (isUp) b.rarity else b.low ?: b.rarity, (ms - b.nameMs.toFloat()) / 250, pop(b, ms),
                         gachaEase((ms - (if (i == 0) 250 else 100)) / 100), 0f, false, stage
                     )
+                    // もう一度出て上がった札は、上がった瞬間に「昇格」を上へ出す。
+                    val from = items[i].promotedFrom?.let(::gachaParseRarity)
+                    val up = b.upMs?.toFloat()
+                    if (!stage.isShort && from != null && up != null && ms > up) {
+                        val u = gachaEase((ms - up) / 180)
+                        ImasGachaRankUp(
+                            from, b.rarity,
+                            Modifier.align(Alignment.TopCenter).padding(top = with(density) { stage.y(140f).toDp() }).graphicsLayer {
+                                alpha = u
+                                val k = if (state.reduceMotion) 1f else 1.25f - 0.25f * u
+                                scaleX = k; scaleY = k
+                            }
+                        )
+                    }
                 }
                 TapArea("${gachaRarityLabel(state.plan.cards[i].rarity)} ${items[i].title}") { state.tap() }
                 Header(
@@ -505,6 +525,10 @@ fun GachaShow(
                         Modifier.fillMaxWidth().background(QS.bg).padding(start = GachaStageSize.side, end = GachaStageSize.side, top = DS.Space.gapLoose, bottom = bottomInset.coerceAtLeast(DS.Space.gapLoose)),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
                     ) {
+                        // UR がもう一度出た分。選ぶ前に閉じても、ガチャの画面から選べる。
+                        if (items.any { i -> picks.any { it.id == i.pickId } }) {
+                            QuizStagePrimaryButton(L10n.Gacha.pickTitle.text(), Modifier.fillMaxWidth()) { showsPick = true }
+                        }
                         val again = repo.drawButtons(brandSelected).firstOrNull { it.count.toInt() == items.size }
                         Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                             if (state.isSingle && again != null) {
@@ -529,6 +553,7 @@ fun GachaShow(
             }
         }
     }
+    if (showsPick) ImasFullScreenDialog(onDismissRequest = { showsPick = false }) { GachaPickScreen(onClose = { showsPick = false }) }
 }
 
 /** ダイアログの窓を、時計の帯と下の帯の裏まで広げる (会場を画面の端まで描く)。帯の記号は暗い絵に合わせて明るくする。 */

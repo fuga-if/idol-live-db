@@ -118,16 +118,6 @@
       "note": "称号ガチャ",
       "zh-Hans": "未能抽取。请检查网络后再试一次"
     },
-    "error.draw_title": {
-      "en": "Couldn't draw",
-      "ja": "引けませんでした",
-      "ko": "뽑지 못했어요",
-      "note": "ガチャを引けなかったときの見出し",
-      "platforms": [
-        "android"
-      ],
-      "zh-Hans": "未能抽取"
-    },
     "error.pick": {
       "en": "Couldn't get it. Check your connection and try again",
       "ja": "もらえませんでした。通信を確かめてもう一度どうぞ",
@@ -140,9 +130,6 @@
       "ja": "うまくいきませんでした",
       "ko": "문제가 생겼어요",
       "note": "称号ガチャ",
-      "platforms": [
-        "ios"
-      ],
       "zh-Hans": "出了点问题"
     },
     "error.wear": {

@@ -32,10 +32,10 @@ object L10nGacha {
     val errorAllUr: DisplayText get() = DisplayText.Res(R.string.gacha_error_all_ur)
     /** 引けませんでした。通信を確かめてもう一度どうぞ — 称号ガチャ */
     val errorDraw: DisplayText get() = DisplayText.Res(R.string.gacha_error_draw)
-    /** 引けませんでした — ガチャを引けなかったときの見出し */
-    val errorDrawTitle: DisplayText get() = DisplayText.Res(R.string.gacha_error_draw_title)
     /** もらえませんでした。通信を確かめてもう一度どうぞ — 好きなSSRを選んで、通信に失敗したとき */
     val errorPick: DisplayText get() = DisplayText.Res(R.string.gacha_error_pick)
+    /** うまくいきませんでした — 称号ガチャ */
+    val errorTitle: DisplayText get() = DisplayText.Res(R.string.gacha_error_title)
     /** 名刺に付けられませんでした — 称号ガチャ */
     val errorWear: DisplayText get() = DisplayText.Res(R.string.gacha_error_wear)
     /** 付けられませんでした — 称号を名刺に付けられなかったときの見出し */

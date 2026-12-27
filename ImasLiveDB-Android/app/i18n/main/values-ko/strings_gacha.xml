@@ -14,8 +14,8 @@
     <string name="gacha_entry_free">매일 10연차 무료!</string>
     <string name="gacha_error_all_ur">이 가챠는 전부 UR이 됐어요</string>
     <string name="gacha_error_draw">뽑지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요</string>
-    <string name="gacha_error_draw_title">뽑지 못했어요</string>
     <string name="gacha_error_pick">받지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요</string>
+    <string name="gacha_error_title">문제가 생겼어요</string>
     <string name="gacha_error_wear">명함에 달지 못했어요</string>
     <string name="gacha_error_wear_title">달지 못했어요</string>
     <string name="gacha_pick_again">%1$s, 또 나왔어요</string>

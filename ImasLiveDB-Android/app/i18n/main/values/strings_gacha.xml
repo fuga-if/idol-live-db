@@ -27,10 +27,10 @@
     <string name="gacha_error_all_ur">このガチャは全部URになりました</string>
     <!-- gacha.error.draw: 称号ガチャ -->
     <string name="gacha_error_draw">引けませんでした。通信を確かめてもう一度どうぞ</string>
-    <!-- gacha.error.draw_title: ガチャを引けなかったときの見出し -->
-    <string name="gacha_error_draw_title">引けませんでした</string>
     <!-- gacha.error.pick: 好きなSSRを選んで、通信に失敗したとき -->
     <string name="gacha_error_pick">もらえませんでした。通信を確かめてもう一度どうぞ</string>
+    <!-- gacha.error.title: 称号ガチャ -->
+    <string name="gacha_error_title">うまくいきませんでした</string>
     <!-- gacha.error.wear: 称号ガチャ -->
     <string name="gacha_error_wear">名刺に付けられませんでした</string>
     <!-- gacha.error.wear_title: 称号を名刺に付けられなかったときの見出し -->

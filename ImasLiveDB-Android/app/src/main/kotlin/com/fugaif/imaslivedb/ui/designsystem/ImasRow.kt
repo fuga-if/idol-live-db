@@ -741,6 +741,8 @@ fun ImasNavRow(
     seed: String? = null,
     brand: String? = null,
     value: String? = null,
+    /** 値の色。目を引きたいとき (今日の無料など) だけ替える。 */
+    valueColor: Color = DS.ink2,
     isLoading: Boolean = false,
     showsChevron: Boolean = true,
     subtitleLineLimit: Int = 1,
@@ -759,7 +761,7 @@ fun ImasNavRow(
                     Text(
                         value,
                         style = ImasTextRole.VALUE.style,
-                        color = DS.ink2,
+                        color = valueColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 180.dp)

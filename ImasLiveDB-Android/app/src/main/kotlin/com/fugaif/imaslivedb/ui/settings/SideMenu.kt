@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HowToVote
 import androidx.compose.material.icons.filled.Search
@@ -42,7 +43,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.theme.DS
 
 /** 横メニューから開く画面 (iOS `SideMenuDestination`)。 */
-enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, HELP, POLLS, NOTES, PLAY, RECORDS, RESEARCH }
+enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, GACHA, HELP, POLLS, NOTES, PLAY, RECORDS, RESEARCH }
 
 /** 横メニューの開閉と、開く行き先 (アプリのルートが見て出す)。iOS `SideMenuState`。 */
 object SideMenuController {
@@ -107,14 +108,24 @@ fun ColumnScope.SideMenuContent() {
     // 右に薄く添える数 (担当の人数・参加ライブ数)。プロデュースと同じ集計。
     val produce: com.fugaif.imaslivedb.ui.produce.ProduceViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val records by produce.uiState.collectAsState()
+    val gachaRepo = remember { AppModule.from(context).gachaRepository }
+    val gacha by gachaRepo.points.collectAsState()
     // 開くたびに数え直す (メニューを開いている間だけここが画面にある)。
     androidx.compose.runtime.LaunchedEffect(Unit) { produce.refreshRecords() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (auth.isSignedIn) gachaRepo.refreshEntry() }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = DS.Space.gap)) {
         ImasNavRow(
             title = L10n.Mypage.oshiTitle.resolve(), icon = Icons.Outlined.FavoriteBorder, showsChevron = false,
             value = records.pickedIdols.size.takeIf { it > 0 }?.toString()
         ) { SideMenuController.go(SideMenuDestination.OSHI) }
         ImasNavRow(title = L10n.Mypage.menuCard.resolve(), icon = Icons.Filled.Badge, showsChevron = false) { SideMenuController.go(SideMenuDestination.PRODUCER_CARD) }
+        // 称号ガチャ。今日の無料が残っていれば右にそう書き、使った後は持っている pt。
+        val free = gacha?.dailyFree == true
+        ImasNavRow(
+            title = L10n.Gacha.title.resolve(), icon = Icons.Filled.ConfirmationNumber, showsChevron = false,
+            value = if (free) L10n.Gacha.entryFree.resolve() else gacha?.let { "${it.balance}pt" },
+            valueColor = if (free) DS.stamp else DS.ink2
+        ) { SideMenuController.go(SideMenuDestination.GACHA) }
         ImasRowDivider(inset = DS.Space.rowH)
         // お題は 1 行で一覧を直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
         ImasNavRow(title = L10n.Mypage.menuPolls.resolve(), icon = Icons.Filled.HowToVote, showsChevron = false) { SideMenuController.go(SideMenuDestination.POLLS) }
