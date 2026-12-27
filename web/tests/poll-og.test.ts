@@ -121,6 +121,14 @@ describe("リンクのカード (2:1)", () => {
 });
 
 describe("投稿に付ける縦長", () => {
+  it("同票は同じ順位で、次は飛ぶ (カードも同じ)", () => {
+    const entries = [37, 21, 7, 7, 6].map((votes, i) => ({ name: `曲${"あいうえお"[i]}`, color: null, votes }));
+    const ranks = (svg: string) => [...svg.matchAll(/text-anchor="end"[^>]*>([1-9])</g)].map((m) => m[1]);
+    // 右寄せの 1 桁の数は、順位と 1 桁の票数 (1 行ずつ、順位が先)。
+    expect(ranks(pollPostSvg(share({ entries })).svg)).toEqual(["2", "3", "7", "3", "7", "5", "6"]);
+    expect(ranks(pollCardSvg(share({ entries })))).toEqual(["2", "3", "7", "3", "7"]);
+  });
+
   it("1 位と 2〜6 位、高さは中身に合わせて 2:1〜3:4", () => {
     const many = pollPostSvg(share());
     expect(many.svg).toContain(">Sweet Memorys<");

@@ -10,6 +10,8 @@
 //
 // SVG の中では字の幅を測れないので、幅は LINE Seed JP の字幅を多めに見積もって決める (はみ出さない側)。
 
+import { competitionRanks } from "../src/lib/poll-view";
+
 export const POLL_FONT = "LINE Seed JP";
 
 export const CARD_W = 1200;
@@ -285,18 +287,20 @@ function leader(px: number, py: number, w: number, e: PollShareEntry, size: numb
   };
 }
 
-/** 2 位から下: 順位・名前・票数と細い棒。返り値は次の y。 */
-function others(px: number, py: number, w: number, list: PollShareEntry[], max: number, size: number, rowH: number): { svg: string; y: number } {
+/** 2 つ目から count 個: 順位 (同票は同じ)・名前・票数と細い棒。返り値は次の y。 */
+function others(px: number, py: number, w: number, entries: PollShareEntry[], count: number, size: number, rowH: number): { svg: string; y: number } {
+  const ranks = competitionRanks(entries.map((e) => e.votes));
+  const max = entries[0]!.votes;
   let svg = "";
   let y = py;
-  list.forEach((e, i) => {
+  entries.slice(1, 1 + count).forEach((e, i) => {
     const base = y + size;
     const v = votes(px + w, base, e.votes, size);
     const name = ellipsize(e.name, w - 46 - v.width - 20, size, "b");
     const by = base + 12;
     const bw = Math.max(10, ((w - 46) * e.votes) / Math.max(1, max));
     svg +=
-      text(px + 30, base, String(i + 2), size, "b", C.sub, "end") +
+      text(px + 30, base, String(ranks[i + 1]), size, "b", C.sub, "end") +
       v.svg +
       text(px + 46, base, name, size, "b", C.ink) +
       rect(px + 46, by, w - 46, 10, C.track, 5) +
@@ -356,9 +360,9 @@ export function pollCardSvg(p: PollShare): string {
     svg += text(rx, 200, EMPTY_NOTE, 30, "b", C.sub);
   } else {
     const first = leader(rx, 108, rw, p.entries[0]!, 46);
-    const rest = p.entries.slice(1, 4);
-    svg += first.svg + others(rx, 108 + first.h + 24, rw, rest, p.entries[0]!.votes, 30, 72).svg;
-    shown = 1 + rest.length;
+    const k = Math.min(p.entries.length - 1, 3);
+    svg += first.svg + others(rx, 108 + first.h + 24, rw, p.entries, k, 30, 72).svg;
+    shown = 1 + k;
   }
   svg += text(R, 576, footLabel(p, shown), 24, "b", C.sub, "end");
   return svg + "</svg>";
@@ -412,7 +416,7 @@ export function pollPostSvg(p: PollShare, logo?: string): { svg: string; height:
     body += first.svg;
     y += first.h + 26;
     const k = Math.max(0, Math.min(p.entries.length - 1, 5, Math.floor((1100 - y) / 78)));
-    const o = others(L, y, w, p.entries.slice(1, 1 + k), p.entries[0]!.votes, 32, 78);
+    const o = others(L, y, w, p.entries, k, 32, 78);
     body += o.svg;
     y = o.y;
     shown = 1 + k;
