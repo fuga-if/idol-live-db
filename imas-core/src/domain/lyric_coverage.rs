@@ -10,10 +10,10 @@
 //! - ブランドは表示順 (`sort_order`)。投稿できる曲が 0 のブランド (その他) は載せない。
 //! - [`lyric_song_ids`] は数えた「歌詞のある曲」そのものの一覧 (画面の数と一覧の行数を一致させる)。
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::domain::lyric_submission::submission_allowed;
-use crate::domain::snapshot::Snapshot;
+use crate::domain::snapshot::{Brand, Snapshot};
 
 /// ブランド 1 つの歌詞の投稿状況。
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
@@ -50,13 +50,18 @@ fn ratio(n: u32, d: u32) -> f64 {
 }
 
 /// 母数に入る曲か (派生曲・ブランド無し・投稿を受け付けない曲を除く)。数えるのも一覧もこれ 1 本。
-fn counted_brand(snap: &Snapshot, s: &crate::domain::snapshot::Song) -> Option<u32> {
+fn counted_brand(s: &crate::domain::snapshot::Song, rank: &HashMap<String, usize>) -> Option<usize> {
     if s.parent_song_id.is_some() {
         return None;
     }
     let brand_id = s.brand_id.as_deref()?;
-    let &brand = snap.brand_index_by_id.get(brand_id)?;
+    let &brand = rank.get(brand_id)?;
     submission_allowed(brand_id, s.song_type.as_deref(), s.singer_label.as_deref()).then_some(brand)
+}
+
+/// 数えるブランドと、その並びの番号 (合同曲は最後の「合同」)。
+fn brand_ranks(brands: &[Brand]) -> HashMap<String, usize> {
+    brands.iter().enumerate().map(|(i, b)| (b.id.clone(), i)).collect()
 }
 
 /// 歌詞が公開されている曲の id 一覧 (「歌詞の投稿状況」の数と同じ母集合)。
@@ -64,19 +69,16 @@ fn counted_brand(snap: &Snapshot, s: &crate::domain::snapshot::Song) -> Option<u
 /// `brand_id` を渡すとそのブランドだけ。並びはブランドの表示順 → 50 音 (title_kana、無ければ title)。
 pub fn lyric_song_ids(snap: &Snapshot, published_song_ids: &[String], brand_id: Option<&str>) -> Vec<String> {
     let published_ids: HashSet<&str> = published_song_ids.iter().map(String::as_str).collect();
-    let mut brand_rank = vec![u32::MAX; snap.brands.len()];
-    for (rank, &b) in snap.brand_order.iter().enumerate() {
-        brand_rank[b as usize] = rank as u32;
-    }
-    let mut hits: Vec<(u32, &str, &str)> = snap
+    let ranks = brand_ranks(&snap.song_brands());
+    let mut hits: Vec<(usize, &str, &str)> = snap
         .songs
         .iter()
         .filter(|s| published_ids.contains(s.id.as_str()))
         .filter(|s| brand_id.is_none_or(|b| s.brand_id.as_deref() == Some(b)))
         .filter_map(|s| {
-            let brand = counted_brand(snap, s)?;
+            let brand = counted_brand(s, &ranks)?;
             let key = s.title_kana.as_deref().unwrap_or(&s.title);
-            Some((brand_rank[brand as usize], key, s.id.as_str()))
+            Some((brand, key, s.id.as_str()))
         })
         .collect();
     hits.sort();
@@ -86,30 +88,30 @@ pub fn lyric_song_ids(snap: &Snapshot, published_song_ids: &[String], brand_id: 
 /// 歌詞の投稿状況を数える。`published_song_ids` はサーバが公開している曲の id (未知の id は無視する)。
 pub fn lyric_coverage(snap: &Snapshot, published_song_ids: &[String]) -> LyricCoverageRecord {
     let published_ids: HashSet<&str> = published_song_ids.iter().map(String::as_str).collect();
-    let mut eligible = vec![0u32; snap.brands.len()];
-    let mut published = vec![0u32; snap.brands.len()];
+    let song_brands = snap.song_brands();
+    let ranks = brand_ranks(&song_brands);
+    let mut eligible = vec![0u32; song_brands.len()];
+    let mut published = vec![0u32; song_brands.len()];
     for s in &snap.songs {
-        let Some(brand) = counted_brand(snap, s) else {
+        let Some(brand) = counted_brand(s, &ranks) else {
             continue;
         };
-        eligible[brand as usize] += 1;
+        eligible[brand] += 1;
         if published_ids.contains(s.id.as_str()) {
-            published[brand as usize] += 1;
+            published[brand] += 1;
         }
     }
     let total_published: u32 = published.iter().sum();
     let total_eligible: u32 = eligible.iter().sum();
-    let brands = snap
-        .brand_order
-        .iter()
-        .filter(|&&brand| eligible[brand as usize] > 0)
-        .map(|&brand| {
-            let b = &snap.brands[brand as usize];
-            let (p, e) = (published[brand as usize], eligible[brand as usize]);
+    let brands = song_brands
+        .into_iter()
+        .zip(published.iter().zip(&eligible))
+        .filter(|(_, (_, &e))| e > 0)
+        .map(|(b, (&p, &e))| {
             BrandLyricCoverageRecord {
-                brand_id: b.id.clone(),
-                short_name: b.short_name.clone(),
-                color: b.color.clone(),
+                brand_id: b.id,
+                short_name: b.short_name,
+                color: b.color,
                 published: p,
                 eligible: e,
                 coverage: ratio(p, e),

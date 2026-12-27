@@ -179,18 +179,12 @@
     <string name="design_forecast_voted">予想した</string>
     <!-- design.gacha.again: ガチャをもう 1 回引くボタン -->
     <string name="design_gacha_again">もう1回</string>
-    <!-- design.gacha.again_count: ガチャをもう 10 回引くボタン -->
+    <!-- design.gacha.again_count: ガチャをもう 10 連引くボタン -->
     <plurals name="design_gacha_again_count">
-        <item quantity="other">もう%1$,d回</item>
+        <item quantity="other">もう%1$,d連</item>
     </plurals>
-    <!-- design.gacha.balance: ガチャのポイントの残り。下に「120pt」 -->
-    <string name="design_gacha_balance">持っている</string>
     <!-- design.gacha.row.a11y: 称号の一覧の行の読み上げ (名刺に付けていないとき) -->
     <string name="design_gacha_row_a11y">%1$s %2$s</string>
-    <!-- design.gacha.titles: ガチャで当てた称号の数 -->
-    <string name="design_gacha_titles">称号</string>
-    <!-- design.gacha.today: 今日もらったポイント。下に「20/50」 -->
-    <string name="design_gacha_today">今日</string>
     <!-- design.gacha.wear: 称号を名刺に付けるボタン -->
     <string name="design_gacha_wear">名刺に付ける</string>
     <!-- design.gacha.worn: 名刺に付けている称号の札 -->

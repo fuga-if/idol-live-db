@@ -171,6 +171,12 @@ impl SnapshotStore {
         let snap = self.current()?;
         Ok(queries::brand_records(&snap))
     }
+
+    /// 曲の画面で使うブランド (全ブランド + 合同曲の「合同」)。
+    pub fn song_brand_records(&self) -> Result<Vec<BrandRecord>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(queries::song_brand_records(&snap))
+    }
 }
 
 #[cfg(test)]

@@ -109,6 +109,8 @@ private enum class FilterPage { MAIN, SINGERS, CREATORS, CD_SERIES, LIVE, VENUE 
 /** ピッカーの候補 (ブランド / アイドル) をまとめて読む。 */
 data class SongFilterOptions(
     val brands: List<Brand> = emptyList(),
+    /** 曲のブランド欄だけは「合同」も選べる (CD・ライブのページは [brands])。 */
+    val songBrands: List<Brand> = emptyList(),
     val idols: List<Idol> = emptyList()
 )
 
@@ -121,6 +123,7 @@ class SongFilterOptionsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _options.value = SongFilterOptions(
                 brands = runCatching { module.statsRepository.fetchBrands() }.getOrDefault(emptyList()),
+                songBrands = runCatching { module.statsRepository.fetchSongBrands() }.getOrDefault(emptyList()),
                 idols = runCatching { module.idolRepository.fetchIdolsForList() }.getOrDefault(emptyList())
             )
         }
@@ -238,7 +241,7 @@ fun SongFilterSheet(
                         chips = chips,
                         listMode = listMode,
                         onListMode = { listMode = it },
-                        brands = options.brands,
+                        brands = options.songBrands,
                         onOpen = { page = it },
                         onReset = { reset() }
                     )

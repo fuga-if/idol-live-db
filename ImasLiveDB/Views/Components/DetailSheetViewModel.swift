@@ -114,7 +114,7 @@ final class DetailSheetViewModel {
             let performerArtists = try await songReading.songArtists(songId: song.id, role: "performer")
             var brand: Brand?
             if let brandId = song.brandId {
-                brand = try await brandReading.brands().first { $0.id == brandId }
+                brand = try await brandReading.songBrands().first { $0.id == brandId }
             }
             let songVideos = try await songReading.songVideos(songId: song.id)
             let collectedShows = try await songReading.collectedShows(for: song.id)

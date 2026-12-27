@@ -2,8 +2,9 @@ import Foundation
 
 // 称号ガチャの API (imas-live-api/src/routes/gacha.ts)。
 //
-//   GET  /me/points   残高・今日ついた点・上限・はじめの 1 回が無料か・値段・ポイントがつくこと
-//   POST /gacha/draw  { count: 1 | 10, brand? } → 201 { draw, effect, items } / 409 not_enough_points
+//   GET  /me/points   残高・今日ついた点・上限・値段・今日の 10 連が無料か・選べる SSR の残り・ポイントがつくこと
+//   POST /gacha/draw  { count: 1 | 10, brand? } → 201 { draw, effect, items } / 409 not_enough_points・all_ur
+//   POST /gacha/pick  { pickId, kind, id } → 201 { item, picks }  UR がもう一度出たとき、好きな SSR をもらう
 //   GET  /me/titles   持っている称号と付けている称号
 //   PUT  /me/title    付ける { kind, id, rarity } / 外す { kind: null }
 //
@@ -12,12 +13,26 @@ import Foundation
 struct GachaPointsResponse: Decodable, Sendable {
     struct Cost: Decodable, Sendable { let all: Int; let brand: Int }
     struct Rule: Decodable, Sendable { let kind: String; let points: Int }
-    let balance: Int
+    struct DailyFree: Decodable, Sendable { let count: Int; var available: Bool }
+    var balance: Int
     let today: Int
     let dailyCap: Int
-    let firstDrawFree: Bool
     let cost: Cost
     let rules: [Rule]
+    /// ALL の 10 連の、1 日 1 回の無料。
+    var dailyFree: DailyFree?
+    /// まだ選んでいない SSR。
+    var picks: [GachaPick]?
+}
+
+/// UR がもう一度出たときに、好きな SSR を 1 つ選べる 1 回分。
+struct GachaPick: Decodable, Sendable, Identifiable, Hashable {
+    let id: String
+    /// 引いたガチャ (nil は ALL)。選べるのは同じガチャに入っているものだけ。
+    let brand: String?
+    let kind: String
+    let itemId: String
+    let title: String
 }
 
 struct GachaDrawnItem: Decodable, Sendable, Identifiable, Hashable {
@@ -32,6 +47,10 @@ struct GachaDrawnItem: Decodable, Sendable, Identifiable, Hashable {
     let isNew: Bool
     let count: Int
     let previewSongId: String?
+    /// もう一度出て上がったとき、持っていたレア度。
+    var promotedFrom: String? = nil
+    /// UR がもう一度出たとき、好きな SSR を選ぶための id。
+    var pickId: String? = nil
 }
 
 struct GachaDrawResponse: Decodable, Sendable {
@@ -62,11 +81,18 @@ struct GachaTitlesResponse: Decodable, Sendable {
     let worn: GachaOwnedTitle?
 }
 
+struct GachaPickResponse: Decodable, Sendable {
+    let item: GachaDrawnItem
+    let picks: [GachaPick]
+}
+
 private struct GachaWornResponse: Decodable, Sendable { let worn: GachaOwnedTitle? }
 
 enum GachaAPIError: Error, Sendable {
     /// ポイントが足りない (409)。
     case notEnoughPoints(balance: Int, cost: Int)
+    /// 中身が全部 UR になっていて、もう引けない (409)。
+    case allUR
     case other(Error)
 }
 
@@ -84,10 +110,20 @@ enum GachaAPI {
                 "POST", path: "/gacha/draw", queryItems: nil, jsonBody: json, authorized: true)
             return try JSONDecoder().decode(GachaDrawResponse.self, from: data)
         } catch let rejection as APIRejection where rejection.status == 409 {
-            struct Body: Decodable { let balance: Int?; let cost: Int? }
+            struct Body: Decodable { let error: String?; let balance: Int?; let cost: Int? }
             let b = try? JSONDecoder().decode(Body.self, from: Data(rejection.body.utf8))
+            if b?.error == "all_ur" { throw GachaAPIError.allUR }
             throw GachaAPIError.notEnoughPoints(balance: b?.balance ?? 0, cost: b?.cost ?? 0)
         }
+    }
+
+    /// 好きな SSR をもらう。
+    static func pick(_ pick: GachaPick, kind: String, id: String) async throws -> GachaPickResponse {
+        let body = ["pickId": pick.id, "kind": kind, "id": id]
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: body), as: UTF8.self)
+        let data = try await APIClient.shared.requestKeepingRejection(
+            "POST", path: "/gacha/pick", queryItems: nil, jsonBody: json, authorized: true)
+        return try JSONDecoder().decode(GachaPickResponse.self, from: data)
     }
 
     static func titles() async throws -> GachaTitlesResponse {

@@ -1,0 +1,15 @@
+{
+ "title": "北村想楽のイメージカラーを直す (issue #571)",
+ "author": "daily-data-crawl",
+ "source": "https://imas-db.jp/misc/color.html",
+ "fixes": [
+  {
+   "table": "idols",
+   "id": "sidem_北村想楽",
+   "fields": {
+    "color": "#3F7735"
+   },
+   "note": "公式サイトのアイドルページには色の指定が無い。アイマスDB のイメージカラーの一覧が #3f7735 で、投稿と同じ"
+  }
+ ]
+}

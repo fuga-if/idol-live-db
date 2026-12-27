@@ -112,7 +112,7 @@ private fun SongEditForm(
 
     LaunchedEffect(isCreate) {
         val module = AppModule.from(context)
-        brands = runCatching { module.statsRepository.fetchBrands() }.getOrDefault(emptyList())
+        brands = runCatching { module.statsRepository.fetchSongBrands() }.getOrDefault(emptyList())
         if (isCreate) {
             idolById = runCatching { module.idolRepository.fetchIdols() }
                 .getOrDefault(emptyList()).associateBy { it.id }

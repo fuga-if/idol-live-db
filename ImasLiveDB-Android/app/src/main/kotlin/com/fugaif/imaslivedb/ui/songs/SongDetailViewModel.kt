@@ -119,7 +119,7 @@ class SongDetailViewModel : ViewModel() {
             val dateRowsJob = async { songs.fetchSongDateRows(songId) }
             val streamLinksJob = async { runCatching { songs.fetchSongStreamLinks(songId) }.getOrDefault(emptyList()) }
             val unitJob = async { song?.unitId?.let { module.unitRepository.fetchUnit(it) } }
-            val brandJob = async { song?.brandId?.let { module.eventRepository.fetchBrand(it) } }
+            val brandJob = async { song?.brandId?.let { id -> module.statsRepository.fetchSongBrands().firstOrNull { it.id == id } } }
             val collectedShowsJob = async { songs.fetchCollectedShows(songId) }
             val relatedSongsJob = async {
                 if (song != null) songs.fetchRelatedSongs(song, limit = 8) else emptyList()

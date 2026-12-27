@@ -81,6 +81,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasDeskDayHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.designsystem.ImasDeskRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasGachaEntryCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
@@ -91,6 +92,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasShortcutTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasTabs
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicket
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicketCountdown
+import com.fugaif.imaslivedb.ui.games.GachaArtStore
 import com.fugaif.imaslivedb.ui.navigation.LocalOpenDestination
 import com.fugaif.imaslivedb.ui.navigation.icon
 import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
@@ -98,6 +100,7 @@ import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
+import uniffi.imas_core.PDeskFilter
 import uniffi.imas_core.PDeskItem
 import uniffi.imas_core.PDeskKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasDeskVideoRow
@@ -120,7 +123,9 @@ data class PDeskNavigation(
     val onPoll: (String) -> Unit,
     val onMyContributions: () -> Unit,
     /** 次のライブ → その公演のセトリを予想タブで。 */
-    val onPredictSetlist: (String) -> Unit
+    val onPredictSetlist: (String) -> Unit,
+    /** 称号ガチャ。 */
+    val onGacha: () -> Unit
 )
 
 /**
@@ -184,6 +189,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                if (state.filter == PDeskFilter.ALL) GachaEntry(nav.onGacha)
                 val desk = state.desk
                 if (desk == null) {
                     ImasLoadingState(Modifier.padding(vertical = DS.Space.section))
@@ -251,6 +257,20 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
             }
         }
     }
+}
+
+/** いちばん上の称号ガチャの入口。種類を絞っているときは出さない (iOS `PDeskView.gachaEntry`)。 */
+@Composable
+private fun GachaEntry(onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val module = remember(context) { AppModule.from(context) }
+    val points by module.gachaRepository.points.collectAsStateWithLifecycle()
+    val entry by GachaArtStore.entry.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { GachaArtStore.loadEntry(module) }
+    ImasGachaEntryCard(
+        art = remember(entry) { entry.take(8).map(GachaArtStore::art) },
+        isFree = points?.dailyFree ?: false, balance = points?.balance, onClick = onOpen
+    )
 }
 
 /** 画面と同じ寿命の 1 つ (タブの未読の印と同じものを見る)。 */

@@ -1492,7 +1492,7 @@
       }
     },
     "design.gacha.again_count" : {
-      "comment" : "ガチャをもう 10 回引くボタン (i18n/catalog/design.json)",
+      "comment" : "ガチャをもう 10 連引くボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {
@@ -1509,7 +1509,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "もう%arg回"
+                      "value" : "もう%arg連"
                     }
                   }
                 }
@@ -1531,66 +1531,12 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg번 더"
+                      "value" : "%arg연차 더"
                     }
                   }
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "design.gacha.balance" : {
-      "comment" : "ガチャのポイントの残り。下に「120pt」 (i18n/catalog/design.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "持っている"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보유"
-          }
-        }
-      }
-    },
-    "design.gacha.titles" : {
-      "comment" : "ガチャで当てた称号の数 (i18n/catalog/design.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "称号"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "칭호"
-          }
-        }
-      }
-    },
-    "design.gacha.today" : {
-      "comment" : "今日もらったポイント。下に「20/50」 (i18n/catalog/design.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘"
           }
         }
       }

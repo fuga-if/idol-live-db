@@ -63,6 +63,7 @@ import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.LocalImasColors
 import com.fugaif.imaslivedb.ui.theme.QS
 import com.fugaif.imaslivedb.ui.theme.hexToColor
+import com.fugaif.imaslivedb.ui.theme.imasPress
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -167,39 +168,53 @@ fun ImasGachaRateRow(rarity: GachaRarity, note: String, rate: String) {
     }
 }
 
+/** 種類ごとの割合の行 (種類・1 つあたり・割合)。 */
+@Composable
+fun ImasGachaKindRateRow(label: String, each: String?, rate: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = DS.Space.rowH)
+            .semantics(mergeDescendants = true) {}
+    ) {
+        Text(label, style = ImasTextRole.VALUE.style, color = DS.ink, modifier = if (each == null) Modifier.weight(1f) else Modifier)
+        if (each != null) Text(each, style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color, modifier = Modifier.weight(1f))
+        if (rate.isNotEmpty()) Text(rate, style = ImasTextRole.VALUE.style.copy(fontFeatureSettings = "tnum"), color = DS.ink)
+    }
+}
+
 // MARK: ポイント・引くボタン
 
-/** ガチャ画面の頭の暗い欄 (持っている pt / 今日 x/100 / 称号)。 */
+/** 題の右の、持っている pt。 */
 @Composable
-fun ImasGachaPointPanel(dateLabel: String, balance: Int?, today: Int?, dailyCap: Int, titleCount: Int?) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth().background(QS.panel, RoundedCornerShape(18.dp))
-            .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 16.dp)
+fun ImasGachaBalance(balance: Int, modifier: Modifier = Modifier) {
+    Row(modifier.semantics(mergeDescendants = true) {}) {
+        Text("$balance", style = QS.num(20), color = DS.ink, modifier = Modifier.alignByBaseline())
+        Text("pt", style = QS.text(12), color = DS.ink2, modifier = Modifier.padding(start = 1.dp).alignByBaseline())
+    }
+}
+
+/** 券の下に 2 つ並べる文字の入口 (値段と出る割合・集めた称号)。 */
+@Composable
+fun ImasGachaLink(title: String, modifier: Modifier = Modifier, count: Int? = null, onClick: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.heightIn(min = 44.dp).imasPress(onClick = onClick)
     ) {
-        Text("P POINT · $dateLabel", style = QS.mono(10, tracking = 1.5f), color = QS.dim)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PointCell(L10n.Design.gachaBalance.resolve(), balance?.toString(), "pt", Modifier.weight(1f))
-            PointCell(L10n.Design.gachaToday.resolve(), today?.toString(), "/$dailyCap", Modifier.weight(1f))
-            PointCell(L10n.Design.gachaTitles.resolve(), titleCount?.toString(), null, Modifier.weight(1f))
-        }
+        Text(title, style = QS.text(14), color = DS.ink, maxLines = 1)
+        if (count != null) Text("%,d".format(count), style = QS.num(16), color = DS.ink, maxLines = 1)
     }
 }
 
 @Composable
-private fun PointCell(label: String, value: String?, unit: String?, modifier: Modifier) {
-    Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = QS.text(11), color = QS.dim)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(value ?: "—", style = QS.num(34), color = QS.ink, maxLines = 1)
-            if (unit != null && value != null) Text(unit, style = QS.text(13, FontWeight.Bold), color = QS.dim, modifier = Modifier.padding(bottom = 4.dp))
-        }
-    }
+fun ImasGachaLinkDivider() {
+    Box(Modifier.width(1.dp).height(24.dp).background(DS.sep))
 }
 
 enum class ImasGachaSurface { PAGE, STAGE }
 
-/** 1 回引く・10 回引く (左は枠だけ、右は塗り)。 */
+/** 1 回引く・10 連引く (左は枠だけ、右は塗り)。 */
 @Composable
 fun ImasGachaDrawButtons(
     buttons: List<GachaDrawButton>,
@@ -213,6 +228,7 @@ fun ImasGachaDrawButtons(
     val sub = if (surface == ImasGachaSurface.PAGE) DS.ink2 else QS.dim
     val line = if (surface == ImasGachaSurface.PAGE) DS.ink else QS.line
     val bg = DS.bg
+    val dark = LocalImasColors.current.dark
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         buttons.forEachIndexed { i, b ->
             val filled = i == buttons.lastIndex && surface == ImasGachaSurface.PAGE
@@ -231,11 +247,9 @@ fun ImasGachaDrawButtons(
                     .clickable(enabled = enabled, onClickLabel = "${title} ${b.priceLabel}") { onDraw(b) }
             ) {
                 Text(title, style = QS.text(16, FontWeight.Bold), color = if (filled) bg else ink)
-                Row {
-                    Text(b.priceLabel, style = QS.num(13, FontWeight.Bold), color = if (filled) QS.dim else sub)
-                    val note = b.note
-                    if (note != null && !again) Text("・$note", style = QS.text(11), color = if (filled) QS.dim else sub)
-                }
+                // 塗りのボタンの値段。無料は金 (塗りが明るくなるダークでは墨)。
+                val filledPrice = if (b.price > 0u) QS.dim else if (dark) bg else GachaInk.gold
+                Text(b.priceLabel, style = QS.num(14, FontWeight.Bold), color = if (filled) filledPrice else sub)
             }
         }
     }

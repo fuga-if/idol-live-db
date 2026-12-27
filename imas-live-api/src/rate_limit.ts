@@ -105,6 +105,8 @@ const LIMITS = {
   gacha_draw: 200,
   // gacha_title: P名刺に付ける称号の付け替え (PUT /me/title)。
   gacha_title: 60,
+  // gacha_pick: URがもう一度出たときに、好きなSSRを選ぶ (POST /gacha/pick)。
+  gacha_pick: 200,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

@@ -33,6 +33,7 @@ struct GachaShowView: View {
     @State private var previewSong: Song?
     @State private var music = MusicKitService.shared
     @State private var path: [Route] = []
+    @State private var showsPick = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Route: Hashable {
@@ -52,6 +53,7 @@ struct GachaShowView: View {
     }
 
     private var items: [GachaDrawnItem] { request.response.items }
+    private var hasPicks: Bool { items.contains { i in store.picks.contains { $0.id == i.pickId } } }
     private var isSingle: Bool { items.count == 1 }
     private var top: Int { Int(plan.topIndex) }
 
@@ -87,6 +89,7 @@ struct GachaShowView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        .sheet(isPresented: $showsPick) { GachaPickView() }
         .task { await prepare() }
         .onDisappear {
             timeline?.cancel()
@@ -221,6 +224,17 @@ struct GachaShowView: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            if !stage.isShort, let from = items[i].promotedFrom.flatMap({ gachaParseRarity(rarity: $0) }), let up = plan.cards[i].upMs {
+                TimelineView(.animation) { context in
+                    let u = ImasGachaBoard.ease((Double(elapsed(context.date)) - Double(up)) / 180)
+                    ImasGachaRankUp(from: from, to: plan.cards[i].rarity)
+                        .opacity(u)
+                        .scaleEffect(reduceMotion ? 1 : 1.25 - 0.25 * u)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, stage.y(140))
+                .allowsHitTesting(false)
+            }
             let m = model(i)
             tapArea("\(gachaRarityLabel(rarity: m.rarity)) \(m.title)") { tap() }
             header(isSingle ? String(localized: L10n.Gacha.title) : "\(i + 1) / \(items.count)", large: !isSingle, stage: stage)
@@ -262,40 +276,18 @@ struct GachaShowView: View {
 
     private func resultBody(_ stage: Stage, ms: Double) -> some View {
         let u = settle(UInt32(clamping: Int(ms)))
-        let shot = script.resultBoard(from: shownCard.map(UInt32.init), ms: UInt32(clamping: Int(ms)))
         return ZStack(alignment: .top) {
             if !isSingle {
                 Rectangle().fill(QS.bg.opacity(0.55 * u)).padding(.top, stage.y(272))
             }
-            // いちばんの当たりをモニターに。押すと詳細。
-            if Int(shot.index) != top {
-                board(shot, settle: u, stage: stage)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .accessibilityHidden(true)
-            } else {
-                Button { open(top) } label: {
-                    board(shot, settle: u, showsChevron: destinations[top] != nil, stage: stage)
-                        .accessibilityElement(children: .combine)
-                }
-                .buttonStyle(.imasPress)
-                .disabled(destinations[top] == nil)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
+            resultBoard(stage, ms: ms, settle: u)
             VStack(spacing: 0) {
                 resultHeader(stage)
                 if isSingle {
                     singleBar.padding(.top, stage.y(520) - stage.headerTop - 44)
                     Spacer(minLength: 0)
                 } else {
-                    ScrollView {
-                        VStack(spacing: DS.sp2) {
-                            ForEach(Array(items.indices.filter { $0 != top }.enumerated()), id: \.element) { n, i in
-                                let a = reduceMotion ? 1 : 1 - pow(1 - min(max((ms / 1000 - 0.35 - Double(n) * 0.05) / 0.25, 0), 1), 3)
-                                row(i).opacity(a).offset(y: (1 - a) * 14)
-                            }
-                        }
-                        .padding(.bottom, DS.sp3)
-                    }
+                    ScrollView { resultRows(ms: ms).padding(.bottom, DS.sp3) }
                     .scrollIndicators(.hidden)
                     .scrollBounceBehavior(.basedOnSize)
                     .padding(.horizontal, DS.sp6)
@@ -307,6 +299,42 @@ struct GachaShowView: View {
             }
             .opacity(isSingle ? u : min(ms / 150, 1))
         }
+    }
+
+    /// いちばんの当たりをモニターに。押すと詳細。直前に出ていた札があれば、畳んでから開く (コア)。
+    @ViewBuilder
+    private func resultBoard(_ stage: Stage, ms: Double, settle u: Double) -> some View {
+        let shot = script.resultBoard(from: shownCard.map(UInt32.init), ms: UInt32(clamping: Int(ms)))
+        if Int(shot.index) != top {
+            board(shot, settle: u, stage: stage)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .accessibilityHidden(true)
+        } else {
+            Button { open(top) } label: {
+                board(shot, settle: u, showsChevron: destinations[top] != nil, stage: stage)
+                    .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.imasPress)
+            .disabled(destinations[top] == nil)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    /// ほかの札の行。上から順に出てくる。
+    private func resultRows(ms: Double) -> some View {
+        let rest = Array(items.indices.filter { $0 != top }.enumerated())
+        return VStack(spacing: DS.sp2) {
+            ForEach(rest, id: \.element) { n, i in
+                let a = rowAppear(n, ms: ms)
+                row(i).opacity(a).offset(y: (1 - a) * 14)
+            }
+        }
+    }
+
+    private func rowAppear(_ n: Int, ms: Double) -> Double {
+        if reduceMotion { return 1 }
+        let t: Double = (ms / 1000 - 0.35 - Double(n) * 0.05) / 0.25
+        return 1 - pow(1 - min(max(t, 0), 1), 3)
     }
 
     /// 横向きや低い画面: モニターを出さず、一覧に全部並べる。
@@ -364,6 +392,10 @@ struct GachaShowView: View {
         let buttons = store.drawButtons(brandSelected: brand != nil)
         let again = buttons.first { Int($0.count) == items.count }
         return VStack(spacing: DS.sp3) {
+            // UR がもう一度出た分。選ぶ前に閉じても、ガチャの画面から選べる。
+            if hasPicks {
+                QuizStagePrimaryButton(title: String(localized: L10n.Gacha.pickTitle)) { showsPick = true }
+            }
             HStack(spacing: DS.sp4) {
                 if isSingle, let again {
                     ImasGachaDrawButtons(buttons: [again], surface: .stage, again: true) { close($0) }
@@ -388,7 +420,9 @@ struct GachaShowView: View {
         return ImasGachaTicketModel(
             rarity: plan.cards[i].rarity, kindTag: gachaKindTag(kind: item.kind), title: item.title,
             detail: details["\(item.kind):\(item.id)"] ?? item.brand, color: item.color,
-            isNew: item.isNew, dupBadge: gachaDupBadge(count: UInt32(clamping: item.count)),
+            isNew: item.isNew,
+            dupBadge: gachaRepeatBadge(rarity: item.rarity, promotedFrom: item.promotedFrom, hasPick: item.pickId != nil,
+                                       count: UInt32(clamping: item.count)),
             art: arts[i] ?? fallbackArt(item))
     }
 

@@ -124,60 +124,77 @@ struct ImasGachaRateRow: View {
     }
 }
 
-// MARK: - ポイント
-
-/// ガチャ画面の頭の暗い欄 (持っている pt / 今日 x/100 / 称号)。
-struct ImasGachaPointPanel: View {
-    let dateLabel: String
-    let balance: Int?
-    let today: Int?
-    let dailyCap: Int
-    let titleCount: Int?
+/// 種類ごとの割合の行 (種類・1 つあたり・割合)。
+struct ImasGachaKindRateRow: View {
+    let label: String
+    let each: String?
+    let rate: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("P POINT · \(dateLabel)").font(QS.mono(10.5)).tracking(1.5).foregroundStyle(QS.dim)
-            HStack(alignment: .top, spacing: 8) {
-                cell(String(localized: L10n.Design.gachaBalance), value: balance.map { "\($0)" }, unit: "pt")
-                cell(String(localized: L10n.Design.gachaToday), value: today.map { "\($0)" }, unit: "/\(dailyCap)")
-                cell(String(localized: L10n.Design.gachaTitles), value: titleCount.map { "\($0)" }, unit: nil)
-            }
+        HStack(alignment: .lastTextBaseline, spacing: 10) {
+            Text(label).imasText(.value)
+            if let each { Text(each).imasText(.note) }
+            Spacer(minLength: 4)
+            Text(rate).imasText(.value).monospacedDigit()
         }
-        .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(QS.panel, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    }
-
-    private func cell(_ label: String, value: String?, unit: String?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(QS.text(11)).foregroundStyle(QS.dim)
-            HStack(alignment: .lastTextBaseline, spacing: 2) {
-                Text(value ?? "—").font(QS.num(34)).foregroundStyle(QS.ink)
-                    .contentTransition(.numericText())
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                if let unit, value != nil {
-                    Text(unit).font(QS.text(13, weight: .bold)).foregroundStyle(QS.dim)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, DS.Space.rowH)
+        .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
     }
 }
 
+/// ナビバーの右の、持っている pt。
+struct ImasGachaBalance: View {
+    let balance: Int
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 1) {
+            Text("\(balance)").font(QS.num(20)).foregroundStyle(DS.ink).contentTransition(.numericText())
+            Text("pt").font(QS.text(12)).foregroundStyle(DS.ink2)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 券の下に 2 つ並べる文字の入口 (値段と出る割合・集めた称号)。
+struct ImasGachaLink: View {
+    let title: String
+    var count: Int? = nil
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 6) {
+            Text(title).font(QS.text(14))
+            if let count { Text(count.formatted()).font(QS.num(16)) }
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .foregroundStyle(DS.ink)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+}
+
+struct ImasGachaLinkDivider: View {
+    var body: some View { Rectangle().fill(DS.sep).frame(width: 1, height: 24).accessibilityHidden(true) }
+}
+
 // MARK: - 引くボタン
 
-/// 1 回引く・10 回引く (左は枠だけ、右は塗り)。明るい地 (ガチャ画面) とステージ (結果) の両方で使う。
+/// 1 回引く・10 連引く (左は枠だけ、右は塗り)。明るい地 (ガチャ画面) とステージ (結果) の両方で使う。
 struct ImasGachaDrawButtons: View {
     enum Surface { case page, stage }
     let buttons: [GachaDrawButton]
     var surface: Surface = .page
-    /// ステージでは「もう1回」「もう10回」と書く。
+    /// ステージでは「もう1回」「もう10連」と書く。
     var again: Bool = false
     var disabled: Bool = false
     let onDraw: (GachaDrawButton) -> Void
 
+    @Environment(\.colorScheme) private var scheme
+
     private var ink: Color { surface == .page ? DS.ink : QS.ink }
+    /// 塗りのボタンの値段。無料は金 (塗りが明るくなるダークでは墨)。
+    private func filledPrice(_ b: GachaDrawButton) -> Color {
+        b.price > 0 ? QS.dim : scheme == .dark ? DS.bg : GachaInk.gold
+    }
     private var sub: Color { surface == .page ? DS.ink2 : QS.dim }
     private var line: Color { surface == .page ? DS.ink : QS.line }
 
@@ -200,11 +217,8 @@ struct ImasGachaDrawButtons: View {
     private func label(_ b: GachaDrawButton, filled: Bool) -> some View {
         VStack(spacing: 0) {
             Text(title(b)).font(QS.text(16, weight: .bold))
-            HStack(spacing: 0) {
-                Text(b.priceLabel).font(QS.num(13, weight: .bold))
-                if let note = b.note, !again { Text("・\(note)").font(QS.text(11.5)) }
-            }
-            .foregroundStyle(filled ? QS.dim : sub)
+            Text(b.priceLabel).font(QS.num(14, weight: .bold))
+                .foregroundStyle(filled ? filledPrice(b) : sub)
         }
         .foregroundStyle(filled ? DS.bg : ink)
         .frame(maxWidth: .infinity, minHeight: 58)

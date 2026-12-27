@@ -823,7 +823,7 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
             continue;
         }
         if !brands.is_empty() {
-            if !s.brand_ids().any(|b| brands.contains(b)) {
+            if !s.belongs_to_any_brand(&brands) {
                 continue;
             }
         } else if !q.hidden.include_other_brand && s.brand_id.as_deref() == Some("other") {

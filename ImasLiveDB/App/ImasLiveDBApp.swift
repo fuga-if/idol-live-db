@@ -159,6 +159,13 @@ struct ImasLiveDBApp: App {
         }
     }
 
+    /// 日付が変わっていたら、称号ガチャの無料と絵を読み直す。
+    private func refreshGachaEntry() async {
+        guard AuthService.shared.isSignedIn else { return }
+        await GachaArtStore.shared.loadEntry()
+        await GachaStore.shared.refreshEntry()
+    }
+
     /// DB を開けた後の画面。
     private func root(_ appDatabase: AppDatabase) -> some View {
         ContentView(incomingURL: $incomingURL)
@@ -198,6 +205,11 @@ struct ImasLiveDBApp: App {
                 Task.detached(priority: .utility) { await updateService.check() }
                 // ライブのバナーの取り込み元が設定されていれば、新しいライブの分を取る (1 日 1 回)。
                 Task { await EventBannerService.shared.syncIfDue() }
+                // 称号ガチャの入口 (開いたときの帯・Pデスク) に出す、今日の無料と絵。
+                Task { await refreshGachaEntry() }
+            }
+            .onChange(of: AuthService.shared.isSignedIn) { _, signedIn in
+                if signedIn { Task { await refreshGachaEntry() } } else { GachaStore.shared.signedOut() }
             }
             .onChange(of: scenePhase) { _, phase in
                 // 貯めた再生回数は、前面に来たとき・背面に回るときに (送る時期なら) 送る。
@@ -211,6 +223,7 @@ struct ImasLiveDBApp: App {
                 guard phase == .active, !ProcessInfo.processInfo.isRunningTests else { return }
                 // すれちがいの自動オフを確かめ、名乗る名刺を作り直す。
                 StreetPassService.shared.sceneBecameActive()
+                Task { await refreshGachaEntry() }
                 Task.detached(priority: .utility) {
                     await syncEngine.performForegroundSync(database: appDatabase)
                 }

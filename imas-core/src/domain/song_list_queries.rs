@@ -413,7 +413,7 @@ pub fn filter_song_indexes(snap: &Snapshot, filter: &SongListFilter) -> Vec<u32>
             if !brand_set.is_empty() {
                 // `brand_id IN (...)`: NULL はどの値とも一致しない。
                 // 合同曲は `joint_brand_ids` の側でも当たる (参加ブランド全部の一覧に出す)。
-                if !s.brand_ids().any(|b| brand_set.contains(b)) {
+                if !s.belongs_to_any_brand(&brand_set) {
                     return false;
                 }
             } else if !filter.include_other_brand && s.brand_id.as_deref() == Some("other") {

@@ -16,8 +16,12 @@ ja	en	note
 0本に戻す	Reset to 0	
 1 曲目	Opener	
 10代	Teens	
-10回引くとSR以上が1つ入る。	10 draws include at least one SR or higher.	
+10連で SR以上が1つ、持っていない称号が3つ入る	10 draws include 1 SR or higher and 3 new titles	称号ガチャ
+10連で SR以上が1つ、持っていない称号が3つ入る。	10 draws include 1 SR or higher and 3 new titles.	称号ガチャ
+10連で SR以上が1つ入る	10 draws include 1 SR or higher	称号ガチャ
+10連引く	Draw 10	称号ガチャ
 12月から	From December	
+1つあたり {rate}	{rate} each	称号ガチャ
 1つ戻す	Undo last	
 1曲ずつ見る	View one song at a time	
 1月から	From January	
@@ -30,6 +34,7 @@ ja	en	note
 50代以上	50s or older	
 @{handle} のアカウントが見つかりませんでした。写真から選んでください。	Couldn't find the account @{handle}. Pick from your photos.	
 @{handle} は鍵アカウントなので、アイコンを取れません。写真から選んでください。	@{handle} is a private account, so its icon isn't available. Pick from your photos.	
+ALLの10連は毎日1回無料。0時に戻る。	10 draws on ALL are free once a day. Resets at midnight (JST).	称号ガチャ
 App name と App description は何でもかまいません (例: アイドルライブDB)。Website は空のままで大丈夫です。	App name and App description can be anything (example: Idol Live DB). You can leave Website blank.	
 Bad が集まったため、一覧に出さず投票も止めています。運営が確認して、問題がなければ戻します。	This topic got many Bad ratings, so it's off the list and voting is paused. Our team will review it and restore it if there's no problem.	
 Bad が集まったため隠しています。立てた人と運営にだけ見えています。	Hidden because it got many Bad ratings. Only the person who made it and our team can see it.	
@@ -80,7 +85,7 @@ P歴の表	Producer history
 QR にする URL は http:// か https:// から始まるページの URL にしてください	The QR code URL must be a web page URL that starts with http:// or https://	
 QR を読んで受け取り	Received by scanning QR code	
 Redirect URI を貼って「Add」	Paste the Redirect URI and tap “Add”	
-SR以上が1つ入る	Includes one SR or higher	
+SSRを選べる	Choose an SSR	称号ガチャ
 Safari ならアドレス欄の「ぁあ」から「デスクトップ用 Web サイトを表示」を選ぶと出てきます (パソコンで作ってもかまいません)。	In Safari, tap “aA” in the address bar and pick “Request Desktop Website” to make it appear (you can also use a computer).	
 Spotify が混み合っています。少し待ってからもう一度試してください。	Spotify is busy. Wait a moment and try again.	
 Spotify で曲を選んで鳴らすには Spotify Premium が要ります。	You need Spotify Premium to pick and play songs on Spotify.	
@@ -93,6 +98,7 @@ Spotify の決まりで、アプリを作った人が Spotify Premium に入っ�
 Spotify アプリに繋がりませんでした。Spotify アプリでログインしているか、設定の「Spotify」の手順 4 の値が合っているかを確かめてください。	Couldn't connect to the Spotify app. Check that you're signed in to the Spotify app and that the value in step 4 under “Spotify” in Settings is correct.	
 UO代	UOs	
 URL を入れてください。	Enter a URL.	
+URなら、好きなSSRを1つ選べる	For a UR, choose any 1 SSR	称号ガチャ
 X に渡せるのは {limit} 枚まで、{over} 枚以上だと共有先に X が出ないので保存向け	You can send up to {limit} images to X. With {over} or more, X doesn't appear as a share option, so save them instead	
 X のアイコンを取れませんでした。時間をおいてもう一度試すか、写真から選んでください。	Couldn't get your X icon. Try again later or pick from your photos.	
 YouTube で開く	Open in YouTube	
@@ -640,6 +646,7 @@ iTunes Store で買う	Buy on iTunes Store
 リンク先が読めないリンクがあります。	There's a link whose destination can't be read.	
 リンク先の言葉が長すぎるか、使えない文字が入っています。	The linked term is too long or has characters you can't use.	
 レア	Rare	
+レア度が1つ上がる	Goes up one rarity	称号ガチャ
 レッド	Red	
 ログインが要ります。	You need to sign in.	
 ログインし直してください	Sign in again	
@@ -690,6 +697,7 @@ iTunes Store で買う	Buy on iTunes Store
 今日はこれ以上プロフィール画像を変えられません。明日また試してください。	You can't change your profile image any more today. Try again tomorrow.	
 今日はこれ以上書けません。明日また書いてください	You can't write any more today. Write again tomorrow	
 今日はもう保存できません。明日また試してください。	You can't save any more today. Try again tomorrow.	
+今日は無料	Free today	称号ガチャ
 今日まで	Ends today	
 今日作れるお題は使い切りました（1日{limit}件まで）。{time}からまた作れます。	You've created all the topics you can today (up to {limit} a day). You can create more from {time}.	
 他	Other	
@@ -818,6 +826,7 @@ iTunes Store で買う	Buy on iTunes Store
 古い順	Oldest first	
 右	Right-handed	
 合同	Joint	
+合同曲	Joint song	
 合計 {total}本・{songs}曲	Total: {total} · Songs: {songs}	
 同じお題・同じ公演でつくのは1回だけ。1日{max}ptまで。	You earn points only once for the same topic or show. Up to {max} pt a day.	
 同じブランド	Same brand	

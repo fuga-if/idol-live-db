@@ -3,6 +3,7 @@ package com.fugaif.imaslivedb.ui.navigation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.NavHostController
@@ -320,13 +322,14 @@ fun AppNavigation() {
     LaunchedEffect(menuDest) {
         val dest = menuDest ?: return@LaunchedEffect
         when (dest) {
-            SideMenuDestination.PRODUCER_CARD, SideMenuDestination.PLAY, SideMenuDestination.RECORDS,
+            SideMenuDestination.PRODUCER_CARD, SideMenuDestination.GACHA, SideMenuDestination.PLAY, SideMenuDestination.RECORDS,
             SideMenuDestination.RESEARCH, SideMenuDestination.POLLS, SideMenuDestination.NOTES -> {
                 current = AppDestination.PRODUCE
                 val nav = navControllers.getValue(AppDestination.PRODUCE)
                 nav.currentBackStackEntryFlow.first()
                 val route = when (dest) {
                     SideMenuDestination.PRODUCER_CARD -> NavRoutes.ProducerCard.route
+                    SideMenuDestination.GACHA -> NavRoutes.GamesGacha.route
                     SideMenuDestination.PLAY -> NavRoutes.GamesHub.route
                     SideMenuDestination.RECORDS -> ROUTE_HUB_RECORDS
                     SideMenuDestination.RESEARCH -> ROUTE_HUB_RESEARCH
@@ -350,6 +353,21 @@ fun AppNavigation() {
     val pdesk = com.fugaif.imaslivedb.ui.produce.pDeskViewModel()
     val pdeskState by pdesk.uiState.collectAsState()
     LaunchedEffect(Unit) { pdesk.refresh() }
+
+    // 称号ガチャの入口 (開いたときの帯・Pデスク・横メニュー) に出す、今日の無料と絵。日付が変わっていたら読み直す。
+    val gachaModule = AppModule.from(LocalContext.current)
+    val gachaAuth by gachaModule.authService.state.collectAsState()
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(gachaAuth.isSignedIn, lifecycleOwner) {
+        if (!gachaAuth.isSignedIn) {
+            gachaModule.gachaRepository.signedOut()
+            return@LaunchedEffect
+        }
+        lifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            com.fugaif.imaslivedb.ui.games.GachaArtStore.loadEntry(gachaModule)
+            gachaModule.gachaRepository.refreshEntry()
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
     Row {
@@ -399,13 +417,16 @@ fun AppNavigation() {
                 // タップした曲は「楽曲」タブの詳細で開く (どのタブから鳴らしても行き先は同じ)。
                 // ステージの間は出さない (イントロの出題曲の名前とジャケが見えてしまう)。
                 if (!stage) {
-                    NowPlayingBar(
-                        onSongClick = { songId ->
-                            current = AppDestination.SONGS
-                            nowPlayingSongToOpen = songId
-                        },
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                    )
+                    Column(Modifier.align(Alignment.BottomCenter)) {
+                        // 称号ガチャの帯は、タブの最初の画面にいる間だけ。
+                        if (atTabRoot) com.fugaif.imaslivedb.ui.games.GachaBandSlot()
+                        NowPlayingBar(
+                            onSongClick = { songId ->
+                                current = AppDestination.SONGS
+                                nowPlayingSongToOpen = songId
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -626,7 +647,8 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
                 },
                 onPoll = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) },
                 onMyContributions = { navController.navigate(NavRoutes.MyContributions.route) },
-                onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) }
+                onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) },
+                onGacha = { navController.navigate(NavRoutes.GamesGacha.route) }
             )
         )
     }
@@ -836,6 +858,7 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
         com.fugaif.imaslivedb.ui.games.GachaScreen(
             onBack = { navController.popBackStack() },
             onOpenTitles = { navController.navigate(NavRoutes.GamesGachaTitles.route) },
+            onOpenContents = { brand, name -> navController.navigate(NavRoutes.GamesGachaContents.createRoute(brand, name)) },
             onOpenItem = { kind, id ->
                 when (kind) {
                     "song" -> navController.navigate(NavRoutes.SongDetail.createRoute(id))
@@ -848,6 +871,13 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     }
     composable(NavRoutes.GamesGachaTitles.route) {
         com.fugaif.imaslivedb.ui.games.GachaTitlesScreen(onBack = { navController.popBackStack() })
+    }
+    composable(NavRoutes.GamesGachaContents.route) { entry ->
+        com.fugaif.imaslivedb.ui.games.GachaContentsScreen(
+            brand = NavRoutes.GamesGachaContents.brand(entry.arguments?.getString("brand")),
+            name = entry.arguments?.getString("name").orEmpty(),
+            onBack = { navController.popBackStack() }
+        )
     }
     composable(NavRoutes.GachaTitlePicker.route) {
         com.fugaif.imaslivedb.ui.games.GachaTitlePickerScreen(onBack = { navController.popBackStack() })
