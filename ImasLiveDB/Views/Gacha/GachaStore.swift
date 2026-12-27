@@ -46,6 +46,9 @@ final class GachaStore {
 
     /// 入口 (Pデスク・横メニュー・帯) に出す分だけ読む。今日もう読んでいれば何もしない。
     func refreshEntry() async {
+        #if DEBUG
+        if GachaDemo.fill != nil { await demoFill(); return }
+        #endif
         guard AuthService.shared.isSignedIn, pointsDay != Self.today() else { return }
         await loadPoints()
     }
@@ -87,6 +90,9 @@ final class GachaStore {
     }
 
     func refresh() async {
+        #if DEBUG
+        if GachaDemo.fill != nil { await demoFill(); return }
+        #endif
         guard AuthService.shared.isSignedIn else { return }
         async let p: Void = loadPoints()
         async let t = try? GachaAPI.titles()
@@ -163,6 +169,33 @@ final class GachaStore {
             if let w = worn, w.kind == item.kind, w.id == item.id { worn = item.ownedTitle }
         }
     }
+
+    #if DEBUG
+    private func demoFill() async {
+        guard points == nil else { return }
+        let gacha = AppContainer.shared.gachaReading
+        var owned: [GachaOwnedTitle] = []
+        var seen: Set<String> = []
+        let rarities = ["N", "R", "N", "SR", "R", "N", "SSR", "R", "N", "UR"]
+        for brand in ["961", nil] as [String?] {
+            for kind in [GachaItemKind.song, .idol, .unit, .event] {
+                let all = (try? await gacha.contents(brand: brand, kind: kind, filter: .all, titles: [])) ?? []
+                for (i, e) in all.enumerated() where brand != nil || i % 4 == 1 {
+                    guard seen.insert("\(gachaKindId(kind: kind)):\(e.id)").inserted else { continue }
+                    owned.append(GachaOwnedTitle(kind: gachaKindId(kind: kind), id: e.id, rarity: rarities[owned.count % 10], title: e.title,
+                                                 brandId: e.brandId, color: e.color, count: 1 + owned.count % 3,
+                                                 firstDrawnAt: Date(timeIntervalSinceNow: Double(-7200 * owned.count)).ISO8601Format()))
+                }
+            }
+        }
+        titles = owned
+        titlesLoaded = true
+        picks = [GachaPick(id: "p1", brand: "ml", kind: "song", itemId: "ml_thank_you", title: "Thank You!")]
+        pointsDay = Self.today()
+        points = GachaPointsResponse(balance: 340, today: 20, dailyCap: 100, cost: .init(all: 20, brand: 30), rules: [],
+                                     dailyFree: .init(count: 10, available: GachaDemo.fill != "used"), picks: picks)
+    }
+    #endif
 
     func signedOut() {
         points = nil
