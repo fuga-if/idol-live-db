@@ -13,6 +13,8 @@ protocol GachaReading: Sendable {
     func contents(brand: String?, kind: GachaItemKind, filter: GachaOwnedFilter, titles: [GachaTitleInput]) async throws -> [GachaEntry]
     /// 「好きなSSRを選ぶ」の候補。`brand` は引いたガチャ。
     func pickSheet(brand: String?, titles: [GachaTitleInput]) async throws -> GachaPickSheet
+    /// 集めた称号 (種類・ブランド・並べ方・検索)。
+    func titleShelf(titles: [GachaTitleInput], query: GachaTitleQuery) async throws -> GachaTitleShelf
     /// 当たる候補の数。`brand` nil は ALL。
     func poolCount(brand: String?) async throws -> GachaPoolCount
     /// 結果の札の 2 行目 (「ミリオン・出演 115公演」)。

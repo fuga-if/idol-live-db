@@ -941,26 +941,6 @@
       "note": "ガチャをもう 10 連引くボタン",
       "zh-Hans": "再抽{count}连"
     },
-    "gacha.row.a11y": {
-      "args": [
-        {
-          "name": "title",
-          "type": "string"
-        },
-        {
-          "name": "rarity",
-          "type": "string"
-        }
-      ],
-      "en": "{title}, {rarity}",
-      "ja": "{title} {rarity}",
-      "ko": "{title} {rarity}",
-      "note": "称号の一覧の行の読み上げ (名刺に付けていないとき)",
-      "platforms": [
-        "android"
-      ],
-      "zh-Hans": "{title} {rarity}"
-    },
     "gacha.wear": {
       "en": "Put on card",
       "ja": "名刺に付ける",
@@ -974,23 +954,6 @@
       "ko": "명함",
       "note": "名刺に付けている称号の札",
       "zh-Hans": "名片"
-    },
-    "gacha.worn_row.a11y": {
-      "args": [
-        {
-          "name": "title",
-          "type": "string"
-        },
-        {
-          "name": "rarity",
-          "type": "string"
-        }
-      ],
-      "en": "{title}, {rarity}, on your card",
-      "ja": "{title} {rarity} 名刺に付けている",
-      "ko": "{title} {rarity} 명함에 달려 있음",
-      "note": "称号の行の読み上げ。rarity は SR など",
-      "zh-Hans": "{title} {rarity} 已佩戴到名片"
     },
     "good.off.a11y": {
       "en": "Remove Good",

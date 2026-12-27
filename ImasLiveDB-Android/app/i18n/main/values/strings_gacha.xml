@@ -99,16 +99,34 @@
     <string name="gacha_ticket_to_complete">コンプリートまで</string>
     <!-- gacha.title: 機能名。ポイントで引いて称号を集める -->
     <string name="gacha_title">称号ガチャ</string>
+    <!-- gacha.titles.all_brands: ブランドの札の先頭。絞り込まない -->
+    <string name="gacha_titles_all_brands">全ブランド</string>
     <!-- gacha.titles.cancel: 何もせず閉じる -->
     <string name="gacha_titles_cancel">やめる</string>
     <!-- gacha.titles.collected: 称号ガチャ -->
     <string name="gacha_titles_collected">集めた称号</string>
+    <!-- gacha.titles.copies: その称号が出た回数 -->
+    <plurals name="gacha_titles_copies">
+        <item quantity="other">%1$,d枚</item>
+    </plurals>
     <!-- gacha.titles.empty: 称号ガチャ -->
     <string name="gacha_titles_empty">まだ称号がありません</string>
     <!-- gacha.titles.empty_note: 称号ガチャ -->
     <string name="gacha_titles_empty_note">ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります</string>
+    <!-- gacha.titles.jump_a11y: 右端の、レア度へ飛ぶ印の読み上げ -->
+    <string name="gacha_titles_jump_a11y">%1$s へ</string>
+    <!-- gacha.titles.missing: 探して出た、持っていない称号を押したとき -->
+    <string name="gacha_titles_missing">まだ持っていません</string>
     <!-- gacha.titles.none: 名刺に称号を付けない -->
     <string name="gacha_titles_none">付けない</string>
+    <!-- gacha.titles.not_found: 名前で探して、1つも当たらなかったとき -->
+    <string name="gacha_titles_not_found">見つかりません</string>
+    <!-- gacha.titles.order_newest: 並べ方の切り替え。はじめて出た日の新しい順 -->
+    <string name="gacha_titles_order_newest">新しい順</string>
+    <!-- gacha.titles.order_rarity: 並べ方の切り替え。英語は短く -->
+    <string name="gacha_titles_order_rarity">レア度順</string>
+    <!-- gacha.titles.search: 集めた称号の検索欄に薄く出す字 -->
+    <string name="gacha_titles_search">曲名・アイドル名</string>
     <!-- gacha.titles.take_off: 称号ガチャ -->
     <string name="gacha_titles_take_off">名刺から外す</string>
     <!-- gacha.titles.title: 画面の題 -->

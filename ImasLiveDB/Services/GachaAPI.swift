@@ -74,6 +74,8 @@ struct GachaOwnedTitle: Decodable, Sendable, Hashable {
     let brandId: String?
     let color: String?
     let count: Int
+    /// はじめて出た日時 (ISO 8601)。
+    var firstDrawnAt: String? = nil
 }
 
 struct GachaTitlesResponse: Decodable, Sendable {
@@ -155,7 +157,8 @@ extension GachaDrawnItem {
 
 extension GachaOwnedTitle {
     var coreInput: GachaTitleInput {
-        GachaTitleInput(kind: kind, id: id, rarity: rarity, title: title, color: color, count: UInt32(clamping: count))
+        GachaTitleInput(kind: kind, id: id, rarity: rarity, title: title, brandId: brandId, color: color,
+                        count: UInt32(clamping: count), firstDrawnAt: firstDrawnAt)
     }
 }
 

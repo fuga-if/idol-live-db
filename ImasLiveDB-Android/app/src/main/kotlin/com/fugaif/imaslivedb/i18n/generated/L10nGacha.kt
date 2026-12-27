@@ -100,16 +100,32 @@ object L10nGacha {
     val ticketToComplete: DisplayText get() = DisplayText.Res(R.string.gacha_ticket_to_complete)
     /** 称号ガチャ — 機能名。ポイントで引いて称号を集める */
     val title: DisplayText get() = DisplayText.Res(R.string.gacha_title)
+    /** 全ブランド — ブランドの札の先頭。絞り込まない */
+    val titlesAllBrands: DisplayText get() = DisplayText.Res(R.string.gacha_titles_all_brands)
     /** やめる — 何もせず閉じる */
     val titlesCancel: DisplayText get() = DisplayText.Res(R.string.gacha_titles_cancel)
     /** 集めた称号 — 称号ガチャ */
     val titlesCollected: DisplayText get() = DisplayText.Res(R.string.gacha_titles_collected)
+    /** {count}枚 — その称号が出た回数 — 引数: count (count) */
+    fun titlesCopies(count: Int): DisplayText = DisplayText.Plural(R.plurals.gacha_titles_copies, count, listOf(count))
     /** まだ称号がありません — 称号ガチャ */
     val titlesEmpty: DisplayText get() = DisplayText.Res(R.string.gacha_titles_empty)
     /** ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります — 称号ガチャ */
     val titlesEmptyNote: DisplayText get() = DisplayText.Res(R.string.gacha_titles_empty_note)
+    /** {rarity} へ — 右端の、レア度へ飛ぶ印の読み上げ — 引数: rarity (string) */
+    fun titlesJumpA11y(rarity: String): DisplayText = DisplayText.Res(R.string.gacha_titles_jump_a11y, listOf(rarity))
+    /** まだ持っていません — 探して出た、持っていない称号を押したとき */
+    val titlesMissing: DisplayText get() = DisplayText.Res(R.string.gacha_titles_missing)
     /** 付けない — 名刺に称号を付けない */
     val titlesNone: DisplayText get() = DisplayText.Res(R.string.gacha_titles_none)
+    /** 見つかりません — 名前で探して、1つも当たらなかったとき */
+    val titlesNotFound: DisplayText get() = DisplayText.Res(R.string.gacha_titles_not_found)
+    /** 新しい順 — 並べ方の切り替え。はじめて出た日の新しい順 */
+    val titlesOrderNewest: DisplayText get() = DisplayText.Res(R.string.gacha_titles_order_newest)
+    /** レア度順 — 並べ方の切り替え。英語は短く */
+    val titlesOrderRarity: DisplayText get() = DisplayText.Res(R.string.gacha_titles_order_rarity)
+    /** 曲名・アイドル名 — 集めた称号の検索欄に薄く出す字 */
+    val titlesSearch: DisplayText get() = DisplayText.Res(R.string.gacha_titles_search)
     /** 名刺から外す — 称号ガチャ */
     val titlesTakeOff: DisplayText get() = DisplayText.Res(R.string.gacha_titles_take_off)
     /** 称号 — 画面の題 */

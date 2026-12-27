@@ -1577,24 +1577,6 @@
         }
       }
     },
-    "design.gacha.worn_row.a11y" : {
-      "comment" : "称号の行の読み上げ。rarity は SR など (i18n/catalog/design.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@ 名刺に付けている"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@ 명함에 달려 있음"
-          }
-        }
-      }
-    },
     "design.good.off.a11y" : {
       "comment" : "公演の曲に付けた Good (i18n/catalog/design.json)",
       "extractionState" : "manual",
