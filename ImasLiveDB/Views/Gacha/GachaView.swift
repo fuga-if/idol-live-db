@@ -67,12 +67,16 @@ struct GachaView: View {
         }
         .fullScreenCover(item: $show) { req in
             GachaShowView(request: req, brand: brand) { next in
-                show = nil
-                if let next { Task { await draw(next) } }
+                if let next { Task { await draw(next) } } else { show = nil }
             }
+            // 続けて引いたら、場面も絵も新しい回のものに作り直す。
+            .id(req.draw)
         }
         .imasErrorAlert(String(localized: L10n.Gacha.errorTitle), message: Binding(get: { store.errorMessage }, set: { store.errorMessage = $0 }))
         .task {
+            #if DEBUG
+            if show == nil, let r = GachaDemo.draw() { show = GachaShowRequest(response: r) }
+            #endif
             brands = ((try? await AppContainer.shared.brandReading.brands()) ?? [])
                 .filter { gachaBrandIds().contains($0.id) }
                 .sorted { (gachaBrandIds().firstIndex(of: $0.id) ?? 99) < (gachaBrandIds().firstIndex(of: $1.id) ?? 99) }
@@ -97,7 +101,9 @@ struct GachaView: View {
         defer { isDrawing = false }
         AppAnalytics.tap("gacha.draw_\(button.count)\(brand == nil ? "" : "_brand")")
         if let r = await store.draw(count: Int(button.count), brand: brand) {
-            show = GachaShowRequest(response: r)
+            show = GachaShowRequest(response: r, id: show?.id ?? UUID())
+        } else {
+            show = nil
         }
     }
 
@@ -112,8 +118,11 @@ struct GachaView: View {
 
 /// 演出を開くときに渡すもの。
 struct GachaShowRequest: Identifiable {
-    let id = UUID()
     let response: GachaDrawResponse
+    /// 開いている演出の画面。続けて引いても画面は閉じないので、前の回のものを引き継ぐ。
+    var id = UUID()
+    /// 何回目の抽選か。同じ画面の中でも、回ごとに必ず違う。
+    let draw = UUID()
 }
 
 // MARK: - 値段と出る割合

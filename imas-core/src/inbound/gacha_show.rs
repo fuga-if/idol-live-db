@@ -3,7 +3,7 @@
 //! 画面は [`GachaShowScript`] を 1 つ作り、描くたびに今の時刻の光を引く。
 
 use crate::domain::gacha::{GachaEffectInput, GachaItemInput};
-use crate::domain::gacha_show::{self as g, GachaClipInfo, GachaLight, GachaShowPlan, GachaTapAction};
+use crate::domain::gacha_show::{self as g, GachaBoardShot, GachaClipInfo, GachaLight, GachaShowPlan, GachaTapAction};
 
 /// 演出 1 回分の台本。
 #[derive(uniffi::Object)]
@@ -38,6 +38,16 @@ impl GachaShowScript {
     /// リザルトを出してからの ms。
     pub fn result_light(&self, ms: u32, clock_ms: u32) -> GachaLight {
         self.0.result_light(ms, clock_ms)
+    }
+
+    /// 1 枚ずつの場面でモニターに出す札。
+    pub fn card_board(&self, index: u32, ms: u32) -> GachaBoardShot {
+        self.0.card_board(index, ms)
+    }
+
+    /// リザルトでモニターに出す札。`from` は直前まで出ていた札。
+    pub fn result_board(&self, from: Option<u32>, ms: u32) -> GachaBoardShot {
+        self.0.result_board(from, ms)
     }
 
     pub fn card_tap(&self, index: u32, ms: u32) -> GachaTapAction {

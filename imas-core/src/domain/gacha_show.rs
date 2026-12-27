@@ -99,6 +99,15 @@ pub struct GachaShowPlan {
     pub cards: Vec<GachaCardBeats>,
 }
 
+/// モニターに出す札。一度に出すのは必ず 1 枚だけ。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq)]
+pub struct GachaBoardShot {
+    /// 何枚目の札か。
+    pub index: u32,
+    /// 開き具合 (0 で閉じている、1 で開き切り)。
+    pub fold: f32,
+}
+
 /// タップのとき。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GachaTapAction {
@@ -265,6 +274,9 @@ impl Look {
     }
 }
 
+/// 札を畳む・開く長さ (ms)。
+const FOLD: u32 = 100;
+
 fn ease(u: f32) -> f32 {
     let u = u.clamp(0.0, 1.0);
     u * u * (3.0 - 2.0 * u)
@@ -416,8 +428,9 @@ impl Show {
         let c1 = stage_at(0).unwrap_or(cue).min(top_stage);
         let c2 = stage_at(1).unwrap_or(c1).max(c1).min(top_stage);
         let c3 = stage_at(2).unwrap_or(top_stage).max(c2).min(top_stage);
-        // UR はサーバーが必ずプチュンを付ける。明けたら虹なので、虹でないときは付けない。
-        let puchun = (effect.puchun || top_rarity == GachaRarity::Ur) && c3 == GachaStage::Rainbow;
+        // プチュンは UR だけ (2026-12-27 の決定)。サーバーが SSR に付けてきても出さない。
+        // 明けたら虹なので、虹でないときは付けない。
+        let puchun = top_rarity == GachaRarity::Ur && c3 == GachaStage::Rainbow;
         // アイドルの色に染まるのは 1 回のときだけ (10 回は 1 枚ずつの場面で見せる)。
         let idol = items.len() == 1 && top.is_some_and(|i| GachaItemKind::parse(&i.kind) == Some(GachaItemKind::Idol));
         let times = match (puchun, idol) {
@@ -557,6 +570,28 @@ impl Show {
         still(self.final_look(n - 1).mix(self.final_look(self.plan.top_index as usize), ease(ms as f32 / 350.0)), clock_ms)
     }
 
+    /// `index` 枚目の場面の `ms` にモニターへ出す札。前の札を畳み切ってから、次の札を開く。
+    pub fn card_board(&self, index: u32, ms: u32) -> GachaBoardShot {
+        if index > 0 && ms < FOLD {
+            return GachaBoardShot { index: index - 1, fold: 1.0 - ease(ms as f32 / FOLD as f32) };
+        }
+        // 1 枚目は、会場から寄り切ってから開く。
+        let start = if index == 0 { 250 } else { FOLD };
+        GachaBoardShot { index, fold: ease(ms.saturating_sub(start) as f32 / FOLD as f32) }
+    }
+
+    /// リザルトの `ms` にモニターへ出す札。`from` は直前まで出ていた札 (会場から飛ばしたときは None)。
+    pub fn result_board(&self, from: Option<u32>, ms: u32) -> GachaBoardShot {
+        let top = self.plan.top_index;
+        if self.plan.cards.len() < 2 || from == Some(top) {
+            return GachaBoardShot { index: top, fold: 1.0 };
+        }
+        match from {
+            Some(index) if ms < FOLD => GachaBoardShot { index, fold: 1.0 - ease(ms as f32 / FOLD as f32) },
+            _ => GachaBoardShot { index: top, fold: ease(ms.saturating_sub(FOLD) as f32 / 120.0) },
+        }
+    }
+
     /// 1 枚ずつの場面でタップしたとき。
     pub fn card_tap(&self, index: u32, ms: u32) -> GachaTapAction {
         match self.plan.cards.get(index as usize) {
@@ -606,10 +641,11 @@ mod tests {
     #[test]
     fn ten_with_puchun_follows_the_decided_times() {
         let mut items = vec![item("song", "N", None); 10];
+        items[3] = item("song", "UR", None);
         items[7] = item("idol", "SSR", Some("SR"));
         let s = show("gold", ["white", "gold", "rainbow"], true, &items);
         let p = s.plan();
-        assert_eq!((p.venue_ms, p.top_index), (7000, 7));
+        assert_eq!((p.venue_ms, p.top_index), (7000, 3));
         assert_eq!(p.clips, vec![GachaClip::Run, GachaClip::Burst]); // 10 回はアイドルの色を挟まない
         assert_eq!(p.venue_sound, "gacha_venue_puchun");
         // 暗転は 1.4 秒
@@ -645,21 +681,32 @@ mod tests {
     }
 
     #[test]
-    fn ur_always_cuts_to_black() {
-        let s = show("gold", ["gold", "gold", "rainbow"], false, &[item("song", "UR", None)]);
-        assert_eq!(s.plan().clips, vec![GachaClip::Run, GachaClip::Burst]);
+    fn only_ur_cuts_to_black() {
+        let c = ["gold", "gold", "rainbow"];
+        for flag in [false, true] {
+            let s = show("gold", c, flag, &[item("song", "UR", None)]);
+            assert_eq!(s.plan().clips, vec![GachaClip::Run, GachaClip::Burst]);
+            // SSR は、サーバーがプチュンを付けてきても虹からそのまま柱へ。
+            let mut ten = vec![item("song", "N", None); 10];
+            ten[7] = item("idol", "SSR", Some("SR"));
+            for (items, sound) in [(ten, "gacha_venue_rainbow"), (vec![item("idol", "SSR", None)], "gacha_venue_rainbow_idol")] {
+                let s = show("gold", c, flag, &items);
+                assert_eq!((s.plan().clips, s.plan().venue_sound.as_str()), (vec![GachaClip::Run], sound));
+                assert!((0..=s.plan().venue_ms).all(|t| s.venue_light(t).uniforms[20] == 0.0));
+            }
+        }
     }
 
     #[test]
     fn frames_stay_inside_the_clips() {
-        for (puchun, kind) in [(false, "song"), (false, "idol"), (true, "song"), (true, "idol")] {
-            let s = show("gold", ["gold", "gold", "rainbow"], puchun, &[item(kind, "SSR", None)]);
+        for (rarity, kind) in [("SSR", "song"), ("SSR", "idol"), ("UR", "song"), ("UR", "idol")] {
+            let s = show("gold", ["gold", "gold", "rainbow"], false, &[item(kind, rarity, None)]);
             for t in (0..=s.plan().venue_ms).step_by(16) {
                 let l = s.venue_light(t);
                 let c = clip_infos().into_iter().find(|c| c.clip == l.clip).unwrap();
                 assert!(l.frame < c.frames);
                 if l.uniforms[11] > 0.0 {
-                    assert!(l.frame >= c.pillar_from.unwrap(), "{puchun} {kind} {t}");
+                    assert!(l.frame >= c.pillar_from.unwrap(), "{rarity} {kind} {t}");
                 }
             }
         }
@@ -673,6 +720,40 @@ mod tests {
         assert_eq!(s.card_tap(0, 900), GachaTapAction::Next);
         assert_eq!(s.card_tap(1, 2899), GachaTapAction::Ignore);
         assert_eq!(s.card_tap(1, 2900), GachaTapAction::Next);
+    }
+
+    #[test]
+    fn previous_card_never_comes_back_after_folding() {
+        let s = show("white", ["white"; 3], false, &[item("song", "N", None), item("idol", "SSR", Some("SR")), item("song", "R", None)]);
+        assert_eq!(s.card_board(0, 0), GachaBoardShot { index: 0, fold: 0.0 });
+        for i in 1..3 {
+            assert_eq!(s.card_board(i, 0), GachaBoardShot { index: i - 1, fold: 1.0 });
+            let mut last = 1.0;
+            for ms in 0..3000 {
+                let b = s.card_board(i, ms);
+                if ms < 100 {
+                    assert!(b.index == i - 1 && b.fold <= last);
+                    last = b.fold;
+                } else {
+                    assert_eq!(b.index, i);
+                }
+            }
+            // 替わる所では、どちらの札も見えていない。
+            assert!(last < 0.01 && s.card_board(i, 100).fold == 0.0);
+        }
+    }
+
+    #[test]
+    fn result_folds_only_the_card_that_was_showing() {
+        let ten = [item("song", "N", None), item("idol", "SSR", Some("SR")), item("song", "R", None)];
+        let s = show("white", ["white"; 3], false, &ten);
+        assert_eq!(s.result_board(Some(2), 0), GachaBoardShot { index: 2, fold: 1.0 });
+        assert_eq!(s.result_board(Some(2), 100), GachaBoardShot { index: 1, fold: 0.0 });
+        assert_eq!(s.result_board(Some(1), 0), GachaBoardShot { index: 1, fold: 1.0 });
+        // 会場から飛ばしたときは、まだ見せていない札を出さない。
+        assert!((0..3000).all(|ms| s.result_board(None, ms).index == 1));
+        let one = show("white", ["white"; 3], false, &ten[..1]);
+        assert_eq!(one.result_board(None, 0), GachaBoardShot { index: 0, fold: 1.0 });
     }
 
     #[test]

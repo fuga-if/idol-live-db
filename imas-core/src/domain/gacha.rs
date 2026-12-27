@@ -390,6 +390,7 @@ pub fn points_sheet(rules: &[GachaPointRuleInput], daily_cap: u32) -> GachaPoint
 pub struct GachaEffectInput {
     pub cue: String,
     pub closeups: Vec<String>,
+    /// 受けるだけで使わない。プチュンを出すかは、いちばん上のレア度で決める (gacha_show)。
     pub puchun: bool,
 }
 

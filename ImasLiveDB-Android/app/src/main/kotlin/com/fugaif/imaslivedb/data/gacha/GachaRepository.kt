@@ -98,6 +98,10 @@ class GachaRepository(private val http: WorkerHttpClient) {
         get() = _points.value?.let { GachaCost(it.costAll.toUInt(), it.costBrand.toUInt()) } ?: gachaDefaultCost()
 
     fun drawButtons(brandSelected: Boolean): List<GachaDrawButton> {
+        // 見本では、続けて引く流れを見られるよう残高がある扱いにする。
+        if (com.fugaif.imaslivedb.BuildConfig.DEBUG && com.fugaif.imaslivedb.ui.games.GachaDemo.mode != null) {
+            return gachaDrawButtons(cost, brandSelected, false, 9999u)
+        }
         val p = _points.value
         return gachaDrawButtons(cost, brandSelected, p?.firstDrawFree ?: false, (p?.balance ?: 0).coerceAtLeast(0).toUInt())
     }

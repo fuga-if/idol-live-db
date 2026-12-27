@@ -19,6 +19,8 @@ struct GachaShowView: View {
 
     @State private var store = GachaStore.shared
     @State private var phase: Phase = .waiting
+    /// リザルトに入る直前までモニターに出ていた札。会場から飛ばしたときは無い。
+    @State private var shownCard: Int?
     /// 今の場面が始まった時刻。タップで出し切るときは、ここを早める。
     @State private var since = Date()
     /// 明かりの揺れの基準。
@@ -208,19 +210,14 @@ struct GachaShowView: View {
     private func cardOverlay(_ i: Int, _ stage: Stage) -> some View {
         ZStack(alignment: .top) {
             TimelineView(.animation) { context in
-                let ms = Double(elapsed(context.date))
-                ZStack(alignment: .topLeading) {
-                    // 前の札を 0.1 秒で畳んでから、次の札を開く。
-                    if i > 0, ms < 100 {
-                        board(i - 1, rarity: plan.cards[i - 1].rarity, fold: 1 - ImasGachaBoard.ease(ms / 100), stage: stage)
-                    } else {
-                        let b = plan.cards[i], start: Double = i == 0 ? 250 : 100
-                        let isUp = b.upMs.map { ms >= Double($0) } ?? true
-                        board(i, rarity: isUp ? b.rarity : (b.low ?? b.rarity), name: (ms - Double(b.nameMs)) / 250,
-                              pop: pop(b, ms), fold: ImasGachaBoard.ease((ms - start) / 100), stage: stage)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                let at = elapsed(context.date), ms = Double(at)
+                let shot = script.cardBoard(index: UInt32(i), ms: at)
+                let b = plan.cards[i], isCurrent = Int(shot.index) == i
+                let isUp = b.upMs.map { at >= $0 } ?? true
+                // 札は必ず 1 枚だけ置く。畳む間の前の札も、同じ 1 枚の続きとして描く。
+                board(shot, rarity: isCurrent && !isUp ? b.low : nil, name: isCurrent ? (ms - Double(b.nameMs)) / 250 : 1,
+                      pop: isCurrent ? pop(b, ms) : 1, stage: stage)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -237,12 +234,17 @@ struct GachaShowView: View {
         return 1 + 0.10 * ImasGachaBoard.ease((ms - promote) / (up - promote)) + 0.02 * sin((ms - promote) * 0.07)
     }
 
-    private func board(_ i: Int, rarity: GachaRarity, name: Double = 1, pop: Double = 1, fold: Double = 1,
+    /// - Parameter rarity: 昇格の前だけ、見せるレア度を渡す。
+    private func board(_ shot: GachaBoardShot, rarity: GachaRarity? = nil, name: Double = 1, pop: Double = 1,
                        settle: Double = 0, showsChevron: Bool = false, stage: Stage) -> some View {
-        ImasGachaBoard(model: model(i), rarity: rarity, name: name, pop: pop, showsChevron: showsChevron)
+        let i = Int(shot.index), fold = Double(shot.fold)
+        return ImasGachaBoard(model: model(i), rarity: rarity ?? plan.cards[i].rarity, name: name, pop: pop, showsChevron: showsChevron)
             .scaleEffect(y: max(fold, 0.001))
             .opacity(fold > 0 ? 1 : 0)
             .projectionEffect(stage.monitor(settle: settle))
+            // 札が替わるときに、前の札の絵やフェードを持ち越さない。
+            .id(i)
+            .transition(.identity)
     }
 
     // MARK: - リザルト
@@ -260,20 +262,19 @@ struct GachaShowView: View {
 
     private func resultBody(_ stage: Stage, ms: Double) -> some View {
         let u = settle(UInt32(clamping: Int(ms)))
-        let last = items.count - 1
+        let shot = script.resultBoard(from: shownCard.map(UInt32.init), ms: UInt32(clamping: Int(ms)))
         return ZStack(alignment: .top) {
             if !isSingle {
                 Rectangle().fill(QS.bg.opacity(0.55 * u)).padding(.top, stage.y(272))
             }
             // いちばんの当たりをモニターに。押すと詳細。
-            if !isSingle, ms < 100, last != top {
-                board(last, rarity: plan.cards[last].rarity, fold: 1 - ImasGachaBoard.ease(ms / 100), settle: u, stage: stage)
+            if Int(shot.index) != top {
+                board(shot, settle: u, stage: stage)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .accessibilityHidden(true)
             } else {
                 Button { open(top) } label: {
-                    board(top, rarity: plan.cards[top].rarity, fold: isSingle || last == top ? 1 : ImasGachaBoard.ease((ms - 100) / 120),
-                          settle: u, showsChevron: destinations[top] != nil, stage: stage)
+                    board(shot, settle: u, showsChevron: destinations[top] != nil, stage: stage)
                         .accessibilityElement(children: .combine)
                 }
                 .buttonStyle(.imasPress)
@@ -304,7 +305,7 @@ struct GachaShowView: View {
                     .frame(maxWidth: .infinity)
                     .background(QS.bg)
             }
-            .opacity(isSingle ? u : 1)
+            .opacity(isSingle ? u : min(ms / 150, 1))
         }
     }
 
@@ -469,8 +470,14 @@ struct GachaShowView: View {
         let sounds = GachaSoundPlayer.shared
         let isCard = if case .card = next { true } else { false }
         sounds.fadeOut(except: isCard ? [Sound.crowd] : [])
+        if case .card(let i) = phase, elapsed() >= plan.cards[i].doneMs { shownCard = i } else { shownCard = nil }
         since = Date()
-        withAnimation(.easeOut(duration: 0.15)) { phase = next }
+        // ふわっと替えるのは会場の文字だけ。札の場面でフェードさせると、畳んだはずの前の札が次の札に重なる。
+        if next == .venue || next == .card(0) {
+            withAnimation(.easeOut(duration: 0.15)) { phase = next }
+        } else {
+            phase = next
+        }
         switch next {
         case .waiting:
             break

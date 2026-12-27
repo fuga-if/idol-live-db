@@ -23,7 +23,10 @@ final class GachaStore {
     var dailyCap: Int { points?.dailyCap ?? 100 }
 
     func drawButtons(brandSelected: Bool) -> [GachaDrawButton] {
-        gachaDrawButtons(cost: cost, brandSelected: brandSelected,
+        #if DEBUG
+        if GachaDemo.mode != nil { return gachaDrawButtons(cost: cost, brandSelected: brandSelected, firstDrawFree: false, balance: 9999) }
+        #endif
+        return gachaDrawButtons(cost: cost, brandSelected: brandSelected,
                          firstDrawFree: points?.firstDrawFree ?? false,
                          balance: UInt32(clamping: points?.balance ?? 0))
     }
@@ -52,6 +55,9 @@ final class GachaStore {
 
     /// 引く。足りなければ nil を返して `errorMessage` に一言。
     func draw(count: Int, brand: String?) async -> GachaDrawResponse? {
+        #if DEBUG
+        if let r = GachaDemo.draw() { return r }
+        #endif
         do {
             let r = try await GachaAPI.draw(count: count, brand: brand)
             if let p = points {

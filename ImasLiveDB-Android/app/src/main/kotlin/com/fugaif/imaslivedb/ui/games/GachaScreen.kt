@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -77,6 +78,9 @@ import java.time.format.DateTimeFormatter
 // 値段・ボタン・候補の数はコア (domain::gacha)。引く・当たりはサーバー。
 // =============================================================================
 
+/** 演出 1 回分。結果の中身が前と同じでも別の回として扱うため、値の比較をしない (data class にしない)。 */
+class GachaShowRequest(val result: GachaDrawResult)
+
 class GachaViewModel(app: Application) : AndroidViewModel(app) {
     private val module = AppModule.from(app)
     val repo: GachaRepository = module.gachaRepository
@@ -86,8 +90,8 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
     val selection: StateFlow<Set<String>> = _selection.asStateFlow()
     private val _pool = MutableStateFlow<GachaPoolCount?>(null)
     val pool: StateFlow<GachaPoolCount?> = _pool.asStateFlow()
-    private val _show = MutableStateFlow<GachaDrawResult?>(null)
-    val show: StateFlow<GachaDrawResult?> = _show.asStateFlow()
+    private val _show = MutableStateFlow<GachaShowRequest?>(null)
+    val show: StateFlow<GachaShowRequest?> = _show.asStateFlow()
     private val _drawing = MutableStateFlow(false)
     val drawing: StateFlow<Boolean> = _drawing.asStateFlow()
     private val _error = MutableStateFlow<String?>(null)
@@ -106,7 +110,7 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
         }
         countPool()
         refresh()
-        if (com.fugaif.imaslivedb.BuildConfig.DEBUG) _show.value = GachaDemo.result()
+        if (com.fugaif.imaslivedb.BuildConfig.DEBUG) _show.value = GachaDemo.draw()?.let(::GachaShowRequest)
     }
 
     fun refresh() = viewModelScope.launch { repo.refresh() }
@@ -127,10 +131,12 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _drawing.value = true
             try {
-                val result = repo.draw(button.count.toInt(), brand)
+                val demo = if (com.fugaif.imaslivedb.BuildConfig.DEBUG) GachaDemo.draw() else null
+                val result = demo ?: repo.draw(button.count.toInt(), brand)
                 resultSeen = false
-                _show.value = result
+                _show.value = GachaShowRequest(result)
             } catch (e: GachaRepository.DrawFailure) {
+                _show.value = null
                 _error.value = e.message
             } finally {
                 _drawing.value = false
@@ -139,8 +145,8 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun closeShow(next: GachaDrawButton?) {
-        _show.value = null
-        if (next != null) draw(next)
+        // 続けて引くときは画面を閉じずに、新しい結果へ差し替える。
+        if (next != null) draw(next) else _show.value = null
     }
 
     fun clearError() { _error.value = null }
@@ -235,21 +241,24 @@ fun GachaScreen(
         }
     }
 
-    show?.let { result ->
+    show?.let { request ->
         Dialog(
             onDismissRequest = { viewModel.closeShow(null) },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
-            GachaShow(
-                result = result,
-                brandSelected = selection.isNotEmpty(),
-                onClose = { viewModel.closeShow(it) },
-                // 詳細や称号の一覧から戻ると、この画面ごと作り直される。リザルトまで見ていたらリザルトから出す。
-                startAtResult = viewModel.resultSeen,
-                onResult = { viewModel.resultSeen = true },
-                onOpenTitles = onOpenTitles,
-                onOpenItem = onOpenItem
-            )
+            // 続けて引いたら、場面も絵も新しい回のものに作り直す。
+            key(request) {
+                GachaShow(
+                    result = request.result,
+                    brandSelected = selection.isNotEmpty(),
+                    onClose = { viewModel.closeShow(it) },
+                    // 詳細や称号の一覧から戻ると、この画面ごと作り直される。リザルトまで見ていたらリザルトから出す。
+                    startAtResult = viewModel.resultSeen,
+                    onResult = { viewModel.resultSeen = true },
+                    onOpenTitles = onOpenTitles,
+                    onOpenItem = onOpenItem
+                )
+            }
         }
     }
 

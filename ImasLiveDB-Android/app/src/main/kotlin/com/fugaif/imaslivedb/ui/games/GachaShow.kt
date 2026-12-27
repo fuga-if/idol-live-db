@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -119,8 +120,8 @@ private sealed interface Phase {
     data object Result : Phase
 }
 
-/** 今の場面と、それが始まった時刻。描くスレッドからも読むので、2 つを 1 つの値で差し替える。 */
-private data class Scene(val phase: Phase, val since: Long)
+/** 今の場面と、それが始まった時刻。[shownCard] はリザルトに入る直前まで出ていた札。描くスレッドからも読むので、2 つを 1 つの値で差し替える。 */
+private data class Scene(val phase: Phase, val since: Long, val shownCard: Int? = null)
 
 private fun now() = SystemClock.uptimeMillis()
 
@@ -170,7 +171,9 @@ private class GachaShowState(
     fun enter(next: Phase) {
         timeline?.cancel()
         sounds.fadeOut(except = if (next is Phase.Reveal) setOf(CROWD) else emptySet())
-        scene = Scene(next, now())
+        val before = scene
+        val shown = (before.phase as? Phase.Reveal)?.index?.takeIf { now() - before.since >= plan.cards[it].doneMs.toLong() }
+        scene = Scene(next, now(), shown)
         when (next) {
             Phase.Waiting -> Unit
             Phase.Venue -> {
@@ -414,16 +417,18 @@ fun GachaShow(
             }
             is Phase.Reveal -> {
                 val i = phase.index
-                val ms = (tick - state.scene.since).coerceAtLeast(0).toFloat()
-                // 前の札を 0.1 秒で畳んでから、次の札を開く。
-                if (i > 0 && ms < 100) {
-                    Board(model(i - 1), state.plan.cards[i - 1].rarity, 1f, 1f, 1 - gachaEase(ms / 100), 0f, false, stage)
-                } else {
-                    val b = state.plan.cards[i]
-                    val isUp = b.upMs?.let { ms >= it.toFloat() } ?: true
+                val at = (tick - state.scene.since).coerceAtLeast(0)
+                val ms = at.toFloat()
+                val shot = state.script.cardBoard(i.toUInt(), at.toUInt())
+                val shown = shot.index.toInt()
+                val b = state.plan.cards[i]
+                val isUp = b.upMs?.let { ms >= it.toFloat() } ?: true
+                // 札は必ず 1 枚だけ置く。替わるときに前の札の絵を持ち越さないよう、札ごとに作り直す。
+                val isCurrent = shown == i
+                key(shown) {
                     Board(
-                        model(i), if (isUp) b.rarity else b.low ?: b.rarity, (ms - b.nameMs.toFloat()) / 250, pop(b, ms),
-                        gachaEase((ms - (if (i == 0) 250 else 100)) / 100), 0f, false, stage
+                        model(shown), if (isCurrent && !isUp) b.low ?: b.rarity else state.plan.cards[shown].rarity,
+                        if (isCurrent) (ms - b.nameMs.toFloat()) / 250 else 1f, if (isCurrent) pop(b, ms) else 1f, shot.fold, 0f, false, stage
                     )
                 }
                 TapArea("${gachaRarityLabel(state.plan.cards[i].rarity)} ${items[i].title}") { state.tap() }
@@ -435,8 +440,9 @@ fun GachaShow(
             Phase.Result -> {
                 val ms = (tick - state.scene.since).coerceAtLeast(0)
                 val u = state.settle(ms)
-                val last = items.lastIndex
                 val top = state.top
+                val shot = state.script.resultBoard(state.scene.shownCard?.toUInt(), ms.toUInt())
+                val shown = shot.index.toInt()
                 if (!short) {
                     if (!state.isSingle) {
                         Box(
@@ -445,15 +451,14 @@ fun GachaShow(
                         )
                     }
                     // いちばんの当たりをモニターに。押すと詳細。
-                    if (!state.isSingle && ms < 100 && last != top) {
-                        Board(model(last), state.plan.cards[last].rarity, 1f, 1f, 1 - gachaEase(ms / 100f), u, false, stage)
+                    if (shown != top) {
+                        Board(model(shown), state.plan.cards[shown].rarity, 1f, 1f, shot.fold, u, false, stage)
                     } else {
                         val r = stage.monitorBounds(u)
                         Box(
                             Modifier.fillMaxSize()
                         ) {
-                            val fold = if (state.isSingle || last == top) 1f else gachaEase((ms - 100) / 120f)
-                            Board(model(top), state.plan.cards[top].rarity, 1f, 1f, fold, u, openable[top] == true, stage)
+                            Board(model(top), state.plan.cards[top].rarity, 1f, 1f, shot.fold, u, openable[top] == true, stage)
                             with(density) {
                                 Box(
                                     Modifier.offset(r[0].toDp(), r[1].toDp()).size(r[2].toDp(), r[3].toDp())

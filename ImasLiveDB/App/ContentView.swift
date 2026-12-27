@@ -104,9 +104,7 @@ struct ContentView: View {
         #if DEBUG
         // 称号ガチャの演出の見た目確認 (GACHA_DEMO。GachaDemo.swift)。
         .fullScreenCover(isPresented: .constant(GachaDemo.mode != nil)) {
-            if let demo = GachaDemo.mode {
-                GachaShowView(request: GachaShowRequest(response: GachaDemo.response(demo)), brand: nil) { _ in }
-            }
+            NavigationStack { GachaView() }
         }
         #endif
         .tint(themeTint)

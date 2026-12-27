@@ -33,3 +33,15 @@ final class GachaSoundPlayerTests: XCTestCase {
         XCTAssertTrue(player.playing.isEmpty)
     }
 }
+
+/// 続けて引いたとき、演出の画面は開いたまま、中身だけが新しい回のものに替わること
+/// (前の回のリザルトとジャケットが残った不具合の回帰)。
+@MainActor
+final class GachaShowRequestTests: XCTestCase {
+    func testDrawingAgainKeepsTheScreenAndRenewsTheContent() {
+        let first = GachaShowRequest(response: GachaDemo.response("ten"))
+        let again = GachaShowRequest(response: GachaDemo.response("ten"), id: first.id)
+        XCTAssertEqual(first.id, again.id)
+        XCTAssertNotEqual(first.draw, again.draw)
+    }
+}
