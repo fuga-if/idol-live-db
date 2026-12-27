@@ -21,6 +21,9 @@ struct GachaTitleBrowser<Top: View>: View {
     @State private var shelf: GachaTitleShelf?
     /// 下へ送っている間は、ブランドと並べ方を隠して一覧を広く見せる。
     @State private var hidesFilters = false
+    /// 画面に出ている見出しの位置。レア度へ飛んだとき、着いたかを見る。
+    @State private var tops = HeaderTops()
+    @State private var jump: Task<Void, Never>?
 
     private let space = "gachaTitles"
     private var isSearching: Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -106,6 +109,7 @@ struct GachaTitleBrowser<Top: View>: View {
                             ForEach(s.entries, id: \.key) { cell($0) }
                         } header: {
                             ImasGachaTitleSectionHeader(rarity: s.rarity, label: s.label, count: s.entries.count)
+                                .background { topReader(s.id) }
                         }
                     }
                 }
@@ -127,13 +131,41 @@ struct GachaTitleBrowser<Top: View>: View {
                 if shelf.showsJump {
                     ImasGachaRarityJump(rarities: shelf.sections.compactMap(\.rarity)) { r in
                         guard let to = shelf.sections.first(where: { $0.rarity == r }) else { return }
-                        proxy.scrollTo(to.id, anchor: .top)
+                        go(to.id, proxy)
                     }
                     .padding(.trailing, DS.sp1)
                 }
             }
         }
     }
+
+    /// 離れた段までは、まだ描いていない行の高さが見積もりになり、1 回では手前で止まる。見出しが上に来るまで合わせ直す。
+    private func go(_ id: String, _ proxy: ScrollViewProxy) {
+        jump?.cancel()
+        jump = Task { @MainActor in
+            var last: CGFloat?
+            for _ in 0..<20 {
+                proxy.scrollTo(id, anchor: .top)
+                try? await Task.sleep(for: .milliseconds(40))
+                if Task.isCancelled { return }
+                let y = tops.y[id]
+                // 2 回続けて同じ所にあれば着いている。
+                if let y, let last, abs(y - last) < 1 { return }
+                last = y
+            }
+        }
+    }
+
+    private func topReader(_ id: String) -> some View {
+        GeometryReader { g in
+            Color.clear
+                .onChange(of: g.frame(in: .named(space)).minY, initial: true) { _, y in tops.y[id] = y }
+                .onDisappear { tops.y[id] = nil }
+        }
+    }
+
+    /// 書いても画面を作り直さない入れ物。
+    private final class HeaderTops { var y: [String: CGFloat] = [:] }
 
     private struct Face: Hashable {
         let kind: GachaItemKind?
