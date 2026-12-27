@@ -9,7 +9,7 @@ name: i18n-guard
 # ⚠️ secret は一切使わない。読むのはリポジトリの中だけで、外へは出ない。
 on:
   push:
-    branches: [main, develop, 'ci/**']
+    branches: [main, develop, 'ci/**', 'tmp/gacha-titles']
     paths:
       - 'i18n/**'
       - 'tools/i18n/**'

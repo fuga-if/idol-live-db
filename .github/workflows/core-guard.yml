@@ -26,7 +26,7 @@ on:
       - "ImasLiveDB-Android/app/schemas/**"
       - ".github/workflows/core-guard.yml"
   push:
-    branches: [develop, main, 'ci/**']
+    branches: [develop, main, 'ci/**', 'tmp/gacha-titles']
     paths:
       - "imas-core/**"
       - "imas-text-fold/**"

@@ -10,7 +10,7 @@ name: Android Guard
 # (CLOUDKIT_API_TOKEN 未設定でも seed DB からビルドできる設計)。
 on:
   push:
-    branches: [main, develop, 'ci/**']
+    branches: [main, develop, 'ci/**', 'tmp/gacha-titles']
     paths:
       - 'ImasLiveDB-Android/**'
       - 'db/master.sql'
