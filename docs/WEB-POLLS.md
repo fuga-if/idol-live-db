@@ -60,7 +60,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 - 字数はコアの `community_limits` (サーバと同じ UTF-16・前後の空白) を wasm の `poll_input_json` で数え、上限で切る。「今日あと何件作れるか」は `GET /api/polls/quota` をコアの `poll_create_quota_note` (wasm の `poll_create_quota_note_json`) で文にする。戻る時刻は日本時間。
 - 指定候補と主役は候補ピッカーで選ぶ (押し手の言葉だけ「追加」「主役にする」に替える)。ペア・披露の候補 id もピッカーがコアで組む。
 - 送り先は `POST /api/polls` (中継の許可リストに足した)。できたらそのお題のページへ移る。一覧はエッジに 60 秒置くので、新しいお題が一覧に出るまで最大 60 秒かかる。
-- 上に一覧での見え方の見本を出す。一覧の行と同じ `pollCardHtml` (`src/lib/poll-view.ts`) で組み、締切の行は Worker がいまの時刻から募集期間ごとに組んでページに置く (`data-create-ends`。src/ に `new Date` を書かないため)。
+- 上に一覧での見え方の見本を出す。一覧の行と同じ `pollCardHtml` (`src/lib/poll-view.ts`) で組み、締切の行は Worker がいまの時刻から募集期間ごとに組んでページに置く (`data-create-ends`。締切は API と同じで、N 日後の次の朝 4 時。src/ に `new Date` を書かないため)。
 - 主役が公演で種類が披露なら、その公演で歌った曲を全部指定候補にして「候補指定」にする (アプリの `fillSetlistIfNeeded` と同じ)。歌った曲と曲順はコアの `Snapshot::sung_items_by_show` を web-export が `/poll-pick/setlists.json` に写したもの (音源再生の行は入らない)。
 
 ## コメント
