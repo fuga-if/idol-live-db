@@ -583,6 +583,8 @@ struct ImasYearReportBoard<Content: View>: View {
         .padding(.horizontal, DS.Space.screen)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(DS.board)
+        // 閉じるなどの記号は tint で塗られる。アプリの墨のままだと、明るい外観の端末で板に沈んで見えない。
+        .tint(DS.boardInk)
         .environment(\.colorScheme, .dark)
     }
 }
