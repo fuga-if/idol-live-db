@@ -38,7 +38,7 @@ struct TagFilterPicker: View {
         NavigationStack {
             List {
                 if !selected.isEmpty {
-                    ImasListSection("選択中 (\(selected.count)) — すべてを含む曲に絞り込み") {
+                    ImasListSection(String(localized: L10n.Tags.filterSelected(count: selected.count))) {
                         ImasChipRow {
                             ForEach(selected) { tag in
                                 ImasRemovableChip(text: tag.name, seed: tag.color?.rawValue) { toggle(tag) }
@@ -58,7 +58,7 @@ struct TagFilterPicker: View {
                     ImasInlineLoading()
                         .listRowBackground(Color.clear)
                 } else if candidates.isEmpty {
-                    ImasEmptyState(.empty, title: "タグがありません")
+                    ImasEmptyState(.empty, title: String(localized: L10n.Tags.filterEmpty))
                         .listRowBackground(DS.surface)
                 } else if trimmedQuery.isEmpty && layout == .byCategory {
                     // カテゴリ (ムード・シーン …) ごとに見出しを分ける。中は人気順。
@@ -68,7 +68,7 @@ struct TagFilterPicker: View {
                         }
                     }
                 } else {
-                    ImasListSection(trimmedQuery.isEmpty ? "人気タグランキング" : "検索結果") {
+                    ImasListSection(trimmedQuery.isEmpty ? String(localized: L10n.Tags.filterPopular) : String(localized: L10n.Tags.filterResults)) {
                         ForEach(Array(candidates.enumerated()), id: \.element.id) { idx, tag in
                             // 検索していない時は人気順そのものなので順位バッジを出す。
                             tagRow(tag, rank: trimmedQuery.isEmpty ? idx + 1 : nil)
@@ -79,8 +79,8 @@ struct TagFilterPicker: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(DS.bg)
-            .searchable(text: $query, prompt: "タグ名で検索")
-            .navigationTitle("タグで絞り込み")
+            .searchable(text: $query, prompt: String(localized: L10n.Tags.filterSearch))
+            .navigationTitle(String(localized: L10n.Songs.filterByTag))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.select(onCancel: { dismiss() }, onFinish: {
                 AppAnalytics.tap("tag_filter.done")
@@ -104,7 +104,7 @@ struct TagFilterPicker: View {
                     title: tag.name,
                     leading: tag.color.map { .custom(AnyView(ImasSwatch(hex: $0.rawValue, size: .small)), width: 16) } ?? .none,
                     selection: ImasRowSelection(isOn: isSelected(tag), seed: tag.color?.rawValue),
-                    trailing: (tag.totalUses ?? 0) > 0 ? .value("\(tag.totalUses ?? 0)曲") : .none,
+                    trailing: (tag.totalUses ?? 0) > 0 ? .value(String(localized: L10n.Tags.filterUses(n: tag.totalUses ?? 0))) : .none,
                     density: .compact
                 )
             }

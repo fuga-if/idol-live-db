@@ -57,6 +57,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import uniffi.imas_core.noteKindLabel
 
@@ -216,9 +219,9 @@ fun NoteFormatToggle(isOpen: Boolean, onClick: () -> Unit) {
             .height(NotePaper.Space.toolHeight)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button,
-                onClickLabel = if (isOpen) "キーボードに戻ります" else "キーボードの代わりに書式のパネルを出します", onClick = onClick
+                onClickLabel = if (isOpen) L10n.Design.noteFormatCloseA11y.resolve() else L10n.Design.noteFormatOpenA11y.resolve(), onClick = onClick
             )
-            .semantics { contentDescription = "書式"; selected = isOpen },
+            .semantics { contentDescription = L10n.Design.noteFormatA11y.text(); selected = isOpen },
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -257,30 +260,30 @@ fun NoteFormatPanel(
         verticalArrangement = Arrangement.spacedBy(NotePaper.Space.keyGap)
     ) {
         KeyGroup(Modifier.weight(1f, fill = false)) {
-            Key("本文", on = block == "p") { onBlock("p") }
-            Key("大見出し", on = block == "h1") { onBlock("h1") }
-            Key("小見出し", on = block == "h") { onBlock("h") }
+            Key(L10n.Design.noteBody.resolve(), on = block == "p") { onBlock("p") }
+            Key(L10n.Design.noteH1.resolve(), on = block == "h1") { onBlock("h1") }
+            Key(L10n.Design.noteH2.resolve(), on = block == "h") { onBlock("h") }
         }
         Row(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(NotePaper.Space.keyGap)) {
             KeyGroup(Modifier.weight(1f)) {
-                Key("引用", Icons.Filled.FormatQuote, on = block == "q") { onBlock("q") }
-                Key("箇条書き", Icons.AutoMirrored.Filled.FormatListBulleted, on = block == "ul") { onBlock("ul") }
+                Key(L10n.Design.noteQuote.resolve(), Icons.Filled.FormatQuote, on = block == "q") { onBlock("q") }
+                Key(L10n.Design.noteList.resolve(), Icons.AutoMirrored.Filled.FormatListBulleted, on = block == "ul") { onBlock("ul") }
             }
             KeyGroup(Modifier.widthIn(max = NotePaper.Space.keyNarrow)) {
-                Key("太字", Icons.Filled.FormatBold, on = bold, iconOnly = true, onClick = onBold)
+                Key(L10n.Design.noteBold.resolve(), Icons.Filled.FormatBold, on = bold, iconOnly = true, onClick = onBold)
             }
         }
         Row(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(NotePaper.Space.keyGap)) {
             KeyGroup(Modifier.weight(1f)) {
-                Key("左寄せ", Icons.AutoMirrored.Filled.FormatAlignLeft, on = canAlign && align.isEmpty(), iconOnly = true, enabled = canAlign) { onAlign("") }
-                Key("中央寄せ", Icons.Filled.FormatAlignCenter, on = canAlign && align == "center", iconOnly = true, enabled = canAlign) { onAlign("center") }
-                Key("右寄せ", Icons.AutoMirrored.Filled.FormatAlignRight, on = canAlign && align == "right", iconOnly = true, enabled = canAlign) { onAlign("right") }
+                Key(L10n.Design.noteAlignLeft.resolve(), Icons.AutoMirrored.Filled.FormatAlignLeft, on = canAlign && align.isEmpty(), iconOnly = true, enabled = canAlign) { onAlign("") }
+                Key(L10n.Design.noteAlignCenter.resolve(), Icons.Filled.FormatAlignCenter, on = canAlign && align == "center", iconOnly = true, enabled = canAlign) { onAlign("center") }
+                Key(L10n.Design.noteAlignRight.resolve(), Icons.AutoMirrored.Filled.FormatAlignRight, on = canAlign && align == "right", iconOnly = true, enabled = canAlign) { onAlign("right") }
             }
-            KeyGroup(Modifier.weight(1f)) { Key("区切り線", Icons.Filled.Remove, onClick = onRule) }
+            KeyGroup(Modifier.weight(1f)) { Key(L10n.Design.noteRule.resolve(), Icons.Filled.Remove, onClick = onRule) }
         }
         KeyGroup(Modifier.weight(1f, fill = false)) {
-            Key("上へ", Icons.Filled.ArrowUpward, enabled = canMoveUp) { onMove(-1) }
-            Key("下へ", Icons.Filled.ArrowDownward, enabled = canMoveDown) { onMove(1) }
+            Key(L10n.Design.noteUp.resolve(), Icons.Filled.ArrowUpward, enabled = canMoveUp) { onMove(-1) }
+            Key(L10n.Design.noteDown.resolve(), Icons.Filled.ArrowDownward, enabled = canMoveDown) { onMove(1) }
         }
     }
 }
@@ -351,7 +354,7 @@ private fun RangeEdge(end: Boolean, value: Int, songs: List<NoteRangeSong>, onPi
                     indication = null, role = Role.Button
                 ) { open = true }
                 .padding(horizontal = NotePaper.Space.inline)
-                .semantics { contentDescription = if (end) "ここまで $value 曲目" else "ここから $value 曲目" },
+                .semantics { contentDescription = if (end) L10n.Design.noteToSongA11y(number = value).text() else L10n.Design.noteFromSongA11y(number = value).text() },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NotePaper.Space.inline)
         ) {
@@ -407,7 +410,7 @@ fun NoteEditorBar(
                             enabled = !isPreviewing, interactionSource = remember { MutableInteractionSource() },
                             indication = null, role = Role.Button
                         ) { menuOpen = true }
-                        .semantics { contentDescription = "種類 $label" },
+                        .semantics { contentDescription = L10n.Notes.editorKindA11y(kind = label).text() },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(NotePaper.Space.inline)
                 ) {
@@ -427,17 +430,17 @@ fun NoteEditorBar(
         }
         if (showsActions) {
             Box(Modifier.align(Alignment.CenterStart)) {
-                if (isPreviewing) NoteToolButton(Icons.AutoMirrored.Filled.ArrowBack, "書く画面に戻る", onBack, on = true)
-                else NoteToolButton(Icons.Filled.Close, "閉じる", onCancel, on = true)
+                if (isPreviewing) NoteToolButton(Icons.AutoMirrored.Filled.ArrowBack, L10n.Design.noteBackToEditA11y.resolve(), onBack, on = true)
+                else NoteToolButton(Icons.Filled.Close, L10n.Common.actionClose.resolve(), onCancel, on = true)
             }
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
                 if (!isPreviewing) {
-                    NoteToolButton(Icons.AutoMirrored.Filled.Undo, "戻る", onUndo, on = canUndo, enabled = canUndo)
-                    NoteToolButton(Icons.AutoMirrored.Filled.Redo, "進む", onRedo, on = canRedo, enabled = canRedo)
+                    NoteToolButton(Icons.AutoMirrored.Filled.Undo, L10n.Notes.editorUndo.resolve(), onUndo, on = canUndo, enabled = canUndo)
+                    NoteToolButton(Icons.AutoMirrored.Filled.Redo, L10n.Notes.editorRedo.resolve(), onRedo, on = canRedo, enabled = canRedo)
                 }
                 val enabled = if (isPreviewing) !isSubmitting else canPreview
                 NoteToolButton(
-                    Icons.Filled.Check, if (isPreviewing) "公開する" else "プレビュー",
+                    Icons.Filled.Check, if (isPreviewing) L10n.Design.sheetPublish.resolve() else L10n.Design.sheetPreview.resolve(),
                     if (isPreviewing) onSubmit else onPreview, on = enabled, enabled = enabled
                 )
             }
@@ -449,7 +452,7 @@ fun NoteEditorBar(
 @Composable
 fun NotePublished(title: String, url: String, onShare: () -> Unit, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(start = NotePaper.Space.doneSide, end = NotePaper.Space.doneSide, top = NotePaper.Space.doneTop)) {
-        Text("公開しました", style = NotePaper.Font.small.copy(letterSpacing = 1.sp), color = NotePaper.ink3)
+        Text(L10n.Notes.published.resolve(), style = NotePaper.Font.small.copy(letterSpacing = 1.sp), color = NotePaper.ink3)
         Text(
             title, style = NotePaper.Font.display.copy(letterSpacing = 0.6.sp), color = NotePaper.ink,
             modifier = Modifier.padding(top = NotePaper.Space.doneNote)
@@ -465,10 +468,10 @@ fun NotePublished(title: String, url: String, onShare: () -> Unit, onOpen: () ->
                     interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = action
                 )
             )
-            word("共有する", onShare)
-            word("ページを見る", onOpen)
+            word(L10n.Notes.share.resolve(), onShare)
+            word(L10n.Notes.openPage.resolve(), onOpen)
             Box(Modifier.weight(1f))
-            word("閉じる", onClose)
+            word(L10n.Common.actionClose.resolve(), onClose)
         }
     }
 }

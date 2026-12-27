@@ -24,7 +24,7 @@ struct MyPageView: View {
         idolColor: nil,
         idolName: "双海亜美"
     )
-    private static let textScaleLabels = ["極小", "小", "中", "大", "特大"]
+    private static var textScaleLabels: [String] { [String(localized: L10n.Mypage.textSizeXs), String(localized: L10n.Mypage.textSizeS), String(localized: L10n.Mypage.textSizeM), String(localized: L10n.Mypage.textSizeL), String(localized: L10n.Mypage.textSizeXl)] }
     private var textScaleIndex: Binding<Int> {
         Binding(
             // 既存ユーザーの保存値 (0.7/0.85/1.0) はそのまま該当インデックスに載る。
@@ -158,7 +158,7 @@ struct MyPageView: View {
                 .imasForm()
             }
         }
-        .navigationTitle(scope == .settings ? "設定" : "自分")
+        .navigationTitle(scope == .settings ? String(localized: L10n.Mypage.settings) : String(localized: L10n.Mypage.me))
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await loadAll() }
         .onChange(of: syncEngine.state) {
@@ -171,71 +171,71 @@ struct MyPageView: View {
     var body: some View {
         NavigationStack {
             decoratedList
-            .alert("画像一括インポート", isPresented: $showImageImport) {
+            .alert(String(localized: L10n.Mypage.imageImportIdolsTitle), isPresented: $showImageImport) {
                 TextField("JSON URL", text: $imageURL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("インポート") {
+                Button(String(localized: L10n.Mypage.imageImportAction)) {
                     Task {
                         await importer.importFromURL(imageURL, database: database)
                     }
                 }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
-                Text("アイドル名と画像URLのJSONファイルのURLを入力してください。\n形式: {\"アイドル名\": \"画像URL\", ...}")
+                Text(String(localized: L10n.Mypage.imageImportIdolsMessage))
             }
-            .alert("ブランド画像インポート", isPresented: $showBrandImageImport) {
+            .alert(String(localized: L10n.Mypage.imageImportBrandsTitle), isPresented: $showBrandImageImport) {
                 TextField("JSON URL", text: $brandImageURL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("インポート") {
+                Button(String(localized: L10n.Mypage.imageImportAction)) {
                     Task {
                         await importer.importBrandImagesFromURL(brandImageURL, database: database)
                     }
                 }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
-                Text("ブランド名(または short_name / id)と画像URLのJSONファイルのURLを入力してください。\n形式: {\"765AS\": \"画像URL\", ...}")
+                Text(String(localized: L10n.Mypage.imageImportBrandsMessage))
             }
-            .alert("ユニット画像インポート", isPresented: $showUnitImageImport) {
+            .alert(String(localized: L10n.Mypage.imageImportUnitsTitle), isPresented: $showUnitImageImport) {
                 TextField("JSON URL", text: $unitImageURL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("インポート") {
+                Button(String(localized: L10n.Mypage.imageImportAction)) {
                     Task {
                         await importer.importUnitImagesFromURL(unitImageURL, database: database)
                     }
                 }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
-                Text("ユニット名(または id)と画像URLのJSONファイルのURLを入力してください。\n形式: {\"S.E.M\": \"画像URL\", ...}")
+                Text(String(localized: L10n.Mypage.imageImportUnitsMessage))
             }
-            .alert("ライブのバナー", isPresented: $showBannerImport) {
+            .alert(String(localized: L10n.Mypage.bannerTitle), isPresented: $showBannerImport) {
                 TextField("JSON URL", text: $bannerSourceURL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("読み込む") {
+                Button(String(localized: L10n.Mypage.bannerLoad)) {
                     Task { await banners.setSource(bannerSourceURL) }
                 }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
-                Text("ライブ ID と画像 URL の JSON ファイルの URL を入力してください。\n形式: {\"ライブID\": \"画像URL\", ...}")
+                Text(String(localized: L10n.Mypage.bannerMessage))
             }
             .sheet(isPresented: $showHelp) {
                 HelpView()
             }
-            .alert("ユーザーをモデレーション", isPresented: $showModerationPrompt) {
-                TextField("ユーザー ID", text: $moderationUserIdInput)
+            .alert(String(localized: L10n.Mypage.adminModeration), isPresented: $showModerationPrompt) {
+                TextField(String(localized: L10n.Mypage.adminUserId), text: $moderationUserIdInput)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("開く") {
+                Button(String(localized: L10n.Design.open)) {
                     let trimmed = moderationUserIdInput.trimmingCharacters(in: .whitespaces)
                     if !trimmed.isEmpty { moderationTarget = trimmed }
                 }
                 .disabled(moderationUserIdInput.trimmingCharacters(in: .whitespaces).isEmpty)
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
-                Text("対象ユーザーの ID を入力すると編集履歴の確認・BAN・一括取り消しができます。")
+                Text(String(localized: L10n.Mypage.adminModerationMessage))
             }
             .sheet(item: Binding(
                 get: { moderationTarget.map { ModerationUserID(id: $0) } },
@@ -246,17 +246,17 @@ struct MyPageView: View {
                 }
             }
             .imasConfirmDestructive(
-                "アカウントを削除しますか?",
+                String(localized: L10n.Mypage.deleteAccountTitle),
                 isPresented: $showDeleteAccountConfirm,
-                actionTitle: "削除する",
-                message: "サーバー上のあなたの編集・Good・予想・ユーザー情報がすべて削除され、サインアウトされます。この操作は取り消せません。",
+                actionTitle: String(localized: L10n.Mypage.deleteAccountConfirm),
+                message: String(localized: L10n.Mypage.deleteAccountMessage),
                 style: .alert
             ) {
                 Task { await performAccountDeletion() }
             }
-            .imasErrorAlert("削除に失敗しました", message: $deleteAccountErrorMessage)
-            .imasErrorAlert("引き継ぎコードの発行に失敗しました", message: $transferCodeErrorMessage)
-            .imasErrorAlert("バックアップの保存に失敗しました", message: $exportErrorMessage)
+            .imasErrorAlert(String(localized: L10n.Mypage.deleteAccountFailed), message: $deleteAccountErrorMessage)
+            .imasErrorAlert(String(localized: L10n.Mypage.backupCodeFailed), message: $transferCodeErrorMessage)
+            .imasErrorAlert(String(localized: L10n.Mypage.backupExportFailed), message: $exportErrorMessage)
             .fileImporter(isPresented: $showBackupFileImporter, allowedContentTypes: [.json]) { result in
                 switch result {
                 case .success(let url):
@@ -266,7 +266,7 @@ struct MyPageView: View {
                 }
             }
             .alert(
-                importErrorMessage != nil ? "復元に失敗しました" : "復元しました",
+                importErrorMessage != nil ? String(localized: L10n.Mypage.backupRestoreFailed) : String(localized: L10n.Mypage.backupRestored),
                 isPresented: Binding(
                     get: { importResultMessage != nil || importErrorMessage != nil },
                     set: { if !$0 { importResultMessage = nil; importErrorMessage = nil } }
@@ -298,7 +298,7 @@ struct MyPageView: View {
                 VStack(spacing: DS.Space.gapLoose) {
                     ProfileAvatarButton(size: 88)
                     VStack(spacing: DS.Space.gapTight) {
-                        Text(auth.userName ?? "ユーザー").imasText(.cardTitle).lineLimit(2)
+                        Text(auth.userName ?? String(localized: L10n.Mypage.accountNoName)).imasText(.cardTitle).lineLimit(2)
                         if let handle = auth.writerHandle {
                             Text("@\(handle)").imasText(.rowSubtitle)
                         }
@@ -308,7 +308,7 @@ struct MyPageView: View {
                         AppAnalytics.tap("my_page.edit_profile")
                         showProfileEdit = true
                     } label: {
-                        Label("プロフィールを編集", systemImage: "pencil")
+                        Label(String(localized: L10n.Mypage.profileEdit), systemImage: "pencil")
                     }
                     .buttonStyle(.imas(.secondary, size: .small))
                 }
@@ -316,42 +316,42 @@ struct MyPageView: View {
                 .padding(.vertical, DS.Space.gapLoose)
                 .listRowBackground(Color.clear)
             }
-            ImasListSection("公開の設定") {
+            ImasListSection(String(localized: L10n.Mypage.privacyTitle)) {
                 ImasToggleRow(
-                    title: "公演ページに名前を載せる",
-                    subtitle: "セトリを入れた公演の末尾に出ます",
+                    title: String(localized: L10n.Mypage.privacyCredit),
+                    subtitle: String(localized: L10n.Mypage.privacyCreditNote),
                     isOn: creditOptInBinding
                 )
                 .disabled(isSavingCredit)
-                .imasErrorAlert("設定を変更できませんでした", message: $creditErrorMessage)
+                .imasErrorAlert(String(localized: L10n.Mypage.privacyFailed), message: $creditErrorMessage)
                 NavigationLink {
                     VoterAttributesSettingsView()
                 } label: {
                     // 区画の行は記号なしで頭を揃える (スイッチの行と同じ)。
-                    ImasNavRow(title: "投票に添える属性", subtitle: "答えた属性をすべての票に添えます", showsChevron: false)
+                    ImasNavRow(title: String(localized: L10n.Mypage.privacyVoter), subtitle: String(localized: L10n.Mypage.privacyVoterNote), showsChevron: false)
                 }
                 if let handle = auth.writerHandle, let url = URL(string: writerHandlePageUrl(handle: handle)) {
                     Button {
                         AppAnalytics.tap("my_page.open_writer_page")
                         openURL(url)
                     } label: {
-                        ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるブログの一覧")
+                        ImasNavRow(title: String(localized: L10n.Mypage.privacyWriterPage), subtitle: String(localized: L10n.Mypage.privacyWriterPageNote))
                     }
                     .buttonStyle(.plain)
                 }
             }
-            ImasListSection("アカウント") {
+            ImasListSection(String(localized: L10n.Mypage.accountTitle)) {
                 // ログイン方法は uid の頭で分かる (Google は API が "google:" を付ける)。
-                ImasValueRow(key: "ログイン", value: (auth.userId ?? "").hasPrefix("google:") ? "Google" : "Apple")
+                ImasValueRow(key: String(localized: L10n.Mypage.accountMethod), value: (auth.userId ?? "").hasPrefix("google:") ? "Google" : "Apple")
                 if let email = auth.userEmail {
-                    ImasValueRow(key: "メールアドレス", value: email)
+                    ImasValueRow(key: String(localized: L10n.Mypage.accountEmail), value: email)
                 }
                 #if DEBUG
                 if let uid = auth.userId {
                     ImasValueRow(key: "ID", value: uid, monospaced: true)
                 }
                 #endif
-                ImasActionRow(title: "ログアウト", kind: .destructive) {
+                ImasActionRow(title: String(localized: L10n.Mypage.accountLogout), kind: .destructive) {
                     AppAnalytics.tap("my_page.logout")
                     auth.signOut()
                 }
@@ -361,7 +361,7 @@ struct MyPageView: View {
                     AppAnalytics.tap("my_page.delete_account")
                     showDeleteAccountConfirm = true
                 } label: {
-                    Text("アカウントを削除").imasText(.note, color: DS.stamp)
+                    Text(String(localized: L10n.Mypage.deleteAccountOpen)).imasText(.note, color: DS.stamp)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plain)
@@ -369,10 +369,10 @@ struct MyPageView: View {
                 .listRowBackground(Color.clear)
             }
         } else {
-            ImasListSection("アカウント") {
+            ImasListSection(String(localized: L10n.Mypage.accountTitle)) {
                 VStack(spacing: DS.Space.gap) {
                     ImasMeAvatar(monogram: nil, size: 60)
-                    Text("ログインするとライブ・セトリ・楽曲データの編集や Good ができます")
+                    Text(String(localized: L10n.Mypage.accountSignInNote))
                         .imasText(.note)
                         .multilineTextAlignment(.center)
                     AppleSignInButton()
@@ -413,7 +413,7 @@ struct MyPageView: View {
                 VStack(spacing: DS.Space.gap) {
                     ImasPass(
                         leftImprint: "PRODUCER",
-                        rightImprint: "ログイン中",
+                        rightImprint: String(localized: L10n.Mypage.accountSignedIn),
                         // 表示名が空・メールの形なら @ID か「プロデューサー」(コア)。
                         title: userDisplayNameShown(name: auth.userName, handle: auth.writerHandle),
                         subtitle: auth.writerHandle.map { "@\($0)" },
@@ -426,22 +426,22 @@ struct MyPageView: View {
                             AppAnalytics.tap("my_page.edit_profile")
                             showProfileEdit = true
                         } label: {
-                            ImasNavRow(title: "プロフィールを編集", subtitle: "画像・表示名・書き手の ID",
+                            ImasNavRow(title: String(localized: L10n.Mypage.profileEdit), subtitle: String(localized: L10n.Mypage.profileEditNote),
                                        systemImage: "pencil")
                         }
                         .buttonStyle(.imasRow)
                     }
                 }
-                ImasSection("公開の設定") {
+                ImasSection(String(localized: L10n.Mypage.privacyTitle)) {
                     ImasCardList {
-                        ImasToggleRow(title: "公演ページに名前を載せる", subtitle: "セトリを入れた公演の末尾に出ます",
+                        ImasToggleRow(title: String(localized: L10n.Mypage.privacyCredit), subtitle: String(localized: L10n.Mypage.privacyCreditNote),
                                       isOn: creditOptInBinding)
                             .disabled(isSavingCredit)
-                            .imasErrorAlert("設定を変更できませんでした", message: $creditErrorMessage)
+                            .imasErrorAlert(String(localized: L10n.Mypage.privacyFailed), message: $creditErrorMessage)
                         Button {
                             showVoterAttributes = true
                         } label: {
-                            ImasNavRow(title: "投票に添える属性", subtitle: "答えた属性をすべての票に添えます")
+                            ImasNavRow(title: String(localized: L10n.Mypage.privacyVoter), subtitle: String(localized: L10n.Mypage.privacyVoterNote))
                         }
                         .buttonStyle(.imasRow)
                         if let handle = auth.writerHandle, let url = URL(string: writerHandlePageUrl(handle: handle)) {
@@ -449,18 +449,18 @@ struct MyPageView: View {
                                 AppAnalytics.tap("my_page.open_writer_page")
                                 openURL(url)
                             } label: {
-                                ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるブログの一覧")
+                                ImasNavRow(title: String(localized: L10n.Mypage.privacyWriterPage), subtitle: String(localized: L10n.Mypage.privacyWriterPageNote))
                             }
                             .buttonStyle(.imasRow)
                         }
                     }
                 }
-                ImasSection("アカウント") {
+                ImasSection(String(localized: L10n.Mypage.accountTitle)) {
                     ImasCardList {
                         // ログイン方法は uid の頭で分かる (Google は API が "google:" を付ける)。
-                        ImasValueRow(key: "ログイン", value: (auth.userId ?? "").hasPrefix("google:") ? "Google" : "Apple")
+                        ImasValueRow(key: String(localized: L10n.Mypage.accountMethod), value: (auth.userId ?? "").hasPrefix("google:") ? "Google" : "Apple")
                         if let email = auth.userEmail {
-                            ImasValueRow(key: "メールアドレス", value: email)
+                            ImasValueRow(key: String(localized: L10n.Mypage.accountEmail), value: email)
                         }
                         DiscordRoleRow()
                         Button {
@@ -468,26 +468,26 @@ struct MyPageView: View {
                             auth.signOut()
                         } label: {
                             // 区画の行は記号なしで頭を揃える (ログインの行と同じ)。
-                            ImasNavRow(title: "ログアウト", showsChevron: false)
+                            ImasNavRow(title: String(localized: L10n.Mypage.accountLogout), showsChevron: false)
                         }
                         .buttonStyle(.imasRow)
                     }
                 }
                 if auth.adminCapabilities.canModerateUsers {
-                    ImasSection("管理者") {
+                    ImasSection(String(localized: L10n.Mypage.adminTitle)) {
                         ImasCardList {
                             Button {
                                 AppAnalytics.tap("my_page.admin_moderation")
                                 moderationUserIdInput = ""
                                 showModerationPrompt = true
                             } label: {
-                                ImasNavRow(title: "ユーザーをモデレーション", systemImage: "person.badge.shield.checkmark")
+                                ImasNavRow(title: String(localized: L10n.Mypage.adminModeration), systemImage: "person.badge.shield.checkmark")
                             }
                             .buttonStyle(.imasRow)
                             Button {
                                 showPlayabilityCheck = true
                             } label: {
-                                ImasNavRow(title: "再生可否チェック (Apple Music)", systemImage: "music.note.list")
+                                ImasNavRow(title: String(localized: L10n.Mypage.adminPlayability), systemImage: "music.note.list")
                             }
                             .buttonStyle(.imasRow)
                         }
@@ -498,7 +498,7 @@ struct MyPageView: View {
                     AppAnalytics.tap("my_page.delete_account")
                     showDeleteAccountConfirm = true
                 } label: {
-                    Text("アカウントを削除").imasText(.note).underline()
+                    Text(String(localized: L10n.Mypage.deleteAccountOpen)).imasText(.note).underline()
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Space.gapLoose)
                 }
@@ -508,7 +508,7 @@ struct MyPageView: View {
                 ImasCard {
                     VStack(spacing: DS.Space.gap) {
                         ImasMeAvatar(monogram: nil, size: 60)
-                        Text("ログインするとライブ・セトリ・楽曲データの編集や Good ができます")
+                        Text(String(localized: L10n.Mypage.accountSignInNote))
                             .imasText(.note)
                             .multilineTextAlignment(.center)
                         AppleSignInButton()
@@ -528,10 +528,10 @@ struct MyPageView: View {
     @ViewBuilder
     private var adminSection: some View {
         ImasListSection(
-            "管理者",
-            footer: "対象ユーザー ID を指定して編集履歴の確認・BAN・一括取り消し、 全曲のサブスク再生可否チェック等を行います。"
+            String(localized: L10n.Mypage.adminTitle),
+            footer: String(localized: L10n.Mypage.adminNote)
         ) {
-            ImasActionRow(title: "ユーザーをモデレーション", systemImage: "person.badge.shield.checkmark") {
+            ImasActionRow(title: String(localized: L10n.Mypage.adminModeration), systemImage: "person.badge.shield.checkmark") {
                 AppAnalytics.tap("my_page.admin_moderation")
                 moderationUserIdInput = ""
                 showModerationPrompt = true
@@ -539,7 +539,7 @@ struct MyPageView: View {
             NavigationLink {
                 PlayabilityCheckView()
             } label: {
-                ImasNavRow(title: "再生可否チェック (Apple Music)", systemImage: "music.note.list", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Mypage.adminPlayability), systemImage: "music.note.list", showsChevron: false)
             }
         }
     }
@@ -560,7 +560,7 @@ struct MyPageView: View {
     @ViewBuilder
     private var helpSection: some View {
         ImasListSection {
-            ImasActionRow(title: "使い方を見る", systemImage: "questionmark.circle.fill") {
+            ImasActionRow(title: String(localized: L10n.Mypage.howToOpen), systemImage: "questionmark.circle.fill") {
                 AppAnalytics.tap("my_page.open_help")
                 showHelp = true
             }
@@ -569,37 +569,37 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var generalSettingsSection: some View {
-        ImasListSection("設定") {
+        ImasListSection(String(localized: L10n.Mypage.settings)) {
             NavigationLink {
                 TabBarSettingsView()
             } label: {
-                ImasNavRow(title: "タブバー", systemImage: "dock.rectangle", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Mypage.settingsTabBar), systemImage: "dock.rectangle", showsChevron: false)
             }
 
             NavigationLink {
                 BrandRoleSettingsView()
             } label: {
-                ImasNavRow(title: "担当ブランド", systemImage: "circle.circle", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Mypage.brandRolesTitle), systemImage: "circle.circle", showsChevron: false)
             }
 
             ImasMenuRow(
-                title: "デフォルトブランド",
+                title: String(localized: L10n.Mypage.settingsDefaultBrand),
                 systemImage: "square.grid.2x2",
                 options: [""] + vm.brands.map(\.id),
                 selection: $defaultBrandId
             ) { id in
-                id.isEmpty ? "すべて" : (vm.brands.first { $0.id == id }?.shortName ?? id)
+                id.isEmpty ? String(localized: L10n.Mypage.all) : (vm.brands.first { $0.id == id }?.shortName ?? id)
             }
 
             VStack(alignment: .leading, spacing: DS.Space.gap) {
-                Text("文字サイズ").imasText(.rowLabel)
+                Text(String(localized: L10n.Mypage.textSizeTitle)).imasText(.rowLabel)
                 ImasSegmented(labels: Self.textScaleLabels, selection: textScaleIndex)
                 // プレビュー: 選んだサイズで実際の見え方を即確認できる (設定画面のラベル自体は
                 // システム既定フォントなので変化しないため、ここで反映後の文字を見せる)。
                 VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                    Text("プレビュー").imasText(.rowSubtitle)
+                    Text(String(localized: L10n.Mypage.textSizePreview)).imasText(.rowSubtitle)
                     Text("Timeless Shooting Star").imasText(.rowTitle)
-                    Text("ストレイライト ・ 全員").imasText(.rowSubtitle)
+                    Text(String(localized: L10n.Mypage.textSizeSample)).imasText(.rowSubtitle)
                 }
                 .padding(.top, DS.Space.gapTight)
             }
@@ -608,7 +608,7 @@ struct MyPageView: View {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                 // 選択肢はコアが出す (順も文言もアプリ 1 本)。
                 ImasMenuRow(
-                    title: "セトリの歌唱者",
+                    title: String(localized: L10n.Mypage.settingsPerformerName),
                     systemImage: "person.2",
                     options: PerformerNamePref.options.map(\.raw),
                     selection: $performerNameRaw
@@ -625,12 +625,12 @@ struct MyPageView: View {
                 .padding(.horizontal, DS.Space.rowH)
             }
 
-            ImasToggleRow(title: "ライブ一覧をバナーで並べる",
-                          subtitle: "バナーを読み込んだライブだけ、バナー付きのカードで出ます",
+            ImasToggleRow(title: String(localized: L10n.Mypage.settingsBannerCards),
+                          subtitle: String(localized: L10n.Mypage.settingsBannerCardsNote),
                           isOn: $eventBannerCards)
 
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                ImasToggleRow(title: "ライブ名を省略表示", isOn: $abbreviateEventNames)
+                ImasToggleRow(title: String(localized: L10n.Mypage.settingsShortEventName), isOn: $abbreviateEventNames)
                 // 設定値で見え方が変わるサンプル。ON なら作品名プレフィックスを省く。
                 Text(eventDisplayName("THE IDOLM@STER SHINY COLORS 3rdLIVE TOUR"))
                     .imasText(.meta)
@@ -639,7 +639,7 @@ struct MyPageView: View {
 
             // 曲一覧の「この絞り込みでイントロドン」導線の表示/非表示 (×で隠した後ここで戻せる)。
             ImasToggleRow(
-                title: "曲一覧にイントロドン導線を表示",
+                title: String(localized: L10n.Mypage.settingsIntroQuizBar),
                 isOn: Binding(
                     get: { !introDonBarHidden },
                     set: { introDonBarHidden = !$0 }
@@ -651,10 +651,10 @@ struct MyPageView: View {
     @ViewBuilder
     private var collectionSettingsSection: some View {
         ImasListSection(
-            "披露回収",
-            footer: "回収はリアルライブ(ライブ/フェス)の現地参加のみが対象です。配信でしか観られない方は、配信参加も回収に含められます。"
+            String(localized: L10n.Mypage.collectionTitle),
+            footer: String(localized: L10n.Mypage.collectionNote)
         ) {
-            ImasToggleRow(title: "配信参加も回収に含める", isOn: $includeStreamInCollection)
+            ImasToggleRow(title: String(localized: L10n.Mypage.collectionIncludeStream), isOn: $includeStreamInCollection)
                 .onChange(of: includeStreamInCollection) {
                     UserMarkService.shared.refreshAutoCollected()
                 }
@@ -666,13 +666,13 @@ struct MyPageView: View {
     @ViewBuilder
     private var masterySection: some View {
         ImasListSection(
-            "習熟度",
-            footer: "段の数と名前を変えられます。段を減らすと、その段の曲は 1 つ下に移ります (記録は消えません)。"
+            String(localized: L10n.Mypage.masteryTitle),
+            footer: String(localized: L10n.Mypage.masteryNote)
         ) {
             NavigationLink {
                 MasteryScaleSettingsView()
             } label: {
-                ImasNavRow(title: "習熟度の段階", systemImage: "chart.bar",
+                ImasNavRow(title: String(localized: L10n.Mypage.masterySteps), systemImage: "chart.bar",
                            value: UserMarkService.shared.scale.labels.joined(separator: " / "), showsChevron: false)
             }
         }
@@ -681,18 +681,18 @@ struct MyPageView: View {
     @ViewBuilder
     private var themeSection: some View {
         ImasListSection(
-            "テーマ",
-            footer: "ONにすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。"
+            String(localized: L10n.Mypage.themeTitle),
+            footer: String(localized: L10n.Mypage.themeNote)
         ) {
-            ImasToggleRow(title: "担当の色をテーマに使う", isOn: $useOshiColor)
+            ImasToggleRow(title: String(localized: L10n.Mypage.themeUseOshi), isOn: $useOshiColor)
             if useOshiColor {
                 if vm.pickIdols.isEmpty {
-                    ImasNote("アイドル詳細で担当(推し)に設定すると、ここで色を選べます。")
+                    ImasNote(String(localized: L10n.Mypage.themeNoOshi))
                         .padding(.horizontal, DS.Space.rowH)
                         .padding(.vertical, DS.Space.gapTight)
                 } else {
                     ImasMenuRow(
-                        title: "テーマにする担当",
+                        title: String(localized: L10n.Mypage.themePick),
                         options: vm.pickIdols.map(\.id),
                         selection: $themeOshiIdolId
                     ) { id in
@@ -708,43 +708,43 @@ struct MyPageView: View {
     @ViewBuilder
     private var imageImportSection: some View {
         ImasListSection(
-            "画像インポート",
-            footer: "型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。既存画像は上書きされます。"
+            String(localized: L10n.Mypage.imageImportTitle),
+            footer: String(localized: L10n.Mypage.imageImportNote)
         ) {
-            ImasActionRow(title: "キャラクター画像をインポート", systemImage: "photo.on.rectangle.angled") {
+            ImasActionRow(title: String(localized: L10n.Mypage.imageImportIdols), systemImage: "photo.on.rectangle.angled") {
                 AppAnalytics.tap("my_page.image_import")
                 showImageImport = true
             }
             if let url = vm.idolTemplateURL {
                 ShareLink(item: url) {
-                    ImasNavRow(title: "型紙 JSON をダウンロード (アイドル)", systemImage: "square.and.arrow.down",
+                    ImasNavRow(title: String(localized: L10n.Mypage.imageImportTemplateIdols), systemImage: "square.and.arrow.down",
                                showsChevron: false, titleLineLimit: 2)
                 }
             }
 
-            ImasActionRow(title: "ブランド画像をインポート", systemImage: "tag") {
+            ImasActionRow(title: String(localized: L10n.Mypage.imageImportBrands), systemImage: "tag") {
                 AppAnalytics.tap("my_page.brand_image_import")
                 showBrandImageImport = true
             }
             if let url = vm.brandTemplateURL {
                 ShareLink(item: url) {
-                    ImasNavRow(title: "型紙 JSON をダウンロード (ブランド)", systemImage: "square.and.arrow.down",
+                    ImasNavRow(title: String(localized: L10n.Mypage.imageImportTemplateBrands), systemImage: "square.and.arrow.down",
                                showsChevron: false, titleLineLimit: 2)
                 }
             }
 
-            ImasActionRow(title: "ユニット画像をインポート", systemImage: "person.3") {
+            ImasActionRow(title: String(localized: L10n.Mypage.imageImportUnits), systemImage: "person.3") {
                 AppAnalytics.tap("my_page.unit_image_import")
                 showUnitImageImport = true
             }
             if let url = vm.unitTemplateURL {
                 ShareLink(item: url) {
-                    ImasNavRow(title: "型紙 JSON をダウンロード (ユニット)", systemImage: "square.and.arrow.down",
+                    ImasNavRow(title: String(localized: L10n.Mypage.imageImportTemplateUnits), systemImage: "square.and.arrow.down",
                                showsChevron: false, titleLineLimit: 2)
                 }
             }
 
-            ImasActionRow(title: "ライブのバナーを読み込む", systemImage: "photo.on.rectangle", isLoading: banners.isSyncing) {
+            ImasActionRow(title: String(localized: L10n.Mypage.bannerOpen), systemImage: "photo.on.rectangle", isLoading: banners.isSyncing) {
                 AppAnalytics.tap("my_page.event_banner_import")
                 bannerSourceURL = banners.sourceURL
                 showBannerImport = true
@@ -752,7 +752,7 @@ struct MyPageView: View {
             if !banners.sourceURL.isEmpty {
                 VStack(alignment: .leading, spacing: DS.Space.gapTight / 2) {
                     Text(bannerStatusLine).imasText(.note)
-                    Text("アプリを開いたとき、1 日 1 回この URL が読み直され、新しいライブの分が足されます。画像はこの端末にだけ保存されます。")
+                    Text(String(localized: L10n.Mypage.bannerNote))
                         .imasText(.meta)
                 }
             }
@@ -769,12 +769,12 @@ struct MyPageView: View {
                         }
                     }
                 } label: {
-                    Label("失敗内訳 (\(importer.failures.count) 件)", systemImage: "exclamationmark.triangle")
+                    Label(String(localized: L10n.Mypage.imageImportFailures(count: importer.failures.count)), systemImage: "exclamationmark.triangle")
                         .imasText(.note, color: DS.warning)
                 }
             }
 
-            ImasActionRow(title: "カスタム画像を全削除", systemImage: "trash", kind: .destructive) {
+            ImasActionRow(title: String(localized: L10n.Mypage.imageImportClear), systemImage: "trash", kind: .destructive) {
                 AppAnalytics.tap("my_page.clear_images")
                 Task { await importer.clearAllImages() }
             }
@@ -783,15 +783,16 @@ struct MyPageView: View {
 
     /// 「180 件・12/21 9:12 に読み込み」。読み込み中や失敗のときはその知らせ。
     private var bannerStatusLine: String {
-        if banners.isSyncing { return "読み込み中…" }
+        if banners.isSyncing { return String(localized: L10n.Mypage.bannerLoading) }
         var parts: [String] = []
         if !banners.statusMessage.isEmpty {
             parts.append(banners.statusMessage)
         } else {
-            parts.append("\(banners.entries.count) 件")
+            parts.append(String(localized: L10n.Mypage.bannerCount(count: banners.entries.count)))
         }
         if let last = banners.lastSyncAt {
-            parts.append(last.formatted(.dateTime.month(.defaultDigits).day().hour().minute()) + " に読み込み")
+            let time = last.formatted(.dateTime.month(.defaultDigits).day().hour().minute())
+            parts.append(String(localized: L10n.Mypage.bannerLoadedAt(time: time)))
         }
         return parts.joined(separator: "・")
     }
@@ -808,13 +809,13 @@ struct MyPageView: View {
     @ViewBuilder
     private var notificationSection: some View {
         ImasListSection(
-            "通知",
+            String(localized: L10n.Mypage.notificationTitle),
             footer: (notifAuthStatus == .authorized || notifAuthStatus == .provisional)
-                ? "お気に入りまたは参加マークしたイベントにライブ前・チケット通知を送ります。" : nil
+                ? String(localized: L10n.Mypage.notificationNote) : nil
         ) {
             switch notifAuthStatus {
             case .notDetermined, .denied:
-                ImasActionRow(title: "通知を許可する", systemImage: "bell.badge") {
+                ImasActionRow(title: String(localized: L10n.Mypage.notificationAllow), systemImage: "bell.badge") {
                     AppAnalytics.tap("my_page.request_notification")
                     Task {
                         let granted = await NotificationService.shared.requestAuthorization()
@@ -827,19 +828,19 @@ struct MyPageView: View {
                     }
                 }
                 if notifAuthStatus == .denied {
-                    Text("通知が拒否されています。設定アプリから許可してください。")
+                    Text(String(localized: L10n.Mypage.notificationDenied))
                         .imasText(.note, color: DS.warning)
                         .padding(.horizontal, DS.Space.rowH)
                         .padding(.vertical, DS.Space.gapTight)
                 }
             default:
-                ImasToggleRow(title: "担当アイドルの誕生日", isOn: $notifOshiBirthday)
+                ImasToggleRow(title: String(localized: L10n.Mypage.notificationBirthday), isOn: $notifOshiBirthday)
                     .onChange(of: notifOshiBirthday) { _, isOn in rescheduleNotifications(turnedOn: isOn) }
-                ImasToggleRow(title: "ライブ1週間前", isOn: $notifLiveWeek)
+                ImasToggleRow(title: String(localized: L10n.Mypage.notificationLiveWeek), isOn: $notifLiveWeek)
                     .onChange(of: notifLiveWeek) { _, isOn in rescheduleNotifications(turnedOn: isOn) }
-                ImasToggleRow(title: "チケット締切・当落通知", isOn: $notifTicket)
+                ImasToggleRow(title: String(localized: L10n.Mypage.notificationTicket), isOn: $notifTicket)
                     .onChange(of: notifTicket) { _, isOn in rescheduleNotifications(turnedOn: isOn) }
-                ImasToggleRow(title: "月曜が近いことを知らせる (日曜 20:00)", isOn: $notifMonday)
+                ImasToggleRow(title: String(localized: L10n.Mypage.notificationMonday), isOn: $notifMonday)
                     .onChange(of: notifMonday) { _, isOn in rescheduleNotifications(turnedOn: isOn) }
             }
         }
@@ -852,7 +853,7 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var dataSyncSection: some View {
-        ImasListSection("データ同期") {
+        ImasListSection(String(localized: L10n.Mypage.syncTitle)) {
             // 押せない状態表示なので矢印は出さない。末尾は同期中だけくるくる。
             ImasRow(
                 title: syncEngine.state.description,
@@ -862,13 +863,13 @@ struct MyPageView: View {
                 titleRole: .rowLabel
             )
 
-            ImasActionRow(title: "差分更新", systemImage: "arrow.triangle.2.circlepath") {
+            ImasActionRow(title: String(localized: L10n.Mypage.syncIncremental), systemImage: "arrow.triangle.2.circlepath") {
                 AppAnalytics.tap("my_page.sync_incremental")
                 Task { await syncEngine.performIncrementalSync(database: database) }
             }
             .disabled(isSyncing)
 
-            ImasActionRow(title: "全データ同期", systemImage: "arrow.clockwise.icloud") {
+            ImasActionRow(title: String(localized: L10n.Mypage.syncFull), systemImage: "arrow.clockwise.icloud") {
                 AppAnalytics.tap("my_page.sync_full")
                 Task { await syncEngine.performFullSync(database: database) }
             }
@@ -902,7 +903,7 @@ struct MyPageView: View {
                         Button {
                             UIPasteboard.general.string = AppDatabase.lastReseedStatus
                         } label: {
-                            Label("コピー", systemImage: "doc.on.doc")
+                            Label(String(localized: L10n.Design.copy), systemImage: "doc.on.doc")
                         }
                     }
             } label: {
@@ -917,8 +918,8 @@ struct MyPageView: View {
     @ViewBuilder
     private var dataBackupSection: some View {
         ImasListSection(
-            "バックアップ",
-            footer: "担当/お気に入りはiCloudで自動バックアップされていますが、これは投票履歴・端末IDも含めた手動バックアップです。機種変更やAndroid版への移行、iCloudが使えない場合にご利用ください。同一端末からの復元でない場合は「端末IDも引き継ぐ」はオフのままにしてください。引き継ぎコードの発行・復元にはログインが必要です。ファイル保存はログイン不要です。"
+            String(localized: L10n.Mypage.backupTitle),
+            footer: String(localized: L10n.Mypage.backupNote)
         ) {
             if let code = transferCode {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
@@ -927,20 +928,20 @@ struct MyPageView: View {
                         .foregroundStyle(DS.ink)
                         .textSelection(.enabled)
                     if let expiresAt = transferCodeExpiresAt {
-                        Text("24時間有効・1回のみ使用可能です (期限: \(expiresAt.formatted(date: .abbreviated, time: .shortened)))")
+                        Text(String(localized: L10n.Mypage.backupCodeExpires(time: expiresAt.formatted(date: .abbreviated, time: .shortened))))
                             .imasText(.meta)
                     }
                     Button {
                         UIPasteboard.general.string = code
                     } label: {
-                        Label("コピー", systemImage: "doc.on.doc")
+                        Label(String(localized: L10n.Design.copy), systemImage: "doc.on.doc")
                     }
                     .buttonStyle(.imas(.secondary, size: .small))
                 }
                 .padding(.horizontal, DS.Space.rowH)
                 .padding(.vertical, DS.Space.gap)
             }
-            ImasActionRow(title: isCreatingTransferCode ? "発行中..." : "引き継ぎコードを発行する", systemImage: "arrow.up.doc",
+            ImasActionRow(title: isCreatingTransferCode ? String(localized: L10n.Mypage.backupCreatingCode) : String(localized: L10n.Mypage.backupCreateCode), systemImage: "arrow.up.doc",
                           isLoading: isCreatingTransferCode) {
                 AppAnalytics.tap("my_page.backup_create_transfer_code")
                 Task { await createTransferCode() }
@@ -948,10 +949,10 @@ struct MyPageView: View {
             .disabled(isCreatingTransferCode)
 
             HStack(spacing: DS.Space.gap) {
-                TextField("引き継ぎコード", text: $importCodeInput)
+                TextField(String(localized: L10n.Mypage.backupCode), text: $importCodeInput)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                ImasButton(title: "復元", role: .secondary, size: .small, isLoading: isImportingByCode) {
+                ImasButton(title: String(localized: L10n.Mypage.backupRestore), role: .secondary, size: .small, isLoading: isImportingByCode) {
                     AppAnalytics.tap("my_page.backup_import_by_code")
                     Task { await importByCode() }
                 }
@@ -961,23 +962,23 @@ struct MyPageView: View {
             .padding(.vertical, DS.Space.gapTight)
             .frame(minHeight: DS.Size.touch)
 
-            ImasActionRow(title: "ファイルに保存する", systemImage: "square.and.arrow.up") {
+            ImasActionRow(title: String(localized: L10n.Mypage.backupSaveFile), systemImage: "square.and.arrow.up") {
                 AppAnalytics.tap("my_page.backup_export_file")
                 exportBackupFile()
             }
             if let url = backupFileURL {
                 ShareLink(item: url) {
-                    ImasNavRow(title: "バックアップファイルを共有", systemImage: "square.and.arrow.up.on.square",
+                    ImasNavRow(title: String(localized: L10n.Mypage.backupShareFile), systemImage: "square.and.arrow.up.on.square",
                                showsChevron: false)
                 }
             }
 
-            ImasActionRow(title: "ファイルから復元する", systemImage: "square.and.arrow.down") {
+            ImasActionRow(title: String(localized: L10n.Mypage.backupRestoreFile), systemImage: "square.and.arrow.down") {
                 AppAnalytics.tap("my_page.backup_import_file")
                 showBackupFileImporter = true
             }
 
-            ImasToggleRow(title: "復元時に端末IDも引き継ぐ(上級者向け・通常はOFF)", isOn: $restoreDeviceIdOnImport)
+            ImasToggleRow(title: String(localized: L10n.Mypage.backupRestoreDeviceId), isOn: $restoreDeviceIdOnImport)
         }
     }
 
@@ -985,11 +986,11 @@ struct MyPageView: View {
 
     @ViewBuilder
     private func dataStatsSection(_ stats: DatabaseStats) -> some View {
-        ImasListSection("データ統計") {
-            ImasValueRow(key: "楽曲数", value: "\(stats.songCount)曲")
-            ImasValueRow(key: "アイドル数", value: "\(stats.idolCount)人")
-            ImasValueRow(key: "イベント数", value: "\(stats.eventCount)件")
-            ImasValueRow(key: "公演数", value: "\(stats.showCount)公演")
+        ImasListSection(String(localized: L10n.Mypage.statsTitle)) {
+            ImasValueRow(key: String(localized: L10n.Mypage.statsSongs), value: String(localized: L10n.Mypage.songCount(count: stats.songCount)))
+            ImasValueRow(key: String(localized: L10n.Mypage.statsIdols), value: String(localized: L10n.Mypage.peopleCount(count: stats.idolCount)))
+            ImasValueRow(key: String(localized: L10n.Mypage.statsEvents), value: String(localized: L10n.Mypage.itemCount(count: stats.eventCount)))
+            ImasValueRow(key: String(localized: L10n.Mypage.statsShows), value: String(localized: L10n.Mypage.showCount(count: stats.showCount)))
         }
     }
 
@@ -997,26 +998,26 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var appInfoSection: some View {
-        ImasListSection("アプリ情報") {
+        ImasListSection(String(localized: L10n.Mypage.aboutSection)) {
             NavigationLink {
                 AboutView()
             } label: {
-                ImasNavRow(title: "アプリについて", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Mypage.aboutApp), showsChevron: false)
             }
             NavigationLink {
                 PrivacyPolicyView()
             } label: {
-                ImasNavRow(title: "プライバシーポリシー", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Mypage.aboutPrivacy), showsChevron: false)
             }
             NavigationLink {
                 TermsOfServiceView()
             } label: {
-                ImasNavRow(title: "利用規約", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Mypage.aboutTerms), showsChevron: false)
             }
             NavigationLink {
                 SupportView()
             } label: {
-                ImasNavRow(title: "サポート", showsChevron: false)
+                ImasNavRow(title: String(localized: L10n.Mypage.aboutSupport), showsChevron: false)
             }
         }
     }
@@ -1025,13 +1026,13 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var creditsSection: some View {
-        ImasListSection("クレジット") {
-            Text("本アプリは非公式のファンメイドアプリです。")
+        ImasListSection(String(localized: L10n.Mypage.aboutCredits)) {
+            Text(String(localized: L10n.Mypage.aboutUnofficial))
                 .imasText(.note)
                 .padding(.horizontal, DS.Space.rowH)
                 .padding(.vertical, DS.Space.gapTight)
             if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-                ImasValueRow(key: "アプリバージョン", value: version)
+                ImasValueRow(key: String(localized: L10n.Mypage.aboutVersion), value: version)
             }
         }
     }

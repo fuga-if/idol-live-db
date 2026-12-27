@@ -16,11 +16,11 @@ struct FilteredIdolsView: View {
             } else if idols.isEmpty {
                 ImasEmptyState(
                     systemImage: "person.2",
-                    title: "アイドルが見つかりません"
+                    title: String(localized: L10n.Components.filteredNoIdols)
                 )
             } else {
                 List {
-                    ImasListSummary(count: idols.count, unit: "人")
+                    ImasListSummary(count: idols.count, unit: String(localized: L10n.Components.unitPeople))
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(DS.bg)
                         .listRowSeparator(.hidden)

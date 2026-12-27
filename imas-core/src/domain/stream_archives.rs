@@ -21,6 +21,7 @@
 use chrono::{NaiveDate, NaiveDateTime};
 use std::collections::BTreeMap;
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::show_naming::distinguishing_show_name;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::ticket_sales::{lower_bound, moment_label, now_naive, parse_sale_moment, remaining_label, upper_bound, Moment};
@@ -107,9 +108,9 @@ pub(crate) fn window_show_labels(snap: &Snapshot, window: &ArchiveWindow) -> Vec
 /// ([`crate::domain::ticket_sales::calendar_sale_label`]) と同じ「ライブ名 (何の期間)」の組み方。
 pub fn calendar_archive_label(event_name: &str, show_labels: &[String]) -> String {
     if show_labels.is_empty() {
-        format!("{event_name} (アーカイブ)")
+        trf("{event} (アーカイブ)", &[("event", &event_name)])
     } else {
-        format!("{event_name} ({} アーカイブ)", show_labels.join("・"))
+        trf("{event} ({shows} アーカイブ)", &[("event", &event_name), ("shows", &show_labels.join(tr("・")))])
     }
 }
 
@@ -130,8 +131,11 @@ pub fn open_archives(snap: &Snapshot, now_epoch_seconds: i64) -> Vec<OpenArchive
                 brand_color,
                 show_ids: w.shows.iter().map(|&si| snap.shows[si as usize].id.clone()).collect(),
                 show_labels,
-                period_label: format!("{} 〜 {}", moment_label(w.start.0, w.start.1), moment_label(w.end.0, w.end.1)),
-                ends_label: format!("{} まで", moment_label(w.end.0, w.end.1)),
+                period_label: trf(
+                    "{from} 〜 {to}",
+                    &[("from", &moment_label(w.start.0, w.start.1)), ("to", &moment_label(w.end.0, w.end.1))],
+                ),
+                ends_label: trf("{at} まで", &[("at", &moment_label(w.end.0, w.end.1))]),
                 remaining_label: remaining_label(w.end.0, today),
             };
             (upper_bound(w.end), record)

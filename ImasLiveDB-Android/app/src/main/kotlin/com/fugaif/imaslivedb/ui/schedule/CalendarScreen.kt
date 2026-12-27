@@ -49,6 +49,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.CalendarEntry
 import com.fugaif.imaslivedb.data.producercard.YearReportSource
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.producercard.YearReportScreen
 import com.fugaif.imaslivedb.ui.components.AttendanceSwipeRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -113,16 +116,16 @@ fun CalendarScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("スケジュール", fontWeight = FontWeight.Bold) },
+                title = { Text(L10n.Nav.destinationSchedule.resolve(), fontWeight = FontWeight.Bold) },
                 navigationIcon = { MeTopBarButton() },
                 actions = {
                     reportOfferYear?.let { year ->
                         IconButton(onClick = { showYearReport = true }) {
-                            Icon(Icons.Filled.AutoStories, contentDescription = "$year 年の P 活動報告")
+                            Icon(Icons.Filled.AutoStories, contentDescription = L10n.Calendar.yearReportA11y(year = year.toString()).resolve())
                         }
                     }
                     IconButton(onClick = onNavigateToTicketBoard) {
-                        Icon(Icons.Filled.ConfirmationNumber, contentDescription = "チケット")
+                        Icon(Icons.Filled.ConfirmationNumber, contentDescription = L10n.Calendar.ticketTitle.resolve())
                     }
                 }
             )
@@ -144,7 +147,7 @@ fun CalendarScreen(
                 )
             } else {
                 MonthNavRow(
-                    title = "${ym.year}年 ${ym.monthValue}月",
+                    title = L10n.Calendar.monthTitle(year = ym.year.toString(), month = ym.monthValue).resolve(),
                     onPrev = { viewModel.goToMonth(-1) },
                     onNext = { viewModel.goToMonth(1) }
                 )
@@ -215,15 +218,15 @@ private fun FilterBar(state: CalendarUiState, viewModel: CalendarViewModel) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         ImasChipRow(modifier = Modifier.weight(1f), contentPadding = DS.Space.gapLoose) {
-            CalFilterChip("公演", Icons.Filled.Mic, state.showShows) { viewModel.toggleShows() }
-            CalFilterChip("リリース", Icons.Filled.Album, state.showReleases) { viewModel.toggleReleases() }
-            CalFilterChip("誕生日", Icons.Filled.CardGiftcard, state.showBirthdays) { viewModel.toggleBirthdays() }
-            CalFilterChip("事務員", Icons.Filled.Badge, state.showStaffBirthdays) { viewModel.toggleStaffBirthdays() }
-            CalFilterChip("記念日", Icons.Filled.AutoAwesome, state.showAnniversaries) { viewModel.toggleAnniversaries() }
-            CalFilterChip("チケット", Icons.Filled.ConfirmationNumber, state.showTickets) { viewModel.toggleTickets() }
+            CalFilterChip(L10n.Calendar.filterShow.resolve(), Icons.Filled.Mic, state.showShows) { viewModel.toggleShows() }
+            CalFilterChip(L10n.Calendar.filterRelease.resolve(), Icons.Filled.Album, state.showReleases) { viewModel.toggleReleases() }
+            CalFilterChip(L10n.Calendar.filterBirthday.resolve(), Icons.Filled.CardGiftcard, state.showBirthdays) { viewModel.toggleBirthdays() }
+            CalFilterChip(L10n.Calendar.filterStaff.resolve(), Icons.Filled.Badge, state.showStaffBirthdays) { viewModel.toggleStaffBirthdays() }
+            CalFilterChip(L10n.Calendar.filterAnniversary.resolve(), Icons.Filled.AutoAwesome, state.showAnniversaries) { viewModel.toggleAnniversaries() }
+            CalFilterChip(L10n.Calendar.ticketTitle.resolve(), Icons.Filled.ConfirmationNumber, state.showTickets) { viewModel.toggleTickets() }
         }
         ImasSegmented(
-            labels = listOf("月", "週"),
+            labels = listOf(L10n.Calendar.modeMonth.resolve(), L10n.Calendar.modeWeek.resolve()),
             selection = if (state.weekMode) 1 else 0,
             onSelect = { index -> if ((index == 1) != state.weekMode) viewModel.toggleWeekMode() },
             // 高さは中身に任せる (固定するとアプリ内の文字サイズ倍率でラベルが切れる)。
@@ -239,11 +242,11 @@ private fun MonthNavRow(title: String, onPrev: () -> Unit, onNext: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onPrev) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "前の月")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = L10n.Calendar.previousMonth.resolve())
         }
         ImasText(title, ImasTextRole.SECTION_TITLE, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
         IconButton(onClick = onNext) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "次の月")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = L10n.Calendar.nextMonth.resolve())
         }
     }
 }
@@ -251,7 +254,7 @@ private fun MonthNavRow(title: String, onPrev: () -> Unit, onNext: () -> Unit) {
 @Composable
 private fun WeekdayHeader() {
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.gapTight)) {
-        listOf("日", "月", "火", "水", "木", "金", "土").forEachIndexed { i, d ->
+        WeekdaysFromSunday.map(::weekdayShortName).forEachIndexed { i, d ->
             ImasText(
                 d,
                 ImasTextRole.SECTION_LABEL,
@@ -332,7 +335,7 @@ private fun MonthPane(
                 if (selectedDate != null && entries.isEmpty()) {
                     item {
                         ImasText(
-                            "この日の記録はありません",
+                            L10n.Calendar.selectedNoEntries.resolve(),
                             ImasTextRole.NOTE,
                             modifier = Modifier.fillMaxWidth().padding(24.dp),
                             textAlign = TextAlign.Center
@@ -353,7 +356,7 @@ private fun DaySectionHeader(date: LocalDate, count: Int, onOpenSheet: () -> Uni
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { DayNavRow(date, count, onOpenSheet) }
         ImasButton(
-            title = "何の日？",
+            title = L10n.Calendar.onThisDayAction.resolve(),
             onClick = onOnThisDay,
             modifier = Modifier.padding(end = DS.Space.gap),
             icon = Icons.Filled.History,
@@ -366,12 +369,12 @@ private fun DaySectionHeader(date: LocalDate, count: Int, onOpenSheet: () -> Uni
 @Composable
 private fun DayNavRow(date: LocalDate, count: Int, onOpenSheet: () -> Unit) {
     ImasNavRow(
-        title = "${date.monthValue}月${date.dayOfMonth}日",
-        value = if (count > 0) "$count 件" else null,
+        title = L10n.Models.birthday(month = date.monthValue, day = date.dayOfMonth).resolve(),
+        value = if (count > 0) L10n.Design.badgeCountA11y(count = count).resolve() else null,
         showsChevron = count > 0,
         onClick = onOpenSheet,
         // 押すと何が開くかを読み上げる (前の Android の「この日の詳細」)。
-        modifier = if (count > 0) Modifier.semantics { onClick(label = "この日の詳細") { onOpenSheet(); true } } else Modifier
+        modifier = if (count > 0) Modifier.semantics { onClick(label = L10n.Calendar.selectedOpenA11y.text()) { onOpenSheet(); true } } else Modifier
     )
 }
 

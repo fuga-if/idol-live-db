@@ -26,6 +26,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::domain::collection_gap::is_real_live;
+use crate::domain::display_language::tr;
 use crate::domain::event_detail_queries::{show_record_at, ShowRecord};
 use crate::domain::event_grouping::is_upcoming_on;
 use crate::domain::event_naming::event_short_name;
@@ -61,10 +62,10 @@ impl PlayFrequency {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Staple => "定番",
-            Self::Sometimes => "ときどき",
-            Self::Rare => "レア",
-            Self::Never => "未披露",
+            Self::Staple => tr("定番"),
+            Self::Sometimes => tr("ときどき"),
+            Self::Rare => tr("レア"),
+            Self::Never => tr("未披露"),
         }
     }
 }
@@ -77,7 +78,7 @@ pub struct BrandCollectionProgressRecord {
     pub color: Option<String>,
     /// 回収済みの原曲のうち、根の `brand_id` がこのブランドのもの。
     pub collected: u32,
-    /// 根の `brand_id` がこのブランドの原曲の数 (合同曲は主ブランドだけで数える)。
+    /// 根の `brand_id` がこのブランドの原曲の数 (シリーズ全体の合同曲は「合同」で数える)。
     pub total: u32,
     /// 披露済み (一族のどれかがリアルライブで演られた) の原曲のうち回収済みのもの。
     pub performed_collected: u32,
@@ -422,7 +423,8 @@ fn real_live_play_counts(snap: &Snapshot) -> Vec<u32> {
         .collect()
 }
 
-/// ブランドごとの回収率 (ブランドの表示順)。数えるのは根の `brand_id` (主ブランド) だけ。
+/// ブランドごとの回収率 (ブランドの表示順、合同曲は最後に「合同」)。
+/// 数えるのは根の `brand_id` (主ブランド) だけ。
 fn brand_progress(f: &Families) -> Vec<BrandCollectionProgressRecord> {
     let snap = f.snap;
     let mut by_brand: HashMap<&str, Vec<u32>> = HashMap::new();
@@ -431,16 +433,15 @@ fn brand_progress(f: &Families) -> Vec<BrandCollectionProgressRecord> {
             by_brand.entry(brand).or_default().push(root);
         }
     }
-    snap.brand_order
-        .iter()
-        .map(|&brand| {
-            let b = &snap.brands[brand as usize];
+    snap.song_brands()
+        .into_iter()
+        .map(|b| {
             let roots = by_brand.get(b.id.as_str()).map(Vec::as_slice).unwrap_or(&[]);
             let (collected, total, performed_collected, performed_total) = f.progress(roots);
             BrandCollectionProgressRecord {
-                brand_id: b.id.clone(),
-                short_name: b.short_name.clone(),
-                color: b.color.clone(),
+                brand_id: b.id,
+                short_name: b.short_name,
+                color: b.color,
                 collected,
                 total,
                 performed_collected,

@@ -182,10 +182,10 @@ enum SongDetailTab: Int, CaseIterable, Hashable {
 
     var label: String {
         switch self {
-        case .info: return "情報・歌唱"
-        case .lyrics: return "歌詞"
-        case .history: return "披露履歴"
-        case .community: return "コミュニティ"
+        case .info: return String(localized: L10n.Songs.detailTabInfo)
+        case .lyrics: return String(localized: L10n.Songs.lyrics)
+        case .history: return String(localized: L10n.Idols.songHistoryTitle)
+        case .community: return String(localized: L10n.Units.detailTabCommunity)
         }
     }
 
@@ -382,29 +382,29 @@ struct SongSheetContent: View {
                                 showLoginPrompt = true
                             }
                         } label: {
-                            Label("この楽曲を編集", systemImage: "pencil")
+                            Label(String(localized: L10n.Songs.detailEdit), systemImage: "pencil")
                         }
                     }
                     if EditPermission.showEditAffordance {
                         Button { openNoteEditor() } label: {
-                            Label(displayNote == nil ? "補足を書く" : "補足を直す", systemImage: "text.bubble")
+                            Label(displayNote == nil ? String(localized: L10n.Songs.noteWrite) : String(localized: L10n.Songs.noteFix), systemImage: "text.bubble")
                         }
                     }
                     NavigationLink {
                         EditHistoryView(recordType: "Song", recordName: song.id, title: song.title)
                     } label: {
-                        Label("編集履歴", systemImage: "clock.arrow.circlepath")
+                        Label(String(localized: L10n.Components.historyTitle), systemImage: "clock.arrow.circlepath")
                     }
                     Divider()
                     // 外部の歌詞サイトへの導線は置かない (歌詞の投稿の横で「そこから写して」と読めるため。2026-10-06)。
                     if let appleMusicURL = vm.artworkInfo?.appleMusicURL {
                         Button { openURL(appleMusicURL) } label: {
-                            Label("Apple Musicで開く", systemImage: "music.note")
+                            Label(String(localized: L10n.Songs.detailOpenAppleMusic), systemImage: "music.note")
                         }
                     }
                     if SpotifyService.shared.isConnected {
                         Button { openInSpotify() } label: {
-                            Label("Spotifyで開く", systemImage: "arrow.up.right.square")
+                            Label(String(localized: L10n.Songs.detailOpenSpotify), systemImage: "arrow.up.right.square")
                         }
                     }
                 } label: {
@@ -415,7 +415,7 @@ struct SongSheetContent: View {
         .sheet(item: $editSong) { s in
             SongEditView(song: s).environment(database)
         }
-        .imasErrorAlert("Spotifyで開けませんでした", message: $spotifyMessage)
+        .imasErrorAlert(String(localized: L10n.Songs.detailSpotifyFailed), message: $spotifyMessage)
         .sheet(isPresented: $showLoginPrompt) {
             LoginToEditSheet(onSignedIn: { if EditPermission.canEdit { editSong = song } })
         }
@@ -476,19 +476,17 @@ struct SongSheetContent: View {
     /// 画面側に書き直すと、条件を直すときに片方だけ直し忘れる)。
     private var heroEyebrow: String? {
         var parts: [String] = []
-        if let typeRow = vm.infoRows(for: song).first(where: { $0.key == "タイプ" }) {
+        if let typeRow = vm.infoRows(for: song).first(where: { $0.field == .songType }) {
             parts.append(typeRow.displayValue)
         }
         if let brandName = vm.brand?.shortName { parts.append(brandName) }
         return parts.isEmpty ? nil : parts.joined(separator: " ・ ")
     }
 
-    /// 「配信日 ・ 再生時間」1 行。値と「出すかどうか」はどちらも `vm.infoRows` の
+    /// 再生時間の 1 行。値と「出すかどうか」はどちらも `vm.infoRows` の
     /// 該当行から拾う (新しい判断をここに増やさない。`infoRows` が唯一の根拠)。
     private var heroReleaseMeta: String? {
-        let rows = vm.infoRows(for: song)
-        let parts = ["リリース日", "再生時間"].compactMap { key in rows.first { $0.key == key }?.displayValue }
-        return parts.isEmpty ? nil : parts.joined(separator: " ・ ")
+        vm.infoRows(for: song).first(where: { $0.field == .duration })?.displayValue
     }
 
     @ViewBuilder
@@ -527,9 +525,9 @@ struct SongSheetContent: View {
         }
         .imasTheme(seed: songSeed)
         .imasCopyable([
-            CopyItem("曲名をコピー", song.title, key: "song_title"),
-            CopyItem("よみをコピー", song.titleKana, key: "kana"),
-            CopyItem("歌唱者をコピー", vm.fullArtistLine(for: song), key: "artists"),
+            CopyItem(String(localized: L10n.Songs.detailCopyTitle), song.title, key: "song_title"),
+            CopyItem(String(localized: L10n.Idols.copyKana), song.titleKana, key: "kana"),
+            CopyItem(String(localized: L10n.Songs.detailCopySingers), vm.fullArtistLine(for: song), key: "artists"),
         ])
     }
 
@@ -554,7 +552,7 @@ struct SongSheetContent: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(artistLine.text)、歌唱アイドル \(vm.originalArtists.count) 人を見る")
+            .accessibilityLabel(String(localized: L10n.Songs.detailSingersA11y(artist: artistLine.text, count: vm.originalArtists.count)))
         } else {
             Text(artistLine.text).imasText(.rowSubtitle).lineLimit(2)
         }
@@ -566,7 +564,7 @@ struct SongSheetContent: View {
         HStack(spacing: DS.Space.gap) {
             ImasButton(
                 // Apple Music 契約者はフル再生になるので「試聴」とは言えない。
-                title: isPreviewing ? "停止" : "再生",
+                title: isPreviewing ? String(localized: L10n.Songs.playerStop) : String(localized: L10n.Songs.playerPlay),
                 systemImage: isPreviewing ? "stop.fill" : "play.fill",
                 role: .primary,
                 size: .large
@@ -585,7 +583,7 @@ struct SongSheetContent: View {
             }
             .id(markVersion)
 
-            ImasIconButton(systemImage: "text.badge.plus", label: "プレイリストに追加", style: .plain) {
+            ImasIconButton(systemImage: "text.badge.plus", label: String(localized: L10n.Songs.playerAddToPlaylist), style: .plain) {
                 AppAnalytics.tap("song_detail.add_to_playlist")
                 showsAddToPlaylist = true
             }
@@ -599,9 +597,9 @@ struct SongSheetContent: View {
             if song.hasKamisabiCard {
                 ImasMarkTile(
                     systemImage: isKamisabiOwned ? UserMarkKind.owned.activeIcon : UserMarkKind.owned.icon,
-                    label: "カード所持",
+                    label: String(localized: L10n.Songs.detailCard),
                     isOn: isKamisabiOwned,
-                    accessibilityText: isKamisabiOwned ? "カード所持済み" : "カード所持を記録"
+                    accessibilityText: isKamisabiOwned ? String(localized: L10n.Songs.detailCardOwnedA11y) : String(localized: L10n.Songs.detailCardAddA11y)
                 ) {
                     AppAnalytics.tap("song_detail.toggle_kamisabi_owned")
                     toggleKamisabiOwned()
@@ -617,7 +615,7 @@ struct SongSheetContent: View {
             ImasBoard(cells: boardCells)
             if let counts = vm.counts {
                 // お気に入りの数は ★ ボタンの横に出す (押す所と数を同じ所に)。
-                Text("試聴 \(counts.preview) 回 ・ フル \(counts.full) 回")
+                Text(String(localized: L10n.Songs.detailPlayCounts(preview: counts.preview.formatted(), full: counts.full.formatted())))
                     .imasText(.meta)
             }
         }
@@ -625,13 +623,13 @@ struct SongSheetContent: View {
 
     private var boardCells: [ImasBoard.Cell] {
         var cells: [ImasBoard.Cell] = [
-            .init(value: "\(vm.history.count)", unit: "回", label: "披露"),
+            .init(value: "\(vm.history.count)", unit: String(localized: L10n.Songs.timesUnit), label: String(localized: L10n.Songs.historyPerformed)),
         ]
         if !vm.collectedShows.isEmpty {
-            cells.append(.init(value: "\(vm.collectedShows.count)", unit: "公演", label: "回収"))
+            cells.append(.init(value: "\(vm.collectedShows.count)", unit: String(localized: L10n.Songs.historyShowsUnit), label: String(localized: L10n.Songs.historyCollected)))
         }
         if let last = vm.history.first?.date {
-            cells.append(.init(value: ShortYearMonth.format(last), label: "最終披露"))
+            cells.append(.init(value: ShortYearMonth.format(last), label: String(localized: L10n.Songs.historyLast)))
         }
         return cells
     }
@@ -662,7 +660,7 @@ struct SongSheetContent: View {
             markVersion += 1
         } catch {
             // 書けなかったときは印も数も動かない (数は今の印から出すので、戻す処理は要らない)。
-            LocalWriteFailure.report(error, action: "お気に入りの切り替え")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Songs.writeFavorite))
         }
     }
 
@@ -675,7 +673,7 @@ struct SongSheetContent: View {
             try markService.toggle(.owned, entity: .song, id: song.id)
             markVersion += 1
         } catch {
-            LocalWriteFailure.report(error, action: "カード所持の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Songs.writeCard))
         }
     }
 
@@ -739,15 +737,15 @@ struct SongSheetContent: View {
     private var lyricSubmissionInvite: some View {
         if canSubmitLyrics {
             ImasEmptyState(systemImage: "text.quote",
-                           title: "歌詞を募集しています",
-                           message: "CD の歌詞カードなどを見て、この曲の歌詞を入力してください。送った歌詞はすぐに公開され、運営があとから確認します。",
-                           actionTitle: "歌詞を投稿",
+                           title: String(localized: L10n.Songs.lyricInviteTitle),
+                           message: String(localized: L10n.Songs.lyricInviteMessage),
+                           actionTitle: String(localized: L10n.Songs.lyricSubmitTitle),
                            action: { openLyricSubmission() },
                            seed: songSeed)
         } else {
             ImasEmptyState(systemImage: "text.quote",
-                           title: "この曲は歌詞の投稿の対象外です",
-                           message: "歌詞の投稿は、アイドルマスターシリーズのオリジナル曲だけ受け付けています。",
+                           title: String(localized: L10n.Songs.lyricClosedTitle),
+                           message: String(localized: L10n.Songs.lyricClosedMessage),
                            seed: songSeed)
         }
     }
@@ -766,7 +764,7 @@ struct SongSheetContent: View {
                 if let url = try await SpotifyService.shared.trackURL(songId: song.id) {
                     openURL(url)
                 } else {
-                    spotifyMessage = "Spotify でこの曲が見つかりませんでした。"
+                    spotifyMessage = String(localized: L10n.Songs.detailSpotifyNotFound)
                 }
             } catch {
                 spotifyMessage = error.localizedDescription

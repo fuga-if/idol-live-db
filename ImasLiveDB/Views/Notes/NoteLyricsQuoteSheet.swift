@@ -35,13 +35,13 @@ struct NoteLyricsQuoteSheet: View {
     private var content: some View {
         switch phase {
         case .loading:
-            ImasLoadingState(title: "歌詞を読み込んでいます")
+            ImasLoadingState(title: String(localized: L10n.Notes.lyricsLoading))
         case .empty:
-            ImasEmptyState(systemImage: "text.quote", title: "歌詞がまだありません",
-                           message: "この曲は歌詞が登録されていないので、引用できません。")
+            ImasEmptyState(systemImage: "text.quote", title: String(localized: L10n.Notes.lyricsEmptyTitle),
+                           message: String(localized: L10n.Notes.lyricsEmptyMessage))
         case .failed:
-            ImasEmptyState(systemImage: "wifi.exclamationmark", title: "歌詞を読み込めませんでした",
-                           message: "電波のよいところで、もう一度開いてください。")
+            ImasEmptyState(systemImage: "wifi.exclamationmark", title: String(localized: L10n.Notes.lyricsFailedTitle),
+                           message: String(localized: L10n.Notes.lyricsFailedMessage))
         case .ready:
             ImasFormPage {
                 ImasSectionHeader(title: selectionLine, tight: true)
@@ -53,14 +53,14 @@ struct NoteLyricsQuoteSheet: View {
                         }
                     }
                 }
-                ImasNote("続いた行を \(Self.maxLines) 行まで選べます。ブログには曲と行の場所だけが入り、読む人の画面で歌詞を表示します。")
+                ImasNote(String(localized: L10n.Notes.lyricsNote(max: Int(Self.maxLines))))
             }
         }
     }
 
     private var selectionLine: String {
-        guard let range else { return "引用する行を選んでください" }
-        return "\(range.to - range.from + 1) / \(Self.maxLines) 行を選んでいます"
+        guard let range else { return String(localized: L10n.Notes.lyricsPick) }
+        return String(localized: L10n.Notes.lyricsPicked(lines: Int(range.to - range.from + 1), max: Int(Self.maxLines)))
     }
 
     private func isSelected(_ number: UInt32) -> Bool {

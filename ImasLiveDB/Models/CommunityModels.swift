@@ -530,9 +530,11 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     /// ブランド限定のお題の候補ブランド ID (お題の並び順)。それ以外は空。
     var scopedBrandIds: [String] { scope == .brand ? (scopeBrandIds ?? []) : [] }
 
-    /// ブランド限定のお題の候補ブランドの略称 (シェア文の頭に付ける)。引けないブランドは ID のまま。それ以外は空。
-    func scopeBrandNames(_ brandsById: [String: Brand]) -> [String] {
-        scopedBrandIds.map { brandsById[$0]?.shortName ?? $0 }
+    /// ブランド限定のお題のシェア文の後ろに付ける注釈 (「シャイニーカラーズ限定」「学マス以外」)。言い方はコア。それ以外は nil。
+    func scopeNote(_ brands: [Brand]) -> String? {
+        sharePollScopeNote(
+            title: title, scopeBrandIds: scopedBrandIds,
+            brands: brands.sorted { $0.sortOrder < $1.sortOrder }.map { BrandShortName(brandId: $0.id, shortName: $0.shortName) })
     }
 
     /// カテゴリ (種類に合わない・知らない値は nil = 未分類)。読み方はコア (`pollCategory`)。
@@ -617,9 +619,9 @@ enum PollSortKey: String, CaseIterable, Hashable, Sendable {
     /// メニューと並び替えボタンの文言。締切は開催中だと残り日数のほうが行の「残りN日」と結び付く。
     func label(active: Bool) -> String {
         switch self {
-        case .deadline: return active ? "残り日数順" : "締切日順"
-        case .created: return "作成日順"
-        case .votes: return "票数順"
+        case .deadline: return active ? String(localized: L10n.Models.pollSortRemaining) : String(localized: L10n.Models.pollSortDeadline)
+        case .created: return String(localized: L10n.Models.pollSortCreated)
+        case .votes: return String(localized: L10n.Models.pollSortVotes)
         }
     }
 
@@ -689,7 +691,7 @@ struct PollAchievement: Codable, Identifiable, Sendable {
     let rnk: Int
 
     /// 「優勝」or「第N位」。
-    var rankLabel: String { rnk == 1 ? "優勝" : "第\(rnk)位" }
+    var rankLabel: String { rnk == 1 ? String(localized: L10n.Models.pollRankWinner) : String(localized: L10n.Models.pollRankPlace(rank: rnk)) }
 }
 
 struct TagsListResponse: Decodable, Sendable {

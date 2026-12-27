@@ -139,15 +139,15 @@ enum ProducerCardField: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .oshi: return "担当"
-        case .message: return "ひとこと"
-        case .since: return "P歴"
-        case .links: return "リンク"
-        case .showCount: return "参加公演数"
-        case .songCount: return "回収曲数"
-        case .next: return "次の現場"
-        case .attended: return "参加した公演の一覧"
-        case .brandLabels: return "ブランド名"
+        case .oshi: return String(localized: L10n.Common.myPick)
+        case .message: return String(localized: L10n.Models.cardFieldMessage)
+        case .since: return String(localized: L10n.Models.cardFieldSince)
+        case .links: return String(localized: L10n.Models.cardFieldLinks)
+        case .showCount: return String(localized: L10n.Models.cardFieldShowCount)
+        case .songCount: return String(localized: L10n.Models.cardFieldSongCount)
+        case .next: return String(localized: L10n.Models.cardFieldNext)
+        case .attended: return String(localized: L10n.Models.cardFieldAttended)
+        case .brandLabels: return String(localized: L10n.Models.cardFieldBrandLabels)
         }
     }
 }

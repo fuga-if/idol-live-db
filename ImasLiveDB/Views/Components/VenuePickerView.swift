@@ -52,14 +52,14 @@ struct VenuePickerView: View {
     var body: some View {
         List {
             Section {
-                row(label: "選択なし", venue: nil)
+                row(label: String(localized: L10n.Components.pickerNone), venue: nil)
             }
 
             if filteredVenues.isEmpty {
                 ImasEmptyState(
                     systemImage: "magnifyingglass",
-                    title: "見つかりません",
-                    message: "「\(searchText)」に一致する会場がありません"
+                    title: String(localized: L10n.Components.pickerEmpty),
+                    message: String(localized: L10n.Components.venuePickerNoMatch(query: searchText))
                 )
                 .listRowBackground(Color.clear)
             } else {
@@ -74,8 +74,8 @@ struct VenuePickerView: View {
         }
         .listStyle(.insetGrouped)
         .imasForm()
-        .searchable(text: $searchText, prompt: "会場名・旧名・地域で検索")
-        .navigationTitle("会場")
+        .searchable(text: $searchText, prompt: String(localized: L10n.Components.venuePickerSearchPrompt))
+        .navigationTitle(String(localized: L10n.Events.infoVenue))
         .navigationBarTitleDisplayMode(.inline)
         .task { catalog = makeCatalog() }
     }
@@ -97,7 +97,7 @@ struct VenuePickerView: View {
     private func subtitle(for venue: Venue) -> String? {
         var parts: [String] = []
         if let cap = venue.capacityLabel { parts.append(cap) }
-        if let former = venue.aliasList.first { parts.append("旧: \(former)") }
+        if let former = venue.aliasList.first { parts.append(String(localized: L10n.Components.venuePickerFormer(name: former))) }
         return parts.isEmpty ? nil : parts.joined(separator: " ・ ")
     }
 }

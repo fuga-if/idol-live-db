@@ -15,7 +15,7 @@ struct ColorDotView: View {
         // 名前を明示されたときだけ、その名前で上書きする。
         let swatch = ImasSwatch(hex: hex, diameter: size, isDecorative: isDecorative)
         if let accessibilityColorName, !isDecorative {
-            swatch.accessibilityLabel("カラー: \(accessibilityColorName)")
+            swatch.accessibilityLabel(String(localized: L10n.Components.colorA11y(name: accessibilityColorName)))
         } else {
             swatch
         }

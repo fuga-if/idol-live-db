@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import com.fugaif.imaslivedb.data.community.PollCommentFailure
 import com.fugaif.imaslivedb.data.community.PollCommenting
 import com.fugaif.imaslivedb.data.local.PollCommentHideStoring
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -196,7 +198,7 @@ class PollCommentsViewModel(
                 it.copy(
                     mine = me,
                     comments = it.comments.withLikeCount(id, before.likeCount),
-                    errorMessage = "♥ を付けられませんでした。時間をおいてもう一度試してください"
+                    errorMessage = L10n.Polls.commentLikeFailed.text()
                 )
             }
         } finally {
@@ -251,7 +253,7 @@ class PollCommentsViewModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _state.update { it.copy(errorMessage = "通報できませんでした。時間をおいてもう一度試してください") }
+            _state.update { it.copy(errorMessage = L10n.Polls.commentReportFailedRetry.text()) }
             false
         }
 
@@ -302,14 +304,14 @@ class PollCommentsViewModel(
             throw e
         } catch (e: PollCommentFailure) {
             if (e.status == 0) {
-                _state.update { it.copy(rejection = null, errorMessage = "通信できませんでした。電波のよい所でもう一度送ってください") }
+                _state.update { it.copy(rejection = null, errorMessage = L10n.Polls.commentOffline.text()) }
             } else {
                 val rejection = pollCommentRejection(e.status.coerceIn(0, 0xFFFF).toUShort(), e.body, body)
                 _state.update { it.copy(rejection = rejection) }
             }
             return false
         } catch (e: Exception) {
-            _state.update { it.copy(errorMessage = "送れませんでした") }
+            _state.update { it.copy(errorMessage = L10n.Polls.commentSendFailed.text()) }
             return false
         } finally {
             _state.update { it.copy(isSending = false) }
@@ -332,7 +334,7 @@ class PollCommentsViewModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _state.update { it.copy(errorMessage = "消せませんでした。時間をおいてもう一度試してください") }
+            _state.update { it.copy(errorMessage = L10n.Polls.commentDeleteFailed.text()) }
         }
     }
 

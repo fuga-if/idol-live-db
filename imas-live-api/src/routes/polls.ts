@@ -18,6 +18,7 @@ import type { RouteContext } from "./context";
 import { authUser, optionalUser, pathParam } from "./steps";
 import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
 import { queuePoints } from "../points";
+import { pollEndsAtMs } from "../poll_deadline";
 import * as v from "valibot";
 import { errors, type RouteDoc } from "../route_doc";
 
@@ -257,7 +258,7 @@ const docs = {
   },
   create: {
     summary: "お題を作る",
-    description: "1 日の枠 (poll) を使う。締切は days 日後 (1〜30、既定 14)。",
+    description: "1 日の枠 (poll) を使う。締切は days 日後 (1〜30、既定 14) の、次の日本時間の朝 4 時。",
     tags: TAGS,
     body: v.object({
       title: v.pipe(v.string(), v.maxLength(80)),
@@ -834,8 +835,7 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
 
   const daysNum = typeof days === "number" ? Math.min(Math.max(1, Math.floor(days)), 30) : 14;
   const pollId = crypto.randomUUID();
-  const now = new Date();
-  const endsAt = new Date(now.getTime() + daysNum * 24 * 60 * 60 * 1000);
+  const endsAt = new Date(pollEndsAtMs(Date.now(), daysNum));
   const endsAtStr = endsAt.toISOString().replace("T", " ").replace(/\.\d{3}Z$/, "");
 
   await env.DB.prepare(

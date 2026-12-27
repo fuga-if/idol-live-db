@@ -28,8 +28,8 @@ struct ProfileEditSheet: View {
                         .padding(.vertical, DS.Space.gapLoose)
                         .listRowBackground(Color.clear)
                 }
-                ImasListSection("表示名", footer: "ブログ・お題・公演ページのクレジットに出る名前です (\(InputLimits.max(.displayName)) 文字まで)") {
-                    TextField("表示名", text: $name)
+                ImasListSection(String(localized: L10n.Mypage.profileName), footer: String(localized: L10n.Mypage.profileNameNote(max: InputLimits.max(.displayName)))) {
+                    TextField(String(localized: L10n.Mypage.profileName), text: $name)
                         .textInputAutocapitalization(.never)
                         .onChange(of: name) { _, new in
                             // 上限と数え方 (コードポイント) はコア。
@@ -39,13 +39,13 @@ struct ProfileEditSheet: View {
                         .padding(.horizontal, DS.Space.rowH)
                         .frame(minHeight: DS.Size.touch)
                 }
-                ImasListSection("書き手の ID") {
+                ImasListSection(String(localized: L10n.Mypage.profileHandle)) {
                     handleRow
                 }
             }
             .listStyle(.insetGrouped)
             .imasForm()
-            .navigationTitle("プロフィールを編集")
+            .navigationTitle(String(localized: L10n.Mypage.profileEdit))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(canSave: canSave, onCancel: { dismiss() }, onSave: { Task { await save() } }))
             .sheet(item: $handleEditor) { editor in
@@ -54,7 +54,7 @@ struct ProfileEditSheet: View {
                     Task { await loadHandle() }
                 }
             }
-            .imasErrorAlert("表示名の保存に失敗", message: $errorMessage)
+            .imasErrorAlert(String(localized: L10n.Mypage.profileNameFailed), message: $errorMessage)
             .task { await loadHandle() }
         }
     }
@@ -69,8 +69,8 @@ struct ProfileEditSheet: View {
             handleEditor = HandleEditor(mode: handle == nil ? .welcome : .change(changeableAt: handleChangeableAt))
         } label: {
             ImasNavRow(
-                title: handle.map { "@\($0)" } ?? "ID を決める",
-                subtitle: handle == nil ? "ブログの書き手のページの住所になります" : note.text,
+                title: handle.map { "@\($0)" } ?? String(localized: L10n.Mypage.profileChooseHandle),
+                subtitle: handle == nil ? String(localized: L10n.Mypage.profileHandleNote) : note.text,
                 systemImage: "at",
                 subtitleLineLimit: 2
             )
@@ -94,7 +94,7 @@ struct ProfileEditSheet: View {
         } catch {
             // レート制限 (429) は日次上限なので、表示名専用の文言に差し替える。
             if case APIClientError.rateLimited = error {
-                errorMessage = "今日はこれ以上、表示名を変更できません。明日また試してください"
+                errorMessage = String(localized: L10n.Mypage.profileNameLimit)
             } else {
                 errorMessage = error.localizedDescription
             }

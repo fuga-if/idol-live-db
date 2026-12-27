@@ -1,0 +1,5704 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "producer_card.action.delete" : {
+      "comment" : "名刺を消す (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "producer_card.action.remove" : {
+      "comment" : "名刺から外す (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빼기"
+          }
+        }
+      }
+    },
+    "producer_card.action.scan_qr" : {
+      "comment" : "名刺を受け取るボタン (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR を読む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR 읽기"
+          }
+        }
+      }
+    },
+    "producer_card.case.add.a11y" : {
+      "comment" : "+ ボタンの読み上げ (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺を足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 추가"
+          }
+        }
+      }
+    },
+    "producer_card.case.delete_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺を消せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함을 삭제하지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.case.empty.message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会場で相手の P名刺の QR を読むか、紙の名刺を撮って取り込むと、受け取った公演ごとにここへしまわれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연장에서 상대의 P 명함 QR을 읽거나 종이 명함을 찍어 넣으면, 받은 공연별로 여기에 모여요."
+          }
+        }
+      }
+    },
+    "producer_card.case.empty.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ名刺がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 명함이 없어요"
+          }
+        }
+      }
+    },
+    "producer_card.case.import_paper" : {
+      "comment" : "メニューの項目 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紙の名刺を取り込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종이 명함 넣기"
+          }
+        }
+      }
+    },
+    "producer_card.case.no_show" : {
+      "comment" : "公演ごとの節の見出し (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演に紐づかない名刺"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연에 연결하지 않은 명함"
+          }
+        }
+      }
+    },
+    "producer_card.case.paper_with_summary" : {
+      "comment" : "summary は担当の名前や参加公演の数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紙の名刺 · %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종이 명함 · %1$@"
+          }
+        }
+      }
+    },
+    "producer_card.case.save_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺入れに入れられませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함첩에 넣지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.case.shared_oshi" : {
+      "comment" : "自分と同じ担当がいる名刺の札 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当被り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 겹침"
+          }
+        }
+      }
+    },
+    "producer_card.case.title" : {
+      "comment" : "受け取った名刺を入れておく画面の名前 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺入れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함첩"
+          }
+        }
+      }
+    },
+    "producer_card.case.unit" : {
+      "comment" : "名刺の数の単位 (12枚) (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "枚"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장"
+          }
+        }
+      }
+    },
+    "producer_card.case.unreadable" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読めない名刺"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 수 없는 명함"
+          }
+        }
+      }
+    },
+    "producer_card.common.first_venue" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめて同じ会場"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음 같은 공연장에 있던 날"
+          }
+        }
+      }
+    },
+    "producer_card.common.none" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        }
+      }
+    },
+    "producer_card.common.oshi" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ担当"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 담당"
+          }
+        }
+      }
+    },
+    "producer_card.common.shows" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ公演にいた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 공연에 있던 횟수"
+          }
+        }
+      }
+    },
+    "producer_card.common.times" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg回"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg회"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.common.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたとの共通点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나와의 공통점"
+          }
+        }
+      }
+    },
+    "producer_card.corners.note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丸い取っ手を名刺の四隅に合わせると、真上から撮ったように平らにして切り抜きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둥근 손잡이를 명함의 네 모서리에 맞추면, 바로 위에서 찍은 것처럼 펴서 잘라 내요."
+          }
+        }
+      }
+    },
+    "producer_card.corners.title" : {
+      "comment" : "撮った名刺の四隅を直す (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "四隅を直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모서리 맞추기"
+          }
+        }
+      }
+    },
+    "producer_card.count" : {
+      "comment" : "名刺の枚数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg枚"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg장"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.detail.change_show" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取った公演を変える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받은 공연 바꾸기"
+          }
+        }
+      }
+    },
+    "producer_card.detail.delete" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この名刺を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 명함 삭제"
+          }
+        }
+      }
+    },
+    "producer_card.detail.delete_confirm" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この名刺を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 명함을 삭제할까요?"
+          }
+        }
+      }
+    },
+    "producer_card.detail.delete_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺入れから消えます。写真と受け取った画像も消えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함첩에서 사라져요. 사진과 받은 이미지도 함께 삭제돼요."
+          }
+        }
+      }
+    },
+    "producer_card.detail.failed_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい版のアプリで作られた名刺かもしれません。アプリを最新にすると読めることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 버전 앱에서 만든 명함일 수 있어요. 앱을 최신으로 업데이트하면 읽을 수도 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.detail.meetings" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会った記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만난 기록"
+          }
+        }
+      }
+    },
+    "producer_card.detail.memo_empty" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どこで会ったか・何を話したかを残しておけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어디서 만났는지, 무슨 얘기를 했는지 남겨 둘 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.detail.more.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더보기"
+          }
+        }
+      }
+    },
+    "producer_card.detail.no_show" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演に紐づかない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연에 연결 안 됨"
+          }
+        }
+      }
+    },
+    "producer_card.detail.photo.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紙の名刺の写真"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종이 명함 사진"
+          }
+        }
+      }
+    },
+    "producer_card.detail.photo_footer" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真は端末の中だけに置いています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진은 이 기기에만 저장돼 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.detail.pick" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택"
+          }
+        }
+      }
+    },
+    "producer_card.detail.restore" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この時の名刺に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이때 받은 명함으로 되돌리기"
+          }
+        }
+      }
+    },
+    "producer_card.detail.restore_confirm" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この時の名刺に戻しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이때 받은 명함으로 되돌릴까요?"
+          }
+        }
+      }
+    },
+    "producer_card.detail.restore_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前やリンクなどの中身を %1$@ に受け取った名刺に戻します。写真と担当の画像は今のままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름과 링크 등의 내용을 %1$@에 받은 명함으로 되돌려요. 사진과 담당 이미지는 지금 그대로예요."
+          }
+        }
+      }
+    },
+    "producer_card.detail.save_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺を直せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함을 고치지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.detail.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함"
+          }
+        }
+      }
+    },
+    "producer_card.edit.attended" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加した公演の一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 공연 목록"
+          }
+        }
+      }
+    },
+    "producer_card.edit.attended_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共通点を出すのに使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공통점을 찾는 데 써요"
+          }
+        }
+      }
+    },
+    "producer_card.edit.brands_main" : {
+      "comment" : "names はブランドの名前。いちばん推しているブランド (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メイン %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메인 %1$@"
+          }
+        }
+      }
+    },
+    "producer_card.edit.brands_none" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 없어요"
+          }
+        }
+      }
+    },
+    "producer_card.edit.brands_oshi" : {
+      "comment" : "names はブランドの名前 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 %1$@"
+          }
+        }
+      }
+    },
+    "producer_card.edit.brands_pick" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当ブランドを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 브랜드 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.brands_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当ブランド · アプリ全体の設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 브랜드 · 앱 전체 설정"
+          }
+        }
+      }
+    },
+    "producer_card.edit.design" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺のデザイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 디자인"
+          }
+        }
+      }
+    },
+    "producer_card.edit.face" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自作の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 만든 이미지"
+          }
+        }
+      }
+    },
+    "producer_card.edit.face.back_optional" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裏 (なくてもよい)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뒷면 (없어도 돼요)"
+          }
+        }
+      }
+    },
+    "producer_card.edit.face.front_required" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表の画像を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞면 이미지를 골라 주세요"
+          }
+        }
+      }
+    },
+    "producer_card.edit.face.note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で作った名刺の画像がそのまま名刺の顔になります (91:55 の比が基本、違う比率でも切りません)。紙の名刺を撮った写真なら、四隅を見つけて平らにします。画像の QR は自分の QR に入ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 만든 명함 이미지가 그대로 명함이 돼요 (기본 비율은 91:55, 비율이 달라도 자르지 않아요). 종이 명함을 찍은 사진이라면 네 모서리를 찾아 반듯하게 펴요. 이미지에 있는 QR은 내 QR에 들어가요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.face.pick" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.face.repick" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選び直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.face.side.a11y" : {
+      "comment" : "side は「表」「裏 (なくてもよい)」 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自作の名刺の%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 만든 명함 %1$@"
+          }
+        }
+      }
+    },
+    "producer_card.edit.hidden" : {
+      "comment" : "名刺に載せない (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣지 않기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.honor" : {
+      "comment" : "称号ガチャで当てた肩書き (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "称号"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "칭호"
+          }
+        }
+      }
+    },
+    "producer_card.edit.honor.from_gacha" : {
+      "comment" : "rarity は SSR など (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 称号ガチャで当てた称号"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 칭호 가챠에서 뽑은 칭호"
+          }
+        }
+      }
+    },
+    "producer_card.edit.honor.hint" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "称号ガチャで当てた称号を名刺に付けられます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "칭호 가챠에서 뽑은 칭호를 명함에 달 수 있어요"
+          }
+        }
+      }
+    },
+    "producer_card.edit.honor.none" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付けない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "달지 않기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.image_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 불러오지 못했어요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.ink" : {
+      "comment" : "名刺を刷る 1 色 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷る色"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인쇄 색"
+          }
+        }
+      }
+    },
+    "producer_card.edit.ink.black.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "墨一色"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먹색"
+          }
+        }
+      }
+    },
+    "producer_card.edit.ink.idol.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の色"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 색"
+          }
+        }
+      }
+    },
+    "producer_card.edit.links" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크"
+          }
+        }
+      }
+    },
+    "producer_card.edit.links.add" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 추가"
+          }
+        }
+      }
+    },
+    "producer_card.edit.links.invalid" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクの書き方を確かめてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 형식을 확인해 주세요"
+          }
+        }
+      }
+    },
+    "producer_card.edit.links.remove.a11y" : {
+      "comment" : "label は X・リンク など、リンクの種類 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@を外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 빼기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.message" : {
+      "comment" : "自己紹介の短い文 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひとこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한마디"
+          }
+        }
+      }
+    },
+    "producer_card.edit.message_prompt" : {
+      "comment" : "ひとことの入力例 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現地派・ライブ皆勤目指してます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현장파 · 라이브 개근이 목표예요"
+          }
+        }
+      }
+    },
+    "producer_card.edit.name_prompt" : {
+      "comment" : "名前の入力例 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ふがP"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후가P"
+          }
+        }
+      }
+    },
+    "producer_card.edit.no_next" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加予定なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 예정 없음"
+          }
+        }
+      }
+    },
+    "producer_card.edit.note_card_id" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺には同じ人と分かる名刺 id が入るので、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 사람의 명함인지 알 수 있는 명함 ID가 들어가서, 구버전 앱에서는 읽을 수 없어요 (상대가 앱을 최신으로 업데이트하면 읽을 수 있어요)."
+          }
+        }
+      }
+    },
+    "producer_card.edit.note_new_design" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デザインや自分の QR を載せた名刺は、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디자인이나 내 QR을 넣은 명함은 구버전 앱에서 읽을 수 없어요 (상대가 앱을 최신으로 업데이트하면 읽을 수 있어요)."
+          }
+        }
+      }
+    },
+    "producer_card.edit.note_offline" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺の中身は QR に全部入ります。サーバには何も置かないので、圏外の会場でも交換できます。後から名刺を直したら、もう一度交換すると相手の名刺入れの名刺も新しくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 내용은 모두 QR에 들어가요. 서버에는 아무것도 저장하지 않아서 전파가 안 잡히는 공연장에서도 교환할 수 있어요. 나중에 명함을 고치고 다시 교환하면 상대 명함첩의 명함도 새것으로 바뀌어요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_auto" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おまかせ (ブランドごとに 1 人)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동 (브랜드마다 1명)"
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_empty" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル詳細で「担当」を付けると、ここに入ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 상세에서 “담당”을 설정하면 여기에 들어가요"
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_image" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺用の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함용 이미지"
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_image.change" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を選び直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 다시 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_image.for_idol" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の名刺用の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 명함용 이미지"
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_image.note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像の印から、名刺だけに使う担当の画像を選べます (アプリの担当の画像はそのまま)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 버튼으로 명함에만 쓸 담당 이미지를 고를 수 있어요 (앱의 담당 이미지는 그대로예요)."
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_image.reset" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの担当の画像に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱의 담당 이미지로 되돌리기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_pick" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺に載せる担当を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함에 넣을 담당 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_picked" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "選んだ %arg 人 (この順に載ります)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "고른 %arg명 (이 순서로 들어가요)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.edit.oshi_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当 · アプリから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 · 앱에서"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺の写真"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 사진"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.change" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を変える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 바꾸기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.crop_note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引いて動かし、2 本の指で広げると、名刺の写真の枠に合わせられます。写真は端末の中と、名刺ファイル・近くの iPhone で渡した相手にだけ届きます (QR には入りません)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끌어서 옮기고 두 손가락으로 벌리면 명함 사진 틀에 맞출 수 있어요. 사진은 이 기기와, 명함 파일이나 가까운 iPhone으로 건넨 상대에게만 전달돼요 (QR에는 들어가지 않아요)."
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.crop_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真の位置"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 위치"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前の横に正方形で載ります (X のアイコンは丸く)。担当の画像とは別です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 옆에 정사각형으로 들어가요 (X 아이콘은 원형). 담당 이미지와는 별개예요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.pick" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.position" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置を直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위치 조정"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.remove" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 빼기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.x_loading" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X のアイコンを取っています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X 아이콘을 가져오는 중…"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo.x_use" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X のアイコンを使う (@%1$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X 아이콘 쓰기 (@%1$@)"
+          }
+        }
+      }
+    },
+    "producer_card.edit.photo_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 불러오지 못했어요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.preview.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺の見本"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 미리 보기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.processing_image" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を整えています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 다듬는 중"
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.from_face" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像の QR (%1$@) を自分の QR に入れました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지의 QR (%1$@)을 내 QR에 넣었어요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.from_links" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺のリンクから選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함의 링크에서 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.from_photo" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真の QR を読む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진의 QR 읽기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.is_card" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの P名刺の QR です。交換用の QR は名刺に初めから入っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱의 P 명함 QR이에요. 교환용 QR은 명함에 처음부터 들어 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.not_found" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真に QR が見つかりませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에서 QR을 찾지 못했어요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.not_url" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL の QR ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL QR이 아니에요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.remove.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の QR を外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 QR 빼기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.qr.unusable" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この QR の URL は自分の QR にできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 QR의 URL은 내 QR로 쓸 수 없어요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.renew_id" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺 id を作り直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 ID 새로 만들기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.renew_id.action" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作り直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로 만들기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.renew_id.confirm" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺 id を作り直しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 ID를 새로 만들까요?"
+          }
+        }
+      }
+    },
+    "producer_card.edit.renew_id.done" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺 id を作り直しました (✓ で保存)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 ID를 새로 만들었어요 (✓로 저장)"
+          }
+        }
+      }
+    },
+    "producer_card.edit.renew_id.note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作り直すと、相手の名刺入れではあなたの名刺が別の人の名刺になります (今までの会った記録とはつながりません)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로 만들면 상대의 명함첩에서는 내 명함이 다른 사람의 명함이 돼요 (지금까지 만난 기록과 이어지지 않아요)."
+          }
+        }
+      }
+    },
+    "producer_card.edit.save_failed_reason" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できませんでした。%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요. %1$@"
+          }
+        }
+      }
+    },
+    "producer_card.edit.show_brand" : {
+      "comment" : "判子 = 担当の名前の丸い印 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "判子の下にブランド名を刷る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도장 아래에 브랜드명 넣기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.show_count" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加公演数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 공연 수"
+          }
+        }
+      }
+    },
+    "producer_card.edit.show_links" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを載せる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 넣기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.show_oshi" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当を載せる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 넣기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.since" : {
+      "comment" : "プロデューサー歴の始まりの年 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P歴の始まり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 경력 시작"
+          }
+        }
+      }
+    },
+    "producer_card.edit.song_count" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収曲数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수한 곡 수"
+          }
+        }
+      }
+    },
+    "producer_card.edit.songs_auto" : {
+      "comment" : "titles は「曲名」の並び (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おまかせ (お気に入りの新しい順)  %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동 (최근에 즐겨찾기한 순)  %1$@"
+          }
+        }
+      }
+    },
+    "producer_card.edit.songs_note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きな曲と担当ブランドは名刺の QR には入らず、SNS に貼る画像に載ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아하는 곡과 담당 브랜드는 명함 QR에는 들어가지 않고 SNS용 이미지에 들어가요."
+          }
+        }
+      }
+    },
+    "producer_card.edit.songs_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きな曲 · お気に入りから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아하는 곡 · 즐겨찾기에서"
+          }
+        }
+      }
+    },
+    "producer_card.edit.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함 편집"
+          }
+        }
+      }
+    },
+    "producer_card.edit.title_new" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺を作る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함 만들기"
+          }
+        }
+      }
+    },
+    "producer_card.edit.year" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.build_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺の中身を組み立てられませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 내용을 만들지 못했어요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.file_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺ファイルを作れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 파일을 만들지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.no_camera" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末ではカメラで読めません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서는 카메라로 읽을 수 없어요"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.no_camera_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手に「名刺ファイルで送る」で送ってもらうか、カメラアプリで QR を読むと、受け取りの確認が開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대에게 “명함 파일로 보내기”로 보내 달라고 하거나, 카메라 앱으로 QR을 읽으면 받기 확인 화면이 열려요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.no_card" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロデュースの「P名刺」から作ると、ここで QR を見せられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로듀스의 “P 명함”에서 만들면 여기서 QR을 보여 줄 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.not_card" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺の QR ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함 QR이 아니에요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.not_card_link" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺の QR ではありません。紙の名刺に刷られた QR は、名刺入れの「紙の名刺を取り込む」から読めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함 QR이 아니에요. 종이 명함에 인쇄된 QR은 명함첩의 “종이 명함 넣기”에서 읽을 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手のアプリで読むと、近くの iPhone どうしなら担当の画像も元の画質のまま届き、相手の名刺も受け取れます。アプリが無い人がカメラで読むと、Web の名刺ページが開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대가 앱으로 읽으면, 가까운 iPhone끼리는 담당 이미지도 원래 화질로 전달되고 상대의 명함도 받을 수 있어요. 앱이 없는 사람이 카메라로 읽으면 웹 명함 페이지가 열려요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.oshi_count" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 %1$@명"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.read" : {
+      "comment" : "相手の QR を読むタブ (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽기"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.received" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@さんの名刺を受け取りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 님의 명함을 받았어요"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.received_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺入れに入れました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함첩에 넣었어요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.saved" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@さんの名刺を名刺入れに入れました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 님의 명함을 명함첩에 넣었어요"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.scan_note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手の P名刺の QR を枠に入れてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대의 P 명함 QR을 틀 안에 맞춰 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.exchange.send_file" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺ファイルで送る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 파일로 보내기"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.send_file_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop や Quick Share で写真と担当の画像ごと渡す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AirDrop이나 Quick Share로 사진과 담당 이미지까지 함께 건네기"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.show" : {
+      "comment" : "自分の QR を見せるタブ (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見せる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보여 주기"
+          }
+        }
+      }
+    },
+    "producer_card.exchange.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺交換"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 교환"
+          }
+        }
+      }
+    },
+    "producer_card.image.empty_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺を作ると、名前・写真・好きな曲と参加の記録から画像ができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함을 만들면 이름·사진·좋아하는 곡과 참가 기록으로 이미지가 만들어져요."
+          }
+        }
+      }
+    },
+    "producer_card.image.export" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を書き出す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 내보내기"
+          }
+        }
+      }
+    },
+    "producer_card.image.export_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を書き出せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 내보내지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.image.footer" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録の無いものは並びません。名前・P歴・写真・ひとこと・リンク・自分の QR は P名刺の編集で、担当ブランドは設定で直せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록이 없는 항목은 나오지 않아요. 이름·P 경력·사진·한마디·링크·내 QR은 P 명함 편집에서, 담당 브랜드는 설정에서 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.image.from_card" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺から"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함에서"
+          }
+        }
+      }
+    },
+    "producer_card.image.from_settings" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定の担当ブランドから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정의 담당 브랜드에서"
+          }
+        }
+      }
+    },
+    "producer_card.image.pick_shows" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せる公演を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 공연 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.image.pick_units" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せるユニットを選ぶ (%1$@ つまで)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 유닛 고르기 (최대 %1$@팀)"
+          }
+        }
+      }
+    },
+    "producer_card.image.preview.a11y" : {
+      "comment" : "title は画像の様式の名前 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の見本"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 미리 보기"
+          }
+        }
+      }
+    },
+    "producer_card.image.retry_hint" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度試すか、アプリを再起動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도하거나 앱을 다시 실행해 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.image.save_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.image.size" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きさ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크기"
+          }
+        }
+      }
+    },
+    "producer_card.image.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SNS に貼る画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SNS용 이미지"
+          }
+        }
+      }
+    },
+    "producer_card.memo" : {
+      "comment" : "名刺に残す自分用のメモ (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모"
+          }
+        }
+      }
+    },
+    "producer_card.memo.private_note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモは端末の中だけに置きます。相手には見えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모는 이 기기에만 저장돼요. 상대에게는 보이지 않아요."
+          }
+        }
+      }
+    },
+    "producer_card.memo.prompt" : {
+      "comment" : "メモの入力例。蒼い鳥 は曲名なので訳さない (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物販列で隣。蒼い鳥の話で盛り上がった"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "굿즈 줄에서 옆에 있던 분. 蒼い鳥 얘기로 신났음"
+          }
+        }
+      }
+    },
+    "producer_card.memo.save_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモを保存できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모를 저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.mine.actions" : {
+      "comment" : "見出し (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渡す・しまう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건네기·보관"
+          }
+        }
+      }
+    },
+    "producer_card.mine.case_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取った名刺を公演ごとに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받은 명함을 공연별로 보기"
+          }
+        }
+      }
+    },
+    "producer_card.mine.create" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺を作る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 만들기"
+          }
+        }
+      }
+    },
+    "producer_card.mine.custom_note" : {
+      "comment" : "入場証は名刺のデザインの名前 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自作の画像は名刺ファイルと近くの iPhone で渡した相手に届きます。QR だけで受け取った人と Web では入場証で見えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 만든 이미지는 명함 파일이나 가까운 iPhone으로 건넨 상대에게 전달돼요. QR로만 받은 사람과 웹에서는 입장증 디자인으로 보여요."
+          }
+        }
+      }
+    },
+    "producer_card.mine.dropped_shows" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "QR に収めるため、古い参加公演 %arg 件を名刺から外しています。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "QR에 담기 위해 오래된 참가 공연 %arg건을 명함에서 뺐어요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.mine.edit" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 편집"
+          }
+        }
+      }
+    },
+    "producer_card.mine.empty.message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前とひとことを書くと、担当と参加の記録はアプリから自動で入ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름과 한마디만 쓰면 담당과 참가 기록은 앱에서 자동으로 들어가요."
+          }
+        }
+      }
+    },
+    "producer_card.mine.empty.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ P名刺がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 P 명함이 없어요"
+          }
+        }
+      }
+    },
+    "producer_card.mine.exchange" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交換する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "교환하기"
+          }
+        }
+      }
+    },
+    "producer_card.mine.exchange_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR を見せる・読む。名刺ファイルでも送れる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR을 보여 주거나 읽기. 명함 파일로도 보낼 수 있어요"
+          }
+        }
+      }
+    },
+    "producer_card.mine.image_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "履歴書の様式で、担当・好きな曲・記録を 1 枚に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당·좋아하는 곡·기록을 이력서 양식 한 장으로"
+          }
+        }
+      }
+    },
+    "producer_card.mine.import" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持っている名刺を取り込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가지고 있는 명함 가져오기"
+          }
+        }
+      }
+    },
+    "producer_card.mine.import_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作った名刺の画像や紙の名刺の写真を、そのまま自分の P名刺にします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 만든 명함 이미지나 종이 명함 사진을 그대로 내 P 명함으로 써요"
+          }
+        }
+      }
+    },
+    "producer_card.mine.print_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "91×55mm の名刺の表と裏を画像で書き出す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "91×55mm 명함의 앞면과 뒷면을 이미지로 내보내기"
+          }
+        }
+      }
+    },
+    "producer_card.name" : {
+      "comment" : "プロデューサー名。名前が空のときの見本にも出る (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
+          }
+        }
+      }
+    },
+    "producer_card.name.too_long" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@文字までです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@자까지 쓸 수 있어요"
+          }
+        }
+      }
+    },
+    "producer_card.oshi" : {
+      "comment" : "アイドルの担当。欄の見出し (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당"
+          }
+        }
+      }
+    },
+    "producer_card.oshi.and_others" : {
+      "comment" : "担当が 2 人以上いる名刺の要約 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ほか%2$@人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 외 %2$@명"
+          }
+        }
+      }
+    },
+    "producer_card.oshi.app_count" : {
+      "comment" : "アプリの担当の人数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg人"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg명"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.oshi.app_oshi" : {
+      "comment" : "アプリで担当にしているアイドル (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの担当"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱의 담당"
+          }
+        }
+      }
+    },
+    "producer_card.oshi.empty.message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル詳細で「担当」を付けると、ここから名刺に載せる担当を選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 상세에서 “담당”을 설정하면 명함에 넣을 담당을 여기서 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.oshi.empty.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当がいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당이 없어요"
+          }
+        }
+      }
+    },
+    "producer_card.oshi.footer_auto" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 고르지 않아서 브랜드마다 1명씩 넣고 있어요. 고르면 고른 담당만 그 순서대로 들어가요."
+          }
+        }
+      }
+    },
+    "producer_card.oshi.footer_full" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺に載せられるのは %1$@ 人までです。足すときは先にどれかを外してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함에는 %1$@명까지 넣을 수 있어요. 추가하려면 먼저 다른 담당을 빼 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.oshi.footer_picked" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せる順に並びます。引いて並べ替え、左に引くと外します (1 人は残します)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 순서대로 들어가요. 끌어서 순서를 바꾸고, 왼쪽으로 밀면 빠져요 (1명은 남겨 두세요)."
+          }
+        }
+      }
+    },
+    "producer_card.oshi.picked_count" : {
+      "comment" : "名刺に載せる担当の人数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg人"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg명"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.oshi.picker_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺に載せる担当"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함에 넣을 담당"
+          }
+        }
+      }
+    },
+    "producer_card.oshi.reset_auto" : {
+      "comment" : "選んだ担当をやめて、アプリに任せる (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おまかせに戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동으로 되돌리기"
+          }
+        }
+      }
+    },
+    "producer_card.paper" : {
+      "comment" : "アプリの P名刺ではない、紙でもらった名刺 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紙の名刺"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종이 명함"
+          }
+        }
+      }
+    },
+    "producer_card.paper.add_oshi" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当を付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 추가"
+          }
+        }
+      }
+    },
+    "producer_card.paper.back.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裏の写真"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뒷면 사진"
+          }
+        }
+      }
+    },
+    "producer_card.paper.change_oshi" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当を選び直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 다시 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.paper.found" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取れたもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 내용"
+          }
+        }
+      }
+    },
+    "producer_card.paper.found_card" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺の QR: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함 QR: %1$@"
+          }
+        }
+      }
+    },
+    "producer_card.paper.front.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表の写真"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞면 사진"
+          }
+        }
+      }
+    },
+    "producer_card.paper.memo_prompt" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どこで会ったか・何を話したか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어디서 만났는지, 무슨 얘기를 했는지"
+          }
+        }
+      }
+    },
+    "producer_card.paper.name_prompt" : {
+      "comment" : "名前の入力例 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "かるたP"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카루타P"
+          }
+        }
+      }
+    },
+    "producer_card.paper.no_corners" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺の四隅が見つからないので写真のままです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함의 네 모서리를 찾지 못해서 사진 그대로예요"
+          }
+        }
+      }
+    },
+    "producer_card.paper.no_qr" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR は見つかりませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR을 찾지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.paper.note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真は端末の中だけに置きます。文字は読み取らないので、名前は入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진은 이 기기에만 저장돼요. 글자는 읽지 않으니 이름은 직접 입력해 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.paper.pick_photo" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真から選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에서 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.paper.reading" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR を探しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR을 찾는 중"
+          }
+        }
+      }
+    },
+    "producer_card.paper.reshoot" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撮り直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 찍기"
+          }
+        }
+      }
+    },
+    "producer_card.paper.shoot" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラで撮る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라로 찍기"
+          }
+        }
+      }
+    },
+    "producer_card.paper.sides" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表と裏"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞면과 뒷면"
+          }
+        }
+      }
+    },
+    "producer_card.picker.footer_order" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せる順に並びます。引いて並べ替え、左に引くと外します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 순서대로 들어가요. 끌어서 순서를 바꾸고, 왼쪽으로 밀면 빠져요."
+          }
+        }
+      }
+    },
+    "producer_card.print.exchange_note" : {
+      "comment" : "紙の名刺の QR の下に刷る文 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스캔하면 앱의 명함첩에 들어가요. 앱이 없으면 웹에서 열려요."
+          }
+        }
+      }
+    },
+    "producer_card.print.face_back" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自作の裏"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 만든 뒷면"
+          }
+        }
+      }
+    },
+    "producer_card.print.footer" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を刷るのは、記録の数がその時点のものだからです。書き出した画像はそのまま名刺の印刷に使えます (1638×990px)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 수는 그 시점의 숫자라서 날짜를 함께 인쇄해요. 내보낸 이미지는 그대로 명함 인쇄에 쓸 수 있어요 (1638×990px)."
+          }
+        }
+      }
+    },
+    "producer_card.print.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紙に刷る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종이에 인쇄"
+          }
+        }
+      }
+    },
+    "producer_card.qr.exchange" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交換用の QR"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "교환용 QR"
+          }
+        }
+      }
+    },
+    "producer_card.qr.exchange_caption" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリで読むと名刺入れに入ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱으로 읽으면 명함첩에 들어가요"
+          }
+        }
+      }
+    },
+    "producer_card.qr.opens" : {
+      "comment" : "url は短くした URL (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取ると %1$@ が開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽으면 %1$@ 페이지가 열려요."
+          }
+        }
+      }
+    },
+    "producer_card.qr.own" : {
+      "comment" : "lit.link など自分で決めた URL の QR (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の QR"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 QR"
+          }
+        }
+      }
+    },
+    "producer_card.qr.own_code" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の QR コード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 QR 코드"
+          }
+        }
+      }
+    },
+    "producer_card.receive.failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺を読めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함을 읽지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.receive.failed_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい版のアプリで作られた名刺かもしれません。アプリを最新にしてからもう一度読んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 버전 앱에서 만든 명함일 수 있어요. 앱을 최신으로 업데이트한 뒤 다시 읽어 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.receive.nearby_not_found" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くに相手の iPhone が見つかりませんでした。名刺は QR の中身だけで保存できます。写真と担当の画像は、相手に「名刺ファイルで送る」で送ってもらうと届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가까이에서 상대의 iPhone을 찾지 못했어요. 명함은 QR 내용만으로도 저장할 수 있어요. 사진과 담당 이미지는 상대가 “명함 파일로 보내기”로 보내 주면 받을 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.receive.nearby_received" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真と画像を受け取りました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진과 이미지를 받았어요."
+          }
+        }
+      }
+    },
+    "producer_card.receive.nearby_received_plain" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手の名刺を受け取りました (写真・担当の画像は設定されていません)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대의 명함을 받았어요 (사진·담당 이미지는 설정돼 있지 않아요)."
+          }
+        }
+      }
+    },
+    "producer_card.receive.nearby_receiving" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くの相手の iPhone から写真と担当の画像を受け取っています…。繋がると、あなたの名刺も相手の名刺入れに渡ります (× でやめると相手には渡りません)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가까이 있는 상대의 iPhone에서 사진과 담당 이미지를 받고 있어요…. 연결되면 내 명함도 상대의 명함첩에 들어가요 (×로 그만두면 전달되지 않아요)."
+          }
+        }
+      }
+    },
+    "producer_card.receive.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺を受け取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 받기"
+          }
+        }
+      }
+    },
+    "producer_card.received_show" : {
+      "comment" : "名刺を受け取った公演 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取った公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받은 공연"
+          }
+        }
+      }
+    },
+    "producer_card.received_show.none" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演に紐づけない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연에 연결 안 함"
+          }
+        }
+      }
+    },
+    "producer_card.report.collected_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめて回収した曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음 회수한 곡"
+          }
+        }
+      }
+    },
+    "producer_card.report.detail_subtitle" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演・曲・アイドル・会場をすべて並べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연·곡·아이돌·공연장을 모두 보기"
+          }
+        }
+      }
+    },
+    "producer_card.report.empty_message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演に参加の印を付けると、1 年の記録がここにまとまります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연에 참가 표시를 하면 한 해의 기록이 여기에 모여요."
+          }
+        }
+      }
+    },
+    "producer_card.report.empty_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 年に参加した公演はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년에 참가한 공연이 아직 없어요"
+          }
+        }
+      }
+    },
+    "producer_card.report.imprint_collected" : {
+      "comment" : "ページの上の小さな見出し (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 回収"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 회수"
+          }
+        }
+      }
+    },
+    "producer_card.report.imprint_money" : {
+      "comment" : "ページの上の小さな見出し (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 収支"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 가계부"
+          }
+        }
+      }
+    },
+    "producer_card.report.imprint_share" : {
+      "comment" : "ページの上の小さな見出し (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · シェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 공유"
+          }
+        }
+      }
+    },
+    "producer_card.report.imprint_shows" : {
+      "comment" : "ページの上の小さな見出し。imprint は西暦 (2026) (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 参加公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 참가 공연"
+          }
+        }
+      }
+    },
+    "producer_card.report.imprint_song" : {
+      "comment" : "ページの上の小さな見出し。ライブでいちばん聴いた曲 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · いちばん聴いた曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 가장 많이 들은 곡"
+          }
+        }
+      }
+    },
+    "producer_card.report.imprint_travel" : {
+      "comment" : "ページの上の小さな見出し。imprint は西暦 (2026) (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 遠征"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 원정"
+          }
+        }
+      }
+    },
+    "producer_card.report.link" : {
+      "comment" : "年の振り返りを開く行 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 活動報告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 활동 보고"
+          }
+        }
+      }
+    },
+    "producer_card.report.link_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 年の現場を、1 枚ずつめくって振り返る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 해 동안 다녀온 라이브를 한 장씩 넘기며 돌아보기"
+          }
+        }
+      }
+    },
+    "producer_card.report.link_detail_past" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加した年の現場を、1 枚ずつめくって振り返る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가했던 해의 라이브를 한 장씩 넘기며 돌아보기"
+          }
+        }
+      }
+    },
+    "producer_card.report.link_year" : {
+      "comment" : "年の振り返りを開く行 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 年の P 活動報告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 P 활동 보고"
+          }
+        }
+      }
+    },
+    "producer_card.report.money_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使った金額"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓴 금액"
+          }
+        }
+      }
+    },
+    "producer_card.report.pick_image" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 골라 주세요"
+          }
+        }
+      }
+    },
+    "producer_card.report.preparing" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を準備中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 준비 중…"
+          }
+        }
+      }
+    },
+    "producer_card.report.share_count" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 枚をシェア"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg장 공유"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.report.share_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を作れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 만들지 못했어요"
+          }
+        }
+      }
+    },
+    "producer_card.report.share_note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg장까지 골라 한꺼번에 올릴 수 있어요. 이미지를 누르면 한 장씩 저장할 수 있어요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.report.share_title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿する画像を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "올릴 이미지 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.report.top_song" : {
+      "comment" : "title は曲名 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "「%1$@」 %arg 回"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@” %arg회"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.report.year" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년"
+          }
+        }
+      }
+    },
+    "producer_card.report.year_menu" : {
+      "comment" : "年を選ぶメニューのボタン (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 年 ▾"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 ▾"
+          }
+        }
+      }
+    },
+    "producer_card.report.year_menu.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの年を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 해 열기"
+          }
+        }
+      }
+    },
+    "producer_card.report.yen" : {
+      "comment" : "金額の単位 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "円"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "엔"
+          }
+        }
+      }
+    },
+    "producer_card.shows.attended" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加した公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 공연"
+          }
+        }
+      }
+    },
+    "producer_card.shows.attended_count" : {
+      "comment" : "参加した公演の数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg公演"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg회"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.shows.footer_auto" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ選んでいないので、お気に入りに付けたライブの公演を新しい順に載せています。選び直すとその順になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 고르지 않아서 즐겨찾기한 라이브의 공연을 최신순으로 넣고 있어요. 직접 고르면 그 순서로 바뀌어요."
+          }
+        }
+      }
+    },
+    "producer_card.shows.footer_full" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せられるのは %1$@ 公演までです。足すときは先にどれかを外してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연은 %1$@회까지 넣을 수 있어요. 추가하려면 먼저 다른 공연을 빼 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.shows.memories" : {
+      "comment" : "画面の題 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "思い出の公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추억의 공연"
+          }
+        }
+      }
+    },
+    "producer_card.shows.pick_below" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下の参加した公演から選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 참가한 공연에서 골라 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.shows.picker_title" : {
+      "comment" : "SNS に貼る画像に載せる公演 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せる公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 공연"
+          }
+        }
+      }
+    },
+    "producer_card.shows.search" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演名・会場で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연명·공연장으로 검색"
+          }
+        }
+      }
+    },
+    "producer_card.side.back" : {
+      "comment" : "名刺の裏 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裏"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뒷면"
+          }
+        }
+      }
+    },
+    "producer_card.side.front" : {
+      "comment" : "名刺の表 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞면"
+          }
+        }
+      }
+    },
+    "producer_card.songs.empty.message" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の一覧や詳細でお気に入りに付けた曲から選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 목록이나 상세에서 즐겨찾기한 곡 중에서 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.songs.empty.title" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りの曲がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기한 곡이 없어요"
+          }
+        }
+      }
+    },
+    "producer_card.songs.favorites" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りの曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기한 곡"
+          }
+        }
+      }
+    },
+    "producer_card.songs.favorites_count" : {
+      "comment" : "お気に入りの曲の数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer_card.songs.footer_auto" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ選んでいないので、お気に入りに付けた新しい順に載せています。選び直すとその順になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 고르지 않아서 최근에 즐겨찾기한 순서로 넣고 있어요. 직접 고르면 그 순서로 바뀌어요."
+          }
+        }
+      }
+    },
+    "producer_card.songs.footer_full" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せられるのは %1$@ 曲までです。足すときは先にどれかを外してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡까지 넣을 수 있어요. 추가하려면 먼저 다른 곡을 빼 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.songs.pick" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せる曲を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 곡 고르기"
+          }
+        }
+      }
+    },
+    "producer_card.songs.pick_below" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下のお気に入りの曲から選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 즐겨찾기한 곡에서 골라 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.songs.picker_title" : {
+      "comment" : "SNS に貼る画像に載せる曲 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載せる曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 곡"
+          }
+        }
+      }
+    },
+    "producer_card.songs.search" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명으로 검색"
+          }
+        }
+      }
+    },
+    "producer_card.stat.next_show" : {
+      "comment" : "次に参加する公演 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の現場"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 라이브"
+          }
+        }
+      }
+    },
+    "producer_card.stat.shows" : {
+      "comment" : "数のラベル (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 공연"
+          }
+        }
+      }
+    },
+    "producer_card.stat.shows_unit" : {
+      "comment" : "参加した公演の数の単位 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회"
+          }
+        }
+      }
+    },
+    "producer_card.stat.shows_value" : {
+      "comment" : "shows は桁区切り済みの公演の数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 %1$@회"
+          }
+        }
+      }
+    },
+    "producer_card.stat.songs" : {
+      "comment" : "ライブで生で聴いた曲の数のラベル (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수한 곡"
+          }
+        }
+      }
+    },
+    "producer_card.stat.songs_unit" : {
+      "comment" : "曲の数の単位 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "producer_card.stat.songs_value" : {
+      "comment" : "songs は桁区切り済みの曲の数 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡"
+          }
+        }
+      }
+    },
+    "producer_card.sticker" : {
+      "comment" : "名刺の上に置く小さな画像 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스티커"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.add" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材を足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스티커 추가"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.add_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真から選んで、背景を切り抜くこともできます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에서 고르고 배경을 지울 수도 있어요"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.cutout" : {
+      "comment" : "写っている人や物だけを残す切り替え (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景を切り抜く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배경 지우기"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.cutout.a11y" : {
+      "comment" : "背景を切り抜いた画像の読み上げ (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景を切り抜いた素材"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배경을 지운 스티커"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.cutout_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写っている人や物だけを残して、まわりを透明にします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍힌 사람이나 물건만 남기고 주변을 투명하게 해요"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.cutting" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切り抜いています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배경을 지우는 중"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.delivery_note" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材は名刺ファイルと近くの端末で渡した相手に届きます。QR だけで受け取った人と Web では出ません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스티커는 명함 파일이나 가까운 기기로 건넨 상대에게 전달돼요. QR로만 받은 사람과 웹에서는 보이지 않아요."
+          }
+        }
+      }
+    },
+    "producer_card.sticker.hint_select" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材を押して選び、引いて動かします。2 本指でつまむと大きさ、ひねると傾きが変わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스티커를 눌러 고른 뒤 끌어서 옮기세요. 두 손가락으로 벌리거나 오므리면 크기가, 돌리면 기울기가 바뀌어요."
+          }
+        }
+      }
+    },
+    "producer_card.sticker.hint_selected" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 本指でつまむと大きさ、ひねると傾きが変わります。何も無いところを押すと選び終わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 손가락으로 벌리거나 오므리면 크기가, 돌리면 기울기가 바뀌어요. 빈 곳을 누르면 선택이 풀려요."
+          }
+        }
+      }
+    },
+    "producer_card.sticker.max" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材は %1$@ 枚までです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스티커는 %1$@장까지 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "producer_card.sticker.no_subject" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切り抜ける人や物が見つかりませんでした。写っているものがはっきりした画像で試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배경에서 분리할 사람이나 물건을 찾지 못했어요. 대상이 또렷하게 나온 이미지로 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "producer_card.sticker.place" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材を置く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스티커 배치"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.place_detail" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺の上で動かす・大きさ・傾き・重なり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 위에서 위치·크기·기울기·겹치는 순서 바꾸기"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.place_done.a11y" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "置き終える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배치 마치기"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.prepare_failed" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を用意できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 준비하지 못했어요."
+          }
+        }
+      }
+    },
+    "producer_card.sticker.privacy" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透明な部分のある画像 (PNG) はそのまま使えます。切り抜きは端末の中だけで行い、画像をどこにも送りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투명한 부분이 있는 이미지 (PNG)는 그대로 쓸 수 있어요. 배경 지우기는 기기 안에서만 하고 이미지를 어디에도 보내지 않아요."
+          }
+        }
+      }
+    },
+    "producer_card.sticker.to_front" : {
+      "comment" : "重なりのいちばん上に出す (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いちばん上に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맨 앞으로"
+          }
+        }
+      }
+    },
+    "producer_card.sticker.unsupported" : {
+      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末では切り抜けませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서는 배경을 지우지 못했어요."
+          }
+        }
+      }
+    },
+    "producer_card.title" : {
+      "comment" : "プロデューサーの名刺の機能の名前 (i18n/catalog/producer_card.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

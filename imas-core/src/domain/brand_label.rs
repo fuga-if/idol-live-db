@@ -11,19 +11,21 @@
 //!   この綴りでもそのブランドに当てる。2026-12 に画面の名前を「デレマス」→「シンデレラ」
 //!   のように変えたので、古い呼び方で探す人を取りこぼさないためにも要る。
 
+use crate::domain::display_language::tr;
+
 /// 判子の中に出す字。表に無いブランドは短い名前の頭 2 字。
 pub fn brand_stamp_text(brand_id: &str, short_name: &str) -> String {
     let fixed = match brand_id {
         "765as" => "765",
         "961" => "961",
         "876" => "876",
-        "cg" => "デレ",
-        "ml" => "ミリ",
+        "cg" => tr("デレ"),
+        "ml" => tr("ミリ"),
         "sidem" => "SideM",
-        "sc" => "シャニ",
-        "gakuen" => "学マス",
-        "valv" => "ヴィ",
-        "other" => "他",
+        "sc" => tr("シャニ"),
+        "gakuen" => tr("学マス"),
+        "valv" => tr("ヴィ"),
+        "other" => tr("他"),
         _ => return short_name.chars().take(2).collect(),
     };
     fixed.to_string()

@@ -13,9 +13,9 @@ struct Unit: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable
     /// 表記から機械的に起こせないので、入っているのは出典を確かめた分だけ (nil あり)。
     var nameKana: String?
 
-    /// 表示用の名前（別名があれば "name / nameAlt"）
+    /// 表示用の名前（別名があれば "name / nameAlt"）。別名は日本語の書き方なので、ほかの言語では付けない。
     var displayName: String {
-        if let alt = nameAlt {
+        if let alt = nameAlt, DisplayLocale.current.languageTag == "ja" {
             return "\(name) / \(alt)"
         }
         return name

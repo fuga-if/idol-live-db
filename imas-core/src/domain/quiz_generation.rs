@@ -38,11 +38,13 @@
 //!      **記録後**の `GameRecord::best_rate_percent()` (記録が無ければ今回の率で代用)
 //! - リザルトの講評文・進捗バーの割合・履歴行の組み立てなど、計算を伴わない表示は各 OS。
 
+use crate::domain::name_translations::display_profile;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 use unicode_normalization::{is_nfc_quick, IsNormalized, UnicodeNormalization};
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::prng::SplitMix64;
 
 // ---------------------------------------------------------------------------
@@ -199,14 +201,14 @@ impl IdolQuizFactKind {
     /// 表示ラベル (原本の文言)。
     fn label(self) -> &'static str {
         match self {
-            Self::BloodType => "血液型",
-            Self::BirthPlace => "出身",
-            Self::Height => "身長",
-            Self::Age => "年齢",
-            Self::Hobbies => "趣味",
-            Self::Talents => "特技",
-            Self::Birthday => "誕生日",
-            Self::MemberColor => "メンバーカラー",
+            Self::BloodType => tr("血液型"),
+            Self::BirthPlace => tr("出身"),
+            Self::Height => tr("身長"),
+            Self::Age => tr("年齢"),
+            Self::Hobbies => tr("趣味"),
+            Self::Talents => tr("特技"),
+            Self::Birthday => tr("誕生日"),
+            Self::MemberColor => tr("メンバーカラー"),
             Self::VoiceActor => "CV",
         }
     }
@@ -240,7 +242,7 @@ impl IdolQuizFact {
 
 /// 空文字は「無い」と同じ扱い (原本の `!$0.isEmpty` ガード)。
 fn text_fact(kind: IdolQuizFactKind, value: &Option<String>) -> Option<IdolQuizFact> {
-    value.as_deref().filter(|v| !v.is_empty()).map(|v| IdolQuizFact::new(kind, v))
+    value.as_deref().filter(|v| !v.is_empty()).map(|v| IdolQuizFact::new(kind, display_profile(v)))
 }
 
 /// 身長表示 (iOS `Idol.heightDisplay`)。整数なら `160cm`、端数があれば `160.5cm`。
@@ -260,7 +262,7 @@ fn birthday_display(birthday: &Option<String>) -> Option<String> {
     let parts: Vec<&str> = rest.split('-').filter(|p| !p.is_empty()).collect();
     match parts.as_slice() {
         [m, d] => match (m.parse::<i32>(), d.parse::<i32>()) {
-            (Ok(m), Ok(d)) => Some(format!("{m}月{d}日")),
+            (Ok(m), Ok(d)) => Some(trf("{m}月{d}日", &[("m", &m), ("d", &d)])),
             _ => Some(raw.to_string()),
         },
         _ => Some(raw.to_string()),
@@ -287,13 +289,13 @@ pub fn idol_quiz_facts(idol: &IdolQuizIdolRef) -> Vec<IdolQuizFact> {
     );
     // 特定グループ (一気に絞れる)
     facts.extend(text_fact(BirthPlace, &idol.birth_place));
-    facts.extend(idol.age.map(|a| IdolQuizFact::new(Age, format!("{a}歳"))));
+    facts.extend(idol.age.map(|a| IdolQuizFact::new(Age, trf("{n}歳", &[("n", &a)]))));
     facts.extend(text_fact(Hobbies, &idol.hobbies));
     facts.extend(text_fact(Talents, &idol.talents));
     facts.extend(text_fact(MemberColor, &idol.color));
     facts.push(IdolQuizFact::new(
         VoiceActor,
-        idol.voice_actor.as_deref().filter(|v| !v.is_empty()).unwrap_or(VOICE_ACTOR_UNANNOUNCED),
+        idol.voice_actor.as_deref().filter(|v| !v.is_empty()).unwrap_or(tr(VOICE_ACTOR_UNANNOUNCED)),
     ));
     // ヒントの 1 枚目は減点なし (満点のまま 1 つ開けられる)。
     if let Some(first_hint) = facts.get_mut(1) {
@@ -966,12 +968,18 @@ pub struct QuizSessionResult {
 
 /// リザルトに添える一言。正答率の閾値 (95 / 80 / 50) で決まる — グレード (S〜D) とは
 /// 別の刻みなので、グレードから導かない。
-pub fn quiz_result_comment(rate_percent: u32) -> &'static str {
+///
+/// 全問正解 (`all_correct`) は率より先に見る。率は点で決まり、ヒントを開くと全問当てても
+/// 下がるので、率だけで選ぶと「10 / 10 正解」の下に「ほぼ全問正解！」が出る。
+pub fn quiz_result_comment(rate_percent: u32, all_correct: bool) -> &'static str {
+    if all_correct {
+        return tr("全問正解！");
+    }
     match rate_percent {
-        95.. => "お見事！担当への愛が伝わる",
-        80..=94 => "高得点！プロデューサーの貫禄",
-        50..=79 => "いい線いってる！次はもっと高みへ",
-        _ => "これから一緒に覚えていこう",
+        95.. => tr("ほぼ全問正解！"),
+        80..=94 => tr("よく知ってる！"),
+        50..=79 => tr("半分以上正解"),
+        _ => tr("もう1回やってみる？"),
     }
 }
 
@@ -999,6 +1007,7 @@ pub fn quiz_session_result(
 ) -> QuizSessionResult {
     let max_points = quiz_session_max(session_length, per_question_max);
     let rate = rate_percent(tally.points, max_points);
+    let all_correct = session_length > 0 && tally.correct >= session_length;
     QuizSessionResult {
         points: tally.points,
         max_points,
@@ -1007,7 +1016,7 @@ pub fn quiz_session_result(
         questions: tally.asked,
         rate_percent: rate,
         grade: QuizGrade::from_rate(rate),
-        comment: quiz_result_comment(rate).to_string(),
+        comment: quiz_result_comment(rate, all_correct).to_string(),
     }
 }
 
@@ -1022,6 +1031,7 @@ pub fn accuracy_session_result(
     questions: u32,
 ) -> QuizSessionResult {
     let rate = rate_percent(points, out_of);
+    let all_correct = out_of > 0 && points >= out_of;
     QuizSessionResult {
         points,
         max_points: out_of,
@@ -1030,7 +1040,7 @@ pub fn accuracy_session_result(
         questions,
         rate_percent: rate,
         grade: QuizGrade::from_rate(rate),
-        comment: quiz_result_comment(rate).to_string(),
+        comment: quiz_result_comment(rate, all_correct).to_string(),
     }
 }
 
@@ -1077,7 +1087,8 @@ mod tests {
         assert_eq!((r.correct, r.questions), (3, 5));
         assert_eq!(r.rate_percent, 85);
         assert_eq!(r.grade, QuizGrade::A);
-        assert_eq!(r.comment, quiz_result_comment(85));
+        assert_eq!(r.comment, "よく知ってる！");
+        assert_eq!(accuracy_session_result(20, 20, 5, 5).comment, "全問正解！");
     }
 
     #[test]
@@ -1085,6 +1096,7 @@ mod tests {
         let r = accuracy_session_result(0, 0, 0, 0);
         assert_eq!(r.rate_percent, 0);
         assert_eq!(r.grade, QuizGrade::D);
+        assert_eq!(r.comment, "もう1回やってみる？");
     }
 
     // ---- テスト用ビルダ ----
@@ -1816,16 +1828,24 @@ mod tests {
     /// リザルトの一言の閾値 (両 OS の QuizComponents から移した 95 / 80 / 50)。
     #[test]
     fn result_comment_thresholds() {
-        assert_eq!(quiz_result_comment(100), "お見事！担当への愛が伝わる");
-        assert_eq!(quiz_result_comment(95), "お見事！担当への愛が伝わる");
-        assert_eq!(quiz_result_comment(94), "高得点！プロデューサーの貫禄");
-        assert_eq!(quiz_result_comment(80), "高得点！プロデューサーの貫禄");
-        assert_eq!(quiz_result_comment(79), "いい線いってる！次はもっと高みへ");
-        assert_eq!(quiz_result_comment(50), "いい線いってる！次はもっと高みへ");
-        assert_eq!(quiz_result_comment(49), "これから一緒に覚えていこう");
-        assert_eq!(quiz_result_comment(0), "これから一緒に覚えていこう");
+        assert_eq!(quiz_result_comment(95, false), "ほぼ全問正解！");
+        assert_eq!(quiz_result_comment(94, false), "よく知ってる！");
+        assert_eq!(quiz_result_comment(80, false), "よく知ってる！");
+        assert_eq!(quiz_result_comment(79, false), "半分以上正解");
+        assert_eq!(quiz_result_comment(50, false), "半分以上正解");
+        assert_eq!(quiz_result_comment(49, false), "もう1回やってみる？");
+        assert_eq!(quiz_result_comment(0, false), "もう1回やってみる？");
         let tally = QuizTally { points: 9, correct: 9, asked: 10 };
-        assert_eq!(quiz_session_result(&tally, 1, 10).comment, quiz_result_comment(90));
+        assert_eq!(quiz_session_result(&tally, 1, 10).comment, "よく知ってる！");
+    }
+
+    /// 全問当てたら、ヒントで点が下がっていても「全問正解！」。途中でやめた回は全問ではない。
+    #[test]
+    fn result_comment_says_all_correct_only_when_every_question_is_right() {
+        let hinted = QuizTally { points: 18, correct: 10, asked: 10 };
+        assert_eq!(quiz_session_result(&hinted, 3, 10).comment, "全問正解！");
+        let quit = QuizTally { points: 9, correct: 3, asked: 3 };
+        assert_eq!(quiz_session_result(&quit, 3, 10).comment, "もう1回やってみる？");
     }
 
     #[test]

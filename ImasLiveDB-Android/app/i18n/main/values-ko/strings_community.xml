@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/community.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="community_edit_request_message">이 편집은 바로 반영되지 않고 승인된 뒤에 반영돼요.</string>
+    <string name="community_edit_request_progress">진행 상황 보기</string>
+    <string name="community_edit_request_title">편집 요청을 보냈어요</string>
+    <string name="community_edits_banned">이 기능은 이용할 수 없어요.</string>
+    <string name="community_edits_empty_all">누군가 데이터를 편집하면 여기에 최신순으로 표시돼요.</string>
+    <string name="community_edits_empty_mine">라이브·곡·세트리스트를 편집하면 여기에 기록이 남아요.</string>
+    <string name="community_edits_empty_title">아직 편집이 없어요</string>
+    <string name="community_edits_everyone">모두의 편집</string>
+    <string name="community_edits_good_add">Good 누르기</string>
+    <plurals name="community_edits_good_count_a11y">
+        <item quantity="other">, %1$,d개</item>
+    </plurals>
+    <string name="community_edits_good_remove">Good 취소</string>
+    <string name="community_edits_history">변경 기록</string>
+    <string name="community_edits_load_failed_short">불러오지 못했어요.</string>
+    <string name="community_edits_need_sign_in">로그인이 필요해요.</string>
+    <string name="community_edits_propose">편집 제안</string>
+    <string name="community_edits_sign_in_action">Google로 로그인</string>
+    <string name="community_edits_sign_in_message">내 편집 기록을 보려면 로그인해 주세요.</string>
+    <string name="community_edits_sign_in_prompt">편집을 제안하거나 Good을 누르려면 로그인해야 해요.</string>
+    <string name="community_edits_title">최근 편집</string>
+    <string name="community_edits_title_mine">내 편집</string>
+    <string name="community_edits_too_many">요청이 너무 많아요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="community_edits_yours">내 편집</string>
+    <string name="community_op_create">추가</string>
+    <string name="community_op_delete">삭제</string>
+    <string name="community_op_revert">되돌림</string>
+    <string name="community_op_snapshot">세트리스트 수정</string>
+    <string name="community_op_update">수정</string>
+    <string name="community_penlight_color_a11y">색: %1$s</string>
+    <string name="community_penlight_intro">펜라이트 색을 골라 투표해 주세요. 여러 개 고를 수 있어요.</string>
+    <string name="community_penlight_load_error_message">통신 상태를 확인하고 다시 시도해 주세요</string>
+    <string name="community_penlight_load_error_title">색을 불러올 수 없어요</string>
+    <string name="community_penlight_loading">불러오는 중…</string>
+    <string name="community_penlight_pick">색 선택</string>
+    <string name="community_penlight_title">펜라이트 색 투표</string>
+    <string name="community_picker_all">전체</string>
+    <string name="community_picker_filter">필터</string>
+    <string name="community_picker_idol">아이돌</string>
+    <string name="community_picker_no_results">찾을 수 없어요</string>
+    <string name="community_picker_no_show">“%1$s”에 맞는 공연이 없어요</string>
+    <string name="community_picker_no_song">“%1$s”에 해당하는 곡이 없어요</string>
+    <string name="community_picker_none">선택 안 함</string>
+    <string name="community_picker_show_prompt">공연·이벤트 이름으로 검색</string>
+    <string name="community_picker_show_recent">최근 공연이 여기에 표시돼요</string>
+    <string name="community_picker_show_title">공연 선택</string>
+    <string name="community_picker_song_prompt">곡명으로 검색</string>
+    <string name="community_propose_event_detail">아직 등록되지 않은 라이브·이벤트 만들기</string>
+    <string name="community_propose_footer">이미 등록된 곡·아이돌·라이브 수정과 공연 추가는 각 상세 화면에서 할 수 있어요.</string>
+    <string name="community_propose_setlist_detail">공연의 곡·출연자 추가/수정/삭제</string>
+    <string name="community_propose_song_detail">아직 등록되지 않은 곡 만들기</string>
+    <string name="community_propose_title">편집 종류 선택</string>
+    <string name="community_record_event">라이브·이벤트</string>
+    <string name="community_record_setlist">세트리스트</string>
+    <string name="community_record_setlist_performer">세트리스트 출연자</string>
+    <string name="community_record_show">공연</string>
+    <string name="community_record_show_cast">출연 캐스트</string>
+    <string name="community_record_song">곡</string>
+    <string name="community_record_song_artist">곡 아티스트</string>
+    <string name="community_record_song_call">콜 앤 리스폰스 (종료)</string>
+    <string name="community_record_history_empty">기록이 없어요</string>
+    <string name="community_record_history_failed">변경 기록을 불러오지 못했어요</string>
+    <string name="community_record_history_reverted">(되돌림 완료)</string>
+</resources>

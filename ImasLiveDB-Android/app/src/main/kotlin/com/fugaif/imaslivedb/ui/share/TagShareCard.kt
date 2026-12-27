@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -82,7 +84,7 @@ fun TagShareCard(context: TagShareContext, artwork: ImageBitmap?, size: ShareCar
 
     PhotoShareScaffold(artwork = artwork, palette = palette, size = size) {
         ShareEyebrow(
-            text = "タグを追加しました！",
+            text = L10n.Events.shareTagAdded.resolve(),
             accent = palette.accent,
             ink = ShareInk.ink.copy(alpha = 0.82f)
         )
@@ -199,8 +201,8 @@ fun TagShareCompletionPane(
             tint = DS.success,
             modifier = Modifier.size(with(LocalDensity.current) { 40.sp.toDp() })
         )
-        Text("タグを付けました！", style = ImasTextRole.CARD_TITLE.style, color = ImasTextRole.CARD_TITLE.color)
-        Text("せっかくなのでカードでシェアしませんか？", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+        Text(L10n.Events.shareTagDone.resolve(), style = ImasTextRole.CARD_TITLE.style, color = ImasTextRole.CARD_TITLE.color)
+        Text(L10n.Events.shareTagPrompt.resolve(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
 
         if (current != null) {
             ShareCardActionPane(
@@ -215,7 +217,7 @@ fun TagShareCompletionPane(
             ShareCardPlaceholder()
         }
 
-        ImasButton(title = "閉じる", onClick = onClose, role = ImasButtonRole.PLAIN, size = ImasButtonSize.MEDIUM)
+        ImasButton(title = L10n.Common.actionClose.resolve(), onClick = onClose, role = ImasButtonRole.PLAIN, size = ImasButtonSize.MEDIUM)
     }
 }
 

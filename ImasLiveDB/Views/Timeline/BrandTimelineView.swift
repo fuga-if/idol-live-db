@@ -88,7 +88,7 @@ struct BrandTimelineView: View {
             chartArea
         }
         .background(DS.bg.ignoresSafeArea())
-        .navigationTitle(viewModel.selectedBrand?.shortName.appending("の年表") ?? "年表")
+        .navigationTitle(viewModel.selectedBrand.map { String(localized: L10n.Timeline.titleBrand(brand: $0.shortName)) } ?? String(localized: L10n.Nav.destinationTimeline))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { zoomMenu }
@@ -110,7 +110,7 @@ struct BrandTimelineView: View {
 
     private var brandBar: some View {
         ImasChipRow {
-            ImasFilterChip(text: "全ブランド", isSelected: viewModel.selectedBrandId == nil) {
+            ImasFilterChip(text: String(localized: L10n.Timeline.allBrands), isSelected: viewModel.selectedBrandId == nil) {
                 Task { await select(nil) }
             }
             ForEach(viewModel.brands) { brand in
@@ -136,15 +136,15 @@ struct BrandTimelineView: View {
 
     private var zoomMenu: some View {
         Menu {
-            Button("今へ", systemImage: "location") { jumpToNow() }
+            Button(String(localized: L10n.Timeline.jumpNow), systemImage: "location") { jumpToNow() }
             Divider()
-            Button("全体を表示", systemImage: "arrow.left.and.right") { zoomToFit() }
-            Button("標準", systemImage: "1.magnifyingglass") { setPointsPerYear(Metrics.defaultPointsPerYear) }
-            Button("拡大", systemImage: "plus.magnifyingglass") { setPointsPerYear(560) }
+            Button(String(localized: L10n.Timeline.zoomFit), systemImage: "arrow.left.and.right") { zoomToFit() }
+            Button(String(localized: L10n.Timeline.zoomDefault), systemImage: "1.magnifyingglass") { setPointsPerYear(Metrics.defaultPointsPerYear) }
+            Button(String(localized: L10n.Timeline.zoomIn), systemImage: "plus.magnifyingglass") { setPointsPerYear(560) }
         } label: {
             Image(systemName: "arrow.up.left.and.down.right.magnifyingglass")
         }
-        .accessibilityLabel("表示倍率")
+        .accessibilityLabel(String(localized: L10n.Timeline.zoomA11y))
     }
 
     private func setPointsPerYear(_ value: Double) {
@@ -271,8 +271,8 @@ struct BrandTimelineView: View {
         } else {
             ImasEmptyState(
                 systemImage: "chart.bar.xaxis",
-                title: "年表を描けるデータがありません",
-                message: "このブランドにはまだライブ・楽曲の日付が登録されていません。"
+                title: String(localized: L10n.Timeline.emptyTitle),
+                message: String(localized: L10n.Timeline.emptyMessage)
             )
         }
     }
@@ -454,7 +454,7 @@ struct BrandTimelineView: View {
                 VStack(spacing: 3) {
                     Image(systemName: lane.lane.systemImage)
                         .font(.imasScaled(12, weight: .semibold))
-                    Text(lane.lane.title)
+                    Text(lane.lane.displayName)
                         .font(.imasCaption2.weight(.semibold))
                         .lineLimit(1)
                 }
@@ -766,20 +766,17 @@ private struct TimelineBarView: View {
         return min(max(offset, 0), max(placed.barWidth - (barThickness - 1), 0))
     }
 
-    /// 書式は作るのが重いので 1 つを使い回す (帯ごと・描き直しのたびに作らない)。
-    private static let monthFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.calendar = TimelineDateParser.calendar
-        formatter.timeZone = TimelineDateParser.calendar.timeZone
-        formatter.dateFormat = "yyyy年M月"
-        return formatter
-    }()
+    private static func monthLabel(_ date: Date) -> String {
+        let parts = TimelineDateParser.calendar.dateComponents([.year, .month], from: date)
+        let year = String(parts.year ?? 0)
+        let month = parts.month ?? 0
+        return String(localized: L10n.Timeline.monthA11y(year: year, month: month))
+    }
 
     private var accessibilityLabel: String {
-        let formatter = Self.monthFormatter
-        let from = formatter.string(from: placed.bar.start)
-        let to = formatter.string(from: placed.bar.end)
-        let period = from == to ? from : "\(from)〜\(to)"
+        let from = Self.monthLabel(placed.bar.start)
+        let to = Self.monthLabel(placed.bar.end)
+        let period = from == to ? from : String(localized: L10n.Timeline.periodA11y(from: from, to: to))
         return "\(placed.bar.title) \(period)\(placed.bar.badge.map { " \($0)" } ?? "")"
     }
 }

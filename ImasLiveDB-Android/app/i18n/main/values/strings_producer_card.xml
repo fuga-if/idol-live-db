@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/producer_card.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- producer_card.action.delete: 名刺を消す -->
+    <string name="producer_card_action_delete">削除</string>
+    <!-- producer_card.action.delete_failed: 理由が分からないときの失敗の文 -->
+    <string name="producer_card_action_delete_failed">削除できませんでした</string>
+    <!-- producer_card.action.remove: 名刺から外す -->
+    <string name="producer_card_action_remove">外す</string>
+    <!-- producer_card.action.scan_qr: 名刺を受け取るボタン -->
+    <string name="producer_card_action_scan_qr">QR を読む</string>
+    <!-- producer_card.case.add.a11y: + ボタンの読み上げ -->
+    <string name="producer_card_case_add_a11y">名刺を足す</string>
+    <!-- producer_card.case.delete_failed: P名刺の画面 -->
+    <string name="producer_card_case_delete_failed">名刺を消せませんでした</string>
+    <!-- producer_card.case.empty.message: P名刺の画面 -->
+    <string name="producer_card_case_empty_message">会場で相手の P名刺の QR を読むか、紙の名刺を撮って取り込むと、受け取った公演ごとにここへしまわれます。</string>
+    <!-- producer_card.case.empty.title: P名刺の画面 -->
+    <string name="producer_card_case_empty_title">まだ名刺がありません</string>
+    <!-- producer_card.case.import_paper: メニューの項目 -->
+    <string name="producer_card_case_import_paper">紙の名刺を取り込む</string>
+    <!-- producer_card.case.no_show: 公演ごとの節の見出し -->
+    <string name="producer_card_case_no_show">公演に紐づかない名刺</string>
+    <!-- producer_card.case.paper_with_summary: summary は担当の名前や参加公演の数 -->
+    <string name="producer_card_case_paper_with_summary">紙の名刺 · %1$s</string>
+    <!-- producer_card.case.save_failed: P名刺の画面 -->
+    <string name="producer_card_case_save_failed">名刺入れに入れられませんでした</string>
+    <!-- producer_card.case.shared_oshi: 自分と同じ担当がいる名刺の札 -->
+    <string name="producer_card_case_shared_oshi">担当被り</string>
+    <!-- producer_card.case.title: 受け取った名刺を入れておく画面の名前 -->
+    <string name="producer_card_case_title">名刺入れ</string>
+    <!-- producer_card.case.unit: 名刺の数の単位 (12枚) -->
+    <string name="producer_card_case_unit">枚</string>
+    <!-- producer_card.case.unreadable: P名刺の画面 -->
+    <string name="producer_card_case_unreadable">読めない名刺</string>
+    <!-- producer_card.common.first_venue: P名刺の画面 -->
+    <string name="producer_card_common_first_venue">はじめて同じ会場</string>
+    <!-- producer_card.common.none: P名刺の画面 -->
+    <string name="producer_card_common_none">なし</string>
+    <!-- producer_card.common.oshi: P名刺の画面 -->
+    <string name="producer_card_common_oshi">同じ担当</string>
+    <!-- producer_card.common.shows: P名刺の画面 -->
+    <string name="producer_card_common_shows">同じ公演にいた</string>
+    <!-- producer_card.common.times: P名刺の画面 -->
+    <plurals name="producer_card_common_times">
+        <item quantity="other">%1$,d回</item>
+    </plurals>
+    <!-- producer_card.common.title: P名刺の画面 -->
+    <string name="producer_card_common_title">あなたとの共通点</string>
+    <!-- producer_card.corners.note: P名刺の画面 -->
+    <string name="producer_card_corners_note">丸い取っ手を名刺の四隅に合わせると、真上から撮ったように平らにして切り抜きます。</string>
+    <!-- producer_card.corners.title: 撮った名刺の四隅を直す -->
+    <string name="producer_card_corners_title">四隅を直す</string>
+    <!-- producer_card.count: 名刺の枚数 -->
+    <plurals name="producer_card_count">
+        <item quantity="other">%1$,d枚</item>
+    </plurals>
+    <!-- producer_card.detail.change_show: P名刺の画面 -->
+    <string name="producer_card_detail_change_show">受け取った公演を変える</string>
+    <!-- producer_card.detail.delete: P名刺の画面 -->
+    <string name="producer_card_detail_delete">この名刺を削除</string>
+    <!-- producer_card.detail.delete_confirm: P名刺の画面 -->
+    <string name="producer_card_detail_delete_confirm">この名刺を削除しますか？</string>
+    <!-- producer_card.detail.delete_message: P名刺の画面 -->
+    <string name="producer_card_detail_delete_message">名刺入れから消えます。写真と受け取った画像も消えます。</string>
+    <!-- producer_card.detail.failed_message: P名刺の画面 -->
+    <string name="producer_card_detail_failed_message">新しい版のアプリで作られた名刺かもしれません。アプリを最新にすると読めることがあります。</string>
+    <!-- producer_card.detail.fix_failed: 理由が分からないときの失敗の文 -->
+    <string name="producer_card_detail_fix_failed">直せませんでした</string>
+    <!-- producer_card.detail.meetings: P名刺の画面 -->
+    <string name="producer_card_detail_meetings">会った記録</string>
+    <!-- producer_card.detail.memo_empty: P名刺の画面 -->
+    <string name="producer_card_detail_memo_empty">どこで会ったか・何を話したかを残しておけます。</string>
+    <!-- producer_card.detail.more.a11y: P名刺の画面 -->
+    <string name="producer_card_detail_more_a11y">その他</string>
+    <!-- producer_card.detail.no_show: P名刺の画面 -->
+    <string name="producer_card_detail_no_show">公演に紐づかない</string>
+    <!-- producer_card.detail.photo.a11y: P名刺の画面 -->
+    <string name="producer_card_detail_photo_a11y">紙の名刺の写真</string>
+    <!-- producer_card.detail.photo_footer: P名刺の画面 -->
+    <string name="producer_card_detail_photo_footer">写真は端末の中だけに置いています。</string>
+    <!-- producer_card.detail.pick: P名刺の画面 -->
+    <string name="producer_card_detail_pick">選ぶ</string>
+    <!-- producer_card.detail.restore: P名刺の画面 -->
+    <string name="producer_card_detail_restore">この時の名刺に戻す</string>
+    <!-- producer_card.detail.restore_confirm: P名刺の画面 -->
+    <string name="producer_card_detail_restore_confirm">この時の名刺に戻しますか？</string>
+    <!-- producer_card.detail.restore_message: P名刺の画面 -->
+    <string name="producer_card_detail_restore_message">名前やリンクなどの中身を %1$s に受け取った名刺に戻します。写真と担当の画像は今のままです。</string>
+    <!-- producer_card.detail.save_failed: P名刺の画面 -->
+    <string name="producer_card_detail_save_failed">名刺を直せませんでした</string>
+    <!-- producer_card.detail.title: P名刺の画面 -->
+    <string name="producer_card_detail_title">名刺</string>
+    <!-- producer_card.edit.attended: P名刺の画面 -->
+    <string name="producer_card_edit_attended">参加した公演の一覧</string>
+    <!-- producer_card.edit.attended_detail: P名刺の画面 -->
+    <string name="producer_card_edit_attended_detail">共通点を出すのに使う</string>
+    <!-- producer_card.edit.brands_main: names はブランドの名前。いちばん推しているブランド -->
+    <string name="producer_card_edit_brands_main">メイン %1$s</string>
+    <!-- producer_card.edit.brands_none: P名刺の画面 -->
+    <string name="producer_card_edit_brands_none">まだありません</string>
+    <!-- producer_card.edit.brands_oshi: names はブランドの名前 -->
+    <string name="producer_card_edit_brands_oshi">担当 %1$s</string>
+    <!-- producer_card.edit.brands_pick: P名刺の画面 -->
+    <string name="producer_card_edit_brands_pick">担当ブランドを選ぶ</string>
+    <!-- producer_card.edit.brands_title: P名刺の画面 -->
+    <string name="producer_card_edit_brands_title">担当ブランド · アプリ全体の設定</string>
+    <!-- producer_card.edit.design: P名刺の画面 -->
+    <string name="producer_card_edit_design">名刺のデザイン</string>
+    <!-- producer_card.edit.face: P名刺の画面 -->
+    <string name="producer_card_edit_face">自作の画像</string>
+    <!-- producer_card.edit.face.back_optional: P名刺の画面 -->
+    <string name="producer_card_edit_face_back_optional">裏 (なくてもよい)</string>
+    <!-- producer_card.edit.face.front_required: P名刺の画面 -->
+    <string name="producer_card_edit_face_front_required">表の画像を選んでください</string>
+    <!-- producer_card.edit.face.note: P名刺の画面 -->
+    <string name="producer_card_edit_face_note">自分で作った名刺の画像がそのまま名刺の顔になります (91:55 の比が基本、違う比率でも切りません)。紙の名刺を撮った写真なら、四隅を見つけて平らにします。画像の QR は自分の QR に入ります。</string>
+    <!-- producer_card.edit.face.pick: P名刺の画面 -->
+    <string name="producer_card_edit_face_pick">画像を選ぶ</string>
+    <!-- producer_card.edit.face.repick: P名刺の画面 -->
+    <string name="producer_card_edit_face_repick">選び直す</string>
+    <!-- producer_card.edit.face.side.a11y: side は「表」「裏 (なくてもよい)」 -->
+    <string name="producer_card_edit_face_side_a11y">自作の名刺の%1$s</string>
+    <!-- producer_card.edit.hidden: 名刺に載せない -->
+    <string name="producer_card_edit_hidden">載せない</string>
+    <!-- producer_card.edit.honor: 称号ガチャで当てた肩書き -->
+    <string name="producer_card_edit_honor">称号</string>
+    <!-- producer_card.edit.honor.from_gacha: rarity は SSR など -->
+    <string name="producer_card_edit_honor_from_gacha">%1$s · 称号ガチャで当てた称号</string>
+    <!-- producer_card.edit.honor.hint: P名刺の画面 -->
+    <string name="producer_card_edit_honor_hint">称号ガチャで当てた称号を名刺に付けられます</string>
+    <!-- producer_card.edit.honor.none: P名刺の画面 -->
+    <string name="producer_card_edit_honor_none">付けない</string>
+    <!-- producer_card.edit.image_failed: P名刺の画面 -->
+    <string name="producer_card_edit_image_failed">画像を読み込めませんでした。</string>
+    <!-- producer_card.edit.ink: 名刺を刷る 1 色 -->
+    <string name="producer_card_edit_ink">刷る色</string>
+    <!-- producer_card.edit.ink.black.a11y: P名刺の画面 -->
+    <string name="producer_card_edit_ink_black_a11y">墨一色</string>
+    <!-- producer_card.edit.ink.idol.a11y: P名刺の画面 -->
+    <string name="producer_card_edit_ink_idol_a11y">%1$sの色</string>
+    <!-- producer_card.edit.links: P名刺の画面 -->
+    <string name="producer_card_edit_links">リンク</string>
+    <!-- producer_card.edit.links.add: P名刺の画面 -->
+    <string name="producer_card_edit_links_add">リンクを足す</string>
+    <!-- producer_card.edit.links.invalid: P名刺の画面 -->
+    <string name="producer_card_edit_links_invalid">リンクの書き方を確かめてください</string>
+    <!-- producer_card.edit.links.remove.a11y: label は X・リンク など、リンクの種類 -->
+    <string name="producer_card_edit_links_remove_a11y">%1$sを外す</string>
+    <!-- producer_card.edit.message: 自己紹介の短い文 -->
+    <string name="producer_card_edit_message">ひとこと</string>
+    <!-- producer_card.edit.message_prompt: ひとことの入力例 -->
+    <string name="producer_card_edit_message_prompt">現地派・ライブ皆勤目指してます</string>
+    <!-- producer_card.edit.name_prompt: 名前の入力例 -->
+    <string name="producer_card_edit_name_prompt">ふがP</string>
+    <!-- producer_card.edit.no_next: P名刺の画面 -->
+    <string name="producer_card_edit_no_next">参加予定なし</string>
+    <!-- producer_card.edit.note_card_id: P名刺の画面 -->
+    <string name="producer_card_edit_note_card_id">名刺には同じ人と分かる名刺 id が入るので、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。</string>
+    <!-- producer_card.edit.note_new_design: P名刺の画面 -->
+    <string name="producer_card_edit_note_new_design">デザインや自分の QR を載せた名刺は、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。</string>
+    <!-- producer_card.edit.note_offline: P名刺の画面 -->
+    <string name="producer_card_edit_note_offline">名刺の中身は QR に全部入ります。サーバには何も置かないので、圏外の会場でも交換できます。後から名刺を直したら、もう一度交換すると相手の名刺入れの名刺も新しくなります。</string>
+    <!-- producer_card.edit.oshi_auto: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_auto">おまかせ (ブランドごとに 1 人)</string>
+    <!-- producer_card.edit.oshi_empty: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_empty">アイドル詳細で「担当」を付けると、ここに入ります</string>
+    <!-- producer_card.edit.oshi_image: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_image">名刺用の画像</string>
+    <!-- producer_card.edit.oshi_image.change: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_image_change">画像を選び直す</string>
+    <!-- producer_card.edit.oshi_image.for_idol: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_image_for_idol">%1$sの名刺用の画像</string>
+    <!-- producer_card.edit.oshi_image.note: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_image_note">画像の印から、名刺だけに使う担当の画像を選べます (アプリの担当の画像はそのまま)。</string>
+    <!-- producer_card.edit.oshi_image.reset: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_image_reset">アプリの担当の画像に戻す</string>
+    <!-- producer_card.edit.oshi_pick: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_pick">名刺に載せる担当を選ぶ</string>
+    <!-- producer_card.edit.oshi_picked: P名刺の画面 -->
+    <plurals name="producer_card_edit_oshi_picked">
+        <item quantity="other">選んだ %1$,d 人 (この順に載ります)</item>
+    </plurals>
+    <!-- producer_card.edit.oshi_title: P名刺の画面 -->
+    <string name="producer_card_edit_oshi_title">担当 · アプリから</string>
+    <!-- producer_card.edit.photo: P名刺の画面 -->
+    <string name="producer_card_edit_photo">名刺の写真</string>
+    <!-- producer_card.edit.photo.change: P名刺の画面 -->
+    <string name="producer_card_edit_photo_change">写真を変える</string>
+    <!-- producer_card.edit.photo.crop_note_android: 写真の位置を直す画面の説明 -->
+    <string name="producer_card_edit_photo_crop_note_android">引いて動かし、2 本の指で広げると、名刺の写真の枠に合わせられます。写真は端末の中と、名刺ファイル・近くの Android で渡した相手にだけ届きます (QR には入りません)。</string>
+    <!-- producer_card.edit.photo.crop_title: P名刺の画面 -->
+    <string name="producer_card_edit_photo_crop_title">写真の位置</string>
+    <!-- producer_card.edit.photo.note: P名刺の画面 -->
+    <string name="producer_card_edit_photo_note">名前の横に正方形で載ります (X のアイコンは丸く)。担当の画像とは別です。</string>
+    <!-- producer_card.edit.photo.pick: P名刺の画面 -->
+    <string name="producer_card_edit_photo_pick">写真を選ぶ</string>
+    <!-- producer_card.edit.photo.position: P名刺の画面 -->
+    <string name="producer_card_edit_photo_position">位置を直す</string>
+    <!-- producer_card.edit.photo.remove: P名刺の画面 -->
+    <string name="producer_card_edit_photo_remove">写真を外す</string>
+    <!-- producer_card.edit.photo.x_loading: P名刺の画面 -->
+    <string name="producer_card_edit_photo_x_loading">X のアイコンを取っています…</string>
+    <!-- producer_card.edit.photo.x_use: P名刺の画面 -->
+    <string name="producer_card_edit_photo_x_use">X のアイコンを使う (@%1$s)</string>
+    <!-- producer_card.edit.photo_failed: P名刺の画面 -->
+    <string name="producer_card_edit_photo_failed">写真を読み込めませんでした。</string>
+    <!-- producer_card.edit.preview.a11y: P名刺の画面 -->
+    <string name="producer_card_edit_preview_a11y">名刺の見本</string>
+    <!-- producer_card.edit.processing_image: P名刺の画面 -->
+    <string name="producer_card_edit_processing_image">画像を整えています</string>
+    <!-- producer_card.edit.qr.from_face: P名刺の画面 -->
+    <string name="producer_card_edit_qr_from_face">画像の QR (%1$s) を自分の QR に入れました。</string>
+    <!-- producer_card.edit.qr.from_links: P名刺の画面 -->
+    <string name="producer_card_edit_qr_from_links">名刺のリンクから選ぶ</string>
+    <!-- producer_card.edit.qr.from_photo: P名刺の画面 -->
+    <string name="producer_card_edit_qr_from_photo">写真の QR を読む</string>
+    <!-- producer_card.edit.qr.is_card: P名刺の画面 -->
+    <string name="producer_card_edit_qr_is_card">アプリの P名刺の QR です。交換用の QR は名刺に初めから入っています。</string>
+    <!-- producer_card.edit.qr.not_found: P名刺の画面 -->
+    <string name="producer_card_edit_qr_not_found">写真に QR が見つかりませんでした。</string>
+    <!-- producer_card.edit.qr.not_url: P名刺の画面 -->
+    <string name="producer_card_edit_qr_not_url">URL の QR ではありません。</string>
+    <!-- producer_card.edit.qr.remove.a11y: P名刺の画面 -->
+    <string name="producer_card_edit_qr_remove_a11y">自分の QR を外す</string>
+    <!-- producer_card.edit.qr.unusable: P名刺の画面 -->
+    <string name="producer_card_edit_qr_unusable">この QR の URL は自分の QR にできません。</string>
+    <!-- producer_card.edit.renew_id: P名刺の画面 -->
+    <string name="producer_card_edit_renew_id">名刺 id を作り直す</string>
+    <!-- producer_card.edit.renew_id.action: P名刺の画面 -->
+    <string name="producer_card_edit_renew_id_action">作り直す</string>
+    <!-- producer_card.edit.renew_id.confirm: P名刺の画面 -->
+    <string name="producer_card_edit_renew_id_confirm">名刺 id を作り直しますか？</string>
+    <!-- producer_card.edit.renew_id.done: P名刺の画面 -->
+    <string name="producer_card_edit_renew_id_done">名刺 id を作り直しました (✓ で保存)</string>
+    <!-- producer_card.edit.renew_id.note: P名刺の画面 -->
+    <string name="producer_card_edit_renew_id_note">作り直すと、相手の名刺入れではあなたの名刺が別の人の名刺になります (今までの会った記録とはつながりません)。</string>
+    <!-- producer_card.edit.save_failed_reason: reason は OS のエラー文 -->
+    <string name="producer_card_edit_save_failed_reason">保存できませんでした。%1$s</string>
+    <!-- producer_card.edit.show_brand: 判子 = 担当の名前の丸い印 -->
+    <string name="producer_card_edit_show_brand">判子の下にブランド名を刷る</string>
+    <!-- producer_card.edit.show_count: P名刺の画面 -->
+    <string name="producer_card_edit_show_count">参加公演数</string>
+    <!-- producer_card.edit.show_links: P名刺の画面 -->
+    <string name="producer_card_edit_show_links">リンクを載せる</string>
+    <!-- producer_card.edit.show_oshi: P名刺の画面 -->
+    <string name="producer_card_edit_show_oshi">担当を載せる</string>
+    <!-- producer_card.edit.since: プロデューサー歴の始まりの年 -->
+    <string name="producer_card_edit_since">P歴の始まり</string>
+    <!-- producer_card.edit.song_count: P名刺の画面 -->
+    <string name="producer_card_edit_song_count">回収曲数</string>
+    <!-- producer_card.edit.songs_auto: titles は「曲名」の並び -->
+    <string name="producer_card_edit_songs_auto">"おまかせ (お気に入りの新しい順)  %1$s"</string>
+    <!-- producer_card.edit.songs_note: P名刺の画面 -->
+    <string name="producer_card_edit_songs_note">好きな曲と担当ブランドは名刺の QR には入らず、SNS に貼る画像に載ります。</string>
+    <!-- producer_card.edit.songs_title: P名刺の画面 -->
+    <string name="producer_card_edit_songs_title">好きな曲 · お気に入りから</string>
+    <!-- producer_card.edit.title: P名刺の画面 -->
+    <string name="producer_card_edit_title">P名刺を編集</string>
+    <!-- producer_card.edit.title_new: P名刺の画面 -->
+    <string name="producer_card_edit_title_new">P名刺を作る</string>
+    <!-- producer_card.edit.year: P名刺の画面 -->
+    <string name="producer_card_edit_year">%1$s年</string>
+    <!-- producer_card.exchange.allow_camera: カメラの許可を求めるボタン -->
+    <string name="producer_card_exchange_allow_camera">カメラを許可する</string>
+    <!-- producer_card.exchange.build_failed: P名刺の画面 -->
+    <string name="producer_card_exchange_build_failed">名刺の中身を組み立てられませんでした。</string>
+    <!-- producer_card.exchange.file_failed: P名刺の画面 -->
+    <string name="producer_card_exchange_file_failed">名刺ファイルを作れませんでした</string>
+    <!-- producer_card.exchange.no_camera: P名刺の画面 -->
+    <string name="producer_card_exchange_no_camera">この端末ではカメラで読めません</string>
+    <!-- producer_card.exchange.no_camera_message: P名刺の画面 -->
+    <string name="producer_card_exchange_no_camera_message">相手に「名刺ファイルで送る」で送ってもらうか、カメラアプリで QR を読むと、受け取りの確認が開きます。</string>
+    <!-- producer_card.exchange.no_card: P名刺の画面 -->
+    <string name="producer_card_exchange_no_card">プロデュースの「P名刺」から作ると、ここで QR を見せられます。</string>
+    <!-- producer_card.exchange.not_card: P名刺の画面 -->
+    <string name="producer_card_exchange_not_card">P名刺の QR ではありません。</string>
+    <!-- producer_card.exchange.not_card_link: P名刺の画面 -->
+    <string name="producer_card_exchange_not_card_link">P名刺の QR ではありません。紙の名刺に刷られた QR は、名刺入れの「紙の名刺を取り込む」から読めます。</string>
+    <!-- producer_card.exchange.note_android: 交換用の QR の下の説明 -->
+    <string name="producer_card_exchange_note_android">相手のアプリで読むと、近くの Android どうしなら担当の画像も元の画質のまま届き、相手の名刺も受け取れます。アプリが無い人がカメラで読むと、Web の名刺ページが開きます。</string>
+    <!-- producer_card.exchange.oshi_count: P名刺の画面 -->
+    <string name="producer_card_exchange_oshi_count">担当 %1$d</string>
+    <!-- producer_card.exchange.read: 相手の QR を読むタブ -->
+    <string name="producer_card_exchange_read">読む</string>
+    <!-- producer_card.exchange.received: P名刺の画面 -->
+    <string name="producer_card_exchange_received">%1$sさんの名刺を受け取りました</string>
+    <!-- producer_card.exchange.received_message: P名刺の画面 -->
+    <string name="producer_card_exchange_received_message">名刺入れに入れました。</string>
+    <!-- producer_card.exchange.saved: P名刺の画面 -->
+    <string name="producer_card_exchange_saved">%1$sさんの名刺を名刺入れに入れました</string>
+    <!-- producer_card.exchange.scan_note: P名刺の画面 -->
+    <string name="producer_card_exchange_scan_note">相手の P名刺の QR を枠に入れてください。</string>
+    <!-- producer_card.exchange.send_file: P名刺の画面 -->
+    <string name="producer_card_exchange_send_file">名刺ファイルで送る</string>
+    <!-- producer_card.exchange.send_file_detail: P名刺の画面 -->
+    <string name="producer_card_exchange_send_file_detail">AirDrop や Quick Share で写真と担当の画像ごと渡す</string>
+    <!-- producer_card.exchange.show: 自分の QR を見せるタブ -->
+    <string name="producer_card_exchange_show">見せる</string>
+    <!-- producer_card.exchange.title: P名刺の画面 -->
+    <string name="producer_card_exchange_title">名刺交換</string>
+    <!-- producer_card.image.empty_message: P名刺の画面 -->
+    <string name="producer_card_image_empty_message">P名刺を作ると、名前・写真・好きな曲と参加の記録から画像ができます。</string>
+    <!-- producer_card.image.export: P名刺の画面 -->
+    <string name="producer_card_image_export">画像を書き出す</string>
+    <!-- producer_card.image.export_failed: P名刺の画面 -->
+    <string name="producer_card_image_export_failed">画像を書き出せませんでした</string>
+    <!-- producer_card.image.footer: P名刺の画面 -->
+    <string name="producer_card_image_footer">記録の無いものは並びません。名前・P歴・写真・ひとこと・リンク・自分の QR は P名刺の編集で、担当ブランドは設定で直せます。</string>
+    <!-- producer_card.image.from_card: P名刺の画面 -->
+    <string name="producer_card_image_from_card">P名刺から</string>
+    <!-- producer_card.image.from_settings: P名刺の画面 -->
+    <string name="producer_card_image_from_settings">設定の担当ブランドから</string>
+    <!-- producer_card.image.pick_shows: P名刺の画面 -->
+    <string name="producer_card_image_pick_shows">載せる公演を選ぶ</string>
+    <!-- producer_card.image.pick_units: P名刺の画面 -->
+    <string name="producer_card_image_pick_units">載せるユニットを選ぶ (%1$d つまで)</string>
+    <!-- producer_card.image.preview.a11y: title は画像の様式の名前 -->
+    <string name="producer_card_image_preview_a11y">%1$sの見本</string>
+    <!-- producer_card.image.retry_hint: P名刺の画面 -->
+    <string name="producer_card_image_retry_hint">もう一度試すか、アプリを再起動してください。</string>
+    <!-- producer_card.image.retry_short: 保存に失敗したときの文 -->
+    <string name="producer_card_image_retry_short">もう一度試してください。</string>
+    <!-- producer_card.image.save_failed: P名刺の画面 -->
+    <string name="producer_card_image_save_failed">保存できませんでした</string>
+    <!-- producer_card.image.save_failed_toast: 保存できなかったときに下に出る一言 -->
+    <string name="producer_card_image_save_failed_toast">保存に失敗しました</string>
+    <!-- producer_card.image.saved: 保存した後に下に出る一言 -->
+    <string name="producer_card_image_saved">画像を保存しました</string>
+    <!-- producer_card.image.saved_pictures: 保存した後に下に出る一言。ピクチャは端末の画像フォルダ -->
+    <string name="producer_card_image_saved_pictures">ピクチャに保存しました</string>
+    <!-- producer_card.image.size: P名刺の画面 -->
+    <string name="producer_card_image_size">大きさ</string>
+    <!-- producer_card.image.title: P名刺の画面 -->
+    <string name="producer_card_image_title">SNS に貼る画像</string>
+    <!-- producer_card.memo: 名刺に残す自分用のメモ -->
+    <string name="producer_card_memo">メモ</string>
+    <!-- producer_card.memo.private_note: P名刺の画面 -->
+    <string name="producer_card_memo_private_note">メモは端末の中だけに置きます。相手には見えません。</string>
+    <!-- producer_card.memo.prompt: メモの入力例。蒼い鳥 は曲名なので訳さない -->
+    <string name="producer_card_memo_prompt">物販列で隣。蒼い鳥の話で盛り上がった</string>
+    <!-- producer_card.memo.save_failed: P名刺の画面 -->
+    <string name="producer_card_memo_save_failed">メモを保存できませんでした</string>
+    <!-- producer_card.mine.actions: 見出し -->
+    <string name="producer_card_mine_actions">渡す・しまう</string>
+    <!-- producer_card.mine.case_detail: P名刺の画面 -->
+    <string name="producer_card_mine_case_detail">受け取った名刺を公演ごとに</string>
+    <!-- producer_card.mine.create: P名刺の画面 -->
+    <string name="producer_card_mine_create">名刺を作る</string>
+    <!-- producer_card.mine.custom_note_android: 自作の画像の名刺の下の説明 -->
+    <string name="producer_card_mine_custom_note_android">自作の画像は名刺ファイルと近くの Android で渡した相手に届きます。QR だけで受け取った人と Web では入場証で見えます。</string>
+    <!-- producer_card.mine.dropped_shows: P名刺の画面 -->
+    <plurals name="producer_card_mine_dropped_shows">
+        <item quantity="other">QR に収めるため、古い参加公演 %1$,d 件を名刺から外しています。</item>
+    </plurals>
+    <!-- producer_card.mine.edit: P名刺の画面 -->
+    <string name="producer_card_mine_edit">名刺を編集</string>
+    <!-- producer_card.mine.empty.message: P名刺の画面 -->
+    <string name="producer_card_mine_empty_message">名前とひとことを書くと、担当と参加の記録はアプリから自動で入ります。</string>
+    <!-- producer_card.mine.empty.title: P名刺の画面 -->
+    <string name="producer_card_mine_empty_title">まだ P名刺がありません</string>
+    <!-- producer_card.mine.exchange: P名刺の画面 -->
+    <string name="producer_card_mine_exchange">交換する</string>
+    <!-- producer_card.mine.exchange_detail: P名刺の画面 -->
+    <string name="producer_card_mine_exchange_detail">QR を見せる・読む。名刺ファイルでも送れる</string>
+    <!-- producer_card.mine.image_detail: P名刺の画面 -->
+    <string name="producer_card_mine_image_detail">履歴書の様式で、担当・好きな曲・記録を 1 枚に</string>
+    <!-- producer_card.mine.import: P名刺の画面 -->
+    <string name="producer_card_mine_import">持っている名刺を取り込む</string>
+    <!-- producer_card.mine.import_detail: P名刺の画面 -->
+    <string name="producer_card_mine_import_detail">作った名刺の画像や紙の名刺の写真を、そのまま自分の P名刺にします</string>
+    <!-- producer_card.mine.print_detail: P名刺の画面 -->
+    <string name="producer_card_mine_print_detail">91×55mm の名刺の表と裏を画像で書き出す</string>
+    <!-- producer_card.name: プロデューサー名。名前が空のときの見本にも出る -->
+    <string name="producer_card_name">名前</string>
+    <!-- producer_card.name.too_long: P名刺の画面 -->
+    <string name="producer_card_name_too_long">%1$d文字までです</string>
+    <!-- producer_card.oshi: アイドルの担当。欄の見出し -->
+    <string name="producer_card_oshi">担当</string>
+    <!-- producer_card.oshi.and_others: 担当が 2 人以上いる名刺の要約 -->
+    <string name="producer_card_oshi_and_others">%1$s ほか%2$d人</string>
+    <!-- producer_card.oshi.app_count: アプリの担当の人数 -->
+    <plurals name="producer_card_oshi_app_count">
+        <item quantity="other">%1$,d人</item>
+    </plurals>
+    <!-- producer_card.oshi.app_oshi: アプリで担当にしているアイドル -->
+    <string name="producer_card_oshi_app_oshi">アプリの担当</string>
+    <!-- producer_card.oshi.empty.message: P名刺の画面 -->
+    <string name="producer_card_oshi_empty_message">アイドル詳細で「担当」を付けると、ここから名刺に載せる担当を選べます。</string>
+    <!-- producer_card.oshi.empty.title: P名刺の画面 -->
+    <string name="producer_card_oshi_empty_title">担当がいません</string>
+    <!-- producer_card.oshi.footer_auto: P名刺の画面 -->
+    <string name="producer_card_oshi_footer_auto">まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。</string>
+    <!-- producer_card.oshi.footer_full: P名刺の画面 -->
+    <string name="producer_card_oshi_footer_full">名刺に載せられるのは %1$d 人までです。足すときは先にどれかを外してください。</string>
+    <!-- producer_card.oshi.footer_picked_android: 選んだ担当の下の説明 -->
+    <string name="producer_card_oshi_footer_picked_android">載せる順に並びます。矢印で並べ替え、左に引くと外します (1 人は残します)。</string>
+    <!-- producer_card.oshi.picker_title: P名刺の画面 -->
+    <string name="producer_card_oshi_picker_title">名刺に載せる担当</string>
+    <!-- producer_card.oshi.reset_auto: 選んだ担当をやめて、アプリに任せる -->
+    <string name="producer_card_oshi_reset_auto">おまかせに戻す</string>
+    <!-- producer_card.paper: アプリの P名刺ではない、紙でもらった名刺 -->
+    <string name="producer_card_paper">紙の名刺</string>
+    <!-- producer_card.paper.add_oshi: P名刺の画面 -->
+    <string name="producer_card_paper_add_oshi">担当を付ける</string>
+    <!-- producer_card.paper.back.a11y: P名刺の画面 -->
+    <string name="producer_card_paper_back_a11y">裏の写真</string>
+    <!-- producer_card.paper.change_oshi: P名刺の画面 -->
+    <string name="producer_card_paper_change_oshi">担当を選び直す</string>
+    <!-- producer_card.paper.found: P名刺の画面 -->
+    <string name="producer_card_paper_found">読み取れたもの</string>
+    <!-- producer_card.paper.found_card: P名刺の画面 -->
+    <string name="producer_card_paper_found_card">P名刺の QR: %1$s</string>
+    <!-- producer_card.paper.front.a11y: P名刺の画面 -->
+    <string name="producer_card_paper_front_a11y">表の写真</string>
+    <!-- producer_card.paper.memo_prompt: P名刺の画面 -->
+    <string name="producer_card_paper_memo_prompt">どこで会ったか・何を話したか</string>
+    <!-- producer_card.paper.name_prompt: 名前の入力例 -->
+    <string name="producer_card_paper_name_prompt">かるたP</string>
+    <!-- producer_card.paper.no_corners: P名刺の画面 -->
+    <string name="producer_card_paper_no_corners">名刺の四隅が見つからないので写真のままです</string>
+    <!-- producer_card.paper.no_qr: P名刺の画面 -->
+    <string name="producer_card_paper_no_qr">QR は見つかりませんでした</string>
+    <!-- producer_card.paper.note: P名刺の画面 -->
+    <string name="producer_card_paper_note">写真は端末の中だけに置きます。文字は読み取らないので、名前は入力してください。</string>
+    <!-- producer_card.paper.pick_photo: P名刺の画面 -->
+    <string name="producer_card_paper_pick_photo">写真から選ぶ</string>
+    <!-- producer_card.paper.reading: P名刺の画面 -->
+    <string name="producer_card_paper_reading">QR を探しています</string>
+    <!-- producer_card.paper.reshoot: P名刺の画面 -->
+    <string name="producer_card_paper_reshoot">撮り直す</string>
+    <!-- producer_card.paper.shoot: P名刺の画面 -->
+    <string name="producer_card_paper_shoot">カメラで撮る</string>
+    <!-- producer_card.paper.sides: P名刺の画面 -->
+    <string name="producer_card_paper_sides">表と裏</string>
+    <!-- producer_card.picker.footer_order_android: 選んだ曲・公演の下の説明 -->
+    <string name="producer_card_picker_footer_order_android">載せる順に並びます。矢印で並べ替え、左に引くと外します。</string>
+    <!-- producer_card.picker.move_down.a11y: 並べ替えの矢印の読み上げ。name はアイドル名・曲名・公演名 -->
+    <string name="producer_card_picker_move_down_a11y">%1$sを下へ</string>
+    <!-- producer_card.picker.move_up.a11y: 並べ替えの矢印の読み上げ。name はアイドル名・曲名・公演名 -->
+    <string name="producer_card_picker_move_up_a11y">%1$sを上へ</string>
+    <!-- producer_card.print.exchange_note: 紙の名刺の QR の下に刷る文 -->
+    <string name="producer_card_print_exchange_note">読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。</string>
+    <!-- producer_card.print.face_back: P名刺の画面 -->
+    <string name="producer_card_print_face_back">自作の裏</string>
+    <!-- producer_card.print.footer: P名刺の画面 -->
+    <string name="producer_card_print_footer">日付を刷るのは、記録の数がその時点のものだからです。書き出した画像はそのまま名刺の印刷に使えます (1638×990px)。</string>
+    <!-- producer_card.print.title: P名刺の画面 -->
+    <string name="producer_card_print_title">紙に刷る</string>
+    <!-- producer_card.qr.exchange: P名刺の画面 -->
+    <string name="producer_card_qr_exchange">交換用の QR</string>
+    <!-- producer_card.qr.exchange_caption: P名刺の画面 -->
+    <string name="producer_card_qr_exchange_caption">アプリで読むと名刺入れに入ります</string>
+    <!-- producer_card.qr.opens: url は短くした URL -->
+    <string name="producer_card_qr_opens">読み取ると %1$s が開きます。</string>
+    <!-- producer_card.qr.own: lit.link など自分で決めた URL の QR -->
+    <string name="producer_card_qr_own">自分の QR</string>
+    <!-- producer_card.qr.own_code: P名刺の画面 -->
+    <string name="producer_card_qr_own_code">自分の QR コード</string>
+    <!-- producer_card.receive.failed: P名刺の画面 -->
+    <string name="producer_card_receive_failed">名刺を読めませんでした</string>
+    <!-- producer_card.receive.failed_message: P名刺の画面 -->
+    <string name="producer_card_receive_failed_message">新しい版のアプリで作られた名刺かもしれません。アプリを最新にしてからもう一度読んでください。</string>
+    <!-- producer_card.receive.nearby_not_found_android: 近くの端末が見つからなかったときの説明 -->
+    <string name="producer_card_receive_nearby_not_found_android">近くに相手の Android が見つかりませんでした。名刺は QR の中身だけで保存できます。写真と担当の画像は、相手に「名刺ファイルで送る」で送ってもらうと届きます。</string>
+    <!-- producer_card.receive.nearby_received: P名刺の画面 -->
+    <string name="producer_card_receive_nearby_received">写真と画像を受け取りました。</string>
+    <!-- producer_card.receive.nearby_received_plain: P名刺の画面 -->
+    <string name="producer_card_receive_nearby_received_plain">相手の名刺を受け取りました (写真・担当の画像は設定されていません)。</string>
+    <!-- producer_card.receive.nearby_receiving_android: 名刺を受け取っている間の説明 -->
+    <string name="producer_card_receive_nearby_receiving_android">近くの相手の Android から写真と担当の画像を受け取っています…。繋がると、あなたの名刺も相手の名刺入れに渡ります (× でやめると相手には渡りません)。</string>
+    <!-- producer_card.receive.title: P名刺の画面 -->
+    <string name="producer_card_receive_title">名刺を受け取る</string>
+    <!-- producer_card.received_show: 名刺を受け取った公演 -->
+    <string name="producer_card_received_show">受け取った公演</string>
+    <!-- producer_card.received_show.none: P名刺の画面 -->
+    <string name="producer_card_received_show_none">公演に紐づけない</string>
+    <!-- producer_card.report.collected_title: P名刺の画面 -->
+    <string name="producer_card_report_collected_title">はじめて回収した曲</string>
+    <!-- producer_card.report.detail_subtitle: P名刺の画面 -->
+    <string name="producer_card_report_detail_subtitle">公演・曲・アイドル・会場をすべて並べる</string>
+    <!-- producer_card.report.empty_message: P名刺の画面 -->
+    <string name="producer_card_report_empty_message">公演に参加の印を付けると、1 年の記録がここにまとまります。</string>
+    <!-- producer_card.report.empty_title: P名刺の画面 -->
+    <string name="producer_card_report_empty_title">%1$s 年に参加した公演はまだありません</string>
+    <!-- producer_card.report.imprint_collected: ページの上の小さな見出し -->
+    <string name="producer_card_report_imprint_collected">%1$s · 回収</string>
+    <!-- producer_card.report.imprint_money: ページの上の小さな見出し -->
+    <string name="producer_card_report_imprint_money">%1$s · 収支</string>
+    <!-- producer_card.report.imprint_share: ページの上の小さな見出し -->
+    <string name="producer_card_report_imprint_share">%1$s · シェア</string>
+    <!-- producer_card.report.imprint_shows: ページの上の小さな見出し。imprint は西暦 (2026) -->
+    <string name="producer_card_report_imprint_shows">%1$s · 参加公演</string>
+    <!-- producer_card.report.imprint_song: ページの上の小さな見出し。ライブでいちばん聴いた曲 -->
+    <string name="producer_card_report_imprint_song">%1$s · いちばん聴いた曲</string>
+    <!-- producer_card.report.imprint_travel: ページの上の小さな見出し。imprint は西暦 (2026) -->
+    <string name="producer_card_report_imprint_travel">%1$s · 遠征</string>
+    <!-- producer_card.report.link: 年の振り返りを開く行 -->
+    <string name="producer_card_report_link">P 活動報告</string>
+    <!-- producer_card.report.link_detail: P名刺の画面 -->
+    <string name="producer_card_report_link_detail">1 年の現場を、1 枚ずつめくって振り返る</string>
+    <!-- producer_card.report.link_detail_past: P名刺の画面 -->
+    <string name="producer_card_report_link_detail_past">参加した年の現場を、1 枚ずつめくって振り返る</string>
+    <!-- producer_card.report.link_year: 年の振り返りを開く行 -->
+    <string name="producer_card_report_link_year">%1$s 年の P 活動報告</string>
+    <!-- producer_card.report.money_title: P名刺の画面 -->
+    <string name="producer_card_report_money_title">使った金額</string>
+    <!-- producer_card.report.pick_image: P名刺の画面 -->
+    <string name="producer_card_report_pick_image">画像を選んでください</string>
+    <!-- producer_card.report.preparing: P名刺の画面 -->
+    <string name="producer_card_report_preparing">画像を準備中…</string>
+    <!-- producer_card.report.share_count: P名刺の画面 -->
+    <plurals name="producer_card_report_share_count">
+        <item quantity="other">%1$,d 枚をシェア</item>
+    </plurals>
+    <!-- producer_card.report.share_failed_retry: 失敗したときに下に出る一言 -->
+    <string name="producer_card_report_share_failed_retry">画像を作れませんでした。もう一度試すか、アプリを再起動してください。</string>
+    <!-- producer_card.report.share_note: P名刺の画面 -->
+    <plurals name="producer_card_report_share_note">
+        <item quantity="other">%1$,d 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。</item>
+    </plurals>
+    <!-- producer_card.report.share_open_failed: 失敗したときに下に出る一言 -->
+    <string name="producer_card_report_share_open_failed">シェアを開けませんでした</string>
+    <!-- producer_card.report.share_title: P名刺の画面 -->
+    <string name="producer_card_report_share_title">投稿する画像を選ぶ</string>
+    <!-- producer_card.report.top_song: title は曲名 -->
+    <plurals name="producer_card_report_top_song">
+        <item quantity="other">「%1$s」 %2$,d 回</item>
+    </plurals>
+    <!-- producer_card.report.year: P名刺の画面 -->
+    <string name="producer_card_report_year">%1$s 年</string>
+    <!-- producer_card.report.year_menu: 年を選ぶメニューのボタン -->
+    <string name="producer_card_report_year_menu">%1$s 年 ▾</string>
+    <!-- producer_card.report.year_menu.a11y: P名刺の画面 -->
+    <string name="producer_card_report_year_menu_a11y">ほかの年を開く</string>
+    <!-- producer_card.report.yen: 金額の単位 -->
+    <string name="producer_card_report_yen">円</string>
+    <!-- producer_card.shows.attended: P名刺の画面 -->
+    <string name="producer_card_shows_attended">参加した公演</string>
+    <!-- producer_card.shows.attended_count: 参加した公演の数 -->
+    <plurals name="producer_card_shows_attended_count">
+        <item quantity="other">%1$,d公演</item>
+    </plurals>
+    <!-- producer_card.shows.footer_auto: P名刺の画面 -->
+    <string name="producer_card_shows_footer_auto">まだ選んでいないので、お気に入りに付けたライブの公演を新しい順に載せています。選び直すとその順になります。</string>
+    <!-- producer_card.shows.footer_full: P名刺の画面 -->
+    <string name="producer_card_shows_footer_full">載せられるのは %1$d 公演までです。足すときは先にどれかを外してください。</string>
+    <!-- producer_card.shows.memories: 画面の題 -->
+    <string name="producer_card_shows_memories">思い出の公演</string>
+    <!-- producer_card.shows.pick_below: P名刺の画面 -->
+    <string name="producer_card_shows_pick_below">下の参加した公演から選んでください。</string>
+    <!-- producer_card.shows.picker_title: SNS に貼る画像に載せる公演 -->
+    <string name="producer_card_shows_picker_title">載せる公演</string>
+    <!-- producer_card.shows.search: P名刺の画面 -->
+    <string name="producer_card_shows_search">公演名・会場で検索</string>
+    <!-- producer_card.side.back: 名刺の裏 -->
+    <string name="producer_card_side_back">裏</string>
+    <!-- producer_card.side.front: 名刺の表 -->
+    <string name="producer_card_side_front">表</string>
+    <!-- producer_card.songs.empty.message: P名刺の画面 -->
+    <string name="producer_card_songs_empty_message">曲の一覧や詳細でお気に入りに付けた曲から選べます。</string>
+    <!-- producer_card.songs.empty.title: P名刺の画面 -->
+    <string name="producer_card_songs_empty_title">お気に入りの曲がありません</string>
+    <!-- producer_card.songs.favorites: P名刺の画面 -->
+    <string name="producer_card_songs_favorites">お気に入りの曲</string>
+    <!-- producer_card.songs.favorites_count: お気に入りの曲の数 -->
+    <plurals name="producer_card_songs_favorites_count">
+        <item quantity="other">%1$,d曲</item>
+    </plurals>
+    <!-- producer_card.songs.footer_auto: P名刺の画面 -->
+    <string name="producer_card_songs_footer_auto">まだ選んでいないので、お気に入りに付けた新しい順に載せています。選び直すとその順になります。</string>
+    <!-- producer_card.songs.footer_full: P名刺の画面 -->
+    <string name="producer_card_songs_footer_full">載せられるのは %1$d 曲までです。足すときは先にどれかを外してください。</string>
+    <!-- producer_card.songs.pick: P名刺の画面 -->
+    <string name="producer_card_songs_pick">載せる曲を選ぶ</string>
+    <!-- producer_card.songs.pick_below: P名刺の画面 -->
+    <string name="producer_card_songs_pick_below">下のお気に入りの曲から選んでください。</string>
+    <!-- producer_card.songs.picker_title: SNS に貼る画像に載せる曲 -->
+    <string name="producer_card_songs_picker_title">載せる曲</string>
+    <!-- producer_card.songs.search: P名刺の画面 -->
+    <string name="producer_card_songs_search">曲名で検索</string>
+    <!-- producer_card.stat.next_show: 次に参加する公演 -->
+    <string name="producer_card_stat_next_show">次の現場</string>
+    <!-- producer_card.stat.shows: 数のラベル -->
+    <string name="producer_card_stat_shows">参加公演</string>
+    <!-- producer_card.stat.shows_unit: 参加した公演の数の単位 -->
+    <string name="producer_card_stat_shows_unit">公演</string>
+    <!-- producer_card.stat.shows_value: shows は桁区切り済みの公演の数 -->
+    <string name="producer_card_stat_shows_value">%1$s 公演</string>
+    <!-- producer_card.stat.songs: ライブで生で聴いた曲の数のラベル -->
+    <string name="producer_card_stat_songs">回収曲</string>
+    <!-- producer_card.stat.songs_unit: 曲の数の単位 -->
+    <string name="producer_card_stat_songs_unit">曲</string>
+    <!-- producer_card.stat.songs_value: songs は桁区切り済みの曲の数 -->
+    <string name="producer_card_stat_songs_value">%1$s 曲</string>
+    <!-- producer_card.sticker: 名刺の上に置く小さな画像 -->
+    <string name="producer_card_sticker">素材</string>
+    <!-- producer_card.sticker.add: P名刺の画面 -->
+    <string name="producer_card_sticker_add">素材を足す</string>
+    <!-- producer_card.sticker.add_detail: P名刺の画面 -->
+    <string name="producer_card_sticker_add_detail">写真から選んで、背景を切り抜くこともできます</string>
+    <!-- producer_card.sticker.cutout: 写っている人や物だけを残す切り替え -->
+    <string name="producer_card_sticker_cutout">背景を切り抜く</string>
+    <!-- producer_card.sticker.cutout.a11y: 背景を切り抜いた画像の読み上げ -->
+    <string name="producer_card_sticker_cutout_a11y">背景を切り抜いた素材</string>
+    <!-- producer_card.sticker.cutout_detail: P名刺の画面 -->
+    <string name="producer_card_sticker_cutout_detail">写っている人や物だけを残して、まわりを透明にします</string>
+    <!-- producer_card.sticker.cutting: P名刺の画面 -->
+    <string name="producer_card_sticker_cutting">切り抜いています</string>
+    <!-- producer_card.sticker.delivery_note: P名刺の画面 -->
+    <string name="producer_card_sticker_delivery_note">素材は名刺ファイルと近くの端末で渡した相手に届きます。QR だけで受け取った人と Web では出ません。</string>
+    <!-- producer_card.sticker.hint_select: P名刺の画面 -->
+    <string name="producer_card_sticker_hint_select">素材を押して選び、引いて動かします。2 本指でつまむと大きさ、ひねると傾きが変わります。</string>
+    <!-- producer_card.sticker.hint_selected: P名刺の画面 -->
+    <string name="producer_card_sticker_hint_selected">2 本指でつまむと大きさ、ひねると傾きが変わります。何も無いところを押すと選び終わります。</string>
+    <!-- producer_card.sticker.max: P名刺の画面 -->
+    <string name="producer_card_sticker_max">素材は %1$d 枚までです。</string>
+    <!-- producer_card.sticker.no_subject: P名刺の画面 -->
+    <string name="producer_card_sticker_no_subject">切り抜ける人や物が見つかりませんでした。写っているものがはっきりした画像で試してください。</string>
+    <!-- producer_card.sticker.place: P名刺の画面 -->
+    <string name="producer_card_sticker_place">素材を置く</string>
+    <!-- producer_card.sticker.place_detail: P名刺の画面 -->
+    <string name="producer_card_sticker_place_detail">名刺の上で動かす・大きさ・傾き・重なり</string>
+    <!-- producer_card.sticker.place_done.a11y: P名刺の画面 -->
+    <string name="producer_card_sticker_place_done_a11y">置き終える</string>
+    <!-- producer_card.sticker.prepare_failed: P名刺の画面 -->
+    <string name="producer_card_sticker_prepare_failed">画像を用意できませんでした。</string>
+    <!-- producer_card.sticker.privacy: P名刺の画面 -->
+    <string name="producer_card_sticker_privacy">透明な部分のある画像 (PNG) はそのまま使えます。切り抜きは端末の中だけで行い、画像をどこにも送りません。</string>
+    <!-- producer_card.sticker.to_front: 重なりのいちばん上に出す -->
+    <string name="producer_card_sticker_to_front">いちばん上に</string>
+    <!-- producer_card.sticker.unsupported: P名刺の画面 -->
+    <string name="producer_card_sticker_unsupported">この端末では切り抜けませんでした。</string>
+    <!-- producer_card.streetpass.channel: 通知チャンネルの名前 (端末の設定に出る) -->
+    <string name="producer_card_streetpass_channel">すれちがい</string>
+    <!-- producer_card.title: プロデューサーの名刺の機能の名前 -->
+    <string name="producer_card_title">P名刺</string>
+</resources>

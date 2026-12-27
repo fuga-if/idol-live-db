@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/call_guide.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- call_guide.about: コールガイドのまとめの画面 -->
+    <string name="call_guide_about">歌詞の行ごとに「ここでこう叫ぶ」を書き込むのがコールガイドです。歌詞タブから直接付けられます。</string>
+    <!-- call_guide.as_of: time は「3分前」のような書式済みの時刻 -->
+    <string name="call_guide_as_of">%1$s時点の情報です (最大 30 分ほど遅れます)。</string>
+    <!-- call_guide.dropped: コールガイドのまとめの画面 -->
+    <plurals name="call_guide_dropped">
+        <item quantity="other">%1$,d 曲は、この端末の曲一覧に出ない曲 (別バージョン等) のため表示していません。</item>
+    </plurals>
+    <!-- call_guide.edit.added: 編集の行 -->
+    <string name="call_guide_edit_added">コールを付けた (%1$d件・%2$d行)</string>
+    <!-- call_guide.edit.removed: 編集の行 -->
+    <string name="call_guide_edit_removed">コールを削除した (%1$d件→0)</string>
+    <!-- call_guide.edit.updated: 編集の行 -->
+    <string name="call_guide_edit_updated">コールを更新 (%1$d→%2$d件)</string>
+    <!-- call_guide.load_failed_network: コールガイドの一覧の取得の失敗 -->
+    <string name="call_guide_load_failed_network">コールガイドの情報を取得できませんでした (通信エラー)</string>
+    <!-- call_guide.open_tag: リンク -->
+    <string name="call_guide_open_tag">「%1$s」タグを見る</string>
+    <!-- call_guide.recent.empty.message: 空の画面の説明 -->
+    <string name="call_guide_recent_empty_message">誰かがコールを書き込むと、ここに残ります。</string>
+    <!-- call_guide.recent.empty.title: 空の画面の題 -->
+    <string name="call_guide_recent_empty_title">まだ編集がありません</string>
+    <!-- call_guide.recent.title: 見出し -->
+    <string name="call_guide_recent_title">最近の編集</string>
+    <!-- call_guide.row.detail: 曲の行 -->
+    <string name="call_guide_row_detail">%1$d行・%2$dコール</string>
+    <!-- call_guide.sign_in_message: ログインを促すダイアログの本文 -->
+    <string name="call_guide_sign_in_message">コールガイドを書くにはログインが必要です。</string>
+    <!-- call_guide.sign_in_to_write: ボタン -->
+    <string name="call_guide_sign_in_to_write">ログインして書く</string>
+    <!-- call_guide.stat.tagged: 数の札 -->
+    <string name="call_guide_stat_tagged">コール曲タグ</string>
+    <!-- call_guide.stat.wanted: 数の札。タグはあるがコールがまだ無い曲の数 -->
+    <string name="call_guide_stat_wanted">書き手募集中</string>
+    <!-- call_guide.stat.with_guide: 数の札 -->
+    <string name="call_guide_stat_with_guide">ガイドあり</string>
+    <!-- call_guide.wanted.empty.message: 空の画面の説明。コール曲 はサーバのタグ名 -->
+    <string name="call_guide_wanted_empty_message">「コール曲」タグが付いた曲は、いまのところ全部書かれています。</string>
+    <!-- call_guide.wanted.empty.title: 空の画面の題 -->
+    <string name="call_guide_wanted_empty_title">未整備の曲はありません</string>
+    <!-- call_guide.wanted.title: 見出し -->
+    <string name="call_guide_wanted_title">コール曲タグが付いているのに未整備</string>
+    <!-- call_guide.wanted.title_count: 見出し -->
+    <plurals name="call_guide_wanted_title_count">
+        <item quantity="other">コール曲タグが付いているのに未整備 (%1$,d曲)</item>
+    </plurals>
+    <!-- call_guide.wanted.truncated: コールガイドのまとめの画面 -->
+    <string name="call_guide_wanted_truncated">ここに出ているのは、タグの票が多い順に上位 100 件です。</string>
+    <!-- call_guide.wanted.without_lyrics: コールガイドのまとめの画面 -->
+    <plurals name="call_guide_wanted_without_lyrics">
+        <item quantity="other">歌詞が未登録の %1$,d 曲は、歌詞が入るまで書けません。</item>
+    </plurals>
+    <!-- call_guide.with_calls.empty.message: 空の画面の説明。コール曲 はサーバのタグ名 -->
+    <string name="call_guide_with_calls_empty_message">「コール曲」タグの付いた曲から書き始められます。</string>
+    <!-- call_guide.with_calls.empty.title: 空の画面の題 -->
+    <string name="call_guide_with_calls_empty_title">まだコールガイドがありません</string>
+    <!-- call_guide.with_calls.title: 見出し -->
+    <plurals name="call_guide_with_calls_title">
+        <item quantity="other">コールガイドがある曲 (%1$,d曲)</item>
+    </plurals>
+    <!-- call_guide.with_calls.truncated: コールガイドのまとめの画面 -->
+    <string name="call_guide_with_calls_truncated">ここに出ているのは、最近更新された 200 曲です。</string>
+    <!-- call_guide.write: ボタン -->
+    <string name="call_guide_write">書く</string>
+</resources>

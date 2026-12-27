@@ -64,6 +64,10 @@ def ensure_db(db_path):
         print(f"(db/master.sql から {p.name} を生成しました)")
 
 VALID_BRANDS = {"765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961", "other"}
+# シリーズ全体の合同曲 (VOY@GER など) の songs.brand_id。曲だけの区分で、brands 表に行は無い
+# (唯一の正は imas-core/src/domain/snapshot.rs の JOINT_BRAND_ID)。
+JOINT_BRAND = "joint"
+VALID_SONG_BRANDS = VALID_BRANDS | {JOINT_BRAND}
 # 種類 → (主テーブル, 子テーブル群)。push 時の対象テーブル算出にも使う。
 KIND_TABLES = {
     "songs": ["songs", "song_artists"],
@@ -592,6 +596,22 @@ def source_problems(kind, path, data):
             f"(URL か一次ソースの名前) を書く"]
 
 
+def joint_song_problems(tag, brand_id, joint_brand_ids, is_collab):
+    """合同曲 (brand_id = joint) は、参加ブランドを全部 (765as も) joint_brand_ids に書く。
+
+    書き漏らしたブランドの曲一覧には出なくなる。
+    """
+    if brand_id != JOINT_BRAND:
+        return []
+    joined = [b.strip() for b in (joint_brand_ids or "").split(",") if b.strip()]
+    problems = []
+    if len(joined) < 2 or not set(joined) <= VALID_BRANDS:
+        problems.append(f"{tag}: 合同曲 (brand_id=joint) は joint_brand_ids に参加ブランドを全部書く ({joint_brand_ids})")
+    if not is_collab:
+        problems.append(f"{tag}: 合同曲 (brand_id=joint) は is_collab を 1 にする")
+    return problems
+
+
 def validate(conn):
     problems = []
 
@@ -603,8 +623,9 @@ def validate(conn):
         scol = cols(conn, "songs")
         for i, s in enumerate(data.get("songs", [])):
             tag = f"songs/{path.name}[{i}]"
-            if s.get("brand_id") not in VALID_BRANDS:
+            if s.get("brand_id") not in VALID_SONG_BRANDS:
                 problems.append(f"{tag}: brand_id 不正 ({s.get('brand_id')})")
+            problems += joint_song_problems(tag, s.get("brand_id"), s.get("joint_brand_ids"), s.get("is_collab"))
             if not s.get("id"):
                 problems.append(f"{tag}: id が空")
             elif exists(conn, "songs", s["id"]):
@@ -1002,6 +1023,13 @@ def validate(conn):
                             f"(許可: {sorted(FIX_FIELD_WHITELIST[table])})")
                 if table == "songs":
                     problems += song_bpm_problems(tag, fields)
+                if table == "songs" and "brand_id" in fields and rid and exists(conn, table, rid):
+                    if fields["brand_id"] is not None and fields["brand_id"] not in VALID_SONG_BRANDS:
+                        problems.append(f"{tag}: brand_id 不正 ({fields['brand_id']})")
+                    joint, collab = conn.execute(
+                        "SELECT joint_brand_ids, is_collab FROM songs WHERE id = ?", (rid,)).fetchone()
+                    problems += joint_song_problems(
+                        tag, fields["brand_id"], fields.get("joint_brand_ids", joint), fields.get("is_collab", collab))
                 # サブ属性は表の値だけ、かつアイドルの属性と合うものだけ (合わないと画面に出ない)。
                 if table == "idols" and "sub_attribute" in fields and rid and exists(conn, table, rid):
                     sub_attribute = fields["sub_attribute"]
@@ -1355,6 +1383,9 @@ def apply_all(conn):
         print(f"  ✓ song_streams/{path.name}: {len(data['song_streams'])} 件")
 
     for path, data in load("fixes"):
+        if data.get("unconfirmed"):
+            print(f"  - fixes/{path.name}: 保留 (unconfirmed) なので入れない")
+            continue
         for fx in data["fixes"]:
             table, rid, fields = fx["table"], fx["id"], fx.get("fields") or {}
             if fields:

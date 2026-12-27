@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/system.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="system_app_label">아이돌 라이브 DB</string>
+    <string name="system_widget_next_live_description">다음 라이브까지 남은 일수를 표시합니다.</string>
+    <string name="system_widget_next_live_label">다음 라이브</string>
+    <string name="system_widget_oshi_configure_label">담당 선택</string>
+    <string name="system_widget_oshi_image_description">가져온 담당 아이돌 이미지를 홈 화면에 표시합니다. 탭하면 다음 이미지로 바뀝니다.</string>
+    <string name="system_widget_oshi_image_label">담당 이미지 (탭하면 전환)</string>
+    <string name="system_widget_oshi_launcher_description">가져온 담당 아이돌 이미지를 홈 화면에 표시합니다. 탭하면 앱이 열립니다.</string>
+    <string name="system_widget_oshi_launcher_label">담당 이미지 (탭하면 앱 열기)</string>
+    <string name="system_widget_ticket_deadline_description">마감이 가까운 티켓 선행 접수를 표시합니다.</string>
+    <string name="system_widget_ticket_deadline_label">티켓 마감</string>
+    <string name="system_widget_today_song_description">매일 바뀌는 한 곡을 재킷과 함께 표시합니다.</string>
+    <string name="system_widget_today_song_label">오늘의 한 곡</string>
+</resources>

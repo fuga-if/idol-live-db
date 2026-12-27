@@ -20,8 +20,8 @@ struct CallEditorPenlightSection: View {
 
     private var swatches: [Swatch] {
         var out: [Swatch] = [
-            Swatch(id: "none", value: nil, name: "指定なし", fill: .none),
-            Swatch(id: "oshi", value: "oshi", name: "担当色", fill: .oshi),
+            Swatch(id: "none", value: nil, name: String(localized: L10n.Songs.callUnspecified), fill: .none),
+            Swatch(id: "oshi", value: "oshi", name: String(localized: L10n.Songs.callMyPickColor), fill: .oshi),
         ]
         for idol in cast.artists {
             out.append(Swatch(id: "idol:\(idol.id)", value: "idol:\(idol.id)", name: idol.shortName,
@@ -45,7 +45,7 @@ struct CallEditorPenlightSection: View {
 
     private var colorSection: some View {
         VStack(alignment: .leading, spacing: DS.sp2) {
-            Text("色").imasText(.sectionLabel)
+            Text(String(localized: L10n.Songs.callColor)).imasText(.sectionLabel)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: DS.sp2)], spacing: DS.sp3) {
                 ForEach(swatches) { swatch in
                     ImasPenlightSwatch(fill: swatch.fill, name: swatch.name,
@@ -61,15 +61,15 @@ struct CallEditorPenlightSection: View {
 
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: DS.sp2) {
-            Text("メモ").imasText(.sectionLabel)
+            Text(String(localized: L10n.Components.note)).imasText(.sectionLabel)
             ImasCard {
-                TextField("2本持ち・サビ頭で一斉に など", text: Binding(
+                TextField(String(localized: L10n.Songs.callPenlightExample), text: Binding(
                     get: { penlight.note ?? "" },
                     set: { penlight.note = String($0.prefix(80)) }
                 ))
                 .imasText(.body)
             }
-            ImasNote("語を選んで付けるとそのフレーズの指示、行末の ＋ から付けると歌い終わってからの指示になります。")
+            ImasNote(String(localized: L10n.Songs.callPenlightNote))
         }
     }
 }

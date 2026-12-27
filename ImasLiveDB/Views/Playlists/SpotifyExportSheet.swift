@@ -39,7 +39,7 @@ struct SpotifyExportSheet: View {
             List { content }
                 .listStyle(.insetGrouped)
                 .imasForm()
-                .navigationTitle("Spotify に書き出す")
+                .navigationTitle(String(localized: L10n.Playlists.spotifyTitle))
                 .navigationBarTitleDisplayMode(.inline)
                 .imasSheetToolbar(.read(onClose: close))
         }
@@ -59,25 +59,25 @@ struct SpotifyExportSheet: View {
         switch phase {
         case .idle:
             if spotify.isConnected {
-                ImasListSection(footer: "非公開のプレイリストとして作ります。") {
-                    ImasValueRow(key: "プレイリスト名", value: name)
-                    ImasValueRow(key: "曲", value: "\(entries.count) 曲", monospaced: true)
+                ImasListSection(footer: String(localized: L10n.Playlists.spotifyPrivateNote)) {
+                    ImasValueRow(key: String(localized: L10n.Playlists.spotifyName), value: name)
+                    ImasValueRow(key: String(localized: L10n.Playlists.spotifySongs), value: String(localized: L10n.Playlists.spotifySongCount(n: entries.count)), monospaced: true)
                     startButton
                 }
             } else {
-                ImasListSection(footer: "自分の Spotify アカウントで作った「アプリ」の Client ID を使います。最初の 1 回だけ設定が要ります。") {
+                ImasListSection(footer: String(localized: L10n.Playlists.spotifyClientNote)) {
                     NavigationLink {
                         SpotifySettingsView()
                     } label: {
-                        ImasNavRow(title: "Spotify と連携する", systemImage: "music.note.list", showsChevron: false)
+                        ImasNavRow(title: String(localized: L10n.Playlists.spotifyConnect), systemImage: "music.note.list", showsChevron: false)
                     }
                 }
             }
         case let .running(done, total):
-            ImasListSection("Spotify で曲を探しています") {
+            ImasListSection(String(localized: L10n.Playlists.spotifySearching)) {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     ImasProgressBar(fraction: total == 0 ? 0 : Double(done) / Double(total))
-                    Text("\(done) / \(total) 曲").font(ImasNumeralSize.small.font).foregroundStyle(DS.ink2)
+                    Text(String(localized: L10n.Playlists.spotifyProgress(done: done, total: total))).font(ImasNumeralSize.small.font).foregroundStyle(DS.ink2)
                 }
                 .padding(.vertical, DS.Space.gap)
                 .accessibilityElement(children: .combine)
@@ -86,7 +86,7 @@ struct SpotifyExportSheet: View {
             finishedSections(result)
         case let .failed(message):
             ImasListSection {
-                ImasNotice(kind: .error, title: "書き出せませんでした", message: message)
+                ImasNotice(kind: .error, title: String(localized: L10n.Playlists.spotifyFailed), message: message)
                     .padding(.vertical, DS.Space.gapTight)
                 if spotify.isConnected {
                     startButton
@@ -94,7 +94,7 @@ struct SpotifyExportSheet: View {
                     NavigationLink {
                         SpotifySettingsView()
                     } label: {
-                        ImasNavRow(title: "Spotify にログインし直す", systemImage: "music.note.list", showsChevron: false)
+                        ImasNavRow(title: String(localized: L10n.Playlists.spotifyReconnect), systemImage: "music.note.list", showsChevron: false)
                     }
                 }
             }
@@ -108,7 +108,7 @@ struct SpotifyExportSheet: View {
                        message: spotifyExportSummary(added: UInt32(result.added), missing: UInt32(result.missingSongIds.count)))
                 .padding(.vertical, DS.Space.gapTight)
             if let url = result.playlistURL {
-                ImasButton(title: "Spotify で開く", systemImage: "arrow.up.right.square",
+                ImasButton(title: String(localized: L10n.Playlists.spotifyOpen), systemImage: "arrow.up.right.square",
                            role: .primary, size: .large, fillsWidth: true) {
                     openURL(url)
                 }
@@ -117,8 +117,8 @@ struct SpotifyExportSheet: View {
         }
         let missing = missingEntries(result)
         if !missing.isEmpty {
-            ImasListSection("見つからなかった曲", count: "\(missing.count)",
-                            footer: "Spotify で配信されていないか、名義が違って見分けられなかった曲です。") {
+            ImasListSection(String(localized: L10n.Playlists.spotifyMissing), count: "\(missing.count)",
+                            footer: String(localized: L10n.Playlists.spotifyMissingNote)) {
                 ForEach(missing) { entry in
                     Text(entry.title).imasText(.rowLabel)
                 }
@@ -127,7 +127,7 @@ struct SpotifyExportSheet: View {
     }
 
     private var startButton: some View {
-        ImasButton(title: "Spotify に書き出す", systemImage: "square.and.arrow.up",
+        ImasButton(title: String(localized: L10n.Playlists.spotifyTitle), systemImage: "square.and.arrow.up",
                    role: .primary, size: .large, fillsWidth: true) { start() }
             .padding(.vertical, DS.Space.gapTight)
     }

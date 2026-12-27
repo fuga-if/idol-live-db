@@ -33,7 +33,9 @@
 //!   (プラットフォーム間で同一結果を返すのが共有コアの目的なので、非決定性は残さない)。
 //! - user_marks はスナップショットに無い (このスライスのクエリは元々マーク非依存)。
 
-use crate::domain::snapshot::{Idol, Snapshot};
+use crate::domain::name_translations::display_profile;
+use crate::domain::display_language::{tr, trf};
+use crate::domain::snapshot::{Brand, Idol, Snapshot};
 use std::collections::{HashMap, HashSet};
 use crate::domain::screen_composition::IdolProfileInput;
 use crate::domain::text_search_index::FoldedNeedle;
@@ -562,20 +564,20 @@ fn profile_input(r: &IdolProfileSource) -> IdolProfileInput {
         birthday_display: birthday_display(r.birthday.as_deref()),
         birth_month: birth_month(r.birthday.as_deref()),
         age_height_weight: join_parts(&[
-            r.age.map(|a| format!("{a}歳")),
+            r.age.map(|a| trf("{age}歳", &[("age", &a)])),
             height_display(r.height),
             r.weight.map(|w| format!("{}kg", w as i64)),
         ]),
         three_size: three_size(r.bust, r.waist, r.hip),
         blood_constellation: join_parts(&[
-            r.blood_type.as_ref().map(|b| format!("{b}型")),
-            r.constellation.clone(),
+            r.blood_type.as_ref().map(|b| trf("{b}型", &[("b", &display_profile(b))])),
+            r.constellation.as_deref().map(display_profile),
         ]),
         birthplace_handedness: join_parts(&[
-            r.birth_place.clone(),
+            r.birth_place.as_deref().map(display_profile),
             r.handedness.as_deref().map(handedness_label),
         ]),
-        hobby_talent: join_parts(&[r.hobbies.clone(), r.talents.clone()]),
+        hobby_talent: join_parts(&[r.hobbies.as_deref().map(display_profile), r.talents.as_deref().map(display_profile)]),
         color: r.color.clone(),
         attribute_display: crate::domain::idol_attributes::attribute_display(
             r.attribute.as_deref(),
@@ -603,7 +605,7 @@ pub fn birthday_display(birthday: Option<&str>) -> Option<String> {
     let parts: Vec<&str> = rest.split('-').collect();
     match parts.as_slice() {
         [m, d] => match (m.parse::<i64>(), d.parse::<i64>()) {
-            (Ok(m), Ok(d)) => Some(format!("{m}月{d}日")),
+            (Ok(m), Ok(d)) => Some(trf("{m}月{d}日", &[("m", &m), ("d", &d)])),
             // 数字として読めない形はそのまま出す (原本も同じ)。
             _ => Some(birthday.to_string()),
         },
@@ -633,28 +635,32 @@ pub fn three_size(bust: Option<f64>, waist: Option<f64>, hip: Option<f64>) -> Op
 /// `right` / `left` だけ日本語にする。知らない値はそのまま出す (原本と同じ)。
 fn handedness_label(handedness: &str) -> String {
     match handedness {
-        "right" => "右".to_string(),
-        "left" => "左".to_string(),
+        "right" => tr("右").to_string(),
+        "left" => tr("左").to_string(),
         other => other.to_string(),
     }
 }
 
 /// `ORDER BY sort_order` は brand_order に前計算済み (同値は添字で決定的)。
 pub fn brand_records(snap: &Snapshot) -> Vec<BrandRecord> {
-    snap.brand_order
-        .iter()
-        .map(|&b| {
-            let brand = &snap.brands[b as usize];
-            BrandRecord {
-                id: brand.id.clone(),
-                name: brand.name.clone(),
-                short_name: brand.short_name.clone(),
-                color: brand.color.clone(),
-                sort_order: brand.sort_order,
-                icon_url: brand.icon_url.clone(),
-            }
-        })
-        .collect()
+    snap.brand_order.iter().map(|&b| brand_record(snap.brands[b as usize].clone())).collect()
+}
+
+/// 曲の画面で使うブランド。[`brand_records`] の最後に、シリーズ全体の合同曲の「合同」を足したもの。
+/// アイドル・ライブ・クイズなどの並びには [`brand_records`] を使う (「合同」のアイドルは居ない)。
+pub fn song_brand_records(snap: &Snapshot) -> Vec<BrandRecord> {
+    snap.song_brands().into_iter().map(brand_record).collect()
+}
+
+fn brand_record(brand: Brand) -> BrandRecord {
+    BrandRecord {
+        id: brand.id,
+        name: brand.name,
+        short_name: brand.short_name,
+        color: brand.color,
+        sort_order: brand.sort_order,
+        icon_url: brand.icon_url,
+    }
 }
 
 // =============================================================================

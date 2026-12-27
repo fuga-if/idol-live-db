@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasListBackdrop
@@ -137,13 +139,13 @@ private fun OshiConfigureScreen(
     ImasListBackdrop(Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             Text(
-                text = "担当を選ぶ",
+                text = L10n.Widget.oshiConfigureTitle.resolve(),
                 style = ImasTextRole.HERO_TITLE.style,
                 color = ImasTextRole.HERO_TITLE.color,
                 modifier = Modifier.padding(horizontal = DS.Space.screen).padding(top = DS.Space.gap)
             )
             Text(
-                text = "ウィジェットに出すアイドルを選びます。画像を取り込んであるアイドルが並びます。",
+                text = L10n.Widget.oshiConfigureNote.resolve(),
                 style = ImasTextRole.NOTE.style,
                 color = ImasTextRole.NOTE.color,
                 modifier = Modifier.padding(horizontal = DS.Space.screen).padding(vertical = DS.Space.header)
@@ -154,14 +156,14 @@ private fun OshiConfigureScreen(
 
                 candidates.isEmpty() -> ImasEmptyState(
                     kind = ImasEmptyStateKind.EMPTY,
-                    title = "表示できるアイドルがいません。",
-                    message = "アプリのアイドル詳細から画像を取り込むと、ここに並びます。",
+                    title = L10n.Widget.oshiConfigureEmptyTitle.resolve(),
+                    message = L10n.Widget.oshiConfigureEmptyMessage.resolve(),
                     modifier = Modifier.weight(1f)
                 )
 
                 else -> {
                     ImasSearchField(
-                        prompt = "名前・ブランドで絞り込む",
+                        prompt = L10n.Widget.oshiConfigureSearch.resolve(),
                         text = query,
                         onTextChange = { query = it },
                         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)

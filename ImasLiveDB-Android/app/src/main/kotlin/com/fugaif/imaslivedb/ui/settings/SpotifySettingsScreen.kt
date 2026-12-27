@@ -45,6 +45,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.RoutedLyricsPlayback
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
@@ -84,11 +86,11 @@ import uniffi.imas_core.spotifySetupGuide
 fun SpotifySettingsRow(onOpen: () -> Unit) {
     val state by AppModule.from(LocalContext.current).spotifyService.state.collectAsState()
     ImasNavRow(
-        title = if (state.isConnected) state.accountName ?: "Spotify" else "Spotify と連携",
-        subtitle = if (state.isConnected) "Spotify でフル尺で鳴らし、書き出せます"
-        else "自分の Spotify アプリの Client ID で使います",
+        title = if (state.isConnected) state.accountName ?: "Spotify" else L10n.Mypage.spotifyConnect.resolve(),
+        subtitle = if (state.isConnected) L10n.Mypage.spotifyConnectedNote.resolve()
+        else L10n.Mypage.spotifyConnectNote.resolve(),
         icon = Icons.AutoMirrored.Filled.QueueMusic,
-        value = if (state.isConnected) "連携中" else null,
+        value = if (state.isConnected) L10n.Mypage.spotifyConnected.resolve() else null,
         onClick = onOpen,
     )
 }
@@ -112,7 +114,7 @@ fun SpotifySettingsScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Spotify") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -135,7 +137,7 @@ fun SpotifySettingsContent(onOpenHowTo: (() -> Unit)? = null) {
     val service = AppModule.from(LocalContext.current).spotifyService
     val state by service.state.collectAsState()
     if (state.isConnected) ConnectedSections() else SetupSections(onOpenHowTo)
-    ImasErrorAlert(message = state.signInError, onDismiss = service::clearSignInError, title = "Spotify にログインできませんでした")
+    ImasErrorAlert(message = state.signInError, onDismiss = service::clearSignInError, title = L10n.Mypage.spotifySignInFailed.resolve())
 }
 
 @Composable
@@ -145,40 +147,40 @@ private fun ConnectedSections() {
     var confirmSignOut by remember { mutableStateOf(false) }
     ImasListSection("Spotify") {
         ImasRow(
-            title = state.accountName ?: "Spotify アカウント",
-            subtitle = "連携中",
+            title = state.accountName ?: L10n.Mypage.spotifyAccount.resolve(),
+            subtitle = L10n.Mypage.spotifyConnected.resolve(),
             leading = ImasRowLeading.Icon(Icons.Filled.Verified, tone = ImasIconTileTone.SOLID),
             titleRole = ImasTextRole.ROW_LABEL,
         )
         state.clientId?.let { ImasValueRow(key = "Client ID", value = masked(it), monospaced = true) }
     }
     PlaybackSection()
-    ImasListSection("できること") {
+    ImasListSection(L10n.Mypage.spotifyFeatures.resolve()) {
         ImasPointList(
             points = listOf(
-                ImasPoint(Icons.AutoMirrored.Filled.QueueMusic, "公演のメニューから、セトリを Spotify のプレイリストにできます。"),
-                ImasPoint(Icons.AutoMirrored.Filled.PlaylistAdd, "自分のプレイリストを Spotify に書き出せます。"),
-                ImasPoint(Icons.Filled.PlayArrow, "曲を Spotify でフル尺で鳴らし、歌詞を追いかけられます (Spotify Premium が要ります)。"),
-                ImasPoint(Icons.AutoMirrored.Filled.OpenInNew, "曲の画面のメニューから、その曲を Spotify で開けます。"),
+                ImasPoint(Icons.AutoMirrored.Filled.QueueMusic, L10n.Mypage.spotifyFeatureSetlistMenu.resolve()),
+                ImasPoint(Icons.AutoMirrored.Filled.PlaylistAdd, L10n.Mypage.spotifyFeatureExport.resolve()),
+                ImasPoint(Icons.Filled.PlayArrow, L10n.Mypage.spotifyFeaturePlay.resolve()),
+                ImasPoint(Icons.AutoMirrored.Filled.OpenInNew, L10n.Mypage.spotifyFeatureOpenMenu.resolve()),
             ),
             modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
         )
     }
-    ImasListSection(footer = "Spotify 側の許可も外すときは、Spotify のアカウント設定の「アプリ」から外します。") {
+    ImasListSection(footer = L10n.Mypage.spotifyDisconnectNote.resolve()) {
         ImasActionRow(
-            title = "連携を解除",
+            title = L10n.Mypage.spotifyDisconnect.resolve(),
             onClick = { confirmSignOut = true },
             icon = Icons.AutoMirrored.Filled.Logout,
             kind = ImasActionRowKind.DESTRUCTIVE,
         )
     }
     ImasChoiceDialog(
-        title = "Spotify との連携を解除しますか？",
+        title = L10n.Mypage.spotifyDisconnectTitle.resolve(),
         isPresented = confirmSignOut,
-        options = listOf("keep" to "解除する", "forget" to "Client ID も消して解除する"),
+        options = listOf("keep" to L10n.Mypage.spotifyDisconnectConfirm.resolve(), "forget" to L10n.Mypage.spotifyDisconnectForget.resolve()),
         onPick = { if (it == "keep") service.signOut() else service.forgetClientId() },
         onDismiss = { confirmSignOut = false },
-        dismissTitle = "やめる",
+        dismissTitle = L10n.Mypage.stop.resolve(),
     )
 }
 
@@ -192,11 +194,11 @@ private fun PlaybackSection() {
     if (state.canControlPlayback) {
         val options = remember { fullPlaybackOptions() }
         ImasListSection(
-            "フル再生",
-            footer = "Spotify で鳴らすときは、音は Spotify アプリから出ます。鳴らす前に一度 Spotify アプリを開いておいてください。",
+            L10n.Mypage.spotifyFullPlayback.resolve(),
+            footer = L10n.Mypage.spotifyFullPlaybackNote.resolve(),
         ) {
             ImasMenuRow(
-                title = "フル尺で鳴らす",
+                title = L10n.Mypage.spotifyFullPlaybackService.resolve(),
                 options = options.map { it.service },
                 selection = playback?.currentService() ?: state.fullPlaybackPreference ?: FullPlaybackService.SPOTIFY,
                 onSelect = service::setFullPlaybackPreference,
@@ -205,16 +207,16 @@ private fun PlaybackSection() {
             )
         }
     } else {
-        ImasListSection("フル再生") {
+        ImasListSection(L10n.Mypage.spotifyFullPlayback.resolve()) {
             ImasNotice(
                 kind = ImasNoticeKind.INFO,
-                title = "Spotify で鳴らすには、もう一度ログインが要ります",
-                message = "曲を鳴らす許可を足すためです。Client ID はそのまま使います。",
+                title = L10n.Mypage.spotifySignInAgainTitle.resolve(),
+                message = L10n.Mypage.spotifySignInAgainNote.resolve(),
                 modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
             )
             state.clientId?.let { clientId ->
                 ImasActionRow(
-                    title = "もう一度ログイン",
+                    title = L10n.Mypage.spotifySignInAgain.resolve(),
                     onClick = { service.startSignIn(context, clientId) },
                     icon = Icons.AutoMirrored.Filled.Login,
                     isLoading = state.isSigningIn,
@@ -236,13 +238,13 @@ private fun SetupSections(onOpenHowTo: (() -> Unit)?) {
     ImasListSection {
         ImasText(guide.lead, role = ImasTextRole.BODY, modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap))
     }
-    ImasListSection("Spotify のアプリを作る") {
+    ImasListSection(L10n.Mypage.spotifyCreateApp.resolve()) {
         ImasStepList(
             steps = guide.steps.mapIndexed { index, step ->
                 when (index) {
                     0 -> ImasStep(step.title, step.detail) {
                         ImasButton(
-                            title = "アプリを作る画面を開く",
+                            title = L10n.Mypage.spotifyOpenCreateApp.resolve(),
                             onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(guide.createAppUrl))) },
                             icon = Icons.Filled.Language,
                             role = ImasButtonRole.SECONDARY,
@@ -264,8 +266,8 @@ private fun SetupSections(onOpenHowTo: (() -> Unit)?) {
         )
         if (onOpenHowTo != null) {
             ImasNavRow(
-                title = "図つきの手順を見る",
-                subtitle = "Spotify の画面のどこを押すかを絵で案内します",
+                title = L10n.Mypage.spotifyHowTo.resolve(),
+                subtitle = L10n.Mypage.spotifyHowToNote.resolve(),
                 icon = Icons.Filled.Image,
                 onClick = onOpenHowTo,
             )
@@ -276,11 +278,11 @@ private fun SetupSections(onOpenHowTo: (() -> Unit)?) {
             title = "Client ID",
             text = clientIdInput,
             onTextChange = { clientIdInput = it },
-            prompt = "32 文字の英数字",
+            prompt = L10n.Mypage.spotifyClientIdPrompt.resolve(),
             error = check.problem,
         )
         ImasButton(
-            title = "Spotify にログイン",
+            title = L10n.Mypage.spotifySignIn.resolve(),
             onClick = { check.normalized?.let { service.startSignIn(context, it) } },
             modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
             icon = Icons.AutoMirrored.Filled.Login,
@@ -289,7 +291,7 @@ private fun SetupSections(onOpenHowTo: (() -> Unit)?) {
             enabled = check.normalized != null,
         )
     }
-    ImasListSection("うまくいかないとき") {
+    ImasListSection(L10n.Mypage.spotifyTrouble.resolve()) {
         Column(
             Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
             verticalArrangement = Arrangement.spacedBy(DS.Space.gap),

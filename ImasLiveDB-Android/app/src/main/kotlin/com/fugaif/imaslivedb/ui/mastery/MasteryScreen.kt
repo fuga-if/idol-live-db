@@ -18,6 +18,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.*
 import com.fugaif.imaslivedb.ui.designsystem.*
 import com.fugaif.imaslivedb.ui.theme.*
@@ -28,22 +31,22 @@ import uniffi.imas_core.MasteryGroup
 import uniffi.imas_core.MasteryGroupSort
 import uniffi.imas_core.MasteryProgressFilter
 
-private val AXIS_LABELS = listOf("CDシリーズ", "ユニット", "年代")
+private val AXIS_LABELS get() = listOf(L10n.Mastery.axisCdSeries.text(), L10n.Mastery.axisUnit.text(), L10n.Mastery.axisEra.text())
 private val AXES = listOf(MasteryAxis.SERIES, MasteryAxis.UNIT, MasteryAxis.YEAR)
 
 fun progressLabel(v: MasteryProgressFilter): String = when (v) {
-    MasteryProgressFilter.ALL -> "すべて"
-    MasteryProgressFilter.HEARD_BUT_UNSET -> "聴いたのに未設定"
-    MasteryProgressFilter.HAS_UNSET -> "未設定あり"
-    MasteryProgressFilter.UNTOUCHED -> "手つかず"
-    MasteryProgressFilter.COMPLETE -> "完了"
+    MasteryProgressFilter.ALL -> L10n.Mastery.progressAll.text()
+    MasteryProgressFilter.HEARD_BUT_UNSET -> L10n.Mastery.progressHeardUnset.text()
+    MasteryProgressFilter.HAS_UNSET -> L10n.Mastery.progressHasUnset.text()
+    MasteryProgressFilter.UNTOUCHED -> L10n.Mastery.progressUntouched.text()
+    MasteryProgressFilter.COMPLETE -> L10n.Mastery.progressComplete.text()
 }
 
 fun sortLabel(v: MasteryGroupSort): String = when (v) {
-    MasteryGroupSort.SONG_COUNT -> "曲数順"
-    MasteryGroupSort.PROGRESS_ASC -> "進み具合が低い順"
-    MasteryGroupSort.PROGRESS_DESC -> "進み具合が高い順"
-    MasteryGroupSort.NAME -> "名前順"
+    MasteryGroupSort.SONG_COUNT -> L10n.Mastery.sortSongCount.text()
+    MasteryGroupSort.PROGRESS_ASC -> L10n.Mastery.sortProgressAsc.text()
+    MasteryGroupSort.PROGRESS_DESC -> L10n.Mastery.sortProgressDesc.text()
+    MasteryGroupSort.NAME -> L10n.Mastery.sortName.text()
 }
 
 /**
@@ -86,11 +89,11 @@ fun MasteryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("習熟度", fontWeight = FontWeight.Bold) },
+                title = { Text(L10n.Mastery.title.resolve(), fontWeight = FontWeight.Bold) },
                 actions = {
                     ImasToolbarButton(
                         icon = Icons.Filled.FilterList,
-                        label = "フィルタ",
+                        label = L10n.Mastery.filterA11y.resolve(),
                         onClick = { showFilter = true },
                         tint = if (state.isFilterActive) DS.ink else DS.ink2
                     )
@@ -110,7 +113,7 @@ fun MasteryScreen(
                     // 向きしか区別できないので、段を選ぶのはシートに任せる。
                     MasterySwipeRow(
                         onStart = { bulkTarget = group },
-                        startLabel = "まとめて付ける",
+                        startLabel = L10n.Mastery.groupBulkSet.resolve(),
                         startColor = DS.fill,
                     ) {
                         GroupRow(group, state,
@@ -123,8 +126,8 @@ fun MasteryScreen(
                 }
                 if (state.groups.isEmpty()) {
                     item {
-                        ImasEmptyState(Icons.Filled.FilterList, "該当するグループがありません",
-                                       "絞り込みを緩めてください。")
+                        ImasEmptyState(Icons.Filled.FilterList, L10n.Mastery.emptyTitle.resolve(),
+                                       L10n.Mastery.emptyMessage.resolve())
                     }
                 }
                 item { Spacer(Modifier.height(DS.sp7)) }
@@ -162,9 +165,9 @@ private fun UnsetBulkSheet(group: MasteryGroup, scale: MasteryScale,
             ImasText(group.label, ImasTextRole.CARD_TITLE, maxLines = 2)
             Spacer(Modifier.height(DS.sp4))
             if (unset == 0) {
-                ImasText("全部に段階が付いています", ImasTextRole.ROW_SUBTITLE)
+                ImasText(L10n.Mastery.allSet.resolve(), ImasTextRole.ROW_SUBTITLE)
             } else {
-                ImasText("未設定の $unset 曲だけ", ImasTextRole.META)
+                ImasText(L10n.Mastery.groupBulkUnset(count = unset).resolve(), ImasTextRole.META)
                 Spacer(Modifier.height(DS.sp2))
                 for (i in scale.steps.toInt() downTo 1) {
                     val level = i.toUByte()
@@ -187,7 +190,7 @@ private fun UnsetBulkSheet(group: MasteryGroup, scale: MasteryScale,
 private fun SummarySection(state: MasteryUiState) {
     val s = state.summary
     Column {
-        ImasSectionHeader("あなたの習熟度", tight = true)
+        ImasSectionHeader(L10n.Mastery.summary.resolve(), tight = true)
         ImasCard(modifier = Modifier.padding(horizontal = DS.sp5)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -195,9 +198,9 @@ private fun SummarySection(state: MasteryUiState) {
             ) {
                 ImasProgressRing(s.percent.toInt() / 100.0)
                 Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-                    ImasMetric("${s.setCount}", unit = "/ ${s.total}曲", size = ImasNumeralSize.LARGE, emphasized = true)
-                    ImasText("段階を付けた曲", ImasTextRole.NOTE)
-                    ImasText("${state.scale.label(state.scale.steps)} ${s.doneCount} 曲", ImasTextRole.EYEBROW, color = DS.ink3)
+                    ImasMetric("${s.setCount}", unit = L10n.Mastery.ofTotalPlain(n = s.total.toInt()).resolve(), size = ImasNumeralSize.LARGE, emphasized = true)
+                    ImasText(L10n.Mastery.setSongs.resolve(), ImasTextRole.NOTE)
+                    ImasText(L10n.Mastery.levelCountPlain(level = state.scale.label(state.scale.steps), n = s.doneCount.toInt()).resolve(), ImasTextRole.EYEBROW, color = DS.ink3)
                 }
             }
         }
@@ -221,12 +224,12 @@ private fun SummarySection(state: MasteryUiState) {
 @Composable
 private fun GroupHeader(state: MasteryUiState, vm: MasteryViewModel) {
     Column {
-        ImasSectionHeader("グループ別", count = "${state.groups.size} 件", tight = true)
+        ImasSectionHeader(L10n.Mastery.groups.resolve(), count = L10n.Mastery.groupsCountPlain(n = state.groups.size).resolve(), tight = true)
 
         // ブランドは**常に見える位置**に置く。この一覧はブランドで絞らないと
         // 群が数百件並んで用を成さないので、シートの中に畳んではいけない。
         ImasChipRow {
-            ImasFilterChip("全て", state.brandIds.isEmpty(), { vm.clearBrands() })
+            ImasFilterChip(L10n.Mastery.filterAllBrands.resolve(), state.brandIds.isEmpty(), { vm.clearBrands() })
             state.brands.forEach { b ->
                 ImasFilterChip(b.shortName, state.brandIds.contains(b.id),
                                { vm.toggleBrand(b.id) }, brand = b.id)
@@ -239,7 +242,7 @@ private fun GroupHeader(state: MasteryUiState, vm: MasteryViewModel) {
         Spacer(Modifier.height(DS.sp3))
 
         NameFilterField(
-            prompt = "${AXIS_LABELS[AXES.indexOf(state.axis)]}名で絞り込み",
+            prompt = L10n.Mastery.nameFilter(axis = AXIS_LABELS[AXES.indexOf(state.axis)]).resolve(),
             value = state.nameFilter,
             onValueChange = vm::setNameFilter
         )
@@ -273,13 +276,13 @@ private fun GroupRow(g: MasteryGroup, state: MasteryUiState,
 
 private fun subtitle(g: MasteryGroup, state: MasteryUiState): String {
     val parts = mutableListOf<String>()
-    if (g.discCount > 1u) parts += "${g.discCount}枚"
-    parts += "${g.total}曲"
+    if (g.discCount > 1u) parts += L10n.Mastery.discCount(count = g.discCount.toInt()).text()
+    parts += L10n.Mastery.songCount(count = g.total.toInt()).text()
     val unset = g.levels.count { it.toInt() == 0 }
-    if (unset > 0) parts += "未設定 $unset"
+    if (unset > 0) parts += L10n.Mastery.unsetCount(count = unset).text()
     // 「聴いたのにまだ未設定」は覚える優先度が高いので、そこだけ名指しで出す。
-    if (g.heardButUnsetCount > 0u) parts += "聴いたのに未設定 ${g.heardButUnsetCount}"
-    else if (g.collectedCount > 0u) parts += "聴いた ${g.collectedCount}"
+    if (g.heardButUnsetCount > 0u) parts += L10n.Mastery.heardUnsetCount(count = g.heardButUnsetCount.toInt()).text()
+    else if (g.collectedCount > 0u) parts += L10n.Mastery.heardCount(count = g.collectedCount.toInt()).text()
     if (g.doneCount > 0u) parts += "${state.scale.label(state.scale.steps)} ${g.doneCount}"
     return parts.joinToString(" ・ ")
 }
@@ -297,7 +300,7 @@ private fun MasteryFilterSheet(state: MasteryUiState, vm: MasteryViewModel, onDi
             Spacer(Modifier.height(DS.sp4))
 
             Column(Modifier.padding(horizontal = DS.sp5)) {
-                ImasText("進み具合", ImasTextRole.SECTION_LABEL)
+                ImasText(L10n.Mastery.progress.resolve(), ImasTextRole.SECTION_LABEL)
                 Spacer(Modifier.height(DS.sp2))
             }
             ImasChipRow {
@@ -310,7 +313,7 @@ private fun MasteryFilterSheet(state: MasteryUiState, vm: MasteryViewModel, onDi
             Spacer(Modifier.height(DS.sp5))
 
             Column(Modifier.padding(horizontal = DS.sp5)) {
-                ImasText("並び", ImasTextRole.SECTION_LABEL)
+                ImasText(L10n.Mastery.sort.resolve(), ImasTextRole.SECTION_LABEL)
                 Spacer(Modifier.height(DS.sp2))
             }
             ImasChipRow {

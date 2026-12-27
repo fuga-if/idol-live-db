@@ -14,6 +14,8 @@ import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
 import uniffi.imas_core.pollSubjectQueryKey
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -111,7 +113,7 @@ data class PollsUiState(
                 kind != null && category != null -> "$kind · $category"
                 kind != null -> kind
                 category != null -> category
-                else -> "すべて"
+                else -> L10n.Polls.listFilterAll.text()
             }
         }
 
@@ -313,7 +315,7 @@ class PollsViewModel internal constructor(
             val stillCurrent = { _uiState.value.showActive }
             if (polls == null) {
                 // 取得失敗。表示中の一覧はそのまま残す (一度の通信エラーで全消えにしない)。
-                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = "通信エラー")
+                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = L10n.Polls.errorNetwork.text())
                 return@launch
             }
             val cards = polls.map { buildCard(it) }
@@ -350,7 +352,7 @@ class PollsViewModel internal constructor(
             }
             val stillCurrent = { _uiState.value.showActive }
             if (polls == null) {
-                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoadingMore = false, loadError = "通信エラー")
+                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoadingMore = false, loadError = L10n.Polls.errorNetwork.text())
                 return@launch
             }
             // 読んでいる間に締切や新規作成で並びがずれると同じお題が重なるので、ID で重複を除く。
@@ -377,7 +379,7 @@ class PollsViewModel internal constructor(
             val stillCurrent = { !_uiState.value.showActive }
             val months = runCatching { api.pollMonths() }.getOrNull()
             if (months == null) {
-                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = "通信エラー")
+                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = L10n.Polls.errorNetwork.text())
                 return@launch
             }
             // 既に読んだ月数 (最低 1) ぶんを読み直す (詳細から戻ったときにさかのぼった月を畳まないため)。
@@ -387,7 +389,7 @@ class PollsViewModel internal constructor(
             for (month in months.take(keepCount)) {
                 val polls = runCatching { api.pastPolls(month.month, sort, category) }.getOrNull()
                 if (polls == null) {
-                    if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = "通信エラー")
+                    if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = L10n.Polls.errorNetwork.text())
                     return@launch
                 }
                 sections.add(PollMonthSection(month, polls.map { buildCard(it) }))
@@ -426,7 +428,7 @@ class PollsViewModel internal constructor(
             }
             val stillCurrent = { !_uiState.value.showActive }
             if (polls == null) {
-                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoadingMore = false, loadError = "通信エラー")
+                if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoadingMore = false, loadError = L10n.Polls.errorNetwork.text())
                 return@launch
             }
             val newSections = sections + PollMonthSection(month, polls.map { buildCard(it) })

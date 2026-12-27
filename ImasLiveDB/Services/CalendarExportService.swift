@@ -136,8 +136,8 @@ final class CalendarExportService: Sendable {
 
     private func buildNotes(show: Show, event: Event) -> String {
         var parts: [String] = []
-        if let venue = show.venue, !venue.isEmpty { parts.append("会場: \(venue)") }
-        if let city = show.venueCity, !city.isEmpty { parts.append("都市: \(city)") }
+        if let venue = show.venue, !venue.isEmpty { parts.append(String(localized: L10n.Models.calendarNoteVenue(venue: venue))) }
+        if let city = show.venueCity, !city.isEmpty { parts.append(String(localized: L10n.Models.calendarNoteCity(city: city))) }
         return parts.joined(separator: "\n")
     }
 
@@ -193,9 +193,9 @@ enum CalendarExportError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .noDefaultCalendar:
-            return "デフォルトカレンダーが見つかりませんでした。設定でカレンダーへのアクセスを許可してください。"
+            return String(localized: L10n.Errors.calendarNoDefault)
         case .invalidDate(let str):
-            return "日付の解析に失敗しました: \(str)"
+            return String(localized: L10n.Errors.calendarInvalidDate(date: str))
         }
     }
 }

@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.AppleMusicState
 import uniffi.imas_core.FullPlaybackNeed
 import com.fugaif.imaslivedb.player.RoutedLyricsPlayback
@@ -44,28 +46,28 @@ fun AppleMusicSignInNotice(state: AppleMusicState, onSignIn: () -> Unit, modifie
                 message = appleMusicUnavailableNotice(spotify.isConnected),
                 modifier = modifier,
                 icon = Icons.Filled.MusicNote,
-                actionTitle = if (relogin) "Spotify にもう一度ログイン" else null,
+                actionTitle = if (relogin) L10n.Songs.playerSpotifySignInAgain.resolve() else null,
                 actionIcon = if (relogin) Icons.AutoMirrored.Filled.Login else null,
                 onAction = if (relogin && clientId != null) { { spotifyService.startSignIn(context, clientId) } } else null,
             )
         }
         AppleMusicState.SIGNED_OUT -> ImasNotice(
             kind = ImasNoticeKind.INFO,
-            title = "Apple Music にサインイン",
-            message = "サインインすると、曲をフル尺で鳴らして歌詞を追いかけられます。",
+            title = L10n.Songs.playerAppleSignInTitle.resolve(),
+            message = L10n.Songs.playerAppleSignInMessage.resolve(),
             modifier = modifier,
             icon = Icons.Filled.MusicNote,
-            actionTitle = "サインイン",
+            actionTitle = L10n.Songs.playerAppleSignIn.resolve(),
             actionIcon = Icons.AutoMirrored.Filled.OpenInNew,
             onAction = onSignIn,
         )
         AppleMusicState.SIGNING_IN -> ImasNotice(
             kind = ImasNoticeKind.INFO,
-            title = "ブラウザでサインインしています",
-            message = "サインインを終えてアプリに戻ると、再生が始まります。",
+            title = L10n.Songs.playerAppleSigningInTitle.resolve(),
+            message = L10n.Songs.playerAppleSigningInMessage.resolve(),
             modifier = modifier,
             icon = Icons.Filled.MusicNote,
-            actionTitle = "もう一度開く",
+            actionTitle = L10n.Songs.playerAppleReopen.resolve(),
             actionIcon = Icons.AutoMirrored.Filled.OpenInNew,
             onAction = onSignIn,
         )

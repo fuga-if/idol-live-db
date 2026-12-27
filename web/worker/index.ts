@@ -20,12 +20,16 @@ import {
   fetchCards,
   listPage as pollListPage,
   matchPoll,
+  matchPollImage,
   matchSegments,
   parseCardsQuery,
   pollPage,
+  pollShare,
+  shareCardKeys,
   type Card,
   type CardCache,
   type PollComments,
+  type PollBrand,
   type PollDetail,
   type PollRoute,
   type PollRow,
@@ -429,11 +433,14 @@ function unavailable(env: Env): Promise<Response> {
 async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   if (url.pathname === "/polls/cards.json") return pollCardsJson(url, env, ctx);
+  const img = matchPollImage(url.pathname);
+  if (img) return pollImage(img.id, img.kind, url, env, ctx);
   const seg = matchSegments(url.pathname);
   if (seg) return pollSegmentsJson(seg, url, env, ctx);
   const route = matchPoll(url.pathname, url.searchParams);
   if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
   if (!route) return notFound(env, 404);
+  if (route.kind === "jump") return Response.redirect(`${url.origin}/polls/${route.id}/`, 302);
   const cache = (caches as unknown as CacheStorage).default;
   // 一覧は ?status=past だけを鍵に入れる (ほかのクエリで鍵を増やさない)。
   const keyUrl = route.kind === "list" ? `${url.origin}/polls/${route.past ? "?status=past" : ""}` : `${url.origin}${url.pathname}`;
@@ -483,6 +490,61 @@ async function createDays(env: Env): Promise<number[] | undefined> {
     return Array.isArray(days) && days.every((d) => Number.isInteger(d)) ? (days as number[]) : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * お題の共有画像。/polls/<id>/og.png はリンクのカード (ページの og:image)、/polls/<id>/share.png は
+ * アプリのシェアが投稿に付ける縦長 (poll-og.ts)。票が動くので短く置く: カードは版 (1 時間ごと) 付きなら
+ * 1 時間、縦長はアプリが開くたびに今の票を出したいので 1 分。組めなかったら (書体が読めない等)
+ * カードはサイト共通の画像へ回し、縦長は 503 (アプリは本文だけでシェアする)。
+ */
+async function pollImage(id: string, kind: "card" | "post", url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = (caches as unknown as CacheStorage).default;
+  const v = url.searchParams.get("v");
+  const versioned = kind === "card" && !!v && /^\d{1,12}$/.test(v);
+  const file = kind === "card" ? "og.png" : "share.png";
+  const key = new Request(`${url.origin}/polls/${id}/${file}${versioned ? `?v=${v}` : ""}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const fail = () => (kind === "card" ? Response.redirect(`${url.origin}/og/default.png`, 302) : new Response("Unavailable", { status: 503, headers: { "Cache-Control": "no-store" } }));
+  let r: PollDetail | number;
+  try {
+    r = await api<PollDetail>(env, `/polls/${encodeURIComponent(id)}?kinds=v2`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") {
+    if (r === 404) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+    return fail();
+  }
+  let png: Uint8Array;
+  try {
+    const read = (path: string) => env.API.fetch(`${API}${path}`);
+    const [cards, brands] = await Promise.all([fetchCards(read, shareCardKeys(r)), pollBrands(env)]);
+    const { renderPollImage } = await import("./og-render");
+    png = await renderPollImage(pollShare(r, cards, brands, Date.now()), kind, env.ASSETS, SITE_ORIGIN);
+  } catch {
+    return fail();
+  }
+  const res = new Response(png as Uint8Array<ArrayBuffer>, {
+    headers: {
+      "Content-Type": "image/png",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": `public, max-age=${kind === "post" ? 60 : versioned ? 3600 : 300}`,
+    },
+  });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** ブランドの短い名前と色 (imas-core が出す /poll-pick/brands.json)。読めなければ空 (帯はスタンプの赤、名前なし)。 */
+async function pollBrands(env: Env): Promise<PollBrand[]> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/poll-pick/brands.json`));
+    return res.ok ? (((await res.json()) as { brands?: PollBrand[] }).brands ?? []) : [];
+  } catch {
+    return [];
   }
 }
 

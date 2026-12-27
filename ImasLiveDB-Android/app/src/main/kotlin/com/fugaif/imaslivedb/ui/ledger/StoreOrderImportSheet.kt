@@ -48,6 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.model.Expense
 import com.fugaif.imaslivedb.data.repository.LedgerShowOption
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormTextArea
 import com.fugaif.imaslivedb.ui.designsystem.ImasMetric
@@ -128,7 +131,7 @@ fun StoreOrderImportSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(Modifier.padding(horizontal = DS.Space.screen).padding(bottom = DS.Space.section)) {
-            Text("アソビストアの明細", style = ImasType.heading(17.sp, FontWeight.Bold), color = DS.ink)
+            Text(L10n.Ledger.storeTitle.resolve(), style = ImasType.heading(17.sp, FontWeight.Bold), color = DS.ink)
             Spacer(Modifier.height(DS.Space.card))
 
             if (drafts.isEmpty()) {
@@ -137,7 +140,7 @@ fun StoreOrderImportSheet(
                     verticalArrangement = Arrangement.spacedBy(DS.Space.header)
                 ) {
                     GuideCard()
-                    ImasNote("「購入完了のご連絡」メールの本文を貼っても読めます。メールなら品名まで入ります。")
+                    ImasNote(L10n.Ledger.storeMailNote.resolve())
                     ImasFormCard {
                         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                             // 下の貼り付け欄は欄の部品が自分で余白を持つので、ボタンだけ寄せる。
@@ -147,22 +150,22 @@ fun StoreOrderImportSheet(
                             ) {
                                 Icon(Icons.Filled.ContentPaste, contentDescription = null)
                                 Spacer(Modifier.width(DS.Space.gapTight))
-                                Text("ペースト")
+                                Text(L10n.Ledger.storePasteButton.resolve())
                             }
                             ImasFormTextArea(
-                                label = "貼り付け",
+                                label = L10n.Ledger.storePaste.resolve(),
                                 imprint = "PASTE",
                                 text = text,
                                 onTextChange = { parse(it) },
-                                prompt = "または、ここに直接貼り付け"
+                                prompt = L10n.Ledger.storePastePrompt.resolve()
                             )
                         }
                     }
                     Text(
                         if (text.isNotEmpty()) {
-                            "注文を読み取れませんでした。購入履歴は表の見出しの行から、メールは「【注文番号】」から「【お買上金額】」までが入るように貼ってください。"
+                            L10n.Ledger.storeParseFailed.resolve()
                         } else {
-                            "送料やポイントの値引きも含めて、実際に払った額で記録します。チケット代は公演の参加から記録するので、チケットは最初から外してあります。"
+                            L10n.Ledger.storeAmountNote.resolve()
                         },
                         style = ImasTextRole.NOTE.style,
                         color = if (text.isNotEmpty()) DS.danger else ImasTextRole.NOTE.color
@@ -181,7 +184,7 @@ fun StoreOrderImportSheet(
                         }
                     }
                     item {
-                        TextButton(onClick = { text = ""; drafts.clear() }) { Text("別の明細を貼り直す") }
+                        TextButton(onClick = { text = ""; drafts.clear() }) { Text(L10n.Ledger.storeReset.resolve()) }
                     }
                 }
             }
@@ -190,7 +193,7 @@ fun StoreOrderImportSheet(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (planned.isNotEmpty()) {
                     Column(Modifier.weight(1f)) {
-                        Text("記録する額", style = ImasTextRole.META.style, color = ImasTextRole.META.color)
+                        Text(L10n.Ledger.storeTotal.resolve(), style = ImasTextRole.META.style, color = ImasTextRole.META.color)
                         Text(
                             formatYen(planned.sumOf { it.amount }),
                             style = ImasType.heading(17.sp, FontWeight.Bold),
@@ -200,7 +203,7 @@ fun StoreOrderImportSheet(
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss) { Text("キャンセル") }
+                TextButton(onClick = onDismiss) { Text(L10n.Common.actionCancel.resolve()) }
                 Spacer(Modifier.width(DS.Space.gap))
                 Button(
                     onClick = {
@@ -210,7 +213,7 @@ fun StoreOrderImportSheet(
                         })
                     },
                     enabled = planned.isNotEmpty() && !saving
-                ) { Text(if (planned.isEmpty()) "記録" else "${planned.size}件を記録") }
+                ) { Text(if (planned.isEmpty()) L10n.Ledger.record.resolve() else L10n.Ledger.recordCount(count = planned.size).resolve()) }
             }
         }
     }
@@ -233,21 +236,21 @@ private fun GuideCard() {
     val uriHandler = LocalUriHandler.current
     ImasFormCard {
         Column(Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowV), verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
-            Text("取り込み方", style = ImasTextRole.SECTION_LABEL.style, color = ImasTextRole.SECTION_LABEL.color)
+            Text(L10n.Ledger.storeGuide.resolve(), style = ImasTextRole.SECTION_LABEL.style, color = ImasTextRole.SECTION_LABEL.color)
             ImasStepList(
                 steps = listOf(
                     ImasStep(
-                        title = "アソビストアの購入履歴を開く",
+                        title = L10n.Ledger.storeStepOpen.resolve(),
                         media = {
                             OutlinedButton(onClick = { uriHandler.openUri(asobiOrderHistoryUrl()) }) {
                                 Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
                                 Spacer(Modifier.width(DS.Space.gapTight))
-                                Text("購入履歴を開く")
+                                Text(L10n.Ledger.storeOpenHistory.resolve())
                             }
                         }
                     ),
-                    ImasStep(title = "「購入履歴一覧」の表を、見出しから最後の行まで選んでコピーする"),
-                    ImasStep(title = "下の「ペースト」を押す")
+                    ImasStep(title = L10n.Ledger.storeStepCopy.resolve()),
+                    ImasStep(title = L10n.Ledger.storeStepPaste.resolve())
                 )
             )
         }
@@ -278,10 +281,10 @@ private fun OrderCard(
                             color = DS.ink
                         )
                         if (order.alreadyRecorded) {
-                            Text("この注文は記録済みです", style = ImasTextRole.NOTE.style, color = DS.danger)
+                            Text(L10n.Ledger.storeAlreadyRecorded.resolve(), style = ImasTextRole.NOTE.style, color = DS.danger)
                         }
                         if (order.hasUnreadItems) {
-                            Text("読み取れなかった品目があります。額は合計に含めています", style = ImasTextRole.NOTE.style, color = DS.danger)
+                            Text(L10n.Ledger.storeUnreadItems.resolve(), style = ImasTextRole.NOTE.style, color = DS.danger)
                         }
                     }
                     ImasSwitch(checked = draft.include, onCheckedChange = { onChange(draft.copy(include = it)) })
@@ -300,7 +303,7 @@ private fun OrderCard(
             }
         }
         if (order.orderNumber.isNotEmpty()) {
-            ImasNote("注文番号 ${order.orderNumber}")
+            ImasNote(L10n.Ledger.storeOrderNumber(number = order.orderNumber).resolve())
         }
     }
 }
@@ -316,10 +319,10 @@ private fun ItemRow(item: StoreOrderItem, onChange: (StoreOrderItem) -> Unit) {
     ) {
         Box(
             Modifier
-                .clickable(onClickLabel = if (item.included) "記録から外す" else "記録に含める") {
+                .clickable(onClickLabel = if (item.included) L10n.Ledger.storeExcludeA11y.resolve() else L10n.Ledger.storeIncludeA11y.resolve()) {
                     onChange(item.copy(included = !item.included))
                 }
-                .semantics { contentDescription = if (item.included) "記録から外す" else "記録に含める" }
+                .semantics { contentDescription = if (item.included) L10n.Ledger.storeExcludeA11y.text() else L10n.Ledger.storeIncludeA11y.text() }
         ) {
             ImasSelectionMark(isSelected = item.included)
         }
@@ -340,7 +343,7 @@ private fun ItemRow(item: StoreOrderItem, onChange: (StoreOrderItem) -> Unit) {
                     Text(expenseCategoryLabel(item.category), style = ImasTextRole.VALUE.style, color = DS.ink2)
                     Icon(
                         Icons.Filled.UnfoldMore,
-                        contentDescription = "費目: ${expenseCategoryLabel(item.category)}",
+                        contentDescription = L10n.Ledger.storeCategoryA11y(category = expenseCategoryLabel(item.category)).resolve(),
                         tint = DS.ink3
                     )
                 }
@@ -354,7 +357,7 @@ private fun ItemRow(item: StoreOrderItem, onChange: (StoreOrderItem) -> Unit) {
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (item.quantity > 1u) "${item.quantity}点 ${formatYen(item.subtotal)}" else formatYen(item.subtotal),
+                    if (item.quantity > 1u) L10n.Ledger.storeQuantityAmount(quantity = item.quantity.toInt(), amount = formatYen(item.subtotal)).resolve() else formatYen(item.subtotal),
                     style = ImasType.text(13.sp, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
                     color = if (item.included) DS.ink else DS.ink3,
                     textDecoration = if (item.included && item.recordedQuantity >= item.quantity) null else TextDecoration.LineThrough
@@ -379,7 +382,7 @@ private fun QuantityRow(item: StoreOrderItem, onChange: (StoreOrderItem) -> Unit
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("記録する数", style = ImasTextRole.VALUE.style, color = DS.ink2)
+        Text(L10n.Ledger.storeRecordQuantity.resolve(), style = ImasTextRole.VALUE.style, color = DS.ink2)
         Spacer(Modifier.weight(1f))
         if (item.recordedQuantity < item.quantity) {
             Text(
@@ -388,9 +391,9 @@ private fun QuantityRow(item: StoreOrderItem, onChange: (StoreOrderItem) -> Unit
                 color = DS.ink
             )
         }
-        ImasMetric("${item.recordedQuantity}", unit = "点", size = ImasNumeralSize.MEDIUM, emphasized = true)
+        ImasMetric("${item.recordedQuantity}", unit = L10n.Ledger.storeQuantityUnit.resolve(), size = ImasNumeralSize.MEDIUM, emphasized = true)
         ImasStepper(
-            label = "記録する数",
+            label = L10n.Ledger.storeRecordQuantity.resolve(),
             value = item.recordedQuantity.toInt(),
             onValueChange = { onChange(item.copy(recordedQuantity = it.toUInt())) },
             range = 1..item.quantity.toInt()
@@ -404,14 +407,14 @@ private fun AdjustmentRow(order: StoreOrder) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
             Text(
                 when {
-                    order.hasUnreadItems -> "その他の品目・送料など"
-                    order.adjustment > 0 -> "送料・手数料"
-                    else -> "ポイント・値引き"
+                    order.hasUnreadItems -> L10n.Ledger.storeAdjustmentUnread.resolve()
+                    order.adjustment > 0 -> L10n.Ledger.storeAdjustmentFee.resolve()
+                    else -> L10n.Ledger.storeAdjustmentDiscount.resolve()
                 },
                 style = ImasType.text(13.sp),
                 color = DS.ink
             )
-            Text("一番多い費目に含めて記録します", style = ImasTextRole.META.style, color = ImasTextRole.META.color)
+            Text(L10n.Ledger.storeAdjustmentNote.resolve(), style = ImasTextRole.META.style, color = ImasTextRole.META.color)
         }
         Text(
             (if (order.adjustment > 0) "+" else "") + formatYen(order.adjustment),
@@ -430,7 +433,7 @@ private fun ShowRow(showLabel: String?, onPickShow: () -> Unit) {
     ) {
         Icon(Icons.Filled.Mic, contentDescription = null, tint = DS.ink3)
         Text(
-            showLabel ?: "公演に紐づけない",
+            showLabel ?: L10n.Ledger.showNone.resolve(),
             style = ImasType.text(13.sp),
             color = if (showLabel == null) DS.ink2 else DS.ink,
             maxLines = 2,
@@ -442,5 +445,5 @@ private fun ShowRow(showLabel: String?, onPickShow: () -> Unit) {
 
 private fun longDate(date: String): String {
     val parts = date.split("-").mapNotNull { it.toIntOrNull() }
-    return if (parts.size == 3) "${parts[0]}年${parts[1]}月${parts[2]}日" else date
+    return if (parts.size == 3) L10n.Ledger.storeDate(year = parts[0].toString(), month = parts[1], day = parts[2]).text() else date
 }

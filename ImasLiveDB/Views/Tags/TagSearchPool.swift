@@ -70,8 +70,8 @@ enum TagListLayout: CaseIterable, Hashable {
 
     var label: String {
         switch self {
-        case .flat: "一覧"
-        case .byCategory: "カテゴリ別"
+        case .flat: String(localized: L10n.Tags.listLayoutFlat)
+        case .byCategory: String(localized: L10n.Tags.listLayoutCategory)
         }
     }
 }

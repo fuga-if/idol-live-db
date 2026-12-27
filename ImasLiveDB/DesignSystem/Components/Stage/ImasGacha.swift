@@ -159,9 +159,9 @@ struct ImasGachaPointPanel: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("P POINT · \(dateLabel)").font(QS.mono(10.5)).tracking(1.5).foregroundStyle(QS.dim)
             HStack(alignment: .top, spacing: 8) {
-                cell("持っている", value: balance.map { "\($0)" }, unit: "pt")
-                cell("今日", value: today.map { "\($0)" }, unit: "/\(dailyCap)")
-                cell("称号", value: titleCount.map { "\($0)" }, unit: nil)
+                cell(String(localized: L10n.Design.gachaBalance), value: balance.map { "\($0)" }, unit: "pt")
+                cell(String(localized: L10n.Design.gachaToday), value: today.map { "\($0)" }, unit: "/\(dailyCap)")
+                cell(String(localized: L10n.Design.gachaTitles), value: titleCount.map { "\($0)" }, unit: nil)
             }
         }
         .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 16)
@@ -215,7 +215,7 @@ struct ImasGachaDrawButtons: View {
     }
 
     private func title(_ b: GachaDrawButton) -> String {
-        again ? (b.count == 1 ? "もう1回" : "もう\(b.count)回") : b.title
+        again ? (b.count == 1 ? String(localized: L10n.Design.gachaAgain) : String(localized: L10n.Design.gachaAgainCount(count: Int(b.count)))) : b.title
     }
 
     private func label(_ b: GachaDrawButton, filled: Bool) -> some View {
@@ -264,7 +264,7 @@ struct ImasGachaPreviewBar: View {
         HStack(spacing: 10) {
             ImasGachaEqualizer(isPlaying: isPlaying)
             Text(title).font(QS.text(14, weight: .bold)).lineLimit(1)
-            Text("試聴").font(QS.text(12)).foregroundStyle(QS.paperSub)
+            Text(String(localized: L10n.Design.previewLabel)).font(QS.text(12)).foregroundStyle(QS.paperSub)
             Spacer(minLength: 0)
             Button(action: onToggle) {
                 Image(systemName: isPlaying ? "stop.fill" : "play.fill")
@@ -276,7 +276,7 @@ struct ImasGachaPreviewBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isPlaying ? "試聴を止める" : "試聴する")
+            .accessibilityLabel(isPlaying ? String(localized: L10n.Design.previewStopA11y) : String(localized: L10n.Design.previewPlayA11y))
         }
         .foregroundStyle(QS.paperInk)
         .padding(.leading, 12).padding(.trailing, 2)
@@ -312,7 +312,7 @@ struct ImasGachaResultTicket<Preview: View>: View {
     let model: ImasGachaTicketModel
     /// 試聴の帯 (無ければ EmptyView)。
     @ViewBuilder var preview: () -> Preview
-    var wearLabel: String = "名刺に付ける"
+    var wearLabel: String = String(localized: L10n.Design.gachaWear)
     let onWear: (() -> Void)?
 
     var body: some View {
@@ -432,7 +432,7 @@ struct ImasGachaTitleGroupCard: View {
                             .foregroundStyle(p.ink).lineLimit(1)
                         Spacer(minLength: 4)
                         if row.isWorn {
-                            Text("名刺").font(QS.text(11, weight: .bold)).foregroundStyle(QS.paper)
+                            Text(String(localized: L10n.Design.gachaWorn)).font(QS.text(11, weight: .bold)).foregroundStyle(QS.paper)
                                 .padding(.horizontal, 6).padding(.vertical, 1)
                                 .background(QS.paperInk, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                         }
@@ -444,7 +444,9 @@ struct ImasGachaTitleGroupCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(row.title) \(gachaRarityLabel(rarity: row.rarity))\(row.isWorn ? " 名刺に付けている" : "")")
+                .accessibilityLabel(row.isWorn
+                    ? String(localized: L10n.Design.gachaWornRowA11y(title: row.title, rarity: gachaRarityLabel(rarity: row.rarity)))
+                    : "\(row.title) \(gachaRarityLabel(rarity: row.rarity))")
             }
             Spacer().frame(height: 6)
         }
@@ -724,7 +726,7 @@ struct ImasGachaPillars: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(onTap == nil || p.flipped)
-                    .accessibilityLabel("\(i + 1)枚目をめくる")
+                    .accessibilityLabel(String(localized: L10n.Design.gachaFlipA11y(number: i + 1)))
                 }
             }
             .frame(width: total, height: h)

@@ -35,6 +35,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Idol
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasCallPairHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasCallPairRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -72,10 +74,10 @@ fun IdolCallListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("${idol?.name ?: ""}の呼び方", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(L10n.Idols.callsScreenTitle(name = idol?.name ?: "").resolve(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -87,28 +89,28 @@ fun IdolCallListScreen(
                 verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
             ) {
                 ImasSearchField(
-                    prompt = "名前・呼び方で探す",
+                    prompt = L10n.Idols.callsSearchPrompt.resolve(),
                     text = state.query,
                     onTextChange = viewModel::setQuery,
                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                 )
                 ImasSegmented(
-                    labels = listOf("両方", "${selfLabel}が呼ぶ", "${selfLabel}を呼ぶ"),
+                    labels = listOf(L10n.Idols.callsBoth.resolve(), L10n.Idols.callsOutgoing(name = selfLabel).resolve(), L10n.Idols.callsIncoming(name = selfLabel).resolve()),
                     selection = directionIndex(state.direction),
                     onSelect = { viewModel.setDirection(directionFor(it)) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen)
                 )
                 ImasCallPairHeader(
-                    outgoingTitle = "$selfLabel → 相手",
-                    incomingTitle = "相手 → $selfLabel",
+                    outgoingTitle = L10n.Idols.callsOutgoingHeader(name = selfLabel).resolve(),
+                    incomingTitle = L10n.Idols.callsIncomingHeader(name = selfLabel).resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen - DS.Space.gapLoose)
                 )
             }
             if (state.hasLoaded && state.groups.isEmpty()) {
                 ImasEmptyState(
                     icon = Icons.AutoMirrored.Filled.Chat,
-                    title = if (state.query.isEmpty()) "呼び方がありません" else "見つかりません",
-                    message = if (state.query.isEmpty()) "この向きの呼び方はまだ登録されていません。" else "名前・読み・呼び方を変えてみてください。"
+                    title = if (state.query.isEmpty()) L10n.Idols.callsEmptyTitle.resolve() else L10n.Idols.callsSearchEmptyTitle.resolve(),
+                    message = if (state.query.isEmpty()) L10n.Idols.callsEmptyMessage.resolve() else L10n.Idols.callsSearchEmptyMessage.resolve()
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
@@ -129,7 +131,7 @@ fun IdolCallListScreen(
             }
             if (state.groups.isNotEmpty()) {
                 ImasNote(
-                    "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。",
+                    L10n.Idols.callsCredit.resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
                 )
             }
@@ -159,13 +161,13 @@ private fun CallRow(pair: IdolCallPair, other: Idol?, self: Idol?, onNavigateToI
         )
         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
             DropdownMenuItem(
-                text = { Text("呼び方をコピー") },
+                text = { Text(L10n.Idols.callsCopy.resolve()) },
                 leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
                 onClick = { clipboard.setText(AnnotatedString(pair.copyText)); showMenu = false }
             )
             if (other != null) {
                 DropdownMenuItem(
-                    text = { Text("${other.name}を見る") },
+                    text = { Text(L10n.Idols.callsOpen(name = other.name).resolve()) },
                     leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
                     onClick = { showMenu = false; onNavigateToIdolDetail(other.id) }
                 )

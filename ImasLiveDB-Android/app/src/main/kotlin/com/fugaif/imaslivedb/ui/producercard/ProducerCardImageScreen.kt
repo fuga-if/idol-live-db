@@ -43,6 +43,8 @@ import com.fugaif.imaslivedb.data.model.MyProducerCard
 import com.fugaif.imaslivedb.data.producercard.ProfileSheetAssembler
 import com.fugaif.imaslivedb.data.producercard.ProfileSheetMaterials
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
@@ -128,7 +130,7 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
         if (uri == null || bitmap == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = ShareCardFiles.writeTo(context, uri, bitmap)
-            Toast.makeText(context, if (ok) "画像を保存しました" else "保存に失敗しました", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, if (ok) L10n.ProducerCard.imageSaved.text() else L10n.ProducerCard.imageSaveFailedToast.text(), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -179,7 +181,7 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     if (card?.profile == sheet) card = card?.withProfile(previous)
-                    saveError = e.message ?: "もう一度試してください。"
+                    saveError = e.message ?: L10n.ProducerCard.imageRetryShort.text()
                 }
             }
         }
@@ -190,7 +192,7 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
         exporting = true
         scope.launch {
             val bitmap = capture.toBitmap()
-            if (bitmap == null) exportError = "もう一度試すか、アプリを再起動してください。" else action(bitmap)
+            if (bitmap == null) exportError = L10n.ProducerCard.imageRetryHint.text() else action(bitmap)
             exporting = false
         }
     }
@@ -202,12 +204,12 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
 
     fun saveToPictures() = withImage { bitmap ->
         when (ShareCardFiles.saveToPictures(context, bitmap, FILE_PREFIX)) {
-            ShareCardSaveResult.Saved -> Toast.makeText(context, "ピクチャに保存しました", Toast.LENGTH_SHORT).show()
+            ShareCardSaveResult.Saved -> Toast.makeText(context, L10n.ProducerCard.imageSavedPictures.text(), Toast.LENGTH_SHORT).show()
             ShareCardSaveResult.NeedsDocumentPicker -> {
                 pendingSave = bitmap
                 documentPicker.launch(ShareCardFiles.fileName(FILE_PREFIX))
             }
-            ShareCardSaveResult.Failed -> Toast.makeText(context, "保存に失敗しました", Toast.LENGTH_SHORT).show()
+            ShareCardSaveResult.Failed -> Toast.makeText(context, L10n.ProducerCard.imageSaveFailedToast.text(), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -239,14 +241,14 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("SNS に貼る画像") },
+                title = { Text(L10n.ProducerCard.imageTitle.text()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.text()) }
                 },
                 actions = {
                     if (card != null) {
                         IconButton(onClick = { export() }, enabled = !exporting) {
-                            Icon(Icons.Filled.Share, contentDescription = "画像を書き出す")
+                            Icon(Icons.Filled.Share, contentDescription = L10n.ProducerCard.imageExport.text())
                         }
                     }
                 }
@@ -260,8 +262,8 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
                 ImasCard {
                     ImasEmptyState(
                         icon = Icons.Filled.Badge,
-                        title = "まだ P名刺がありません",
-                        message = "P名刺を作ると、名前・写真・好きな曲と参加の記録から画像ができます。"
+                        title = L10n.ProducerCard.mineEmptyTitle.text(),
+                        message = L10n.ProducerCard.imageEmptyMessage.text()
                     )
                 }
             }
@@ -278,7 +280,7 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
                             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section),
                             verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
                         ) {
-                            ImasListSection("大きさ") {
+                            ImasListSection(L10n.ProducerCard.imageSize.text()) {
                                 ImasSegmented(
                                     labels = sizes.map { "${it.label} ${it.caption}" },
                                     selection = sizes.indexOfFirst { it.size == sheet.size },
@@ -290,7 +292,7 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
                                 ImasListSection(
                                     group.title,
                                     footer = if (i == groups.size - 1) {
-                                        "記録の無いものは並びません。名前・P歴・写真・ひとこと・リンク・自分の QR は P名刺の編集で、担当ブランドは設定で直せます。"
+                                        L10n.ProducerCard.imageFooter.text()
                                     } else null
                                 ) {
                                     group.rows.forEach { row ->
@@ -302,7 +304,7 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
                                         )
                                         if (row.field == ProfileAutoField.UNITS) {
                                             ImasNavRow(
-                                                title = "載せるユニットを選ぶ (${profileUnitsMax()} つまで)",
+                                                title = L10n.ProducerCard.imagePickUnits(max = profileUnitsMax().toInt()).text(),
                                                 icon = Icons.Filled.Groups,
                                                 iconTone = ImasIconTileTone.NEUTRAL,
                                                 showsChevron = false
@@ -310,7 +312,7 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
                                         }
                                         if (row.pickable && row.shown) {
                                             ImasNavRow(
-                                                title = if (row.field == ProfileAutoField.SONGS) "載せる曲を選ぶ" else "載せる公演を選ぶ",
+                                                title = if (row.field == ProfileAutoField.SONGS) L10n.ProducerCard.songsPick.text() else L10n.ProducerCard.imagePickShows.text(),
                                                 icon = if (row.field == ProfileAutoField.SONGS) Icons.AutoMirrored.Filled.QueueMusic else Icons.Filled.ConfirmationNumber,
                                                 iconTone = ImasIconTileTone.NEUTRAL,
                                                 showsChevron = false
@@ -324,12 +326,12 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
                                 verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
                             ) {
                                 ImasButton(
-                                    title = "画像を書き出す", icon = Icons.Filled.Share, role = ImasButtonRole.PRIMARY,
+                                    title = L10n.ProducerCard.imageExport.text(), icon = Icons.Filled.Share, role = ImasButtonRole.PRIMARY,
                                     size = ImasButtonSize.LARGE, fillsWidth = true, isLoading = exporting, onClick = { export() }
                                 )
                                 ImasCardList {
                                     ImasActionRow(
-                                        title = "写真に保存", icon = Icons.Filled.Download,
+                                        title = L10n.Sortmaker.exportSave.text(), icon = Icons.Filled.Download,
                                         position = ImasRowPosition.FIRST, onClick = { saveToPictures() }
                                     )
                                 }
@@ -361,8 +363,8 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
         )
     }
     if (showingBrandSetup) BrandRoleSetupSheet(onDismiss = { showingBrandSetup = false })
-    ImasErrorAlert(message = saveError, onDismiss = { saveError = null }, title = "保存できませんでした")
-    ImasErrorAlert(message = exportError, onDismiss = { exportError = null }, title = "画像を書き出せませんでした")
+    ImasErrorAlert(message = saveError, onDismiss = { saveError = null }, title = L10n.ProducerCard.imageSaveFailed.text())
+    ImasErrorAlert(message = exportError, onDismiss = { exportError = null }, title = L10n.ProducerCard.imageExportFailed.text())
 }
 
 /** 見本 (実寸の画像を幅に合わせて縮めて見せる。焼くのは [capture])。 */
@@ -370,15 +372,15 @@ fun ProducerCardImageScreen(onBack: () -> Unit) {
 private fun SheetPreview(layout: ProfileSheetLayout, materials: ProfileSheetMaterials, capture: ShareCardCapture) {
     ProfileSheetPreview(
         layout, materials, capture,
-        Modifier.clearAndSetSemantics { contentDescription = "${layout.title}の見本" }
+        Modifier.clearAndSetSemantics { contentDescription = L10n.ProducerCard.imagePreviewA11y(title = layout.title).text() }
     )
 }
 
 /** 行の副題: 中身の出どころ (P名刺・設定) と今の値。 */
 private fun subtitle(row: ProfileAutoFieldRow): String? {
     val from = when (row.field) {
-        ProfileAutoField.BRANDS -> "設定の担当ブランドから"
-        else -> if (row.fromCard) "P名刺から" else null
+        ProfileAutoField.BRANDS -> L10n.ProducerCard.imageFromSettings.text()
+        else -> if (row.fromCard) L10n.ProducerCard.imageFromCard.text() else null
     }
     return listOfNotNull(from, row.value.ifEmpty { null }).joinToString(" · ").ifEmpty { null }
 }

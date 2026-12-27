@@ -18,24 +18,36 @@ struct MasteryScale: Codable, Equatable, Sendable {
     /// 「耳に馴染んだ」が実機で読んだときに言い方として微妙で、さらに**スワイプの
     /// ボタン幅に収まらず途中で切れる** (「耳に馴染」になる)。短く言い切れる 3 段にした。
     /// 語彙の好みは人によるので、設定 (`MasteryScaleSettingsView`) で変えられる。
-    static let defaultLabels = ["聞いた", "覚えた", "完璧"]
+    ///
+    /// 名前は表示中の言語で出す。設定で保存したときだけ、その時の文字のまま端末に残る。
+    static var defaultLabels: [String] {
+        [String(localized: L10n.Models.masteryHeard),
+         String(localized: L10n.Models.masteryLearned),
+         String(localized: L10n.Models.masteryPerfect)]
+    }
 
-    static let standard = MasteryScale(labels: defaultLabels)
+    static var standard: MasteryScale { MasteryScale(labels: defaultLabels) }
 
     /// 段数を変えるときの出発点。どのラベルも 4 文字以内にして、
     /// スワイプのボタンが切れないようにしてある。
-    static let presets: [(name: String, scale: MasteryScale)] = [
-        ("2段", MasteryScale(labels: ["聞いた", "覚えた"])),
-        ("3段", MasteryScale(labels: defaultLabels)),
-        ("4段", MasteryScale(labels: ["聞いた", "だいたい", "覚えた", "完璧"])),
-    ]
+    static var presets: [(name: String, scale: MasteryScale)] {
+        let heard = String(localized: L10n.Models.masteryHeard)
+        let mostly = String(localized: L10n.Models.masteryMostly)
+        let learned = String(localized: L10n.Models.masteryLearned)
+        let perfect = String(localized: L10n.Models.masteryPerfect)
+        return [
+            (String(localized: L10n.Models.masteryPreset(steps: 2)), MasteryScale(labels: [heard, learned])),
+            (String(localized: L10n.Models.masteryPreset(steps: 3)), MasteryScale(labels: defaultLabels)),
+            (String(localized: L10n.Models.masteryPreset(steps: 4)), MasteryScale(labels: [heard, mostly, learned, perfect])),
+        ]
+    }
 
     /// 段数。core に渡す `steps`。
     var steps: UInt8 { UInt8(clamping: max(1, min(labels.count, 8))) }
 
     /// 表示名。`0` は未設定。
     func label(_ level: UInt8) -> String {
-        guard level > 0 else { return "未設定" }
+        guard level > 0 else { return String(localized: L10n.Models.masteryUnset) }
         let i = Int(level) - 1
         return i < labels.count ? labels[i] : "LV.\(level)"
     }

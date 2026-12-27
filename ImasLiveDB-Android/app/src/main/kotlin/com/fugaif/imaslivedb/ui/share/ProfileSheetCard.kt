@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.producercard.ProfileSheetMaterials
 import com.fugaif.imaslivedb.data.producercard.ProfileSheetOshi
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.drawQr
 import com.fugaif.imaslivedb.ui.designsystem.imasQrMatrix
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -288,7 +290,7 @@ private fun ResumeIdentity(layout: ProfileSheetLayout, materials: ProfileSheetMa
         Column {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 Column(Modifier.weight(1f)) {
-                    ProfileField("氏名", s) {
+                    ProfileField(L10n.Events.shareProfileName.resolve(), s) {
                         ProfileFitText(
                             layout.name, style = T.display(mincho, 24 * s, tracking = T.JP_TRACKING), color = Ink.ink,
                             maxLines = 1, minScale = 0.5f, modifier = Modifier.fillMaxWidth().padding(vertical = (3 * s).dp)
@@ -296,12 +298,12 @@ private fun ResumeIdentity(layout: ProfileSheetLayout, materials: ProfileSheetMa
                     }
                     layout.sinceLabel?.let { since ->
                         ProfileRule()
-                        ProfileField("P歴", s) { Text(since, style = T.jp(10 * s), color = Ink.ink, maxLines = 1) }
+                        ProfileField(L10n.Events.shareProfileCareer.resolve(), s) { Text(since, style = T.jp(10 * s), color = Ink.ink, maxLines = 1) }
                     }
                     val qr = materials.qrUrl?.takeIf { layout.showQr && imasQrMatrix(it) != null }
                     if (layout.contacts.isNotEmpty() || qr != null) {
                         ProfileRule()
-                        ProfileField("連絡先", s) {
+                        ProfileField(L10n.Events.shareProfileContact.resolve(), s) {
                             Row(
                                 Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -324,7 +326,7 @@ private fun ResumeIdentity(layout: ProfileSheetLayout, materials: ProfileSheetMa
             }
             if (layout.oshiGroups.isNotEmpty()) {
                 ProfileRule()
-                ProfileField("担当", s) { ProfileOshiRows(layout.oshiGroups, materials.oshi, s) }
+                ProfileField(L10n.ProducerCard.oshi.resolve(), s) { ProfileOshiRows(layout.oshiGroups, materials.oshi, s) }
             }
         }
     }
@@ -364,7 +366,7 @@ private fun ProfileField(label: String, s: Float, content: @Composable () -> Uni
 private fun ProfileTableHead(title: String, s: Float) {
     val style = T.jp(7.5f * s, FontWeight.SemiBold)
     Column {
-        ProfileHistoryColumns("年", "月", style, Ink.sub, s) {
+        ProfileHistoryColumns(L10n.Events.shareProfileYear.resolve(), L10n.Events.shareProfileMonth.resolve(), style, Ink.sub, s) {
             Text(title, style = style, color = Ink.sub, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         ProfileRule(Ink.RULE * 2)
@@ -642,8 +644,8 @@ private fun ProfilePhotoBox(image: Bitmap?, round: Boolean, width: Float) {
             Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = m)
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("写真をはる位置", style = T.jp(7.5f, FontWeight.SemiBold), color = Ink.sub, textAlign = TextAlign.Center)
-                Text("縦 36〜40mm\n横 24〜30mm", style = T.jp(6.5f), color = Ink.sub, textAlign = TextAlign.Center)
+                Text(L10n.Events.shareProfilePhoto.resolve(), style = T.jp(7.5f, FontWeight.SemiBold), color = Ink.sub, textAlign = TextAlign.Center)
+                Text(L10n.Events.shareProfilePhotoSize.resolve(), style = T.jp(6.5f), color = Ink.sub, textAlign = TextAlign.Center)
             }
         }
     }

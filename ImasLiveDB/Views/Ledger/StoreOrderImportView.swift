@@ -39,19 +39,19 @@ struct StoreOrderImportView: View {
                     ForEach($drafts) { $draft in
                         orderCard($draft)
                     }
-                    Button("別の明細を貼り直す") { reset() }
+                    Button(String(localized: L10n.Ledger.storeReset)) { reset() }
                         .buttonStyle(.imas(.plain, size: .medium))
                 }
             }
-            .navigationTitle("アソビストアの明細")
+            .navigationTitle(String(localized: L10n.Ledger.storeTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button(String(localized: L10n.Common.actionCancel)) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     // 件数を文言に出す (「記録」だけの DS 既定より、今いくつ記録されるかが分かる方が要る)。
-                    Button(planned.isEmpty ? "記録" : "\(planned.count)件を記録") {
+                    Button(planned.isEmpty ? String(localized: L10n.Ledger.record) : String(localized: L10n.Ledger.recordCount(count: planned.count))) {
                         Task { await save() }
                     }
                     .disabled(planned.isEmpty || saving)
@@ -84,26 +84,26 @@ struct StoreOrderImportView: View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
             ImasFormCard {
                 VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
-                    Text("取り込み方").imasText(.sectionLabel)
+                    Text(String(localized: L10n.Ledger.storeGuide)).imasText(.sectionLabel)
                     ImasStepList(steps: [
-                        .init(title: "アソビストアの購入履歴を開く") {
+                        .init(title: String(localized: L10n.Ledger.storeStepOpen)) {
                             if let url = URL(string: asobiOrderHistoryUrl()) {
                                 Link(destination: url) {
-                                    Label("購入履歴を開く", systemImage: "arrow.up.right.square")
+                                    Label(String(localized: L10n.Ledger.storeOpenHistory), systemImage: "arrow.up.right.square")
                                         .font(.imasFootnote.weight(.semibold))
                                 }
                                 .buttonStyle(.bordered)
                                 .buttonBorderShape(.capsule)
                             }
                         },
-                        .init(title: "「購入履歴一覧」の表を、見出しから最後の行まで選んでコピーする"),
-                        .init(title: "下の「ペースト」を押す"),
+                        .init(title: String(localized: L10n.Ledger.storeStepCopy)),
+                        .init(title: String(localized: L10n.Ledger.storeStepPaste)),
                     ])
                 }
                 .padding(.horizontal, DS.Space.rowH)
                 .padding(.vertical, DS.Space.rowV)
             }
-            ImasNote("「購入完了のご連絡」メールの本文を貼っても読めます。メールなら品名まで入ります。")
+            ImasNote(String(localized: L10n.Ledger.storeMailNote))
         }
     }
 
@@ -123,14 +123,14 @@ struct StoreOrderImportView: View {
                     .padding(.horizontal, DS.Space.rowH)
                     .padding(.top, DS.Space.rowV)
 
-                    ImasFormTextArea(label: "貼り付け", imprint: "PASTE", text: $text, prompt: "または、ここに直接貼り付け")
+                    ImasFormTextArea(label: String(localized: L10n.Ledger.storePaste), imprint: "PASTE", text: $text, prompt: String(localized: L10n.Ledger.storePastePrompt))
                 }
             }
             if !text.isEmpty {
-                Text("注文を読み取れませんでした。購入履歴は表の見出しの行から、メールは「【注文番号】」から「【お買上金額】」までが入るように貼ってください。")
+                Text(String(localized: L10n.Ledger.storeParseFailed))
                     .imasText(.note, color: DS.danger)
             } else {
-                ImasNote("送料やポイントの値引きも含めて、実際に払った額で記録します。チケット代は公演の参加から記録するので、チケットは最初から外してあります。")
+                ImasNote(String(localized: L10n.Ledger.storeAmountNote))
             }
         }
     }
@@ -148,10 +148,10 @@ struct StoreOrderImportView: View {
                             Text(formatYen(amount: order.paidTotal))
                                 .font(.imasBody.weight(.bold)).foregroundStyle(DS.ink).monospacedDigit()
                             if order.alreadyRecorded {
-                                Text("この注文は記録済みです").imasText(.note, color: DS.danger)
+                                Text(String(localized: L10n.Ledger.storeAlreadyRecorded)).imasText(.note, color: DS.danger)
                             }
                             if order.hasUnreadItems {
-                                Text("読み取れなかった品目があります。額は合計に含めています").imasText(.note, color: DS.danger)
+                                Text(String(localized: L10n.Ledger.storeUnreadItems)).imasText(.note, color: DS.danger)
                             }
                         }
                     }
@@ -170,7 +170,7 @@ struct StoreOrderImportView: View {
                 .padding(.vertical, DS.Space.rowV)
             }
             if !order.orderNumber.isEmpty {
-                ImasNote("注文番号 \(order.orderNumber)")
+                ImasNote(String(localized: L10n.Ledger.storeOrderNumber(number: order.orderNumber)))
             }
         }
     }
@@ -184,7 +184,7 @@ struct StoreOrderImportView: View {
                 ImasSelectionMark(isSelected: value.included)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(value.included ? "記録から外す" : "記録に含める")
+            .accessibilityLabel(value.included ? String(localized: L10n.Ledger.storeExcludeA11y) : String(localized: L10n.Ledger.storeIncludeA11y))
 
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                 Text(value.name)
@@ -205,10 +205,10 @@ struct StoreOrderImportView: View {
                         }
                     }
                     .disabled(!value.included)
-                    .accessibilityLabel("費目: \(expenseCategoryLabel(category: value.category))")
+                    .accessibilityLabel(String(localized: L10n.Ledger.storeCategoryA11y(category: expenseCategoryLabel(category: value.category))))
                     Spacer(minLength: DS.Space.gapTight)
                     Text(value.quantity > 1
-                         ? "\(value.quantity)点 \(formatYen(amount: value.subtotal))"
+                         ? String(localized: L10n.Ledger.storeQuantityAmount(quantity: Int(value.quantity), amount: formatYen(amount: value.subtotal)))
                          : formatYen(amount: value.subtotal))
                         .font(.imasFootnote.weight(.semibold))
                         .foregroundStyle(value.included ? DS.ink : DS.ink3)
@@ -231,7 +231,7 @@ struct StoreOrderImportView: View {
             set: { item.recordedQuantity.wrappedValue = UInt32($0) }
         )
         return HStack(spacing: DS.Space.gap) {
-            Text("記録する数").imasText(.value, color: DS.ink2)
+            Text(String(localized: L10n.Ledger.storeRecordQuantity)).imasText(.value, color: DS.ink2)
             Spacer(minLength: DS.Space.gapTight)
             if value.recordedQuantity < value.quantity {
                 Text(formatYen(amount: storeOrderItemAmount(item: value)))
@@ -239,18 +239,18 @@ struct StoreOrderImportView: View {
                     .foregroundStyle(DS.ink)
                     .monospacedDigit()
             }
-            ImasMetric(value: "\(value.recordedQuantity)", unit: "点", size: .medium, emphasized: true)
-            ImasStepper(label: "記録する数", value: count, range: 1...Int(value.quantity))
+            ImasMetric(value: "\(value.recordedQuantity)", unit: String(localized: L10n.Ledger.storeQuantityUnit), size: .medium, emphasized: true)
+            ImasStepper(label: String(localized: L10n.Ledger.storeRecordQuantity), value: count, range: 1...Int(value.quantity))
         }
     }
 
     private func adjustmentRow(_ order: StoreOrder) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                Text(order.hasUnreadItems ? "その他の品目・送料など"
-                     : order.adjustment > 0 ? "送料・手数料" : "ポイント・値引き")
+                Text(order.hasUnreadItems ? String(localized: L10n.Ledger.storeAdjustmentUnread)
+                     : order.adjustment > 0 ? String(localized: L10n.Ledger.storeAdjustmentFee) : String(localized: L10n.Ledger.storeAdjustmentDiscount))
                     .font(.imasFootnote).foregroundStyle(DS.ink)
-                Text("一番多い費目に含めて記録します")
+                Text(String(localized: L10n.Ledger.storeAdjustmentNote))
                     .font(.imasCaption).foregroundStyle(DS.ink3)
             }
             Spacer()
@@ -265,7 +265,7 @@ struct StoreOrderImportView: View {
         } label: {
             HStack {
                 Image(systemName: "music.mic").foregroundStyle(DS.ink3)
-                Text(draft.showId.flatMap { id in showOptions.first { $0.id == id }?.label } ?? "公演に紐づけない")
+                Text(draft.showId.flatMap { id in showOptions.first { $0.id == id }?.label } ?? String(localized: L10n.Ledger.showNone))
                     .font(.imasFootnote)
                     .foregroundStyle(draft.showId == nil ? DS.ink2 : DS.ink)
                     .lineLimit(2)
@@ -277,7 +277,7 @@ struct StoreOrderImportView: View {
 
     private var totalBar: some View {
         HStack {
-            Text("記録する額").font(.imasFootnote).foregroundStyle(DS.ink2)
+            Text(String(localized: L10n.Ledger.storeTotal)).font(.imasFootnote).foregroundStyle(DS.ink2)
             Spacer()
             Text(formatYen(amount: planned.reduce(0) { $0 + $1.amount }))
                 .font(.imasBody.weight(.bold)).foregroundStyle(DS.ink).monospacedDigit()
@@ -328,7 +328,7 @@ struct StoreOrderImportView: View {
     private func longDate(_ date: String) -> String {
         let parts = date.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return date }
-        return "\(parts[0])年\(parts[1])月\(parts[2])日"
+        return String(localized: L10n.Ledger.storeDate(year: String(parts[0]), month: parts[1], day: parts[2]))
     }
 }
 

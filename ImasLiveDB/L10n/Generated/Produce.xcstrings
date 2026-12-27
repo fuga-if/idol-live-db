@@ -1,0 +1,1030 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "produce.collected_songs" : {
+      "comment" : "一覧の題 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収した楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수한 곡"
+          }
+        }
+      }
+    },
+    "produce.disc.empty.message" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブの画面の「円盤」で記録できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 화면의 “영상 디스크”로 기록할 수 있어요."
+          }
+        }
+      }
+    },
+    "produce.disc.empty.title" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "円盤の記録はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상 디스크 기록이 아직 없어요"
+          }
+        }
+      }
+    },
+    "produce.disc.subtitle" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blu-ray・DVD を持っているライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blu-ray·DVD를 가지고 있는 라이브"
+          }
+        }
+      }
+    },
+    "produce.disc.title" : {
+      "comment" : "ライブの Blu-ray / DVD を持っているライブ (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "円盤を持っているライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영상 디스크가 있는 라이브"
+          }
+        }
+      }
+    },
+    "produce.discord.link" : {
+      "comment" : "サーバのロール (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord のロールを受け取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 역할 받기"
+          }
+        }
+      }
+    },
+    "produce.discord.link_detail" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集の協力者のロール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집에 참여한 사람의 역할"
+          }
+        }
+      }
+    },
+    "produce.discord.link_failed" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord と連携できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord와 연동하지 못했어요"
+          }
+        }
+      }
+    },
+    "produce.discord.linking" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord を開いています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 여는 중"
+          }
+        }
+      }
+    },
+    "produce.explore" : {
+      "comment" : "見出し。統計や年表などの入口 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しらべる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾아보기"
+          }
+        }
+      }
+    },
+    "produce.explore.call_guide" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールガイド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 가이드"
+          }
+        }
+      }
+    },
+    "produce.explore.edits" : {
+      "comment" : "みんなの最近の編集 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集の動き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집 동향"
+          }
+        }
+      }
+    },
+    "produce.explore.glossary" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用語辞典"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "용어 사전"
+          }
+        }
+      }
+    },
+    "produce.explore.lyric_coverage" : {
+      "comment" : "曲ごとに歌詞が投稿されているか (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の投稿状況"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 등록 현황"
+          }
+        }
+      }
+    },
+    "produce.explore.stats" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "統計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통계"
+          }
+        }
+      }
+    },
+    "produce.explore.tags" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그"
+          }
+        }
+      }
+    },
+    "produce.explore.timeline" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연표"
+          }
+        }
+      }
+    },
+    "produce.feedback.goods" : {
+      "comment" : "Good は編集への「いいね」の名前 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "あなたの編集に Good が %arg 件届きました"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "내 편집에 Good이 %arg개 달렸어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "produce.feedback.lyric_likes" : {
+      "comment" : "歌詞の好きな所に付ける印 (ここ好き) の合計 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここ好き %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기 좋아 %1$@"
+          }
+        }
+      }
+    },
+    "produce.feedback.lyrics_published" : {
+      "comment" : "お知らせのカードの題 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "あなたが投稿した歌詞が %arg 曲公開されました"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "내가 올린 가사 %arg곡이 공개됐어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "produce.feedback.setlist_shows" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 公演のセトリ"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "공연 %arg회의 세트리스트"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "produce.feedback.setlist_viewers" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "先週、あなたが入れたセトリが のべ %arg 人に見られました"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "지난주, 내가 등록한 세트리스트를 누적 %arg명이 봤어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "produce.filter.a11y" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランドを絞る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드로 필터"
+          }
+        }
+      }
+    },
+    "produce.filter.all.a11y" : {
+      "comment" : "絞っていないときの値の読み上げ (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "produce.filter.all_brands" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 브랜드"
+          }
+        }
+      }
+    },
+    "produce.filter.my_brands" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当ブランドに合わせる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 브랜드에 맞추기"
+          }
+        }
+      }
+    },
+    "produce.inbox.a11y" : {
+      "comment" : "受信箱を開くボタンの読み上げ (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お知らせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공지"
+          }
+        }
+      }
+    },
+    "produce.inbox.unread.a11y" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "お知らせ (未読%arg件)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "공지 (안 읽음 %arg건)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "produce.load_more" : {
+      "comment" : "さかのぼって読み込むボタン (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと前を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 소식 더 보기"
+          }
+        }
+      }
+    },
+    "produce.loading" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込んでいます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중"
+          }
+        }
+      }
+    },
+    "produce.menu.a11y" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pデスクのメニュー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크 메뉴"
+          }
+        }
+      }
+    },
+    "produce.playlists" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트"
+          }
+        }
+      }
+    },
+    "produce.playlists.subtitle" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を並べて Apple Music で続けて聴く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡을 골라 Apple Music에서 이어 듣기"
+          }
+        }
+      }
+    },
+    "produce.read_all" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて既読にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 읽음으로 표시"
+          }
+        }
+      }
+    },
+    "produce.records.attended" : {
+      "comment" : "記録のタイルの名前。上に数が出る (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加ライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 라이브"
+          }
+        }
+      }
+    },
+    "produce.records.card_case" : {
+      "comment" : "記録のタイルの名前。受け取った P名刺 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺入れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함첩"
+          }
+        }
+      }
+    },
+    "produce.records.collected" : {
+      "comment" : "記録のタイルの名前。ライブで生で聴いた曲 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수"
+          }
+        }
+      }
+    },
+    "produce.records.contributions" : {
+      "comment" : "記録のタイルの名前。自分が投稿・編集したもの (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게시물"
+          }
+        }
+      }
+    },
+    "produce.records.favorites" : {
+      "comment" : "記録のタイルの名前 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기"
+          }
+        }
+      }
+    },
+    "produce.records.ledger" : {
+      "comment" : "記録のタイルの名前。上に使った額が出る (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収支"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가계부"
+          }
+        }
+      }
+    },
+    "produce.records.mastery" : {
+      "comment" : "記録のタイルの名前 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "習熟度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숙련도"
+          }
+        }
+      }
+    },
+    "produce.records.predictions" : {
+      "comment" : "記録のタイルの名前。セトリ予想 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상"
+          }
+        }
+      }
+    },
+    "produce.records.votes" : {
+      "comment" : "記録のタイルの名前 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표"
+          }
+        }
+      }
+    },
+    "produce.title" : {
+      "comment" : "タブの画面の題 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pデスク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크"
+          }
+        }
+      }
+    },
+    "produce.watched.empty.message" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演の画面の「視聴」で記録できます。アーカイブ・円盤・レンタル、見た手段は問いません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 화면의 “시청”으로 기록할 수 있어요. 아카이브·영상 디스크·대여 등 어떤 방법으로 봤든 괜찮아요."
+          }
+        }
+      }
+    },
+    "produce.watched.empty.title" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "視聴したライブはまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시청한 라이브가 아직 없어요"
+          }
+        }
+      }
+    },
+    "produce.watched.subtitle" : {
+      "comment" : "P デスクの画面 (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ・円盤・レンタルで見たライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아카이브·영상 디스크·대여로 본 라이브"
+          }
+        }
+      }
+    },
+    "produce.watched.title" : {
+      "comment" : "アーカイブなどで見たライブ (i18n/catalog/produce.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "視聴したライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시청한 라이브"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

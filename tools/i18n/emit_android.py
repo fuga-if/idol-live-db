@@ -94,6 +94,8 @@ def android_escape(text):
             out.append("\\n")
         elif ch == "\t":
             out.append("\\t")
+        elif ch.isspace() and ch != " ":
+            out.append("\\u%04x" % ord(ch))  # aapt2 は全角の空白なども半角 1 つに縮める
         else:
             out.append(ch)
     return "".join(out)

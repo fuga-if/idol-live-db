@@ -43,6 +43,8 @@ import com.fugaif.imaslivedb.data.games.streak
 import com.fugaif.imaslivedb.data.games.streakBrokeAt
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
 import com.fugaif.imaslivedb.ui.theme.QS
@@ -305,14 +307,14 @@ fun IdolQuizScreen(
     }
 
     QuizStageScaffold(
-        title = "アイドル当て",
+        title = L10n.Games.idolShortTitle.resolve(),
         header = header,
         onClose = onBack,
         scrollKey = state.plays.size to (verdict == null),
         trailing = {
             if (result != null) {
                 QuizStageShareButton(
-                    cardTitle = "アイドル当て", shareName = "アイドル当てクイズ", result = result,
+                    cardTitle = L10n.Games.idolShortTitle.resolve(), shareName = QuizShareName.IDOL_QUIZ, result = result,
                     plays = state.plays, isNewBest = state.isNewBest, fileNamePrefix = "idol_quiz"
                 )
             }
@@ -344,8 +346,8 @@ fun IdolQuizScreen(
                     val value = hintState.currentValue.toInt()
                     QuizValueMeter(
                         value = value, base = state.baseValue,
-                        note = if (state.opened.isEmpty()) "ヒントを開くと減ります"
-                        else "ヒント ${state.opened.size} 枚で −${state.baseValue - value}"
+                        note = if (state.opened.isEmpty()) L10n.Games.hintMeterNote.resolve()
+                        else L10n.Games.hintMeterUsed(count = state.opened.size, points = state.baseValue - value).resolve()
                     )
                     IdolTicket(question, hintState, state.opened, state.showVoiceActorFact) { viewModel.openHint(it) }
                     when (mode) {
@@ -354,7 +356,7 @@ fun IdolQuizScreen(
                                 viewModel.pick(it.id)
                             }
                         IdolQuizModeSetting.HARD -> {
-                            QuizStagePrimaryButton(title = "アイドルを選ぶ", icon = Icons.Filled.Search) { showPicker = true }
+                            QuizStagePrimaryButton(title = L10n.Games.idolPick.resolve(), icon = Icons.Filled.Search) { showPicker = true }
                             if (showPicker) {
                                 IdolQuizAnswerSheet(
                                     idols = question.choices,
@@ -366,7 +368,7 @@ fun IdolQuizScreen(
                     }
                 }
             }
-            else -> ImasEmptyState(Icons.Filled.PersonSearch, "出題できる候補が不足しています")
+            else -> ImasEmptyState(Icons.Filled.PersonSearch, L10n.Games.idolEmpty.resolve())
         }
     }
 }
@@ -384,7 +386,7 @@ private fun IdolQuizAnswerSheet(idols: List<Idol>, onDismiss: () -> Unit, onPick
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
-        NameFilterField(prompt = "アイドル名で探す", value = query, onValueChange = { query = it })
+        NameFilterField(prompt = L10n.Games.idolSearch.resolve(), value = query, onValueChange = { query = it })
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             items(visible, key = { it.id }) { idol ->
                 ImasSelectableRow(
@@ -423,7 +425,7 @@ private fun IdolTicket(
     val hints = hint.hints.filterNot { q.facts[it.factIndex.toInt()].isHiddenVoiceActor(showVoiceActorFact) }
     val hintTotal = opened.size + hints.size
     QuizTicket {
-        QuizTicketHeading(label = "PROFILE", question = "このアイドルはだれ？")
+        QuizTicketHeading(label = "PROFILE", question = L10n.Games.idolQuestion.resolve())
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp)

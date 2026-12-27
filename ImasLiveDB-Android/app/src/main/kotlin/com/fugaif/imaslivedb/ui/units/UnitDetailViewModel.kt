@@ -15,6 +15,7 @@ import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.i18n.DisplayText
 import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -114,7 +115,7 @@ class UnitDetailViewModel(app: Application, private val unitId: String) : Androi
     /** 個人用タグを追加。サーバーには送信しない。足せたときだけ [onAdded] (入力欄を空にする)。 */
     fun addPersonalTag(name: String, onAdded: () -> Unit) {
         viewModelScope.launch {
-            localWrite("マイタグの追加") { personalTagRepo.addTag(PersonalTag.UNIT, unitId, name) }
+            localWrite(L10n.Models.writeAddTag.text()) { personalTagRepo.addTag(PersonalTag.UNIT, unitId, name) }
                 ?: return@launch
             onAdded()
             loadPersonalTags()
@@ -124,7 +125,7 @@ class UnitDetailViewModel(app: Application, private val unitId: String) : Androi
     /** 個人用タグを削除。 */
     fun removePersonalTag(name: String) {
         viewModelScope.launch {
-            localWrite("マイタグの削除") { personalTagRepo.removeTag(PersonalTag.UNIT, unitId, name) }
+            localWrite(L10n.Models.writeRemoveTag.text()) { personalTagRepo.removeTag(PersonalTag.UNIT, unitId, name) }
             loadPersonalTags()
         }
     }

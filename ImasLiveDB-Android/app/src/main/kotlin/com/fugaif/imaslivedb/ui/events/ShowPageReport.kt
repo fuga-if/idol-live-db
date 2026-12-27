@@ -57,6 +57,8 @@ import com.fugaif.imaslivedb.data.model.AttendanceType
 import com.fugaif.imaslivedb.data.model.JstDay
 import com.fugaif.imaslivedb.data.model.SetlistRow
 import com.fugaif.imaslivedb.data.model.Show
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuiet
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietAsk
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietFootnote
@@ -223,20 +225,20 @@ internal fun LazyListScope.showReportTab(
     if (seen != null && report.reportable) {
         item(key = "report_mine") {
             Column {
-                ImasQuietSectionHeader("自分の参戦レポ", Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.groupTop))
+                ImasQuietSectionHeader(L10n.Events.reportMine.resolve(), Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.groupTop))
                 ImasQuietGroup {
                     val mine = report.mine
                     if (mine != null) {
                         val uriHandler = LocalUriHandler.current
                         ImasQuietNoteCard(
                             title = mine.title, preview = mine.preview, meta = noteMeta(mine),
-                            modifier = Modifier.clickable(onClickLabel = "ブログを読む") {
+                            modifier = Modifier.clickable(onClickLabel = L10n.Events.reportReadNoteA11y.resolve()) {
                                 runCatching { uriHandler.openUri(noteWebUrlFor(mine.id)) }
                             }
                         )
-                        ImasQuietMoreCell("直す", onClick = onWrite, modifier = Modifier.imasQuietDivider())
+                        ImasQuietMoreCell(L10n.Events.reportEdit.resolve(), onClick = onWrite, modifier = Modifier.imasQuietDivider())
                     } else {
-                        ImasQuietNavCell("参戦レポを書く", onClick = onWrite, icon = Icons.AutoMirrored.Filled.Notes)
+                        ImasQuietNavCell(L10n.Events.reportWrite.resolve(), onClick = onWrite, icon = Icons.AutoMirrored.Filled.Notes)
                     }
                 }
             }
@@ -247,15 +249,15 @@ internal fun LazyListScope.showReportTab(
         item(key = "report_others") {
             Column {
                 ImasQuietSectionHeader(
-                    "みんなの参戦レポ",
+                    L10n.Events.reportOthers.resolve(),
                     Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.groupTop),
-                    trailing = "${report.others.size}件"
+                    trailing = L10n.Events.count(count = report.others.size).resolve()
                 )
                 ImasQuietGroup {
                     report.others.take(REPORT_PREVIEW_COUNT).forEachIndexed { index, note ->
                         ShowReportNoteCard(note, report, Modifier.imasQuietDivider(if (index > 0) ImasQuiet.noInset else null))
                     }
-                    ImasQuietMoreCell("すべて見る", onClick = { report.showsAll = true }, modifier = Modifier.imasQuietDivider())
+                    ImasQuietMoreCell(L10n.Events.reportShowAll.resolve(), onClick = { report.showsAll = true }, modifier = Modifier.imasQuietDivider())
                 }
             }
         }
@@ -279,7 +281,7 @@ private fun ShowReportNoteCard(note: NoteApi.Item, report: ShowReportState, modi
         preview = note.preview,
         meta = noteMeta(note),
         modifier = modifier.combinedClickable(
-            onClickLabel = "ブログを読む",
+            onClickLabel = L10n.Events.reportReadNoteA11y.resolve(),
             onLongClickLabel = texts.reportAction,
             onClick = { runCatching { uriHandler.openUri(noteWebUrlFor(note.id)) } },
             onLongClick = {
@@ -398,7 +400,7 @@ internal fun ShowReportPresentations(
         onDismiss = { report.showsReported = false }
     )
     if (report.showLogin) {
-        CommunityLoginPromptDialog(message = "ブログを書く・通報するにはログインが必要です。", onDismiss = { report.showLogin = false })
+        CommunityLoginPromptDialog(message = L10n.Events.reportSignInRequired.resolve(), onDismiss = { report.showLogin = false })
     }
     report.editing?.let { request ->
         ImasFullScreenDialog(onDismissRequest = { }) {
@@ -409,7 +411,7 @@ internal fun ShowReportPresentations(
             )
         }
     }
-    ImasErrorAlert(message = report.errorMessage, onDismiss = { report.errorMessage = null }, title = "開けませんでした")
+    ImasErrorAlert(message = report.errorMessage, onDismiss = { report.errorMessage = null }, title = L10n.Events.reportOpenFailed.resolve())
     if (report.showsAll) ShowReportListSheet(report)
     report.glowstickEdit?.let { item ->
         GlowstickEditSheet(
@@ -432,7 +434,7 @@ private fun ShowReportListSheet(report: ShowReportState) {
         containerColor = DS.bg
     ) {
         Column(Modifier.fillMaxWidth()) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = close), title = "みんなの参戦レポ")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = close), title = L10n.Events.reportOthers.resolve())
             Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = DS.Space.screen)) {
                 ImasQuietGroup {
                     report.others.forEachIndexed { index, note ->

@@ -42,6 +42,8 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.ImasTheme
 import com.fugaif.imaslivedb.ui.theme.QS
 import com.fugaif.imaslivedb.ui.theme.hexToColor
@@ -93,7 +95,7 @@ fun ImasStageColorSwatch(
         spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
         label = "stageSwatch"
     )
-    val spoken = listOfNotNull("色", letter, hex).joinToString(" ")
+    val spoken = listOfNotNull(L10n.Design.stageColorA11y.resolve(), letter, hex).joinToString(" ")
     Column(
         modifier
             .scale(scale)
@@ -180,7 +182,7 @@ fun ImasStageAssignmentTarget(
         if (verdict != null) {
             Icon(
                 if (verdict) Icons.Filled.Check else Icons.Filled.Close,
-                contentDescription = if (verdict) "正解" else "不正解",
+                contentDescription = if (verdict) L10n.Design.guessCorrect.resolve() else L10n.Games.verdictWrong.resolve(),
                 tint = assignedHex?.let { ImasTheme.onColor(hexToColor(it)) } ?: QS.paperInk,
                 modifier = Modifier.size(18.dp)
             )

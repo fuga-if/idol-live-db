@@ -25,6 +25,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fugaif.imaslivedb.data.gacha.GachaOwnedTitle
 import com.fugaif.imaslivedb.data.gacha.GachaRepository
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -61,18 +64,18 @@ fun GachaTitlesScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("称号", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Gacha.titlesTitle.resolve(), fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
-            ImasSetupHeader(icon = Icons.Filled.MilitaryTech, title = "称号")
+            ImasSetupHeader(icon = Icons.Filled.MilitaryTech, title = L10n.Gacha.titlesTitle.resolve())
             when {
                 !loaded -> ImasLoadingState()
                 titles.isEmpty() -> ImasEmptyState(
-                    icon = Icons.Filled.ConfirmationNumber, title = "まだ称号がありません",
-                    message = "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります"
+                    icon = Icons.Filled.ConfirmationNumber, title = L10n.Gacha.titlesEmpty.resolve(),
+                    message = L10n.Gacha.titlesEmptyNote.resolve()
                 )
                 else -> groups.forEach { g -> ImasGachaTitleGroupCard(g) { target = it } }
             }
@@ -83,19 +86,19 @@ fun GachaTitlesScreen(onBack: () -> Unit) {
     ImasChoiceDialog(
         title = row?.title ?: "",
         isPresented = row != null,
-        options = listOf("wear" to if (row?.isWorn == true) "名刺から外す" else "名刺に付ける"),
+        options = listOf("wear" to if (row?.isWorn == true) L10n.Gacha.titlesTakeOff.resolve() else L10n.Gacha.titlesWear.resolve()),
         onPick = {
             val r = row ?: return@ImasChoiceDialog
             target = null
             scope.launch {
                 val ok = if (r.isWorn) repo.wear(null) else repo.owned(r)?.let { repo.wear(it) } ?: false
-                if (!ok) error = "名刺に付けられませんでした"
+                if (!ok) error = L10n.Gacha.errorWear.text()
             }
         },
         onDismiss = { target = null },
-        dismissTitle = "やめる"
+        dismissTitle = L10n.Gacha.titlesCancel.resolve()
     )
-    ImasErrorAlert(message = error, onDismiss = { error = null }, title = "付けられませんでした")
+    ImasErrorAlert(message = error, onDismiss = { error = null }, title = L10n.Gacha.errorWearTitle.text())
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,8 +107,8 @@ fun GachaTitlePickerScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("称号", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Gacha.titlesTitle.resolve(), fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         }
     ) { padding ->
@@ -126,14 +129,14 @@ fun GachaTitlePickerContent(onDone: () -> Unit) {
     val groups = remember(titles, worn) { repo.titleGroups() }
     androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.fugaif.imaslivedb.ui.theme.DS.Space.gapLoose)) {
         ImasCardList {
-            ImasSelectableRow(title = "付けない", isSelected = worn == null, onClick = {
+            ImasSelectableRow(title = L10n.Gacha.titlesNone.resolve(), isSelected = worn == null, onClick = {
                 scope.launch { repo.wear(null); onDone() }
             })
         }
         if (loaded && titles.isEmpty()) {
             ImasEmptyState(
-                icon = Icons.Filled.ConfirmationNumber, title = "まだ称号がありません",
-                message = "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります"
+                icon = Icons.Filled.ConfirmationNumber, title = L10n.Gacha.titlesEmpty.resolve(),
+                message = L10n.Gacha.titlesEmptyNote.resolve()
             )
         }
         groups.forEach { g ->

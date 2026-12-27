@@ -81,7 +81,7 @@ final class EventBannerService {
     func setSource(_ urlString: String) async {
         let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard URL.safeHTTP(string: trimmed) != nil else {
-            statusMessage = "URL が正しくありません"
+            statusMessage = String(localized: L10n.Errors.bannerBadUrl)
             return
         }
         UserDefaults.standard.set(trimmed, forKey: Self.sourceKey)
@@ -99,22 +99,22 @@ final class EventBannerService {
         if !force, let last = lastSyncAt, Date().timeIntervalSince(last) < Self.autoInterval { return }
         isSyncing = true
         defer { isSyncing = false }
-        if force { statusMessage = "読み込み中…" }
+        if force { statusMessage = String(localized: L10n.Models.bannerLoading) }
 
         let remote: [String: Item]
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-                statusMessage = "読み込めませんでした (HTTP \(http.statusCode))"
+                statusMessage = String(localized: L10n.Errors.bannerHttp(status: http.statusCode))
                 return
             }
             guard let parsed = Self.parse(data) else {
-                statusMessage = "JSON の形式が正しくありません"
+                statusMessage = String(localized: L10n.Errors.bannerBadJson)
                 return
             }
             remote = parsed
         } catch {
-            statusMessage = "読み込めませんでした (\(error.localizedDescription))"
+            statusMessage = String(localized: L10n.Errors.bannerFailed(reason: error.localizedDescription))
             return
         }
 
@@ -166,10 +166,13 @@ final class EventBannerService {
         let now = Date()
         UserDefaults.standard.set(now, forKey: Self.lastSyncKey)
         lastSyncAt = now
-        var message = "\(entries.count) 件"
-        if added > 0 { message += " (新しく \(added) 件)" }
-        if failed > 0 { message += "・取り込めなかった \(failed) 件" }
-        statusMessage = message
+        let total = entries.count
+        statusMessage = switch (added > 0, failed > 0) {
+        case (false, false): String(localized: L10n.Models.bannerDone(total: total))
+        case (true, false): String(localized: L10n.Models.bannerDoneAdded(total: total, added: added))
+        case (false, true): String(localized: L10n.Models.bannerDoneFailed(total: total, failed: failed))
+        case (true, true): String(localized: L10n.Models.bannerDoneAddedFailed(total: total, added: added, failed: failed))
+        }
     }
 
     /// バナーを全部消し、取り込み元の URL も外す (次から自動で読み直さない)。

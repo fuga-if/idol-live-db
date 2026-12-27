@@ -362,7 +362,7 @@ struct ImasMeishiFront: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             HStack(alignment: .top, spacing: p(8)) {
                 if let sinceYear {
-                    ImasMeishiVerticalText(text: "\(Self.kanjiDigits(sinceYear))年就任", font: .system(size: p(7.5), weight: .regular,
+                    ImasMeishiVerticalText(text: Self.sinceText(sinceYear), font: .system(size: p(7.5), weight: .regular,
                                                                                      design: .serif),
                                            color: ink.sub, step: p(9.5))
                         .padding(.top, p(4))
@@ -374,6 +374,12 @@ struct ImasMeishiFront: View {
         }
         .padding(.horizontal, p(22))
         .padding(.vertical, p(18))
+    }
+
+    private static func sinceText(_ year: String) -> String {
+        // 漢数字にするのは日本語のときだけ (ほかの言語では算用数字のほうが読める)。
+        let digits = DisplayLocale.current.languageTag == "ja" ? kanjiDigits(year) : year
+        return String(localized: L10n.Design.cardSinceVertical(year: digits))
     }
 
     /// 縦書きの年は漢数字で (「2014」→「二〇一四」。算用数字は縦に積むと読みにくい)。
@@ -800,8 +806,8 @@ struct ImasMeishiBack: View {
             }
             .frame(width: p(164), height: p(164))
             VStack(alignment: .leading, spacing: p(8)) {
-                if let showCount { metric(showCount, label: "参加公演") }
-                if let songCount { metric(songCount, label: "回収曲") }
+                if let showCount { metric(showCount, label: String(localized: L10n.Design.cardShows)) }
+                if let songCount { metric(songCount, label: String(localized: L10n.Design.cardSongs)) }
                 Spacer(minLength: 0)
                 Text(note)
                     .font(.system(size: p(6.5), weight: .regular))
@@ -1075,6 +1081,6 @@ struct ImasMeishiTitlePlate: View {
         .overlay(RoundedRectangle(cornerRadius: p(3), style: .continuous).strokeBorder(ink.line, lineWidth: p(0.5)))
         .frame(maxWidth: p(170), alignment: .trailing)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("称号 \(title.label) \(title.rarity)")
+        .accessibilityLabel(String(localized: L10n.Design.cardTitleA11y(title: title.label, rarity: title.rarity)))
     }
 }

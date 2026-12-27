@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.data.lyrics
 
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.imas_core.LyricPartBreak
@@ -32,11 +34,19 @@ enum class LyricLineKind(val raw: String) {
 }
 
 /** 行頭の手拍子の指示。記号はコール表の慣習。 */
-enum class LyricClap(val raw: String, val symbol: String, val label: String) {
-    BACK_BEAT("back_beat", "★", "裏拍"),
-    FOUR_ON_FLOOR("four_on_floor", "■", "4つ打ち"),
-    PPPH("ppph", "♠", "PPPH"),
-    NO_CALL("none", "♥", "コールなし");
+enum class LyricClap(val raw: String, val symbol: String) {
+    BACK_BEAT("back_beat", "★"),
+    FOUR_ON_FLOOR("four_on_floor", "■"),
+    PPPH("ppph", "♠"),
+    NO_CALL("none", "♥");
+
+    val label: String
+        get() = when (this) {
+            BACK_BEAT -> L10n.Models.clapBackBeat.text()
+            FOUR_ON_FLOOR -> L10n.Models.clapFourOnFloor.text()
+            PPPH -> "PPPH"
+            NO_CALL -> L10n.Models.clapNoCall.text()
+        }
 
     companion object {
         fun of(raw: String?): LyricClap? = entries.firstOrNull { it.raw == raw }
@@ -44,10 +54,17 @@ enum class LyricClap(val raw: String, val symbol: String, val label: String) {
 }
 
 /** コールの強調度。凡例に出すのは実際に使われているものだけ。 */
-enum class CallEmphasis(val raw: String, val label: String) {
-    NORMAL("normal", "通常"),
-    OPTIONAL("optional", "おこのみで"),
-    PERFORMER_REQUEST("performer_request", "演者要望");
+enum class CallEmphasis(val raw: String) {
+    NORMAL("normal"),
+    OPTIONAL("optional"),
+    PERFORMER_REQUEST("performer_request");
+
+    val label: String
+        get() = when (this) {
+            NORMAL -> L10n.Models.callEmphasisNormal.text()
+            OPTIONAL -> L10n.Models.callEmphasisOptional.text()
+            PERFORMER_REQUEST -> L10n.Models.callEmphasisPerformerRequest.text()
+        }
 
     companion object {
         fun of(raw: String?): CallEmphasis = entries.firstOrNull { it.raw == raw } ?: NORMAL
@@ -55,8 +72,14 @@ enum class CallEmphasis(val raw: String, val label: String) {
 }
 
 /** コールを出すタイミング。既定は追っかけ。 */
-enum class CallTiming(val raw: String, val label: String) {
-    OVER("over", "同時"), AFTER("after", "追っかけ");
+enum class CallTiming(val raw: String) {
+    OVER("over"), AFTER("after");
+
+    val label: String
+        get() = when (this) {
+            OVER -> L10n.Models.callTimingOver.text()
+            AFTER -> L10n.Models.callTimingAfter.text()
+        }
 
     companion object {
         fun of(raw: String?): CallTiming = entries.firstOrNull { it.raw == raw } ?: AFTER

@@ -9,6 +9,8 @@ import com.fugaif.imaslivedb.data.backup.BackupImportResult
 import com.fugaif.imaslivedb.data.backup.BackupTransferException
 import com.fugaif.imaslivedb.data.backup.TransferCodeResult
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,7 +60,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: BackupTransferException) {
                 _uiState.update { it.copy(transferError = e.message) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(transferError = "発行に失敗しました") }
+                _uiState.update { it.copy(transferError = L10n.Mypage.backupIssueFailed.text()) }
             } finally {
                 _uiState.update { it.copy(isCreatingCode = false) }
             }
@@ -94,7 +96,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(importError = "書き出しに失敗しました") }
+                _uiState.update { it.copy(importError = L10n.Mypage.backupWriteFailed.text()) }
             } finally {
                 _uiState.update { it.copy(isExporting = false) }
             }
@@ -109,7 +111,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                 val json = withContext(Dispatchers.IO) {
                     getApplication<Application>().contentResolver.openInputStream(uri)
                         ?.bufferedReader()?.use { it.readText() }
-                } ?: throw BackupFormatException("ファイルを読み込めませんでした")
+                } ?: throw BackupFormatException(L10n.Mypage.backupReadFailed.text())
                 val result = importJson(json, restoreDeviceId)
                 _uiState.update { it.copy(importSummary = summaryOf(result)) }
             } catch (e: Exception) {
@@ -131,7 +133,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
             is BackupFormatException -> e.message
             is BackupTransferException -> e.message
             else -> null
-        } ?: "読み込みに失敗しました"
+        } ?: L10n.Mypage.backupImportFailed.text()
         _uiState.update { it.copy(importError = message) }
     }
 

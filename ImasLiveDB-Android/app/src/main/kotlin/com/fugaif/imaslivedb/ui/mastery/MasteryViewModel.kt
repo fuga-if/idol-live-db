@@ -7,6 +7,8 @@ import com.fugaif.imaslivedb.data.local.localWrite
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.MasteryScale
 import kotlinx.coroutines.Job
@@ -123,9 +125,9 @@ class MasteryViewModel(app: Application) : AndroidViewModel(app) {
             if (targets.isEmpty()) return@launch
             val before = targets.associateWith { levels[it] ?: 0u }
             // 書けなかったときは取り消しの帯を出さない (localWrite が失敗を知らせる)。
-            localWrite("習熟度の記録") { marks.setMastery(targets, level) } ?: return@launch
+            localWrite(L10n.Mastery.writeSet.text()) { marks.setMastery(targets, level) } ?: return@launch
             onMarksChanged()
-            showUndo(MasteryUndo("${targets.size}曲を「${AppPreferences.masteryScale.label(level)}」に", before))
+            showUndo(MasteryUndo(L10n.Mastery.groupUndoLabel(count = targets.size, level = AppPreferences.masteryScale.label(level)).text(), before))
         }
     }
 
@@ -151,7 +153,7 @@ class MasteryViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // 戻す先ごとにまとめて書く (setMastery(ids, level) は同じ段階を複数曲へ)。
             u.previous.entries.groupBy({ it.value }, { it.key }).forEach { (level, ids) ->
-                localWrite("習熟度の取り消し") { marks.setMastery(ids, level) }
+                localWrite(L10n.Mastery.writeUndo.text()) { marks.setMastery(ids, level) }
             }
             onMarksChanged()
         }
@@ -159,7 +161,7 @@ class MasteryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setMastery(songId: String, level: UByte) {
         viewModelScope.launch {
-            localWrite("習熟度の記録") { marks.setMastery(songId, level) } ?: return@launch
+            localWrite(L10n.Mastery.writeSet.text()) { marks.setMastery(songId, level) } ?: return@launch
             onMarksChanged()
         }
     }

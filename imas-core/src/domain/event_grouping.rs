@@ -12,6 +12,8 @@
 //! JST の今日 (`jst_today`) を渡す (公演日は日本の開催日なので、端末ローカル日で
 //! 切ると海外で 1 日ずれる)。
 
+use crate::domain::display_language::{tr, trf};
+
 /// 年度グループ 1 つぶん。年ラベルと、入力 `first_dates` への添字の列。
 ///
 /// iOS 既存 struct `YearGroup` (events 実体を持つ表示用) との名前衝突を避けて
@@ -215,6 +217,10 @@ pub fn group_events_by_year(
                 let rd = first_dates[r as usize].as_deref().unwrap_or("");
                 if upcoming { ld.cmp(rd) } else { rd.cmp(ld) }
             });
+            let year = match year.strip_suffix('年') {
+                Some(y) => trf("{y}年", &[("y", &y)]),
+                None => tr(UNKNOWN_YEAR).to_string(),
+            };
             EventYearGroup { year, indices }
         })
         .collect()

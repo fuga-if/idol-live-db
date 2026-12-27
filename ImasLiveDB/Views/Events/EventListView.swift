@@ -177,7 +177,7 @@ struct EventListView: View {
     private var openSalesSection: some View {
         let sales = vm.openSales
         let shown = openSalesExpanded ? sales : Array(sales.prefix(Self.openSalesCollapsedLimit))
-        ImasSection("受付中のチケット", count: "\(sales.count)件", style: .small) {
+        ImasSection(String(localized: L10n.Events.listOpenSales), count: String(localized: L10n.Events.count(count: sales.count)), style: .small) {
             ImasCardList {
                 ForEach(Array(shown.enumerated()), id: \.element.sale.id) { index, open in
                     Button {
@@ -200,8 +200,8 @@ struct EventListView: View {
                 if sales.count > Self.openSalesCollapsedLimit {
                     ImasRowDivider(inset: DS.Space.rowH)
                     ImasDisclosureRow(
-                        title: openSalesExpanded ? "畳む" : "ほかの受付",
-                        count: openSalesExpanded ? nil : "\(sales.count - Self.openSalesCollapsedLimit)件",
+                        title: openSalesExpanded ? String(localized: L10n.Events.listCollapse) : String(localized: L10n.Events.listMoreSales),
+                        count: openSalesExpanded ? nil : String(localized: L10n.Events.count(count: sales.count - Self.openSalesCollapsedLimit)),
                         isExpanded: $openSalesExpanded
                     )
                 }
@@ -215,7 +215,7 @@ struct EventListView: View {
     private var openArchivesSection: some View {
         let archives = vm.openArchives
         let shown = openArchivesExpanded ? archives : Array(archives.prefix(Self.openSalesCollapsedLimit))
-        ImasSection("見られるアーカイブ", count: "\(archives.count)件", style: .small) {
+        ImasSection(String(localized: L10n.Calendar.ticketArchives), count: String(localized: L10n.Events.count(count: archives.count)), style: .small) {
             ImasCardList {
                 ForEach(Array(shown.enumerated()), id: \.element.showIds) { index, archive in
                     Button {
@@ -240,8 +240,8 @@ struct EventListView: View {
                 if archives.count > Self.openSalesCollapsedLimit {
                     ImasRowDivider(inset: DS.Space.rowH)
                     ImasDisclosureRow(
-                        title: openArchivesExpanded ? "畳む" : "ほかのアーカイブ",
-                        count: openArchivesExpanded ? nil : "\(archives.count - Self.openSalesCollapsedLimit)件",
+                        title: openArchivesExpanded ? String(localized: L10n.Events.listCollapse) : String(localized: L10n.Events.listMoreArchives),
+                        count: openArchivesExpanded ? nil : String(localized: L10n.Events.count(count: archives.count - Self.openSalesCollapsedLimit)),
                         isExpanded: $openArchivesExpanded
                     )
                 }
@@ -277,7 +277,7 @@ struct EventListView: View {
                 // (`eventAttendanceSwipe`) は List の行にしか効かず、ScrollView + LazyVStack
                 // に付けても無言で消える (習熟度画面で一度踏んだ罠と同じ)。
                 List {
-                    ImasTabs(labels: ["今後の予定", "開催済み"], selection: $timeFilter)
+                    ImasTabs(labels: [String(localized: L10n.Events.listUpcoming), String(localized: L10n.Events.listPast)], selection: $timeFilter)
                         .padding(.horizontal, DS.Space.screen)
                         .padding(.top, DS.Space.gapTight)
                         .listRowInsets(EdgeInsets())
@@ -385,7 +385,7 @@ struct EventListView: View {
                     await vm.loadData(includeEmpty: showEmptyEvents, query: listQuery)
                 }
             }
-            .navigationTitle("ライブ")
+            .navigationTitle(String(localized: L10n.Nav.destinationEvents))
             // 絞り込みフィールドはナビバーの中 (standardListToolbar の principal)。
             // 大タイトルを出すと 2 行になってしまうので inline 固定。
             .navigationBarTitleDisplayMode(.inline)
@@ -403,7 +403,7 @@ struct EventListView: View {
                 ) {
                     // 虫眼鏡アイコンが用途を示すので、文言は対象だけ。
                     // 「〜で絞り込み」まで書くと狭い欄で末尾が切れる。
-                    ImasSearchField(prompt: "ライブ名・会場", text: $searchText)
+                    ImasSearchField(prompt: String(localized: L10n.Events.listSearchPrompt), text: $searchText)
                 }
             }
             // 「他のタブに N 件」から飛んで来たら、その語で絞り込む。
@@ -491,20 +491,20 @@ struct EventListView: View {
             })
         }
         for kind in Array(excludedKinds).sorted(by: { $0.rawValue < $1.rawValue }) {
-            items.append(ImasFilterBar.Item(id: "kind_\(kind.rawValue)", title: "除外: \(kind.displayLabel)") {
+            items.append(ImasFilterBar.Item(id: "kind_\(kind.rawValue)", title: String(localized: L10n.Events.filterExcluded(kind: kind.displayLabel))) {
                 removeExcludedKind(kind)
             })
         }
         if attendanceFilter == "attended" {
-            items.append(ImasFilterBar.Item(id: "attendance", title: "参加済み") { attendanceFilter = "all" })
+            items.append(ImasFilterBar.Item(id: "attendance", title: String(localized: L10n.Events.filterAttended)) { attendanceFilter = "all" })
         } else if attendanceFilter == "not_attended" {
-            items.append(ImasFilterBar.Item(id: "attendance", title: "未参加") { attendanceFilter = "all" })
+            items.append(ImasFilterBar.Item(id: "attendance", title: String(localized: L10n.Events.filterNotAttended)) { attendanceFilter = "all" })
         }
         if requireFavorite {
-            items.append(ImasFilterBar.Item(id: "favorite", title: "お気に入り") { requireFavorite = false })
+            items.append(ImasFilterBar.Item(id: "favorite", title: String(localized: L10n.Events.filterFavorite)) { requireFavorite = false })
         }
         if requireNote {
-            items.append(ImasFilterBar.Item(id: "note", title: "メモあり") { requireNote = false })
+            items.append(ImasFilterBar.Item(id: "note", title: String(localized: L10n.Events.filterHasNote)) { requireNote = false })
         }
         if !venueFilter.isEmpty {
             items.append(ImasFilterBar.Item(id: "venue", title: venueDirectory.venue(id: venueFilter)?.name ?? venueFilter) {
@@ -532,13 +532,13 @@ struct EventListView: View {
     private var eventMenuActions: [ListToolbarAction] {
         var actions: [ListToolbarAction] = []
         if EditPermission.showEditAffordance {
-            actions.append(ListToolbarAction(id: "add", title: "イベントを追加", systemImage: "plus") {
+            actions.append(ListToolbarAction(id: "add", title: String(localized: L10n.Events.listAdd), systemImage: "plus") {
                 AppAnalytics.tap("event_list.add")
                 startCreate()
             })
         }
         if activeFilterCount > 0 {
-            actions.append(ListToolbarAction(id: "clear", title: "フィルタを解除",
+            actions.append(ListToolbarAction(id: "clear", title: String(localized: L10n.Events.filterClear),
                                              systemImage: "xmark.circle", isDestructive: true) {
                 AppAnalytics.tap("event_list.filter_clear")
                 clearAllFilters()
@@ -570,22 +570,22 @@ struct EventListView: View {
         if !appliedSearchText.isEmpty {
             ImasEmptyState(
                 systemImage: "line.3.horizontal.decrease",
-                title: "絞り込み結果がありません",
-                message: "「\(appliedSearchText)」に一致するライブがありません",
-                actionTitle: "絞り込みを解除",
+                title: String(localized: L10n.Events.listSearchEmptyTitle),
+                message: String(localized: L10n.Events.listSearchEmptyMessage(query: appliedSearchText)),
+                actionTitle: String(localized: L10n.Events.listSearchEmptyAction),
                 action: { searchText = ""; appliedSearchText = "" }
             )
             .padding(.top, DS.Space.section)
         } else {
             ImasEmptyState(
                 systemImage: "music.mic",
-                title: timeFilter == 0 ? "今後の予定はありません" : "開催済みのライブがありません",
+                title: timeFilter == 0 ? String(localized: L10n.Events.listUpcomingEmptyTitle) : String(localized: L10n.Events.listPastEmptyTitle),
                 message: activeFilterCount > 0
-                    ? "フィルタ条件に合うライブが見つかりませんでした。"
+                    ? String(localized: L10n.Events.listFilterEmptyMessage)
                     : (timeFilter == 0
-                        ? "現在、登録されている今後のライブはありません。「開催済み」タブもご確認ください。"
-                        : "開催済みのライブはまだ登録されていません。"),
-                actionTitle: activeFilterCount > 0 ? "フィルタを解除" : nil,
+                        ? String(localized: L10n.Events.listUpcomingEmptyMessage)
+                        : String(localized: L10n.Events.listPastEmptyMessage)),
+                actionTitle: activeFilterCount > 0 ? String(localized: L10n.Events.filterClear) : nil,
                 action: activeFilterCount > 0 ? { clearAllFilters() } : nil
             )
             .padding(.top, DS.Space.section)

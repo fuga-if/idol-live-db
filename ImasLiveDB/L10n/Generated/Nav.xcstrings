@@ -1,0 +1,240 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "nav.destination.call_guide" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールガイド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 가이드"
+          }
+        }
+      }
+    },
+    "nav.destination.chat" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채팅"
+          }
+        }
+      }
+    },
+    "nav.destination.community_activity" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんなの動き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두의 활동"
+          }
+        }
+      }
+    },
+    "nav.destination.events" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브"
+          }
+        }
+      }
+    },
+    "nav.destination.games" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイズ・ゲーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퀴즈·게임"
+          }
+        }
+      }
+    },
+    "nav.destination.idols" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "nav.destination.polls" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんなの投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두의 투표"
+          }
+        }
+      }
+    },
+    "nav.destination.produce" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)。P = プロデューサー (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pデスク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크"
+          }
+        }
+      }
+    },
+    "nav.destination.schedule" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スケジュール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스케줄"
+          }
+        }
+      }
+    },
+    "nav.destination.songs" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "nav.destination.stats" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾아보기"
+          }
+        }
+      }
+    },
+    "nav.destination.tag_activity" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグの動き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 동향"
+          }
+        }
+      }
+    },
+    "nav.destination.timeline" : {
+      "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연표"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

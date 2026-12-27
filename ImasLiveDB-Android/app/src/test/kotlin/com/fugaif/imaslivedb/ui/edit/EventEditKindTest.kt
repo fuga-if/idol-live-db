@@ -3,8 +3,11 @@ package com.fugaif.imaslivedb.ui.edit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** 語彙に無い種別のイベントを直しても、黙って別の種別に書き換えない (iOS EventEditKindTests と同じ)。 */
+@RunWith(RobolectricTestRunner::class)
 class EventEditKindTest {
 
     @Test

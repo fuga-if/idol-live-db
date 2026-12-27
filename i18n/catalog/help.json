@@ -1,0 +1,2169 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "help",
+  "strings": {
+    "about.app_info": {
+      "en": "App info",
+      "ja": "アプリ情報",
+      "ko": "앱 정보",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "应用信息"
+    },
+    "about.bundled_library": {
+      "en": "MPMessagePack (bundled with the Spotify iOS SDK)",
+      "ja": "MPMessagePack (Spotify iOS SDK に同梱)",
+      "ko": "MPMessagePack (Spotify iOS SDK에 포함)",
+      "note": "ライブラリの名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "MPMessagePack（包含在 Spotify iOS SDK 中）"
+    },
+    "about.card_font": {
+      "args": [
+        {
+          "name": "font",
+          "type": "string"
+        }
+      ],
+      "en": "{font} (Producer card font)",
+      "ja": "{font} (P名刺の書体)",
+      "ko": "{font} (P 명함 글꼴)",
+      "note": "書体の名前",
+      "zh-Hans": "{font}（P名片的字体）"
+    },
+    "about.data": {
+      "en": "Data sources",
+      "ja": "データ提供",
+      "ko": "데이터 제공",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "数据提供"
+    },
+    "about.data_footer": {
+      "en": "Data from these sources isn't copied as is. We compile and format it ourselves.",
+      "ja": "各情報源のデータはそのままの複製ではなく、独自の集計・整形を加えて利用しています。",
+      "ko": "각 출처의 데이터는 그대로 복제하지 않고 직접 집계·정리해서 사용해요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "各来源的数据并非原样复制，而是经过本应用自行统计和整理后使用。"
+    },
+    "about.developer": {
+      "en": "Developer",
+      "ja": "開発者",
+      "ko": "개발자",
+      "note": "見出し・行",
+      "zh-Hans": "开发者"
+    },
+    "about.donate": {
+      "en": "Support development",
+      "ja": "開発をサポートする",
+      "ko": "개발 후원하기",
+      "note": "リンク (Ko-fi)",
+      "zh-Hans": "支持开发"
+    },
+    "about.donate_footer": {
+      "en": "Goes toward server costs and more. Support is optional.",
+      "ja": "サーバー運用費等の足しにさせていただきます。任意のご支援です。",
+      "ko": "서버 운영비 등에 보태요. 후원은 선택이에요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将用于补贴服务器运营等费用。支持与否完全自愿。"
+    },
+    "about.footer": {
+      "en": "Your idols, favorites, and notes are automatically backed up to iCloud and restored when you reinstall or switch devices (you need to sign in with the same Apple ID).\n\nThis is an unofficial fan-made app for THE IDOLM@STER series. It has no affiliation with Bandai Namco Entertainment or any other rights holder.",
+      "ja": "担当・お気に入り・メモは iCloud に自動バックアップされ、再インストールや機種変更でも復元されます (同じ Apple ID でのサインインが必要)。\n\n本アプリはアイドルマスターシリーズの非公式ファンメイドアプリです。バンダイナムコエンターテインメント等の権利者とは一切関係ありません。",
+      "ko": "담당·즐겨찾기·메모는 iCloud에 자동으로 백업되어 앱을 다시 설치하거나 기기를 바꿔도 복원돼요 (같은 Apple ID로 로그인해야 해요).\n\n이 앱은 아이돌마스터 시리즈의 비공식 팬 메이드 앱이에요. BANDAI NAMCO Entertainment 등 권리자와는 아무 관련이 없어요.",
+      "note": "アプリ情報の説明 (バックアップと、非公式であることの断り)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "担当、收藏和备注会自动备份到 iCloud，重新安装或更换设备后也能恢复（需使用同一 Apple ID 登录）。\n\n本应用是偶像大师系列的非官方粉丝自制应用，与万代南梦宫娱乐等权利方没有任何关系。"
+    },
+    "about.github": {
+      "en": "GitHub profile",
+      "ja": "GitHub プロフィール",
+      "ko": "GitHub 프로필",
+      "note": "リンク",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "GitHub 个人主页"
+    },
+    "about.license": {
+      "en": "Licenses",
+      "ja": "ライセンス情報",
+      "ko": "라이선스 정보",
+      "note": "見出し",
+      "zh-Hans": "许可信息"
+    },
+    "about.privacy": {
+      "en": "Privacy Policy",
+      "ja": "プライバシーポリシー",
+      "ko": "개인정보 처리방침",
+      "note": "リンク",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "隐私政策"
+    },
+    "about.rate": {
+      "en": "Rate the app",
+      "ja": "アプリを評価する",
+      "ko": "앱 평가하기",
+      "note": "リンク (App Store)",
+      "zh-Hans": "给应用评分"
+    },
+    "about.source_color": {
+      "en": "Idol image colors",
+      "ja": "アイドルのイメージカラー",
+      "ko": "아이돌의 이미지 컬러",
+      "note": "情報源の説明",
+      "zh-Hans": "偶像的印象色"
+    },
+    "about.source_profile": {
+      "en": "Idol profiles (CV, colors, etc.)",
+      "ja": "アイドルのプロフィール (CV・カラー等)",
+      "ko": "아이돌 프로필 (CV·컬러 등)",
+      "note": "情報源の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "偶像的个人资料（CV、颜色等）"
+    },
+    "about.source_setlist": {
+      "en": "Data source for songs and concert setlists",
+      "ja": "楽曲・ライブセトリのデータ参照元",
+      "ko": "곡·라이브 세트리스트의 데이터 참고 출처",
+      "note": "情報源の説明",
+      "zh-Hans": "歌曲、演唱会歌单的数据来源"
+    },
+    "about.source_song_live": {
+      "en": "Data source for songs, concerts, and more",
+      "ja": "楽曲・ライブ等のデータ参照元",
+      "ko": "곡·라이브 등의 데이터 참고 출처",
+      "note": "情報源の説明",
+      "zh-Hans": "歌曲、演唱会等的数据来源"
+    },
+    "about.terms": {
+      "en": "Terms of Service",
+      "ja": "利用規約",
+      "ko": "이용약관",
+      "note": "リンク",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "使用条款"
+    },
+    "about.title": {
+      "en": "About",
+      "ja": "アプリについて",
+      "ko": "앱 소개",
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "关于本应用"
+    },
+    "about.unofficial": {
+      "en": "Unofficial fan-made app",
+      "ja": "非公式ファンメイドアプリ",
+      "ko": "비공식 팬 메이드 앱",
+      "note": "アプリの名前の下",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "非官方粉丝自制应用"
+    },
+    "account.delete.detail": {
+      "en": "My Page → Delete account deletes all your edit history and user info from the server.",
+      "ja": "マイページ → アカウントを削除 で、サーバー上の編集履歴とユーザー情報をすべて削除します。",
+      "ko": "마이페이지 → 계정 삭제에서 서버의 편집 기록과 사용자 정보를 모두 삭제해요.",
+      "note": "使い方の説明",
+      "zh-Hans": "在“我的” → “删除账号”中，可删除服务器上的全部编辑记录和用户信息。"
+    },
+    "account.delete.label": {
+      "en": "You can also delete your account",
+      "ja": "アカウント削除も可能",
+      "ko": "계정 삭제도 가능",
+      "note": "できることの題",
+      "zh-Hans": "也可以删除账号"
+    },
+    "account.sign_in.detail": {
+      "en": "Not needed for browsing. Sign in only when you want to edit data.",
+      "ja": "閲覧機能には不要。データを編集したい時だけログインしてください。",
+      "ko": "보기만 할 때는 필요 없어요. 데이터를 편집하고 싶을 때만 로그인해 주세요.",
+      "note": "使い方の説明",
+      "zh-Hans": "浏览功能无需登录。仅在想编辑数据时登录即可。"
+    },
+    "account.sign_in.label": {
+      "en": "Sign in with Apple is for editing",
+      "ja": "Sign in with Apple は編集用",
+      "ko": "Apple로 로그인은 편집할 때만",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "通过 Apple 登录用于编辑"
+    },
+    "account.sign_in.label_android": {
+      "en": "Google sign-in is for editing",
+      "ja": "Google ログインは編集用",
+      "ko": "Google 로그인은 편집할 때만",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "通过 Google 登录用于编辑"
+    },
+    "account.summary": {
+      "en": "Always up-to-date data with CloudKit, and editing with Sign in with Apple.",
+      "ja": "CloudKit で常に最新のデータ、 Sign in with Apple で編集に参加。",
+      "ko": "CloudKit으로 항상 최신 데이터를 보고, Apple로 로그인해서 편집에 참여할 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "通过 CloudKit 始终保持最新数据，通过 Apple 登录参与编辑。"
+    },
+    "account.sync.detail": {
+      "en": "New concerts and setlists are delivered as updates from CloudKit. You get the latest data without waiting for an app update.",
+      "ja": "新しいライブやセトリは CloudKit から差分配信されます。アプリ更新を待たずに最新化されます。",
+      "ko": "새 라이브나 세트리스트는 CloudKit에서 바뀐 부분만 받아 와요. 앱 업데이트를 기다리지 않아도 최신 상태가 돼요.",
+      "note": "使い方の説明",
+      "zh-Hans": "新的演唱会和歌单会通过 CloudKit 增量下发。无需等待应用更新即可获取最新数据。"
+    },
+    "account.sync.label": {
+      "en": "Master data syncs automatically with CloudKit",
+      "ja": "マスタデータは CloudKit で自動同期",
+      "ko": "기본 데이터는 CloudKit으로 자동 동기화",
+      "note": "できることの題",
+      "zh-Hans": "主数据通过 CloudKit 自动同步"
+    },
+    "account.title": {
+      "en": "Sync and account",
+      "ja": "同期とアカウント",
+      "ko": "동기화와 계정",
+      "note": "分類の題",
+      "zh-Hans": "同步与账号"
+    },
+    "calendar.color.detail": {
+      "en": "Each has its own color. Tap to jump to details.",
+      "ja": "それぞれ別色で表示。タップで詳細にジャンプ。",
+      "ko": "각각 다른 색으로 나와요. 탭하면 상세로 이동해요.",
+      "note": "使い方の説明",
+      "zh-Hans": "各用不同颜色显示。轻点跳转到详情。"
+    },
+    "calendar.color.label": {
+      "en": "Concerts, releases, and birthdays by color",
+      "ja": "ライブ・リリース・誕生日を色分け",
+      "ko": "라이브·발매·생일을 색으로 구분",
+      "note": "できることの題",
+      "zh-Hans": "演唱会、发行和生日以颜色区分"
+    },
+    "calendar.open.detail": {
+      "en": "See all iM@S events month by month.",
+      "ja": "月単位で全アイマスイベントを俯瞰。",
+      "ko": "아이마스의 모든 이벤트를 월 단위로 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "按月总览所有偶像大师活动。"
+    },
+    "calendar.open.label": {
+      "en": "Produce tab → Calendar",
+      "ja": "プロデュースタブ → カレンダー",
+      "ko": "P 데스크 탭 → 캘린더",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "“制作”标签页 → 日历"
+    },
+    "calendar.open.label_android": {
+      "en": "Schedule tab",
+      "ja": "スケジュールタブ",
+      "ko": "스케줄 탭",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "“日程”标签页"
+    },
+    "calendar.summary": {
+      "en": "Shows concerts, CD releases, and idol birthdays by month.",
+      "ja": "ライブ・CD リリース・アイドル誕生日を月別に表示。",
+      "ko": "라이브·CD 발매·아이돌 생일을 월별로 볼 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "按月显示演唱会、CD发行和偶像生日。"
+    },
+    "edit.contribution.detail": {
+      "en": "Your edits and the “Good” marks you get add up as contributions, shown as title badges on My Page.",
+      "ja": "編集した数と「良かった」をもらった数で貢献度が積み上がり、マイページに称号バッジとして表示されます。",
+      "ko": "편집한 수와 받은 ‘좋았어요’ 수로 기여도가 쌓이고 마이페이지에 칭호 배지로 표시돼요.",
+      "note": "使い方の説明",
+      "zh-Hans": "贡献度会随编辑次数和获得的Good数累积，并以称号徽章的形式显示在“我的”中。"
+    },
+    "edit.contribution.label": {
+      "en": "Your contributions add up",
+      "ja": "貢献が積み上がる",
+      "ko": "쌓이는 기여",
+      "note": "できることの題",
+      "zh-Hans": "累积贡献"
+    },
+    "edit.direct.detail": {
+      "en": "There's no approval wait. Signed-in users can directly add and fix setlists, new songs, new events, reference videos, and more, and changes reach everyone's device right away through CloudKit. It's collaborative editing, like Wikipedia.",
+      "ja": "承認待ちはありません。ログインユーザーがセトリ・新曲・新イベント・参考動画などを直接追加・修正でき、CloudKit 経由ですぐ全員の端末に届きます。Wikipedia のような共同編集スタイルです。",
+      "ko": "승인을 기다릴 필요가 없어요. 로그인한 사용자가 세트리스트·신곡·새 이벤트·참고 영상 등을 직접 추가·수정할 수 있고, CloudKit을 거쳐 바로 모두의 기기에 전달돼요. 위키백과처럼 함께 편집하는 방식이에요.",
+      "note": "使い方の説明",
+      "zh-Hans": "无需等待审核。登录用户可以直接添加和修改歌单、新歌、新活动、参考视频等，并通过 CloudKit 立即送达所有人的设备。就像 Wikipedia 那样的协作编辑。"
+    },
+    "edit.direct.label": {
+      "en": "Edit directly, live right away",
+      "ja": "直接編集して、すぐ反映",
+      "ko": "직접 편집하면 바로 반영",
+      "note": "できることの題",
+      "zh-Hans": "直接编辑，立即生效"
+    },
+    "edit.history.detail": {
+      "en": "Records who changed what and when, with before and after. You can follow it in each item's edit history or the “Recent edits” feed in the Produce tab.",
+      "ja": "誰がいつ何を変えたかが変更前後つきで記録されます。各データの編集履歴や、プロデュースタブの「最近の編集」フィードからたどれます。",
+      "ko": "누가 언제 무엇을 바꿨는지 변경 전후와 함께 기록돼요. 각 데이터의 편집 기록이나 P 데스크 탭의 ‘최근 편집’ 피드에서 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "谁在何时更改了什么，都会连同更改前后的内容一起记录。可从各项数据的编辑记录或“制作”标签页的“最近的编辑”中查看。"
+    },
+    "edit.history.label": {
+      "en": "Every edit is kept in the history",
+      "ja": "すべての編集に履歴が残る",
+      "ko": "모든 편집에 기록이 남아요",
+      "note": "できることの題",
+      "zh-Hans": "所有编辑都有记录"
+    },
+    "edit.revert.detail": {
+      "en": "You can undo your own edits anytime. Mistakes and vandalism can be reverted with one tap, and accounts that abuse editing are suspended. Feel free to edit.",
+      "ja": "自分の編集はいつでも取り消せます。誤りや荒らしはワンタップで元に戻され、悪質な場合はアカウントが利用停止になります。安心して編集してください。",
+      "ko": "내 편집은 언제든 되돌릴 수 있어요. 잘못된 편집이나 훼손은 탭 한 번으로 되돌려지고, 심한 경우에는 계정이 정지돼요. 안심하고 편집해 주세요.",
+      "note": "使い方の説明",
+      "zh-Hans": "自己的编辑随时可以撤销。错误或恶意破坏只需轻点一下即可恢复，情节严重的账号会被停用。请放心编辑。"
+    },
+    "edit.revert.label": {
+      "en": "Mistakes are quick to undo",
+      "ja": "間違いはすぐ戻せる",
+      "ko": "실수는 바로 되돌리기",
+      "note": "できることの題",
+      "zh-Hans": "改错了马上就能恢复"
+    },
+    "edit.sign_in.detail": {
+      "en": "No sign-in needed to browse. Sign in from My Page only when you want to help edit. You can edit from the “+” and pencil icons on each screen.",
+      "ja": "閲覧はログイン不要。編集に参加したい時だけマイページからログインしてください。各画面の「+」や鉛筆アイコンから編集できます。",
+      "ko": "보기만 할 때는 로그인하지 않아도 돼요. 편집하고 싶을 때만 마이페이지에서 로그인해 주세요. 각 화면의 ‘+’나 연필 아이콘으로 편집할 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "浏览无需登录。仅在想参与编辑时从“我的”登录即可。可通过各页面的“+”或铅笔图标编辑。"
+    },
+    "edit.sign_in.detail_android": {
+      "en": "No sign-in needed to browse. Sign in from settings only when you want to help edit. You can edit from the “+” and pencil icons on each screen.",
+      "ja": "閲覧はログイン不要。編集に参加したい時だけ設定からログインしてください。各画面の「+」や鉛筆アイコンから編集できます。",
+      "ko": "보기만 할 때는 로그인하지 않아도 돼요. 편집하고 싶을 때만 설정에서 로그인해 주세요. 각 화면의 ‘+’나 연필 아이콘으로 편집할 수 있어요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "浏览无需登录。仅在想参与编辑时从设置登录即可。可通过各页面的“+”或铅笔图标编辑。"
+    },
+    "edit.sign_in.label": {
+      "en": "Sign in with Apple to edit",
+      "ja": "編集には Sign in with Apple",
+      "ko": "편집은 Apple로 로그인",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "编辑需通过 Apple 登录"
+    },
+    "edit.sign_in.label_android": {
+      "en": "Sign in with Google to edit",
+      "ja": "編集には Google ログイン",
+      "ko": "편집은 Google로 로그인",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "编辑需通过 Google 登录"
+    },
+    "edit.summary": {
+      "en": "Sign in to directly edit setlists, songs, and concert info. Everyone sees your changes right away.",
+      "ja": "ログインすればセトリ・楽曲・ライブ情報を直接編集でき、その場で全員に反映されます。",
+      "ko": "로그인하면 세트리스트·곡·라이브 정보를 직접 편집할 수 있고 바로 모두에게 반영돼요.",
+      "note": "分類の説明",
+      "zh-Hans": "登录后可直接编辑歌单、歌曲和演唱会信息，并立即对所有人生效。"
+    },
+    "edit.thanks.detail": {
+      "en": "You can mark other people's edits as “Good”. It's a sign of popularity and thanks, and My Page shows how many you've given and received.",
+      "ja": "他の人の編集に「良かった」を付けられます。人気・感謝の指標で、付けた数・もらった数がマイページに表示されます。",
+      "ko": "다른 사람의 편집에 ‘좋았어요’를 누를 수 있어요. 인기와 고마움을 나타내는 숫자로, 누른 수와 받은 수가 마이페이지에 표시돼요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可以给其他人的编辑点Good。这是人气与感谢的指标，给出和获得的数量会显示在“我的”中。"
+    },
+    "edit.thanks.label": {
+      "en": "Say thanks with “Good”",
+      "ja": "「良かった」で感謝を伝える",
+      "ko": "‘좋았어요’로 고마움 전하기",
+      "note": "できることの題",
+      "zh-Hans": "用Good表达感谢"
+    },
+    "edit.title": {
+      "en": "Edit together",
+      "ja": "みんなで編集",
+      "ko": "함께 편집",
+      "note": "分類の題",
+      "zh-Hans": "大家一起编辑"
+    },
+    "game.intro.detail": {
+      "en": "Apple Music subscribers can play full songs from the catalog. Without a subscription, you can play with 30-second previews.",
+      "ja": "Apple Music サブスク加入者はカタログのフル再生、未加入でも 30 秒プレビューで遊べます。",
+      "ko": "Apple Music 구독자는 전체 재생으로, 구독하지 않아도 30초 미리 듣기로 즐길 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "Apple Music 订阅者可完整播放曲库歌曲，未订阅也能用30秒试听来玩。"
+    },
+    "game.intro.detail_android": {
+      "en": "Questions play 30-second previews. Only songs available on streaming services are used.",
+      "ja": "出題は 30 秒のプレビュー再生です。配信のある曲だけが出題対象になります。",
+      "ko": "문제는 30초 미리 듣기로 나와요. 음원이 있는 곡만 출제돼요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "出题使用30秒试听播放。仅从已上架的歌曲中出题。"
+    },
+    "game.intro.label": {
+      "en": "Play Intro Quiz with previews, no subscription needed",
+      "ja": "イントロドンは未加入でもプレビューで遊べる",
+      "ko": "구독하지 않아도 미리 듣기로 즐기는 인트로돈",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未订阅也能用试听玩听前奏猜歌"
+    },
+    "game.intro.label_android": {
+      "en": "Play Intro Quiz with songs on streaming services",
+      "ja": "イントロドンは配信のある曲で遊べる",
+      "ko": "음원이 있는 곡으로 즐기는 인트로돈",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "听前奏猜歌可用已上架的歌曲来玩"
+    },
+    "game.kinds.detail": {
+      "en": "There's Guess the idol, Solo song quiz, Lyrics quiz, Guess the setlist, Intro Quiz, and Member color match.",
+      "ja": "アイドル当て・ソロ曲クイズ・歌詞クイズ・セトリ当て・イントロドン・メンバーカラー合わせがあります。",
+      "ko": "아이돌 맞히기·솔로곡 퀴즈·가사 퀴즈·세트리스트 맞히기·인트로돈·멤버 컬러 맞히기가 있어요.",
+      "note": "クイズの名前は games の題と同じ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "有猜偶像、solo曲问答、歌词问答、猜歌单、听前奏猜歌和成员色配对。"
+    },
+    "game.kinds.detail_android": {
+      "en": "There's Guess the idol, Solo song quiz, Guess the setlist, Intro Quiz, and Member color match.",
+      "ja": "アイドル当て・ソロ曲クイズ・セトリ当て・イントロドン・メンバーカラー合わせがあります。",
+      "ko": "아이돌 맞히기·솔로곡 퀴즈·세트리스트 맞히기·인트로돈·멤버 컬러 맞히기가 있어요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "有猜偶像、solo曲问答、猜歌单、听前奏猜歌和成员色配对。"
+    },
+    "game.kinds.label": {
+      "en": "6 kinds of quizzes",
+      "ja": "6 種類のクイズ",
+      "ko": "6가지 퀴즈",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "6种问答"
+    },
+    "game.kinds.label_android": {
+      "en": "5 kinds of quizzes",
+      "ja": "5 種類のクイズ",
+      "ko": "5가지 퀴즈",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "5种问答"
+    },
+    "game.level.detail": {
+      "en": "You can pick the brands and difficulty for the questions. In Intro Quiz, you can adjust the difficulty by playback length.",
+      "ja": "出題するブランドや難易度を選べます。イントロドンは再生秒数で難易度を調整できます。",
+      "ko": "출제할 브랜드와 난이도를 고를 수 있어요. 인트로돈은 재생 시간으로 난이도를 조절할 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "可选择出题的企划和难度。听前奏猜歌可通过播放秒数调整难度。"
+    },
+    "game.level.detail_android": {
+      "en": "You can pick the brands for the questions. In Intro Quiz, you can adjust the difficulty by playback length.",
+      "ja": "出題するブランドを選べます。イントロドンは再生秒数で難易度を調整できます。",
+      "ko": "출제할 브랜드를 고를 수 있어요. 인트로돈은 재생 시간으로 난이도를 조절할 수 있어요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "可选择出题的企划。听前奏猜歌可通过播放秒数调整难度。"
+    },
+    "game.level.label": {
+      "en": "Pick brands and difficulty",
+      "ja": "ブランド・難易度を選択",
+      "ko": "브랜드·난이도 고르기",
+      "note": "できることの題",
+      "zh-Hans": "选择企划和难度"
+    },
+    "game.lyrics.detail": {
+      "en": "There are 2 ways to play: “Guess the song title” from a line of the lyrics, or “What comes next” to pick the next line.",
+      "ja": "歌詞の一節から曲名を当てる「曲名当て」と、次に来る行を選ぶ「続きはどれ」の 2 通りで遊べます。",
+      "ko": "가사 한 구절로 곡명을 맞히는 ‘곡명 맞히기’와 이어지는 줄을 고르는 ‘다음 가사는?’ 두 가지로 즐길 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "有两种玩法：根据一句歌词猜歌名的“猜歌名”，以及选择下一行的“下一句是哪个”。"
+    },
+    "game.lyrics.label": {
+      "en": "Lyrics quiz",
+      "ja": "歌詞クイズ",
+      "ko": "가사 퀴즈",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "歌词问答"
+    },
+    "game.points.detail": {
+      "en": "You earn points as you play. If you stop partway, you can pick up again from “Continue”. You can share your results as an image.",
+      "ja": "遊ぶほどポイントが貯まります。途中でやめても「つづきから」で再開できます。結果は画像にしてシェアできます。",
+      "ko": "즐길수록 포인트가 쌓여요. 도중에 그만둬도 ‘이어하기’로 다시 시작할 수 있어요. 결과는 이미지로 공유할 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "玩得越多，积分越多。中途退出也能从“接着玩”继续。结果可做成图片分享。"
+    },
+    "game.points.label": {
+      "en": "Total points and “Continue”",
+      "ja": "累計ポイントと「つづきから」",
+      "ko": "누적 포인트와 ‘이어하기’",
+      "note": "できることの題",
+      "zh-Hans": "累计积分和“接着玩”"
+    },
+    "game.setlist.detail": {
+      "en": "Guess the song that fills the blank in a real show's setlist, with 4 choices.",
+      "ja": "実際の公演のセトリの空欄に入る曲を 4 択で当てます。",
+      "ko": "실제 공연의 세트리스트 빈칸에 들어갈 곡을 4지선다로 맞혀요.",
+      "note": "使い方の説明",
+      "zh-Hans": "四选一，猜实际场次歌单空缺处的歌曲。"
+    },
+    "game.setlist.label": {
+      "en": "Guess the setlist",
+      "ja": "セトリ当て",
+      "ko": "세트리스트 맞히기",
+      "note": "できることの題",
+      "zh-Hans": "猜歌单"
+    },
+    "game.summary": {
+      "en": "Play 6 kinds of quizzes from “Quizzes and games” in the Produce tab.",
+      "ja": "プロデュースタブの「クイズ・ゲーム」で 6 種類のクイズが遊べます。",
+      "ko": "P 데스크 탭의 ‘퀴즈·게임’에서 6가지 퀴즈를 즐길 수 있어요.",
+      "note": "分類の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在“制作”标签页的“问答、游戏”中，可以玩6种问答。"
+    },
+    "game.summary_android": {
+      "en": "Play 5 kinds of quizzes from “Quizzes and games” in the Produce tab.",
+      "ja": "プロデュースタブの「クイズ・ゲーム」で 5 種類のクイズが遊べます。",
+      "ko": "P 데스크 탭의 ‘퀴즈·게임’에서 5가지 퀴즈를 즐길 수 있어요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "在“制作”标签页的“问答、游戏”中，可以玩5种问答。"
+    },
+    "game.voice.detail": {
+      "en": "In Intro Quiz, say the song title into the mic to answer automatically.",
+      "ja": "イントロドンでは、マイクで曲名を読み上げると自動で回答できます。",
+      "ko": "인트로돈에서는 마이크에 곡명을 말하면 자동으로 답할 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在听前奏猜歌中，对着麦克风说出歌名即可自动作答。"
+    },
+    "game.voice.label": {
+      "en": "Answer by voice",
+      "ja": "音声入力で回答可能",
+      "ko": "음성으로 답하기",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "可用语音作答"
+    },
+    "idol.alias.detail": {
+      "en": "Alternate names such as ロコ ↔ 伴田路子 are linked to the same idol internally.",
+      "ja": "ロコ ↔ 伴田路子 のような別名表記も内部で同一アイドルとして紐づいています。",
+      "ko": "ロコ ↔ 伴田路子 같은 별명도 앱 안에서 같은 아이돌로 연결되어 있어요.",
+      "note": "アイドル名は原表記のまま",
+      "verbatim_ok": true,
+      "zh-Hans": "像 ロコ ↔ 伴田路子 这样的别名，在内部也关联为同一位偶像。"
+    },
+    "idol.alias.label": {
+      "en": "Alternate names (aliases) are searchable too",
+      "ja": "別名 (aliases) も検索対象",
+      "ko": "별명 (aliases)으로도 검색",
+      "note": "できることの題",
+      "zh-Hans": "别名（aliases）也可搜索"
+    },
+    "idol.attribute.detail": {
+      "en": "Filter by each brand's attributes, such as Cute/Cool/Passion (CG), Fairy/Angel/Princess (ML), and 1st/3rd year (Gakumas).",
+      "ja": "キュート/クール/パッション (CG)、 Fairy/Angel/Princess (ML)、 1年/3年 (学マス) などブランドごとの属性で絞れます。",
+      "ko": "큐트/쿨/패션 (CG), Fairy/Angel/Princess (ML), 1학년/3학년 (학마스) 등 브랜드별 속성으로 필터할 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可按各企划的属性筛选，例如 Cute/Cool/Passion（CG）、Fairy/Angel/Princess（ML）、1年级/3年级（学马仕）等。"
+    },
+    "idol.attribute.label": {
+      "en": "Filter by attribute",
+      "ja": "属性で絞り込み",
+      "ko": "속성으로 필터",
+      "note": "できることの題",
+      "zh-Hans": "按属性筛选"
+    },
+    "idol.layout.detail": {
+      "en": "Use the button at the top to switch between a compact list and an image-focused grid.",
+      "ja": "上部の切り替えボタンで、密な一覧 (リスト) と画像中心のグリッドを切り替えられます。",
+      "ko": "위쪽의 전환 버튼으로 빽빽한 목록과 이미지 중심의 그리드를 바꿀 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "用上方的切换按钮，可在紧凑的列表和以图片为主的网格之间切换。"
+    },
+    "idol.layout.label": {
+      "en": "Switch between list and grid",
+      "ja": "リスト / グリッド 切り替え",
+      "ko": "목록 / 그리드 전환",
+      "note": "できることの題",
+      "zh-Hans": "切换列表 / 网格"
+    },
+    "idol.name.detail": {
+      "en": "Choose “Show by CV name” in the filter panel to list idols by voice actor name.",
+      "ja": "絞り込みパネルから「CV名で表示」に切り替えると、 声優名で一覧化されます。",
+      "ko": "필터 패널에서 ‘CV 이름으로 표시’로 바꾸면 성우 이름 목록으로 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "在筛选面板中切换到“以CV名显示”，即可按声优名列出。"
+    },
+    "idol.name.label": {
+      "en": "Switch between idol and CV names",
+      "ja": "アイドル名 ↔ CV 名 で表示切替",
+      "ko": "아이돌 이름 ↔ CV 이름 표시 전환",
+      "note": "できることの題",
+      "zh-Hans": "切换显示偶像名 ↔ CV名"
+    },
+    "idol.show.detail": {
+      "en": "Tap an idol to see their songs, concerts, birthday, and color. Switch between solo, unit, group, and cover songs with the small tabs.",
+      "ja": "アイドルをタップすると、担当曲・出演ライブ・誕生日・カラーが見られます。担当曲はソロ・ユニット・全体曲・カバーの小タブで切り替えられます。",
+      "ko": "아이돌을 탭하면 담당 곡·출연 라이브·생일·컬러를 볼 수 있어요. 담당 곡은 솔로·유닛·전체곡·커버 작은 탭으로 바꿀 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "轻点偶像，可查看演唱歌曲、出演的演唱会、生日和颜色。演唱歌曲可用solo、组合、全体曲、翻唱的小标签页切换。"
+    },
+    "idol.show.label": {
+      "en": "See songs and concerts in idol details",
+      "ja": "アイドル詳細で担当曲・出演ライブを確認",
+      "ko": "아이돌 상세에서 담당 곡·출연 라이브 확인",
+      "note": "できることの題",
+      "zh-Hans": "在偶像详情中查看演唱歌曲和出演的演唱会"
+    },
+    "idol.summary": {
+      "en": "Search idols from every brand by name, CV name, or attribute.",
+      "ja": "全ブランドのアイドルを名前・CV名・属性で横断検索できます。",
+      "ko": "모든 브랜드의 아이돌을 이름·CV 이름·속성으로 통합 검색할 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可按名字、CV名、属性跨企划搜索所有偶像。"
+    },
+    "idol.title": {
+      "en": "Find idols and CVs",
+      "ja": "アイドル・CVを探す",
+      "ko": "아이돌·CV 찾기",
+      "note": "分類の題",
+      "zh-Hans": "搜索偶像、CV"
+    },
+    "image.alias.detail": {
+      "en": "The template includes alternate names too, so you can add the URL under whichever you like, ロコ or 伴田路子.",
+      "ja": "型紙には別名表記も含まれているので、 ロコ でも 伴田路子 でも好きな表記の URL を書けます。",
+      "ko": "템플릿에는 별명도 들어 있어서 ロコ든 伴田路子든 원하는 표기에 URL을 적을 수 있어요.",
+      "note": "アイドル名は原表記のまま",
+      "verbatim_ok": true,
+      "zh-Hans": "模板中也包含别名，因此 ロコ 或 伴田路子 都可以，用你喜欢的写法填写 URL 即可。"
+    },
+    "image.open.detail": {
+      "en": "Provide JSON in the form {{idol name: image URL}} to download and save images all at once.",
+      "ja": "JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。",
+      "ko": "JSON으로 {{아이돌 이름: 이미지 URL}} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "提供 {{偶像名: 图片URL}} 格式的 JSON，即可批量下载并保存。"
+    },
+    "image.open.label": {
+      "en": "My Page → Image import",
+      "ja": "マイページ → 画像インポート",
+      "ko": "마이페이지 → 이미지 가져오기",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "我的 → 导入图片"
+    },
+    "image.open.label_android": {
+      "en": "Settings → Character images",
+      "ja": "設定 → キャラクター画像",
+      "ko": "설정 → 캐릭터 이미지",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "设置 → 角色图片"
+    },
+    "image.reset.detail": {
+      "en": "If something goes wrong or you want to replace images, reset them with “Delete all custom images”.",
+      "ja": "失敗したり差し替えたい時は「カスタム画像を全削除」でリセットできます。",
+      "ko": "잘못됐거나 바꾸고 싶을 때는 ‘커스텀 이미지 모두 삭제’로 초기화할 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "导入失败或想更换图片时，可用“删除全部自定义图片”重置。"
+    },
+    "image.reset.label": {
+      "en": "Reset all images",
+      "ja": "全画像リセット可能",
+      "ko": "모든 이미지 초기화",
+      "note": "できることの題",
+      "zh-Hans": "可重置全部图片"
+    },
+    "image.summary": {
+      "en": "Import icon images for idols and brands all at once.",
+      "ja": "アイドル・ブランドのアイコン画像を一括取り込み。",
+      "ko": "아이돌·브랜드 아이콘 이미지를 한꺼번에 가져올 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "批量导入偶像和企划的图标图片。"
+    },
+    "image.template.detail": {
+      "en": "You can export a template from the app (JSON with every idol or brand name as a key). Just add image URLs to it.",
+      "ja": "アプリ内から型紙 (全アイドル/全ブランド名がキーになった JSON) を書き出せます。それに画像URLを書き足すだけ。",
+      "ko": "앱에서 템플릿 (모든 아이돌/브랜드 이름이 키로 들어간 JSON)을 내보낼 수 있어요. 거기에 이미지 URL만 적으면 돼요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可在应用内导出模板（以所有偶像/企划名为键的 JSON）。只需在其中填上图片 URL。"
+    },
+    "image.template.label": {
+      "en": "Download template JSON",
+      "ja": "型紙 JSON をダウンロード",
+      "ko": "템플릿 JSON 다운로드",
+      "note": "できることの題",
+      "zh-Hans": "下载模板 JSON"
+    },
+    "image.title": {
+      "en": "Image import",
+      "ja": "画像インポート",
+      "ko": "이미지 가져오기",
+      "note": "分類の題",
+      "zh-Hans": "导入图片"
+    },
+    "ledger.link.detail": {
+      "en": "Link spending to a show to see how much you spent on that trip and the cost per show. In-game purchases and online merch can go in the same tracker without a link.",
+      "ja": "支出を公演に紐づけると、「この遠征でいくら使ったか」と 1 公演あたりの額が分かります。課金や通販は紐づけずに同じ帳簿へ入れられます。",
+      "ko": "지출을 공연에 연결하면 이번 원정에 얼마를 썼는지와 공연 1회당 금액을 알 수 있어요. 과금이나 통판은 연결하지 않고 같은 가계부에 넣을 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "将支出关联到场次后，就能知道“这次远征花了多少钱”和每个场次的金额。充值和通贩可以不关联，记入同一账本。"
+    },
+    "ledger.link.label": {
+      "en": "Link to a show",
+      "ja": "公演に紐づける",
+      "ko": "공연에 연결",
+      "note": "できることの題",
+      "zh-Hans": "关联到场次"
+    },
+    "ledger.local.detail": {
+      "en": "Your expenses are never sent to a server. They're saved only on your device.",
+      "ja": "収支はサーバーに送らず、端末の中だけに保存します。",
+      "ko": "가계부는 서버로 보내지 않고 기기에만 저장해요.",
+      "note": "使い方の説明",
+      "zh-Hans": "收支不会发送到服务器，仅保存在设备上。"
+    },
+    "ledger.local.label": {
+      "en": "Saved only on your device",
+      "ja": "端末の中だけに保存",
+      "ko": "기기에만 저장",
+      "note": "できることの題",
+      "zh-Hans": "仅保存在设备上"
+    },
+    "ledger.open.detail": {
+      "en": "Record the date, amount, and category (tickets, transport, lodging, merch, in-game purchases, etc.). You can see monthly and yearly totals and a breakdown by category.",
+      "ja": "日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。",
+      "ko": "날짜, 금액, 항목 (티켓·교통·숙박·굿즈·과금 등)으로 기록해요. 월별·연도별 합계와 항목별 내역이 나와요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可记录日期、金额和支出类别（门票、交通、住宿、周边、充值等）。会显示每月、每年的合计和各类别的明细。"
+    },
+    "ledger.open.label": {
+      "en": "From “Expenses” in the Produce tab",
+      "ja": "プロデュースタブの「収支」から",
+      "ko": "P 데스크 탭의 ‘가계부’에서",
+      "note": "できることの題",
+      "zh-Hans": "从“制作”标签页的“收支”进入"
+    },
+    "ledger.summary": {
+      "en": "Record what you spend on iM@S, such as ticket costs, transport, and merch.",
+      "ja": "チケット代・交通費・グッズ代など、アイマスに使ったお金を記録できます。",
+      "ko": "티켓값·교통비·굿즈값 등 아이마스에 쓴 돈을 기록할 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可记录花在偶像大师上的钱，如门票费、交通费、周边费等。"
+    },
+    "ledger.ticket.detail": {
+      "en": "When you add attendance for a show with a known ticket price, the app asks whether to record that amount. You can also import ticket costs you haven't recorded yet from your past attendance.",
+      "ja": "参加を付けたとき、チケット価格が分かっている公演ならその額で記録するかを確認します。過去の参加から、まだ記録していないチケット代をまとめて取り込むこともできます。",
+      "ko": "참가를 표시할 때 티켓 가격을 아는 공연이면 그 금액으로 기록할지 물어봐요. 지난 참가에서 아직 기록하지 않은 티켓값을 한꺼번에 가져올 수도 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "记录参加时，如果该场次的门票价格已知，会询问是否按该金额记录。也可从以往的参加记录中批量导入尚未记录的门票费。"
+    },
+    "ledger.ticket.label": {
+      "en": "Asks about ticket costs automatically",
+      "ja": "チケット代を自動で聞く",
+      "ko": "티켓값 자동 확인",
+      "note": "できることの題",
+      "zh-Hans": "自动询问门票费"
+    },
+    "ledger.title": {
+      "en": "Expense tracker",
+      "ja": "収支（家計簿）",
+      "ko": "가계부",
+      "note": "分類の題。収支も家計簿も 가계부",
+      "zh-Hans": "收支（账本）"
+    },
+    "live.attend.detail": {
+      "en": "Swipe left on a show's row to record your attendance (in person / stream / LV) right there. You can add more than one, for example if you went in person and also bought the stream archive (ticket costs can be recorded for each). You can also add it from the details screen, and it counts toward your attendance on My Page.",
+      "ja": "公演の行を左にスワイプすると、その場で参加 (現地 / 配信 / LV) を登録できます。現地で見て配信のアーカイブも買った公演のように、形態は複数付けられます (チケット代も形態ごとに記録できます)。詳細画面からも付けられ、マイページの参加カウントに加算されます。",
+      "ko": "공연 줄을 왼쪽으로 밀면 바로 참가 (현장 / 스트리밍 / LV)를 등록할 수 있어요. 현장에서 보고 스트리밍 아카이브도 산 공연처럼 여러 형태를 함께 고를 수 있어요 (티켓값도 형태별로 기록할 수 있어요). 상세 화면에서도 등록할 수 있고 마이페이지의 참가 횟수에 더해져요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "向左轻扫场次所在行，即可直接记录参加（现场 / 直播 / LV）。像在现场看过又买了直播回放的场次，可以添加多种形式（门票费也可按形式分别记录）。也可在详情页面添加，并计入“我的”中的参加次数。"
+    },
+    "live.attend.detail_android": {
+      "en": "Swipe right on a show's row to record your attendance (in person / stream / LV) right there. You can add more than one, for example if you went in person and also bought the stream archive (ticket costs can be recorded for each). You can also add it from the details screen, and it counts toward your attendance on My Page.",
+      "ja": "公演の行を右にスワイプすると、その場で参加 (現地 / 配信 / LV) を登録できます。現地で見て配信のアーカイブも買った公演のように、形態は複数付けられます (チケット代も形態ごとに記録できます)。詳細画面からも付けられ、マイページの参加カウントに加算されます。",
+      "ko": "공연 줄을 오른쪽으로 밀면 바로 참가 (현장 / 스트리밍 / LV)를 등록할 수 있어요. 현장에서 보고 스트리밍 아카이브도 산 공연처럼 여러 형태를 함께 고를 수 있어요 (티켓값도 형태별로 기록할 수 있어요). 상세 화면에서도 등록할 수 있고 마이페이지의 참가 횟수에 더해져요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "向右轻扫场次所在行，即可直接记录参加（现场 / 直播 / LV）。像在现场看过又买了直播回放的场次，可以添加多种形式（门票费也可按形式分别记录）。也可在详情页面添加，并计入“我的”中的参加次数。"
+    },
+    "live.attend.label": {
+      "en": "Record the concerts you attended",
+      "ja": "参加したライブを記録",
+      "ko": "참가한 라이브 기록하기",
+      "note": "できることの題",
+      "zh-Hans": "记录参加过的演唱会"
+    },
+    "live.brand.detail": {
+      "en": "Use the filter button at the top right to show only certain brands, such as 765AS / Cinderella / Million / SideM / Shiny / Gakumas / vα-liv.",
+      "ja": "右上の絞り込みボタンから、765AS / シンデレラ / ミリオン / SideM / シャニ / 学マス / ヴイアラ など特定ブランドだけに絞れます。",
+      "ko": "오른쪽 위의 필터 버튼에서 765AS / 신데렐라 / 밀리언 / SideM / 샤니 / 학마스 / vα-liv 등 원하는 브랜드만 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "通过右上角的筛选按钮，可只显示特定企划，例如 765AS / 灰姑娘 / 百万 / SideM / 闪耀 / 学马仕 / vα-liv 等。"
+    },
+    "live.brand.label": {
+      "en": "Filter by brand",
+      "ja": "ブランドでフィルタ",
+      "ko": "브랜드로 필터",
+      "note": "できることの題",
+      "zh-Hans": "按企划筛选"
+    },
+    "live.costume.detail": {
+      "en": "The “Info” tab in an event's details lists the outfits worn at that event. Open an outfit to see the shows and songs it was worn for, including at other events.",
+      "ja": "イベント詳細の「情報」タブに、そのイベントで着た衣装がまとまっています。衣装を開くと、ほかのイベントも含めてその衣装を着た公演と曲をたどれます。",
+      "ko": "이벤트 상세의 ‘정보’ 탭에 그 이벤트에서 입은 의상이 모여 있어요. 의상을 열면 다른 이벤트까지 포함해 그 의상을 입은 공연과 곡을 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "活动详情的“信息”标签页中汇总了该活动穿过的服装。打开服装，可查看包括其他活动在内，穿过该服装的场次和歌曲。"
+    },
+    "live.costume.label": {
+      "en": "Outfits and the shows they were worn at",
+      "ja": "衣装と着用公演",
+      "ko": "의상과 입은 공연",
+      "note": "できることの題",
+      "zh-Hans": "服装和穿着场次"
+    },
+    "live.kind.detail": {
+      "en": "Concerts are labeled by type, such as anniversary concerts, orchestra concerts, other companies' events, release events, and birthday concerts. You can also use filters to leave out certain types.",
+      "ja": "周年ライブ・オーケストラ・他社イベント・リリースイベント・バースデーライブなどの種別が付いています。絞り込みで種別ごとに外すこともできます。",
+      "ko": "주년 라이브·오케스트라·타사 이벤트·발매 이벤트·생일 라이브 같은 종류가 붙어 있어요. 필터에서 종류별로 뺄 수도 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "标有周年演唱会、管弦乐、其他公司活动、发售活动、生日演唱会等类型。也可在筛选中按类型排除。"
+    },
+    "live.kind.label": {
+      "en": "Tell concerts apart by type",
+      "ja": "ライブの種別で見分ける",
+      "ko": "라이브 종류로 구분하기",
+      "note": "できることの題",
+      "zh-Hans": "按类型区分演唱会"
+    },
+    "live.prediction.detail": {
+      "en": "Before a show, you can see everyone's predictions and a “computed prediction” estimated from past setlists. You can add songs from it straight to your own predictions.",
+      "ja": "開催前の公演では、みんなの予想に加えて、過去のセトリから推定した「機械予測」が出ます。気になる曲はそのまま自分の予想に入れられます。",
+      "ko": "아직 열리지 않은 공연에는 모두의 예상과 함께 지난 세트리스트로 추정한 ‘기계 예측’이 나와요. 마음에 드는 곡은 그대로 내 예상에 넣을 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "尚未举办的场次，除了大家的预测，还会显示根据以往歌单估算的“算法预测”。感兴趣的歌曲可以直接加入自己的预测。"
+    },
+    "live.prediction.label": {
+      "en": "Setlist predictions before the show",
+      "ja": "開催前のセトリ予想",
+      "ko": "공연 전 세트리스트 예상",
+      "note": "できることの題",
+      "zh-Hans": "举办前的歌单预测"
+    },
+    "live.show.detail": {
+      "en": "Tap a concert to see the setlist for each show date, the idols performing, reference videos, and ticket info.",
+      "ja": "ライブをタップすると、公演日ごとのセトリ、出演アイドル、参考動画、チケット情報まで確認できます。",
+      "ko": "라이브를 탭하면 공연일별 세트리스트, 출연 아이돌, 참고 영상, 티켓 정보까지 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "轻点演唱会，可查看各演出日的歌单、出演偶像、参考视频和门票信息。"
+    },
+    "live.show.label": {
+      "en": "See setlists, performers, and ticket info in details",
+      "ja": "詳細でセトリ・出演者・チケット情報を確認",
+      "ko": "상세에서 세트리스트·출연자·티켓 정보 확인",
+      "note": "できることの題",
+      "zh-Hans": "在详情中查看歌单、出演者和门票信息"
+    },
+    "live.summary": {
+      "en": "Browse concerts, shows, and setlists from every brand by year.",
+      "ja": "全ブランドのライブ・公演・セットリストを年別に閲覧できます。",
+      "ko": "모든 브랜드의 라이브·공연·세트리스트를 연도별로 볼 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可按年份浏览所有企划的演唱会、场次和歌单。"
+    },
+    "live.title": {
+      "en": "Find concerts",
+      "ja": "ライブを探す",
+      "ko": "라이브 찾기",
+      "note": "分類の題",
+      "zh-Hans": "搜索演唱会"
+    },
+    "live.years.detail": {
+      "en": "Shows 1,000+ shows by year, newest first, so you can look back from the latest concerts to the earliest.",
+      "ja": "1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。",
+      "ko": "1000회가 넘는 공연을 연도별로 나눠서 보여 줘요. 최신순이라 최근 라이브부터 과거까지 한 번에 훑어볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "按年份显示1000多个场次。由新到旧排列，从最新的演唱会到过去的都能一览无余。"
+    },
+    "live.years.label": {
+      "en": "Follow the timeline by year",
+      "ja": "年別リストで時系列に追える",
+      "ko": "연도별 목록으로 시간순으로 보기",
+      "note": "できることの題",
+      "zh-Hans": "用年份列表按时间顺序查看"
+    },
+    "lyrics.call.detail": {
+      "en": "Write calls and claps on each line of the lyrics. Use it to prepare for a concert. Anyone who's signed in can write.",
+      "ja": "歌詞の行ごとにコールや手拍子を書き込めます。ライブ前の予習にどうぞ。ログインすれば誰でも書けます。",
+      "ko": "가사 줄마다 콜이나 박수를 적어 넣을 수 있어요. 라이브 전 예습에 써 보세요. 로그인하면 누구나 쓸 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "可在每行歌词上写下Call和拍手。适合演唱会前预习。登录后谁都可以写。"
+    },
+    "lyrics.dashboard.detail": {
+      "en": "“Call guides” in the Produce tab shows songs with calls, recently written songs, and songs not yet written, all on one screen. You can also filter the song list with “Only songs with a call guide”.",
+      "ja": "プロデュースタブの「コールガイド」で、コールが入っている曲・最近書かれた曲・まだ書かれていない曲を 1 画面で見られます。楽曲一覧も「コールガイドがある曲のみ」で絞れます。",
+      "ko": "P 데스크 탭의 ‘콜 가이드’에서 콜이 있는 곡·최근에 쓴 곡·아직 없는 곡을 한 화면에서 볼 수 있어요. 곡 목록도 ‘콜 가이드가 있는 곡만’으로 필터할 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在“制作”标签页的“Call指南”中，可在一个页面查看已有Call的歌曲、最近编写的歌曲和尚未编写的歌曲。歌曲列表也可按“仅有Call指南的歌曲”筛选。"
+    },
+    "lyrics.dashboard.label": {
+      "en": "Call guide overview",
+      "ja": "コールガイドのまとめ",
+      "ko": "콜 가이드 모아 보기",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "Call指南汇总"
+    },
+    "lyrics.read.detail": {
+      "en": "You can read lyrics in the Lyrics tab of the song details, for songs that have them.",
+      "ja": "掲載している曲は、曲詳細の歌詞タブで読めます。",
+      "ko": "가사가 있는 곡은 곡 상세의 가사 탭에서 읽을 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已收录歌词的歌曲，可在歌曲详情的歌词标签页中阅读。"
+    },
+    "lyrics.read.label": {
+      "en": "Read lyrics in song details",
+      "ja": "曲詳細で歌詞を読む",
+      "ko": "곡 상세에서 가사 읽기",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在歌曲详情中看歌词"
+    },
+    "lyrics.search.detail": {
+      "en": "In the Songs tab search, choose “Search by lyrics” to find songs from words in their lyrics.",
+      "ja": "楽曲タブの検索で「歌詞で探す」を選ぶと、歌詞の中の言葉から曲を探せます。",
+      "ko": "곡 탭의 검색에서 ‘가사로 찾기’를 고르면 가사에 나오는 말로 곡을 찾을 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在歌曲标签页的搜索中选择“按歌词搜索”，即可用歌词中的词语找歌。"
+    },
+    "lyrics.search.label": {
+      "en": "Find songs by lyrics",
+      "ja": "歌詞で曲を探す",
+      "ko": "가사로 곡 찾기",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "用歌词找歌"
+    },
+    "lyrics.summary": {
+      "en": "Lyrics are shown under license from JASRAC and NexTone. You can write calls on the lines of the lyrics.",
+      "ja": "JASRAC・NexTone の許諾を受けて歌詞を掲載しています。コールは歌詞の行に書き込めます。",
+      "ko": "JASRAC·NexTone의 이용 허락을 받아 가사를 실었어요. 콜은 가사 줄에 적어 넣을 수 있어요.",
+      "note": "分類の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已获得 JASRAC 和 NexTone 的许可收录歌词。可在每行歌词上写Call。"
+    },
+    "lyrics.title": {
+      "en": "Lyrics and call guides",
+      "ja": "歌詞とコールガイド",
+      "ko": "가사와 콜 가이드",
+      "note": "分類の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "歌词和Call指南"
+    },
+    "mark.attended.detail": {
+      "en": "Mark a concert as “Attended” in its details to build your attendance history on My Page.",
+      "ja": "ライブ詳細から「参加した」を付けると、マイページに参加履歴が積み上がります。",
+      "ko": "라이브 상세에서 참가를 표시하면 마이페이지에 참가 기록이 쌓여요.",
+      "note": "使い方の説明",
+      "zh-Hans": "在演唱会详情中标记“已参加”后，参加记录会累积在“我的”中。"
+    },
+    "mark.attended.label": {
+      "en": "Attended concerts",
+      "ja": "参加ライブ",
+      "ko": "참가한 라이브",
+      "note": "できることの題",
+      "zh-Hans": "参加过的演唱会"
+    },
+    "mark.collected.detail": {
+      "en": "Mark a song as “Heard live” in its details to manage your collection. You can also show “Only heard live” in the song list.",
+      "ja": "曲詳細から「回収済」を付けると、自分のコレクション管理ができます。楽曲一覧で「回収済のみ」表示も可能。",
+      "ko": "곡 상세에서 ‘회수함’을 표시하면 내 컬렉션을 관리할 수 있어요. 곡 목록에서 회수한 곡만 볼 수도 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "在歌曲详情中标记“已回收”，即可管理自己的收集。歌曲列表也可“仅显示已回收”。"
+    },
+    "mark.collected.label": {
+      "en": "Songs heard live (collected)",
+      "ja": "回収済 (持ってる) 楽曲",
+      "ko": "회수한 (가지고 있는) 곡",
+      "note": "できることの題",
+      "zh-Hans": "已回收（拥有）的歌曲"
+    },
+    "mark.local.detail": {
+      "en": "Saved locally, so you can use it without signing in. CloudKit sync is also supported (syncs between devices).",
+      "ja": "ローカル保存されるので、ログインなしで使えます。 CloudKit 同期にも対応 (端末間で同期可能)。",
+      "ko": "기기에 저장되어 로그인하지 않아도 쓸 수 있어요. CloudKit 동기화도 돼요 (기기 간 동기화 가능).",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "保存在本地，无需登录即可使用。也支持 CloudKit 同步（可在设备间同步）。"
+    },
+    "mark.local.detail_android": {
+      "en": "Saved locally, so you can use it without signing in. When you switch devices, move your data with a transfer code from Settings → Backup.",
+      "ja": "ローカル保存されるので、ログインなしで使えます。機種変更のときは 設定 → バックアップ の引き継ぎコードで移せます。",
+      "ko": "기기에 저장되어 로그인하지 않아도 쓸 수 있어요. 기기를 바꿀 때는 설정 → 백업의 이전 코드로 옮길 수 있어요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "保存在本地，无需登录即可使用。更换设备时，可用 设置 → 备份 中的引继码转移。"
+    },
+    "mark.local.label": {
+      "en": "My marks are saved on your device",
+      "ja": "マイマークは端末に保存",
+      "ko": "마이 마크는 기기에 저장",
+      "note": "できることの題",
+      "zh-Hans": "我的标记保存在设备上"
+    },
+    "mark.pick.detail": {
+      "en": "Mark an idol as “My idol” in their details to see them all on My Page.",
+      "ja": "アイドル詳細から「担当」を付けると、マイページに集約されて確認できます。",
+      "ko": "아이돌 상세에서 ‘담당’을 설정하면 마이페이지에 모아서 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "在偶像详情中标记“担当”后，可在“我的”中集中查看。"
+    },
+    "mark.pick.label": {
+      "en": "My idols",
+      "ja": "担当アイドル",
+      "ko": "담당 아이돌",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "担当偶像"
+    },
+    "mark.summary": {
+      "en": "Record your idols, songs heard live, and concerts attended.",
+      "ja": "担当アイドル・回収済楽曲・参加ライブを記録できます。",
+      "ko": "담당 아이돌·회수한 곡·참가한 라이브를 기록할 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可记录担当偶像、已回收的歌曲和参加过的演唱会。"
+    },
+    "mark.title": {
+      "en": "My marks (records)",
+      "ja": "マイマーク（記録）",
+      "ko": "마이 마크 (기록)",
+      "note": "分類の題",
+      "zh-Hans": "我的标记（记录）"
+    },
+    "mastery.levels.detail": {
+      "en": "You can change the number of levels (2–4) and their names in My Page settings. Your records stay the same when you rename levels.",
+      "ja": "マイページの設定で、段の数 (2〜4 段) と呼び名を変えられます。呼び名を変えても、付けた記録はそのまま残ります。",
+      "ko": "마이페이지의 설정에서 단계 수 (2~4단계)와 이름을 바꿀 수 있어요. 이름을 바꿔도 기록은 그대로 남아요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "可在“我的”的设置中更改级数（2–4级）和名称。更改名称后，已有记录会原样保留。"
+    },
+    "mastery.levels.detail_android": {
+      "en": "You can change the number of levels (2–4) and their names under “Familiarity” in settings. Your records stay the same when you rename levels.",
+      "ja": "設定の「習熟度」で、段の数 (2〜4 段) と呼び名を変えられます。呼び名を変えても、付けた記録はそのまま残ります。",
+      "ko": "설정의 ‘숙련도’에서 단계 수 (2~4단계)와 이름을 바꿀 수 있어요. 이름을 바꿔도 기록은 그대로 남아요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "可在设置的“熟练度”中更改级数（2–4级）和名称。更改名称后，已有记录会原样保留。"
+    },
+    "mastery.levels.label": {
+      "en": "Set your own levels",
+      "ja": "段階は自分で決める",
+      "ko": "단계는 직접 정하기",
+      "note": "できることの題",
+      "zh-Hans": "级别由你决定"
+    },
+    "mastery.open.detail": {
+      "en": "Songs are grouped by series, unit, and era, so you can see how many are left to learn.",
+      "ja": "シリーズ・ユニット・年代ごとに曲がまとまっていて、あと何曲覚えればいいかが分かります。",
+      "ko": "시리즈·유닛·연대별로 곡이 모여 있어서 몇 곡을 더 외우면 되는지 알 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "歌曲按系列、组合、年代分组，可以看到还要记住多少首。"
+    },
+    "mastery.open.label": {
+      "en": "From “Familiarity” in the Produce tab",
+      "ja": "プロデュースタブの「習熟度」から",
+      "ko": "P 데스크 탭의 ‘숙련도’에서",
+      "note": "できることの題",
+      "zh-Hans": "从“制作”标签页的“熟练度”进入"
+    },
+    "mastery.step.detail": {
+      "en": "Raise a song's level with 1 tap from its row.",
+      "ja": "曲の行から 1 タップで段階を上げられます。",
+      "ko": "곡 줄에서 탭 한 번으로 단계를 올릴 수 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在歌曲所在行轻点一下即可升级。"
+    },
+    "mastery.step.detail_android": {
+      "en": "Raise a song's level with 1 tap from its row. You can also swipe right to raise it. To lower it or jump to a specific level, touch & hold to open the picker.",
+      "ja": "曲の行から 1 タップで段階を上げられます。右にスワイプでも上げられ、下げたり特定の段へ飛ばすのは長押しのピッカーから選べます。",
+      "ko": "곡 줄에서 탭 한 번으로 단계를 올릴 수 있어요. 오른쪽으로 밀어도 올라가고, 내리거나 원하는 단계로 바로 바꾸려면 길게 눌러 고르면 돼요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "在歌曲所在行轻点一下即可升级。向右轻扫也能升级，要降级或跳到特定级别，可长按打开选择器选择。"
+    },
+    "mastery.step.label": {
+      "en": "Raise the level with 1 tap",
+      "ja": "1 タップで段階を上げる",
+      "ko": "탭 한 번으로 단계 올리기",
+      "note": "できることの題",
+      "zh-Hans": "轻点一下即可升级"
+    },
+    "mastery.summary": {
+      "en": "Mark how well you know each song and see how far you've gotten in each series and unit.",
+      "ja": "曲ごとの覚え具合を付けて、シリーズやユニットごとにどこまで覚えたかを確かめられます。",
+      "ko": "곡마다 얼마나 외웠는지 표시하고 시리즈나 유닛별로 어디까지 외웠는지 볼 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "为每首歌标记熟悉程度，查看各系列、组合记住了多少。"
+    },
+    "mastery.title": {
+      "en": "Familiarity",
+      "ja": "習熟度",
+      "ko": "숙련도",
+      "note": "分類の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "熟练度"
+    },
+    "oss.core_license": {
+      "en": "Our own core library, shared with the iOS version. It has no external license.",
+      "ja": "iOS 版と共有する自作のコアライブラリです。外部ライセンスはありません。",
+      "ko": "iOS 버전과 공유하는 자체 제작 코어 라이브러리예요. 외부 라이선스는 없어요.",
+      "note": "imas-core のライセンスの欄",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "与 iOS 版共用的自制核心库。没有外部许可证。"
+    },
+    "oss.core_owner": {
+      "en": "Part of this app (Rust)",
+      "ja": "本アプリの一部 (Rust)",
+      "ko": "이 앱의 일부 (Rust)",
+      "note": "imas-core の持ち主の欄",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "本应用的一部分（Rust）"
+    },
+    "oss.dual_license": {
+      "en": "Dual-licensed under Apache License 2.0 / LGPL 2.1",
+      "ja": "Apache License 2.0 / LGPL 2.1 のデュアルライセンス",
+      "ko": "Apache License 2.0 / LGPL 2.1 듀얼 라이선스",
+      "note": "JNA のライセンス",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "Apache License 2.0 / LGPL 2.1 双重许可"
+    },
+    "oss.lead": {
+      "en": "This app uses the open source software below. The full text of each license is included in that project's distribution.",
+      "ja": "本アプリは以下のオープンソースソフトウェアを利用しています。各ライセンスの全文はそれぞれのプロジェクトの配布物に含まれます。",
+      "ko": "이 앱은 아래의 오픈 소스 소프트웨어를 사용해요. 각 라이선스의 전문은 해당 프로젝트의 배포물에 들어 있어요.",
+      "note": "オープンソースライセンスの画面の説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "本应用使用了以下开源软件。各许可证全文包含在相应项目的发布内容中。"
+    },
+    "oss.title": {
+      "en": "Open source licenses",
+      "ja": "オープンソースライセンス",
+      "ko": "오픈 소스 라이선스",
+      "note": "設定の行と画面の見出し (Android)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "开源许可证"
+    },
+    "penlight.once.detail": {
+      "en": "If you vote more than once for the same song, your latest choice replaces the earlier one (per device).",
+      "ja": "同じ曲に複数回投票しても、最新の選択で上書きされます (端末単位)。",
+      "ko": "같은 곡에 여러 번 투표해도 마지막 선택으로 바뀌어요 (기기 기준).",
+      "note": "使い方の説明",
+      "zh-Hans": "对同一首歌多次投票时，会以最新的选择覆盖（按设备计算）。"
+    },
+    "penlight.once.label": {
+      "en": "1 vote per device, changeable anytime",
+      "ja": "1 端末 1 票で差し替え可能",
+      "ko": "기기당 1표, 바꾸기 가능",
+      "note": "できることの題",
+      "zh-Hans": "每台设备1票，可更改"
+    },
+    "penlight.result.detail": {
+      "en": "Results show the number of votes for each color set. Use them to match colors before a concert.",
+      "ja": "投票結果は色セット別の票数で表示。ライブ前の「色合わせ」用にどうぞ。",
+      "ko": "투표 결과는 색 조합별 표수로 나와요. 라이브 전에 색을 맞출 때 써 보세요.",
+      "note": "使い方の説明",
+      "zh-Hans": "投票结果按颜色组合显示票数。可用于演唱会前“统一颜色”。"
+    },
+    "penlight.result.label": {
+      "en": "See the results",
+      "ja": "集計結果を確認",
+      "ko": "집계 결과 확인",
+      "note": "できることの題",
+      "zh-Hans": "查看统计结果"
+    },
+    "penlight.summary": {
+      "en": "Vote on which colors to wave for each song and see the results.",
+      "ja": "曲ごとの「振る色」をみんなで投票して可視化。",
+      "ko": "곡마다 ‘흔드는 색’을 함께 투표해서 볼 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "由大家投票，展示每首歌“挥什么颜色”。"
+    },
+    "penlight.title": {
+      "en": "Penlight vote",
+      "ja": "ペンライト投票",
+      "ko": "펜라이트 투표",
+      "note": "分類の題",
+      "zh-Hans": "荧光棒投票"
+    },
+    "penlight.vote.detail": {
+      "en": "Pick the colors you want to wave for the song from the official palette (one or more) and vote.",
+      "ja": "公式パレットの中から、その曲で振りたい色 (単色 / 複数色) を選んで投票できます。",
+      "ko": "공식 팔레트에서 그 곡에 흔들고 싶은 색 (한 가지 / 여러 가지)을 골라 투표할 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可从官方调色板中选择想为这首歌挥的颜色（单色 / 多色）并投票。"
+    },
+    "penlight.vote.label": {
+      "en": "Vote for your color set in song details",
+      "ja": "曲詳細から好きな色セットを投票",
+      "ko": "곡 상세에서 원하는 색 조합에 투표",
+      "note": "できることの題",
+      "zh-Hans": "在歌曲详情中为喜欢的颜色组合投票"
+    },
+    "search.alias.detail": {
+      "en": "Searching “ロコ” also finds “伴田路子”. Alternate names in Shiny Colors and Million Live are matched internally too.",
+      "ja": "「ロコ」と検索しても「伴田路子」がヒット。シャニやミリの別名表記も内部で名寄せ済み。",
+      "ko": "‘ロコ’로 검색해도 ‘伴田路子’가 나와요. 샤니마스나 밀리마스의 별명도 앱 안에서 하나로 묶어 두었어요.",
+      "note": "アイドル名は原表記のまま",
+      "verbatim_ok": true,
+      "zh-Hans": "搜索“ロコ”也能找到“伴田路子”。闪耀色彩和百万现场的别名也已在内部归并。"
+    },
+    "search.alias.label": {
+      "en": "Works with idols' alternate names",
+      "ja": "アイドル別名にも対応",
+      "ko": "아이돌 별명으로도 찾기",
+      "note": "できることの題",
+      "zh-Hans": "也支持偶像别名"
+    },
+    "search.cross.detail": {
+      "en": "You also see how many results the same term has in other tabs, like “8 in Concerts”. Tap to switch to that tab and filter by the same term.",
+      "ja": "「ライブに 8」のように、同じ語がほかのタブで何件当たるかも出ます。押すとそのタブへ移って同じ語で絞り込みます。",
+      "ko": "‘라이브 8’처럼 같은 단어가 다른 탭에서 몇 건 맞는지도 나와요. 누르면 그 탭으로 이동해서 같은 단어로 필터해요.",
+      "note": "使い方の説明",
+      "zh-Hans": "还会显示同一个词在其他标签页中匹配多少项，例如“演唱会 8”。按下即可转到该标签页，并用同一个词筛选。"
+    },
+    "search.cross.label": {
+      "en": "Result counts in other tabs",
+      "ja": "ほかのタブの件数",
+      "ko": "다른 탭의 건수",
+      "note": "できることの題",
+      "zh-Hans": "其他标签页的数量"
+    },
+    "search.list.detail": {
+      "en": "The search field in the Concerts / Songs / Idols tabs filters the list you're viewing. You can combine it with the brand filter and sort order.",
+      "ja": "ライブ / 楽曲 / アイドル 各タブの検索欄は、いま表示中の一覧をその場で絞り込みます。ブランドの絞り込みや並び順と組み合わせられます。",
+      "ko": "라이브 / 곡 / 아이돌 탭의 검색창은 지금 보이는 목록을 바로 필터해요. 브랜드 필터나 정렬과 함께 쓸 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "演唱会 / 歌曲 / 偶像各标签页的搜索栏，会直接筛选当前显示的列表。可与企划筛选和排序组合使用。"
+    },
+    "search.list.label": {
+      "en": "Filter within a list",
+      "ja": "一覧の中で絞り込む",
+      "ko": "목록 안에서 찾기",
+      "note": "できることの題",
+      "zh-Hans": "在列表中筛选"
+    },
+    "search.summary": {
+      "en": "Filter right from the search field in the concert, song, and idol lists.",
+      "ja": "ライブ・楽曲・アイドルの各一覧の検索欄から、その場で絞り込めます。",
+      "ko": "라이브·곡·아이돌 목록의 검색창에서 바로 필터할 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可用演唱会、歌曲、偶像各列表的搜索栏直接筛选。"
+    },
+    "search.target.detail": {
+      "en": "Search songs by title, idol name, lyricist or composer, or lyrics, and idols by idol name or CV name. As you type, you see how many results each one has.",
+      "ja": "楽曲は曲名・アイドル名・作詞作曲者・歌詞、アイドルはアイドル名と CV 名を切り替えて探せます。打っている間、それぞれ何件当たるかが出ます。",
+      "ko": "곡은 곡명·아이돌 이름·작사/작곡가·가사로, 아이돌은 아이돌 이름과 CV 이름으로 바꿔 가며 찾을 수 있어요. 입력하는 동안 각각 몇 건이 맞는지 나와요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "歌曲可切换按歌名、偶像名、词曲作者、歌词搜索，偶像可切换按偶像名和CV名搜索。输入时会显示各自匹配的数量。"
+    },
+    "search.target.detail_android": {
+      "en": "Search songs by title, idol name, or lyricist or composer, and idols by idol name or CV name. As you type, you see how many results each one has.",
+      "ja": "楽曲は曲名・アイドル名・作詞作曲者、アイドルはアイドル名と CV 名を切り替えて探せます。打っている間、それぞれ何件当たるかが出ます。",
+      "ko": "곡은 곡명·아이돌 이름·작사/작곡가로, 아이돌은 아이돌 이름과 CV 이름으로 바꿔 가며 찾을 수 있어요. 입력하는 동안 각각 몇 건이 맞는지 나와요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "歌曲可切换按歌名、偶像名、词曲作者搜索，偶像可切换按偶像名和CV名搜索。输入时会显示各自匹配的数量。"
+    },
+    "search.target.label": {
+      "en": "Switch what to search by",
+      "ja": "何で探すかを切り替える",
+      "ko": "무엇으로 찾을지 바꾸기",
+      "note": "できることの題",
+      "zh-Hans": "切换搜索对象"
+    },
+    "search.title": {
+      "en": "Search",
+      "ja": "検索",
+      "ko": "검색",
+      "note": "分類の題",
+      "zh-Hans": "搜索"
+    },
+    "setlist.collect.detail": {
+      "en": "In the detailed view, rows show “First time heard live”, “Heard live 3 times”, or “Not heard live”, and a summary such as “12 songs heard live at this show” appears above the setlist.",
+      "ja": "詳細表示では「初回収」「回収 3 回目」「未回収」が行に出て、セトリの上に「この公演で 12 曲回収」のような要約が出ます。",
+      "ko": "상세 표시에서는 ‘첫 회수’ ‘3번째 회수’ ‘미회수’가 줄에 나오고 세트리스트 위에 ‘이 공연에서 12곡 회수’ 같은 요약이 나와요.",
+      "note": "使い方の説明",
+      "zh-Hans": "详细显示时，各行会显示“首次回收”“第3次回收”“未回收”，歌单上方会显示“本场回收12首”这样的摘要。"
+    },
+    "setlist.collect.label": {
+      "en": "See your heard-live records",
+      "ja": "自分の回収を重ねる",
+      "ko": "내 회수 기록 함께 보기",
+      "note": "できることの題",
+      "zh-Hans": "叠加自己的回收记录"
+    },
+    "setlist.density.detail": {
+      "en": "Choose from the “…” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows your heard-live records in each row.",
+      "ja": "セトリ右上の「…」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。",
+      "ko": "세트리스트 오른쪽 위의 ‘…’ 메뉴에서 고를 수 있어요. 간단은 곡명과 부른 사람만, 상세는 내 회수 기록까지 줄에 보여 줘요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "可从歌单右上角的“…”菜单中选择。简洁仅显示歌名和演唱者，详细还会在各行显示自己的回收记录。"
+    },
+    "setlist.density.detail_android": {
+      "en": "Choose from the “More” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows your heard-live records in each row.",
+      "ja": "セトリ右上の「その他」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。",
+      "ko": "세트리스트 오른쪽 위의 ‘더보기’ 메뉴에서 고를 수 있어요. 간단은 곡명과 부른 사람만, 상세는 내 회수 기록까지 줄에 보여 줘요.",
+      "note": "「その他」はセトリの画面の ⋮ ボタンの読み上げ",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "可从歌单右上角的“其他”菜单中选择。简洁仅显示歌名和演唱者，详细还会在各行显示自己的回收记录。"
+    },
+    "setlist.density.label": {
+      "en": "3 views: Simple / Standard / Detailed",
+      "ja": "シンプル / 普通 / 詳細 の 3 つの表示",
+      "ko": "간단 / 보통 / 상세 세 가지 표시",
+      "note": "できることの題",
+      "zh-Hans": "简洁 / 标准 / 详细 3种显示"
+    },
+    "setlist.excluded.detail": {
+      "en": "Stream-only concerts without a stage at a venue and music video screenings appear in setlists, but don't count toward performance counts, time since last performed, or songs heard live.",
+      "ja": "会場の舞台が無い配信だけのライブと MV 上映会は、セトリには並びますが、披露回数・いつぶり・回収には数えません。",
+      "ko": "공연장 무대가 없는 스트리밍 전용 라이브와 MV 상영회는 세트리스트에는 나오지만 공연 횟수·간격·회수에는 세지 않아요.",
+      "note": "使い方の説明",
+      "zh-Hans": "没有场馆舞台、仅有直播的演唱会和 MV 放映会，会列在歌单中，但不计入演出次数、时隔多久和回收。"
+    },
+    "setlist.excluded.label": {
+      "en": "Shows that don't count",
+      "ja": "数えない公演",
+      "ko": "세지 않는 공연",
+      "note": "できることの題",
+      "zh-Hans": "不计入的场次"
+    },
+    "setlist.interval.detail": {
+      "en": "Shows when the song was last performed. It's counted as of that show, so opening an old concert shows the gap at the time. Gaps under 1 month are shown in days, like “First in 12 days”.",
+      "ja": "その曲が前にいつ歌われたかを出します。数えるのはその公演の時点なので、昔のライブを開くと当時の間隔が出ます。1 か月未満は「12 日ぶり」のように日数で出します。",
+      "ko": "그 곡을 지난번에 언제 불렀는지 보여 줘요. 그 공연 시점을 기준으로 세기 때문에 예전 라이브를 열면 당시의 간격이 나와요. 1개월 미만은 ‘12일 만’처럼 날수로 나와요.",
+      "note": "使い方の説明",
+      "zh-Hans": "显示这首歌上次是什么时候唱的。以该场次的时间点计算，因此打开以前的演唱会时，显示的是当时的间隔。不满1个月时按天数显示，例如“时隔12天”。"
+    },
+    "setlist.interval.label": {
+      "en": "“First performance” and “First in 3 years 10 months”",
+      "ja": "「初披露」「3 年 10 か月ぶり」",
+      "ko": "‘첫 공연’ ‘3년 10개월 만’",
+      "note": "できることの題",
+      "zh-Hans": "“初披露”“时隔3年10个月”"
+    },
+    "setlist.original.detail": {
+      "en": "For songs performed as covers or by a different unit, you also see how many times it was for the singers themselves (such as “4th for original members”).",
+      "ja": "カバーや別ユニットで歌われた曲には、歌った本人にとって何回目か (オリメン 4 回目 など) を添えます。",
+      "ko": "커버나 다른 유닛으로 부른 곡에는 부른 본인에게 몇 번째인지 (오리지널 멤버 4번째 등)를 덧붙여요.",
+      "note": "使い方の説明",
+      "zh-Hans": "翻唱或由其他组合演唱的歌曲，会附上对演唱者本人来说是第几次（如 原唱成员第4次）。"
+    },
+    "setlist.original.label": {
+      "en": "How many times for the original members",
+      "ja": "オリメンにとって何回目か",
+      "ko": "오리지널 멤버에게 몇 번째인지",
+      "note": "できることの題",
+      "zh-Hans": "对原唱成员来说是第几次"
+    },
+    "setlist.summary": {
+      "en": "See how long it's been since each song was performed, and your heard-live records, in the setlist rows.",
+      "ja": "曲ごとの「いつぶり」や自分の回収を、セトリの行で確かめられます。",
+      "ko": "곡마다 ‘얼마 만인지’와 내 회수 기록을 세트리스트 줄에서 볼 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可在歌单的各行查看每首歌的“时隔多久”和自己的回收记录。"
+    },
+    "setlist.title": {
+      "en": "How to read setlists",
+      "ja": "セットリストの見方",
+      "ko": "세트리스트 보는 법",
+      "note": "分類の題",
+      "zh-Hans": "歌单的看法"
+    },
+    "song.apple.detail": {
+      "en": "With an Apple Music subscription, you can play previews and full songs. Cover art is loaded automatically too.",
+      "ja": "Apple Music に契約していればプレビュー再生 / フル再生 OK。ジャケ写も自動取得。",
+      "ko": "Apple Music을 구독하면 미리 듣기 / 전체 재생을 할 수 있어요. 재킷 사진도 자동으로 불러와요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "订阅 Apple Music 后可试听播放 / 完整播放。封面图也会自动获取。"
+    },
+    "song.apple.label": {
+      "en": "Apple Music integration",
+      "ja": "Apple Music 連携",
+      "ko": "Apple Music 연결",
+      "note": "できることの題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "连接 Apple Music"
+    },
+    "song.collected.detail": {
+      "en": "Show only songs you marked as “Heard live” in My marks, or only those not heard live.",
+      "ja": "マイマークで「回収済」を付けた曲だけ、または未回収だけを表示できます。",
+      "ko": "마이 마크에서 ‘회수함’으로 표시한 곡만, 또는 미회수 곡만 볼 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可仅显示在我的标记中标为“已回收”的歌曲，或仅显示未回收的歌曲。"
+    },
+    "song.collected.label": {
+      "en": "Filter by heard live / not heard live",
+      "ja": "回収済 / 未回収で絞り込み",
+      "ko": "회수함 / 미회수로 필터",
+      "note": "できることの題",
+      "zh-Hans": "按已回收 / 未回收筛选"
+    },
+    "song.history.detail": {
+      "en": "In song details, see a list of which concerts the song was performed at and how many times. You can tell how often your idol's songs are performed.",
+      "ja": "曲詳細から「どのライブで何回歌われたか」を一覧表示。担当曲の披露頻度がわかります。",
+      "ko": "곡 상세에서 어느 라이브에서 몇 번 불렀는지 목록으로 볼 수 있어요. 담당 곡을 얼마나 자주 공연하는지 알 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "在歌曲详情中列出“在哪场演唱会唱过几次”。可了解担当歌曲的演出频率。"
+    },
+    "song.history.label": {
+      "en": "Explore the performance history",
+      "ja": "歌唱履歴で深掘り",
+      "ko": "공연 기록 살펴보기",
+      "note": "できることの題",
+      "zh-Hans": "通过演唱记录深入了解"
+    },
+    "song.kamisabi.detail": {
+      "en": "Choose “Only KAMISABI songs” in the filter to show only the songs included. You can also record the cards you own and see your completion rate.",
+      "ja": "絞り込みで「KAMISABI収録曲のみ」を選ぶと収録曲だけになります。カードの所持も記録でき、収録率が分かります。",
+      "ko": "필터에서 ‘KAMISABI 수록곡만’을 고르면 수록곡만 나와요. 가지고 있는 카드도 기록할 수 있고 수록률을 알 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "在筛选中选择“仅收录于 KAMISABI 的歌曲”，即可只显示收录曲。还可记录拥有的卡片，查看收录率。"
+    },
+    "song.kamisabi.label": {
+      "en": "Songs in KAMISABI",
+      "ja": "KAMISABI の収録曲",
+      "ko": "KAMISABI 수록곡",
+      "note": "できることの題",
+      "zh-Hans": "KAMISABI 收录曲"
+    },
+    "song.mode.detail": {
+      "en": "Switch between song list / album grid / series grid in the filter panel.",
+      "ja": "曲一覧 / アルバムグリッド / シリーズグリッド を絞り込みパネルから切り替え可能。",
+      "ko": "필터 패널에서 곡 목록 / 앨범 그리드 / 시리즈 그리드를 바꿀 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可在筛选面板中切换歌曲列表 / 专辑网格 / 系列网格。"
+    },
+    "song.mode.label": {
+      "en": "3 view modes",
+      "ja": "3 つの表示モード",
+      "ko": "세 가지 표시 모드",
+      "note": "できることの題",
+      "zh-Hans": "3种显示模式"
+    },
+    "song.note.detail": {
+      "en": "Extra info about a song appears below its title. Sign in to add or fix it in song details.",
+      "ja": "曲名の下に、その曲についての補足が出ます。ログインすれば曲詳細から補足を書いたり直したりできます。",
+      "ko": "곡명 아래에 그 곡의 보충 설명이 나와요. 로그인하면 곡 상세에서 보충 설명을 쓰거나 고칠 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "歌名下方会显示这首歌的补充说明。登录后可在歌曲详情中编写或修改补充说明。"
+    },
+    "song.note.label": {
+      "en": "Extra song info",
+      "ja": "曲の補足",
+      "ko": "곡 보충 설명",
+      "note": "できることの題",
+      "zh-Hans": "歌曲的补充说明"
+    },
+    "song.original.detail": {
+      "en": "The icons for a song show the original singers (not who sang it at a concert). Unit songs show the unit name.",
+      "ja": "曲のアイコン群はオリジナル歌唱メンバー (ライブ歌唱者ではなく)。ユニット曲はユニット名で表示されます。",
+      "ko": "곡에 붙은 아이콘은 오리지널 가창 멤버예요 (라이브에서 부른 사람이 아니에요). 유닛곡은 유닛 이름으로 표시돼요.",
+      "note": "使い方の説明",
+      "zh-Hans": "歌曲的头像组显示的是原唱成员（而非演唱会的演唱者）。组合曲以组合名显示。"
+    },
+    "song.original.label": {
+      "en": "Shows the original members",
+      "ja": "オリジナルメンバーを表示",
+      "ko": "오리지널 멤버 표시",
+      "note": "できることの題",
+      "zh-Hans": "显示原唱成员"
+    },
+    "song.preview.detail": {
+      "en": "Songs available on streaming services have 30-second previews. Cover art is loaded automatically too.",
+      "ja": "配信のある曲は 30 秒のプレビューを再生できます。ジャケ写も自動取得。",
+      "ko": "음원이 있는 곡은 30초 미리 듣기를 재생할 수 있어요. 재킷 사진도 자동으로 불러와요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "已上架的歌曲可播放30秒试听。封面图也会自动获取。"
+    },
+    "song.preview.label": {
+      "en": "Previews and cover art",
+      "ja": "試聴とジャケ写",
+      "ko": "미리 듣기와 재킷 사진",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "试听和封面图"
+    },
+    "song.sort.detail": {
+      "en": "Songs are sorted by release date, newest first, by default. Use the sort menu in the count row to quickly switch to number of performances and more.",
+      "ja": "既定はリリース日の新しい順です。件数の行にある並び替えメニューから、披露回数順などにすぐ切り替えられます。",
+      "ko": "기본은 발매일 최신순이에요. 건수 줄에 있는 정렬 메뉴에서 공연 횟수순 등으로 바로 바꿀 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "默认按发行日由新到旧排列。可从显示数量那一行的排序菜单，快速切换为演出次数等顺序。"
+    },
+    "song.sort.label": {
+      "en": "Sorted by release date",
+      "ja": "並びはリリース日順",
+      "ko": "정렬은 발매일순",
+      "note": "できることの題",
+      "zh-Hans": "按发行日排列"
+    },
+    "song.spotify.detail": {
+      "en": "Connect with the Client ID of your own Spotify app to play full songs on Spotify and follow along with the lyrics (Spotify Premium is required). You can also export setlists and your own playlists to Spotify. See “Connect with Spotify” in Help for illustrated steps.",
+      "ja": "自分の Spotify アプリの Client ID で連携すると、曲を Spotify でフル尺で鳴らして歌詞を追いかけられます (Spotify Premium が要ります)。セトリや自分のプレイリストを Spotify に書き出すこともできます。始め方はヘルプの「Spotify と連携する」に図つきで載っています。",
+      "ko": "내 Spotify 앱의 Client ID로 연결하면 Spotify에서 곡 전체를 들으면서 가사를 따라갈 수 있어요 (Spotify Premium이 필요해요). 세트리스트나 내 플레이리스트를 Spotify로 내보낼 수도 있어요. 시작하는 방법은 도움말의 ‘Spotify 연결’에 그림과 함께 있어요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "用自己的 Spotify 应用的 Client ID 连接后，可在 Spotify 完整播放歌曲并跟随歌词（需要 Spotify Premium）。还可将歌单和自己的播放列表导出到 Spotify。开始方法请看帮助中的“连接 Spotify”，附有图示。"
+    },
+    "song.spotify.detail_android": {
+      "en": "Connect with the Client ID of your own Spotify app to play full songs on Spotify and follow along with the lyrics (Spotify Premium is required). You can also export setlists and your own playlists to Spotify. See “Connect with Spotify” in the how-to guide for illustrated steps.",
+      "ja": "自分の Spotify アプリの Client ID で連携すると、曲を Spotify でフル尺で鳴らして歌詞を追いかけられます (Spotify Premium が要ります)。セトリや自分のプレイリストを Spotify に書き出すこともできます。始め方は使い方の「Spotify と連携する」に図つきで載っています。",
+      "ko": "내 Spotify 앱의 Client ID로 연결하면 Spotify에서 곡 전체를 들으면서 가사를 따라갈 수 있어요 (Spotify Premium이 필요해요). 세트리스트나 내 플레이리스트를 Spotify로 내보낼 수도 있어요. 시작하는 방법은 사용법의 ‘Spotify 연결’에 그림과 함께 있어요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "用自己的 Spotify 应用的 Client ID 连接后，可在 Spotify 完整播放歌曲并跟随歌词（需要 Spotify Premium）。还可将歌单和自己的播放列表导出到 Spotify。开始方法请看使用方法中的“连接 Spotify”，附有图示。"
+    },
+    "song.spotify.label": {
+      "en": "Spotify integration",
+      "ja": "Spotify 連携",
+      "ko": "Spotify 연결",
+      "note": "できることの題",
+      "zh-Hans": "连接 Spotify"
+    },
+    "song.summary": {
+      "en": "Explore 2,300+ songs by title, album, or series.",
+      "ja": "2300曲以上を曲名・アルバム・シリーズで探索できます。",
+      "ko": "2300곡이 넘는 곡을 곡명·앨범·시리즈로 찾을 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可按歌名、专辑、系列探索2300多首歌曲。"
+    },
+    "song.title": {
+      "en": "Find songs",
+      "ja": "楽曲を探す",
+      "ko": "곡 찾기",
+      "note": "分類の題",
+      "zh-Hans": "搜索歌曲"
+    },
+    "spotify.open_create": {
+      "en": "Open the app creation page",
+      "ja": "アプリを作る画面を開く",
+      "ko": "앱 만들기 화면 열기",
+      "note": "ボタン。Spotify の開発者サイトを開く",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "打开创建应用的页面"
+    },
+    "spotify.open_settings": {
+      "en": "Open Spotify settings",
+      "ja": "Spotify の設定を開く",
+      "ko": "Spotify 설정 열기",
+      "note": "ボタン",
+      "zh-Hans": "打开 Spotify 的设置"
+    },
+    "spotify.row_detail": {
+      "en": "Create your own Spotify app and turn setlists into Spotify playlists. Includes illustrated steps.",
+      "ja": "自分の Spotify アプリを作って、セトリを Spotify のプレイリストに。図つきで手順を案内します。",
+      "ko": "내 Spotify 앱을 만들어 세트리스트를 Spotify 플레이리스트로. 그림과 함께 순서를 안내해요.",
+      "note": "ヘルプの行の説明",
+      "zh-Hans": "创建自己的 Spotify 应用，将歌单做成 Spotify 播放列表。附图说明步骤。"
+    },
+    "spotify.sample_description": {
+      "en": "iM@S concert records",
+      "ja": "アイマスのライブの記録",
+      "ko": "아이마스 라이브 기록",
+      "note": "Spotify の画面の図に入れる見本の値 (説明の欄)",
+      "zh-Hans": "偶像大师演唱会记录"
+    },
+    "spotify.sample_name": {
+      "en": "Idol Live DB",
+      "ja": "アイドルライブDB",
+      "ko": "아이돌 라이브 DB",
+      "note": "Spotify の画面の図に入れる見本の値 (アプリの名前の欄)",
+      "zh-Hans": "偶像Live DB"
+    },
+    "spotify.title": {
+      "en": "Connect with Spotify",
+      "ja": "Spotify と連携する",
+      "ko": "Spotify 연결",
+      "note": "画面の題",
+      "zh-Hans": "连接 Spotify"
+    },
+    "support.artwork.answer": {
+      "en": "Songs that aren't in the Apple Music database don't show an image. MusicKit may also require an Apple Music subscription or free trial.",
+      "ja": "Apple Music のデータベースに登録されていない楽曲は画像が表示されません。また、MusicKit の利用には Apple Music サブスクリプションまたは無料トライアルが必要な場合があります。",
+      "ko": "Apple Music 데이터베이스에 없는 곡은 이미지가 표시되지 않아요. 또 MusicKit을 쓰려면 Apple Music 구독이나 무료 체험이 필요할 수 있어요.",
+      "note": "よくある質問の答え",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未登记在 Apple Music 数据库中的歌曲不会显示图片。此外，使用 MusicKit 可能需要 Apple Music 订阅或免费试用。"
+    },
+    "support.artwork.answer_android": {
+      "en": "Songs that aren't in the streaming store's database don't show an image.",
+      "ja": "配信ストアのデータベースに登録されていない楽曲は画像が表示されません。",
+      "ko": "음원 스토어의 데이터베이스에 없는 곡은 이미지가 표시되지 않아요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未登记在音乐商店数据库中的歌曲不会显示图片。"
+    },
+    "support.artwork.question": {
+      "en": "Cover art images don't appear",
+      "ja": "ジャケット画像が表示されない",
+      "ko": "재킷 이미지가 표시되지 않아요",
+      "note": "よくある質問",
+      "zh-Hans": "封面图片不显示"
+    },
+    "support.data.answer": {
+      "en": "Report it through a GitHub Issue or “Suggest an edit” in the community features. We'll update it after checking.",
+      "ja": "GitHub Issue または コミュニティ機能の「修正提案」からご報告ください。確認後に反映します。",
+      "ko": "GitHub Issue나 커뮤니티 기능의 ‘수정 제안’으로 알려 주세요. 확인한 뒤 반영해요.",
+      "note": "よくある質問の答え",
+      "zh-Hans": "请通过 GitHub Issue 或社区功能的“修改建议”告诉我们。确认后会更新。"
+    },
+    "support.data.question": {
+      "en": "Data is outdated or wrong",
+      "ja": "データが古い・間違っている",
+      "ko": "데이터가 오래됐거나 틀렸어요",
+      "note": "よくある質問",
+      "zh-Hans": "数据过时、有误"
+    },
+    "support.faq": {
+      "en": "FAQ",
+      "ja": "よくある質問",
+      "ko": "자주 묻는 질문",
+      "note": "見出し",
+      "zh-Hans": "常见问题"
+    },
+    "support.feedback": {
+      "en": "Feedback and bug reports",
+      "ja": "フィードバック・バグ報告",
+      "ko": "피드백·버그 신고",
+      "note": "見出し",
+      "zh-Hans": "反馈、报告问题"
+    },
+    "support.official.answer": {
+      "en": "Yes, this is an unofficial fan-made app. It has no affiliation with Bandai Namco Entertainment or others.",
+      "ja": "はい、本アプリは非公式のファンメイドアプリです。バンダイナムコエンターテインメント等とは一切関係ありません。",
+      "ko": "네, 이 앱은 비공식 팬 메이드 앱이에요. BANDAI NAMCO Entertainment 등과는 아무 관련이 없어요.",
+      "note": "よくある質問の答え",
+      "zh-Hans": "是的，本应用是非官方粉丝自制应用，与万代南梦宫娱乐等没有任何关系。"
+    },
+    "support.official.question": {
+      "en": "Is this app unofficial?",
+      "ja": "アプリが公式アプリではないのですか?",
+      "ko": "공식 앱이 아닌가요?",
+      "note": "よくある質問",
+      "zh-Hans": "这不是官方应用吗？"
+    },
+    "support.report": {
+      "en": "Report on GitHub Issues",
+      "ja": "GitHub Issue で報告する",
+      "ko": "GitHub Issue로 알리기",
+      "note": "ボタン",
+      "zh-Hans": "通过 GitHub Issue 报告"
+    },
+    "support.scanner.answer": {
+      "en": "Allow access for this app under Settings > Privacy & Security > Speech Recognition and Camera.",
+      "ja": "設定 > プライバシーとセキュリティ > 音声認識・カメラ で本アプリへのアクセスを許可してください。",
+      "ko": "설정 > 개인정보 보호 및 보안 > 음성 인식·카메라에서 이 앱의 접근을 허용해 주세요.",
+      "note": "よくある質問の答え",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请在 设置 > 隐私与安全性 > 语音识别、相机 中允许本应用访问。"
+    },
+    "support.scanner.question": {
+      "en": "The setlist scanner doesn't recognize anything",
+      "ja": "セットリストスキャナーが認識しない",
+      "ko": "세트리스트 스캐너가 인식하지 못해요",
+      "note": "よくある質問",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "歌单扫描器无法识别"
+    },
+    "support.sync.answer": {
+      "en": "Check that you're signed in to iCloud and that “ImasLiveDB” is turned on under Settings > Apple ID > iCloud.",
+      "ja": "iCloud にサインインしているか、設定 > Apple ID > iCloud で「ImasLiveDB」が有効になっているかご確認ください。",
+      "ko": "iCloud에 로그인되어 있는지, 설정 > Apple ID > iCloud에서 ‘ImasLiveDB’가 켜져 있는지 확인해 주세요.",
+      "note": "よくある質問の答え",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请确认已登录 iCloud，并且 设置 > Apple ID > iCloud 中已启用“ImasLiveDB”。"
+    },
+    "support.sync.answer_android": {
+      "en": "Check your connection, then try “Sync all data” in settings.",
+      "ja": "通信環境をご確認のうえ、設定画面から「全データ同期」をお試しください。",
+      "ko": "네트워크 연결을 확인한 뒤 설정 화면에서 ‘전체 데이터 동기화’를 해 보세요.",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "请检查网络环境，然后在设置页面尝试“同步全部数据”。"
+    },
+    "support.sync.question": {
+      "en": "CloudKit sync fails",
+      "ja": "CloudKit 同期に失敗する",
+      "ko": "CloudKit 동기화가 안 돼요",
+      "note": "よくある質問",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "CloudKit 同步失败"
+    },
+    "support.sync.question_android": {
+      "en": "Sync fails",
+      "ja": "同期に失敗する",
+      "ko": "동기화가 안 돼요",
+      "note": "画面の文言",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "同步失败"
+    },
+    "support.title": {
+      "en": "Support",
+      "ja": "サポート",
+      "ko": "지원",
+      "note": "画面の題・リンク",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "支持"
+    },
+    "tag.add.detail": {
+      "en": "In song details, you can add existing tags or create new ones.",
+      "ja": "曲詳細から既存のタグを付けたり、新しいタグを作って付けたりできます。",
+      "ko": "곡 상세에서 이미 있는 태그를 달거나 새 태그를 만들어 달 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "可在歌曲详情中添加已有标签，或创建新标签并添加。"
+    },
+    "tag.add.label": {
+      "en": "Tag songs",
+      "ja": "曲にタグを付ける",
+      "ko": "곡에 태그 달기",
+      "note": "できることの題",
+      "zh-Hans": "给歌曲添加标签"
+    },
+    "tag.browse.detail": {
+      "en": "Go to Tag list → tag details to see the songs with that tag. Search any way you like, such as “夏曲” (summer songs), “バラード” (ballads), or “神曲” (masterpieces).",
+      "ja": "タグ一覧 → タグ詳細から、そのタグが付いた曲を一覧表示。「夏曲」「バラード」「神曲」など好きな切り口で検索可能。",
+      "ko": "태그 목록 → 태그 상세에서 그 태그가 달린 곡을 볼 수 있어요. ‘여름 노래’ ‘발라드’ ‘갓곡’처럼 원하는 기준으로 검색할 수 있어요.",
+      "note": "使い方の説明",
+      "zh-Hans": "从标签列表 → 标签详情，可列出带有该标签的歌曲。可按“夏日歌曲”“抒情曲”“神曲”等喜欢的角度搜索。"
+    },
+    "tag.browse.label": {
+      "en": "Browse songs by tag",
+      "ja": "タグから曲を辿る",
+      "ko": "태그로 곡 찾아보기",
+      "note": "できることの題",
+      "zh-Hans": "通过标签找歌"
+    },
+    "tag.description.detail": {
+      "en": "Anyone can add to a tag's description. It's collaborative editing, like Wikipedia.",
+      "ja": "誰でもタグの説明を書き加えられます。Wikipedia のような共同編集スタイル。",
+      "ko": "누구나 태그 설명을 덧붙일 수 있어요. 위키백과처럼 함께 편집하는 방식이에요.",
+      "note": "使い方の説明",
+      "zh-Hans": "谁都可以补充标签的说明。就像 Wikipedia 那样的协作编辑。"
+    },
+    "tag.description.label": {
+      "en": "Edit tag descriptions",
+      "ja": "タグの説明文を編集",
+      "ko": "태그 설명 편집",
+      "note": "できることの題",
+      "zh-Hans": "编辑标签说明"
+    },
+    "tag.summary": {
+      "en": "Sort songs freely with tags posted by users.",
+      "ja": "ユーザー投稿のタグで曲を自由に分類できます。",
+      "ko": "사용자가 올린 태그로 곡을 자유롭게 분류할 수 있어요.",
+      "note": "分類の説明",
+      "zh-Hans": "可用用户投稿的标签自由给歌曲分类。"
+    },
+    "top.abilities": {
+      "en": "What you can do",
+      "ja": "できること",
+      "ko": "할 수 있는 일",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "能做什么"
+    },
+    "top.categories": {
+      "en": "Feature categories",
+      "ja": "機能カテゴリ",
+      "ko": "기능 카테고리",
+      "note": "見出し",
+      "zh-Hans": "功能分类"
+    },
+    "top.featured": {
+      "en": "Featured",
+      "ja": "特集",
+      "ko": "특집",
+      "note": "見出し",
+      "zh-Hans": "专题"
+    },
+    "top.footer": {
+      "en": "We plan to add more to this guide. If you spot a data mistake, sign in and fix it right there. Send requests and bug reports through GitHub Issues.",
+      "ja": "使い方は今後さらに増えていく予定です。データの間違いに気づいたらログインしてその場で直せます。要望や不具合は GitHub Issue からお寄せください。",
+      "ko": "사용법은 앞으로 더 늘어날 예정이에요. 데이터에 틀린 곳이 있으면 로그인해서 바로 고칠 수 있어요. 요청이나 버그는 GitHub Issue로 알려 주세요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "使用方法今后还会继续增加。发现数据有误，登录后即可当场修改。建议和问题请通过 GitHub Issue 告诉我们。"
+    },
+    "top.lead": {
+      "en": "Each category lists what you can do. Start with whatever interests you.",
+      "ja": "各カテゴリで「こんなことができる」を一覧で紹介しています。気になる項目から覗いてみてください。",
+      "ko": "카테고리별로 할 수 있는 일을 목록으로 소개해요. 궁금한 항목부터 살펴보세요.",
+      "note": "画面の頭",
+      "zh-Hans": "各分类列出了“能做到这些”。从感兴趣的项目开始看看吧。"
+    },
+    "top.screen": {
+      "en": "Help",
+      "ja": "ヘルプ",
+      "ko": "도움말",
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "帮助"
+    },
+    "top.title": {
+      "en": "How to use Idol Live DB",
+      "ja": "アイドルライブDB の使い方",
+      "ko": "아이돌 라이브 DB 사용법",
+      "note": "画面の頭",
+      "zh-Hans": "偶像Live DB的使用方法"
+    },
+    "widget.lead": {
+      "en": "Put your oshi on your Home Screen",
+      "ja": "推しの画像をホーム画面に",
+      "ko": "최애 이미지를 홈 화면에",
+      "note": "画面の頭",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将本命的图片放到主屏幕"
+    },
+    "widget.lead_detail": {
+      "en": "Only images you added to the app yourself are shown. No copyrighted images are used.",
+      "ja": "自分でアプリに入れた画像だけを表示します。版権画像は使いません。",
+      "ko": "직접 앱에 넣은 이미지만 표시해요. 저작권이 있는 공식 이미지는 쓰지 않아요.",
+      "note": "画面の頭",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "仅显示你自己放入应用的图片。不使用有版权的图片。"
+    },
+    "widget.row_detail": {
+      "en": "Put your oshi's image on your Home Screen. Includes steps with images.",
+      "ja": "推しの画像をホーム画面に。画像付きで手順を案内します。",
+      "ko": "최애 이미지를 홈 화면에. 그림과 함께 순서를 안내해요.",
+      "note": "ヘルプの行の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "将本命的图片放到主屏幕。附图说明步骤。"
+    },
+    "widget.step_add.detail": {
+      "en": "Touch and hold an empty area of the Home Screen → tap “+” at the top left.",
+      "ja": "ホーム画面の何もない所を長押し → 左上の「＋」をタップ。",
+      "ko": "홈 화면의 빈 곳을 길게 눌러 왼쪽 위의 ‘+’를 탭하세요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "长按主屏幕的空白处 → 轻点左上角的“＋”。"
+    },
+    "widget.step_add.title": {
+      "en": "Add a widget to the Home Screen",
+      "ja": "ホーム画面にウィジェットを追加",
+      "ko": "홈 화면에 위젯 추가",
+      "note": "手順の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在主屏幕添加小组件"
+    },
+    "widget.step_image.detail": {
+      "en": "Go to idol details → “Gallery” below the profile → “Add” to add as many images as you like. The first image becomes the icon.",
+      "ja": "アイドル詳細 → プロフィール下の「ギャラリー」→「追加」から、好きな画像を何枚でも入れられます。先頭の1枚がアイコンになります。",
+      "ko": "아이돌 상세 → 프로필 아래의 ‘갤러리’ → ‘추가’에서 원하는 이미지를 몇 장이든 넣을 수 있어요. 첫 번째 이미지가 아이콘이 돼요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "偶像详情 → 个人资料下方的“图库” → “添加”，可放入任意多张喜欢的图片。第一张会成为头像。"
+    },
+    "widget.step_image.title": {
+      "en": "Add images to my idol in the app",
+      "ja": "アプリで担当に画像を追加",
+      "ko": "앱에서 담당에 이미지 추가",
+      "note": "手順の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在应用中为担当添加图片"
+    },
+    "widget.step_pick.detail": {
+      "en": "Touch and hold the widget → “Edit Widget” → select an idol. Your idols with images appear as options.",
+      "ja": "置いたウィジェットを長押し →「ウィジェットを編集」→ アイドルを選択。画像を入れた担当が候補に出ます。",
+      "ko": "추가한 위젯을 길게 눌러 ‘위젯 편집’ → 아이돌을 고르세요. 이미지를 넣은 담당이 후보로 나와요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "长按已放置的小组件 → “编辑小组件” → 选择偶像。放入过图片的担当会出现在候选中。"
+    },
+    "widget.step_pick.title": {
+      "en": "Pick which idol to show",
+      "ja": "どのアイドルを出すか選ぶ",
+      "ko": "어떤 아이돌을 보여 줄지 고르기",
+      "note": "手順の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "选择要显示的偶像"
+    },
+    "widget.step_search.detail": {
+      "en": "Search for “My idol” in the widget list. There are 2 kinds: “My idol's image (tap to switch)” and “(tap to open app)”. Add the one you like.",
+      "ja": "ウィジェット一覧で「担当」と検索。「担当の画像（タップで切替）」と「（タップでアプリ）」の2種類があります。好きな方を追加。",
+      "ko": "위젯 목록에서 ‘담당’을 검색하세요. ‘담당 이미지 (탭하면 전환)’와 ‘(탭하면 앱)’ 두 가지가 있어요. 원하는 쪽을 추가하세요.",
+      "note": "ウィジェットの名前はウィジェット側の訳と合わせる",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在小组件列表中搜索“担当”。有“担当图片（轻点切换）”和“（轻点打开应用）”2种。添加你喜欢的一种。"
+    },
+    "widget.step_search.title": {
+      "en": "Search for “My idol” and pick one",
+      "ja": "「担当」で検索して選ぶ",
+      "ko": "‘담당’으로 검색해서 고르기",
+      "note": "手順の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "搜索“担当”并选择"
+    },
+    "widget.step_tap.detail": {
+      "en": "The “tap to switch” version moves to the next image each time you tap. It also switches automatically every 30 minutes. The “tap to open app” version opens the app when you tap it.",
+      "ja": "「タップで切替」版はタップするたびに次の画像にローテーション。放っておいても30分ごとに自動で切り替わります。「タップでアプリ」版はタップでアプリが開きます。",
+      "ko": "‘탭하면 전환’은 탭할 때마다 다음 이미지로 넘어가요. 그냥 두어도 30분마다 자동으로 바뀌어요. ‘탭하면 앱’은 탭하면 앱이 열려요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "“轻点切换”版每次轻点都会轮换到下一张图片。不去动它也会每30分钟自动切换。“轻点打开应用”版轻点后会打开应用。"
+    },
+    "widget.step_tap.title": {
+      "en": "Tap for the next image",
+      "ja": "タップで次の画像へ",
+      "ko": "탭하면 다음 이미지로",
+      "note": "手順の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "轻点切换到下一张图片"
+    },
+    "widget.tip_lock": {
+      "en": "Lock Screen widgets can't show full-color photos (this is a Home Screen feature).",
+      "ja": "ロック画面ウィジェットは仕様上フルカラー写真を出せません（ホーム画面向けの機能です）。",
+      "ko": "잠금 화면 위젯은 컬러 사진을 표시할 수 없어요 (홈 화면용 기능이에요).",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "受系统限制，锁屏小组件无法显示全彩照片（此功能适用于主屏幕）。"
+    },
+    "widget.tip_refresh": {
+      "en": "After adding or deleting images, open the app once to update the widget.",
+      "ja": "画像を足した・消した時は、アプリを一度開くとウィジェットも更新されます。",
+      "ko": "이미지를 추가하거나 지웠을 때는 앱을 한 번 열면 위젯도 업데이트돼요.",
+      "note": "使い方の説明",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加或删除图片后，打开一次应用，小组件也会更新。"
+    },
+    "widget.title": {
+      "en": "How to use the my idol widget",
+      "ja": "担当ウィジェットの使い方",
+      "ko": "담당 위젯 사용법",
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "担当小组件的使用方法"
+    }
+  }
+}

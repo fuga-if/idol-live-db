@@ -42,6 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.components.NameFilterField
 import com.fugaif.imaslivedb.ui.components.rememberSearchFiltered
@@ -69,7 +71,7 @@ fun FilterPickerPage(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ImasToolbarButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = "フィルタに戻る", onClick = onBack)
+            ImasToolbarButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = L10n.Songs.filterBackA11y.resolve(), onClick = onBack)
             ImasText(title, ImasTextRole.SECTION_TITLE)
         }
         content()
@@ -103,17 +105,17 @@ fun IdolMultiPickerPage(
     val listState = rememberLazyListState()
     LaunchedEffect(brandIds, query.trim()) { listState.scrollToItem(0) }
 
-    FilterPickerPage(title = "アイドル (${selected.size})", onBack = onBack) {
+    FilterPickerPage(title = L10n.Songs.filterSingersCount(count = selected.size).resolve(), onBack = onBack) {
         ImasBrandPicker(
             brands = brands,
             selection = brandIds,
             onSelectionChange = { brandIds = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
         )
-        NameFilterField(prompt = "アイドル名 / CV名で絞り込み", value = query, onValueChange = { query = it })
+        NameFilterField(prompt = L10n.Songs.filterIdolPrompt.resolve(), value = query, onValueChange = { query = it })
         if (selected.isNotEmpty()) {
             ImasCardList {
-                ImasActionRow(title = "選択をすべて解除", onClick = onClear)
+                ImasActionRow(title = L10n.Songs.filterClearSelection.resolve(), onClick = onClear)
             }
         }
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp), state = listState) {
@@ -183,9 +185,9 @@ fun CdSeriesPickerPage(
     val sections by produceState(emptyList<CdPickerSection>(), query, brandIds) {
         value = runCatching { repo.cdPicker(brandIds.toList(), query) }.getOrDefault(emptyList())
     }
-    FilterPickerPage(title = "CDシリーズで絞る", onBack = onBack) {
+    FilterPickerPage(title = L10n.Songs.filterByCd.resolve(), onBack = onBack) {
         ImasSearchField(
-            prompt = "CD名・シリーズ名",
+            prompt = L10n.Songs.filterCdPrompt.resolve(),
             text = query,
             onTextChange = { query = it },
             modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -194,13 +196,13 @@ fun CdSeriesPickerPage(
             brands = brands,
             selection = brandIds,
             onSelectionChange = { brandIds = it },
-            allLabel = "すべて",
+            allLabel = L10n.Songs.filterAll.resolve(),
             modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
         )
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = PickerListMaxHeight)) {
             if (hasSelection) {
                 item(key = "__none__") {
-                    ImasSelectableRow(title = "なし", isSelected = false, isSingle = true, onClick = onClear)
+                    ImasSelectableRow(title = L10n.Songs.filterNone.resolve(), isSelected = false, isSingle = true, onClick = onClear)
                 }
             }
             sections.forEachIndexed { index, section ->
@@ -260,9 +262,9 @@ fun LivePickerPage(
         value = runCatching { repo.livePicker(brandIds.toList(), query) }.getOrDefault(emptyList())
     }
 
-    FilterPickerPage(title = "ライブで絞る", onBack = onBack) {
+    FilterPickerPage(title = L10n.Songs.filterByLive.resolve(), onBack = onBack) {
         ImasSearchField(
-            prompt = "ライブ名・会場・年",
+            prompt = L10n.Songs.filterLivePrompt.resolve(),
             text = query,
             onTextChange = { query = it },
             modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -271,13 +273,13 @@ fun LivePickerPage(
             brands = brands,
             selection = brandIds,
             onSelectionChange = { brandIds = it },
-            allLabel = "すべて",
+            allLabel = L10n.Songs.filterAll.resolve(),
             modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
         )
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = PickerListMaxHeight)) {
             item(key = "__all__") {
                 ImasSelectableRow(
-                    title = "すべてのライブ",
+                    title = L10n.Songs.filterAllLives.resolve(),
                     isSelected = selectedEventIds.isEmpty(),
                     isSingle = true,
                     onClick = { onPick(null) }
@@ -319,7 +321,7 @@ private fun LiveRow(date: String, name: String, venue: String, selected: Boolean
             if (venue.isNotEmpty()) ImasText(venue, ImasTextRole.META, maxLines = 1)
         }
         if (selected) {
-            Icon(Icons.Filled.Check, contentDescription = "選択中", tint = DS.ink, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.Check, contentDescription = L10n.Design.selectedA11y.resolve(), tint = DS.ink, modifier = Modifier.size(18.dp))
         }
     }
     ImasRowDivider(inset = DS.Space.screen)
@@ -350,11 +352,11 @@ fun VenuePickerPage(
             .map { group -> group.label to group.indices.map { filtered[it.toInt()] } }
     }
 
-    FilterPickerPage(title = "会場", onBack = onBack) {
-        NameFilterField(prompt = "会場を絞り込み", value = query, onValueChange = { query = it })
+    FilterPickerPage(title = L10n.Events.infoVenue.resolve(), onBack = onBack) {
+        NameFilterField(prompt = L10n.Songs.filterVenuePrompt.resolve(), value = query, onValueChange = { query = it })
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = PickerListMaxHeight)) {
             item(key = "__none__") {
-                ImasSelectableRow(title = "なし", isSelected = selectedNames.isEmpty(), isSingle = true, onClick = { onPick(null) })
+                ImasSelectableRow(title = L10n.Songs.filterNone.resolve(), isSelected = selectedNames.isEmpty(), isSingle = true, onClick = { onPick(null) })
             }
             grouped.forEach { (area, rows) ->
                 item(key = "h_$area") { ImasSectionHeader(title = area, tight = true) }

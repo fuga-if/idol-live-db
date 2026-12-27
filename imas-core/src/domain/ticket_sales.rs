@@ -22,6 +22,7 @@
 use chrono::{DateTime, NaiveDate, NaiveDateTime};
 use std::collections::HashSet;
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::jst_day::jst;
 use crate::domain::show_naming::distinguishing_show_name;
 use crate::domain::snapshot::{Event, Snapshot};
@@ -189,8 +190,8 @@ pub struct TicketSaleDeadline {
 
 fn deadline_kind_label(kind: TicketSaleDeadlineKind) -> &'static str {
     match kind {
-        TicketSaleDeadlineKind::Deadline => "申込締切",
-        TicketSaleDeadlineKind::AwaitingResult => "当落発表",
+        TicketSaleDeadlineKind::Deadline => tr("申込締切"),
+        TicketSaleDeadlineKind::AwaitingResult => tr("当落発表"),
     }
 }
 
@@ -267,7 +268,7 @@ fn kind_label(kind: TicketSaleKind) -> String {
     crate::domain::vocabulary::TICKET_SALE_KINDS
         .iter()
         .find(|t| t.value == raw)
-        .map(|t| t.label.to_string())
+        .map(|t| tr(t.label).to_string())
         .unwrap_or_default()
 }
 
@@ -276,7 +277,7 @@ fn stage_label(stage: TicketSaleStage) -> String {
     crate::domain::vocabulary::TICKET_SALE_STAGES
         .iter()
         .find(|t| t.value == raw)
-        .map(|t| t.label.to_string())
+        .map(|t| tr(t.label).to_string())
         .unwrap_or_default()
 }
 
@@ -543,9 +544,9 @@ pub(crate) fn group_name_label(names: &[&str]) -> String {
     let prefix: String = first[..common].iter().collect();
     let prefix = prefix.trim_end_matches(|c: char| c.is_whitespace() || "(（【[「・/／-".contains(c));
     if prefix.chars().count() >= 2 {
-        format!("{prefix} ({} 種)", names.len())
+        trf("{name} ({n} 種)", &[("name", &prefix), ("n", &names.len())])
     } else {
-        names.join("・")
+        names.join(tr("・"))
     }
 }
 
@@ -558,9 +559,12 @@ pub fn calendar_sale_label(event_name: &str, sale_name: &str) -> String {
 
 fn period_label(starts_at: Option<&str>, ends_at: Option<&str>) -> Option<String> {
     match (starts_at, ends_at) {
-        (Some(s), Some(e)) => Some(format!("{} 〜 {}", moment_label_from_raw(s), moment_label_from_raw(e))),
-        (Some(s), None) => Some(format!("{} 〜", moment_label_from_raw(s))),
-        (None, Some(e)) => Some(format!("〜 {}", moment_label_from_raw(e))),
+        (Some(s), Some(e)) => Some(trf(
+            "{from} 〜 {to}",
+            &[("from", &moment_label_from_raw(s)), ("to", &moment_label_from_raw(e))],
+        )),
+        (Some(s), None) => Some(trf("{from} 〜", &[("from", &moment_label_from_raw(s))])),
+        (None, Some(e)) => Some(trf("〜 {to}", &[("to", &moment_label_from_raw(e))])),
         (None, None) => None,
     }
 }
@@ -705,9 +709,9 @@ pub fn deadlines(snap: &Snapshot, now_epoch_seconds: i64, limit: u32) -> Vec<Tic
 /// 受付の締切とアーカイブの終わり ([`crate::domain::stream_archives`]) で同じ言い方にする。
 pub(crate) fn remaining_label(until: NaiveDate, today: NaiveDate) -> String {
     match (until - today).num_days() {
-        d if d <= 0 => "今日まで".to_string(),
-        1 => "明日まで".to_string(),
-        d => format!("あと {d} 日"),
+        d if d <= 0 => tr("今日まで").to_string(),
+        1 => tr("明日まで").to_string(),
+        d => trf("あと {d} 日", &[("d", &d)]),
     }
 }
 
@@ -733,7 +737,7 @@ pub fn open_sales(snap: &Snapshot, now_epoch_seconds: i64) -> Vec<OpenTicketSale
                 OpenTicketSale {
                     sale_ids: group.members.iter().map(|&m| snap.ticket_sales[m as usize].id.clone()).collect(),
                     name_label: group.name_label,
-                    deadline_label: deadline.map(|(d, t)| format!("{} 締切", moment_label(d, t))),
+                    deadline_label: deadline.map(|(d, t)| trf("{at} 締切", &[("at", &moment_label(d, t))])),
                     remaining_label,
                     brand_color,
                     sale,
@@ -749,9 +753,9 @@ pub fn open_sales(snap: &Snapshot, now_epoch_seconds: i64) -> Vec<OpenTicketSale
 /// 「その日に起きる」ものに使う (締切・終わりの「〜まで」とは言い方を分ける)。
 fn days_until_label(at: NaiveDate, today: NaiveDate) -> String {
     match (at - today).num_days() {
-        d if d <= 0 => "今日".to_string(),
-        1 => "明日".to_string(),
-        d => format!("あと {d} 日"),
+        d if d <= 0 => tr("今日").to_string(),
+        1 => tr("明日").to_string(),
+        d => trf("あと {d} 日", &[("d", &d)]),
     }
 }
 
@@ -769,15 +773,15 @@ pub fn ticket_board(snap: &Snapshot, now_epoch_seconds: i64) -> TicketBoard {
                 TicketSaleStage::Upcoming => {
                     // 開始の無い受付前 (当落だけ決まっている) は当落発表の日を出す。
                     match row.starts_at.as_deref().and_then(parse_sale_moment) {
-                        Some(m) => (&mut upcoming, m, "受付開始", lower_bound as fn(Moment) -> NaiveDateTime),
+                        Some(m) => (&mut upcoming, m, tr("受付開始"), lower_bound as fn(Moment) -> NaiveDateTime),
                         None => match row.result_at.as_deref().and_then(parse_sale_moment) {
-                            Some(m) => (&mut upcoming, m, "当落発表", upper_bound as fn(Moment) -> NaiveDateTime),
+                            Some(m) => (&mut upcoming, m, tr("当落発表"), upper_bound as fn(Moment) -> NaiveDateTime),
                             None => continue,
                         },
                     }
                 }
                 TicketSaleStage::AwaitingResult => match row.result_at.as_deref().and_then(parse_sale_moment) {
-                    Some(m) => (&mut awaiting, m, "当落発表", upper_bound as fn(Moment) -> NaiveDateTime),
+                    Some(m) => (&mut awaiting, m, tr("当落発表"), upper_bound as fn(Moment) -> NaiveDateTime),
                     None => continue,
                 },
                 TicketSaleStage::Open | TicketSaleStage::Ended => continue,
@@ -839,10 +843,10 @@ pub(crate) fn has_draw(kind: TicketSaleKind) -> bool {
 /// 記録の表示文字列。先着・当日券の「申込済み」は「購入済み」と言う。
 pub fn ticket_application_label(kind: TicketSaleKind, a: TicketApplication) -> String {
     match a {
-        TicketApplication::Applied if has_draw(kind) => "申込済み",
-        TicketApplication::Applied => "購入済み",
-        TicketApplication::Won => "当選",
-        TicketApplication::Lost => "落選",
+        TicketApplication::Applied if has_draw(kind) => tr("申込済み"),
+        TicketApplication::Applied => tr("購入済み"),
+        TicketApplication::Won => tr("当選"),
+        TicketApplication::Lost => tr("落選"),
     }
     .to_string()
 }
@@ -1001,30 +1005,36 @@ pub fn validate_draft(draft: &TicketSaleDraft, event_show_ids: &[String]) -> Vec
 
 fn field_label(field: TicketSaleField) -> &'static str {
     match field {
-        TicketSaleField::Name => "名前",
-        TicketSaleField::StartsAt => "受付開始",
-        TicketSaleField::EndsAt => "申込締切",
-        TicketSaleField::ResultAt => "当落発表",
-        TicketSaleField::Url => "申込リンク",
-        TicketSaleField::SourceUrl => "出典URL",
-        TicketSaleField::ShowIds => "対象公演",
+        TicketSaleField::Name => tr("名前"),
+        TicketSaleField::StartsAt => tr("受付開始"),
+        TicketSaleField::EndsAt => tr("申込締切"),
+        TicketSaleField::ResultAt => tr("当落発表"),
+        TicketSaleField::Url => tr("申込リンク"),
+        TicketSaleField::SourceUrl => tr("出典URL"),
+        TicketSaleField::ShowIds => tr("対象公演"),
     }
 }
 
 /// 検査結果 1 件の文言。Swift/Kotlin に文言を二重管理させないための入口。
 pub fn issue_message(issue: TicketSaleIssue) -> String {
     match issue {
-        TicketSaleIssue::Missing { field } => format!("{}を入力してください", field_label(field)),
+        TicketSaleIssue::Missing { field } => trf("{field}を入力してください", &[("field", &field_label(field))]),
         TicketSaleIssue::BadMoment { field } => {
-            format!("{}の形式が正しくありません (YYYY-MM-DD または YYYY-MM-DD HH:MM)", field_label(field))
+            trf(
+                "{field}の形式が正しくありません (YYYY-MM-DD または YYYY-MM-DD HH:MM)",
+                &[("field", &field_label(field))],
+            )
         }
         TicketSaleIssue::NotHttp { field } => {
-            format!("{}は http:// または https:// で始まる URL にしてください", field_label(field))
+            trf(
+                "{field}は http:// または https:// で始まる URL にしてください",
+                &[("field", &field_label(field))],
+            )
         }
-        TicketSaleIssue::EndsBeforeStarts => "申込締切が受付開始より前になっています".to_string(),
-        TicketSaleIssue::ResultBeforeEnds => "当落発表が申込締切より前になっています".to_string(),
-        TicketSaleIssue::UnknownShow { show_id } => format!("{show_id} はこのライブの公演ではありません"),
-        TicketSaleIssue::NoDates => "受付開始・申込締切・当落発表のいずれかを入力してください".to_string(),
+        TicketSaleIssue::EndsBeforeStarts => tr("申込締切が受付開始より前になっています").to_string(),
+        TicketSaleIssue::ResultBeforeEnds => tr("当落発表が申込締切より前になっています").to_string(),
+        TicketSaleIssue::UnknownShow { show_id } => trf("{show} はこのライブの公演ではありません", &[("show", &show_id)]),
+        TicketSaleIssue::NoDates => tr("受付開始・申込締切・当落発表のいずれかを入力してください").to_string(),
     }
 }
 

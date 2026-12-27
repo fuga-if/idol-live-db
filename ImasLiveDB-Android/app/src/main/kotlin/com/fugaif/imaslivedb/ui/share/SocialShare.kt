@@ -3,7 +3,9 @@ package com.fugaif.imaslivedb.ui.share
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -23,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,14 +35,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.data.model.Brand
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButtonStyle
 import com.fugaif.imaslivedb.ui.theme.DS
+import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.SharePayload
 import uniffi.imas_core.sharePayloadPlainText
 import uniffi.imas_core.sharePayloadXPostUrl
 import uniffi.imas_core.sharePollInvitePayload
+import uniffi.imas_core.sharePollScopeNote
 import uniffi.imas_core.sharePollVotesPayload
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import uniffi.imas_core.sharePollImageUrl
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.TimeZone
 
 // =============================================================================
@@ -73,6 +87,37 @@ object SocialShare {
     /** 標準シェアシートで本文 + URL を渡す。 */
     fun shareSheet(context: Context, payload: SharePayload) = shareText(context, sharePayloadPlainText(payload))
 
+    /** お題の共有画像 (サーバが描く縦長の PNG) の URL。 */
+    fun pollImageUrl(pollId: String): String = sharePollImageUrl(pollId)
+
+    /**
+     * サーバが描いた画像を取ってきて、本文と一緒に標準シェアシートへ渡す (お題の誘い)。
+     * 取れなかったとき (圏外・タイムアウト・200 以外) は本文だけで開く。
+     */
+    suspend fun shareSheetWithRemoteImage(context: Context, payload: SharePayload, imageUrl: String) {
+        val text = sharePayloadPlainText(payload)
+        val bitmap = withContext(Dispatchers.IO) {
+            runCatching {
+                val conn = (URL(imageUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = IMAGE_TIMEOUT_MS
+                    readTimeout = IMAGE_TIMEOUT_MS
+                }
+                try {
+                    if (conn.responseCode != 200) null
+                    else conn.inputStream.use { BitmapFactory.decodeStream(it) }
+                } finally {
+                    conn.disconnect()
+                }
+            }.onFailure { Log.w(TAG, "share_image_fetch_failed", it) }.getOrNull()
+        }
+        if (bitmap == null || !ShareCardFiles.share(context, bitmap, "poll_invite", text)) {
+            shareText(context, text)
+        }
+    }
+
+    private const val IMAGE_TIMEOUT_MS = 8_000
+    private const val TAG = "social_share"
+
     /** 標準シェアシートで本文だけを渡す (文面をコアが作り終えているもの)。 */
     fun shareText(context: Context, text: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -88,20 +133,29 @@ object ShareMessage {
     /**
      * お題そのもののシェア。開催中は誘い (締切つき)、終了後は結果が出たことの知らせ (文面はコア)。
      * 締切を「何月何日」に直すための端末の TZ のずれは、締切の時点のものを渡す (iOS と同じ)。
-     * [scopeBrandNames] はブランド限定のお題の候補ブランドの略称で、終了後の文面の頭に付く。
+     * [description] はお題を立てた人の説明文で、題の下に添える (無ければ null)。
+     * [scopeNote] はブランド限定のお題の注釈 ([pollScopeNote]) で、終了後の文面の後ろに付く。
      */
     fun pollInvitePayload(
         id: String,
         title: String,
+        description: String?,
         endsAtMs: Long?,
         isActive: Boolean,
-        scopeBrandNames: List<String> = emptyList()
+        scopeNote: String? = null
     ): SharePayload {
         // 締切が未知の値 (Long.MAX_VALUE) は「締切なし」として渡す。
         val endsAt = endsAtMs?.takeIf { it != Long.MAX_VALUE }
         val tzOffsetSeconds = TimeZone.getDefault().getOffset(endsAt ?: System.currentTimeMillis()) / 1000
-        return sharePollInvitePayload(id, title, endsAt, isActive, tzOffsetSeconds, scopeBrandNames)
+        return sharePollInvitePayload(id, title, description, endsAt, isActive, tzOffsetSeconds, scopeNote)
     }
+
+    /**
+     * ブランド限定のお題のシェア文の後ろに付ける注釈 (「シャイニーカラーズ限定」「学マス以外」)。言い方はコア。
+     * [scopeBrandIds] はブランド限定のお題の候補ブランド (それ以外のお題は空)、[brands] は全ブランド。
+     */
+    fun pollScopeNote(title: String, scopeBrandIds: List<String>, brands: List<Brand>): String? =
+        sharePollScopeNote(title, scopeBrandIds, brands.sortedBy { it.sortOrder }.map { BrandShortName(it.id, it.shortName) })
 
     /** みんなの投票で「〇〇に投票しました！」。 */
     fun pollVotesPayload(pollId: String, pollTitle: String, entityNames: List<String>): SharePayload =
@@ -116,18 +170,21 @@ object ShareMessage {
 @Composable
 fun SocialShareMenu(
     payload: SharePayload,
+    /** あれば「その他でシェア」でこの画像を本文に添える (お題の誘い)。 */
+    imageUrl: String? = null,
     /** X/その他の上に足す項目 (例: 結果を画像でシェア)。受け取った close でメニューを閉じる。 */
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {},
     trigger: @Composable (onClick: () -> Unit) -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(false) }
     Box {
         trigger { expanded = true }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             leadingItems { expanded = false }
             DropdownMenuItem(
-                text = { Text("X にポスト") },
+                text = { Text(L10n.Events.sharePostToX.resolve()) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
                 onClick = {
                     expanded = false
@@ -135,11 +192,12 @@ fun SocialShareMenu(
                 }
             )
             DropdownMenuItem(
-                text = { Text("その他でシェア") },
+                text = { Text(L10n.Events.shareOther.resolve()) },
                 leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
                 onClick = {
                     expanded = false
-                    SocialShare.shareSheet(context, payload)
+                    if (imageUrl == null) SocialShare.shareSheet(context, payload)
+                    else scope.launch { SocialShare.shareSheetWithRemoteImage(context, payload, imageUrl) }
                 }
             )
         }
@@ -150,11 +208,12 @@ fun SocialShareMenu(
 @Composable
 fun SocialShareIconButton(
     payload: SharePayload,
-    contentDescription: String = "シェア",
+    contentDescription: String = L10n.Events.shareButtonA11y.resolve(),
     style: ImasIconButtonStyle = ImasIconButtonStyle.PLAIN,
+    imageUrl: String? = null,
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {}
 ) {
-    SocialShareMenu(payload, leadingItems) { onClick ->
+    SocialShareMenu(payload, imageUrl, leadingItems) { onClick ->
         ImasIconButton(icon = Icons.Filled.Share, label = contentDescription, onClick = onClick, style = style)
     }
 }
@@ -168,7 +227,7 @@ fun SocialShareChip(
     /** X/その他の上に足す項目 (例: 画像でシェア)。 */
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {}
 ) {
-    SocialShareMenu(payload, leadingItems) { onClick ->
+    SocialShareMenu(payload, leadingItems = leadingItems) { onClick ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

@@ -8,6 +8,7 @@
 
 use serde::Deserialize;
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::kana_row::{kana_row_label, kana_sort_key};
 
 /// 記事を持てる対象の種類 (API の target_type)。
@@ -96,30 +97,30 @@ pub fn article_term_id(word: &str) -> Option<String> {
 
 /// 今の版が AI の最初の版のままのとき、記事の頭に出す案内。
 pub fn article_initial_ai_notice() -> String {
-    "この記事は AI が書いた最初の版のままです。間違いや足りないところがあれば、編集して直してください。".into()
+    tr("この記事は AI が書いた最初の版のままです。間違いや足りないところがあれば、編集して直してください。").into()
 }
 
 /// まだ記事が無いときの見出し (「この曲の記事はまだありません」)。対象の種類で呼び方を変える。
 pub fn article_empty_title(target_type: &str) -> String {
     let what = match target_type {
-        "song" => "この曲",
-        "idol" => "このアイドル",
-        "unit" => "このユニット",
-        "event" => "このライブ",
-        "song_tag" | "idol_tag" | "unit_tag" => "このタグ",
-        _ => "この言葉",
+        "song" => tr("この曲"),
+        "idol" => tr("このアイドル"),
+        "unit" => tr("このユニット"),
+        "event" => tr("このライブ"),
+        "song_tag" | "idol_tag" | "unit_tag" => tr("このタグ"),
+        _ => tr("この言葉"),
     };
-    format!("{what}の記事はまだありません")
+    trf("{what}の記事はまだありません", &[("what", &what)])
 }
 
 /// 版の一覧に出す書き手の名前。
 pub fn article_editor_label(editor_name: Option<String>, is_ai: bool) -> String {
     if is_ai {
-        return "最初の記事（AI）".into();
+        return tr("最初の記事（AI）").into();
     }
     match editor_name {
         Some(n) if !n.trim().is_empty() => n,
-        _ => "名前のない人".into(),
+        _ => tr("名前のない人").into(),
     }
 }
 
@@ -127,8 +128,8 @@ pub fn article_editor_label(editor_name: Option<String>, is_ai: bool) -> String 
 pub fn article_char_delta_label(delta: i64) -> String {
     match delta {
         0 => "±0".into(),
-        d if d > 0 => format!("+{d} 字"),
-        d => format!("−{} 字", -d),
+        d if d > 0 => trf("+{d} 字", &[("d", &d)]),
+        d => trf("−{n} 字", &[("n", &-d)]),
     }
 }
 
@@ -504,12 +505,12 @@ pub fn article_save_outcome(status: u16, response_json: &str) -> ArticleSaveOutc
     match status {
         200 | 201 => match article_from_json(response_json) {
             Some(article) => ArticleSaveOutcome::Saved { article },
-            None => ArticleSaveOutcome::Rejected { message: "保存できませんでした。もう一度試してください。".into() },
+            None => ArticleSaveOutcome::Rejected { message: tr("保存できませんでした。もう一度試してください。").into() },
         },
         409 => ArticleSaveOutcome::Conflict { current: article_from_json(response_json) },
-        401 => ArticleSaveOutcome::Rejected { message: "書くにはユーザー登録（サインイン）が要ります。".into() },
-        403 => ArticleSaveOutcome::Rejected { message: "このアカウントでは書き込めません。".into() },
-        429 => ArticleSaveOutcome::Rejected { message: "今日はもう保存できません。明日また試してください。".into() },
+        401 => ArticleSaveOutcome::Rejected { message: tr("書くにはユーザー登録（サインイン）が要ります。").into() },
+        403 => ArticleSaveOutcome::Rejected { message: tr("このアカウントでは書き込めません。").into() },
+        429 => ArticleSaveOutcome::Rejected { message: tr("今日はもう保存できません。明日また試してください。").into() },
         _ => ArticleSaveOutcome::Rejected { message: article_rejection_message(response_json) },
     }
 }
@@ -533,23 +534,23 @@ pub fn article_rejection_message(response_json: &str) -> String {
         None => (raw.clone(), None),
     };
     let ja = match reason.as_str() {
-        "body is empty" => "本文が空です。",
-        "body is too long" => "本文が長すぎます（2 万字まで）。",
-        "body has too many blocks" => "段落や見出しが多すぎます。",
-        "only ## headings are allowed" => "見出しは「小見出し」だけ使えます。",
-        "heading is empty" => "空の小見出しがあります。",
-        "heading is too long" => "小見出しが長すぎます（60 字まで）。",
-        "images are not allowed" => "画像は載せられません。",
-        "only in-app links are allowed" => "リンクはアプリの中のページにだけ張れます。",
-        "link text is empty" => "文字の無いリンクがあります。",
-        "link id is invalid" => "リンク先の言葉が長すぎるか、使えない文字が入っています。",
-        "body has control characters" => "使えない文字が入っています。",
-        "term is invalid" => "この言葉はページにできません。",
-        "summary must be 100 characters or less" => "変えたところは 100 字までです。",
-        _ => "保存できませんでした。もう一度試してください。",
+        "body is empty" => tr("本文が空です。"),
+        "body is too long" => tr("本文が長すぎます（2 万字まで）。"),
+        "body has too many blocks" => tr("段落や見出しが多すぎます。"),
+        "only ## headings are allowed" => tr("見出しは「小見出し」だけ使えます。"),
+        "heading is empty" => tr("空の小見出しがあります。"),
+        "heading is too long" => tr("小見出しが長すぎます（60 字まで）。"),
+        "images are not allowed" => tr("画像は載せられません。"),
+        "only in-app links are allowed" => tr("リンクはアプリの中のページにだけ張れます。"),
+        "link text is empty" => tr("文字の無いリンクがあります。"),
+        "link id is invalid" => tr("リンク先の言葉が長すぎるか、使えない文字が入っています。"),
+        "body has control characters" => tr("使えない文字が入っています。"),
+        "term is invalid" => tr("この言葉はページにできません。"),
+        "summary must be 100 characters or less" => tr("変えたところは 100 字までです。"),
+        _ => tr("保存できませんでした。もう一度試してください。"),
     };
     match line {
-        Some(n) if n > 0 => format!("{n} 行目: {ja}"),
+        Some(n) if n > 0 => trf("{n} 行目: {message}", &[("n", &n), ("message", &ja)]),
         _ => ja.to_string(),
     }
 }
@@ -605,7 +606,7 @@ pub fn article_index(mut entries: Vec<ArticleIndexInput>) -> ArticleIndexView {
         let row = ArticleIndexRow {
             target_id: e.target_id,
             name: e.name,
-            subtitle: e.preview.clone().unwrap_or_else(|| "記事はまだありません".into()),
+            subtitle: e.preview.clone().unwrap_or_else(|| tr("記事はまだありません").into()),
             has_article: e.preview.is_some(),
             count: e.count,
         };

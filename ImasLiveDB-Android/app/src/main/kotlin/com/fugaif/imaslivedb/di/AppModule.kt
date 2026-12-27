@@ -114,8 +114,7 @@ class AppModule private constructor(context: Context) {
         BulkImageImporter(
             store = customImageStore,
             idolRepository = idolRepository,
-            statsRepository = statsRepository,
-            snapshots = snapshotStoreProvider,
+            db = database,
         )
     }
     val userMarkRepository: UserMarkRepository by lazy {

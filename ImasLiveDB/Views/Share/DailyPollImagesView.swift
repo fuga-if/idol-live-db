@@ -23,7 +23,7 @@ struct DailyPollImagesView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DS.bg.ignoresSafeArea())
-            .navigationTitle("お題の画像")
+            .navigationTitle(String(localized: L10n.Events.pollImageTitle))
             .navigationBarTitleDisplayMode(.inline)
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("OK") {}
@@ -38,12 +38,12 @@ struct DailyPollImagesView: View {
     @ViewBuilder
     private var content: some View {
         if let loadError = vm.loadError {
-            ImasEmptyState(.failed, title: "読み込みに失敗しました", message: loadError, actionTitle: "もう一度") {
+            ImasEmptyState(.failed, title: String(localized: L10n.Events.pollImageLoadFailed), message: loadError, actionTitle: String(localized: L10n.Events.pollImageRetry)) {
                 Task { await vm.load() }
             }
         } else if let post = vm.post {
             if post.sheets.isEmpty {
-                ImasEmptyState(.empty, title: "開催中のお題がありません")
+                ImasEmptyState(.empty, title: String(localized: L10n.Events.pollImageEmpty))
             } else {
                 page(post)
             }
@@ -104,7 +104,7 @@ struct DailyPollImagesView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(sheet.title)を選ぶ")
+        .accessibilityLabel(String(localized: L10n.Events.pollImageSelectA11y(title: sheet.title)))
         .accessibilityAddTraits(vm.isSelected(sheet.key) ? .isSelected : [])
     }
 
@@ -113,7 +113,7 @@ struct DailyPollImagesView: View {
     private func textSection(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             HStack {
-                DailyPollSectionTitle("投稿の文")
+                DailyPollSectionTitle(String(localized: L10n.Events.pollImagePostText))
                 Spacer()
                 Button {
                     AppAnalytics.tap("daily_poll_images.copy")
@@ -122,7 +122,7 @@ struct DailyPollImagesView: View {
                 } label: {
                     HStack(spacing: DS.sp2) {
                         Image(systemName: "doc.on.doc")
-                        Text("コピー")
+                        Text(String(localized: L10n.Events.pollImageCopy))
                     }
                     .font(.imasSubhead.weight(.semibold))
                     .foregroundStyle(DS.ink)
@@ -135,26 +135,27 @@ struct DailyPollImagesView: View {
         }
     }
 
-    /// 文は墨、最後の行の URL は灰。
+    /// 文は墨、URL の行は灰。
     private func postText(_ text: String) -> some View {
-        let lines = text.split(separator: "\n").map(String.init)
-        return VStack(alignment: .leading, spacing: DS.sp2) {
-            Text(lines.dropLast().joined(separator: "\n")).foregroundStyle(DS.ink)
-            Text(verbatim: lines.last ?? "").foregroundStyle(DS.ink2)
+        var styled = AttributedString(text)
+        styled.foregroundColor = DS.ink
+        for line in text.split(separator: "\n") where line.hasPrefix("https://") {
+            if let range = styled.range(of: String(line)) { styled[range].foregroundColor = DS.ink2 }
         }
-        .font(.imasCallout)
-        .textSelection(.enabled)
+        return Text(styled)
+            .font(.imasCallout)
+            .textSelection(.enabled)
     }
 
     // MARK: - ボタン
 
     private func actions(_ post: DailyPollPost) -> some View {
         VStack(spacing: DS.sp3) {
-            ImasButton(title: "シェアする", systemImage: "square.and.arrow.up", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Events.shareAction), systemImage: "square.and.arrow.up", role: .primary, size: .large) {
                 AppAnalytics.tap("daily_poll_images.share")
                 SystemShare.present(items: vm.selectedImages.map { ShareCardImageSource($0) } + [post.text])
             }
-            ImasButton(title: "画像を保存", systemImage: "square.and.arrow.down", role: .secondary, size: .large) {
+            ImasButton(title: String(localized: L10n.Events.shareSaveImage), systemImage: "square.and.arrow.down", role: .secondary, size: .large) {
                 AppAnalytics.tap("daily_poll_images.save")
                 Task { await saveSelected() }
             }
@@ -173,7 +174,7 @@ struct DailyPollImagesView: View {
         defer { isSaving = false }
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            message = "写真への保存が許可されていません。設定アプリの「写真」から許可してください。"
+            message = String(localized: L10n.Events.sharePhotosDenied)
             return
         }
         do {
@@ -181,10 +182,10 @@ struct DailyPollImagesView: View {
             try await PHPhotoLibrary.shared().performChanges { @Sendable in
                 for image in images { PHAssetChangeRequest.creationRequestForAsset(from: image) }
             }
-            message = "写真に保存しました"
+            message = String(localized: L10n.Events.shareSaved)
         } catch {
             logger.error("daily_poll_images_save_failed: \(error.localizedDescription)")
-            message = "保存できませんでした。もう一度試してください。"
+            message = String(localized: L10n.Events.shareSaveFailed)
         }
     }
 }
@@ -214,7 +215,7 @@ struct DailyPollImageDetailView: View {
                     .accessibilityHidden(true)
                 if let sheet = vm.sheet(route.key) {
                     VStack(alignment: .leading, spacing: DS.sp3) {
-                        DailyPollSectionTitle("載せるお題")
+                        DailyPollSectionTitle(String(localized: L10n.Events.pollImageSubjects))
                             .padding(.horizontal, DS.sp2)
                         ImasCardList {
                             ForEach(sheet.rows, id: \.id) { row in
@@ -245,14 +246,14 @@ struct DailyPollImageDetailView: View {
                 AppAnalytics.tap("daily_poll_image.remove")
                 Task { await vm.remove(row.id) }
             } label: {
-                Text("外す")
+                Text(String(localized: L10n.Events.pollImageRemove))
                     .font(.imasSubhead.weight(.semibold))
                     .foregroundStyle(DS.ink2)
                     .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch, alignment: .trailing)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(row.title)を外す")
+            .accessibilityLabel(String(localized: L10n.Events.pollImageRemoveA11y(title: row.title)))
         }
         .padding(.horizontal, DS.Space.rowH)
         .frame(minHeight: 50)

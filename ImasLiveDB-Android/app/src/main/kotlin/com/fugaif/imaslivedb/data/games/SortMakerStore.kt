@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.games
 
 import android.content.Context
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,25 +25,25 @@ enum class SortMakerSubject {
     SONG,
     IDOL;
 
-    /** ハブ・ナビタイトル・共有文の見出し。 */
+    /** ハブ・ナビタイトル・画像カードの見出し (共有文には日本語の見出しを別に渡す)。 */
     val title: String
         get() = when (this) {
-            SONG -> "好きな曲ソート"
-            IDOL -> "好きなアイドルソート"
+            SONG -> L10n.Sortmaker.titleSong.text()
+            IDOL -> L10n.Sortmaker.titleIdol.text()
         }
 
     /** 「128曲」「52人」の助数詞。 */
     val counter: String
         get() = when (this) {
-            SONG -> "曲"
-            IDOL -> "人"
+            SONG -> L10n.Sortmaker.unitSongs.text()
+            IDOL -> L10n.Sortmaker.unitPeople.text()
         }
 
     /** ティアー表のナビタイトル。 */
     val tierTitle: String
         get() = when (this) {
-            SONG -> "曲のティアー表"
-            IDOL -> "アイドルのティアー表"
+            SONG -> L10n.Sortmaker.tierSongTitle.text()
+            IDOL -> L10n.Sortmaker.tierIdolTitle.text()
         }
 
     /** 永続化キー用の短い文字列。 */
@@ -69,8 +71,8 @@ enum class SortMakerDepth(val rawValue: Int) {
 
     val label: String
         get() = when (this) {
-            TOP10 -> "ベスト10"
-            ALL -> "全順位"
+            TOP10 -> L10n.Sortmaker.depthTop10.text()
+            ALL -> L10n.Sortmaker.depthAll.text()
         }
 
     companion object {

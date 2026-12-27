@@ -119,6 +119,46 @@ function titleLayout(title: string, widthPx: number): { size: number; lines: str
   return { size: 50, lines: wrap(title, widthPx / 50, 3) };
 }
 
+/** チケットの寸法: 地の上に 48px の余白。右 300px が半券。左 24px が帯。 */
+const T = (() => {
+  const tx = 48;
+  const ty = 48;
+  const tw = OG_W - 96;
+  const th = OG_H - 96;
+  const stubW = 300;
+  const cut = tx + tw - stubW; // 切り取り線の x
+  const bodyX = tx + 72; // 帯 (24px) の右
+  return { tx, ty, tw, th, stubW, cut, r: 18, notch: 22, bodyX, bodyW: cut - bodyX - 56 };
+})();
+
+/**
+ * 地・チケットの紙・左の帯・切り取り線。帯は colors を上から同じ高さで積む (1 色なら 1 本)。
+ */
+function ticket(colors: string[]): string {
+  const { tx, ty, tw, th, cut, r, notch } = T;
+  const band = `M${tx},${ty + r} A${r},${r} 0 0 1 ${tx + r},${ty} H${tx + 24} V${ty + th} H${tx + r} A${r},${r} 0 0 1 ${tx},${ty + th - r} Z`;
+  const bandSvg =
+    colors.length <= 1
+      ? `<path d="${band}" fill="${colors[0] ?? C.stamp}"/>`
+      : `<clipPath id="band"><path d="${band}"/></clipPath><g clip-path="url(#band)">` +
+        colors.map((c, i) => `<rect x="${tx}" y="${(ty + (th * i) / colors.length).toFixed(2)}" width="24" height="${(th / colors.length + 0.5).toFixed(2)}" fill="${c}"/>`).join("") +
+        `</g>`;
+  return (
+    `<rect width="${OG_W}" height="${OG_H}" fill="${C.bg}"/>\n` +
+    `<path d="M${tx + r},${ty} H${cut - notch} A${notch},${notch} 0 0 0 ${cut + notch},${ty} H${tx + tw - r} A${r},${r} 0 0 1 ${tx + tw},${ty + r} V${ty + th - r} A${r},${r} 0 0 1 ${tx + tw - r},${ty + th} H${cut + notch} A${notch},${notch} 0 0 0 ${cut - notch},${ty + th} H${tx + r} A${r},${r} 0 0 1 ${tx},${ty + th - r} V${ty + r} A${r},${r} 0 0 1 ${tx + r},${ty} Z" fill="${C.ticket}"/>\n` +
+    `${bandSvg}\n` +
+    `<line x1="${cut}" y1="${ty + notch + 10}" x2="${cut}" y2="${ty + th - notch - 10}" stroke="${C.dash}" stroke-width="3" stroke-dasharray="10 10"/>`
+  );
+}
+
+/** 題の文字列を、決まった大きさの中で行に組む。 */
+function titleText(t: { size: number; lines: string[] }, top: number): string {
+  const lineH = Math.round(t.size * 1.25);
+  return t.lines
+    .map((l, i) => `<text x="${T.bodyX}" y="${top + i * lineH + t.size}" font-size="${t.size}" font-weight="900" fill="${C.ink}">${x(l)}</text>`)
+    .join("");
+}
+
 /**
  * ノートの共有画像の SVG。logo はアプリのマーク (PNG の data URL。無ければ置かない)。
  */
@@ -127,26 +167,10 @@ export function ogSvg(n: NoteItem, logo?: string): string {
   const sd = shows[0] ? stubDate(shows[0].date) : null;
   const band = bandColor(n);
 
-  // チケット: 地の上に 48px の余白。右 300px が半券。
-  const tx = 48;
-  const ty = 48;
-  const tw = OG_W - 96;
-  const th = OG_H - 96;
-  const stubW = 300;
-  const cut = tx + tw - stubW; // 切り取り線の x
-  const r = 18;
-  const notch = 22;
-
-  const bodyX = tx + 72; // 帯 (24px) の右
-  const bodyW = cut - bodyX - 56;
+  const { ty, th, cut, stubW, bodyX, bodyW } = T;
 
   const kind = KIND_LABEL[n.kind] ?? "ノート";
   const t = titleLayout(n.title, bodyW);
-  const lineH = Math.round(t.size * 1.25);
-  const titleTop = ty + 128;
-  const titleText = t.lines
-    .map((l, i) => `<text x="${bodyX}" y="${titleTop + i * lineH + t.size}" font-size="${t.size}" font-weight="900" fill="${C.ink}">${x(l)}</text>`)
-    .join("");
 
   const kindW = [...kind].length * 30 + 24;
   const showLine = shows.length ? wrap(showsName(shows), (bodyW - kindW) / 26, 1)[0]! : "";
@@ -164,13 +188,10 @@ export function ogSvg(n: NoteItem, logo?: string): string {
   const siteX = logo ? bodyX + 58 : bodyX;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}" viewBox="0 0 ${OG_W} ${OG_H}" font-family="${OG_FONT}">
-<rect width="${OG_W}" height="${OG_H}" fill="${C.bg}"/>
-<path d="M${tx + r},${ty} H${cut - notch} A${notch},${notch} 0 0 0 ${cut + notch},${ty} H${tx + tw - r} A${r},${r} 0 0 1 ${tx + tw},${ty + r} V${ty + th - r} A${r},${r} 0 0 1 ${tx + tw - r},${ty + th} H${cut + notch} A${notch},${notch} 0 0 0 ${cut - notch},${ty + th} H${tx + r} A${r},${r} 0 0 1 ${tx},${ty + th - r} V${ty + r} A${r},${r} 0 0 1 ${tx + r},${ty} Z" fill="${C.ticket}"/>
-<path d="M${tx},${ty + r} A${r},${r} 0 0 1 ${tx + r},${ty} H${tx + 24} V${ty + th} H${tx + r} A${r},${r} 0 0 1 ${tx},${ty + th - r} Z" fill="${band}"/>
-<line x1="${cut}" y1="${ty + notch + 10}" x2="${cut}" y2="${ty + th - notch - 10}" stroke="${C.dash}" stroke-width="3" stroke-dasharray="10 10"/>
+${ticket([band])}
 <text x="${bodyX}" y="${ty + 96}" font-size="30" font-weight="700" fill="${C.stamp}">${x(kind)}</text>
 ${showLine ? `<text x="${bodyX + kindW}" y="${ty + 96}" font-size="26" font-weight="700" fill="${C.sub}">${x(showLine)}</text>` : ""}
-${titleText}
+${titleText(t, ty + 128)}
 ${logoImg}
 <text x="${siteX}" y="${ty + th - 60}" font-size="26" font-weight="700" fill="${C.sub}">${x(n.author.name)}</text>
 <text x="${siteX}" y="${ty + th - 26}" font-size="22" font-weight="700" fill="${C.sub}">アイドルライブDB のノート</text>

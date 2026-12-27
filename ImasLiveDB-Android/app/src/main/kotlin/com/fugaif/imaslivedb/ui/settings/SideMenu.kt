@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.launchSignIn
 import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
@@ -71,7 +73,7 @@ fun MeTopBarButton() {
 @Composable
 fun BackOrMeButton(onBack: (() -> Unit)?) {
     if (onBack != null) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
     } else {
         MeTopBarButton()
     }
@@ -89,14 +91,14 @@ fun ColumnScope.SideMenuContent() {
         ImasSideMenuHeader(
             monogram = auth.avatarMonogram,
             imageUrl = auth.avatarUrl,
-            title = auth.displayName?.takeIf { it.isNotBlank() } ?: "ユーザー",
+            title = auth.displayName?.takeIf { it.isNotBlank() } ?: L10n.Mypage.accountNoName.resolve(),
             subtitle = auth.writerHandle?.let { "@$it" }
         ) { SideMenuController.go(SideMenuDestination.ME) }
     } else {
         ImasSideMenuHeader(
             monogram = null,
-            title = "ログインしていません",
-            subtitle = "ログインすると編集・投票ができます"
+            title = L10n.Mypage.accountSignedOut.resolve(),
+            subtitle = L10n.Mypage.accountSignedOutNoteVote.resolve()
         ) {
             SideMenuController.isOpen = false
             authService.launchSignIn(context)
@@ -109,39 +111,39 @@ fun ColumnScope.SideMenuContent() {
     androidx.compose.runtime.LaunchedEffect(Unit) { produce.refreshRecords() }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = DS.Space.gap)) {
         ImasNavRow(
-            title = "担当アイドル", icon = Icons.Outlined.FavoriteBorder, showsChevron = false,
+            title = L10n.Mypage.oshiTitle.resolve(), icon = Icons.Outlined.FavoriteBorder, showsChevron = false,
             value = records.pickedIdols.size.takeIf { it > 0 }?.toString()
         ) { SideMenuController.go(SideMenuDestination.OSHI) }
-        ImasNavRow(title = "P名刺", icon = Icons.Filled.Badge, showsChevron = false) { SideMenuController.go(SideMenuDestination.PRODUCER_CARD) }
+        ImasNavRow(title = L10n.Mypage.menuCard.resolve(), icon = Icons.Filled.Badge, showsChevron = false) { SideMenuController.go(SideMenuDestination.PRODUCER_CARD) }
         ImasRowDivider(inset = DS.Space.rowH)
         // お題は 1 行で一覧を直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
-        ImasNavRow(title = "お題", icon = Icons.Filled.HowToVote, showsChevron = false) { SideMenuController.go(SideMenuDestination.POLLS) }
-        ImasNavRow(title = "ブログ", icon = Icons.Filled.Edit, showsChevron = false) { SideMenuController.go(SideMenuDestination.NOTES) }
-        ImasNavRow(title = "遊ぶ", icon = Icons.Filled.SportsEsports, showsChevron = false) { SideMenuController.go(SideMenuDestination.PLAY) }
+        ImasNavRow(title = L10n.Mypage.menuPolls.resolve(), icon = Icons.Filled.HowToVote, showsChevron = false) { SideMenuController.go(SideMenuDestination.POLLS) }
+        ImasNavRow(title = L10n.Mypage.menuNotes.resolve(), icon = Icons.Filled.Edit, showsChevron = false) { SideMenuController.go(SideMenuDestination.NOTES) }
+        ImasNavRow(title = L10n.Mypage.menuPlay.resolve(), icon = Icons.Filled.SportsEsports, showsChevron = false) { SideMenuController.go(SideMenuDestination.PLAY) }
         ImasNavRow(
-            title = "記録", icon = Icons.Filled.BarChart, showsChevron = false,
-            value = records.attendedCount.takeIf { it > 0 }?.let { "参加 $it" }
+            title = L10n.Mypage.menuRecords.resolve(), icon = Icons.Filled.BarChart, showsChevron = false,
+            value = records.attendedCount.takeIf { it > 0 }?.let { L10n.Mypage.menuAttendedCount(count = it).resolve() }
         ) { SideMenuController.go(SideMenuDestination.RECORDS) }
-        ImasNavRow(title = "しらべる", icon = Icons.Filled.Search, showsChevron = false) { SideMenuController.go(SideMenuDestination.RESEARCH) }
+        ImasNavRow(title = L10n.Mypage.menuResearch.resolve(), icon = Icons.Filled.Search, showsChevron = false) { SideMenuController.go(SideMenuDestination.RESEARCH) }
     }
     ImasRowDivider()
     Column(Modifier.fillMaxWidth().padding(vertical = DS.Space.gap)) {
-        ImasNavRow(title = "設定", icon = Icons.Outlined.Settings, showsChevron = false) { SideMenuController.go(SideMenuDestination.SETTINGS) }
-        ImasNavRow(title = "使い方", icon = Icons.AutoMirrored.Outlined.HelpOutline, showsChevron = false) { SideMenuController.go(SideMenuDestination.HELP) }
+        ImasNavRow(title = L10n.Mypage.settings.resolve(), icon = Icons.Outlined.Settings, showsChevron = false) { SideMenuController.go(SideMenuDestination.SETTINGS) }
+        ImasNavRow(title = L10n.Mypage.howToTitle.resolve(), icon = Icons.AutoMirrored.Outlined.HelpOutline, showsChevron = false) { SideMenuController.go(SideMenuDestination.HELP) }
         if (auth.isSignedIn) {
-            ImasNavRow(title = "ログアウト", icon = Icons.AutoMirrored.Filled.Logout, showsChevron = false) { confirmLogout = true }
+            ImasNavRow(title = L10n.Mypage.accountLogout.resolve(), icon = Icons.AutoMirrored.Filled.Logout, showsChevron = false) { confirmLogout = true }
         } else {
-            ImasNavRow(title = "ログイン", icon = Icons.AutoMirrored.Filled.Login, showsChevron = false) {
+            ImasNavRow(title = L10n.Mypage.accountMethod.resolve(), icon = Icons.AutoMirrored.Filled.Login, showsChevron = false) {
                 SideMenuController.isOpen = false
                 authService.launchSignIn(context)
             }
         }
     }
     ImasConfirmDestructive(
-        title = "ログアウトしますか？",
+        title = L10n.Mypage.accountLogoutConfirm.resolve(),
         isPresented = confirmLogout,
         onDismiss = { confirmLogout = false },
-        actionTitle = "ログアウト",
+        actionTitle = L10n.Mypage.accountLogout.resolve(),
         onConfirm = {
             SideMenuController.isOpen = false
             authService.signOut()

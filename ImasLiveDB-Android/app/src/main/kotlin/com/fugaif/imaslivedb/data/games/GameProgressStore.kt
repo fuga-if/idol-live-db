@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.games
 
 import android.content.Context
 import com.fugaif.imaslivedb.data.model.DailyPick
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,14 +17,25 @@ import uniffi.imas_core.gameProgressDidClearToday
 import uniffi.imas_core.gameProgressDisplayStreak
 
 /** ハブが束ねるゲームの識別子。name は永続キー兼用なので変更しない。iOS GameKind の移植。 */
-enum class GameKind(val displayName: String, val scoreIsPercent: Boolean) {
-    introDon("イントロドン", false),
-    idolQuiz("アイドル当てクイズ", false),
-    songSingerQuiz("ソロ曲クイズ", false),
-    colorMatch("カラーマッチ", true),
-    setlistQuiz("セトリ当て", false),
-    songGuess("曲当て", false),
-    lyricsQuiz("歌詞クイズ", false)
+enum class GameKind(val scoreIsPercent: Boolean) {
+    introDon(false),
+    idolQuiz(false),
+    songSingerQuiz(false),
+    colorMatch(true),
+    setlistQuiz(false),
+    songGuess(false),
+    lyricsQuiz(false);
+
+    val displayName: String
+        get() = when (this) {
+            introDon -> L10n.Games.introTitle.text()
+            idolQuiz -> L10n.Games.idolTitle.text()
+            songSingerQuiz -> L10n.Games.soloTitle.text()
+            colorMatch -> L10n.Games.colorMatchName.text()
+            setlistQuiz -> L10n.Games.setlistTitle.text()
+            songGuess -> L10n.Games.songTitle.text()
+            lyricsQuiz -> L10n.Games.lyricsTitle.text()
+        }
 }
 
 /**

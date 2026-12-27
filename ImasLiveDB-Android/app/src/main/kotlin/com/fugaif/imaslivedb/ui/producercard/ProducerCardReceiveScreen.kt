@@ -36,6 +36,9 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardMyRecord
 import com.fugaif.imaslivedb.data.producercard.StickerFile
 import com.fugaif.imaslivedb.data.repository.LedgerShowOption
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -156,7 +159,7 @@ fun ProducerCardReceiveContent(
                 haptics.impactMedium()
                 onDone(c.name to saved.id)
             } catch (e: Exception) {
-                error = e.message ?: "保存できませんでした"
+                error = e.message ?: L10n.ProducerCard.imageSaveFailed.text()
             } finally {
                 isSaving = false
             }
@@ -170,7 +173,7 @@ fun ProducerCardReceiveContent(
                     canSave = card != null && !isSaving, isSaving = isSaving,
                     onCancel = { onDone(null) }, onSave = { save() }
                 ),
-                title = "名刺を受け取る"
+                title = L10n.ProducerCard.receiveTitle.text()
             )
             Column(
                 Modifier.padding(horizontal = DS.Space.screen),
@@ -189,8 +192,8 @@ fun ProducerCardReceiveContent(
                     record?.let { CommonSummary(card, it, directory) }
                     ImasFormCard {
                         ImasFormLink(
-                            label = "受け取った公演", imprint = "SHOW", icon = Icons.Filled.ConfirmationNumber,
-                            value = show?.label, placeholder = "公演に紐づけない", onClick = { pickingShow = true }
+                            label = L10n.ProducerCard.receivedShow.text(), imprint = "SHOW", icon = Icons.Filled.ConfirmationNumber,
+                            value = show?.label, placeholder = L10n.ProducerCard.receivedShowNone.text(), onClick = { pickingShow = true }
                         )
                     }
                     if (nearby != null && incoming.via == CardReceiveVia.CAMERA_QR) {
@@ -200,14 +203,14 @@ fun ProducerCardReceiveContent(
                     ImasCard {
                         ImasEmptyState(
                             icon = Icons.Filled.ErrorOutline,
-                            title = "名刺を読めませんでした",
-                            message = "新しい版のアプリで作られた名刺かもしれません。アプリを最新にしてからもう一度読んでください。"
+                            title = L10n.ProducerCard.receiveFailed.text(),
+                            message = L10n.ProducerCard.receiveFailedMessage.text()
                         )
                     }
                 }
             }
         }
-        ImasSavingOverlay(isSaving = isSaving, label = "保存中")
+        ImasSavingOverlay(isSaving = isSaving, label = L10n.Common.statusSaving.text())
     }
 
     if (pickingShow) {
@@ -220,16 +223,16 @@ fun ProducerCardReceiveContent(
             onDismiss = { pickingShow = false }
         )
     }
-    ImasErrorAlert(message = error, onDismiss = { error = null }, title = "名刺入れに入れられませんでした")
+    ImasErrorAlert(message = error, onDismiss = { error = null }, title = L10n.ProducerCard.caseSaveFailed.text())
 }
 
 private fun nearbyNote(phase: NearbyCardExchange.Phase?, noImages: Boolean): String = when (phase) {
     NearbyCardExchange.Phase.SEARCHING, NearbyCardExchange.Phase.CONNECTED, NearbyCardExchange.Phase.WAITING ->
-        "近くの相手の Android から写真と担当の画像を受け取っています…。繋がると、あなたの名刺も相手の名刺入れに渡ります (× でやめると相手には渡りません)。"
+        L10n.ProducerCard.receiveNearbyReceivingAndroid.text()
     NearbyCardExchange.Phase.RECEIVED ->
-        if (noImages) "相手の名刺を受け取りました (写真・担当の画像は設定されていません)。" else "写真と画像を受け取りました。"
+        if (noImages) L10n.ProducerCard.receiveNearbyReceivedPlain.text() else L10n.ProducerCard.receiveNearbyReceived.text()
     else ->
-        "近くに相手の Android が見つかりませんでした。名刺は QR の中身だけで保存できます。写真と担当の画像は、相手に「名刺ファイルで送る」で送ってもらうと届きます。"
+        L10n.ProducerCard.receiveNearbyNotFoundAndroid.text()
 }
 
 /**
@@ -281,14 +284,14 @@ private fun CommonSummary(card: ProducerCard, record: ProducerCardMyRecord, dire
     val common = remember(card, record) { producerCardCommon(card, record.oshiIds, record.summary.attendedPast) }
     val sharedNames = common.sharedOshiIds.mapNotNull { directory.idols[it]?.name }
     if (sharedNames.isEmpty() && common.sharedShowIds.isEmpty()) return
-    ImasSection("あなたとの共通点", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.ProducerCard.commonTitle.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             if (sharedNames.isNotEmpty()) {
-                ImasValueRow(key = "同じ担当", value = sharedNames.joinToString("・"), position = ImasRowPosition.FIRST)
+                ImasValueRow(key = L10n.ProducerCard.commonOshi.resolve(), value = sharedNames.joinToString("・"), position = ImasRowPosition.FIRST)
             }
             if (common.sharedShowIds.isNotEmpty()) {
                 ImasValueRow(
-                    key = "同じ公演にいた", value = "${common.sharedShowIds.size}回", monospaced = true,
+                    key = L10n.ProducerCard.commonShows.resolve(), value = L10n.ProducerCard.commonTimes(count = common.sharedShowIds.size).resolve(), monospaced = true,
                     position = if (sharedNames.isEmpty()) ImasRowPosition.FIRST else ImasRowPosition.FOLLOWING
                 )
             }
@@ -354,9 +357,9 @@ fun ProducerCardIncomingHost() {
     }
     if (fileFailed) {
         com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert(
-            message = "P名刺のファイルではないか、壊れています。もう一度送ってもらってください。",
+            message = L10n.AppShell.cardFileMessage.resolve(),
             onDismiss = { com.fugaif.imaslivedb.data.producercard.ProducerCardIncoming.dismissFileFailed() },
-            title = "名刺ファイルを開けませんでした"
+            title = L10n.AppShell.cardFileTitle.resolve()
         )
     }
 }

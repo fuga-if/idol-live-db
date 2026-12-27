@@ -13,6 +13,7 @@
 //! 2026-12-18 fuga「Pポイント的なもの作って…楽曲ガチャとかで称号手に入る」。
 //! 見た目の正本はキャンバス「Pポイントと楽曲ガチャ」。文言はそこから写している。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::Snapshot;
 
 /// 選べるブランド (ブランドの印を並べる順)。サーバーの `GACHA_BRANDS` と同じ集合。
@@ -278,21 +279,21 @@ pub fn item_detail(snap: &Snapshot, kind: GachaItemKind, id: &str) -> Option<Str
             let ii = *snap.idol_index_by_id.get(id)? as usize;
             let i = &snap.idols[ii];
             let shows = snap.cast_shows_by_idol.get(ii).map(|v| v.len()).unwrap_or(0);
-            let shows = (shows > 0).then(|| format!("出演 {shows}公演"));
+            let shows = (shows > 0).then(|| trf("出演 {n}公演", &[("n", &shows)]));
             join(brand_name(i.brand_id.as_deref()), shows)
         }
         GachaItemKind::Unit => {
             let ui = *snap.unit_index_by_id.get(id)? as usize;
             let u = &snap.units[ui];
             let songs = snap.songs_by_unit.get(ui).map(|v| v.len()).unwrap_or(0);
-            let songs = (songs > 0).then(|| format!("{songs}曲"));
+            let songs = (songs > 0).then(|| trf("{n}曲", &[("n", &songs)]));
             join(brand_name(Some(u.brand_id.as_str())), songs)
         }
         GachaItemKind::Event => {
             let ei = *snap.event_index_by_id.get(id)? as usize;
             let e = &snap.events[ei];
             let shows = snap.shows_by_event.get(ei).map(|v| v.len()).unwrap_or(0);
-            let shows = (shows > 0).then(|| format!("{shows}公演"));
+            let shows = (shows > 0).then(|| trf("{n}公演", &[("n", &shows)]));
             join(brand_name(e.brand_id.as_deref()), shows)
         }
     }
@@ -346,9 +347,9 @@ pub fn draw_buttons(cost: GachaCost, brand_selected: bool, first_draw_free: bool
             let price = draw_price(cost, brand_selected, count, first_draw_free);
             GachaDrawButton {
                 count,
-                title: format!("{count}回引く"),
+                title: trf("{count}回引く", &[("count", &count)]),
                 price_label: format!("{price}pt"),
-                note: (count == 10).then(|| "SR以上が1つ入る".to_string()),
+                note: (count == 10).then(|| tr("SR以上が1つ入る").to_string()),
                 price,
                 affordable: balance >= price,
             }
@@ -358,7 +359,7 @@ pub fn draw_buttons(cost: GachaCost, brand_selected: bool, first_draw_free: bool
 
 /// 足りないときの一言。
 pub fn not_enough_text(balance: u32, price: u32) -> String {
-    format!("あと{}pt たまったら引ける", price.saturating_sub(balance))
+    trf("あと{n}pt たまったら引ける", &[("n", &price.saturating_sub(balance))])
 }
 
 /// 値段と出る割合の 1 行。
@@ -392,14 +393,14 @@ pub fn rates_sheet() -> GachaRatesSheet {
     let k = |label: &str, rate: &str| GachaKindRateRow { label: label.into(), rate: rate.into() };
     GachaRatesSheet {
         rarities: vec![
-            r(GachaRarity::N, "紙", "50%"),
-            r(GachaRarity::R, "銀の箔", "30%"),
-            r(GachaRarity::Sr, "金の箔", "15%"),
-            r(GachaRarity::Ssr, "ホロの箔", "4.5%"),
-            r(GachaRarity::Ur, "黒い紙に金の箔", "0.5%"),
+            r(GachaRarity::N, tr("紙"), "50%"),
+            r(GachaRarity::R, tr("銀の箔"), "30%"),
+            r(GachaRarity::Sr, tr("金の箔"), "15%"),
+            r(GachaRarity::Ssr, tr("ホロの箔"), "4.5%"),
+            r(GachaRarity::Ur, tr("黒い紙に金の箔"), "0.5%"),
         ],
-        kinds: vec![k("曲", "60%"), k("アイドル", "20%"), k("ユニット", "10%"), k("公演", "10%")],
-        footnote: "10回引くとSR以上が1つ入る。".into(),
+        kinds: vec![k(tr("曲"), "60%"), k(tr("アイドル"), "20%"), k(tr("ユニット"), "10%"), k(tr("公演"), "10%")],
+        footnote: tr("10回引くとSR以上が1つ入る。").into(),
     }
 }
 
@@ -449,12 +450,12 @@ pub fn points_sheet(rules: &[GachaPointRuleInput], daily_cap: u32) -> GachaPoint
             } else {
                 rules.iter().find(|r| r.kind == *kind).map(|r| r.points)
             }?;
-            Some(GachaPointRow { label: (*label).into(), points })
+            Some(GachaPointRow { label: tr(label).into(), points })
         })
         .collect();
     GachaPointsSheet {
         rows,
-        footnote: format!("同じお題・同じ公演でつくのは1回だけ。1日{daily_cap}ptまで。"),
+        footnote: trf("同じお題・同じ公演でつくのは1回だけ。1日{max}ptまで。", &[("max", &daily_cap)]),
     }
 }
 
@@ -694,7 +695,7 @@ pub fn title_groups(titles: &[GachaTitleInput], worn: Option<&GachaWornInput>) -
 
 /// 結果の札の右肩 (2 枚目以降なら「2枚目」)。
 pub fn dup_badge(count: u32) -> Option<String> {
-    (count > 1).then(|| format!("{count}枚目"))
+    (count > 1).then(|| trf("{n}枚目", &[("n", &count)]))
 }
 
 /// 持っている称号の数 (同じものを何枚引いても 1 つ)。

@@ -42,6 +42,9 @@ import com.fugaif.imaslivedb.data.community.CommunityPlaylistApi
 import com.fugaif.imaslivedb.data.model.PlaylistSummary
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
@@ -114,10 +117,10 @@ fun PlaylistsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("プレイリスト") },
+                title = { Text(L10n.Playlists.title.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -126,7 +129,7 @@ fun PlaylistsScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
                 ImasTabs(
-                    labels = listOf("自分", "みんな"),
+                    labels = listOf(L10n.Playlists.tabMine.resolve(), L10n.Playlists.tabEveryone.resolve()),
                     selection = tab,
                     onSelect = { tab = it },
                     modifier = Modifier.padding(horizontal = DS.Space.screen)
@@ -157,8 +160,8 @@ private fun MyPlaylists(viewModel: PlaylistsViewModel, onPlaylistClick: (String)
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 item(key = "new") {
                     ImasNavRow(
-                        title = "新しいプレイリスト",
-                        subtitle = "名前を付けて作り、曲を検索して足す",
+                        title = L10n.Playlists.createTitle.resolve(),
+                        subtitle = L10n.Playlists.createSubtitle.resolve(),
                         icon = Icons.Filled.Add,
                         showsChevron = false,
                         modifier = Modifier.padding(horizontal = DS.Space.screen),
@@ -168,13 +171,13 @@ private fun MyPlaylists(viewModel: PlaylistsViewModel, onPlaylistClick: (String)
                 if (state.summaries.isEmpty()) {
                     item(key = "hint") {
                         ImasNote(
-                            "曲の詳細・曲一覧の左スワイプ・歌詞プレイヤーからも足せます。",
+                            L10n.Playlists.listHint.resolve(),
                             modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
                         )
                     }
                 } else {
                     item(key = "count") {
-                        ImasListSummary<Unit>(count = state.summaries.size, unit = "件")
+                        ImasListSummary<Unit>(count = state.summaries.size, unit = L10n.Playlists.unitItems.resolve())
                     }
                     items(state.summaries, key = { it.id }) { summary ->
                         PlaylistRow(
@@ -191,8 +194,8 @@ private fun MyPlaylists(viewModel: PlaylistsViewModel, onPlaylistClick: (String)
 
     if (isNaming) {
         ImasTextInputDialog(
-            title = "新しいプレイリスト",
-            confirmLabel = "作る",
+            title = L10n.Playlists.createTitle.resolve(),
+            confirmLabel = L10n.Playlists.createAction.resolve(),
             onDismiss = { isNaming = false },
             onConfirm = { name ->
                 isNaming = false
@@ -214,13 +217,13 @@ private fun PlaylistRow(summary: PlaylistSummary, onClick: () -> Unit, onDelete:
             onClick = onClick
         )
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Close, contentDescription = "削除")
+            Icon(Icons.Filled.Close, contentDescription = L10n.Community.opDelete.resolve())
         }
     }
 }
 
 private fun subtitle(summary: PlaylistSummary): String =
-    if (summary.playlist.publishedId == null) "${summary.songCount}曲" else "${summary.songCount}曲 ・ 公開中"
+    if (summary.playlist.publishedId == null) L10n.Playlists.songs(n = summary.songCount).text() else L10n.Playlists.listPublishedCount(songs = summary.songCount).text()
 
 /** みんなのプレイリストの一覧 (新しく更新された順)。下まで来たら続きを取る。 */
 data class CommunityPlaylistsUiState(
@@ -290,12 +293,12 @@ private fun CommunityPlaylistsList(
         when {
             state.failed && state.playlists.isEmpty() -> ImasEmptyState(
                 icon = Icons.Filled.WifiOff,
-                title = "読み込めませんでした"
+                title = L10n.Playlists.loadFailed.resolve()
             )
             state.loaded && state.playlists.isEmpty() -> ImasEmptyState(
                 icon = Icons.Filled.MusicNote,
-                title = "まだ公開されたプレイリストがありません",
-                message = "自分のプレイリストを開いて、そのほかから公開できます。"
+                title = L10n.Playlists.communityEmptyTitle.resolve(),
+                message = L10n.Playlists.communityEmptyMessage.resolve()
             )
             !state.loaded -> ImasLoadingState()
             else -> LazyColumn(Modifier.fillMaxSize()) {
@@ -321,7 +324,7 @@ private fun CommunityPlaylistRow(
     firstSong: Song?,
     onClick: () -> Unit
 ) {
-    val subtitle = listOfNotNull("${playlist.songCount}曲", playlist.description).joinToString(" ・ ")
+    val subtitle = listOfNotNull(L10n.Playlists.songs(n = playlist.songCount).resolve(), playlist.description).joinToString(" ・ ")
     ImasRow(
         title = playlist.title,
         subtitle = subtitle,

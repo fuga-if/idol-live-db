@@ -68,6 +68,9 @@ import com.fugaif.imaslivedb.data.lyrics.Lyrics
 import com.fugaif.imaslivedb.data.lyrics.colorsAt
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
@@ -259,23 +262,23 @@ fun LyricTimingEditorScreen(
             horizontalArrangement = Arrangement.spacedBy(DS.sp3),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ImasIconButton(icon = Icons.Filled.Close, label = "閉じる", style = ImasIconButtonStyle.PLAIN, onClick = {
+            ImasIconButton(icon = Icons.Filled.Close, label = L10n.Common.actionClose.resolve(), style = ImasIconButtonStyle.PLAIN, onClick = {
                 if (recorder.isDirty) confirmDiscard = true else onClose()
             })
             Column(Modifier.weight(1f)) {
-                ImasText("タイミング編集", ImasTextRole.ROW_TITLE)
+                ImasText(L10n.Songs.timingTitle.resolve(), ImasTextRole.ROW_TITLE)
                 ImasText(song.title, ImasTextRole.ROW_SUBTITLE, maxLines = 1)
             }
             ImasIconButton(
-                icon = Icons.AutoMirrored.Filled.Undo, label = "取り消す", style = ImasIconButtonStyle.PLAIN,
+                icon = Icons.AutoMirrored.Filled.Undo, label = L10n.Songs.timingUndo.resolve(), style = ImasIconButtonStyle.PLAIN,
                 enabled = recorder.canUndo, onClick = { recorder.undo() }
             )
             ImasIconButton(
-                icon = Icons.AutoMirrored.Filled.Redo, label = "やり直す", style = ImasIconButtonStyle.PLAIN,
+                icon = Icons.AutoMirrored.Filled.Redo, label = L10n.Songs.timingRedo.resolve(), style = ImasIconButtonStyle.PLAIN,
                 enabled = recorder.canRedo, onClick = { recorder.redo() }
             )
             ImasButton(
-                title = "保存", role = ImasButtonRole.PRIMARY, size = ImasButtonSize.SMALL,
+                title = L10n.Songs.save.resolve(), role = ImasButtonRole.PRIMARY, size = ImasButtonSize.SMALL,
                 isLoading = recorder.saveState == LyricTimingRecorder.SaveState.Saving,
                 enabled = recorder.isDirty && recorder.saveState != LyricTimingRecorder.SaveState.Saving,
                 onClick = { scope.launch { save() } }
@@ -297,9 +300,9 @@ fun LyricTimingEditorScreen(
                 onSelect = { recorder.lane = it },
                 label = {
                     when (it) {
-                        LyricTimingRecorder.Lane.LINES -> "歌詞"
-                        LyricTimingRecorder.Lane.CALLS -> "コール"
-                        LyricTimingRecorder.Lane.PARTS -> "パート"
+                        LyricTimingRecorder.Lane.LINES -> L10n.Songs.lyrics.text()
+                        LyricTimingRecorder.Lane.CALLS -> L10n.Songs.callTitle.text()
+                        LyricTimingRecorder.Lane.PARTS -> L10n.Songs.timingLaneParts.text()
                     }
                 },
                 seed = seed,
@@ -318,7 +321,7 @@ fun LyricTimingEditorScreen(
             if (recorder.lane == LyricTimingRecorder.Lane.LINES) CursorBar(recorder)
             if (recorder.lane == LyricTimingRecorder.Lane.PARTS) {
                 ImasSegmented(
-                    labels = listOf("リアルタイム", "一覧"),
+                    labels = listOf(L10n.Songs.timingLive.resolve(), L10n.Events.setlistViewList.resolve()),
                     selection = if (partsAsList) 1 else 0,
                     onSelect = { partsAsList = it == 1 },
                     modifier = Modifier.fillMaxWidth()
@@ -389,21 +392,21 @@ fun LyricTimingEditorScreen(
                         val overlay = isOverlay(lineIndex)
                         ImasIconButton(
                             icon = if (overlay) Icons.Filled.Layers else Icons.Outlined.Layers,
-                            label = if (overlay) "メインに戻す" else "被せにする",
+                            label = if (overlay) L10n.Songs.timingMain.resolve() else L10n.Songs.timingOverlay.resolve(),
                             onClick = { recorder.setOverlay(id, !overlay) }
                         )
                     }
                     Spacer(Modifier.weight(1f))
-                    ImasButton(title = "-0.1秒", role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL, onClick = { recorder.nudge(id, -100) })
-                    ImasButton(title = "+0.1秒", role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL, onClick = { recorder.nudge(id, 100) })
-                    ImasIconButton(icon = Icons.Filled.MyLocation, label = "再生位置に合わせる", onClick = { recorder.adjust(id, playheadMs) })
-                    ImasIconButton(icon = Icons.Filled.PlayArrow, label = "この行から再生して押し直す", onClick = {
+                    ImasButton(title = L10n.Songs.timingEarlier.resolve(), role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL, onClick = { recorder.nudge(id, -100) })
+                    ImasButton(title = L10n.Songs.timingLater.resolve(), role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL, onClick = { recorder.nudge(id, 100) })
+                    ImasIconButton(icon = Icons.Filled.MyLocation, label = L10n.Songs.timingToPlayhead.resolve(), onClick = { recorder.adjust(id, playheadMs) })
+                    ImasIconButton(icon = Icons.Filled.PlayArrow, label = L10n.Songs.timingRetake.resolve(), onClick = {
                         seek(maxOf(0, start - 1500))
                         recorder.aim(id)
                         if (!playback.isPlaying.value) playback.togglePlay()
                     })
                 } else {
-                    ImasNote("帯をタップして選ぶと、前後に寄せられます。地をなぞって戻すと、そこから押し直せます。")
+                    ImasNote(L10n.Songs.timingHintBand.resolve())
                 }
             }
 
@@ -414,14 +417,14 @@ fun LyricTimingEditorScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(Modifier.weight(1f))
-                ImasIconButton(icon = Icons.Filled.Replay5, label = "5 秒戻す", onClick = { seek(maxOf(0, playheadMs - 5000)) })
+                ImasIconButton(icon = Icons.Filled.Replay5, label = L10n.Songs.playerBack5.resolve(), onClick = { seek(maxOf(0, playheadMs - 5000)) })
                 ImasIconButton(
                     icon = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    label = if (isPlaying) "一時停止" else "再生",
+                    label = if (isPlaying) L10n.Songs.playerPause.resolve() else L10n.Songs.playerPlay.resolve(),
                     style = ImasIconButtonStyle.FILLED,
                     onClick = { playback.togglePlay() }
                 )
-                ImasIconButton(icon = Icons.Filled.Forward5, label = "5 秒進める", onClick = { seek(minOf(duration, playheadMs + 5000)) })
+                ImasIconButton(icon = Icons.Filled.Forward5, label = L10n.Songs.playerForward5.resolve(), onClick = { seek(minOf(duration, playheadMs + 5000)) })
                 Spacer(Modifier.weight(1f))
             }
         }
@@ -441,22 +444,22 @@ fun LyricTimingEditorScreen(
                     // 消しゴム: 持っている間は、行や語をタップ・なぞると、その字の歌う人をみな外す。
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         ImasIconButton(
-                            icon = Icons.Filled.AutoFixNormal, label = "消しゴム",
+                            icon = Icons.Filled.AutoFixNormal, label = L10n.Songs.timingEraser.resolve(),
                             style = if (partsErasing) ImasIconButtonStyle.FILLED else ImasIconButtonStyle.PLAIN,
                             onClick = { partsErasing = !partsErasing; partsAdding = false },
                             modifier = Modifier.semantics { selected = partsErasing }
                         )
-                        ImasText("消しゴム", ImasTextRole.META, color = if (partsErasing) DS.ink else DS.ink3, maxLines = 1)
+                        ImasText(L10n.Songs.timingEraser.resolve(), ImasTextRole.META, color = if (partsErasing) DS.ink else DS.ink3, maxLines = 1)
                     }
                     // 一緒に歌う: 持っている間は、歌う人のタップで筆に足す / 外す (2 人以上で歌う所を塗る)。
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         ImasIconButton(
-                            icon = Icons.Filled.GroupAdd, label = "一緒に歌う",
+                            icon = Icons.Filled.GroupAdd, label = L10n.Songs.timingSingTogether.resolve(),
                             style = if (partsAdding) ImasIconButtonStyle.FILLED else ImasIconButtonStyle.PLAIN,
                             onClick = { partsAdding = !partsAdding; partsErasing = false },
                             modifier = Modifier.semantics { selected = partsAdding }
                         )
-                        ImasText("一緒に歌う", ImasTextRole.META, color = if (partsAdding) DS.ink else DS.ink3, maxLines = 1)
+                        ImasText(L10n.Songs.timingSingTogether.resolve(), ImasTextRole.META, color = if (partsAdding) DS.ink else DS.ink3, maxLines = 1)
                     }
                     cast.artists.forEach { idol ->
                         val isOn = !partsErasing && idol.id in brush
@@ -482,11 +485,11 @@ fun LyricTimingEditorScreen(
                                 // タップはその人 1 人に持ち替える (パートチェンジ)。「一緒に歌う」を持っているとき・長押しは足す / 外す。
                                 .combinedClickable(
                                     interactionSource = remember { MutableInteractionSource() }, indication = null,
-                                    onLongClickLabel = "一緒に歌う人に足す・外す",
+                                    onLongClickLabel = L10n.Songs.timingToggleSingerA11y.resolve(),
                                     onLongClick = toggle,
                                     onClick = { if (partsAdding) toggle() else pick() }
                                 )
-                                .semantics { contentDescription = "${idol.shortName}で塗る"; selected = isOn }
+                                .semantics { contentDescription = L10n.Songs.timingBrushA11y(name = idol.shortName).text(); selected = isOn }
                         ) {
                             ImasAvatar(label = idol.shortName, seed = idol.color, brand = idol.brandId, size = 48.dp, isPick = isOn, entityId = idol.id)
                             ImasText(idol.shortName, ImasTextRole.META, color = if (isOn) DS.ink else DS.ink3, maxLines = 1)
@@ -495,7 +498,7 @@ fun LyricTimingEditorScreen(
                 }
                 Row(Modifier.padding(horizontal = DS.sp5), horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
                     ImasButton(
-                        title = if (isEveryone) "1 人に戻す" else "全員を選ぶ", icon = Icons.Filled.Groups,
+                        title = if (isEveryone) L10n.Songs.timingOneSinger.resolve() else L10n.Songs.timingAllSingers.resolve(), icon = Icons.Filled.Groups,
                         role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL,
                         onClick = {
                             partsErasing = false
@@ -503,7 +506,7 @@ fun LyricTimingEditorScreen(
                         }
                     )
                     ImasButton(
-                        title = "前の行と同じ人にする", icon = Icons.AutoMirrored.Filled.KeyboardReturn,
+                        title = L10n.Songs.timingSameAsPrevious.resolve(), icon = Icons.AutoMirrored.Filled.KeyboardReturn,
                         role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL,
                         enabled = partsTargetId != null,
                         onClick = {
@@ -518,10 +521,10 @@ fun LyricTimingEditorScreen(
             // 記録ボタン
             ImasButton(
                 title = when {
-                    recorder.laneCursor == null -> "最後まで記録しました"
+                    recorder.laneCursor == null -> L10n.Songs.timingDone.resolve()
                     recorder.lane == LyricTimingRecorder.Lane.LINES ->
-                        if (recorder.cursorOverwrites) "歌い出しで押し直す" else "歌い出しで押す"
-                    else -> if (recorder.cursorOverwrites) "コールの頭で押し直す" else "コールの頭で押す"
+                        if (recorder.cursorOverwrites) L10n.Songs.timingPressLineAgain.resolve() else L10n.Songs.timingPressLine.resolve()
+                    else -> if (recorder.cursorOverwrites) L10n.Songs.timingPressCallAgain.resolve() else L10n.Songs.timingPressCall.resolve()
                 },
                 icon = Icons.Filled.TouchApp,
                 role = ImasButtonRole.PRIMARY,
@@ -538,12 +541,12 @@ fun LyricTimingEditorScreen(
     }
 
     ImasConfirmDestructive(
-        title = "保存せずに閉じますか？",
+        title = L10n.Songs.timingDiscardTitle.resolve(),
         isPresented = confirmDiscard,
         onDismiss = { confirmDiscard = false },
         onConfirm = onClose,
-        actionTitle = "保存せずに閉じる",
-        dismissTitle = "編集を続ける"
+        actionTitle = L10n.Songs.timingDiscard.resolve(),
+        dismissTitle = L10n.Songs.timingKeepEditing.resolve()
     )
     ImasErrorAlert(message = saveError, onDismiss = { saveError = null })
 }
@@ -620,11 +623,11 @@ private fun LaneLyricsList(
                 }
                 ImasText(
                     when (recorder.lane) {
-                        LyricTimingRecorder.Lane.LINES -> "行をタップすると、その行から記録します。押すたびに次の行へ進みます。"
-                        LyricTimingRecorder.Lane.CALLS -> "コールをタップして選ぶと、前後に寄せられます。"
+                        LyricTimingRecorder.Lane.LINES -> L10n.Songs.timingHintLines.resolve()
+                        LyricTimingRecorder.Lane.CALLS -> L10n.Songs.timingHintCalls.resolve()
                         LyricTimingRecorder.Lane.PARTS -> if (isPartsList) {
-                            "行をタップして選び、語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。もう一度で外れます。"
-                        } else "いま歌っている行を塗ります。過ぎた行はタップするとそこへ戻って聴き直せます。語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。"
+                            L10n.Songs.timingHintPartsList.resolve()
+                        } else L10n.Songs.timingHintPartsLive.resolve()
                     },
                     ImasTextRole.META, color = DS.ink3
                 )
@@ -670,19 +673,19 @@ private fun CursorBar(recorder: LyricTimingRecorder) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
-            ImasText("次に記録する行", ImasTextRole.EYEBROW)
+            ImasText(L10n.Songs.timingCursorTitle.resolve(), ImasTextRole.EYEBROW)
             ImasText(
                 when {
-                    recorder.cursor == null -> "最後まで記録しました。行をタップすると、そこから押し直せます。"
-                    recorder.cursorOverwrites -> "記録済み・押すと上書き"
-                    else -> "まだ時刻がありません"
+                    recorder.cursor == null -> L10n.Songs.timingCursorDone.resolve()
+                    recorder.cursorOverwrites -> L10n.Songs.timingCursorOverwrite.resolve()
+                    else -> L10n.Songs.timingCursorEmpty.resolve()
                 },
                 ImasTextRole.META, color = DS.ink3, maxLines = 2
             )
         }
-        ImasIconButton(icon = Icons.Filled.KeyboardArrowUp, label = "前の行にする", onClick = { recorder.stepCursor(-1) })
+        ImasIconButton(icon = Icons.Filled.KeyboardArrowUp, label = L10n.Songs.timingCursorPrevious.resolve(), onClick = { recorder.stepCursor(-1) })
         ImasIconButton(
-            icon = Icons.Filled.KeyboardArrowDown, label = "次の行にする",
+            icon = Icons.Filled.KeyboardArrowDown, label = L10n.Songs.timingCursorNext.resolve(),
             enabled = recorder.cursor != null, onClick = { recorder.stepCursor(1) }
         )
     }
@@ -708,7 +711,7 @@ private fun LinesLaneRow(
     ImasLyricLineRow(
         state = state, seed = seed,
         modifier = Modifier
-            .clickable(onClickLabel = "この行から記録する", onClick = onPick)
+            .clickable(onClickLabel = L10n.Songs.timingRecordFromHereA11y.resolve(), onClick = onPick)
             .semantics { selected = isNext }
     ) {
         Row(
@@ -724,7 +727,7 @@ private fun LinesLaneRow(
                 }
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
-                if (isNext) ImasText("次に記録", ImasTextRole.META, color = accent)
+                if (isNext) ImasText(L10n.Songs.timingNextMark.resolve(), ImasTextRole.META, color = accent)
                 ImasLyricTimeLabel(ms = start, isEmphasized = isNext)
             }
         }
@@ -760,7 +763,7 @@ private fun CallsLaneRow(
                     color = call.emphasis.lyricColor(accent),
                     isActive = selectedId == call.id || isNext
                 )
-                if (isNext) ImasText("次に記録", ImasTextRole.META)
+                if (isNext) ImasText(L10n.Songs.timingNextMark.resolve(), ImasTextRole.META)
                 recorder.start(call.id)?.let { ms -> ImasLyricTimeLabel(ms = ms, isEmphasized = false) }
             }
         }
@@ -804,7 +807,7 @@ private fun PartsLaneRow(
                 )
                 ImasIconButton(
                     icon = if (isErasing) Icons.Filled.AutoFixNormal else Icons.Filled.FormatColorFill,
-                    label = if (isErasing) "行まるごと消す" else "行まるごと塗る",
+                    label = if (isErasing) L10n.Songs.timingEraseLine.resolve() else L10n.Songs.timingPaintLine.resolve(),
                     size = ImasIconButtonSize.SMALL,
                     onClick = { onPaint(0, length) }
                 )
@@ -824,7 +827,7 @@ private fun PartsLaneRow(
                             icon = if (isErasing) Icons.Filled.AutoFixNormal else Icons.Filled.FormatColorFill,
                             role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL,
                             onClick = { onPaint(span.start.toInt(), span.end.toInt()) },
-                            accessibilityLabel = "括弧の中「$shown」を${if (isErasing) "消す" else "塗る"}"
+                            accessibilityLabel = (if (isErasing) L10n.Songs.timingEraseBracketA11y(text = shown) else L10n.Songs.timingPaintBracketA11y(text = shown)).resolve()
                         )
                     }
                     anchored.forEach { call ->
@@ -833,7 +836,7 @@ private fun PartsLaneRow(
                             icon = if (isErasing) Icons.Filled.AutoFixNormal else Icons.Filled.Campaign,
                             role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL,
                             onClick = { onPaint(call.start, call.end) },
-                            accessibilityLabel = "コール「${call.text}」の所を${if (isErasing) "消す" else "塗る"}"
+                            accessibilityLabel = (if (isErasing) L10n.Songs.timingEraseCallA11y(call = call.text) else L10n.Songs.timingPaintCallA11y(call = call.text)).resolve()
                         )
                     }
                 }

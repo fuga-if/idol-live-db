@@ -75,8 +75,8 @@ struct EditFeedEntry: Decodable, Identifiable, Sendable {
     /// 投稿者表示名。privaterelay 系 / メール形式は「名無しのプロデューサー」へマスク
     /// (SubmissionService.authorDisplayName と同等のクライアント側マスク)。
     var editorDisplayLabel: String {
-        guard let name = editorDisplayName, !name.isEmpty else { return "名無しのプロデューサー" }
-        if name.contains("@") { return "名無しのプロデューサー" }
+        guard let name = editorDisplayName, !name.isEmpty else { return String(localized: L10n.Models.editAnonymous) }
+        if name.contains("@") { return String(localized: L10n.Models.editAnonymous) }
         return name
     }
 
@@ -150,8 +150,8 @@ struct RecordHistoryEntry: Decodable, Identifiable, Sendable {
 
     /// 投稿者表示名。メール形式 / 空は「名無しのプロデューサー」へマスク。
     var editorDisplayLabel: String {
-        guard let name = editorName, !name.isEmpty else { return "名無しのプロデューサー" }
-        if name.contains("@") { return "名無しのプロデューサー" }
+        guard let name = editorName, !name.isEmpty else { return String(localized: L10n.Models.editAnonymous) }
+        if name.contains("@") { return String(localized: L10n.Models.editAnonymous) }
         return name
     }
 
@@ -198,14 +198,14 @@ enum JSONValue: Decodable, Sendable, Equatable {
     /// 履歴 diff の 1 セル向けの簡潔な人間可読表現。
     var displayString: String {
         switch self {
-        case .string(let s): return s.isEmpty ? "(空)" : s
+        case .string(let s): return s.isEmpty ? String(localized: L10n.Models.editEmptyValue) : s
         case .number(let n):
             // 整数なら小数点を出さない (例: 158.0 → "158")。
             if n.rounded() == n, abs(n) < 1e15 { return String(Int64(n)) }
             return String(n)
-        case .bool(let b): return b ? "あり" : "なし"
-        case .null: return "(なし)"
-        case .array(let a): return "\(a.count) 件"
+        case .bool(let b): return b ? String(localized: L10n.Models.editYes) : String(localized: L10n.Models.editNo)
+        case .null: return String(localized: L10n.Models.editNullValue)
+        case .array(let a): return String(localized: L10n.Models.editItemCount(count: a.count))
         case .object: return "{…}"
         }
     }

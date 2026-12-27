@@ -83,11 +83,11 @@ struct LyricsQuizView: View {
     }
 
     var body: some View {
-        QuizStageScaffold(title: mode == .title ? "歌詞クイズ" : "歌詞 · 続きはどれ", header: header,
+        QuizStageScaffold(title: mode == .title ? String(localized: L10n.Games.lyricsTitle) : String(localized: L10n.Games.lyricsNextTitle), header: header,
                           onClose: { dismiss() }, trailing: {
             if let result {
                 QuizStageRoundButton(systemImage: isPreparingShare ? "hourglass" : "square.and.arrow.up",
-                                     label: "結果を画像でシェア") { shareResultImage(result) }
+                                     label: String(localized: L10n.Games.shareImageA11y)) { shareResultImage(result) }
             }
         }) {
             if let result {
@@ -102,11 +102,11 @@ struct LyricsQuizView: View {
                     ImasInlineLoading(tint: QS.ink)
                 case .failed:
                     ImasEmptyState(systemImage: "wifi.exclamationmark",
-                                   title: "歌詞を読み込めませんでした",
-                                   message: "通信状態を確認して、もう一度お試しください。",
-                                   actionTitle: "再試行", action: { retry() })
+                                   title: String(localized: L10n.Games.lyricsFetchFailed),
+                                   message: String(localized: L10n.Games.lyricsFetchFailedNote),
+                                   actionTitle: String(localized: L10n.Common.actionRetry), action: { retry() })
                 case .exhausted where current == nil:
-                    ImasEmptyState(systemImage: "text.quote", title: "出題できる歌詞が不足しています")
+                    ImasEmptyState(systemImage: "text.quote", title: String(localized: L10n.Games.lyricsEmpty))
                 default:
                     if let p = current { questionBody(p) }
                 }
@@ -144,7 +144,7 @@ struct LyricsQuizView: View {
             if !verdict.isCorrect { QuizVerdictFootnote() }
             if phase == .loading {
                 // 次の曲の歌詞がまだ届いていない (先読みが間に合わなかった)。
-                ImasStageInfoRow(systemImage: "text.quote", title: "次の歌詞を読み込み中…", isLoading: true)
+                ImasStageInfoRow(systemImage: "text.quote", title: String(localized: L10n.Games.lyricsLoadingNext), isLoading: true)
             } else {
                 QuizStageNextButton(isLastQuestion: isLastQuestion || phase == .exhausted,
                                     onNext: nextQuestion, onFinish: finish)
@@ -169,12 +169,12 @@ struct LyricsQuizView: View {
 
     /// 「どこの歌詞だったか」を確かめる入口。押したときだけ歌詞を取りに行く。
     private func lyricsLink(song: Song, focusLineIds: [String]) -> some View {
-        ImasStageInfoRow(systemImage: "text.quote", title: "歌詞で出題箇所を見る",
-                         detail: "曲の歌詞を開いて、出題された行に印を付けます", showsChevron: true) {
+        ImasStageInfoRow(systemImage: "text.quote", title: String(localized: L10n.Games.lyricsOpen),
+                         detail: String(localized: L10n.Games.lyricsOpenNote), showsChevron: true) {
             AppAnalytics.tap("lyrics_quiz.open_lyrics")
             lyricsSheet = .songLyrics(song, focusLineIds: focusLineIds)
         }
-        .accessibilityHint("曲の歌詞を開きます")
+        .accessibilityHint(String(localized: L10n.Games.lyricsOpenA11y))
     }
 
     private func song(_ index: UInt32) -> SongWithArtists? {
@@ -194,7 +194,7 @@ struct LyricsQuizView: View {
         let answerSong = song(p.question.song)
         return QuizTicket {
             QuizTicketTitleBlock(label: "LYRIC",
-                                 question: mode == .title ? "この一節はどの曲？" : "この歌詞の続きは？",
+                                 question: mode == .title ? String(localized: L10n.Games.lyricsQuestionTitle) : String(localized: L10n.Games.lyricsQuestionNext),
                                  value: Int(hint.currentValue), base: stageValues.first ?? 0) {
                 // 続きはどれは曲を明かして出題する (知っている曲の続きを当てる遊び)。
                 if mode == .nextLine, let s = answerSong {
@@ -256,8 +256,8 @@ struct LyricsQuizView: View {
         if i < Int(revealed) {
             switch kind {
             case .singer:       return .open(value: song.map(singerText) ?? "—")
-            case .fiftyFifty:   return .open(value: "2 択に")
-            case .nextLine, .previousLine: return .open(value: "表示中")
+            case .fiftyFifty:   return .open(value: String(localized: L10n.Games.lyricsHintFiftyOpen))
+            case .nextLine, .previousLine: return .open(value: String(localized: L10n.Games.hintShown))
             }
         }
         if i == Int(revealed) {
@@ -274,10 +274,10 @@ struct LyricsQuizView: View {
 
     private func hintTitle(_ kind: LyricsQuizHintKind) -> String {
         switch kind {
-        case .nextLine:     return "次の行"
-        case .singer:       return "歌唱"
-        case .previousLine: return "前の行"
-        case .fiftyFifty:   return "2 択に絞る"
+        case .nextLine:     return String(localized: L10n.Games.lyricsHintNext)
+        case .singer:       return String(localized: L10n.Games.lyricsHintSinger)
+        case .previousLine: return String(localized: L10n.Games.lyricsHintPrevious)
+        case .fiftyFifty:   return String(localized: L10n.Games.lyricsHintFifty)
         }
     }
 
@@ -344,7 +344,7 @@ struct LyricsQuizView: View {
                                   earned: Int(outcome.earnedPoints), base: stageValues.first ?? 0,
                                   hints: Int(outcome.revealedHints),
                                   pickedName: mode == .title && !outcome.isCorrect ? choice.text : nil,
-                                  detail: correctLine.map { "続き: \($0)" } ?? singer)
+                                  detail: correctLine.map { String(localized: L10n.Games.lyricsNextLine(line: $0)) } ?? singer)
         }
         lastCorrect = outcome.isCorrect
         history.append(LyricsQuizHistoryItem(
@@ -408,7 +408,7 @@ struct LyricsQuizView: View {
         }
     }
 
-    private var modeLabel: String { mode == .title ? "曲名当て" : "続きはどれ" }
+    private var modeLabel: String { mode == .title ? String(localized: L10n.Games.lyricsModeTitle) : String(localized: L10n.Games.lyricsModeNext) }
 
     /// 結果カードを画像にしてシェアする (イントロドンと同じ手順)。画像にも文面にも歌詞は載せない。
     private func shareResultImage(_ result: QuizSessionResult) {
@@ -424,9 +424,9 @@ struct LyricsQuizView: View {
                 return artworks[url]
             }
             isPreparingShare = false
-            QuizShareCard(title: "歌詞クイズ", subtitle: modeLabel, result: result, rows: plays.shareRows,
+            QuizShareCard(title: String(localized: L10n.Games.lyricsTitle), subtitle: modeLabel, result: result, rows: plays.shareRows,
                           longestStreak: plays.longestStreak, isNewBest: isNewBest, artworks: images)
-                .share(text: QuizShareCard.text("歌詞クイズ（\(modeLabel)）", result))
+                .share(text: QuizShareCard.text(QuizShareGameName.lyricsQuiz(guessesTitle: mode == .title), result))
         }
     }
 
@@ -590,9 +590,9 @@ struct LyricsQuizResumeView: View {
                     selectedBrandIds: Set(suspended.brandIds), resume: suspended)
             } else if failed {
                 ImasEmptyState(systemImage: "wifi.exclamationmark",
-                               title: "歌詞を読み込めませんでした",
-                               message: "通信状態を確認して、もう一度お試しください。",
-                               actionTitle: "再試行", action: { Task { await load() } })
+                               title: String(localized: L10n.Games.lyricsFetchFailed),
+                               message: String(localized: L10n.Games.lyricsFetchFailedNote),
+                               actionTitle: String(localized: L10n.Common.actionRetry), action: { Task { await load() } })
             } else {
                 ImasInlineLoading(tint: DS.sys)
             }

@@ -63,6 +63,8 @@ web_dto! {
     pub struct PollPickBrand {
         pub brand_id: String,
         pub short_name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub color: Option<String>,
     }
 }
 

@@ -19,6 +19,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasMarkBar
 import com.fugaif.imaslivedb.ui.designsystem.ImasMarkTile
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -69,7 +71,7 @@ fun UserMarkBar(
             if (watchedOn != null) {
                 ImasMarkTile(
                     icon = if (watchedOn) Icons.Filled.OndemandVideo else Icons.Outlined.OndemandVideo,
-                    label = "視聴",
+                    label = L10n.Events.markWatched.resolve(),
                     isOn = watchedOn,
                     onClick = onWatchedClick,
                     modifier = Modifier.weight(1f)
@@ -77,14 +79,14 @@ fun UserMarkBar(
             }
             ImasMarkTile(
                 icon = if (favoriteOn) Icons.Filled.Star else Icons.Filled.StarBorder,
-                label = "お気に入り",
+                label = L10n.Events.filterFavorite.resolve(),
                 isOn = favoriteOn,
                 onClick = onFavoriteClick,
                 modifier = Modifier.weight(1f)
             )
             ImasMarkTile(
                 icon = Icons.Filled.EditNote,
-                label = "メモ",
+                label = L10n.Models.markNote.resolve(),
                 isOn = !note.isNullOrBlank(),
                 onClick = { editingNote = true },
                 modifier = Modifier.weight(1f)
@@ -93,7 +95,7 @@ fun UserMarkBar(
             if (attendedOn) {
                 ImasMarkTile(
                     icon = Icons.Filled.Chair,
-                    label = seat?.takeIf { it.isNotBlank() } ?: "座席",
+                    label = seat?.takeIf { it.isNotBlank() } ?: L10n.Models.markSeat.resolve(),
                     isOn = !seat.isNullOrBlank(),
                     onClick = { editingSeat = true },
                     modifier = Modifier.weight(1f)
@@ -104,8 +106,8 @@ fun UserMarkBar(
 
     if (editingNote) {
         TextMarkDialog(
-            title = "メモ",
-            placeholder = "この公演の思い出・持ち物・同行者など",
+            title = L10n.Models.markNote.resolve(),
+            placeholder = L10n.Events.markNotePlaceholder.resolve(),
             initial = note.orEmpty(),
             singleLine = false,
             onDismiss = { editingNote = false },
@@ -114,8 +116,8 @@ fun UserMarkBar(
     }
     if (editingSeat) {
         TextMarkDialog(
-            title = "座席",
-            placeholder = "例: アリーナ A6 ブロック 12番",
+            title = L10n.Models.markSeat.resolve(),
+            placeholder = L10n.Events.markSeatPlaceholder.resolve(),
             initial = seat.orEmpty(),
             singleLine = true,
             onDismiss = { editingSeat = false },
@@ -152,8 +154,8 @@ private fun TextMarkDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSave(draft.trim().ifEmpty { null }) }) { Text("保存") }
+            TextButton(onClick = { onSave(draft.trim().ifEmpty { null }) }) { Text(L10n.Songs.save.resolve()) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("キャンセル") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L10n.Common.actionCancel.resolve()) } }
     )
 }

@@ -32,6 +32,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.fugaif.imaslivedb.data.community.PollCommenting
 import com.fugaif.imaslivedb.data.local.PollCommentHideStoring
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
@@ -129,7 +131,7 @@ private fun PollCommentRowCell(
                     time = row.timeLabel,
                     text = row.comment.body,
                     likeCount = row.comment.likeCount.toInt(),
-                    entityName = if (row.comment.entityId == null) null else (info?.name ?: "投票先"),
+                    entityName = if (row.comment.entityId == null) null else (info?.name ?: L10n.Polls.commentVotedFor.resolve()),
                     seed = info?.seed,
                     brand = info?.brand,
                     badge = row.badge,
@@ -240,7 +242,7 @@ fun PollCommentsListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("${commentTexts.sectionTitle} ${view.countLabel}") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) } }
             )
         }
     ) { padding ->
@@ -248,7 +250,7 @@ fun PollCommentsListScreen(
             item {
                 ImasListSummary(
                     count = state.total.toInt(),
-                    unit = "件",
+                    unit = L10n.Polls.unitItems.resolve(),
                     sortOptions = options.map { it.sort },
                     sortSelection = state.sort,
                     onSortChange = { sort -> scope.launch { vm.setSort(sort, signedIn) } },
@@ -302,7 +304,7 @@ fun PollCommentActions(vm: PollCommentsViewModel, entity: (String) -> PollCommen
         message = commentTexts.deleteConfirmMessage
     )
     // 通報シートが開いている間は、そのシートの上で出す。
-    if (state.reportTarget == null) ImasErrorAlert(message = state.errorMessage, onDismiss = { vm.clearError() }, title = "できませんでした")
+    if (state.reportTarget == null) ImasErrorAlert(message = state.errorMessage, onDismiss = { vm.clearError() }, title = L10n.Polls.errorFailed.resolve())
 }
 
 /** 書くシート (iOS `PollCommentComposeSheet`)。 */
@@ -345,7 +347,7 @@ private fun PollCommentComposeSheet(vm: PollCommentsViewModel, entity: (String) 
                 }
                 state.draftEntityId?.let { id ->
                     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        ImasBadge(text = entity(id)?.name ?: "投票先", kind = ImasBadgeKind.NEUTRAL)
+                        ImasBadge(text = entity(id)?.name ?: L10n.Polls.commentVotedFor.resolve(), kind = ImasBadgeKind.NEUTRAL)
                         ImasNote(commentTexts.composeAsVoter)
                     }
                 }
@@ -377,7 +379,7 @@ private fun PollCommentReportSheet(vm: PollCommentsViewModel, comment: PollComme
     ModalBottomSheet(onDismissRequest = close, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth()) {
             ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = close), title = commentTexts.reportTitle)
-            ImasErrorAlert(message = errorMessage, onDismiss = onClearError, title = "通報できませんでした")
+            ImasErrorAlert(message = errorMessage, onDismiss = onClearError, title = L10n.Polls.commentReportFailed.resolve())
             ImasFormPage(Modifier.weight(1f, fill = false)) {
                 ImasCardList(items = reasons, key = { it.wire }) { item ->
                     ImasSelectableRow(

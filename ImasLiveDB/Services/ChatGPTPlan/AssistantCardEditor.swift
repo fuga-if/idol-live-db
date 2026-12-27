@@ -37,7 +37,7 @@ enum AssistantCardEditor {
             switch await XAvatarFetcher.fetch(handle: handle) {
             case .image(let image): photo = (image, .xIcon)
             case .failed(let message):
-                throw AssistantExecutor.Failure(message: message.isEmpty ? "X のアイコンを取れませんでした" : message)
+                throw AssistantExecutor.Failure(message: message.isEmpty ? String(localized: L10n.Errors.assistantXIcon) : message)
             }
         } else {
             photo = nil
@@ -45,7 +45,7 @@ enum AssistantCardEditor {
         let face: UIImage?
         if edit.faceGenerated {
             guard let drawn = generated.last else {
-                throw AssistantExecutor.Failure(message: "名刺の絵が描かれていませんでした。もう一度「名刺の絵を描いて」と頼んでください")
+                throw AssistantExecutor.Failure(message: String(localized: L10n.Errors.assistantNoCardArt))
             }
             // 描いた絵は名刺と形が違う (3:2) ので、名刺の形に真ん中で切る。
             face = cropped(drawn, toAspect: ImasMeishi.aspect)
@@ -60,16 +60,16 @@ enum AssistantCardEditor {
                 do {
                     image = try await StickerCutout.cutout(image)
                 } catch {
-                    throw AssistantExecutor.Failure(message: "素材の背景を切り抜けませんでした。切り抜かずに置くか、別の画像で試してください")
+                    throw AssistantExecutor.Failure(message: String(localized: L10n.Errors.assistantCutout))
                 }
             }
             guard let png = ProducerCardFiles.stickerPNG(image) else {
-                throw AssistantExecutor.Failure(message: "素材の画像を読み込めませんでした")
+                throw AssistantExecutor.Failure(message: String(localized: L10n.Errors.assistantStickerImage))
             }
             let id = String(UUID().uuidString.prefix(8)).lowercased()
             let next = cardStickersAdd(stickers: stickers, id: id)
             guard next.count > stickers.count else {
-                throw AssistantExecutor.Failure(message: "素材はこれ以上置けません")
+                throw AssistantExecutor.Failure(message: String(localized: L10n.Errors.assistantStickerLimit))
             }
             stickers = next
             stickerData[id] = png
@@ -108,7 +108,7 @@ enum AssistantCardEditor {
     private static func attached(_ number: UInt32, in images: [UIImage]) throws -> UIImage {
         let index = Int(number) - 1
         guard images.indices.contains(index) else {
-            throw AssistantExecutor.Failure(message: "添えた画像が見つかりませんでした。画像を添えて、もう一度頼んでください")
+            throw AssistantExecutor.Failure(message: String(localized: L10n.Errors.assistantAttachmentMissing))
         }
         return images[index]
     }

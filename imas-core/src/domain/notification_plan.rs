@@ -23,6 +23,7 @@
 use chrono::{Datelike, NaiveDate};
 
 use crate::domain::calendar_queries::month_day_in_year;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::prng::SplitMix64;
 use crate::domain::snapshot::Snapshot;
 
@@ -174,8 +175,8 @@ fn birthday_plans(snap: &Snapshot, idol_ids: &[String], now: Moment) -> Vec<Plan
             let mut record = plan(
                 format!("bday_{}", idol.id),
                 NotificationKind::OshiBirthday,
-                format!("🎂 今日は{name}の誕生日！"),
-                Some(format!("{name}、お誕生日おめでとう！")),
+                trf("🎂 今日は{name}の誕生日！", &[("name", &name)]),
+                Some(trf("{name}、お誕生日おめでとう！", &[("name", &name)])),
                 (date, at),
                 Some(idol.id.clone()),
             );
@@ -214,7 +215,7 @@ fn monday_plans(now: Moment, seed: u64) -> Vec<PlannedNotificationRecord> {
             plan(
                 format!("monday_meme_{i}"),
                 NotificationKind::Monday,
-                if rare { "どぅいどぅいどぅ〜" } else { "月曜が近いよ" }.to_string(),
+                if rare { tr("どぅいどぅいどぅ〜") } else { tr("月曜が近いよ") }.to_string(),
                 None,
                 (first + chrono::Duration::weeks(i.into()), at),
                 Some(CHIYOKO_IDOL_ID.to_string()),
@@ -254,8 +255,8 @@ fn event_plans(snap: &Snapshot, event_ids: &[String], live_week: bool, ticket: b
                         plans.push(plan(
                             format!("live_{}", event.id),
                             NotificationKind::LiveWeek,
-                            "もうすぐライブ！".to_string(),
-                            Some(format!("{name} まであと1週間！準備はOK？")),
+                            tr("もうすぐライブ！").to_string(),
+                            Some(trf("{name} まであと1週間！準備はOK？", &[("name", &name)])),
                             (day, LIVE_WEEK_HOUR * 60),
                             None,
                         ));
@@ -281,10 +282,10 @@ fn event_plans(snap: &Snapshot, event_ids: &[String], live_week: bool, ticket: b
                         plans.push(plan(
                             format!("ticketdl_{}", sale.id),
                             NotificationKind::Ticket,
-                            "チケット申込は明日まで！".to_string(),
+                            tr("チケット申込は明日まで！").to_string(),
                             // M1: 本文にライブ名と受付名の両方を入れる (複数のライブを追っている
                             // 人にも、どの受付の締切かが分かるように)。
-                            Some(format!("{name} の「{sale_name}」の申込締切は明日です")),
+                            Some(trf("{name} の「{sale}」の申込締切は明日です", &[("name", &name), ("sale", &sale_name)])),
                             (day, TICKET_DEADLINE_HOUR * 60),
                             None,
                         ));
@@ -298,8 +299,8 @@ fn event_plans(snap: &Snapshot, event_ids: &[String], live_week: bool, ticket: b
                         plans.push(plan(
                             format!("lottery_{}", sale.id),
                             NotificationKind::Ticket,
-                            "当落発表日です！".to_string(),
-                            Some(format!("{name} の「{sale_name}」の当落発表日です")),
+                            tr("当落発表日です！").to_string(),
+                            Some(trf("{name} の「{sale}」の当落発表日です", &[("name", &name), ("sale", &sale_name)])),
                             (lottery, h * 60 + m),
                             None,
                         ));

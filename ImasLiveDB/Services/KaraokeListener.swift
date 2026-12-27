@@ -56,6 +56,8 @@ final class KaraokeListener {
             self?.session = session
             await session.prepare()
             var errors = 0
+            // 聞き取った側は日本語の曲名で返すので、画面の言語によらず DB の曲名で比べる。
+            let title = song.masterRow.title
             while !Task.isCancelled {
                 self?.state = .listening
                 let result = await session.result()
@@ -67,7 +69,7 @@ final class KaraokeListener {
                     let now = KaraokeTime.nowMs()
                     let item = match.mediaItems.first
                     if let item, karaokeHeardSameSong(
-                        songTitle: song.title, songAppleMusicId: song.appleMusicId, songIsrc: song.isrc,
+                        songTitle: title, songAppleMusicId: song.appleMusicId, songIsrc: song.isrc,
                         heardTitle: item.title, heardAppleMusicId: item.appleMusicID, heardIsrc: item.isrc) {
                         let confirm = onHeard(Int64((item.predictedCurrentMatchOffset * 1000).rounded()), now)
                         self?.state = .matched

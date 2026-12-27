@@ -20,7 +20,7 @@ private struct PickerBrandChips: View {
 
     var body: some View {
         ImasChipRow {
-            ImasFilterChip(text: "すべて", isSelected: selected == nil) { selected = nil }
+            ImasFilterChip(text: String(localized: L10n.Songs.filterAll), isSelected: selected == nil) { selected = nil }
             ForEach(brands.filter { $0.id != "other" }) { brand in
                 ImasFilterChip(text: brand.shortName, isSelected: selected == brand.id, brand: brand.id) {
                     selected = selected == brand.id ? nil : brand.id
@@ -60,7 +60,7 @@ struct CdSeriesPickerView: View {
     var body: some View {
         List {
             Section {
-                ImasSearchField(prompt: "CD名・シリーズ名", text: $query)
+                ImasSearchField(prompt: String(localized: L10n.Songs.filterCdPrompt), text: $query)
                     .listRowInsets(EdgeInsets(top: DS.sp2, leading: DS.sp4, bottom: DS.sp2, trailing: DS.sp4))
                     .listRowBackground(Color.clear)
                 PickerBrandChips(brands: brands, selected: $brandId)
@@ -74,7 +74,7 @@ struct CdSeriesPickerView: View {
                     let rows = expanded.contains(key) ? section.rows : Array(section.rows.prefix(Self.initialRows))
                     ForEach(rows, id: \.value) { row($0) }
                     if rows.count < section.rows.count {
-                        Button("すべて見る") { expanded.insert(key) }
+                        Button(String(localized: L10n.Events.reportShowAll)) { expanded.insert(key) }
                             .frame(minHeight: DS.Size.touch)
                     }
                 } header: {
@@ -89,11 +89,11 @@ struct CdSeriesPickerView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("CDシリーズで絞る")
+        .navigationTitle(String(localized: L10n.Songs.filterByCd))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("なし") { onPick(.none) }
+                Button(String(localized: L10n.Songs.filterNone)) { onPick(.none) }
             }
         }
         .task(id: "\(query)|\(brandId ?? "")") {
@@ -196,7 +196,7 @@ struct LivePickerView: View {
     var body: some View {
         List {
             Section {
-                ImasSearchField(prompt: "ライブ名・会場・年", text: $query)
+                ImasSearchField(prompt: String(localized: L10n.Songs.filterLivePrompt), text: $query)
                     .listRowInsets(EdgeInsets(top: DS.sp2, leading: DS.sp4, bottom: DS.sp2, trailing: DS.sp4))
                     .listRowBackground(Color.clear)
                 PickerBrandChips(brands: brands, selected: $brandId)
@@ -207,7 +207,7 @@ struct LivePickerView: View {
             Section {
                 Button { onPick(nil) } label: {
                     HStack {
-                        ImasPickerRow(title: "すべてのライブ", subtitle: "")
+                        ImasPickerRow(title: String(localized: L10n.Songs.filterAllLives), subtitle: "")
                         if selected == nil { Image(systemName: "checkmark").foregroundStyle(.tint) }
                     }
                 }
@@ -232,7 +232,7 @@ struct LivePickerView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("ライブで絞る")
+        .navigationTitle(String(localized: L10n.Songs.filterByLive))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: "\(query)|\(brandId ?? "")") {
             if !didSetBrand {

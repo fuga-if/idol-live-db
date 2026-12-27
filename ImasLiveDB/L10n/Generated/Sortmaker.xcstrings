@@ -1,0 +1,2412 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "sortmaker.boards.delete" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "sortmaker.boards.delete_confirm" : {
+      "comment" : "title はティアー表の名前 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” 표를 삭제할까요?"
+          }
+        }
+      }
+    },
+    "sortmaker.boards.delete_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しで削除できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 삭제할 수 있어요."
+          }
+        }
+      }
+    },
+    "sortmaker.boards.summary" : {
+      "comment" : "date は保存した日時 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ 振り分け済み · %3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ 배치함 · %3$@"
+          }
+        }
+      }
+    },
+    "sortmaker.boards.title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存したティアー表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장한 티어표"
+          }
+        }
+      }
+    },
+    "sortmaker.depth.all" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全順位"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 순위"
+          }
+        }
+      }
+    },
+    "sortmaker.depth.top10" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベスト10"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "베스트 10"
+          }
+        }
+      }
+    },
+    "sortmaker.edit.add_tier" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "段を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어 추가"
+          }
+        }
+      }
+    },
+    "sortmaker.edit.color.a11y" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色を変える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색 바꾸기"
+          }
+        }
+      }
+    },
+    "sortmaker.edit.name" : {
+      "comment" : "見出し (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表の名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어표 이름"
+          }
+        }
+      }
+    },
+    "sortmaker.edit.name_note" : {
+      "comment" : "title は既定の表の名前 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像の見出しになります。空にすると「%1$@」に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 제목으로 쓰여요. 비워 두면 “%1$@” 이름으로 돌아가요."
+          }
+        }
+      }
+    },
+    "sortmaker.edit.removed_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除する段にいる %1$@ 件は未分類に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제할 티어에 있는 %1$@건은 미분류로 돌아가요."
+          }
+        }
+      }
+    },
+    "sortmaker.edit.save" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장"
+          }
+        }
+      }
+    },
+    "sortmaker.edit.tier_name" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "段の名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어 이름"
+          }
+        }
+      }
+    },
+    "sortmaker.edit.tiers" : {
+      "comment" : "見出し。今の段の数 / 上限 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "段 (%arg / %2$@)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "티어 (%arg / %2$@)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sortmaker.edit.tiers_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色の札をタップすると色が変わります。名前は%1$@文字まで (「神」「沼」「好き」など)。右の三本線で並べ替え、左の赤丸で削除できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색 카드를 탭하면 색이 바뀌어요. 이름은 %1$@자까지 (“신”, “입덕”, “좋음” 등). 오른쪽 세 줄로 순서를 바꾸고 왼쪽 빨간 동그라미로 삭제할 수 있어요."
+          }
+        }
+      }
+    },
+    "sortmaker.export.photos_denied" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真への保存が許可されていません。設定アプリの「写真」から許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장할 권한이 없어요. 설정 앱의 “사진”에서 허용해 주세요."
+          }
+        }
+      }
+    },
+    "sortmaker.export.rendering" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を作っています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 만드는 중…"
+          }
+        }
+      }
+    },
+    "sortmaker.export.save" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真に保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장"
+          }
+        }
+      }
+    },
+    "sortmaker.export.save_failed" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できませんでした。もう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요. 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "sortmaker.export.saved" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真に保存しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진에 저장했어요"
+          }
+        }
+      }
+    },
+    "sortmaker.export.share" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유"
+          }
+        }
+      }
+    },
+    "sortmaker.export.title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지로 만들기"
+          }
+        }
+      }
+    },
+    "sortmaker.export.unplaced_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類の %1$@ 件は画像に入りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미분류 %1$@건은 이미지에 들어가지 않아요."
+          }
+        }
+      }
+    },
+    "sortmaker.missing" : {
+      "comment" : "データから無くなった曲・アイドルの名前の代わり (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（見つかりません）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(찾을 수 없음)"
+          }
+        }
+      }
+    },
+    "sortmaker.play.choose.a11y" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "こちらが好き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이쪽이 더 좋아요"
+          }
+        }
+      }
+    },
+    "sortmaker.play.missing_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "対象のうち %arg 件がデータの更新で見つからなくなりました。気になるときは設定から作り直してください。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "대상 중 %arg건을 데이터 업데이트 후 찾을 수 없게 됐어요. 필요하면 설정에서 다시 만들어 주세요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sortmaker.play.preview" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試聴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 듣기"
+          }
+        }
+      }
+    },
+    "sortmaker.play.preview_stop" : {
+      "comment" : "試聴を止めるボタン (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정지"
+          }
+        }
+      }
+    },
+    "sortmaker.play.provisional" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いまの順位"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 순위"
+          }
+        }
+      }
+    },
+    "sortmaker.play.provisional_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここまでの対戦で並んだ分だけの暫定順位です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금까지의 대결로 정해진 임시 순위예요."
+          }
+        }
+      }
+    },
+    "sortmaker.play.question" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どっちが好き？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 쪽이 더 좋아요?"
+          }
+        }
+      }
+    },
+    "sortmaker.play.remaining" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "残り約%arg戦 · %2$@%%"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "약 %arg번 남음 · %2$@%%"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sortmaker.play.round" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "第%arg戦"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg번째 대결"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sortmaker.play.tie" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引き分け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무승부"
+          }
+        }
+      }
+    },
+    "sortmaker.play.tie.a11y" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どちらも同じくらい好き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘 다 비슷하게 좋아요"
+          }
+        }
+      }
+    },
+    "sortmaker.play.undo" : {
+      "comment" : "直前の答えを取り消すボタン (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つ戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하나 뒤로"
+          }
+        }
+      }
+    },
+    "sortmaker.result.again" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 하기"
+          }
+        }
+      }
+    },
+    "sortmaker.result.empty" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ順位はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 순위가 없어요"
+          }
+        }
+      }
+    },
+    "sortmaker.result.idol_title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの好きなアイドルランキング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 좋아하는 아이돌 랭킹"
+          }
+        }
+      }
+    },
+    "sortmaker.result.restart" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定に戻ってやり直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정으로 돌아가 다시 하기"
+          }
+        }
+      }
+    },
+    "sortmaker.result.restart_confirm" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この結果を消して、同じ対象でやり直しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 결과를 지우고 같은 대상으로 다시 할까요?"
+          }
+        }
+      }
+    },
+    "sortmaker.result.share" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果をシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과 공유"
+          }
+        }
+      }
+    },
+    "sortmaker.result.song_title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの好きな曲ランキング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 좋아하는 곡 랭킹"
+          }
+        }
+      }
+    },
+    "sortmaker.result.summary" : {
+      "comment" : "scope は対象の説明 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · %arg戦で決定"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · %arg번 대결로 결정"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sortmaker.result.to_tier" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この順位でティアー表をつくる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 순위로 티어표 만들기"
+          }
+        }
+      }
+    },
+    "sortmaker.result.undo_last" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後の1戦をやり直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 대결 다시 하기"
+          }
+        }
+      }
+    },
+    "sortmaker.scope.all" : {
+      "comment" : "対象の説明。scope は「シャイニーカラーズ・ソロ曲 28曲」 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@から全順位"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 전체 순위"
+          }
+        }
+      }
+    },
+    "sortmaker.scope.all_brands" : {
+      "comment" : "対象の説明の部品 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 브랜드"
+          }
+        }
+      }
+    },
+    "sortmaker.scope.and_more" : {
+      "comment" : "対象の説明の部品。3 人以上を選んだとき、1 人目の名前 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ほか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 외"
+          }
+        }
+      }
+    },
+    "sortmaker.scope.separator" : {
+      "comment" : "対象の説明の部品をつなぐ記号 (「シャイニーカラーズ・ソロ曲」) (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "・"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        }
+      }
+    },
+    "sortmaker.scope.top10" : {
+      "comment" : "対象の説明。scope は「シャイニーカラーズ・ソロ曲 28曲」 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@からベスト10"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 중 베스트 10"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.about" : {
+      "comment" : "対戦の回数の目安。右に単位が付く (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "약 %1$@"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.battles" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対戦の目安"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 대결 수"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.brands" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.brands_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複数選択可 · 空=全ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여러 개 선택 가능 · 미선택 시 전체 브랜드"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.by_singer" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌っているアイドルで絞る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부른 아이돌로 필터"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.depth" : {
+      "comment" : "見出し (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "決める順位"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정할 순위"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.depth_all_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部に順位をつけます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전부 순위를 매겨요"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.depth_top_note" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上位だけ決めるので対戦が少なく済みます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상위권만 정해서 대결 수가 적어요"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.last_result" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の結果"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 결과"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.long" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長めです。途中保存されるので、少しずつ進めても大丈夫です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조금 길어요. 중간에 저장되니 조금씩 해도 괜찮아요."
+          }
+        }
+      }
+    },
+    "sortmaker.setup.many_idols" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類は名前で絞り込めるので、全人からでも探して振り分けられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미분류는 이름으로 찾을 수 있어서, 모든 아이돌을 넣어도 찾아서 배치할 수 있어요."
+          }
+        }
+      }
+    },
+    "sortmaker.setup.many_songs" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類は名前で絞り込めるので、全曲からでも探して振り分けられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미분류는 이름으로 찾을 수 있어서, 모든 곡을 넣어도 찾아서 배치할 수 있어요."
+          }
+        }
+      }
+    },
+    "sortmaker.setup.open_result" : {
+      "comment" : "前回の結果を開くボタン (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.progress" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@%% · %arg戦 済み"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@%% · %arg번 대결함"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sortmaker.setup.remixes" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リミックス・別バージョンも入れる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리믹스·다른 버전도 포함"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.restart" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初から始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음부터 시작"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.restart_finished" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の結果を消して新しく始めますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 결과를 지우고 새로 시작할까요?"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.restart_unfinished" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の続きを消して最初から始めますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하던 진행을 지우고 처음부터 시작할까요?"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.resume" : {
+      "comment" : "途中のものを続けるボタン (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再開"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.resume_label" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つづきから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이어하기"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.singer" : {
+      "comment" : "アイドルを選ぶ画面の題 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌唱"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가창"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.singer_clear" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルの指定を外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 지정 해제"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.singer_none" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지정 안 함"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.sort_idols_lead" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対戦を重ねると、あなたの好きなアイドルランキングができあがります。途中でやめても続きから遊べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대결을 거듭하면 내가 좋아하는 아이돌 랭킹이 완성돼요. 중간에 그만둬도 이어서 할 수 있어요."
+          }
+        }
+      }
+    },
+    "sortmaker.setup.sort_songs_lead" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対戦を重ねると、あなたの好きな曲ランキングができあがります。途中でやめても続きから遊べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대결을 거듭하면 내가 좋아하는 곡 랭킹이 완성돼요. 중간에 그만둬도 이어서 할 수 있어요."
+          }
+        }
+      }
+    },
+    "sortmaker.setup.sort_title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2つから好きな方を選ぶだけ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘 중 더 좋은 쪽을 고르기만"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.start" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작하기"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.start_tier" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ティアー表をつくる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어표 만들기"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.target" : {
+      "comment" : "対象の数の見出し (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대상"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.tier_lead" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだ対象がぜんぶ未分類に並びます。段の数・名前・色は自由に変えられ、何枚でも端末に保存できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 대상이 모두 미분류에 표시돼요. 티어의 수·이름·색은 자유롭게 바꿀 수 있고, 몇 장이든 기기에 저장할 수 있어요."
+          }
+        }
+      }
+    },
+    "sortmaker.setup.tier_title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "段に振り分けて1枚の画像に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어로 나눠 이미지 한 장으로"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.too_few" : {
+      "comment" : "unit は 曲 / 人 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2%1$@以上になるように絞り込みをゆるめてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2%1$@ 이상이 되도록 필터를 풀어 주세요."
+          }
+        }
+      }
+    },
+    "sortmaker.setup.top_name" : {
+      "comment" : "name は曲名かアイドル名 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1位 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1위 %1$@"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.type" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 종류"
+          }
+        }
+      }
+    },
+    "sortmaker.setup.very_long" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "かなり長くなります。ブランドを絞るか「ベスト10」がおすすめです。途中保存されるので少しずつでも大丈夫です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꽤 오래 걸려요. 브랜드를 필터로 줄이거나 “베스트 10”을 추천해요. 중간에 저장되니 조금씩 해도 괜찮아요."
+          }
+        }
+      }
+    },
+    "sortmaker.share.text" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストでシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트로 공유"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.all_placed" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部振り分けました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 배치했어요"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.clear" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部を未分類に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 미분류로 되돌리기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.clear_action" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미분류로 되돌리기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.clear_confirm" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部を未分類に戻しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 미분류로 되돌릴까요?"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.drop_here" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここへ移す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기로 옮기기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.edit" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前と段を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름과 티어 편집"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.edit_tiers" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "段を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어 편집"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.filter_idols" : {
+      "comment" : "入力欄の薄い文字 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前で絞り込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름으로 찾기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.filter_songs" : {
+      "comment" : "入力欄の薄い文字 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名・歌唱で絞り込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명·가창으로 찾기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.how_to" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップで選んで下のボタンで段を選ぶか、長押しでつかんで段まで運んでください。段の中の札の上に落とすと、その左に入ります。変えるたびに端末に保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭해서 고른 뒤 아래 버튼으로 티어를 선택하거나, 길게 눌러 티어로 끌어다 놓으세요. 티어 안의 카드 위에 놓으면 그 왼쪽에 들어가요. 바꿀 때마다 기기에 저장돼요."
+          }
+        }
+      }
+    },
+    "sortmaker.tier.idol_default" : {
+      "comment" : "名前を付けていない表の名前 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きなアイドルティアー表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아하는 아이돌 티어표"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.idol_title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルのティアー表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 티어표"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.insert_left.a11y" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだものをこの左へ移す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 항목을 이 왼쪽으로 옮기기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.more.a11y" : {
+      "comment" : "メニューのボタンの読み上げ (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더보기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.move_title" : {
+      "comment" : "title は曲名かアイドル名 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」をどこへ？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” 어디로 옮길까요?"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.no_match" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当てはまるものがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당하는 항목이 없어요"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.open_detail" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 보기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.reset_to_sort" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソート結果のたたき台に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소트 결과 초안으로 되돌리기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.row.a11y" : {
+      "comment" : "name は段の名前 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@건"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.select.a11y" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んでから段を指定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 뒤 티어를 지정"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.song_default" : {
+      "comment" : "名前を付けていない表の名前 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きな曲ティアー表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아하는 곡 티어표"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.song_title" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲のティアー表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 티어표"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.summary" : {
+      "comment" : "scope は対象の説明 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ / %3$@ 振り分け済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ / %3$@ 배치함"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.unplace.a11y" : {
+      "comment" : "ソートメーカー・ティアー表 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだものを未分類へ戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 항목을 미분류로 되돌리기"
+          }
+        }
+      }
+    },
+    "sortmaker.tier.unplaced" : {
+      "comment" : "まだ段に入れていないもの (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미분류"
+          }
+        }
+      }
+    },
+    "sortmaker.title.idol" : {
+      "comment" : "機能名。2 人ずつ選んで好きな順に並べる (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きなアイドルソート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아하는 아이돌 소트"
+          }
+        }
+      }
+    },
+    "sortmaker.title.song" : {
+      "comment" : "機能名。2 曲ずつ選んで好きな順に並べる (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きな曲ソート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아하는 곡 소트"
+          }
+        }
+      }
+    },
+    "sortmaker.type.all" : {
+      "comment" : "曲の種類の絞り込み。全員で歌う曲 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全体曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체곡"
+          }
+        }
+      }
+    },
+    "sortmaker.type.any" : {
+      "comment" : "曲の種類の絞り込み (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "sortmaker.type.solo" : {
+      "comment" : "曲の種類の絞り込み (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソロ曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "솔로곡"
+          }
+        }
+      }
+    },
+    "sortmaker.type.unit" : {
+      "comment" : "曲の種類の絞り込み (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニット曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛곡"
+          }
+        }
+      }
+    },
+    "sortmaker.unit.battles" : {
+      "comment" : "対戦の回数に付く単位 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戦"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번"
+          }
+        }
+      }
+    },
+    "sortmaker.unit.people" : {
+      "comment" : "数の横に付く単位 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명"
+          }
+        }
+      }
+    },
+    "sortmaker.unit.songs" : {
+      "comment" : "数の横に付く単位 (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "sortmaker.unknown.a11y" : {
+      "comment" : "データから無くなった曲・アイドルの読み上げ (i18n/catalog/sortmaker.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없음"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

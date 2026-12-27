@@ -41,7 +41,7 @@ struct IdolTagPicker: View {
                 // 検索語をそのまま新規タグ名にできる導線。
                 if !trimmedSearch.isEmpty && !exactMatchExists {
                     ImasCardList {
-                        ImasActionRow(title: "「\(trimmedSearch)」を作成", systemImage: "plus.circle.fill") {
+                        ImasActionRow(title: String(localized: L10n.Tags.pickerCreateNamed(name: trimmedSearch)), systemImage: "plus.circle.fill") {
                             AppAnalytics.tap("idol_tag_picker.create_from_search")
                             showCreateSheet = true
                         }
@@ -60,11 +60,11 @@ struct IdolTagPicker: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: DS.Space.header) {
-                        ImasSectionHeader(trimmedSearch.isEmpty ? "よく使われるタグ" : "候補", style: .small)
+                        ImasSectionHeader(trimmedSearch.isEmpty ? String(localized: L10n.Tags.pickerPopular) : String(localized: L10n.Tags.pickerCandidates), style: .small)
                         if vm.isLoading {
                             ImasInlineLoading()
                         } else if candidates.isEmpty {
-                            ImasNote("タグが見つかりません")
+                            ImasNote(String(localized: L10n.Tags.pickerNoResults))
                         } else {
                             ImasChipFlow {
                                 ForEach(candidates) { tag in tagChip(tag) }
@@ -73,15 +73,15 @@ struct IdolTagPicker: View {
                     }
                 }
 
-                ImasActionRow(title: "色やカテゴリを付けて新規作成", systemImage: "plus") {
+                ImasActionRow(title: String(localized: L10n.Tags.pickerCreateFull), systemImage: "plus") {
                     AppAnalytics.tap("idol_tag_picker.create_full")
                     showCreateSheet = true
                 }
             }
-            .navigationTitle("タグを追加")
+            .navigationTitle(String(localized: L10n.Tags.pickerTitle))
             .navigationBarTitleDisplayMode(.inline)
             .trackScreen("idol_tag_picker")
-            .searchable(text: $searchText, prompt: "タグを検索 / 新規作成")
+            .searchable(text: $searchText, prompt: String(localized: L10n.Tags.pickerSearch))
             .imasSheetToolbar(.submit(canSubmit: !selectedTagIds.isEmpty && !vm.isApplying, onCancel: { dismiss() }, onSubmit: {
                 guard !vm.isApplying else { return }
                 AppAnalytics.tap("idol_tag_picker.apply")
@@ -99,7 +99,7 @@ struct IdolTagPicker: View {
                     selectedTagsById[newTag.id] = newTag
                 }, initialName: trimmedSearch)
             }
-            .alert("タグの追加に失敗しました", isPresented: Binding(get: { vm.applyError != nil }, set: { if !$0 { vm.applyError = nil } })) {
+            .alert(String(localized: L10n.Tags.pickerFailed), isPresented: Binding(get: { vm.applyError != nil }, set: { if !$0 { vm.applyError = nil } })) {
                 Button("OK") { vm.applyError = nil }
             } message: {
                 Text(vm.applyError ?? "")

@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import com.fugaif.imaslivedb.data.producercard.FavoriteSong
 import com.fugaif.imaslivedb.data.producercard.FavoriteSongSource
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ImasSongRow
 import com.fugaif.imaslivedb.ui.components.rememberSearchFiltered
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
@@ -101,9 +103,9 @@ fun FavoriteSongPickerScreen(chosen: List<String>?, onChange: (List<String>) -> 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("載せる曲") },
+                title = { Text(L10n.ProducerCard.songsPickerTitle.text()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.text()) }
                 }
             )
         }
@@ -114,8 +116,8 @@ fun FavoriteSongPickerScreen(chosen: List<String>?, onChange: (List<String>) -> 
                 ImasCard {
                     ImasEmptyState(
                         icon = Icons.Filled.FavoriteBorder,
-                        title = "お気に入りの曲がありません",
-                        message = "曲の一覧や詳細でお気に入りに付けた曲から選べます。"
+                        title = L10n.ProducerCard.songsEmptyTitle.text(),
+                        message = L10n.ProducerCard.songsEmptyMessage.text()
                     )
                 }
             }
@@ -129,7 +131,7 @@ fun FavoriteSongPickerScreen(chosen: List<String>?, onChange: (List<String>) -> 
                 LazyColumn(Modifier.fillMaxSize()) {
                     item {
                         ImasSearchField(
-                            prompt = "曲名で検索", text = query, onTextChange = { query = it },
+                            prompt = L10n.ProducerCard.songsSearch.text(), text = query, onTextChange = { query = it },
                             modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
                         )
                     }
@@ -139,20 +141,20 @@ fun FavoriteSongPickerScreen(chosen: List<String>?, onChange: (List<String>) -> 
                             sectionKey = "picked",
                             items = picked,
                             key = { it.id },
-                            title = "載せる曲",
+                            title = L10n.ProducerCard.songsPickerTitle.text(),
                             count = "${picked.size} / ${picks.max}",
-                            footer = if (picks.chosenByHand) "載せる順に並びます。矢印で並べ替え、左に引くと外します。"
-                            else "まだ選んでいないので、お気に入りに付けた新しい順に載せています。選び直すとその順になります。",
+                            footer = if (picks.chosenByHand) L10n.ProducerCard.pickerFooterOrderAndroid.text()
+                            else L10n.ProducerCard.songsFooterAuto.text(),
                             emptyContent = {
                                 Text(
-                                    "下のお気に入りの曲から選んでください。",
+                                    L10n.ProducerCard.songsPickBelow.text(),
                                     style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color,
                                     modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowV)
                                 )
                             }
                         ) { fav ->
                             val index = picked.indexOfFirst { it.id == fav.id }
-                            ImasSwipe(background = DS.surface, trailing = listOf(ImasSwipeAction(ImasSwipeKind.DELETE, "外す") { toggle(fav.id) })) {
+                            ImasSwipe(background = DS.surface, trailing = listOf(ImasSwipeAction(ImasSwipeKind.DELETE, L10n.ProducerCard.actionRemove.text()) { toggle(fav.id) })) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     ImasSongRow(
                                         song = fav.song, playsPreview = false, density = ImasRowDensity.COMPACT,
@@ -165,10 +167,10 @@ fun FavoriteSongPickerScreen(chosen: List<String>?, onChange: (List<String>) -> 
                                         set(favoriteSongNormalize(ids, inputs))
                                     }
                                     IconButton(onClick = { move(index - 1) }, enabled = index > 0) {
-                                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "${fav.song.title}を上へ")
+                                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = L10n.ProducerCard.pickerMoveUpA11y(name = fav.song.title).text())
                                     }
                                     IconButton(onClick = { move(index + 1) }, enabled = index < picked.size - 1) {
-                                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "${fav.song.title}を下へ")
+                                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = L10n.ProducerCard.pickerMoveDownA11y(name = fav.song.title).text())
                                     }
                                 }
                             }
@@ -179,9 +181,9 @@ fun FavoriteSongPickerScreen(chosen: List<String>?, onChange: (List<String>) -> 
                         sectionKey = "favorites",
                         items = candidates,
                         key = { it.id },
-                        title = "お気に入りの曲",
-                        count = "${candidates.size}曲",
-                        footer = if (picks.full) "載せられるのは ${picks.max} 曲までです。足すときは先にどれかを外してください。" else null
+                        title = L10n.ProducerCard.songsFavorites.text(),
+                        count = L10n.ProducerCard.songsFavoritesCount(count = candidates.size).text(),
+                        footer = if (picks.full) L10n.ProducerCard.songsFooterFull(max = picks.max.toInt()).text() else null
                     ) { fav ->
                         val isPicked = fav.id in pickedIds
                         val locked = picks.full && !isPicked

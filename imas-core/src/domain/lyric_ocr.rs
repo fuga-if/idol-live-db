@@ -11,6 +11,8 @@
 //!
 //! 認識した字は足しも直しもしない (歌詞を AI や規則で書き換えない)。結果は入力欄に入れて本人が見直す。
 
+use crate::domain::display_language::tr;
+
 /// 認識した文字列 1 片と、その枠 (左上原点。単位は画素でも 0〜1 でもよいが 1 枚の中で揃える)。
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
 pub struct OcrPiece {
@@ -287,7 +289,10 @@ pub struct LyricOcrStep {
 /// `tap_scanner` は、映った歌詞を押して取り込む読み取り (iOS の DataScanner) が使える端末か。
 /// 使えない端末 (Android) は書類スキャンで撮る。
 pub fn steps(tap_scanner: bool) -> Vec<LyricOcrStep> {
-    let s = |title: &str, detail: &str| LyricOcrStep { title: title.into(), detail: detail.into() };
+    let s = |title: &'static str, detail: &'static str| LyricOcrStep {
+        title: tr(title).into(),
+        detail: tr(detail).into(),
+    };
     let first = if tap_scanner {
         s(
             "「歌詞カードを読み取る」で、歌詞を上から順に押す",

@@ -12,6 +12,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -50,8 +52,8 @@ fun EventCostumesSection(
     var individualExpanded by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
         ImasSectionHeader(
-            title = "衣装",
-            count = "$total 着",
+            title = L10n.Events.costumeHeader.resolve(),
+            count = L10n.Events.costumeCount(count = total).resolve(),
             tight = true,
             modifier = Modifier.padding(horizontal = DS.Space.screen)
         )
@@ -63,8 +65,8 @@ fun EventCostumesSection(
             if (costumes.individual.isNotEmpty()) {
                 if (costumes.shared.isNotEmpty()) ImasRowDivider(inset = DS.Space.screen)
                 ImasDisclosureRow(
-                    title = "個別衣装",
-                    count = "${costumes.individual.size} 着",
+                    title = L10n.Events.costumeIndividual.resolve(),
+                    count = L10n.Events.costumeCount(count = costumes.individual.size).resolve(),
                     isExpanded = individualExpanded,
                     onToggle = { individualExpanded = !individualExpanded }
                 )

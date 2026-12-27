@@ -99,6 +99,9 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 
 // =============================================================================
 // 並べ終えたティアー表を「全部入りの 1 枚」にして、写真に保存 / シェアする。
@@ -143,7 +146,7 @@ fun TierListExportSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = DS.bg) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = DS.Space.screen).padding(bottom = DS.sp7), verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
-            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "画像にする")
+            ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Sortmaker.exportTitle.resolve())
 
             val bmp = bitmap
             if (bmp != null) {
@@ -157,24 +160,24 @@ fun TierListExportSheet(
                     verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     ImasInlineLoading()
-                    ImasText("画像を作っています…", role = ImasTextRole.META)
+                    ImasText(L10n.Sortmaker.exportRendering.resolve(), role = ImasTextRole.META)
                 }
             }
 
             if (board.unplacedIds.isNotEmpty()) {
-                ImasNote("未分類の ${board.unplacedIds.size} 件は画像に入りません。")
+                ImasNote(L10n.Sortmaker.exportUnplacedNote(count = board.unplacedIds.size).resolve())
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), modifier = Modifier.fillMaxWidth()) {
                 ImasButton(
-                    title = "写真に保存",
+                    title = L10n.Sortmaker.exportSave.resolve(),
                     onClick = {
                         scope.launch {
                             val b = bitmap ?: return@launch
                             when (ShareCardFiles.saveToPictures(context, b, "tier_list")) {
-                                ShareCardSaveResult.Saved -> saveMessage = "写真に保存しました"
-                                ShareCardSaveResult.Failed -> saveMessage = "保存できませんでした。もう一度試してください。"
-                                ShareCardSaveResult.NeedsDocumentPicker -> saveMessage = "写真に保存しました"
+                                ShareCardSaveResult.Saved -> saveMessage = L10n.Sortmaker.exportSaved.text()
+                                ShareCardSaveResult.Failed -> saveMessage = L10n.Sortmaker.exportSaveFailed.text()
+                                ShareCardSaveResult.NeedsDocumentPicker -> saveMessage = L10n.Sortmaker.exportSaved.text()
                             }
                         }
                     },
@@ -185,7 +188,7 @@ fun TierListExportSheet(
                     modifier = Modifier.weight(1f)
                 )
                 ImasButton(
-                    title = "シェア",
+                    title = L10n.Sortmaker.exportShare.resolve(),
                     onClick = { scope.launch { bitmap?.let { ShareCardFiles.share(context, it, "tier_list") } } },
                     icon = Icons.Filled.Share,
                     role = ImasButtonRole.SECONDARY,
@@ -196,7 +199,7 @@ fun TierListExportSheet(
             }
 
             ImasButton(
-                title = "テキストでシェア",
+                title = L10n.Sortmaker.shareText.resolve(),
                 onClick = { SocialShare.shareText(context, shareText(board, items)) },
                 role = ImasButtonRole.PLAIN,
                 size = ImasButtonSize.MEDIUM

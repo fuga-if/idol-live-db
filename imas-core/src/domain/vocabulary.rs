@@ -11,7 +11,9 @@
 //! 未知の生値の扱いは語彙ごとに違うので、引く関数の doc に書いた
 //! (曲種別は出さない、催しの種別は「その他」、など)。
 
-/// 1 つの生値の言い方 (静的な表の 1 行)。
+use crate::domain::display_language::tr;
+
+/// 1 つの生値の言い方 (静的な表の 1 行)。語は日本語のままなので、画面へ返す所で `tr` を通す。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Term {
     /// DB の生値 (`solo` / `release_event` 等)。
@@ -146,11 +148,11 @@ pub fn group_tags_by_category(
 ) -> Vec<TagCategoryGroup> {
     let mut groups: Vec<TagCategoryGroup> = categories
         .iter()
-        .map(|t| TagCategoryGroup { category: t.value.to_string(), label: t.label.to_string(), tag_ids: vec![] })
+        .map(|t| TagCategoryGroup { category: t.value.to_string(), label: tr(t.label).to_string(), tag_ids: vec![] })
         .collect();
     let mut other = TagCategoryGroup {
         category: String::new(),
-        label: TAG_CATEGORY_OTHER_GROUP_LABEL.to_string(),
+        label: tr(TAG_CATEGORY_OTHER_GROUP_LABEL).to_string(),
         tag_ids: vec![],
     };
     for (id, category) in tags {
@@ -212,8 +214,8 @@ impl From<&Term> for VocabularyTerm {
     fn from(t: &Term) -> Self {
         Self {
             value: t.value.to_string(),
-            short_label: t.short_label.to_string(),
-            label: t.label.to_string(),
+            short_label: tr(t.short_label).to_string(),
+            label: tr(t.label).to_string(),
         }
     }
 }
@@ -253,13 +255,13 @@ pub fn vocabulary() -> Vocabulary {
         event_types: terms(&EVENT_TYPES),
         attendance_types: terms(&ATTENDANCE_TYPES),
         ticket_dates: terms(&TICKET_DATES),
-        ticket_period_label: TICKET_PERIOD_LABEL.to_string(),
+        ticket_period_label: tr(TICKET_PERIOD_LABEL).to_string(),
         ticket_sale_kinds: terms(&TICKET_SALE_KINDS),
         ticket_sale_stages: terms(&TICKET_SALE_STAGES),
         song_tag_categories: terms(&SONG_TAG_CATEGORIES),
         idol_tag_categories: terms(&IDOL_TAG_CATEGORIES),
         unit_tag_categories: terms(&UNIT_TAG_CATEGORIES),
-        tag_category_none_label: TAG_CATEGORY_NONE_LABEL.to_string(),
+        tag_category_none_label: tr(TAG_CATEGORY_NONE_LABEL).to_string(),
     }
 }
 
@@ -289,6 +291,16 @@ mod tests {
         assert_eq!(event_kind("mystery").label, "その他");
         assert_eq!(event_type(""), None, "未分類は種別を出さない");
         assert_eq!(attendance_type(""), None);
+    }
+
+    #[test]
+    fn terms_follow_the_display_language() {
+        crate::domain::display_language::tests::in_korean(|| {
+            let v = vocabulary();
+            assert_eq!((v.song_types[0].value.as_str(), v.song_types[0].label.as_str()), ("solo", "솔로곡"));
+            assert_eq!(v.ticket_period_label, "접수 기간");
+        });
+        assert_eq!(vocabulary().song_types[0].label, "ソロ曲");
     }
 
     /// 選択肢に出す語彙は値が重複しない (重複すると選択肢が 2 つ並ぶ)。

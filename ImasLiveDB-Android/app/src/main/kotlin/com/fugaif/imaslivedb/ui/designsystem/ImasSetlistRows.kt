@@ -44,6 +44,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.model.ImasUnit
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -99,7 +102,7 @@ data class ImasBadgeSpec(
 // MARK: - セトリの 1 曲
 
 /** 事実のうち、墨で強める言葉 (iOS `ImasSetlistRow.firstPerformance`)。 */
-const val ImasFirstPerformance = "初披露"
+val ImasFirstPerformance: String get() = L10n.Songs.historyFirst.text()
 
 private const val MineMarkId = "mine"
 private const val MissingMarkId = "missing"
@@ -270,7 +273,7 @@ private fun PerformerLine(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(summary ?: "${performers.size} 人", style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2)
+            Text(summary ?: L10n.Design.peopleA11y(count = performers.size).resolve(), style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2)
         }
         else -> FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -452,8 +455,8 @@ fun ImasForecastRow(
     isVoteDisabled: Boolean = false,
     isVoting: Boolean = false,
     onVote: (() -> Unit)? = null,
-    voteLabel: String = "予想する",
-    votedLabel: String = "予想した",
+    voteLabel: String = L10n.Design.forecastVote.resolve(),
+    votedLabel: String = L10n.Design.forecastVoted.resolve(),
     voteAccessibilityLabel: String? = null,
     votedAccessibilityLabel: String? = null,
     voteDisabled: Boolean = false,
@@ -517,7 +520,7 @@ fun ImasForecastRow(
                     )
                     val metric = when (measure) {
                         is ImasForecastMeasure.Probability -> "${(measure.value * 100).roundToInt()}" to "%"
-                        is ImasForecastMeasure.Votes -> "${measure.count}" to "票"
+                        is ImasForecastMeasure.Votes -> "${measure.count}" to L10n.Design.unitVotes.resolve()
                         ImasForecastMeasure.Hidden -> null
                     }
                     if (metric != null) {
@@ -677,11 +680,11 @@ fun ImasNoteBadges(notes: List<SetlistRowNoteRecord>, modifier: Modifier = Modif
 @Composable
 fun ImasNoteGroupsDetailLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Text(
-        "詳しく ›",
+        L10n.Design.setlistDetailsLink.resolve(),
         style = ImasType.text(11.sp, FontWeight.Medium),
         color = DS.ink3,
         modifier = modifier
-            .imasPress(onClickLabel = "歌唱者の一覧を開く", onClick = onClick)
+            .imasPress(onClickLabel = L10n.Design.setlistOpenSingersA11y.resolve(), onClick = onClick)
             .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
     )
 }

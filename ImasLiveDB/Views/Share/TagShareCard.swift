@@ -34,7 +34,7 @@ struct TagShareCard: View {
         let palette = self.palette
         PhotoShareScaffold(artwork: artwork, palette: palette, size: size) {
             VStack(alignment: .leading, spacing: 0) {
-                ShareEyebrow(text: "タグを追加しました！", accent: palette.accent, ink: .white.opacity(0.82))
+                ShareEyebrow(text: String(localized: L10n.Events.shareTagAdded), accent: palette.accent, ink: .white.opacity(0.82))
 
                 // 曲名を主役に (明朝で上品・編集的)。
                 Text(context.songTitle)
@@ -97,10 +97,10 @@ struct TagShareCompletionView: View {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.imasScaled( 40))
                         .foregroundStyle(DS.success)
-                    Text("タグを付けました！")
+                    Text(String(localized: L10n.Events.shareTagDone))
                         .font(.imasHeadline)
                         .foregroundStyle(DS.ink)
-                    Text("せっかくなのでカードでシェアしませんか？")
+                    Text(String(localized: L10n.Events.shareTagPrompt))
                         .font(.imasFootnote)
                         .foregroundStyle(DS.ink2)
                 }
@@ -113,7 +113,7 @@ struct TagShareCompletionView: View {
                     isPreparingCard: artwork.isPreparing(urlString: context.artworkUrl)
                 )
 
-                ImasButton(title: "閉じる", role: .plain, size: .medium, action: onClose)
+                ImasButton(title: String(localized: L10n.Common.actionClose), role: .plain, size: .medium, action: onClose)
                     .padding(.bottom, DS.sp4)
             }
             .padding(DS.sp5)

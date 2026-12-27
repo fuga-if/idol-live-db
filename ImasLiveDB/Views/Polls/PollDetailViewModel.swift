@@ -66,7 +66,7 @@ final class PollDetailViewModel {
 
     /// 既存候補へワンタップ投票。
     func vote(entityId: String) async {
-        await mutate(errorText: "投票できませんでした") {
+        await mutate(errorText: String(localized: L10n.Polls.errorVoteFailed)) {
             let result = try await self.voting.votePoll(pollId: self.pollId, entityId: entityId,
                                                         attrsJson: await self.attrsProvider())
             self.applyVote(entityId: entityId, voteCount: result.voteCount, hasUserVoted: true, myVoteCount: result.myVoteCount)
@@ -76,7 +76,7 @@ final class PollDetailViewModel {
 
     /// 自分の票を取り消す。
     func unvote(entityId: String) async {
-        await mutate(errorText: "取消できませんでした") {
+        await mutate(errorText: String(localized: L10n.Polls.errorUnvoteFailed)) {
             let result = try await self.voting.unvotePoll(pollId: self.pollId, entityId: entityId)
             self.applyVote(entityId: entityId, voteCount: result.voteCount, hasUserVoted: false, myVoteCount: result.myVoteCount)
             LocalPollVoteLog.shared.removeVote(pollId: self.pollId, entityId: entityId)
@@ -85,7 +85,7 @@ final class PollDetailViewModel {
 
     /// ピッカーから新規候補へまとめて投票 (曲/アイドル共通の entityId 配列)。
     func voteForEntities(_ entityIds: [String]) async {
-        await mutate(errorText: "投票できませんでした") {
+        await mutate(errorText: String(localized: L10n.Polls.errorVoteFailed)) {
             let attrs = await self.attrsProvider()
             for id in entityIds {
                 let result = try await self.voting.votePoll(pollId: self.pollId, entityId: id, attrsJson: attrs)
@@ -97,7 +97,7 @@ final class PollDetailViewModel {
 
     /// ピッカーで選択解除された既投票の候補をまとめて取り消す (曲/アイドル共通の entityId 配列)。
     func unvoteForEntities(_ entityIds: [String]) async {
-        await mutate(errorText: "取消できませんでした") {
+        await mutate(errorText: String(localized: L10n.Polls.errorUnvoteFailed)) {
             for id in entityIds {
                 let result = try await self.voting.unvotePoll(pollId: self.pollId, entityId: id)
                 self.applyVote(entityId: id, voteCount: result.voteCount, hasUserVoted: false, myVoteCount: result.myVoteCount)
@@ -135,7 +135,7 @@ final class PollDetailViewModel {
             AppAnalytics.event("poll_delete")
             return true
         } catch {
-            deleteErrorMessage = (error as? APIClientError)?.errorDescription ?? "削除に失敗しました。時間をおいて再試行してください。"
+            deleteErrorMessage = (error as? APIClientError)?.errorDescription ?? String(localized: L10n.Polls.deleteFailed)
             AppAnalytics.event("poll_delete_failed")
             return false
         }

@@ -37,6 +37,9 @@ struct ImasLiveDBApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        // コア (Rust) が作る文言の言語。どの画面よりも先に決める。
+        setDisplayLanguage(tag: DisplayLocale.current.languageTag)
+
         // アナリティクス起動 (GoogleService-Info.plist がある時だけ Firebase 有効化。無ければ no-op)。
         AppAnalytics.start()
 
@@ -127,6 +130,9 @@ struct ImasLiveDBApp: App {
                     }
                 }
             }
+            // 曲名・人名などのデータは日本語なので、日本語以外で表示しているときも日本語として組む
+            // (韓国語の端末では「ー」や「・」が韓国語用の字形になり、「ちゃん」の途中で行が折り返す)。
+            .typesettingLanguage(Locale.Language(identifier: "ja"), isEnabled: DisplayLocale.current.languageTag != "ja")
             .task { await boot.prepare() }
             .task {
                 guard !ProcessInfo.processInfo.isRunningTests else { return }
@@ -239,19 +245,19 @@ struct ImasLiveDBApp: App {
                         .environment(appDatabase)
                 }
             }
-            .alert("新しいバージョンがあります", isPresented: Binding(
+            .alert(String(localized: L10n.AppShell.updateTitle), isPresented: Binding(
                 get: { updateService.shouldNotify },
                 set: { if !$0 { updateService.dismiss() } }
             )) {
-                Button("更新") {
+                Button(String(localized: L10n.AppShell.updateAction)) {
                     if let u = updateService.storeURL { UIApplication.shared.open(u) }
                     updateService.dismiss()
                 }
-                Button("後で", role: .cancel) { updateService.dismiss() }
+                Button(String(localized: L10n.AppShell.updateLater), role: .cancel) { updateService.dismiss() }
             } message: {
-                Text("バージョン \(updateService.availableVersion ?? "") が App Store で公開されています。")
+                Text(String(localized: L10n.AppShell.updateMessage(version: updateService.availableVersion ?? "")))
             }
-            .alert("データ更新に失敗しました", isPresented: $showReseedAlert) {
+            .alert(String(localized: L10n.AppShell.reseedFailedTitle), isPresented: $showReseedAlert) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(appDatabase.reseedFailureMessage ?? "")

@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import kotlin.math.roundToInt
 
@@ -44,7 +46,7 @@ fun ImasProgressBar(
             .fillMaxWidth()
             .height(6.dp)
             .background(DS.fill, CircleShape)
-            .clearAndSetSemantics { contentDescription = "${(fraction * 100).roundToInt()}パーセント" }
+            .clearAndSetSemantics { contentDescription = L10n.Design.percentA11y(percent = (fraction * 100).roundToInt()).text() }
     ) {
         Box(
             Modifier

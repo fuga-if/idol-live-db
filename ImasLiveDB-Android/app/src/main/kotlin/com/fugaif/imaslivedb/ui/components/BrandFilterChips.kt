@@ -5,6 +5,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.brandColor
 
@@ -38,7 +40,7 @@ fun BrandFilterChips(
     ImasChipRow(modifier = modifier.padding(vertical = DS.Space.header)) {
         // "全て" chip
         ImasFilterChip(
-            label = "全て",
+            label = L10n.Components.all.resolve(),
             selected = selectedBrandId == null,
             onClick = { onBrandSelected(null) },
         )

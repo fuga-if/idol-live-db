@@ -38,6 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -171,7 +174,7 @@ fun AssistantScreen(
                     canOpenHistory = !isRunning && !isExecuting,
                     onClose = if (isTab) null else ({ onClose() }),
                 ),
-                title = "チャット",
+                title = L10n.Nav.destinationChat.resolve(),
             )
             Column(
                 Modifier
@@ -185,8 +188,8 @@ fun AssistantScreen(
                 when {
                     !session.canUsePlan -> ImasEmptyState(
                         icon = Icons.Outlined.ChatBubbleOutline,
-                        title = "ChatGPT とつなぐと使えます",
-                        message = "マイページの「ChatGPT とつなぐ」から、ChatGPT Plus / Pro のアカウントでログインしてください",
+                        title = L10n.Assistant.needConnectTitle.resolve(),
+                        message = L10n.Assistant.needConnectMessage.resolve(),
                     )
                     turns.isEmpty() -> Examples(onExample = { controller.send(it) })
                     else -> {
@@ -203,7 +206,7 @@ fun AssistantScreen(
             }
             if (session.canUsePlan) {
                 ImasChatComposer(
-                    prompt = "聞きたいこと・やってほしいこと",
+                    prompt = L10n.Assistant.chatPrompt.resolve(),
                     text = controller.text,
                     onTextChange = { new ->
                         val limit = assistantMaxOrderChars().toInt()
@@ -218,10 +221,10 @@ fun AssistantScreen(
                     accessory = {
                         ImasChatAccessoryMenu(
                             items = listOf(
-                                ImasChatAccessoryItem("写真を選ぶ") {
+                                ImasChatAccessoryItem(L10n.Assistant.attachPhoto.resolve()) {
                                     pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                 },
-                                ImasChatAccessoryItem("貼り付ける") { pasteImages() },
+                                ImasChatAccessoryItem(L10n.Assistant.attachPaste.resolve()) { pasteImages() },
                             ),
                             enabled = controller.attachments.size < maxImages,
                         )
@@ -243,7 +246,7 @@ fun AssistantScreen(
 @Composable
 private fun Examples(onExample: (String) -> Unit) {
     val examples = remember { assistantExamples() }
-    ImasSection("たとえば", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Assistant.examples.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             examples.forEach { example ->
                 ImasNavRow(
@@ -256,7 +259,7 @@ private fun Examples(onExample: (String) -> Unit) {
             }
         }
         ImasNote(
-            "答えはデータベースを引いて作ります。頼んだ操作は、一覧で確かめて押すまで実行しません。",
+            L10n.Assistant.chatNote.resolve(),
             modifier = Modifier.padding(top = DS.Space.header),
             icon = Icons.Filled.Check,
         )
@@ -277,15 +280,15 @@ private fun TurnView(
             is AssistantTurnState.Done -> ReviewView(state.review, onToggle, onExecute)
             is AssistantTurnState.Restored -> {
                 if (state.imageCount > 0u) {
-                    ImasNote("画像 ${state.imageCount} 枚を添えました (画像は残していません)。", icon = Icons.Filled.Image)
+                    ImasNote(L10n.Assistant.chatImagesAttached(count = state.imageCount.toInt()).resolve(), icon = Icons.Filled.Image)
                 }
                 RestoredView(state)
             }
             is AssistantTurnState.Failed -> ImasNotice(
                 kind = ImasNoticeKind.ERROR,
-                title = "答えられませんでした",
+                title = L10n.Assistant.chatFailed.resolve(),
                 message = state.message,
-                actionTitle = "もう一度",
+                actionTitle = L10n.Assistant.retry.resolve(),
                 onAction = onRetry,
             )
         }
@@ -304,7 +307,7 @@ private fun ReviewView(review: AssistantReview, onToggle: (Int) -> Unit, onExecu
         ImasChatGeneratedImage(image, onShare = { scope.launch { ShareCardFiles.share(context, image, "chat_image") } })
     }
     if (plan.actions.isNotEmpty()) {
-        ImasSection("これからやること", count = "${plan.actions.size}件", style = ImasSectionHeaderStyle.SMALL) {
+        ImasSection(L10n.Assistant.actionsTitle.resolve(), count = L10n.Assistant.count(count = plan.actions.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
             ImasCardList {
                 plan.actions.forEachIndexed { index, item ->
                     ImasSelectableRow(
@@ -320,21 +323,21 @@ private fun ReviewView(review: AssistantReview, onToggle: (Int) -> Unit, onExecu
             Column(Modifier.padding(top = DS.Space.header), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 if (plan.actions.any { it.reach == AiActionReach.SHARED }) {
                     ImasNote(
-                        "「サーバ」と付いたものは送信され、数が他の人にも見えます。やるものだけ選んでください。",
+                        L10n.Assistant.actionsServerNote.resolve(),
                         icon = Icons.Filled.ArrowUpward,
                     )
                 }
                 if (plan.externalContent) {
-                    ImasNote("Web や X を読んだ番の操作は、初めは 1 つも選んでいません。頼んだものだけ選んでください。", icon = Icons.Filled.Warning)
+                    ImasNote(L10n.Assistant.actionsExternalNote.resolve(), icon = Icons.Filled.Warning)
                 } else if (plan.actions.any { !it.preselected && it.reach != AiActionReach.SHARED }) {
-                    ImasNote("外す・消す・置き換える・もう入っていそうな操作は、初めは選ばれていません。", icon = Icons.Filled.Warning)
+                    ImasNote(L10n.Assistant.actionsUnselectedNote.resolve(), icon = Icons.Filled.Warning)
                 }
                 failures(review).forEach { message -> ImasNote(message, icon = Icons.Filled.Warning) }
                 if (review.isExecuting) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ImasInlineLoading(tint = DS.sys) }
                 } else if (review.pending.isNotEmpty()) {
                     ImasButton(
-                        title = "選んだ ${review.pending.size} 件を実行する",
+                        title = L10n.Assistant.actionsRun(count = review.pending.size).resolve(),
                         onClick = onExecute,
                         icon = Icons.Filled.Check,
                         role = ImasButtonRole.PRIMARY,
@@ -345,7 +348,7 @@ private fun ReviewView(review: AssistantReview, onToggle: (Int) -> Unit, onExecu
         }
     }
     if (plan.rejected > 0u) {
-        ImasNote("${plan.rejected} 件の操作は、データベースで確かめられなかったので外しました。", icon = Icons.Filled.Warning)
+        ImasNote(L10n.Assistant.actionsRejected(count = plan.rejected.toInt()).resolve(), icon = Icons.Filled.Warning)
     }
 }
 
@@ -356,20 +359,20 @@ private fun RestoredView(state: AssistantTurnState.Restored) {
         ImasChatReply(state.reply, modifier = Modifier.fillMaxWidth())
     }
     if (state.actions.isNotEmpty()) {
-        ImasSection("頼んだこと", count = "${state.actions.size}件", style = ImasSectionHeaderStyle.SMALL) {
+        ImasSection(L10n.Assistant.actionsPast.resolve(), count = L10n.Assistant.count(count = state.actions.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
             ImasCardList {
                 state.actions.forEach { action ->
                     ImasRow(
                         title = action.title,
                         subtitle = action.target,
-                        trailing = ImasRowTrailing.Value(if (action.done) "済み" else "未実行"),
+                        trailing = ImasRowTrailing.Value(if (action.done) L10n.Assistant.actionsDone.resolve() else L10n.Assistant.actionsNotRun.resolve()),
                         density = ImasRowDensity.COMPACT,
                     )
                 }
             }
             if (state.actions.any { !it.done }) {
                 ImasNote(
-                    "読み直した会話の操作は、ここからは実行できません。やるなら、もう一度頼んでください。",
+                    L10n.Assistant.actionsPastNote.resolve(),
                     modifier = Modifier.padding(top = DS.Space.header),
                     icon = Icons.Filled.Warning,
                 )
@@ -379,12 +382,12 @@ private fun RestoredView(state: AssistantTurnState.Restored) {
 }
 
 private fun trailingLabel(item: AiPlannedAction, outcome: AssistantActionOutcome?): String = when (outcome) {
-    AssistantActionOutcome.Done -> "済み"
-    is AssistantActionOutcome.Failed -> "失敗"
+    AssistantActionOutcome.Done -> L10n.Assistant.actionsDone.text()
+    is AssistantActionOutcome.Failed -> L10n.Assistant.actionsFailed.text()
     null -> when (item.reach) {
-        AiActionReach.DEVICE -> "端末"
-        AiActionReach.SHARED -> "サーバ"
-        AiActionReach.SCREEN -> "表示"
+        AiActionReach.DEVICE -> L10n.Assistant.actionsReachDevice.text()
+        AiActionReach.SHARED -> L10n.Assistant.actionsReachServer.text()
+        AiActionReach.SCREEN -> L10n.Assistant.actionsReachScreen.text()
     }
 }
 

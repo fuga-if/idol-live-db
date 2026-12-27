@@ -105,7 +105,7 @@ final class LyricsLiveActivityController {
         let call = player.fullPlaybackPositionMs.flatMap {
             lyricActiveCall(starts: calls.map { $0.call.startMs.map(Int64.init) }, positionMs: Int64($0)).map {
                 let pair = calls[Int($0)]
-                return pair.line.echoes(pair.call) ? "一緒に" : pair.call.text
+                return pair.line.echoes(pair.call) ? String(localized: L10n.Songs.playerTogether) : pair.call.text
             }
         }
         return .init(line: current.map(mainText), nextLine: next.map(mainText),

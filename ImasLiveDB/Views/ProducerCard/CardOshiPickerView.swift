@@ -34,8 +34,8 @@ struct CardOshiPickerView: View {
                     ImasCard {
                         ImasEmptyState(
                             systemImage: "heart",
-                            title: "担当がいません",
-                            message: "アイドル詳細で「担当」を付けると、ここから名刺に載せる担当を選べます。"
+                            title: String(localized: L10n.ProducerCard.oshiEmptyTitle),
+                            message: String(localized: L10n.ProducerCard.oshiEmptyMessage)
                         )
                     }
                 }
@@ -43,7 +43,7 @@ struct CardOshiPickerView: View {
                 list(producerCardOshiPicks(chosen: current, oshi: oshi))
             }
         }
-        .navigationTitle("名刺に載せる担当")
+        .navigationTitle(String(localized: L10n.ProducerCard.oshiPickerTitle))
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("card_oshi_picker")
     }
@@ -51,14 +51,14 @@ struct CardOshiPickerView: View {
     private func list(_ picks: CardOshiPicks) -> some View {
         let pickedIds = Set(picks.picked.map(\.idolId))
         return List {
-            ImasListSection("名刺に載せる担当", count: "\(picks.picked.count)人",
+            ImasListSection(String(localized: L10n.ProducerCard.oshiPickerTitle), count: String(localized: L10n.ProducerCard.oshiPickedCount(count: picks.picked.count)),
                             footer: picks.chosenByHand
-                                ? "載せる順に並びます。引いて並べ替え、左に引くと外します (1 人は残します)。"
-                                : "まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。") {
+                                ? String(localized: L10n.ProducerCard.oshiFooterPicked)
+                                : String(localized: L10n.ProducerCard.oshiFooterAuto)) {
                 ForEach(picks.picked, id: \.idolId) { entry in
                     row(entry)
                         .imasSwipe(trailing: picks.single ? [] : [
-                            ImasSwipeAction(.delete, title: "外す") { toggle(entry.idolId) },
+                            ImasSwipeAction(.delete, title: String(localized: L10n.ProducerCard.actionRemove)) { toggle(entry.idolId) },
                         ])
                 }
                 .onMove { from, to in
@@ -70,14 +70,14 @@ struct CardOshiPickerView: View {
                 }
                 if picks.chosenByHand {
                     Button { reset() } label: {
-                        Label("おまかせに戻す", systemImage: "arrow.uturn.backward")
+                        Label(String(localized: L10n.ProducerCard.oshiResetAuto), systemImage: "arrow.uturn.backward")
                             .imasText(.rowLabel, color: DS.ink)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            ImasListSection("アプリの担当", count: "\(picks.oshi.count)人",
-                            footer: picks.full ? "名刺に載せられるのは \(picks.max) 人までです。足すときは先にどれかを外してください。" : nil) {
+            ImasListSection(String(localized: L10n.ProducerCard.oshiAppOshi), count: String(localized: L10n.ProducerCard.oshiAppCount(count: picks.oshi.count)),
+                            footer: picks.full ? String(localized: L10n.ProducerCard.oshiFooterFull(max: Int(picks.max))) : nil) {
                 ForEach(picks.oshi, id: \.idolId) { entry in
                     let isPicked = pickedIds.contains(entry.idolId)
                     let locked = (picks.full && !isPicked) || (picks.single && isPicked)

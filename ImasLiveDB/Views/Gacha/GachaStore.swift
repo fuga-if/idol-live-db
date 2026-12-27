@@ -65,7 +65,7 @@ final class GachaStore {
             await refresh()
             return nil
         } catch {
-            errorMessage = "引けませんでした。通信を確かめてもう一度どうぞ"
+            errorMessage = String(localized: L10n.Gacha.errorDraw)
             return nil
         }
     }
@@ -75,7 +75,7 @@ final class GachaStore {
         do {
             worn = try await GachaAPI.wear(title)
         } catch {
-            errorMessage = "名刺に付けられませんでした"
+            errorMessage = String(localized: L10n.Gacha.errorWear)
         }
     }
 

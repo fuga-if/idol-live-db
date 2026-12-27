@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.navigation
 
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.AppDestination
 
 sealed class NavRoutes(val route: String) {
@@ -327,12 +328,15 @@ fun decodeGameBrandIds(raw: String?): Set<String> =
     if (raw.isNullOrEmpty() || raw == "all") emptySet() else raw.split(",").filter { it.isNotEmpty() }.toSet()
 
 // Top-level tab routes (iOS の確定 IA に合わせる: スケジュール/ライブ/楽曲/アイドル/プロデュース)
-enum class TopLevelTab(val route: String, val label: String) {
-    Schedule("tab_schedule", "スケジュール"),
-    Events("tab_events", "ライブ"),
-    Songs("tab_songs", "楽曲"),
-    Idols("tab_idols", "アイドル"),
-    Produce("tab_produce", "Pデスク");
+enum class TopLevelTab(val route: String) {
+    Schedule("tab_schedule"),
+    Events("tab_events"),
+    Songs("tab_songs"),
+    Idols("tab_idols"),
+    Produce("tab_produce");
+
+    /** 表示する名前 (下のタブバーと同じ)。 */
+    val label: String get() = destination.displayLabel.text()
 
     /** タブとしての行き先 (並びと文言はコアの `appNavigationSections` が持つ)。 */
     val destination: AppDestination

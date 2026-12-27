@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.model.CalendarEntry
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.AttendanceSwipeRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasMetric
@@ -75,8 +77,8 @@ fun DayDetailSheet(
         if (entries.isEmpty()) {
             ImasEmptyState(
                 icon = Icons.Filled.CalendarMonth,
-                title = "イベントなし",
-                message = "この日はライブ・リリース・誕生日の記録がありません"
+                title = L10n.Calendar.dayEmptyTitle.resolve(),
+                message = L10n.Calendar.dayEmptyMessage.resolve()
             )
         } else {
             LazyColumn(
@@ -107,7 +109,7 @@ fun DayDetailSheet(
                                         }) {
                                             Icon(
                                                 Icons.Filled.EditCalendar,
-                                                contentDescription = "カレンダーに追加",
+                                                contentDescription = L10n.Calendar.exportTitle.resolve(),
                                                 tint = DS.success,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -115,7 +117,7 @@ fun DayDetailSheet(
                                         IconButton(onClick = { onNavigateToShow(entry.row.showId) }) {
                                             Icon(
                                                 Icons.Filled.QueueMusic,
-                                                contentDescription = "セトリ",
+                                                contentDescription = L10n.Calendar.dayActionSetlist.resolve(),
                                                 tint = DS.ink2,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -149,9 +151,9 @@ private fun DayHeader(date: LocalDate, entries: List<CalendarEntry>) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            ImasText("${date.year}年${date.monthValue}月${date.dayOfMonth}日", ImasTextRole.SECTION_TITLE)
+            ImasText(L10n.Calendar.fullDate(year = date.year.toString(), month = date.monthValue, day = date.dayOfMonth).resolve(), ImasTextRole.SECTION_TITLE)
             if (entries.isNotEmpty()) {
-                ImasText("${entries.size}件のイベント", ImasTextRole.META, color = DS.ink2)
+                ImasText(L10n.Calendar.dayEventCount(count = entries.size).resolve(), ImasTextRole.META, color = DS.ink2)
             }
         }
         SummaryBadges(entries)

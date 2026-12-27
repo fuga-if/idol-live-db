@@ -1,0 +1,494 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/games.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- games.color.all_correct: クイズ・ゲーム -->
+    <string name="games_color_all_correct">全員正解！</string>
+    <!-- games.color.answers: 見出し -->
+    <string name="games_color_answers">答え合わせ</string>
+    <!-- games.color.answers_note: クイズ・ゲーム -->
+    <string name="games_color_answers_note">丸の中が選んだ色、名前の下が本人の色</string>
+    <!-- games.color.blurb: ゲーム一覧の説明 -->
+    <string name="games_color_blurb">名前からイメージカラーを</string>
+    <!-- games.color.choice_note: クイズ・ゲーム -->
+    <string name="games_color_choice_note">名前を見て、その子のイメージカラーを 4 色から選ぶ</string>
+    <!-- games.color.hint_family: ヒントの名前 -->
+    <string name="games_color_hint_family">色の系統</string>
+    <!-- games.color.hint_fifty_open: 2択のヒントを開いた後の表示 -->
+    <string name="games_color_hint_fifty_open">2色に</string>
+    <!-- games.color.judge: 答え合わせをするボタン -->
+    <string name="games_color_judge">判定する</string>
+    <!-- games.color.lead: クイズ・ゲーム -->
+    <string name="games_color_lead">出題ブランドを選んで、似た色のメンバーの色を当てよう。</string>
+    <!-- games.color.light_all: ペンライトの帯の下の一言。level は難易度 -->
+    <string name="games_color_light_all">全員当てると点灯 · %1$s</string>
+    <!-- games.color.match_hint_android: 色を割り当てる問題の下の一言 -->
+    <string name="games_color_match_hint_android">色を選んでから、名前をタップで割り当て</string>
+    <!-- games.color.match_name: ゲーム名 -->
+    <string name="games_color_match_name">カラーマッチ</string>
+    <!-- games.color.match_note_android: 「並べる」の遊び方の説明 -->
+    <string name="games_color_match_note_android">何人かの名前に、色をタップで割り当てる</string>
+    <!-- games.color.match_question: 問題文 -->
+    <string name="games_color_match_question">だれのイメージカラー？</string>
+    <!-- games.color.mode_match: 何人かの名前に色を割り当てる遊び方 -->
+    <string name="games_color_mode_match">並べる</string>
+    <!-- games.color.people_left: まだ色を割り当てていない人数 (押せないボタンの文字) -->
+    <plurals name="games_color_people_left">
+        <item quantity="other">あと %1$,d 人</item>
+    </plurals>
+    <!-- games.color.question: 問題文 -->
+    <string name="games_color_question">この子のイメージカラーはどれ？</string>
+    <!-- games.color.short_title: ゲーム中の画面の上に出る短い名前 -->
+    <string name="games_color_short_title">メンバーカラー</string>
+    <!-- games.color.title: ゲーム名 -->
+    <string name="games_color_title">メンバーカラー合わせ</string>
+    <!-- games.daily.idol: 画面の題 -->
+    <string name="games_daily_idol">今日のアイドル</string>
+    <!-- games.daily.idol_lead: クイズ・ゲーム -->
+    <string name="games_daily_idol_lead">各ブランドから今日のアイドルをピックしました。性格でも髪型でも口ぐせでも、思いついたタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。</string>
+    <!-- games.daily.song: 画面の題 -->
+    <string name="games_daily_song">今日の1曲</string>
+    <!-- games.daily.song_lead: クイズ・ゲーム -->
+    <string name="games_daily_song_lead">各ブランドから今日の1曲をピックしました。ジャケットをタップで試聴、気になる曲にタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。</string>
+    <!-- games.daily.tag: タグを付けるボタン -->
+    <string name="games_daily_tag">タグ</string>
+    <!-- games.daily.voted: タグの投票を済ませた印 -->
+    <string name="games_daily_voted">投票済</string>
+    <!-- games.hint.closed.a11y: まだ開いていないヒントの読み上げ -->
+    <string name="games_hint_closed_a11y">未開封</string>
+    <!-- games.hint.fifty: ヒントの名前。選択肢を 2 つに減らす -->
+    <string name="games_hint_fifty">2択にする</string>
+    <!-- games.hint.free: 点が下がらないヒント -->
+    <string name="games_hint_free">無料</string>
+    <!-- games.hint.heading: 見出し -->
+    <string name="games_hint_heading">ヒント — 開くほど点が下がる</string>
+    <!-- games.hint.locked.a11y: name はヒントの名前 -->
+    <string name="games_hint_locked_a11y">%1$sのヒント (前のヒントを開くと開けます)</string>
+    <!-- games.hint.meter: 見出し -->
+    <string name="games_hint_meter">正解でもらえる点</string>
+    <!-- games.hint.meter.a11y: note は「ヒントを開くと減ります」など -->
+    <plurals name="games_hint_meter_a11y">
+        <item quantity="other">正解でもらえる点 %1$,d点。%2$s</item>
+    </plurals>
+    <!-- games.hint.meter_note: もらえる点の横の一言 -->
+    <string name="games_hint_meter_note">ヒントを開くと減ります</string>
+    <!-- games.hint.meter_used: もらえる点の横の一言 -->
+    <plurals name="games_hint_meter_used">
+        <item quantity="other">ヒント %1$,d 枚で −%2$d</item>
+    </plurals>
+    <!-- games.hint.open: ヒントを開くボタン -->
+    <string name="games_hint_open">開く</string>
+    <!-- games.hint.open_cost.a11y: name はヒントの名前 -->
+    <plurals name="games_hint_open_cost_a11y">
+        <item quantity="other">%1$sのヒントを開く。%2$,d点下がります</item>
+    </plurals>
+    <!-- games.hint.open_free.a11y: name はヒントの名前 -->
+    <string name="games_hint_open_free_a11y">%1$sのヒントを開く。点は下がりません</string>
+    <!-- games.hint.playing: 開いた試聴ヒントの状態 -->
+    <string name="games_hint_playing">再生中</string>
+    <!-- games.hint.shown: 開いたヒントの状態 -->
+    <string name="games_hint_shown">表示中</string>
+    <!-- games.hint.worth.a11y: クイズ・ゲーム -->
+    <plurals name="games_hint_worth_a11y">
+        <item quantity="other">正解で%1$,d点</item>
+    </plurals>
+    <!-- games.hub.best_grade: S〜D の成績 -->
+    <string name="games_hub_best_grade">最高グレード</string>
+    <!-- games.hub.best_percent: 自己ベストの正答率 -->
+    <string name="games_hub_best_percent">最高 %1$d%%</string>
+    <!-- games.hub.best_points: 自己ベストの点 -->
+    <string name="games_hub_best_points">最高 %1$d pt</string>
+    <!-- games.hub.gacha: 機能名 -->
+    <string name="games_hub_gacha">称号ガチャ</string>
+    <!-- games.hub.gacha_note: クイズ・ゲーム -->
+    <string name="games_hub_gacha_note">Pポイントで引いて、曲・アイドル・ユニット・公演の称号を集める</string>
+    <!-- games.hub.games: 一覧の見出し -->
+    <string name="games_hub_games">ゲーム</string>
+    <!-- games.hub.last_top: name は曲名かアイドル名 -->
+    <string name="games_hub_last_top">前回の1位: %1$s</string>
+    <!-- games.hub.not_played: まだ遊んでいないゲームの状態 -->
+    <string name="games_hub_not_played">未プレイ</string>
+    <!-- games.hub.playing: 途中でやめたゲームの状態 -->
+    <string name="games_hub_playing">プレイ中</string>
+    <!-- games.hub.plays: 遊んだ回数の見出し。右に「12 回」と続く -->
+    <string name="games_hub_plays">プレイ</string>
+    <!-- games.hub.resume: 途中のゲームに戻るボタン -->
+    <string name="games_hub_resume">再開</string>
+    <!-- games.hub.resume.a11y: title はゲーム名 -->
+    <string name="games_hub_resume_a11y">%1$s を再開</string>
+    <!-- games.hub.resume_label: 途中でやめたゲームの見出し -->
+    <string name="games_hub_resume_label">つづきから</string>
+    <!-- games.hub.saved_boards_android: 保存したティアー表の数 -->
+    <plurals name="games_hub_saved_boards_android">
+        <item quantity="other">保存 %1$,d件</item>
+    </plurals>
+    <!-- games.hub.sort_idols_note: クイズ・ゲーム -->
+    <string name="games_hub_sort_idols_note">2人ずつ選んで好きなアイドルの順位を決める</string>
+    <!-- games.hub.sort_songs_note: クイズ・ゲーム -->
+    <string name="games_hub_sort_songs_note">2曲ずつ選んで好きな曲の順位を決める</string>
+    <!-- games.hub.sort_tier: 一覧の見出し -->
+    <string name="games_hub_sort_tier">ソートメーカー・ティアー表</string>
+    <!-- games.hub.streak: 見出し -->
+    <string name="games_hub_streak">連続プレイ</string>
+    <!-- games.hub.streak_days: クイズ・ゲーム -->
+    <plurals name="games_hub_streak_days">
+        <item quantity="other">%1$,d 日つづけて遊んでいます</item>
+    </plurals>
+    <!-- games.hub.streak_start: クイズ・ゲーム -->
+    <string name="games_hub_streak_start">今日の 1 ゲームで連続記録が始まります</string>
+    <!-- games.hub.tier_note: クイズ・ゲーム -->
+    <string name="games_hub_tier_note">段に振り分けて1枚の画像に</string>
+    <!-- games.hub.title: 画面の題 -->
+    <string name="games_hub_title">クイズ・ゲーム</string>
+    <!-- games.hub.total_points: クイズ・ゲーム -->
+    <string name="games_hub_total_points">累計ポイント</string>
+    <!-- games.hub.total_points.a11y: 累計ポイントの読み上げ -->
+    <plurals name="games_hub_total_points_a11y">
+        <item quantity="other">累計ポイント %1$,d</item>
+    </plurals>
+    <!-- games.idol.blurb: ゲーム一覧の説明 -->
+    <string name="games_idol_blurb">プロフィールから当てる</string>
+    <!-- games.idol.choice_note: クイズ・ゲーム -->
+    <string name="games_idol_choice_note">4人の中から当てる</string>
+    <!-- games.idol.empty: クイズ・ゲーム -->
+    <string name="games_idol_empty">出題できる候補が不足しています</string>
+    <!-- games.idol.hard_note: クイズ・ゲーム -->
+    <string name="games_idol_hard_note">出題候補の全員から選ぶ</string>
+    <!-- games.idol.lead: クイズ・ゲーム -->
+    <string name="games_idol_lead">プロフィールのヒントを手がかりに誰かを当てよう</string>
+    <!-- games.idol.need_more: クイズ・ゲーム -->
+    <string name="games_idol_need_more">4 択を出すにはアイドルが最低 4 名必要です。ブランドの選択を増やしてください。</string>
+    <!-- games.idol.pick: 選択画面を開くボタン -->
+    <string name="games_idol_pick">アイドルを選ぶ</string>
+    <!-- games.idol.question: 問題文 -->
+    <string name="games_idol_question">このアイドルはだれ？</string>
+    <!-- games.idol.search: 選択画面の検索欄の薄い文字 -->
+    <string name="games_idol_search">アイドル名で探す</string>
+    <!-- games.idol.short_title: ゲーム名 (短い形) -->
+    <string name="games_idol_short_title">アイドル当て</string>
+    <!-- games.idol.title: ゲーム名 -->
+    <string name="games_idol_title">アイドル当てクイズ</string>
+    <!-- games.intro.blurb: ゲーム一覧の説明 -->
+    <string name="games_intro_blurb">イントロを聴いて曲を当てる</string>
+    <!-- games.intro.title: ゲーム名 -->
+    <string name="games_intro_title">イントロドン</string>
+    <!-- games.level.easy: 難易度 -->
+    <string name="games_level_easy">やさしい</string>
+    <!-- games.level.hard: 難易度 -->
+    <string name="games_level_hard">むずい</string>
+    <!-- games.level.normal: 難易度 -->
+    <string name="games_level_normal">ふつう</string>
+    <!-- games.lyrics.blurb: ゲーム一覧の説明 -->
+    <string name="games_lyrics_blurb">曲名当て／続きの行当て</string>
+    <!-- games.lyrics.counting: クイズ・ゲーム -->
+    <string name="games_lyrics_counting">歌詞のある曲を確認中…</string>
+    <!-- games.lyrics.empty: クイズ・ゲーム -->
+    <string name="games_lyrics_empty">出題できる歌詞が不足しています</string>
+    <!-- games.lyrics.fetch_failed: クイズ・ゲーム -->
+    <string name="games_lyrics_fetch_failed">歌詞を読み込めませんでした</string>
+    <!-- games.lyrics.fetch_failed_note: クイズ・ゲーム -->
+    <string name="games_lyrics_fetch_failed_note">通信状態を確認して、もう一度お試しください。</string>
+    <!-- games.lyrics.hint_fifty: ヒントの名前 -->
+    <string name="games_lyrics_hint_fifty">2 択に絞る</string>
+    <!-- games.lyrics.hint_fifty_open: 2択のヒントを開いた後の表示 -->
+    <string name="games_lyrics_hint_fifty_open">2 択に</string>
+    <!-- games.lyrics.hint_next: ヒントの名前 -->
+    <string name="games_lyrics_hint_next">次の行</string>
+    <!-- games.lyrics.hint_previous: ヒントの名前 -->
+    <string name="games_lyrics_hint_previous">前の行</string>
+    <!-- games.lyrics.hint_singer: ヒントの名前 -->
+    <string name="games_lyrics_hint_singer">歌唱</string>
+    <!-- games.lyrics.lead: クイズ・ゲーム -->
+    <string name="games_lyrics_lead">歌詞のワンフレーズから、曲名や続きを 4 択で当てよう</string>
+    <!-- games.lyrics.load_failed: クイズ・ゲーム -->
+    <string name="games_lyrics_load_failed">歌詞のある曲を確認できませんでした。歌詞クイズは通信が必要です。</string>
+    <!-- games.lyrics.loading_next: クイズ・ゲーム -->
+    <string name="games_lyrics_loading_next">次の歌詞を読み込み中…</string>
+    <!-- games.lyrics.mode_next: 出題形式 -->
+    <string name="games_lyrics_mode_next">続きはどれ</string>
+    <!-- games.lyrics.mode_next_note: クイズ・ゲーム -->
+    <string name="games_lyrics_mode_next_note">歌詞の続きのフレーズを当てる</string>
+    <!-- games.lyrics.mode_title: 出題形式 -->
+    <string name="games_lyrics_mode_title">曲名当て</string>
+    <!-- games.lyrics.mode_title_note: クイズ・ゲーム -->
+    <string name="games_lyrics_mode_title_note">歌詞の1行から曲名を当てる</string>
+    <!-- games.lyrics.need_more: クイズ・ゲーム -->
+    <plurals name="games_lyrics_need_more">
+        <item quantity="other">4 択を出すには歌詞のある曲が最低 %1$,d 曲必要です。ブランドの選択を増やしてください。</item>
+    </plurals>
+    <!-- games.lyrics.next_line: 判定の下に出す正しい続きの行 -->
+    <string name="games_lyrics_next_line">続き: %1$s</string>
+    <!-- games.lyrics.next_title: ゲーム中の画面の上に出る名前 -->
+    <string name="games_lyrics_next_title">歌詞 · 続きはどれ</string>
+    <!-- games.lyrics.open: クイズ・ゲーム -->
+    <string name="games_lyrics_open">歌詞で出題箇所を見る</string>
+    <!-- games.lyrics.open_note: クイズ・ゲーム -->
+    <string name="games_lyrics_open_note">曲の歌詞を開いて、出題された行に印を付けます</string>
+    <!-- games.lyrics.pool_note: クイズ・ゲーム -->
+    <string name="games_lyrics_pool_note">歌詞を掲載している曲から出題します</string>
+    <!-- games.lyrics.question_next: 問題文 -->
+    <string name="games_lyrics_question_next">この歌詞の続きは？</string>
+    <!-- games.lyrics.question_title: 問題文 -->
+    <string name="games_lyrics_question_title">この一節はどの曲？</string>
+    <!-- games.lyrics.sign_in_note: ログインしていないときの説明 -->
+    <string name="games_lyrics_sign_in_note">ログインすると、歌詞クイズで遊べます。</string>
+    <!-- games.lyrics.title: ゲーム名 -->
+    <string name="games_lyrics_title">歌詞クイズ</string>
+    <!-- games.mode.choice4: 遊び方・選び方の札 -->
+    <string name="games_mode_choice4">4択</string>
+    <!-- games.mode.hard: 選び方の札 (4択 の難しい方) -->
+    <string name="games_mode_hard">ハード</string>
+    <!-- games.result.again: 同じ設定でもう 1 回遊ぶボタン -->
+    <string name="games_result_again">もう一度</string>
+    <!-- games.result.correct: 正解した数 / 全体の数 -->
+    <string name="games_result_correct">%1$s / %2$s 正解</string>
+    <!-- games.result.correct_streak: 正解した数 / 問題数・連続正解の最長 -->
+    <plurals name="games_result_correct_streak">
+        <item quantity="other">%1$s / %2$s 正解 · 最大 %3$,d 連続</item>
+    </plurals>
+    <!-- games.result.lit: 正解した数だけペンライトが点く -->
+    <plurals name="games_result_lit">
+        <item quantity="other">%1$,d 本点灯</item>
+    </plurals>
+    <!-- games.result.lit.a11y: クイズ・ゲーム -->
+    <plurals name="games_result_lit_a11y">
+        <item quantity="other">%1$d問中%2$,d問正解</item>
+    </plurals>
+    <!-- games.result.new_best: 判子 -->
+    <string name="games_result_new_best">自己ベスト更新</string>
+    <!-- games.result.picked: 間違えて選んだもの -->
+    <string name="games_result_picked">あなた: %1$s</string>
+    <!-- games.result.review: 間違えた問題の一覧の見出し -->
+    <string name="games_result_review">見直す</string>
+    <!-- games.result.setlist: 各問の正誤をペンライトで並べた欄 -->
+    <string name="games_result_setlist">今回のセトリ</string>
+    <!-- games.result.title: title はゲーム名 -->
+    <plurals name="games_result_title">
+        <item quantity="other">%1$s · 全%2$,d問</item>
+    </plurals>
+    <!-- games.result.to_list: ゲーム一覧に戻るボタン -->
+    <string name="games_result_to_list">一覧へ</string>
+    <!-- games.setlist.after: セトリの隠れている分 -->
+    <plurals name="games_setlist_after">
+        <item quantity="other">後に %1$,d 曲</item>
+    </plurals>
+    <!-- games.setlist.before: セトリの隠れている分 -->
+    <plurals name="games_setlist_before">
+        <item quantity="other">前に %1$,d 曲</item>
+    </plurals>
+    <!-- games.setlist.blank.a11y: 答えの入る行の読み上げ -->
+    <string name="games_setlist_blank_a11y">空欄</string>
+    <!-- games.setlist.blurb: ゲーム一覧の説明 -->
+    <string name="games_setlist_blurb">セトリの空欄に入る曲を当てる</string>
+    <!-- games.setlist.empty: クイズ・ゲーム -->
+    <string name="games_setlist_empty">出題できる公演がありません</string>
+    <!-- games.setlist.hint_fifty_open: 2択のヒントを開いた後の表示 -->
+    <string name="games_setlist_hint_fifty_open">2曲に</string>
+    <!-- games.setlist.hint_performers_open: ヒントを開いた後の表示 -->
+    <plurals name="games_setlist_hint_performers_open">
+        <item quantity="other">%1$,d人</item>
+    </plurals>
+    <!-- games.setlist.hint_wider: ヒントの名前 -->
+    <string name="games_setlist_hint_wider">前後をもっと見る</string>
+    <!-- games.setlist.hint_wider_open: ヒントを開いた後の表示 -->
+    <plurals name="games_setlist_hint_wider_open">
+        <item quantity="other">全%1$,d曲</item>
+    </plurals>
+    <!-- games.setlist.lead: クイズ・ゲーム -->
+    <string name="games_setlist_lead">公演のセトリの空欄に入る曲を 4 択で当てよう</string>
+    <!-- games.setlist.need_more: クイズ・ゲーム -->
+    <string name="games_setlist_need_more">このブランドには出題できる公演がありません。ブランドの選択を増やしてください。</string>
+    <!-- games.setlist.performers: クイズ・ゲーム -->
+    <string name="games_setlist_performers">歌唱メンバー</string>
+    <!-- games.setlist.pool_note: クイズ・ゲーム -->
+    <string name="games_setlist_pool_note">セトリが 6 曲以上ある公演から出します</string>
+    <!-- games.setlist.question: 問題文 -->
+    <string name="games_setlist_question">空欄に入る曲は？</string>
+    <!-- games.setlist.title: ゲーム名 -->
+    <string name="games_setlist_title">セトリ当て</string>
+    <!-- games.setup.answer_style: 答えの選び方を選ぶ札の見出し -->
+    <string name="games_setup_answer_style">選び方</string>
+    <!-- games.setup.brands: 見出し -->
+    <string name="games_setup_brands">出題ブランド</string>
+    <!-- games.setup.brands_footer: クイズ・ゲーム -->
+    <string name="games_setup_brands_footer">複数選択可 · 空=全ブランド対象</string>
+    <!-- games.setup.brands_note: クイズ・ゲーム -->
+    <string name="games_setup_brands_note">未選択なら全ブランドから出題</string>
+    <!-- games.setup.brands_reset: ブランドの選択を消すボタン -->
+    <string name="games_setup_brands_reset">全てに戻す</string>
+    <!-- games.setup.counting: クイズ・ゲーム -->
+    <string name="games_setup_counting">候補を計算中…</string>
+    <!-- games.setup.format: 見出し -->
+    <string name="games_setup_format">出題形式</string>
+    <!-- games.setup.how_to_play: 遊び方を選ぶ札の見出し -->
+    <string name="games_setup_how_to_play">遊び方</string>
+    <!-- games.setup.level: クイズ・ゲーム -->
+    <string name="games_setup_level">難易度</string>
+    <!-- games.setup.pool: 出題できる件数の見出し -->
+    <string name="games_setup_pool">出題候補</string>
+    <!-- games.setup.question_count: クイズ・ゲーム -->
+    <string name="games_setup_question_count">問題数</string>
+    <!-- games.setup.questions: 問題数の札 -->
+    <plurals name="games_setup_questions">
+        <item quantity="other">%1$,d問</item>
+    </plurals>
+    <!-- games.setup.start: ゲームを始めるボタン -->
+    <string name="games_setup_start">スタート</string>
+    <!-- games.setup.start_count: 始めるボタン -->
+    <plurals name="games_setup_start_count">
+        <item quantity="other">はじめる（全%1$,d問）</item>
+    </plurals>
+    <!-- games.share.app_name: シェア画像の下のアプリ名 -->
+    <string name="games_share_app_name">アイドルライブDB</string>
+    <!-- games.share.google_play: シェア画像の下の宣伝 -->
+    <string name="games_share_google_play">Google Play で配信中</string>
+    <!-- games.share.image.a11y: シェアのボタンの読み上げ -->
+    <string name="games_share_image_a11y">結果を画像でシェア</string>
+    <!-- games.share.lit: シェア画像。正解した数だけペンライトが点く -->
+    <plurals name="games_share_lit">
+        <item quantity="other">今回のセトリ %1$,d 本点灯</item>
+    </plurals>
+    <!-- games.share.more: シェア画像に載せきれない問題の数 -->
+    <plurals name="games_share_more">
+        <item quantity="other">ほか %1$,d 問</item>
+    </plurals>
+    <!-- games.solo.blurb: ゲーム一覧の説明 -->
+    <string name="games_solo_blurb">曲名から歌っているアイドルを</string>
+    <!-- games.solo.empty: クイズ・ゲーム -->
+    <string name="games_solo_empty">出題できるソロ曲が不足しています</string>
+    <!-- games.solo.hint_artwork: ヒントの名前 -->
+    <string name="games_solo_hint_artwork">ジャケット</string>
+    <!-- games.solo.hint_brand: ヒントの名前 -->
+    <string name="games_solo_hint_brand">ブランド</string>
+    <!-- games.solo.hint_cd: ヒントの名前 -->
+    <string name="games_solo_hint_cd">収録CD</string>
+    <!-- games.solo.hint_color: ヒントの名前 -->
+    <string name="games_solo_hint_color">イメージカラー</string>
+    <!-- games.solo.hint_preview: ヒントの名前 -->
+    <string name="games_solo_hint_preview">試聴</string>
+    <!-- games.solo.lead: クイズ・ゲーム -->
+    <string name="games_solo_lead">ソロ曲を聴いてその歌手を 4 択で当てよう</string>
+    <!-- games.solo.need_more: クイズ・ゲーム -->
+    <string name="games_solo_need_more">4 択を出すには原唱歌手が最低 4 名必要です。ブランドの選択を増やしてください。</string>
+    <!-- games.solo.pool_note: クイズ・ゲーム -->
+    <string name="games_solo_pool_note">4択の選択肢は歌手数が基準です</string>
+    <!-- games.solo.question: 問題文 -->
+    <string name="games_solo_question">この曲を歌っているのは？</string>
+    <!-- games.solo.title: ゲーム名 -->
+    <string name="games_solo_title">ソロ曲クイズ</string>
+    <!-- games.song.best: 判子 -->
+    <string name="games_song_best">自己ベスト</string>
+    <!-- games.song.blurb: ゲーム一覧の説明 -->
+    <string name="games_song_blurb">曲名で答えて、合っている項目から当てる</string>
+    <!-- games.song.board: 答えた曲の並びの見出し -->
+    <string name="games_song_board">回答の盤面</string>
+    <!-- games.song.brands_footer: クイズ・ゲーム -->
+    <string name="games_song_brands_footer">正解に選ぶ曲のブランド · 答えるときは全曲から選べます</string>
+    <!-- games.song.credit: 元にしたクイズを紹介する欄の見出し -->
+    <string name="games_song_credit">着想元</string>
+    <!-- games.song.credit_note: name は元のクイズの作者の名前 -->
+    <string name="games_song_credit_note">%1$s さんのクイズを参考に作りました</string>
+    <!-- games.song.credit_title: title は元にしたクイズの名前 -->
+    <string name="games_song_credit_title">着想元: %1$s</string>
+    <!-- games.song.earned: もらった点の見出し -->
+    <string name="games_song_earned">獲得</string>
+    <!-- games.song.empty: クイズ・ゲーム -->
+    <string name="games_song_empty">出題できる曲がありません</string>
+    <!-- games.song.field: 入力欄の薄い文字 -->
+    <string name="games_song_field">曲名を入力 (ひらがなでも)</string>
+    <!-- games.song.give_up.a11y: クイズ・ゲーム -->
+    <string name="games_song_give_up_a11y">降参する</string>
+    <!-- games.song.give_up_hold: クイズ・ゲーム -->
+    <string name="games_song_give_up_hold">長押しで降参</string>
+    <!-- games.song.guesses: 答えた曲数の見出し -->
+    <string name="games_song_guesses">回答</string>
+    <!-- games.song.lead: クイズ・ゲーム -->
+    <string name="games_song_lead">曲名で答えると、正解と合っている項目が点灯します。ブランド・歌唱・初出年・作曲・作詞から当てよう</string>
+    <!-- games.song.mode_standard: 遊び方 -->
+    <string name="games_song_mode_standard">10回まで</string>
+    <!-- games.song.mode_standard_note: クイズ・ゲーム -->
+    <string name="games_song_mode_standard_note">10回のうちに当てる</string>
+    <!-- games.song.mode_timed: 遊び方 -->
+    <string name="games_song_mode_timed">30秒</string>
+    <!-- games.song.mode_timed_note: クイズ・ゲーム -->
+    <string name="games_song_mode_timed_note">1回30秒。切れたら適当な曲で答える</string>
+    <!-- games.song.mode_unlimited: 遊び方 -->
+    <string name="games_song_mode_unlimited">回数なし</string>
+    <!-- games.song.mode_unlimited_note: クイズ・ゲーム -->
+    <string name="games_song_mode_unlimited_note">当たるまで何回でも</string>
+    <!-- games.song.need_more: クイズ・ゲーム -->
+    <string name="games_song_need_more">このブランドには出題できる曲がありません。ブランドの選択を増やしてください。</string>
+    <!-- games.song.new_game: クイズ・ゲーム -->
+    <string name="games_song_new_game">新しい問題</string>
+    <!-- games.song.open_detail: クイズ・ゲーム -->
+    <string name="games_song_open_detail">曲の詳細を見る</string>
+    <!-- games.song.pool_note: クイズ・ゲーム -->
+    <string name="games_song_pool_note">カバー・リミックスは出しません</string>
+    <!-- games.song.reveal: クイズ・ゲーム -->
+    <string name="games_song_reveal">正解は…</string>
+    <!-- games.song.solved_at: 何曲答えて当たったか -->
+    <plurals name="games_song_solved_at">
+        <item quantity="other">%1$,d 曲目で正解</item>
+    </plurals>
+    <!-- games.song.title: ゲーム名 -->
+    <string name="games_song_title">曲当て</string>
+    <!-- games.stage.answered: クイズ・ゲーム -->
+    <plurals name="games_stage_answered">
+        <item quantity="other">全 %1$d 問中 %2$,d 問 回答済み</item>
+    </plurals>
+    <!-- games.stage.next: 次へ進むボタン -->
+    <string name="games_stage_next">次の問題へ</string>
+    <!-- games.stage.position.a11y: title はゲーム名。number は何問目か -->
+    <plurals name="games_stage_position_a11y">
+        <item quantity="other">%1$s 第%2$d問 全%3$,d問</item>
+    </plurals>
+    <!-- games.stage.quit.a11y: × ボタンの読み上げ -->
+    <string name="games_stage_quit_a11y">クイズを終了</string>
+    <!-- games.stage.score: 見出し -->
+    <string name="games_stage_score">スコア</string>
+    <!-- games.stage.score.a11y: 右上の点の読み上げ -->
+    <plurals name="games_stage_score_a11y">
+        <item quantity="other">スコア %1$,d</item>
+    </plurals>
+    <!-- games.stage.see_result: 最後の問題のあとのボタン -->
+    <string name="games_stage_see_result">結果を見る</string>
+    <!-- games.stage.streak: クイズ・ゲーム -->
+    <plurals name="games_stage_streak">
+        <item quantity="other">%1$,d 連続正解中</item>
+    </plurals>
+    <!-- games.stage.streak_broken: クイズ・ゲーム -->
+    <plurals name="games_stage_streak_broken">
+        <item quantity="other">連続正解 %1$,d でストップ</item>
+    </plurals>
+    <!-- games.stage.streak_label: 見出し -->
+    <string name="games_stage_streak_label">連続正解</string>
+    <!-- games.unit.names: 数の横に付く単位 -->
+    <string name="games_unit_names">名</string>
+    <!-- games.unit.shows: 数の横に付く単位 -->
+    <string name="games_unit_shows">公演</string>
+    <!-- games.unit.singers: 数の横に付く単位 (曲数と並んで「37曲 / 12歌手」) -->
+    <string name="games_unit_singers">歌手</string>
+    <!-- games.unit.songs: 数の横に付く単位 -->
+    <string name="games_unit_songs">曲</string>
+    <!-- games.unit.times: 数の横に付く単位 -->
+    <string name="games_unit_times">回</string>
+    <!-- games.verdict.answer: 下に答えが出る見出し -->
+    <string name="games_verdict_answer">正解は</string>
+    <!-- games.verdict.correct: 答えた直後の大きな文字 -->
+    <string name="games_verdict_correct">正解！</string>
+    <!-- games.verdict.correct.a11y: name は答え -->
+    <string name="games_verdict_correct_a11y">正解。%1$s</string>
+    <!-- games.verdict.correct_points.a11y: name は答え -->
+    <plurals name="games_verdict_correct_points_a11y">
+        <item quantity="other">正解。%1$s。%2$,d点</item>
+    </plurals>
+    <!-- games.verdict.review_later: クイズ・ゲーム -->
+    <string name="games_verdict_review_later">この問題は結果画面から見直せます</string>
+    <!-- games.verdict.streak_restart: クイズ・ゲーム -->
+    <string name="games_verdict_streak_restart">次に正解すると連続記録がまた始まります</string>
+    <!-- games.verdict.wrong: 答えた直後の大きな文字 -->
+    <string name="games_verdict_wrong">不正解</string>
+    <!-- games.verdict.wrong.a11y: name は答え -->
+    <string name="games_verdict_wrong_a11y">不正解。正解は%1$s</string>
+    <!-- games.verdict.your_answer: クイズ・ゲーム -->
+    <string name="games_verdict_your_answer">あなたの回答</string>
+</resources>

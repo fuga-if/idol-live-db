@@ -76,7 +76,7 @@
 
 - **INV-1** `web/src/**/*.ts|astro` に「どのレコードを出すか / どう並べるか / どう畳むか / どんな色にするか」を決める式が 1 つも無い。TS がやってよいのは *JSON のフィールドを HTML の要素に置く* ことだけ。
 - **INV-2** `web-export` bin にもビジネスルールを書かない。bin がやってよいのは (a) domain 関数を呼ぶ / (b) 返り値を serde 構造体に詰め替える / (c) 文字列整形 (hex 化・URL セグメント化) の 3 つだけ。判断が要るものは domain に `pub fn` を足してから呼ぶ。
-- **INV-3** 新しい `#[uniffi::export]` を追加しない (`imas-core/tests/ffi_surface.rs` の一覧は不変)。
+- **INV-3** Web のために新しい `#[uniffi::export]` を追加しない。
 - **INV-4** `imas-core/Cargo.toml` の rusqlite の `target cfg` 2 ブロック (Apple = system / それ以外 = bundled) は 1 文字も触らない。
 - **INV-5** `imas-live-api/`, `ImasLiveDB/`, `ImasLiveDB-Android/` のファイルを変更しない (`imas-text-fold/**` を CI の `paths` に加える 3 ワークフローの 1 行だけが例外)。
   - **例外 (2026-12):** ノートとお題のために `imas-live-api/` の Web 向けの口 (`WebReader` で読める道 `WEB_READABLE` と、それが読む読み取り専用の口) を足すこと。アプリが使う口の形は変えない。
@@ -431,6 +431,7 @@ D1 (コミュニティ表) のすべてに反映済み (経緯は git 履歴 `22
 - **合同曲は参加ブランド全部の一覧に出す** (2026-09-07): VOY@GER・なんどでも笑おう・POPLINKS TUNE!!!!!
   のようなシリーズ横断の曲は `songs.joint_brand_ids` (カンマ区切り、events と同じ形) と
   `songs.is_collab` を持ち、`Song::belongs_to_brand` が `brand_id` と合わせて見る。
+  シリーズ全体の合同曲は主ブランドを持たない (`brand_id = 'joint'`、`snapshot::JOINT_BRAND_ID`)。色はニュートラルで、参加ブランドは 765AS も含めて `joint_brand_ids` に書く。
   行と曲ページには「合同曲」の札 (`content::SONG_COLLAB_LABEL`)、曲ページには参加ブランドの札。
   **原唱者のブランドが割れていても合同とは限らない** — ML の曲に 765AS の面々が居るのも、
   876 の曲に秋月涼が居るのも在籍の重なりで、合同ではない (機械的に導くと取り違える)。

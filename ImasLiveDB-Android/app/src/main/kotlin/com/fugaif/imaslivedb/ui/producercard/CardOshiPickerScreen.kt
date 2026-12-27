@@ -29,6 +29,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.fugaif.imaslivedb.data.model.Idol
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
@@ -95,9 +97,9 @@ fun CardOshiPickerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("名刺に載せる担当") },
+                title = { Text(L10n.ProducerCard.oshiPickerTitle.text()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.text()) }
                 }
             )
         }
@@ -107,8 +109,8 @@ fun CardOshiPickerScreen(
                 ImasCard {
                     ImasEmptyState(
                         icon = Icons.Filled.FavoriteBorder,
-                        title = "担当がいません",
-                        message = "アイドル詳細で「担当」を付けると、ここから名刺に載せる担当を選べます。"
+                        title = L10n.ProducerCard.oshiEmptyTitle.text(),
+                        message = L10n.ProducerCard.oshiEmptyMessage.text()
                     )
                 }
             }
@@ -126,19 +128,19 @@ fun CardOshiPickerScreen(
                     sectionKey = "picked",
                     items = pickedRows,
                     key = { it?.idolId ?: "#reset" },
-                    title = "名刺に載せる担当",
-                    count = "${picks.picked.size}人",
-                    footer = if (picks.chosenByHand) "載せる順に並びます。矢印で並べ替え、左に引くと外します (1 人は残します)。"
-                    else "まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。"
+                    title = L10n.ProducerCard.oshiPickerTitle.text(),
+                    count = L10n.ProducerCard.oshiAppCount(count = picks.picked.size).text(),
+                    footer = if (picks.chosenByHand) L10n.ProducerCard.oshiFooterPickedAndroid.text()
+                    else L10n.ProducerCard.oshiFooterAuto.text()
                 ) { entry ->
                     if (entry == null) {
-                        ImasNavRow(title = "おまかせに戻す", icon = Icons.AutoMirrored.Filled.Undo, showsChevron = false) { reset() }
+                        ImasNavRow(title = L10n.ProducerCard.oshiResetAuto.text(), icon = Icons.AutoMirrored.Filled.Undo, showsChevron = false) { reset() }
                         return@imasListSectionItems
                     }
                     val index = picks.picked.indexOfFirst { it.idolId == entry.idolId }
                     val idol = idols[entry.idolId] ?: return@imasListSectionItems
                     val trailing = if (picks.single) emptyList()
-                    else listOf(ImasSwipeAction(ImasSwipeKind.DELETE, "外す") { toggle(entry.idolId) })
+                    else listOf(ImasSwipeAction(ImasSwipeKind.DELETE, L10n.ProducerCard.actionRemove.text()) { toggle(entry.idolId) })
                     ImasSwipe(background = DS.surface, trailing = trailing) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             ImasIdolRow(
@@ -152,10 +154,10 @@ fun CardOshiPickerScreen(
                                 set(producerCardOshiNormalize(ids, oshi))
                             }
                             IconButton(onClick = { move(index - 1) }, enabled = index > 0) {
-                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "${idol.name}を上へ")
+                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = L10n.ProducerCard.pickerMoveUpA11y(name = idol.name).text())
                             }
                             IconButton(onClick = { move(index + 1) }, enabled = index < picks.picked.size - 1) {
-                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "${idol.name}を下へ")
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = L10n.ProducerCard.pickerMoveDownA11y(name = idol.name).text())
                             }
                         }
                     }
@@ -164,9 +166,9 @@ fun CardOshiPickerScreen(
                     sectionKey = "oshi",
                     items = picks.oshi,
                     key = { it.idolId },
-                    title = "アプリの担当",
-                    count = "${picks.oshi.size}人",
-                    footer = if (picks.full) "名刺に載せられるのは ${picks.max} 人までです。足すときは先にどれかを外してください。" else null
+                    title = L10n.ProducerCard.oshiAppOshi.text(),
+                    count = L10n.ProducerCard.oshiAppCount(count = picks.oshi.size).text(),
+                    footer = if (picks.full) L10n.ProducerCard.oshiFooterFull(max = picks.max.toInt()).text() else null
                 ) { entry ->
                     val idol = idols[entry.idolId] ?: return@imasListSectionItems
                     val isPicked = entry.idolId in pickedIds

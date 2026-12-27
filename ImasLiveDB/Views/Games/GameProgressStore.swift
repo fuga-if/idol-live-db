@@ -25,13 +25,13 @@ enum GameKind: String, CaseIterable, Codable, Sendable {
     /// 表示名 (リザルト・シェア文言で使う)。
     var displayName: String {
         switch self {
-        case .introDon:       return "イントロドン"
-        case .idolQuiz:       return "アイドル当てクイズ"
-        case .songSingerQuiz: return "ソロ曲クイズ"
-        case .colorMatch:     return "カラーマッチ"
-        case .lyricsQuiz:     return "歌詞クイズ"
-        case .setlistQuiz:    return "セトリ当て"
-        case .songGuess:      return "曲当て"
+        case .introDon:       return String(localized: L10n.Games.introTitle)
+        case .idolQuiz:       return String(localized: L10n.Games.idolTitle)
+        case .songSingerQuiz: return String(localized: L10n.Games.soloTitle)
+        case .colorMatch:     return String(localized: L10n.Games.colorMatchName)
+        case .lyricsQuiz:     return String(localized: L10n.Games.lyricsTitle)
+        case .setlistQuiz:    return String(localized: L10n.Games.setlistTitle)
+        case .songGuess:      return String(localized: L10n.Games.songTitle)
         }
     }
 

@@ -13,7 +13,17 @@
     <string name="units_detail_members_empty_title_android">멤버 정보가 없어요</string>
     <string name="units_detail_members_header">멤버</string>
     <string name="units_detail_not_found_message">유닛을 찾지 못했어요.</string>
+    <string name="units_detail_personal_tags_action_remove">마이 태그 삭제</string>
+    <string name="units_detail_personal_tags_add_a11y">마이 태그 추가</string>
+    <string name="units_detail_personal_tags_caption">나에게만 보여요 (커뮤니티에는 공개되지 않아요)</string>
+    <string name="units_detail_personal_tags_empty">아직 마이 태그가 없어요</string>
+    <string name="units_detail_personal_tags_header">마이 태그</string>
+    <string name="units_detail_personal_tags_placeholder">마이 태그 추가 (예: 들었음)</string>
+    <string name="units_detail_personal_tags_remove_hint">길게 눌러 삭제</string>
     <string name="units_detail_similar_header">태그가 비슷한 유닛</string>
+    <plurals name="units_detail_similar_shared_tags">
+        <item quantity="other">태그 %1$,d개 일치</item>
+    </plurals>
     <string name="units_detail_songs_empty_title">곡이 없어요</string>
     <string name="units_detail_songs_header">곡</string>
     <string name="units_detail_tab_calls">호칭표</string>
@@ -28,4 +38,6 @@
     <string name="units_list_filter_empty_message_android">“%1$s”에 해당하는 유닛이 없어요.</string>
     <string name="units_list_filter_empty_title_android">찾지 못했어요</string>
     <string name="units_list_name_filter_prompt">유닛 이름으로 찾기</string>
+    <string name="units_list_view_mode_grid_a11y">그리드로 보기</string>
+    <string name="units_list_view_mode_list_a11y">목록으로 보기</string>
 </resources>

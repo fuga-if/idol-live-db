@@ -35,19 +35,19 @@ struct ProducerCardImageView: View {
                     ImasCard {
                         ImasEmptyState(
                             systemImage: "person.text.rectangle",
-                            title: "まだ P名刺がありません",
-                            message: "P名刺を作ると、名前・写真・好きな曲と参加の記録から画像ができます。"
+                            title: String(localized: L10n.ProducerCard.mineEmptyTitle),
+                            message: String(localized: L10n.ProducerCard.imageEmptyMessage)
                         )
                     }
                 }
             }
         }
-        .navigationTitle("SNS に貼る画像")
+        .navigationTitle(String(localized: L10n.ProducerCard.imageTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let card {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ImasToolbarButton(systemImage: "square.and.arrow.up", label: "画像を書き出す") {
+                    ImasToolbarButton(systemImage: "square.and.arrow.up", label: String(localized: L10n.ProducerCard.imageExport)) {
                         export(card.profile)
                     }
                 }
@@ -70,8 +70,8 @@ struct ProducerCardImageView: View {
         .onReceive(NotificationCenter.default.publisher(for: .brandRolesChanged)) { _ in
             materials.record.brandRolesJson = BrandRoleStore.json
         }
-        .imasErrorAlert("保存できませんでした", message: $saveError)
-        .imasErrorAlert("画像を書き出せませんでした", message: $exportError)
+        .imasErrorAlert(String(localized: L10n.ProducerCard.imageSaveFailed), message: $saveError)
+        .imasErrorAlert(String(localized: L10n.ProducerCard.imageExportFailed), message: $exportError)
         .task {
             guard !loaded else { return }
             await load()
@@ -91,7 +91,7 @@ struct ProducerCardImageView: View {
         let layout = profileSheetLayout(sheet: sheet, record: materials.record)
         let groups = profileAutoFieldGroups(sheet: sheet, record: materials.record)
         return List {
-            ImasListSection("大きさ") {
+            ImasListSection(String(localized: L10n.ProducerCard.imageSize)) {
                 ImasSegmented(options: sizes.map(\.size), selection: sizeBinding) { size in
                     sizes.first { $0.size == size }.map { "\($0.label) \($0.caption)" } ?? ""
                 }
@@ -99,7 +99,7 @@ struct ProducerCardImageView: View {
             ForEach(Array(groups.enumerated()), id: \.element.title) { i, group in
                 ImasListSection(group.title,
                                 footer: i == groups.count - 1
-                                    ? "記録の無いものは並びません。名前・P歴・写真・ひとこと・リンク・自分の QR は P名刺の編集で、担当ブランドは設定で直せます。"
+                                    ? String(localized: L10n.ProducerCard.imageFooter)
                                     : nil) {
                     ForEach(group.rows, id: \.key) { row in
                         ImasToggleRow(title: row.label, subtitle: subtitle(row),
@@ -111,7 +111,7 @@ struct ProducerCardImageView: View {
                 }
             }
             Section {
-                ImasButton(title: "画像を書き出す", systemImage: "square.and.arrow.up", role: .primary, size: .large) {
+                ImasButton(title: String(localized: L10n.ProducerCard.imageExport), systemImage: "square.and.arrow.up", role: .primary, size: .large) {
                     export(sheet)
                 }
             }
@@ -124,7 +124,7 @@ struct ProducerCardImageView: View {
                 ProfileSheetCard(layout: layout, materials: materials)
             }
             .accessibilityElement()
-            .accessibilityLabel("\(layout.title)の見本")
+            .accessibilityLabel(String(localized: L10n.ProducerCard.imagePreviewA11y(title: layout.title)))
         }
     }
 
@@ -140,7 +140,7 @@ struct ProducerCardImageView: View {
                     update(next)
                 }
             } label: {
-                ImasNavRow(title: "載せる曲を選ぶ", systemImage: "music.note.list", iconTone: .neutral,
+                ImasNavRow(title: String(localized: L10n.ProducerCard.songsPick), systemImage: "music.note.list", iconTone: .neutral,
                            showsChevron: false)
             }
         case .memories:
@@ -152,14 +152,14 @@ struct ProducerCardImageView: View {
                     update(current)
                 }
             } label: {
-                ImasNavRow(title: "載せる公演を選ぶ", systemImage: "ticket", iconTone: .neutral,
+                ImasNavRow(title: String(localized: L10n.ProducerCard.imagePickShows), systemImage: "ticket", iconTone: .neutral,
                            showsChevron: false)
             }
         case .units:
             Button {
                 showingUnitPicker = true
             } label: {
-                ImasNavRow(title: "載せるユニットを選ぶ (\(profileUnitsMax()) つまで)", systemImage: "person.3",
+                ImasNavRow(title: String(localized: L10n.ProducerCard.imagePickUnits(max: Int(profileUnitsMax()))), systemImage: "person.3",
                            iconTone: .neutral, showsChevron: false)
             }
             .buttonStyle(.plain)
@@ -171,8 +171,8 @@ struct ProducerCardImageView: View {
     /// 行の副題: 中身の出どころ (P名刺・設定) と今の値。
     private func subtitle(_ row: ProfileAutoFieldRow) -> String? {
         let from: String? = switch row.field {
-        case .brands: "設定の担当ブランドから"
-        default: row.fromCard ? "P名刺から" : nil
+        case .brands: String(localized: L10n.ProducerCard.imageFromSettings)
+        default: row.fromCard ? String(localized: L10n.ProducerCard.imageFromCard) : nil
         }
         let parts = [from, row.value.isEmpty ? nil : row.value].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -192,7 +192,7 @@ struct ProducerCardImageView: View {
     private func export(_ sheet: ProfileSheet) {
         let layout = profileSheetLayout(sheet: sheet, record: materials.record)
         guard let image = ProfileSheetAssembler.render(layout: layout, materials: materials) else {
-            exportError = "もう一度試すか、アプリを再起動してください。"
+            exportError = String(localized: L10n.ProducerCard.imageRetryHint)
             return
         }
         AppAnalytics.tap("producer_card_image.export")

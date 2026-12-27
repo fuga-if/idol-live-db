@@ -12,6 +12,7 @@
 use chrono::NaiveDate;
 
 use crate::domain::date_display::range_with_weekday;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_grouping::is_upcoming_on;
 use crate::domain::snapshot::Snapshot;
 
@@ -71,10 +72,10 @@ pub fn attendance_status(
 fn status(state: AttendanceState, days_until: Option<u32>) -> AttendanceStatusRecord {
     let label = match (state, days_until) {
         (AttendanceState::None, _) => String::new(),
-        (AttendanceState::Attended, _) => "参加済み".to_string(),
-        (AttendanceState::Planned, Some(0)) => "参加予定・今日".to_string(),
-        (AttendanceState::Planned, Some(d)) => format!("参加予定・あと{d}日"),
-        (AttendanceState::Planned, None) => "参加予定".to_string(),
+        (AttendanceState::Attended, _) => tr("参加済み").to_string(),
+        (AttendanceState::Planned, Some(0)) => tr("参加予定・今日").to_string(),
+        (AttendanceState::Planned, Some(d)) => trf("参加予定・あと{d}日", &[("d", &d)]),
+        (AttendanceState::Planned, None) => tr("参加予定").to_string(),
     };
     AttendanceStatusRecord { state, days_until, label }
 }

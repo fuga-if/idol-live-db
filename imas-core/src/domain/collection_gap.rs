@@ -43,6 +43,7 @@ use std::collections::HashSet;
 
 
 use crate::domain::attendance::{attendance_sql_condition, attendance_types, LOCAL_ATTENDANCE};
+use crate::domain::display_language::{tr, trf};
 
 /// 回収の対象になる催し (`events.kind`)。歌枠・配信番組・ラジオ・リリイベは入らない。
 pub const REAL_LIVE_KINDS: [&str; 2] = ["live", "festival"];
@@ -185,9 +186,9 @@ pub struct CollectionGap {
 /// (`crate::domain::screen_composition::setlist_row_note_groups`)。
 pub fn collection_ordinal_label(ordinal: u32) -> String {
     if ordinal <= 1 {
-        "初回収".to_string()
+        tr("初回収").to_string()
     } else {
-        format!("{ordinal} 回目")
+        trf("{ordinal} 回目", &[("ordinal", &ordinal)])
     }
 }
 
@@ -311,15 +312,15 @@ pub fn show_collection_summary(
         }
     }
     let label = if attended {
-        let mut text = format!("この公演で {collected} 曲回収");
         if first > 0 {
-            text.push_str(&format!("・初回収 {first} 曲"));
+            trf("この公演で {collected} 曲回収・初回収 {first} 曲", &[("collected", &collected), ("first", &first)])
+        } else {
+            trf("この公演で {collected} 曲回収", &[("collected", &collected)])
         }
-        text
     } else if uncollected > 0 {
-        format!("このセトリに未回収 {uncollected} 曲")
+        trf("このセトリに未回収 {uncollected} 曲", &[("uncollected", &uncollected)])
     } else {
-        "このセトリは全曲回収済み".to_string()
+        tr("このセトリは全曲回収済み").to_string()
     };
     Some(ShowCollectionRecord {
         attended,

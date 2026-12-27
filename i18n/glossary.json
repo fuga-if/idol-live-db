@@ -1,882 +1,1408 @@
 {
   "note": "check は、項目の ja の原文に用語の ja の語があるのに、その項目に訳のある言語 (ko・en・zh-Hans …) の値にその言語の語が無いとき警告する (失敗はしない)。候補が複数あるときは配列で書き、どれか 1 つがあればよい。英字は大文字小文字を区別せず、語の頭から探す (call の中の all は数えない。語尾の s・ed などは問わない)。keep: true の語は訳さない (訳に ja の語がそのまま残っているかを見る)。style は言語ごとの文体の決まり。i18n/TRANSLATION.md はこのファイルと config.json から generate が作る",
-  "status": "ko は草案。アプリ名 (아이돌 라이브 DB) と 学マス (학마스) だけオーナーが 2026-12-25 に確定。ほかの語と style は確認待ち",
+  "status": "ko は草案。アプリ名 (아이돌 라이브 DB) と 学マス (학마스) だけオーナーが 2026-12-25 に確定。ほかの語と style は、公開後に韓国語の利用者の声で直していく (オーナーが 2026-12-25 に決定)",
   "style": {
-    "ko": "案内文・説明文・エラーは해요체 (예: 다음 라이브까지 남은 날을 보여 줘요 / 불러오지 못했어요 / 다시 시도해 주세요)。確認の問いは「~할까요?」。ボタン・見出し・タブ・メニューは名詞形か動詞の短い形 (저장, 다시 시도, 모두 보기, 담당 고르기)。「〜に失敗しました」は「~하지 못했어요」、「〜がありません」は「~이/가 없어요」。記号: 「」→ “ ”、・(並列) → ·、全角括弧 （） → 半角 ( ) (前に空白)、〜 (範囲) → ~、！？ → ! ?。日付: {month}월 {day}일 / {year}년 {month}월 {day}일 / 曜日は (목)。「あと{n}日」→「{n}일 남음」、「今日」→「오늘」、「N分前」→「N분 전」。助数詞: 曲→곡、人・名→명、件→건、回→회、個→개、組 (ユニットの数) →팀、公演 (数) → 공연 N회。固有名詞 (アイドル名・曲名・CD 名・ブランドの正式名・会社名) は訳さない。さん付けは落とす。"
+    "en": "ボタン・見出し・タブ・メニューは Sentence case の短い形 (Save, Try again, Pick your idol)。命令形は動詞で始める。文の終わりのピリオドは、2 文以上の説明と案内文だけに付ける。短縮形 (Couldn't, You're) を使い、くだけすぎない。「〜に失敗しました」は Couldn't …、「〜がありません」は No … yet か No …。確認の問いは動詞で聞く (Delete this record?)。Please・successfully・seamless などの飾りの語と、感嘆符は使わない (原文にある掛け声は除く)。ライブ = concert、公演 = show、セットリスト = setlist、担当 = my idol (文脈で your idol)、プロデューサー (利用者) = Producer。日付は {month}/{day} の順のまま数字で書くか、穴の並びを変えずに書く。「あと{n}日」→ {n} days left、「N分前」→ N min ago。「」→ “ ”、・(並列) → カンマか ·、（）→ 半角の ( ) と前に空白、〜 (範囲) → –。",
+    "ko": "案内文・説明文・エラーは해요체 (예: 다음 라이브까지 남은 날을 보여 줘요 / 불러오지 못했어요 / 다시 시도해 주세요)。確認の問いは「~할까요?」。ボタン・見出し・タブ・メニューは名詞形か動詞の短い形 (저장, 다시 시도, 모두 보기, 담당 고르기)。「〜に失敗しました」は「~하지 못했어요」、「〜がありません」は「~이/가 없어요」。記号: 「」→ “ ”、・(並列) → ·、全角括弧 （） → 半角 ( ) (前に空白)、〜 (範囲) → ~、！？ → ! ?。日付: {month}월 {day}일 / {year}년 {month}월 {day}일 / 曜日は (목)。「あと{n}日」→「{n}일 남음」、「今日」→「오늘」、「N分前」→「N분 전」。助数詞: 曲→곡、人・名→명、件→건、回→회、個→개、組 (ユニットの数) →팀、公演 (数) → 공연 N회。固有名詞 (アイドル名・曲名・CD 名・ブランドの正式名・会社名) は訳さない。さん付けは落とす。",
+    "zh-Hans": "案内文は口語に近い短い文にし、您 ではなく 你 を使う。ボタン・見出し・タブ・メニューは 2〜4 字の動詞か名詞 (保存、重试、查看全部、选择担当)。「〜に失敗しました」→ 未能…、「〜がありません」→ 没有… か 暂无…。確認の問いは「要…吗？」。担当・应援・巡演 など、中国語圏のファンが使う語はそのまま使う。ライブ = 演唱会 (画面が狭い所は Live)、公演 = 场次、セットリスト = 歌单、楽曲 = 歌曲、プロデューサー (利用者) = 制作人。日本の漢字の字形を残さず簡体字にする (桜 → 樱)。記号: 「」→ “ ”、・(並列) → 、か ·、括弧と読点は全角、〜 (範囲) → –。「あと{n}日」→ 还有{n}天、「N分前」→ N分钟前。数と助数詞の間は空けない。"
   },
   "terms": [
     {
+      "en": [
+        "my idol",
+        "your idol"
+      ],
       "ja": "担当",
       "ko": "담당",
-      "note": "推しのアイドル (ファンの用語)。en は my idol (文脈で your idol)。英語圏のファンの tantou は UI では使わない。zh-Hans は中国のファンもそのまま 担当 と言う。推し とは別の語"
+      "note": "推しのアイドル (ファンの用語)。en は my idol (文脈で your idol)。英語圏のファンの tantou は UI では使わない。zh-Hans は中国のファンもそのまま 担当 と言う。推し とは別の語",
+      "zh-Hans": "担当"
     },
     {
+      "en": "concert",
       "ja": "ライブ",
-      "ko": "라이브"
+      "ko": "라이브",
+      "zh-Hans": [
+        "演唱会",
+        "Live"
+      ]
     },
     {
+      "en": "song",
       "ja": "楽曲",
-      "ko": "곡"
+      "ko": "곡",
+      "zh-Hans": "歌曲"
     },
     {
+      "en": "idol",
       "ja": "アイドル",
-      "ko": "아이돌"
+      "ko": "아이돌",
+      "zh-Hans": "偶像"
     },
     {
+      "en": "unit",
       "ja": "ユニット",
-      "ko": "유닛"
+      "ko": "유닛",
+      "zh-Hans": "组合"
     },
     {
+      "en": "Produce",
       "ja": "プロデュース",
       "ko": "프로듀스",
-      "note": "タブ名 (カレンダー・年表・収支などの入口)。en は Produce、zh-Hans は 制作 (プロデューサー = 制作人 に合わせる)"
+      "note": "タブ名 (カレンダー・年表・収支などの入口)。en は Produce、zh-Hans は 制作 (プロデューサー = 制作人 に合わせる)",
+      "zh-Hans": "制作"
     },
     {
+      "en": "Producer",
       "ja": "プロデューサー",
-      "ko": "프로듀서"
+      "ko": "프로듀서",
+      "zh-Hans": "制作人"
     },
     {
+      "en": "schedule",
       "ja": "スケジュール",
-      "ko": "스케줄"
+      "ko": "스케줄",
+      "zh-Hans": "日程"
     },
     {
+      "en": "setlist",
       "ja": "セトリ",
       "ko": "세트리스트",
-      "note": "セットリストの略。ko・en・zh-Hans は略さない形 (セットリスト と同じ語) にする。zh-Hans の 歌单 はプレイリストとも読める。プレイリスト (播放列表) と並ぶ文脈では setlist / 演出歌单 で区別"
+      "note": "セットリストの略。ko・en・zh-Hans は略さない形 (セットリスト と同じ語) にする。zh-Hans の 歌单 はプレイリストとも読める。プレイリスト (播放列表) と並ぶ文脈では setlist / 演出歌单 で区別",
+      "zh-Hans": "歌单"
     },
     {
+      "en": "setlist",
       "ja": "セットリスト",
       "ko": "세트리스트",
-      "note": "zh-Hans の 歌单 はプレイリストとも読める。プレイリスト (播放列表) と並ぶ文脈では setlist / 演出歌单 で区別"
+      "note": "zh-Hans の 歌单 はプレイリストとも読める。プレイリスト (播放列表) と並ぶ文脈では setlist / 演出歌单 で区別",
+      "zh-Hans": [
+        "歌单",
+        "setlist"
+      ]
     },
     {
+      "en": "playlist",
       "ja": "プレイリスト",
       "ko": "플레이리스트",
-      "note": "Apple Music のプレイリスト。zh-Hans は Apple の用語 播放列表。歌单 は音楽アプリでは playlist の意味なので使わない"
+      "note": "Apple Music のプレイリスト。zh-Hans は Apple の用語 播放列表。歌单 は音楽アプリでは playlist の意味なので使わない",
+      "zh-Hans": "播放列表"
     },
     {
+      "en": "show",
       "ja": "公演",
-      "ko": "공연"
+      "ko": "공연",
+      "zh-Hans": "场次"
     },
     {
+      "en": "favorite",
       "ja": "お気に入り",
       "ko": "즐겨찾기",
-      "note": "アプリのお気に入り機能。「好きな」の意味の「お気に入りの」は機能名ではないので、機能名の語にしない。ko: お気に入り済 → 즐겨찾기됨 (「お気に入りの」を 즐겨찾기 にしない)。en: お気に入り済 → Favorited。zh-Hans: お気に入り済 → 已收藏"
+      "note": "アプリのお気に入り機能。「好きな」の意味の「お気に入りの」は機能名ではないので、機能名の語にしない。ko: お気に入り済 → 즐겨찾기됨 (「お気に入りの」を 즐겨찾기 にしない)。en: お気に入り済 → Favorited。zh-Hans: お気に入り済 → 已收藏",
+      "zh-Hans": "收藏"
     },
     {
+      "en": "Intro Quiz",
       "ja": "イントロドン",
       "ko": "인트로돈",
-      "note": "イントロ当てゲームの名前。表記 (音訳・意訳) はオーナー確定待ち"
+      "note": "イントロ当てゲームの名前。表記 (音訳・意訳) はオーナー確定待ち",
+      "zh-Hans": "听前奏猜歌"
     },
     {
+      "en": [
+        "heard live",
+        "heard-live"
+      ],
       "ja": "回収",
       "ko": "회수",
-      "note": "ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → Heard-live rate。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語)"
+      "note": "ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → Heard-live rate。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語)",
+      "zh-Hans": "回收"
     },
     {
+      "en": [
+        "perform",
+        "performance"
+      ],
       "ja": "披露",
       "ko": "공연",
-      "note": "曲をライブで歌うこと。ko: 披露回数 → 공연 횟수、初披露 → 첫 공연、披露履歴 → 공연 기록。en: 披露回数 → Times performed、初披露 → First performance、披露履歴 → Performance history。zh-Hans: 演出次数・初披露・演出记录"
+      "note": "曲をライブで歌うこと。ko: 披露回数 → 공연 횟수、初披露 → 첫 공연、披露履歴 → 공연 기록。en: 披露回数 → Times performed、初披露 → First performance、披露履歴 → Performance history。zh-Hans: 演出次数・初披露・演出记录",
+      "zh-Hans": [
+        "演出",
+        "披露"
+      ]
     },
     {
+      "en": [
+        "vote",
+        "poll"
+      ],
       "ja": "投票",
-      "ko": "투표"
+      "ko": "투표",
+      "zh-Hans": "投票"
     },
     {
+      "en": "topic",
       "ja": "お題",
       "ko": "주제",
-      "note": "投票のお題"
+      "note": "投票のお題",
+      "zh-Hans": "主题"
     },
     {
+      "en": "tag",
       "ja": "タグ",
-      "ko": "태그"
+      "ko": "태그",
+      "zh-Hans": "标签"
     },
     {
+      "en": "My tags",
       "ja": "マイタグ",
-      "ko": "마이 태그"
+      "ko": "마이 태그",
+      "zh-Hans": "我的标签"
     },
     {
+      "en": "My marks",
       "ja": "マイマーク",
-      "ko": "마이 마크"
+      "ko": "마이 마크",
+      "zh-Hans": "我的标记"
     },
     {
+      "en": "brand",
       "ja": "ブランド",
       "ko": "브랜드",
-      "note": "アイマスのシリーズ (765AS・シンデレラ…)。en は brand (英語圏のファンも five brands と言う)。zh-Hans は中国のファンの 企划"
+      "note": "アイマスのシリーズ (765AS・シンデレラ…)。en は brand (英語圏のファンも five brands と言う)。zh-Hans は中国のファンの 企划",
+      "zh-Hans": "企划"
     },
     {
+      "en": "agency",
       "ja": "事務所",
-      "ko": "사무소"
+      "ko": "사무소",
+      "zh-Hans": "事务所"
     },
     {
+      "en": "venue",
       "ja": "会場",
       "ko": [
         "공연장",
         "장소"
-      ]
+      ],
+      "zh-Hans": "场馆"
     },
     {
+      "en": [
+        "performers",
+        "cast"
+      ],
       "ja": "出演者",
-      "ko": "출연자"
+      "ko": "출연자",
+      "zh-Hans": "出演者"
     },
     {
+      "en": "singers",
       "ja": "歌唱メンバー",
-      "ko": "가창 멤버"
+      "ko": "가창 멤버",
+      "zh-Hans": "演唱成员"
     },
     {
+      "en": "lyrics",
       "ja": "歌詞",
-      "ko": "가사"
+      "ko": "가사",
+      "zh-Hans": "歌词"
     },
     {
+      "en": [
+        "lyrics by",
+        "lyricist"
+      ],
       "ja": "作詞",
-      "ko": "작사"
+      "ko": "작사",
+      "zh-Hans": "作词"
     },
     {
+      "en": [
+        "music by",
+        "composer"
+      ],
       "ja": "作曲",
-      "ko": "작곡"
+      "ko": "작곡",
+      "zh-Hans": "作曲"
     },
     {
+      "en": [
+        "arranged by",
+        "arranger"
+      ],
       "ja": "編曲",
-      "ko": "편곡"
+      "ko": "편곡",
+      "zh-Hans": "编曲"
     },
     {
+      "en": [
+        "song title",
+        "title"
+      ],
       "ja": "曲名",
       "ko": [
         "곡명",
         "곡 제목"
+      ],
+      "zh-Hans": "歌名"
+    },
+    {
+      "en": "cover art",
+      "ja": "ジャケット",
+      "ko": "재킷",
+      "zh-Hans": "封面"
+    },
+    {
+      "en": "preview",
+      "ja": "試聴",
+      "ko": "미리 듣기",
+      "zh-Hans": "试听"
+    },
+    {
+      "en": "release",
+      "ja": "リリース",
+      "ko": "발매",
+      "note": "CD・配信の発売",
+      "zh-Hans": "发行"
+    },
+    {
+      "en": "birthday",
+      "ja": "誕生日",
+      "ko": "생일",
+      "zh-Hans": "生日"
+    },
+    {
+      "en": "familiarity",
+      "ja": "習熟度",
+      "ko": "숙련도",
+      "zh-Hans": "熟练度"
+    },
+    {
+      "en": [
+        "prediction",
+        "predict"
+      ],
+      "ja": "予想",
+      "ko": "예상",
+      "note": "セトリ予想 (ライブのセトリを予想する機能) など。ko: セトリ予想 → 세트리스트 예상。en: セトリ予想 → Setlist prediction。zh-Hans: セトリ予想 → 歌单预测",
+      "zh-Hans": "预测"
+    },
+    {
+      "en": "report",
+      "ja": "通報",
+      "ko": "신고",
+      "zh-Hans": "举报"
+    },
+    {
+      "en": "edit history",
+      "ja": "編集履歴",
+      "ko": "편집 기록",
+      "zh-Hans": "编辑记录"
+    },
+    {
+      "en": [
+        "suggest an edit",
+        "suggested edit"
+      ],
+      "ja": "修正提案",
+      "ko": "수정 제안",
+      "zh-Hans": "修改建议"
+    },
+    {
+      "en": "call guide",
+      "ja": "コールガイド",
+      "ko": "콜 가이드",
+      "zh-Hans": "Call指南"
+    },
+    {
+      "en": "call",
+      "ja": "コール",
+      "ko": "콜",
+      "note": "ライブで客席が入れる掛け声。ko: コールのパレットの「発声」の群 → 구호。en: 「発声」の群 → Chants。zh-Hans: 「発声」の群 → 喊话",
+      "zh-Hans": "Call"
+    },
+    {
+      "en": "call and response",
+      "ja": "コーレス",
+      "ko": "콜 앤 리스폰스",
+      "zh-Hans": [
+        "互动应答",
+        "C&R"
       ]
     },
     {
-      "ja": "ジャケット",
-      "ko": "재킷"
-    },
-    {
-      "ja": "試聴",
-      "ko": "미리 듣기"
-    },
-    {
-      "ja": "リリース",
-      "ko": "발매",
-      "note": "CD・配信の発売"
-    },
-    {
-      "ja": "誕生日",
-      "ko": "생일"
-    },
-    {
-      "ja": "習熟度",
-      "ko": "숙련도"
-    },
-    {
-      "ja": "予想",
-      "ko": "예상",
-      "note": "セトリ予想 (ライブのセトリを予想する機能) など。ko: セトリ予想 → 세트리스트 예상。en: セトリ予想 → Setlist prediction。zh-Hans: セトリ予想 → 歌单预测"
-    },
-    {
-      "ja": "通報",
-      "ko": "신고"
-    },
-    {
-      "ja": "編集履歴",
-      "ko": "편집 기록"
-    },
-    {
-      "ja": "修正提案",
-      "ko": "수정 제안"
-    },
-    {
-      "ja": "コールガイド",
-      "ko": "콜 가이드"
-    },
-    {
-      "ja": "コール",
-      "ko": "콜",
-      "note": "ライブで客席が入れる掛け声。ko: コールのパレットの「発声」の群 → 구호。en: 「発声」の群 → Chants。zh-Hans: 「発声」の群 → 喊话"
-    },
-    {
-      "ja": "コーレス",
-      "ko": "콜 앤 리스폰스"
-    },
-    {
+      "en": "penlight",
       "ja": "ペンライト",
-      "ko": "펜라이트"
+      "ko": "펜라이트",
+      "zh-Hans": "荧光棒"
     },
     {
+      "en": "ticket",
       "ja": "チケット",
-      "ko": "티켓"
+      "ko": "티켓",
+      "zh-Hans": "门票"
     },
     {
+      "en": "lottery",
       "ja": "抽選",
-      "ko": "추첨"
+      "ko": "추첨",
+      "zh-Hans": "抽选"
     },
     {
+      "en": "lottery result",
       "ja": "当落",
       "ko": [
         "추첨 결과",
         "당락"
+      ],
+      "zh-Hans": [
+        "抽选结果",
+        "中签"
       ]
     },
     {
+      "en": "presale",
       "ja": "先行",
       "ko": [
         "선행",
         "선예매"
       ],
-      "note": "チケットの先行受付"
+      "note": "チケットの先行受付",
+      "zh-Hans": "先行"
     },
     {
+      "en": "deadline",
       "ja": "締切",
-      "ko": "마감"
+      "ko": "마감",
+      "zh-Hans": "截止"
     },
     {
+      "en": "in person",
       "ja": "現地",
       "ko": "현장",
-      "note": "会場に行って参加すること (配信・ライブビューイングと対)。配信 は意味で訳し分ける (ライブの配信参加・曲が配信ストアにある・番組・データの差分配信)。ko: 現地参加 → 현장 참가、配信参加 → 스트리밍 참가、ライブビューイング → 라이브 뷰잉、曲の配信 → 음원、番組 → 방송、データの差分配信 → 받아 오다。en: 現地参加 → Attended in person、配信参加 → Watched the stream、ライブビューイング → Live viewing。zh-Hans: 现场参加・线上观看・影院直播"
+      "note": "会場に行って参加すること (配信・ライブビューイングと対)。配信 は意味で訳し分ける (ライブの配信参加・曲が配信ストアにある・番組・データの差分配信)。ko: 現地参加 → 현장 참가、配信参加 → 스트리밍 참가、ライブビューイング → 라이브 뷰잉、曲の配信 → 음원、番組 → 방송、データの差分配信 → 받아 오다。en: 現地参加 → Attended in person、配信参加 → Watched the stream、ライブビューイング → Live viewing。zh-Hans: 现场参加・线上观看・影院直播",
+      "zh-Hans": "现场"
     },
     {
+      "en": "merch",
       "ja": "物販",
       "ko": [
         "굿즈 판매",
         "굿즈"
+      ],
+      "zh-Hans": [
+        "周边",
+        "物贩"
       ]
     },
     {
+      "en": "seat",
       "ja": "座席",
-      "ko": "좌석"
+      "ko": "좌석",
+      "zh-Hans": "座位"
     },
     {
+      "en": [
+        "expense tracker",
+        "expenses"
+      ],
       "ja": "家計簿",
-      "ko": "가계부"
+      "ko": "가계부",
+      "zh-Hans": "账本"
     },
     {
+      "en": "timeline",
       "ja": "年表",
-      "ko": "연표"
+      "ko": "연표",
+      "zh-Hans": "年表"
     },
     {
+      "en": "anniversary",
       "ja": "周年",
-      "ko": "주년"
+      "ko": "주년",
+      "zh-Hans": "周年"
     },
     {
+      "en": "joint",
       "ja": "合同",
       "ko": "합동",
-      "note": "en: 合同ライブ → Joint live。zh-Hans: 联合Live"
+      "note": "en: 合同ライブ → Joint live。zh-Hans: 联合Live",
+      "zh-Hans": "联合"
     },
     {
+      "en": "notification",
       "ja": "通知",
-      "ko": "알림"
+      "ko": "알림",
+      "zh-Hans": "通知"
     },
     {
+      "en": "sync",
       "ja": "同期",
-      "ko": "동기화"
+      "ko": "동기화",
+      "zh-Hans": "同步"
     },
     {
+      "en": "device",
       "ja": "端末",
-      "ko": "기기"
+      "ko": "기기",
+      "zh-Hans": "设备"
     },
     {
+      "en": [
+        "backup",
+        "back up"
+      ],
       "ja": "バックアップ",
-      "ko": "백업"
+      "ko": "백업",
+      "zh-Hans": "备份"
     },
     {
+      "en": "restore",
       "ja": "復元",
-      "ko": "복원"
+      "ko": "복원",
+      "zh-Hans": "恢复"
     },
     {
+      "en": "transfer",
       "ja": "引き継ぎ",
       "ko": "이전",
-      "note": "機種変更のときのデータ移行。ko: 引き継ぎコード → 이전 코드。en: 引き継ぎコード → Transfer code。zh-Hans: 引继码 (中国のゲーム利用者に通じる語)"
+      "note": "機種変更のときのデータ移行。ko: 引き継ぎコード → 이전 코드。en: 引き継ぎコード → Transfer code。zh-Hans: 引继码 (中国のゲーム利用者に通じる語)",
+      "zh-Hans": [
+        "引继",
+        "数据迁移"
+      ]
     },
     {
+      "en": [
+        "sign in",
+        "log in"
+      ],
       "ja": "ログイン",
       "ko": "로그인",
-      "note": "en は Apple・Google に合わせて sign in (log in も可)"
+      "note": "en は Apple・Google に合わせて sign in (log in も可)",
+      "zh-Hans": "登录"
     },
     {
+      "en": "sign in",
       "ja": "サインイン",
-      "ko": "로그인"
+      "ko": "로그인",
+      "zh-Hans": "登录"
     },
     {
+      "en": [
+        "sign out",
+        "log out"
+      ],
       "ja": "ログアウト",
-      "ko": "로그아웃"
+      "ko": "로그아웃",
+      "zh-Hans": "退出登录"
     },
     {
+      "en": "account",
       "ja": "アカウント",
-      "ko": "계정"
+      "ko": "계정",
+      "zh-Hans": "账号"
     },
     {
+      "en": "display name",
       "ja": "表示名",
-      "ko": "표시 이름"
+      "ko": "표시 이름",
+      "zh-Hans": "显示名称"
     },
     {
+      "en": "user",
       "ja": "ユーザー",
-      "ko": "사용자"
+      "ko": "사용자",
+      "zh-Hans": "用户"
     },
     {
+      "en": "post",
       "ja": "投稿",
       "ko": [
         "게시",
         "올리기",
         "게시물"
+      ],
+      "zh-Hans": [
+        "投稿",
+        "发布"
       ]
     },
     {
+      "en": "reference video",
       "ja": "参考動画",
-      "ko": "참고 영상"
+      "ko": "참고 영상",
+      "zh-Hans": "参考视频"
     },
     {
+      "en": "video",
       "ja": "動画",
-      "ko": "영상"
+      "ko": "영상",
+      "zh-Hans": "视频"
     },
     {
+      "en": "image",
       "ja": "画像",
-      "ko": "이미지"
+      "ko": "이미지",
+      "zh-Hans": "图片"
     },
     {
+      "en": "gallery",
       "ja": "ギャラリー",
-      "ko": "갤러리"
+      "ko": "갤러리",
+      "zh-Hans": "图库"
     },
     {
+      "en": "widget",
       "ja": "ウィジェット",
       "ko": "위젯",
-      "note": "zh-Hans は iOS は 小组件 (Apple)、Android は 微件 (AOSP の zh-CN)"
+      "note": "zh-Hans は iOS は 小组件 (Apple)、Android は 微件 (AOSP の zh-CN)",
+      "zh-Hans": [
+        "小组件",
+        "微件"
+      ]
     },
     {
+      "en": [
+        "touch and hold",
+        "touch & hold"
+      ],
       "ja": "長押し",
       "ko": [
         "길게 누르기",
         "길게 눌러"
       ],
-      "note": "en は iOS は touch and hold (Apple)、Android は touch & hold (Google の文体・Android 本体の文言。long press は使わない)"
+      "note": "en は iOS は touch and hold (Apple)、Android は touch & hold (Google の文体・Android 本体の文言。long press は使わない)",
+      "zh-Hans": "长按"
     },
     {
+      "en": "tap",
       "ja": "タップ",
-      "ko": "탭"
+      "ko": "탭",
+      "zh-Hans": [
+        "轻点",
+        "点按"
+      ]
     },
     {
+      "en": "share",
       "ja": "シェア",
-      "ko": "공유"
+      "ko": "공유",
+      "zh-Hans": "分享"
     },
     {
+      "en": "share",
       "ja": "共有",
-      "ko": "공유"
+      "ko": "공유",
+      "zh-Hans": [
+        "分享",
+        "共享"
+      ]
     },
     {
+      "en": "search",
       "ja": "検索",
-      "ko": "검색"
+      "ko": "검색",
+      "zh-Hans": "搜索"
     },
     {
+      "en": "search everything",
       "ja": "横断検索",
-      "ko": "통합 검색"
+      "ko": "통합 검색",
+      "zh-Hans": "全局搜索"
     },
     {
+      "en": "filter",
       "ja": "絞り込み",
       "ko": [
         "필터",
         "찾기"
+      ],
+      "zh-Hans": "筛选"
+    },
+    {
+      "en": "list",
+      "ja": "一覧",
+      "ko": "목록",
+      "zh-Hans": "列表"
+    },
+    {
+      "en": "cancel",
+      "ja": "キャンセル",
+      "ko": "취소",
+      "zh-Hans": "取消"
+    },
+    {
+      "en": "delete",
+      "ja": "削除",
+      "ko": "삭제",
+      "zh-Hans": "删除"
+    },
+    {
+      "en": "save",
+      "ja": "保存",
+      "ko": "저장",
+      "zh-Hans": "保存"
+    },
+    {
+      "en": "edit",
+      "ja": "編集",
+      "ko": "편집",
+      "zh-Hans": "编辑"
+    },
+    {
+      "en": "add",
+      "ja": "追加",
+      "ko": "추가",
+      "note": "所有の記録のような「〜に加える」でない意味のときは、その意味の語にしてよい (events.releases.add.a11y)。ko: 표시 など",
+      "zh-Hans": "添加"
+    },
+    {
+      "en": "settings",
+      "ja": "設定",
+      "ko": "설정",
+      "zh-Hans": "设置"
+    },
+    {
+      "en": "My Page",
+      "ja": "マイページ",
+      "ko": "마이페이지",
+      "zh-Hans": "我的"
+    },
+    {
+      "en": "unofficial",
+      "ja": "非公式",
+      "ko": "비공식",
+      "zh-Hans": "非官方"
+    },
+    {
+      "en": "official",
+      "ja": "公式",
+      "ko": "공식",
+      "zh-Hans": "官方"
+    },
+    {
+      "en": "quiz",
+      "ja": "クイズ",
+      "ko": "퀴즈",
+      "zh-Hans": "问答"
+    },
+    {
+      "en": [
+        "correct",
+        "correct answer"
+      ],
+      "ja": "正解",
+      "ko": "정답",
+      "zh-Hans": [
+        "正确答案",
+        "答对"
       ]
     },
     {
-      "ja": "一覧",
-      "ko": "목록"
-    },
-    {
-      "ja": "キャンセル",
-      "ko": "취소"
-    },
-    {
-      "ja": "削除",
-      "ko": "삭제"
-    },
-    {
-      "ja": "保存",
-      "ko": "저장"
-    },
-    {
-      "ja": "編集",
-      "ko": "편집"
-    },
-    {
-      "ja": "追加",
-      "ko": "추가",
-      "note": "所有の記録のような「〜に加える」でない意味のときは、その意味の語にしてよい (events.releases.add.a11y)。ko: 표시 など"
-    },
-    {
-      "ja": "設定",
-      "ko": "설정"
-    },
-    {
-      "ja": "マイページ",
-      "ko": "마이페이지"
-    },
-    {
-      "ja": "非公式",
-      "ko": "비공식"
-    },
-    {
-      "ja": "公式",
-      "ko": "공식"
-    },
-    {
-      "ja": "クイズ",
-      "ko": "퀴즈"
-    },
-    {
-      "ja": "正解",
-      "ko": "정답"
-    },
-    {
+      "en": "question",
       "ja": "出題",
-      "ko": "출제"
+      "ko": "출제",
+      "zh-Hans": "出题"
     },
     {
+      "en": "ranking",
       "ja": "ランキング",
-      "ko": "랭킹"
+      "ko": "랭킹",
+      "zh-Hans": "排行榜"
     },
     {
+      "en": "Hall of Fame",
       "ja": "殿堂入り",
-      "ko": "명예의 전당"
+      "ko": "명예의 전당",
+      "zh-Hans": "殿堂"
     },
     {
+      "en": "badge",
       "ja": "バッジ",
-      "ko": "배지"
+      "ko": "배지",
+      "zh-Hans": "徽章"
     },
     {
+      "en": "iM@S",
       "ja": "アイマス",
       "ko": "아이마스",
-      "note": "シリーズの略称。en は iM@S、zh-Hans は 偶像大师。どの言語でもアプリ名・表示には入れない (CONTRIBUTING.md 2.)。原文にある説明 (免責の文など) では訳す"
+      "note": "シリーズの略称。en は iM@S、zh-Hans は 偶像大师。どの言語でもアプリ名・表示には入れない (CONTRIBUTING.md 2.)。原文にある説明 (免責の文など) では訳す",
+      "zh-Hans": "偶像大师"
     },
     {
+      "en": "THE IDOLM@STER",
       "ja": "アイドルマスター",
       "ko": "아이돌마스터",
-      "note": "シリーズ名。en は公式の英字表記 THE IDOLM@STER を訳さずに使う (@ も含めて)。zh-Hans は 偶像大师。どの言語でもアプリ名・表示には入れない (CONTRIBUTING.md 2.)。原文にある説明 (免責の文など) では訳す"
+      "note": "シリーズ名。en は公式の英字表記 THE IDOLM@STER を訳さずに使う (@ も含めて)。zh-Hans は 偶像大师。どの言語でもアプリ名・表示には入れない (CONTRIBUTING.md 2.)。原文にある説明 (免責の文など) では訳す",
+      "zh-Hans": "偶像大师"
     },
     {
+      "en": "encore",
       "ja": "アンコール",
       "ko": "앙코르",
-      "note": "中の「コール」は数えない (check は長い語を先に見る)。ko: ダブルアンコール → 더블 앙코르。en: ダブルアンコール → Double encore。zh-Hans: ダブルアンコール → 双安可"
+      "note": "中の「コール」は数えない (check は長い語を先に見る)。ko: ダブルアンコール → 더블 앙코르。en: ダブルアンコール → Double encore。zh-Hans: ダブルアンコール → 双安可",
+      "zh-Hans": "安可"
     },
     {
+      "en": "main set",
       "ja": "本編",
       "ko": "본편",
-      "note": "セトリの区切り。アンコール と対 (ko: 본편 ↔ 앙코르)"
+      "note": "セトリの区切り。アンコール と対 (ko: 본편 ↔ 앙코르)",
+      "zh-Hans": "本篇"
     },
     {
+      "en": "live viewing",
       "ja": "ライブビューイング",
       "ko": "라이브 뷰잉",
-      "note": "映画館での中継"
+      "note": "映画館での中継",
+      "zh-Hans": "影院直播"
     },
     {
+      "en": [
+        "concert Blu-ray/DVD",
+        "Blu-ray/DVD"
+      ],
       "ja": "映像円盤",
       "ko": "영상 디스크",
-      "note": "ライブの Blu-ray / DVD"
+      "note": "ライブの Blu-ray / DVD",
+      "zh-Hans": [
+        "演唱会影碟",
+        "影碟"
+      ]
     },
     {
+      "en": "lead",
       "ja": "主演",
       "ko": "주연",
-      "note": "出演者パネルの役割。ゲスト と対。ko: ゲスト → 게스트。en: ゲスト → Guest。zh-Hans: ゲスト → 嘉宾"
+      "note": "出演者パネルの役割。ゲスト と対。ko: ゲスト → 게스트。en: ゲスト → Guest。zh-Hans: ゲスト → 嘉宾",
+      "zh-Hans": "主演"
     },
     {
+      "en": "capacity",
       "ja": "キャパ",
       "ko": "수용 인원",
-      "note": "会場の収容人数。ko: 助数詞 人 → 명。en: {count} people。zh-Hans: {count}人"
+      "note": "会場の収容人数。ko: 助数詞 人 → 명。en: {count} people。zh-Hans: {count}人",
+      "zh-Hans": "容纳人数"
     },
     {
+      "en": "outfit",
       "ja": "衣装",
       "ko": "의상",
-      "note": "ko: 助数詞 着 → 벌。en: {count} outfits (one / other)。zh-Hans: {count}套"
+      "note": "ko: 助数詞 着 → 벌。en: {count} outfits (one / other)。zh-Hans: {count}套",
+      "zh-Hans": "服装"
     },
     {
+      "en": "vote",
       "ja": "票",
       "ko": "표",
-      "note": "票数の助数詞。ko: {count}票 → {count}표。en: {count} votes (one / other)。zh-Hans: {count}票"
+      "note": "票数の助数詞。ko: {count}票 → {count}표。en: {count} votes (one / other)。zh-Hans: {count}票",
+      "zh-Hans": "票"
     },
     {
+      "en": "computed prediction",
       "ja": "機械予測",
       "ko": "기계 예측",
-      "note": "過去のセトリから計算したセトリ予想"
+      "note": "過去のセトリから計算したセトリ予想",
+      "zh-Hans": "算法预测"
     },
     {
+      "en": "application",
       "ja": "受付",
       "ko": "접수",
-      "note": "チケットの申込期間。ko: 受付期間 → 접수 기간。en: 受付期間 → Application period。zh-Hans: 受付期間 → 申请期"
+      "note": "チケットの申込期間。ko: 受付期間 → 접수 기간。en: 受付期間 → Application period。zh-Hans: 受付期間 → 申请期",
+      "zh-Hans": "申请"
     },
     {
+      "en": "lottery results",
       "ja": "当落発表",
-      "ko": "추첨 결과 발표"
+      "ko": "추첨 결과 발표",
+      "zh-Hans": "抽选结果公布"
     },
     {
+      "en": "ticket type",
       "ja": "券種",
-      "ko": "티켓 종류"
+      "ko": "티켓 종류",
+      "zh-Hans": "票种"
     },
     {
+      "en": [
+        "ticket price",
+        "ticket cost"
+      ],
       "ja": "チケット代",
-      "ko": "티켓값"
+      "ko": "티켓값",
+      "zh-Hans": "门票费"
     },
     {
+      "en": [
+        "travel costs",
+        "travel expenses"
+      ],
       "ja": "遠征費",
       "ko": "원정비",
-      "note": "ライブに行くための交通費・宿泊費など。zh-Hans の 远征 は中国のファンの用語"
+      "note": "ライブに行くための交通費・宿泊費など。zh-Hans の 远征 は中国のファンの用語",
+      "zh-Hans": "远征费"
     },
     {
+      "en": "category",
       "ja": "費目",
       "ko": "항목",
-      "note": "家計簿の支出の分類"
+      "note": "家計簿の支出の分類",
+      "zh-Hans": "支出类别"
     },
     {
+      "en": [
+        "expenses",
+        "expense tracker"
+      ],
       "ja": "収支",
       "ko": "가계부",
-      "note": "家計簿の画面名。ko: 直訳の 수지 は使わない (가계부 にする)"
+      "note": "家計簿の画面名。ko: 直訳の 수지 は使わない (가계부 にする)",
+      "zh-Hans": "收支"
     },
     {
+      "en": [
+        "online merch",
+        "mail order"
+      ],
       "ja": "通販",
       "ko": "통판",
-      "note": "通信販売のグッズ。zh-Hans の 通贩 は日本の通信販売を指す中国のファンの用語"
+      "note": "通信販売のグッズ。zh-Hans の 通贩 は日本の通信販売を指す中国のファンの用語",
+      "zh-Hans": "通贩"
     },
     {
+      "en": "estimate",
       "ja": "推定",
       "ko": "추정",
-      "note": "チケット代の推定額"
+      "note": "チケット代の推定額",
+      "zh-Hans": "估算"
     },
     {
+      "en": [
+        "Japanese kana order",
+        "kana order"
+      ],
       "ja": "五十音順",
       "ko": "50음순",
-      "note": "かなの読みで並べる順。その言語の字母順・A–Z 順・拼音順ではない (かなの読み順) と分かる語にする。ko: 가나다순 は使わない"
+      "note": "かなの読みで並べる順。その言語の字母順・A–Z 順・拼音順ではない (かなの読み順) と分かる語にする。ko: 가나다순 は使わない",
+      "zh-Hans": "五十音顺序"
     },
     {
+      "en": "reading",
       "ja": "よみ",
       "ko": "읽는 법",
-      "note": "曲名・名前のかなの読み。ko: よみをコピー → 읽는 법 복사。en: よみをコピー → Copy reading。zh-Hans: よみをコピー → 复制读音"
+      "note": "曲名・名前のかなの読み。ko: よみをコピー → 읽는 법 복사。en: よみをコピー → Copy reading。zh-Hans: よみをコピー → 复制读音",
+      "zh-Hans": "读音"
     },
     {
+      "en": "reading",
       "ja": "読み仮名",
-      "ko": "읽는 법"
+      "ko": "읽는 법",
+      "zh-Hans": "假名读音"
     },
     {
+      "en": "sing",
       "ja": "歌唱",
       "ko": "가창",
-      "note": "ko: 歌唱者 → 가창자、歌唱アイドル → 가창 아이돌。en: 歌唱者 → Singers、歌唱アイドル → Idols who sing it。zh-Hans: 演唱者・演唱偶像"
+      "note": "ko: 歌唱者 → 가창자、歌唱アイドル → 가창 아이돌。en: 歌唱者 → Singers、歌唱アイドル → Idols who sing it。zh-Hans: 演唱者・演唱偶像",
+      "zh-Hans": "演唱"
     },
     {
+      "en": [
+        "original songs",
+        "original song"
+      ],
       "ja": "オリ曲",
       "ko": "오리지널 곡",
-      "note": "そのアイドル (出演者) がオリジナルメンバーの曲"
+      "note": "そのアイドル (出演者) がオリジナルメンバーの曲",
+      "zh-Hans": "原唱曲"
     },
     {
+      "en": "solo song",
       "ja": "ソロ曲",
-      "ko": "솔로곡"
+      "ko": "솔로곡",
+      "zh-Hans": "solo曲"
     },
     {
+      "en": [
+        "original singers",
+        "original singer"
+      ],
       "ja": "原唱歌手",
-      "ko": "원곡 가수"
+      "ko": "원곡 가수",
+      "zh-Hans": "原唱歌手"
     },
     {
+      "en": "cover art",
       "ja": "ジャケ写",
       "ko": "재킷 사진",
-      "note": "ジャケット写真の略"
+      "note": "ジャケット写真の略",
+      "zh-Hans": "封面图"
     },
     {
+      "en": [
+        "singing stream",
+        "karaoke stream"
+      ],
       "ja": "歌枠",
       "ko": "노래 방송",
-      "note": "歌を歌う配信。zh-Hans の 歌回 は配信者のファンの用語"
+      "note": "歌を歌う配信。zh-Hans の 歌回 は配信者のファンの用語",
+      "zh-Hans": "歌回"
     },
     {
+      "en": "echo",
       "ja": "追っかけ",
       "ko": "후창",
-      "note": "コールのタイミング。歌のあとで客席が返す。同時 と対。ko: 同時 → 동시 (선창 / 후창)。en: 追っかけ → Echo、同時 → With the vocals。zh-Hans: 跟喊 / 同步 (訳語はオーナー確定待ち)"
+      "note": "コールのタイミング。歌のあとで客席が返す。同時 と対。ko: 同時 → 동시 (선창 / 후창)。en: 追っかけ → Echo、同時 → With the vocals。zh-Hans: 跟喊 / 同步 (訳語はオーナー確定待ち)",
+      "zh-Hans": "跟喊"
     },
     {
+      "en": "over the vocals",
       "ja": "被せ",
       "ko": [
         "겹치",
         "겹쳐"
       ],
-      "note": "歌にコールを被せること。ko: 被せるコール → 겹치는 콜 / 겹치기。en: 被せるコール → Call over the vocals。zh-Hans: 叠喊 (訳語はオーナー確定待ち)"
+      "note": "歌にコールを被せること。ko: 被せるコール → 겹치는 콜 / 겹치기。en: 被せるコール → Call over the vocals。zh-Hans: 叠喊 (訳語はオーナー確定待ち)",
+      "zh-Hans": "叠喊"
     },
     {
+      "en": "offbeat",
       "ja": "裏拍",
       "ko": "엇박",
-      "note": "コールガイドの手拍子 ★"
+      "note": "コールガイドの手拍子 ★",
+      "zh-Hans": "反拍"
     },
     {
+      "en": "four-on-the-floor",
       "ja": "4つ打ち",
       "ko": "정박",
-      "note": "コールガイドの手拍子 ■ (毎拍)"
+      "note": "コールガイドの手拍子 ■ (毎拍)",
+      "zh-Hans": "每拍打"
     },
     {
+      "en": "up to you",
       "ja": "おこのみで",
       "ko": "자유롭게",
-      "note": "コールの強さ (緑): 任意のコール"
+      "note": "コールの強さ (緑): 任意のコール",
+      "zh-Hans": "随意"
     },
     {
+      "en": "performer request",
       "ja": "演者要望",
       "ko": "출연자 요청",
-      "note": "コールの強さ (赤): 出演者が求めたコール"
+      "note": "コールの強さ (赤): 出演者が求めたコール",
+      "zh-Hans": "演出者要求"
     },
     {
+      "en": "anchor",
       "ja": "アンカー",
       "ko": "앵커",
-      "note": "コールを付ける歌詞の範囲"
+      "note": "コールを付ける歌詞の範囲",
+      "zh-Hans": "锚点"
     },
     {
+      "en": "call song",
       "ja": "コール曲",
       "ko": "콜 곡",
-      "note": "サーバのタグ名。本文でタグそのものを指すときは ja の名前を残し、訳を添える (ko: “コール曲”(콜 곡))"
+      "note": "サーバのタグ名。本文でタグそのものを指すときは ja の名前を残し、訳を添える (ko: “コール曲”(콜 곡))",
+      "zh-Hans": "Call曲"
     },
     {
+      "en": "oshi",
       "ja": "推し",
       "ko": "최애",
-      "note": "ファンの用語。担当 とは別の語 (担当は機能名。ko: 担当 → 담당、推し → 최애)。en は oshi (アニメ・アイドルのファンに通じる) か fave。zh-Hans は 本命"
+      "note": "ファンの用語。担当 とは別の語 (担当は機能名。ko: 担当 → 담당、推し → 최애)。en は oshi (アニメ・アイドルのファンに通じる) か fave。zh-Hans は 本命",
+      "zh-Hans": "本命"
     },
     {
+      "en": "CV name",
       "ja": "CV名",
       "ko": "CV 이름",
-      "note": "声優名。CV は訳さない"
+      "note": "声優名。CV は訳さない",
+      "zh-Hans": "CV名"
     },
     {
+      "en": "image color",
       "ja": "イメージカラー",
       "ko": "이미지 컬러",
-      "note": "アイドルのテーマ色。en は米国の綴り color"
+      "note": "アイドルのテーマ色。en は米国の綴り color",
+      "zh-Hans": "印象色"
     },
     {
+      "en": "member color",
       "ja": "メンバーカラー",
-      "ko": "멤버 컬러"
+      "ko": "멤버 컬러",
+      "zh-Hans": "成员色"
     },
     {
+      "en": "date added",
       "ja": "実装日",
       "ko": "실장일",
-      "note": "アイドルがゲームに追加された日。zh-Hans の 实装 はゲーム利用者の用語"
+      "note": "アイドルがゲームに追加された日。zh-Hans の 实装 はゲーム利用者の用語",
+      "zh-Hans": "实装日"
     },
     {
+      "en": "office staff",
       "ja": "事務員",
       "ko": "사무원",
-      "note": "アイドルではない事務所のスタッフ (音無小鳥・千川ちひろ など)"
+      "note": "アイドルではない事務所のスタッフ (音無小鳥・千川ちひろ など)",
+      "zh-Hans": "事务员"
     },
     {
+      "en": "Cute",
       "ja": "キュート",
       "ko": "큐트",
-      "note": "シンデレラガールズの属性。ko: クール → 쿨、パッション → 패션 (オーナー未確定)。en・zh-Hans はゲームの英字表記 Cute / Cool / Passion のまま"
+      "note": "シンデレラガールズの属性。ko: クール → 쿨、パッション → 패션 (オーナー未確定)。en・zh-Hans はゲームの英字表記 Cute / Cool / Passion のまま",
+      "zh-Hans": "Cute"
     },
     {
+      "en": "Passion",
       "ja": "パッション",
-      "ko": "패션"
+      "ko": "패션",
+      "zh-Hans": "Passion"
     },
     {
+      "en": "Princess",
       "ja": "プリンセス",
       "ko": "프린세스",
-      "note": "ミリオンライブの属性。ko: フェアリー → 페어리、エンジェル → 엔젤。en・zh-Hans はゲームの英字表記 Princess / Fairy / Angel のまま"
+      "note": "ミリオンライブの属性。ko: フェアリー → 페어리、エンジェル → 엔젤。en・zh-Hans はゲームの英字表記 Princess / Fairy / Angel のまま",
+      "zh-Hans": "Princess"
     },
     {
+      "en": "Fairy",
       "ja": "フェアリー",
-      "ko": "페어리"
+      "ko": "페어리",
+      "zh-Hans": "Fairy"
     },
     {
+      "en": "Angel",
       "ja": "エンジェル",
-      "ko": "엔젤"
+      "ko": "엔젤",
+      "zh-Hans": "Angel"
     },
     {
+      "en": "Intelli",
       "ja": "インテリ",
       "ko": "인텔리",
-      "note": "SideM の属性。ko: フィジカル → 피지컬、メンタル → 멘탈。en・zh-Hans は英字表記 Intelli / Physical / Mental (公式の英字表記は要確認)"
+      "note": "SideM の属性。ko: フィジカル → 피지컬、メンタル → 멘탈。en・zh-Hans は英字表記 Intelli / Physical / Mental (公式の英字表記は要確認)",
+      "zh-Hans": "Intelli"
     },
     {
+      "en": "Physical",
       "ja": "フィジカル",
-      "ko": "피지컬"
+      "ko": "피지컬",
+      "zh-Hans": "Physical"
     },
     {
+      "en": "Mental",
       "ja": "メンタル",
-      "ko": "멘탈"
+      "ko": "멘탈",
+      "zh-Hans": "Mental"
     },
     {
+      "en": "not set",
       "ja": "未設定",
       "ko": "미설정",
-      "note": "習熟度の段階が未設定 (level 0)"
+      "note": "習熟度の段階が未設定 (level 0)",
+      "zh-Hans": "未设置"
     },
     {
+      "en": "level",
       "ja": "段階",
       "ko": "단계",
-      "note": "習熟度の段。ko: {steps}段 → {steps}단계。en: {steps} levels。zh-Hans: {steps}级"
+      "note": "習熟度の段。ko: {steps}段 → {steps}단계。en: {steps} levels。zh-Hans: {steps}级",
+      "zh-Hans": "级"
     },
     {
+      "en": "preset",
       "ja": "プリセット",
-      "ko": "프리셋"
+      "ko": "프리셋",
+      "zh-Hans": "预设"
     },
     {
+      "en": "not started",
       "ja": "手つかず",
       "ko": "손대지 않음",
-      "note": "習熟度が 1 曲も付いていない群"
+      "note": "習熟度が 1 曲も付いていない群",
+      "zh-Hans": "未开始"
     },
     {
+      "en": "link",
       "ja": "紐づけ",
       "ko": "연결",
-      "note": "支出を公演に紐づけること。紐付け も同じ。ko: 公演に紐づける → 공연에 연결"
+      "note": "支出を公演に紐づけること。紐付け も同じ。ko: 公演に紐づける → 공연에 연결",
+      "zh-Hans": "关联"
     },
     {
+      "en": "link",
       "ja": "紐付け",
-      "ko": "연결"
+      "ko": "연결",
+      "zh-Hans": "关联"
     },
     {
+      "en": [
+        "comment",
+        "thoughts"
+      ],
       "ja": "感想",
       "ko": "감상",
-      "note": "セトリなどへの感想。ko: セトリの感想 → 세트리스트 감상"
+      "note": "セトリなどへの感想。ko: セトリの感想 → 세트리스트 감상",
+      "zh-Hans": "感想"
     },
     {
+      "en": "category",
       "ja": "カテゴリ",
-      "ko": "카테고리"
+      "ko": "카테고리",
+      "zh-Hans": "分类"
     },
     {
+      "en": "optional",
       "ja": "任意",
       "ko": "선택",
-      "note": "入力欄の（任意）。ko: (선택)。en: (optional)。zh-Hans: （选填）"
+      "note": "入力欄の（任意）。ko: (선택)。en: (optional)。zh-Hans: （选填）",
+      "zh-Hans": "选填"
     },
     {
+      "en": "description",
       "ja": "説明文",
-      "ko": "설명"
+      "ko": "설명",
+      "zh-Hans": "说明"
     },
     {
+      "en": "trending",
       "ja": "伸びてる",
       "ko": "뜨는",
-      "note": "直近でよく付けられているタグ"
+      "note": "直近でよく付けられているタグ",
+      "zh-Hans": "热度上升"
     },
     {
+      "en": "Hall of Fame",
       "ja": "殿堂",
       "ko": "명예의 전당",
-      "note": "殿堂入り と同じ訳"
+      "note": "殿堂入り と同じ訳",
+      "zh-Hans": "殿堂"
     },
     {
+      "en": "Community polls",
       "ja": "みんなの投票",
       "ko": "모두의 투표",
-      "note": "機能名"
+      "note": "機能名",
+      "zh-Hans": "大家的投票"
     },
     {
+      "en": [
+        "winner",
+        "won"
+      ],
       "ja": "優勝",
       "ko": "우승",
-      "note": "お題の順位。ko: 第N位 → N위。en: 第N位 → #N。zh-Hans: 第N名"
+      "note": "お題の順位。ko: 第N位 → N위。en: 第N位 → #N。zh-Hans: 第N名",
+      "zh-Hans": "冠军"
     },
     {
+      "en": "Done",
       "ja": "決定",
       "ko": "완료",
-      "note": "ピッカーの確定ボタン"
+      "note": "ピッカーの確定ボタン",
+      "zh-Hans": "确定"
     },
     {
+      "en": "revert",
       "ja": "差戻し",
       "ko": [
         "되돌리기",
         "되돌림"
       ],
-      "note": "編集の取り消し (revert)。キャンセル と分ける。ko: 差戻し済み → 되돌림 완료、取り消す (編集を) → 되돌리기 (キャンセル = 취소 と分ける)。en: Revert / Reverted。zh-Hans: 撤回 / 已撤回"
+      "note": "編集の取り消し (revert)。キャンセル と分ける。ko: 差戻し済み → 되돌림 완료、取り消す (編集を) → 되돌리기 (キャンセル = 취소 と分ける)。en: Revert / Reverted。zh-Hans: 撤回 / 已撤回",
+      "zh-Hans": "撤回"
     },
     {
+      "en": [
+        "change history",
+        "change log"
+      ],
       "ja": "変更履歴",
       "ko": "변경 기록",
-      "note": "編集履歴 と分ける (ko: 編集履歴 → 편집 기록)"
+      "note": "編集履歴 と分ける (ko: 編集履歴 → 편집 기록)",
+      "zh-Hans": "更改记录"
     },
     {
+      "en": [
+        "correction request",
+        "request a correction"
+      ],
       "ja": "修正リクエスト",
       "ko": "수정 요청",
-      "note": "運営に送る修正の依頼。修正提案 と分ける (ko: 修正提案 → 수정 제안)"
+      "note": "運営に送る修正の依頼。修正提案 と分ける (ko: 修正提案 → 수정 제안)",
+      "zh-Hans": "修改请求"
     },
     {
+      "en": "template",
       "ja": "型紙",
       "ko": "템플릿",
-      "note": "画像の一括取り込みで名前だけ埋めた JSON"
+      "note": "画像の一括取り込みで名前だけ埋めた JSON",
+      "zh-Hans": "模板"
     },
     {
+      "en": "custom image",
       "ja": "カスタム画像",
       "ko": "커스텀 이미지",
-      "note": "利用者が取り込んだ画像"
+      "note": "利用者が取り込んだ画像",
+      "zh-Hans": "自定义图片"
     },
     {
+      "en": [
+        "4 choices",
+        "multiple choice"
+      ],
       "ja": "4択",
-      "ko": "4지선다"
+      "ko": "4지선다",
+      "zh-Hans": "四选一"
     },
     {
+      "en": "question pool",
       "ja": "出題候補",
-      "ko": "출제 후보"
+      "ko": "출제 후보",
+      "zh-Hans": "候选题目"
     },
     {
+      "en": "personal best",
       "ja": "自己ベスト",
       "ko": "최고 기록",
-      "note": "ko: 自己ベスト更新 → 최고 기록 경신。en: 自己ベスト更新 → New personal best。zh-Hans: 自己ベスト更新 → 刷新个人最佳"
+      "note": "ko: 自己ベスト更新 → 최고 기록 경신。en: 自己ベスト更新 → New personal best。zh-Hans: 自己ベスト更新 → 刷新个人最佳",
+      "zh-Hans": "个人最佳"
     },
     {
+      "en": "accuracy",
       "ja": "正答率",
-      "ko": "정답률"
+      "ko": "정답률",
+      "zh-Hans": "正确率"
     },
     {
+      "en": [
+        "check answers",
+        "answers"
+      ],
       "ja": "答え合わせ",
-      "ko": "정답 확인"
+      "ko": "정답 확인",
+      "zh-Hans": "对答案"
     },
     {
+      "en": "hint",
       "ja": "ヒント",
-      "ko": "힌트"
+      "ko": "힌트",
+      "zh-Hans": "提示"
     },
     {
+      "en": "Super Intro",
       "ja": "超イントロ",
       "ko": "초단 인트로",
-      "note": "1 秒未満のイントロ。ko: 초인트로 は 초 (秒) と紛れるので避ける"
+      "note": "1 秒未満のイントロ。ko: 초인트로 は 초 (秒) と紛れるので避ける",
+      "zh-Hans": "超短前奏"
     },
     {
+      "en": "buzz in",
       "ja": "早押し",
       "ko": [
         "먼저 누르기",
         "먼저"
       ],
-      "note": "パーティ対戦で先に押すこと。ko: 먼저 탭하세요 / 먼저 눌렀어요。en: Buzz in。zh-Hans: 抢答"
+      "note": "パーティ対戦で先に押すこと。ko: 먼저 탭하세요 / 먼저 눌렀어요。en: Buzz in。zh-Hans: 抢答",
+      "zh-Hans": "抢答"
     },
     {
+      "en": [
+        "News",
+        "let you know"
+      ],
       "ja": "お知らせ",
       "ko": [
         "공지",
         "알려"
       ],
-      "note": "アプリ内の受信箱 (通知 と分ける) と、動詞の「お知らせします」。ko: 受信箱は 공지 (通知 → 알림 と分ける)、動詞は 알려 드려요。en: 受信箱は News、動詞は let you know。zh-Hans: 受信箱は 公告 (通知 と分ける)"
+      "note": "アプリ内の受信箱 (通知 と分ける) と、動詞の「お知らせします」。ko: 受信箱は 공지 (通知 → 알림 と分ける)、動詞は 알려 드려요。en: 受信箱は News、動詞は let you know。zh-Hans: 受信箱は 公告 (通知 と分ける)",
+      "zh-Hans": [
+        "公告",
+        "通知你"
+      ]
     },
     {
+      "en": "My plans",
       "ja": "マイ予定",
       "ko": "내 일정",
-      "note": "端末のカレンダーから取り込んだ自分の予定"
+      "note": "端末のカレンダーから取り込んだ自分の予定",
+      "zh-Hans": "我的日程"
     },
     {
+      "en": [
+        "all day",
+        "all-day"
+      ],
       "ja": "終日",
-      "ko": "종일"
+      "ko": "종일",
+      "zh-Hans": "全天"
     },
     {
+      "en": "milestone",
       "ja": "節目",
       "ko": "이정표",
-      "note": "年表の段の名前 (サービス開始・アニメ放送など)"
+      "note": "年表の段の名前 (サービス開始・アニメ放送など)",
+      "zh-Hans": "里程碑"
     },
     {
+      "en": "text size",
       "ja": "文字サイズ",
       "ko": "글자 크기",
-      "note": "極小 / 小 / 中 / 大 / 特大 の段。ko: 최소 / 작게 / 보통 / 크게 / 최대。en: Extra small / Small / Medium / Large / Extra large。zh-Hans: 最小 / 小 / 中 / 大 / 最大"
+      "note": "極小 / 小 / 中 / 大 / 特大 の段。ko: 최소 / 작게 / 보통 / 크게 / 최대。en: Extra small / Small / Medium / Large / Extra large。zh-Hans: 最小 / 小 / 中 / 大 / 最大",
+      "zh-Hans": "文字大小"
     },
     {
+      "en": "fan-made",
       "ja": "ファンメイド",
       "ko": "팬 메이드",
-      "note": "ko: 非公式ファンメイドアプリ → 비공식 팬 메이드 앱。en: 非公式ファンメイドアプリ → Unofficial fan-made app。zh-Hans: 非公式ファンメイドアプリ → 非官方粉丝自制应用"
+      "note": "ko: 非公式ファンメイドアプリ → 비공식 팬 메이드 앱。en: 非公式ファンメイドアプリ → Unofficial fan-made app。zh-Hans: 非公式ファンメイドアプリ → 非官方粉丝自制应用",
+      "zh-Hans": "粉丝自制"
     },
     {
+      "en": "Privacy Policy",
       "ja": "プライバシーポリシー",
-      "ko": "개인정보 처리방침"
+      "ko": "개인정보 처리방침",
+      "zh-Hans": "隐私政策"
     },
     {
+      "en": [
+        "Terms of Service",
+        "Terms of Use"
+      ],
       "ja": "利用規約",
-      "ko": "이용약관"
+      "ko": "이용약관",
+      "zh-Hans": "使用条款"
     },
     {
+      "en": [
+        "licensed",
+        "license"
+      ],
       "ja": "許諾",
       "ko": "이용 허락",
-      "note": "許諾番号の表記 (JASRAC許諾第…号) は訳さない。ko: JASRAC の許諾を受けて → JASRAC의 이용 허락을 받아。en: licensed by JASRAC。zh-Hans: 经JASRAC许可"
+      "note": "許諾番号の表記 (JASRAC許諾第…号) は訳さない。ko: JASRAC の許諾を受けて → JASRAC의 이용 허락을 받아。en: licensed by JASRAC。zh-Hans: 经JASRAC许可",
+      "zh-Hans": "许可"
     },
     {
+      "en": "Stories",
       "ja": "ストーリーズ",
       "ko": "스토리",
-      "note": "SNS のストーリーズ (9:16)。zh-Hans の 快拍 は Instagram の中国語表記"
+      "note": "SNS のストーリーズ (9:16)。zh-Hans の 快拍 は Instagram の中国語表記",
+      "zh-Hans": "快拍"
     },
     {
+      "en": "Idol Live DB",
       "ja": "アイドルライブDB",
       "ko": "아이돌 라이브 DB",
-      "note": "オーナー (fuga) が決めた表記"
+      "note": "オーナー (fuga) が決めた表記",
+      "zh-Hans": "偶像Live DB"
     },
     {
       "ja": "イントロクイズ",
@@ -884,19 +1410,25 @@
       "note": "姉妹アプリのストアでの名前 (検索語)。訳さない"
     },
     {
+      "en": "Bandai Namco Entertainment",
       "ja": "バンダイナムコエンターテインメント",
       "ko": "BANDAI NAMCO Entertainment",
-      "note": "会社名。英字の正式表記は Bandai Namco Entertainment Inc. (公式サイトの ©表記)。en・zh-Hans はこの大文字小文字で書く (check は大文字小文字を区別しない)。zh-Hans は中国語の正式名 万代南梦宫娱乐 か英字の正式表記。ko: 英字の正式表記を使う (今の ko の訳は大文字の BANDAI NAMCO。揃えるかはオーナー確認待ち)"
+      "note": "会社名。英字の正式表記は Bandai Namco Entertainment Inc. (公式サイトの ©表記)。en・zh-Hans はこの大文字小文字で書く (check は大文字小文字を区別しない)。zh-Hans は中国語の正式名 万代南梦宫娱乐 か英字の正式表記。ko: 英字の正式表記を使う (今の ko の訳は大文字の BANDAI NAMCO。揃えるかはオーナー確認待ち)",
+      "zh-Hans": "万代南梦宫娱乐"
     },
     {
+      "en": "Bandai Namco Music Live",
       "ja": "バンダイナムコミュージックライブ",
       "ko": "BANDAI NAMCO Music Live",
-      "note": "会社名。英字の正式表記は Bandai Namco Music Live Inc.。上と同じ扱い。zh-Hans は中国語の正式名が無いので英字の正式表記"
+      "note": "会社名。英字の正式表記は Bandai Namco Music Live Inc.。上と同じ扱い。zh-Hans は中国語の正式名が無いので英字の正式表記",
+      "zh-Hans": "Bandai Namco Music Live Inc."
     },
     {
+      "en": "Gakumas",
       "ja": "学マス",
       "ko": "학마스",
-      "note": "オーナー (fuga) が決めた表記。학원 は塾の意味にも読めるので使わない"
+      "note": "オーナー (fuga) が決めた表記。학원 は塾の意味にも読めるので使わない",
+      "zh-Hans": "学马仕"
     }
   ]
 }

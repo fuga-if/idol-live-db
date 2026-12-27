@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.lyrics.LyricsCredit
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -33,11 +36,11 @@ import uniffi.imas_core.ShowCreditLine
 import uniffi.imas_core.lyricsCreditLine
 
 /** 報告の理由 (サーバの LYRICS_REPORT_REASONS と同じ鍵)。 */
-private val REPORT_REASONS = listOf(
-    "copied" to "歌詞サイト・他サービスからの転載",
-    "wrong" to "歌詞の誤り",
-    "rights" to "権利者としての削除の求め",
-    "other" to "その他",
+private val REPORT_REASONS: List<Pair<String, String>> get() = listOf(
+    "copied" to L10n.Models.lyricsReportCopied.text(),
+    "wrong" to L10n.Models.lyricsReportWrong.text(),
+    "rights" to L10n.Models.lyricsReportRights.text(),
+    "other" to L10n.Models.lyricsReportOther.text(),
 )
 
 /**
@@ -70,7 +73,7 @@ fun LyricsColophon(
                 action()
                 after()
             } catch (e: Exception) {
-                error = e.message ?: "送れませんでした"
+                error = e.message ?: L10n.Songs.colophonSendFailed.text()
             } finally {
                 isWorking = false
             }
@@ -81,11 +84,11 @@ fun LyricsColophon(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         if (line != null) {
-            ImasCardList { ImasValueRow(key = "歌詞入力", value = creditNames(line)) }
+            ImasCardList { ImasValueRow(key = L10n.Events.creditRoleLyrics.resolve(), value = creditNames(line)) }
         }
         ImasCardList {
             ImasActionRow(
-                title = "この歌詞を報告",
+                title = L10n.Songs.colophonReport.resolve(),
                 icon = Icons.Filled.Flag,
                 isLoading = isWorking,
                 onClick = { if (isSignedIn && !isWorking) showReasons = true }
@@ -93,36 +96,36 @@ fun LyricsColophon(
             if (canModerate) {
                 ImasRowDivider()
                 ImasActionRow(
-                    title = if (isDraft) "公開する" else "非公開にする",
+                    title = if (isDraft) L10n.Songs.colophonPublish.resolve() else L10n.Songs.colophonUnpublish.resolve(),
                     icon = if (isDraft) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
                     kind = if (isDraft) ImasActionRowKind.STANDARD else ImasActionRowKind.DESTRUCTIVE,
                     onClick = { if (!isWorking) run({ api.setPublished(songId, isDraft) }) }
                 )
                 ImasRowDivider()
                 ImasActionRow(
-                    title = "1 つ前の版に戻す",
+                    title = L10n.Songs.colophonRestore.resolve(),
                     icon = Icons.AutoMirrored.Filled.Undo,
                     onClick = { if (!isWorking) run({ api.restorePrevious(songId) }) }
                 )
             }
         }
-        ImasNote("歌詞サイトや他のサービスから写した歌詞は、公開後でも削除します。")
+        ImasNote(L10n.Songs.colophonNote.resolve())
     }
 
     ImasChoiceDialog(
-        title = "この歌詞を報告",
+        title = L10n.Songs.colophonReport.resolve(),
         isPresented = showReasons,
         options = REPORT_REASONS,
-        message = "運営が確認し、必要なら非公開にします。",
+        message = L10n.Songs.colophonReportMessage.resolve(),
         onPick = { key -> run({ api.report(songId, key) }, after = { reportSent = true }) },
         onDismiss = { showReasons = false }
     )
     ImasCompletionAlert(
-        title = "報告を送りました",
-        message = if (reportSent) "ありがとうございます。運営が確認します。" else null,
+        title = L10n.Songs.colophonSent.resolve(),
+        message = if (reportSent) L10n.Songs.colophonSentMessage.resolve() else null,
         onDismiss = { reportSent = false }
     )
-    ImasErrorAlert(error, onDismiss = { error = null }, title = "送れませんでした")
+    ImasErrorAlert(error, onDismiss = { error = null }, title = L10n.Songs.colophonSendFailed.resolve())
 }
 
 /** 「A・B ほか 2 人」。名前を載せる人がいなければ「3 人」。 */
@@ -130,5 +133,5 @@ private fun creditNames(line: ShowCreditLine): String {
     val names = line.names.joinToString("・")
     val unnamed = line.unnamedCount.toInt()
     if (unnamed == 0) return names
-    return if (names.isEmpty()) "$unnamed 人" else "$names ほか $unnamed 人"
+    return if (names.isEmpty()) L10n.Design.peopleA11y(count = unnamed).text() else L10n.Events.creditNamesAnd(names = names, count = unnamed).text()
 }

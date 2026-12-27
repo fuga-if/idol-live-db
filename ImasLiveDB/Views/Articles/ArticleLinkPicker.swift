@@ -22,11 +22,11 @@ struct ArticleLinkPicker: View {
         NavigationStack {
             List {
                 if let term = articleTermId(word: query) {
-                    ImasListSection("言葉のページ") {
+                    ImasListSection(String(localized: L10n.Articles.linkTermSection)) {
                         Button {
                             pick("term", term, display: text.isEmpty ? term : text)
                         } label: {
-                            ImasRow(title: "「\(term)」のページ", subtitle: "まだ記事が無くてもリンクできます",
+                            ImasRow(title: String(localized: L10n.Articles.linkTermRow(term: term)), subtitle: String(localized: L10n.Articles.linkTermNote),
                                     leading: .icon("text.book.closed"), trailing: .chevron)
                         }
                         .buttonStyle(.plain)
@@ -49,8 +49,8 @@ struct ArticleLinkPicker: View {
                 }
             }
             .imasList()
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "言葉やタグを探す")
-            .navigationTitle("リンク先を選ぶ")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: L10n.Articles.linkSearch))
+            .navigationTitle(String(localized: L10n.Articles.linkTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .task { await loadPools() }
@@ -64,7 +64,7 @@ struct ArticleLinkPicker: View {
 
     private func loadPools() async {
         var out: [(kind: String, label: String, pool: TagSearchPool)] = []
-        for (kind, label) in [("song_tag", "曲のタグ"), ("idol_tag", "アイドルのタグ"), ("unit_tag", "ユニットのタグ")] {
+        for (kind, label) in [("song_tag", String(localized: L10n.Articles.linkSongTags)), ("idol_tag", String(localized: L10n.Articles.linkIdolTags)), ("unit_tag", String(localized: L10n.Articles.linkUnitTags))] {
             out.append((kind, label, TagSearchPool(await ArticleNameBook.shared.tags(kind: kind))))
         }
         pools = out

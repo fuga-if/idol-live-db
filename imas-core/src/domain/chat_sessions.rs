@@ -14,6 +14,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::domain::display_language::tr;
+
 /// 残す会話の上限。越えたぶんは古い順に消す。
 pub const MAX_SESSIONS: usize = 50;
 /// 題の上限 (文字数)。
@@ -71,7 +73,7 @@ struct Stored {
 pub fn title_for(first_order: &str) -> String {
     let one_line: String = first_order.split_whitespace().collect::<Vec<_>>().join(" ");
     if one_line.is_empty() {
-        return "画像の相談".to_string();
+        return tr("画像の相談").to_string();
     }
     if one_line.chars().count() <= MAX_TITLE_CHARS {
         return one_line;

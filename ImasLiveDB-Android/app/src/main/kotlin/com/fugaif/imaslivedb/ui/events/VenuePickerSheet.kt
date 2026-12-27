@@ -24,6 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.model.Venue
 import com.fugaif.imaslivedb.data.model.VenueDirectory
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.NameFilterField
 import com.fugaif.imaslivedb.ui.components.rememberSearchFiltered
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -73,14 +76,14 @@ fun VenuePickerSheet(
         ImasListBackdrop(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             Column(Modifier.fillMaxWidth()) {
                 Text(
-                    "会場",
+                    L10n.Events.infoVenue.resolve(),
                     style = ImasType.heading(17.sp, FontWeight.Bold),
                     color = DS.ink,
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
                 )
                 NameFilterField(
-                    prompt = "会場を絞り込み",
+                    prompt = L10n.Events.listVenuePrompt.resolve(),
                     value = query,
                     onValueChange = { query = it }
                 )
@@ -89,8 +92,8 @@ fun VenuePickerSheet(
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                         ImasEmptyState(
                             icon = Icons.Filled.Search,
-                            title = "見つかりません",
-                            message = "「$query」に一致する会場がありません"
+                            title = L10n.Community.pickerNoResults.resolve(),
+                            message = L10n.Components.venuePickerNoMatch(query = query).resolve()
                         )
                     }
                     return@Column
@@ -99,7 +102,7 @@ fun VenuePickerSheet(
                 LazyColumn(Modifier.fillMaxWidth()) {
                     item {
                         ImasSelectableRow(
-                            title = "選択なし",
+                            title = L10n.Community.pickerNone.resolve(),
                             isSelected = selected == null,
                             isSingle = true,
                             position = ImasRowPosition.FIRST,
@@ -137,7 +140,7 @@ fun VenuePickerSheet(
 private fun venueSubtitle(venue: Venue): String? {
     val parts = buildList {
         venue.capacityLabel?.let { add(it) }
-        venue.aliasList.firstOrNull()?.let { add("旧: $it") }
+        venue.aliasList.firstOrNull()?.let { add(L10n.Components.venuePickerFormer(name = it).text()) }
     }
     return parts.joinToString(" ・ ").ifEmpty { null }
 }

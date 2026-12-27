@@ -27,8 +27,8 @@ struct OnThisDaySheet: View {
                     if isEmpty(digest.day) {
                         ImasEmptyState(
                             systemImage: "calendar",
-                            title: "記録なし",
-                            message: "この日にあった記念日・ライブ・リリースはまだ記録がありません"
+                            title: String(localized: L10n.Calendar.onThisDayEmptyTitle),
+                            message: String(localized: L10n.Calendar.onThisDayEmptyMessage)
                         )
                     } else {
                         sections(digest)
@@ -44,7 +44,7 @@ struct OnThisDaySheet: View {
                     shiftDay(value.translation.width < 0 ? 1 : -1)
                 }
             )
-            .navigationTitle("何の日")
+            .navigationTitle(String(localized: L10n.Calendar.onThisDayTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .toolbar {
@@ -57,13 +57,13 @@ struct OnThisDaySheet: View {
                                 AppAnalytics.tap("on_this_day.share_with_image")
                                 showPhotoPicker = true
                             } label: {
-                                Label("画像を付けてシェア", systemImage: "photo")
+                                Label(String(localized: L10n.Calendar.onThisDayShareWithImage), systemImage: "photo")
                             }
                             SocialShareMenuItems(payload: share, analyticsKey: "on_this_day.share")
                         } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
-                        .accessibilityLabel("この日をシェア")
+                        .accessibilityLabel(String(localized: L10n.Calendar.onThisDayShareA11y))
                     }
                 }
             }
@@ -92,8 +92,8 @@ struct OnThisDaySheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            ImasIconButton(systemImage: "chevron.left", label: "前の日", size: .small) { shiftDay(-1) }
-            ImasIconButton(systemImage: "chevron.right", label: "次の日", size: .small) { shiftDay(1) }
+            ImasIconButton(systemImage: "chevron.left", label: String(localized: L10n.Calendar.previousDay), size: .small) { shiftDay(-1) }
+            ImasIconButton(systemImage: "chevron.right", label: String(localized: L10n.Calendar.nextDay), size: .small) { shiftDay(1) }
         }
     }
 
@@ -108,7 +108,7 @@ struct OnThisDaySheet: View {
     private func sections(_ digest: OnThisDayDigest) -> some View {
         let day = digest.day
         if !day.anniversaries.isEmpty {
-            ImasSection("記念日", count: "\(day.anniversaries.count)件") {
+            ImasSection(String(localized: L10n.Calendar.filterAnniversary), count: String(localized: L10n.Calendar.count(count: day.anniversaries.count))) {
                 ImasCardList(day.anniversaries, id: \.anniversaryId) { ann in
                     ImasRow(
                         title: ann.label,
@@ -121,7 +121,7 @@ struct OnThisDaySheet: View {
         }
         let idols = day.birthdays.compactMap { digest.idols[$0.idolId] }
         if !idols.isEmpty {
-            ImasSection("誕生日", count: "\(idols.count)人") {
+            ImasSection(String(localized: L10n.Calendar.filterBirthday), count: String(localized: L10n.Calendar.peopleCount(count: idols.count))) {
                 ImasCardList(idols, id: \.id) { idol in
                     Button { open(.idol(idol)) } label: {
                         ImasIdolRow(idol: idol, brand: BrandColors.hex(for: idol.brandId), trailing: .chevron)
@@ -131,7 +131,7 @@ struct OnThisDaySheet: View {
             }
         }
         if !day.lives.isEmpty {
-            ImasSection("ライブ", count: "\(day.lives.count)件") {
+            ImasSection(String(localized: L10n.Nav.destinationEvents), count: String(localized: L10n.Calendar.count(count: day.lives.count))) {
                 VStack(spacing: DS.Space.gap) {
                     ForEach(day.lives, id: \.showIds) { live in
                         Button { openEvent(live.eventId) } label: {
@@ -155,7 +155,7 @@ struct OnThisDaySheet: View {
             release.songIds.compactMap { digest.songs[$0] }.map { (song: $0, release: release) }
         }
         if !releaseSongs.isEmpty {
-            ImasSection("リリース", count: "\(releaseSongs.count)曲") {
+            ImasSection(String(localized: L10n.Calendar.filterRelease), count: String(localized: L10n.Calendar.songCount(count: releaseSongs.count))) {
                 ImasCardList(releaseSongs, id: \.song.id) { item in
                     Button { open(.song(item.song)) } label: {
                         ImasSongRow(song: item.song) {
@@ -172,14 +172,14 @@ struct OnThisDaySheet: View {
 
     /// 「2014年 ・ 12年前」。
     private func ago(_ years: UInt32, from date: String) -> String {
-        "\(date.prefix(4))年 ・ \(years)年前"
+        String(localized: L10n.Calendar.yearsAgo(year: String(date.prefix(4)), years: Int(years)))
     }
 
     /// 起点日 `2024-10-04` → 「2024年10月4日」。
     private func yearMonthDay(_ date: String) -> String {
         let parts = date.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return date }
-        return "\(parts[0])年\(parts[1])月\(parts[2])日"
+        return String(localized: L10n.Calendar.fullDate(year: String(parts[0]), month: parts[1], day: parts[2]))
     }
 
     private func isEmpty(_ day: OnThisDay) -> Bool {

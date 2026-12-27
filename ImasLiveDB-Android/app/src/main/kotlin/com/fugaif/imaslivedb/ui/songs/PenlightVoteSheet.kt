@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
@@ -91,26 +93,26 @@ fun PenlightVoteSheet(
                     onCancel = onDismiss,
                     onSubmit = { vote() }
                 ),
-                title = "ペンライトカラーを投票"
+                title = L10n.Community.penlightTitle.resolve()
             )
             if (isLoading) {
-                ImasLoadingState(title = "読み込み中…")
+                ImasLoadingState(title = L10n.Community.penlightLoading.resolve())
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(bottom = DS.sp8),
                     verticalArrangement = Arrangement.spacedBy(DS.sp5)
                 ) {
                     ImasListSection {
-                        ImasNote("ペンライトの色を選んで投票してください。複数選択できます。")
+                        ImasNote(L10n.Community.penlightIntro.resolve())
                     }
                     if (palette.isEmpty()) {
                         ImasEmptyState(
                             icon = Icons.Filled.Warning,
-                            title = "カラーを取得できません",
-                            message = "通信状況を確認して再度お試しください"
+                            title = L10n.Community.penlightLoadErrorTitle.resolve(),
+                            message = L10n.Community.penlightLoadErrorMessage.resolve()
                         )
                     } else {
-                        ImasListSection("カラーを選択") {
+                        ImasListSection(L10n.Community.penlightPick.resolve()) {
                             FlowRow(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowV),
                                 horizontalArrangement = Arrangement.spacedBy(DS.Space.card),
@@ -139,7 +141,7 @@ fun PenlightVoteSheet(
 @Composable
 private fun PenlightColorChip(name: String, hex: String, isSelected: Boolean, onToggle: () -> Unit) {
     Column(
-        modifier = Modifier.width(72.dp).imasPress(onClickLabel = "色: $name", onClick = onToggle),
+        modifier = Modifier.width(72.dp).imasPress(onClickLabel = L10n.Community.penlightColorA11y(name = name).resolve(), onClick = onToggle),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
     ) {

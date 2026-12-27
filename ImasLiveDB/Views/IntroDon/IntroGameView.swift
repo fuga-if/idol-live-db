@@ -62,7 +62,7 @@ struct IntroGameView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                QuizStageRoundButton(systemImage: "xmark", label: "ゲームを終了") {
+                QuizStageRoundButton(systemImage: "xmark", label: String(localized: L10n.Introdon.gameQuitA11y)) {
                     AppAnalytics.tap("intro_game.exit")
                     showExitAlert = true
                 }
@@ -74,19 +74,19 @@ struct IntroGameView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        .alert("ゲームを終了しますか？", isPresented: $showExitAlert) {
-            Button("終了", role: .destructive) {
+        .alert(String(localized: L10n.Introdon.gameQuitConfirm), isPresented: $showExitAlert) {
+            Button(String(localized: L10n.Introdon.gameQuit), role: .destructive) {
                 stopSpeech()
                 session.stopPlayback()
                 session.reset()
                 dismiss()
             }
-            Button("キャンセル", role: .cancel) {}
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
         }
-        .alert("音声認識を許可してください", isPresented: $showSpeechDenied) {
+        .alert(String(localized: L10n.Introdon.voiceDeniedTitle), isPresented: $showSpeechDenied) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("設定アプリから「マイク」と「音声認識」の権限を許可してください。")
+            Text(String(localized: L10n.Introdon.voiceDeniedNote))
         }
         // **結果は push しない。** push すると Game が隠れ、SwiftUI が Game の
         // `onChange` を走らせなくなる (body は再評価されるのに onChange だけ来ない)。
@@ -153,7 +153,7 @@ struct IntroGameView: View {
     private var loadingOverlay: some View {
         VStack(spacing: DS.sp5) {
             ImasInlineLoading(tint: QS.ink)
-            Text("問題を生成中...")
+            Text(String(localized: L10n.Introdon.loading))
                 .font(QS.text(14, weight: .bold))
                 .foregroundColor(QS.dim)
         }
@@ -241,17 +241,17 @@ struct IntroGameView: View {
             let urgent = session.rushRemaining <= 10
             let secs = Int(session.rushRemaining.rounded(.up))
             VStack(spacing: DS.sp1) {
-                Text("ラッシュ").font(QS.text(11, weight: .bold)).tracking(0.8).foregroundStyle(QS.dim)
+                Text(String(localized: L10n.Introdon.modeRush)).font(QS.text(11, weight: .bold)).tracking(0.8).foregroundStyle(QS.dim)
                 Text(String(format: "%d:%02d", secs / 60, secs % 60))
                     .font(QS.num(24))
                     .foregroundStyle(urgent ? QS.stamp : QS.ink)
                     .animation(.easeInOut(duration: 0.2), value: urgent)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("ラッシュ 残り\(secs)秒")
+            .accessibilityLabel(String(localized: L10n.Introdon.gameRushLeftA11y(seconds: secs)))
         } else if session.isAllSongsChallenge {
             VStack(spacing: DS.sp1) {
-                Text("全曲チャレンジ · \(session.currentIndex + 1) / \(session.totalCount)")
+                Text(String(localized: L10n.Introdon.gameAllPosition(number: (session.currentIndex + 1).formatted(), total: session.totalCount.formatted())))
                     .font(QS.text(11, weight: .bold)).foregroundStyle(QS.dim)
                 TimelineView(.periodic(from: .now, by: 0.1)) { _ in
                     let secs = Int(session.elapsedSoFar)
@@ -260,7 +260,7 @@ struct IntroGameView: View {
                 }
             }
         } else {
-            QuizStageTitle(title: "イントロドン", current: min(session.currentIndex + 1, session.totalCount),
+            QuizStageTitle(title: String(localized: L10n.Introdon.title), current: min(session.currentIndex + 1, session.totalCount),
                            total: session.totalCount)
         }
     }
@@ -274,16 +274,16 @@ struct IntroGameView: View {
             QuizStageProgress(
                 slots: QuizPenlight.slots(results: results, total: session.totalCount,
                                           answering: session.phase != .revealed),
-                caption: "全 \(session.totalCount) 問中 \(session.records.count) 問 回答済み",
+                caption: String(localized: L10n.Introdon.gameAnswered(total: session.totalCount, count: session.records.count)),
                 streak: session.combo)
         } else {
             VStack(spacing: DS.sp3) {
                 ImasStageProgressBar(fraction: barProgress, isUrgent: isRush && session.rushRemaining <= 10)
                 HStack {
-                    Text("\(session.records.count) 曲目まで · \(session.score) 曲正解")
+                    Text(String(localized: L10n.Introdon.gameProgress(count: session.records.count, correct: session.score.formatted())))
                     Spacer()
                     if session.combo >= 2 {
-                        Label("\(session.combo) 連続正解中", systemImage: "arrowtriangle.up.fill")
+                        Label(String(localized: L10n.Introdon.gameCombo(count: session.combo)), systemImage: "arrowtriangle.up.fill")
                             .labelStyle(QuizTightLabelStyle())
                             .fontWeight(.bold)
                             .foregroundStyle(QS.ink)
@@ -334,7 +334,7 @@ struct IntroGameView: View {
                 Image(systemName: session.isPlayingIntro ? "speaker.wave.2.fill" : "music.note")
                     .font(.imasScaled( 24, weight: .bold))
                     .foregroundColor(QS.ink)
-                Text("曲名は？")
+                Text(String(localized: L10n.Introdon.gameQuestion))
                     .font(QS.text(13, weight: .black))
                     .tracking(2)
                     .foregroundColor(QS.dim)
@@ -344,7 +344,7 @@ struct IntroGameView: View {
                               isAnimating: session.isPlayingIntro)
                 .frame(height: 50)
         case .answering:
-            Text(useVoice ? "曲名を声で答えてください" : "曲名を選んでください")
+            Text(useVoice ? String(localized: L10n.Introdon.gameSayTitle) : String(localized: L10n.Introdon.gamePickTitle))
                 .font(QS.text(15, weight: .bold))
                 .foregroundColor(QS.ink)
         default:
@@ -367,7 +367,7 @@ struct IntroGameView: View {
     @ViewBuilder
     private var buzzHint: some View {
         if session.phase == .playing {
-            Text("わかったらタップ")
+            Text(String(localized: L10n.Introdon.gameBuzzHint))
                 .font(QS.text(12, weight: .bold))
                 .foregroundColor(QS.dim)
         } else {
@@ -379,7 +379,7 @@ struct IntroGameView: View {
 
     private var controlsRow: some View {
         HStack(spacing: DS.sp2) {
-            ImasStageIconTileButton(systemImage: "arrow.counterclockwise", label: "もう一度") {
+            ImasStageIconTileButton(systemImage: "arrow.counterclockwise", label: String(localized: L10n.Introdon.gameReplay)) {
                 AppAnalytics.tap("intro_game.replay")
                 stopSpeech()
                 playbackResetToken &+= 1   // 経過秒を 0 に戻す
@@ -407,7 +407,7 @@ struct IntroGameView: View {
                 }
             )
 
-            ImasStageIconTileButton(systemImage: "forward.end.fill", label: "次の曲") {
+            ImasStageIconTileButton(systemImage: "forward.end.fill", label: String(localized: L10n.Introdon.gameNextSong)) {
                 AppAnalytics.tap("intro_game.skip")
                 stopSpeech()
                 session.skipQuestion()
@@ -445,16 +445,16 @@ struct IntroGameView: View {
         ImasStagePanel {
             Group {
                 if speechService.authStatus == .denied || speechService.authStatus == .restricted {
-                    Text("設定アプリでマイクと音声認識を許可してください")
+                    Text(String(localized: L10n.Introdon.voiceDenied))
                         .font(QS.text(13, weight: .semibold)).foregroundStyle(DS.danger)
                         .multilineTextAlignment(.center)
                 } else if speechService.authStatus == .notDetermined {
-                    Text("マイクをタップして声で回答").font(QS.text(13, weight: .semibold)).foregroundStyle(QS.dim)
+                    Text(String(localized: L10n.Introdon.voiceTapFirst)).font(QS.text(13, weight: .semibold)).foregroundStyle(QS.dim)
                 } else if speechService.isListening {
                     HStack(spacing: DS.sp3) {
                         ImasStagePulse(color: DS.pick)
                         Text(speechService.recognizedText.isEmpty
-                            ? "聴取中… 曲名を声で答えてください"
+                            ? String(localized: L10n.Introdon.voiceListening)
                             : "「\(speechService.recognizedText)」")
                             .font(QS.text(14, weight: .bold))
                             .foregroundStyle(speechService.recognizedText.isEmpty ? QS.dim : QS.ink)
@@ -462,14 +462,14 @@ struct IntroGameView: View {
                     }
                 } else {
                     // 聴取していない時は前回の認識テキストを出さない (次の曲に残らないように)。
-                    Text("マイクをタップして回答").font(QS.text(13, weight: .semibold)).foregroundStyle(QS.dim)
+                    Text(String(localized: L10n.Introdon.voiceTap)).font(QS.text(13, weight: .semibold)).foregroundStyle(QS.dim)
                 }
             }
         }
     }
 
     private var micButton: some View {
-        ImasButton(title: speechService.isListening ? "聴取を停止" : "マイクで回答",
+        ImasButton(title: speechService.isListening ? String(localized: L10n.Introdon.voiceStop) : String(localized: L10n.Introdon.voiceStart),
                   systemImage: speechService.isListening ? "mic.slash.fill" : "mic.fill",
                   role: speechService.isListening ? .destructive : .primary, size: .large) {
             AppAnalytics.tap("intro_game.mic_toggle")
@@ -492,7 +492,7 @@ struct IntroGameView: View {
                     answerName: q.title,
                     answerHex: nil,
                     earned: session.isCorrect == true ? 1 : 0, base: 1, hints: 0,
-                    pickedName: session.isCorrect == true ? nil : (session.selectedTitle ?? "スキップ"),
+                    pickedName: session.isCorrect == true ? nil : (session.selectedTitle ?? String(localized: L10n.Introdon.resultSkipped)),
                     detail: nil,
                     artworkURL: q.artworkUrl.flatMap { URL(string: $0) },
                     showsPoints: false))

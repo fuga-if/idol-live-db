@@ -1,0 +1,1304 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "playlists.add.create" : {
+      "comment" : "新しく作って、この曲を足す (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作って足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들어서 추가"
+          }
+        }
+      }
+    },
+    "playlists.add.title" : {
+      "comment" : "画面の題 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストに追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트에 추가"
+          }
+        }
+      }
+    },
+    "playlists.cancel" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "playlists.community.empty.message" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のプレイリストを開いて、そのほかから公開できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 플레이리스트를 열고 “더 보기”에서 공개할 수 있어요."
+          }
+        }
+      }
+    },
+    "playlists.community.empty.title" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ公開されたプレイリストがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 공개된 플레이리스트가 없어요"
+          }
+        }
+      }
+    },
+    "playlists.community.hide" : {
+      "comment" : "運営だけに出る (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示にする (モデレーター)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨기기 (운영자)"
+          }
+        }
+      }
+    },
+    "playlists.community.missing" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "この端末にまだ無い %arg 曲は表示していません。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "이 기기에 아직 없는 %arg곡은 표시하지 않아요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "playlists.community.remove_failed" : {
+      "comment" : "reason は OS・サーバのエラー文 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り下げられませんでした。%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내리지 못했어요. %1$@"
+          }
+        }
+      }
+    },
+    "playlists.community.save_copy" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のプレイリストに保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 플레이리스트에 저장"
+          }
+        }
+      }
+    },
+    "playlists.community.saved" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のプレイリストに保存しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 플레이리스트에 저장했어요."
+          }
+        }
+      }
+    },
+    "playlists.create.action" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들기"
+          }
+        }
+      }
+    },
+    "playlists.create.message" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作ったら、曲を検索して足せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들고 나면 곡을 검색해 추가할 수 있어요."
+          }
+        }
+      }
+    },
+    "playlists.create.subtitle" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を付けて作り、曲を検索して足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 정해 만들고 곡을 검색해 추가"
+          }
+        }
+      }
+    },
+    "playlists.create.title" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいプレイリスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 플레이리스트"
+          }
+        }
+      }
+    },
+    "playlists.detail.add_song" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 추가"
+          }
+        }
+      }
+    },
+    "playlists.detail.empty.message" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を検索して足しましょう。曲の詳細や曲一覧の左スワイプからも足せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡을 검색해 추가해 보세요. 곡 상세나 곡 목록에서 왼쪽으로 밀어서도 추가할 수 있어요."
+          }
+        }
+      }
+    },
+    "playlists.detail.empty.title" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲がまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 곡이 없어요"
+          }
+        }
+      }
+    },
+    "playlists.list.count" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg개"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "playlists.list.hint" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の詳細・曲一覧の左スワイプ・歌詞プレイヤーからも足せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 상세, 곡 목록에서 왼쪽으로 밀기, 가사 플레이어에서도 추가할 수 있어요."
+          }
+        }
+      }
+    },
+    "playlists.load_failed" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "playlists.more" : {
+      "comment" : "メニューのボタンの読み上げ (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのほか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        }
+      }
+    },
+    "playlists.name" : {
+      "comment" : "プレイリストの名前の欄 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
+          }
+        }
+      }
+    },
+    "playlists.play" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생"
+          }
+        }
+      }
+    },
+    "playlists.play.need_subscription" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストの再生には Apple Music の契約が要ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트를 재생하려면 Apple Music을 구독해야 해요."
+          }
+        }
+      }
+    },
+    "playlists.play.skips" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Apple Music で聴けない %arg 曲は飛ばします。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Apple Music에서 들을 수 없는 %arg곡은 건너뛰어요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "playlists.publish.action" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개하기"
+          }
+        }
+      }
+    },
+    "playlists.publish.comment_prompt" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひとこと (なくてもよい)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한마디 (없어도 돼요)"
+          }
+        }
+      }
+    },
+    "playlists.publish.done" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開しました。みんなのプレイリストに数分で並びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개했어요. 몇 분 뒤 모두의 플레이리스트에 표시돼요."
+          }
+        }
+      }
+    },
+    "playlists.publish.failed" : {
+      "comment" : "reason は OS・サーバのエラー文 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開できませんでした。%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개하지 못했어요. %1$@"
+          }
+        }
+      }
+    },
+    "playlists.publish.message" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル・ひとこと・曲の並びが「みんなのプレイリスト」に載ります。名前は出ません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목·한마디·곡 순서가 “모두의 플레이리스트”에 표시돼요. 내 이름은 나오지 않아요."
+          }
+        }
+      }
+    },
+    "playlists.publish.start" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんなに公開する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두에게 공개"
+          }
+        }
+      }
+    },
+    "playlists.publish.stop" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開をやめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개 중단"
+          }
+        }
+      }
+    },
+    "playlists.publish.stop_failed" : {
+      "comment" : "reason は OS・サーバのエラー文 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開をやめられませんでした。%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개를 중단하지 못했어요. %1$@"
+          }
+        }
+      }
+    },
+    "playlists.publish.title_prompt" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル (40 文字まで)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목 (40자까지)"
+          }
+        }
+      }
+    },
+    "playlists.publish.update" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開中の中身を更新する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개한 내용 업데이트"
+          }
+        }
+      }
+    },
+    "playlists.publish.update_action" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트"
+          }
+        }
+      }
+    },
+    "playlists.rename.action" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바꾸기"
+          }
+        }
+      }
+    },
+    "playlists.rename.title" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を変える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 바꾸기"
+          }
+        }
+      }
+    },
+    "playlists.song.detail" : {
+      "comment" : "スワイプで曲の詳細を開く (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세"
+          }
+        }
+      }
+    },
+    "playlists.song.unplayable" : {
+      "comment" : "Apple Music で聴けない曲の行の印 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聴けない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "들을 수 없음"
+          }
+        }
+      }
+    },
+    "playlists.songs" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡"
+          }
+        }
+      }
+    },
+    "playlists.songs_published" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲 · 公開中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡 · 공개 중"
+          }
+        }
+      }
+    },
+    "playlists.spotify.client_note" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の Spotify アカウントで作った「アプリ」の Client ID を使います。最初の 1 回だけ設定が要ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 Spotify 계정으로 만든 “앱”의 Client ID를 사용해요. 처음 한 번만 설정하면 돼요."
+          }
+        }
+      }
+    },
+    "playlists.spotify.connect" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify と連携する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 연결"
+          }
+        }
+      }
+    },
+    "playlists.spotify.failed" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내지 못했어요"
+          }
+        }
+      }
+    },
+    "playlists.spotify.missing" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つからなかった曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾지 못한 곡"
+          }
+        }
+      }
+    },
+    "playlists.spotify.missing_note" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify で配信されていないか、名義が違って見分けられなかった曲です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify에 없거나 아티스트 명의가 달라 구별하지 못한 곡이에요."
+          }
+        }
+      }
+    },
+    "playlists.spotify.name" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 이름"
+          }
+        }
+      }
+    },
+    "playlists.spotify.open" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify で開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify에서 열기"
+          }
+        }
+      }
+    },
+    "playlists.spotify.private_note" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非公開のプレイリストとして作ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비공개 플레이리스트로 만들어요."
+          }
+        }
+      }
+    },
+    "playlists.spotify.progress" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %arg 曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "playlists.spotify.reconnect" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify にログインし直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify에 다시 로그인"
+          }
+        }
+      }
+    },
+    "playlists.spotify.searching" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify で曲を探しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify에서 곡을 찾고 있어요"
+          }
+        }
+      }
+    },
+    "playlists.spotify.song_count" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡"
+          }
+        }
+      }
+    },
+    "playlists.spotify.songs" : {
+      "comment" : "書き出す曲数の行の見出し (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "playlists.spotify.title" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify に書き出す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify로 내보내기"
+          }
+        }
+      }
+    },
+    "playlists.tab.everyone" : {
+      "comment" : "切り替え (自分 / みんな) (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんな"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두"
+          }
+        }
+      }
+    },
+    "playlists.tab.mine" : {
+      "comment" : "切り替え (自分 / みんな) (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 플레이리스트"
+          }
+        }
+      }
+    },
+    "playlists.title" : {
+      "comment" : "プレイリスト (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트"
+          }
+        }
+      }
+    },
+    "playlists.write.add" : {
+      "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストへの追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트에 추가"
+          }
+        }
+      }
+    },
+    "playlists.write.create" : {
+      "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストの作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 만들기"
+          }
+        }
+      }
+    },
+    "playlists.write.delete" : {
+      "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストの削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 삭제"
+          }
+        }
+      }
+    },
+    "playlists.write.rename" : {
+      "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストの名前の変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 이름 변경"
+          }
+        }
+      }
+    },
+    "playlists.write.reorder" : {
+      "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストの並び替え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 순서 변경"
+          }
+        }
+      }
+    },
+    "playlists.write.save" : {
+      "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストの保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이리스트 저장"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -102,7 +102,7 @@ final class ShowReportController {
             try UserMarkService.shared.setAttendance(entity: .show, id: show.id, type: type, on: true)
             try UserMarkService.shared.setSeat(entity: .show, id: show.id, text: seatDraft)
         } catch {
-            LocalWriteFailure.report(error, action: "見た記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeSeen))
         }
         seatSheet = false
         recordVersion &+= 1
@@ -113,7 +113,7 @@ final class ShowReportController {
         do {
             try UserMarkService.shared.setSeat(entity: .show, id: show.id, text: seatDraft)
         } catch {
-            LocalWriteFailure.report(error, action: "座席の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeSeat))
         }
         seatSheet = false
         recordVersion &+= 1
@@ -137,7 +137,7 @@ final class ShowReportController {
                 try UserMarkService.shared.setAttendance(entity: .show, id: show.id, type: venue, on: false)
             }
         } catch {
-            LocalWriteFailure.report(error, action: "見た記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeSeen))
         }
         recordVersion &+= 1
     }
@@ -151,7 +151,7 @@ final class ShowReportController {
                 try UserMarkService.shared.setBool(.watched, entity: .show, id: show.id, value: false)
             }
         } catch {
-            LocalWriteFailure.report(error, action: "見た記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeSeen))
         }
         recordVersion &+= 1
     }
@@ -302,17 +302,17 @@ struct ShowPageReportRows: View {
 
     @ViewBuilder
     private var myReportRows: some View {
-        ImasQuietSectionHeader("自分の参戦レポ").quietRow(top: ImasQuiet.sectionTop)
+        ImasQuietSectionHeader(String(localized: L10n.Events.reportMine)).quietRow(top: ImasQuiet.sectionTop)
         ImasQuietGroup {
             if let mine = report.mine {
                 Button { open(mine) } label: {
                     ImasQuietNoteCard(title: mine.title, preview: mine.preview, meta: Self.meta(mine))
                 }
                 .buttonStyle(.plain)
-                ImasQuietMoreCell(title: "直す") { Task { await report.startWriting(showId: show.id) } }
+                ImasQuietMoreCell(title: String(localized: L10n.Events.reportEdit)) { Task { await report.startWriting(showId: show.id) } }
                     .imasQuietDivider()
             } else {
-                ImasQuietNavCell(systemImage: "note.text", title: "参戦レポを書く") {
+                ImasQuietNavCell(systemImage: "note.text", title: String(localized: L10n.Events.reportWrite)) {
                     Task { await report.startWriting(showId: show.id) }
                 }
             }
@@ -371,8 +371,8 @@ struct ShowPageReportRows: View {
     @ViewBuilder
     private var othersRows: some View {
         ImasQuietSectionHeader(
-            "みんなの参戦レポ",
-            trailing: Text("\(report.others.count)件").monospacedDigit()
+            String(localized: L10n.Events.reportOthers),
+            trailing: Text(String(localized: L10n.Events.count(count: report.others.count))).monospacedDigit()
         )
         .quietRow(top: ImasQuiet.sectionTop)
         ImasQuietGroup {
@@ -380,7 +380,7 @@ struct ShowPageReportRows: View {
                 ShowReportNoteButton(item: item, report: report)
                     .imasQuietDivider(index > 0)
             }
-            ImasQuietMoreCell(title: "すべて見る") { report.showsAll = true }
+            ImasQuietMoreCell(title: String(localized: L10n.Events.reportShowAll)) { report.showsAll = true }
                 .imasQuietDivider()
         }
         .quietRow(top: ImasQuiet.groupTop)
@@ -438,7 +438,7 @@ struct ShowReportListSheet: View {
                 .padding(.vertical, DS.Space.screen)
             }
             .background(DS.bg)
-            .navigationTitle("みんなの参戦レポ")
+            .navigationTitle(String(localized: L10n.Events.reportOthers))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
         }
@@ -497,7 +497,7 @@ struct ShowReportPresentations: ViewModifier {
                     report.pendingGlowsticks = (target.setlistItemId, changed)
                 }
             }
-            .imasErrorAlert("開けませんでした", message: $report.errorMessage)
+            .imasErrorAlert(String(localized: L10n.Events.reportOpenFailed), message: $report.errorMessage)
     }
 }
 

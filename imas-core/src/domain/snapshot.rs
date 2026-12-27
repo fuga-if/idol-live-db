@@ -24,7 +24,8 @@
 //! - 列: events/shows の has_streaming・has_live_viewing、brands.icon_url → 無い DB では None。
 //! - 表: event_releases → 無い DB では空 Vec。
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use crate::domain::display_language::tr;
 use crate::domain::text_search_index::TextSearchIndex;
 
 // 生テーブルの行型には serde を付けてある。ブラウザ (wasm) が
@@ -157,20 +158,51 @@ impl Idol {
     }
 }
 
+/// シリーズ全体の合同曲の `songs.brand_id` (VOY@GER・なんどでも笑おう・→→→SP など)。
+///
+/// どれか 1 ブランドを主にすると、色・ブランド名・集計がそのブランドの曲になってしまう
+/// (以前は全部 `765as` だった)。**`brands` 表に行は無い** — 行を作るとアイドル・ライブ・
+/// クイズなどのブランドの並びすべてに、中身の無い「合同」が出る。だから色は無し (ニュートラル) に
+/// 落ち、名前が要る曲の画面だけが [`joint_brand`] を使う。
+/// 参加ブランドは **765AS も含めて全部** `joint_brand_ids` に書く。
+///
+/// `is_collab` とは別物: 765AS の曲の Remix に他ブランドが参加したものは、合同曲の札が付いても
+/// 主ブランドは 765AS のまま。
+pub const JOINT_BRAND_ID: &str = "joint";
+
+/// 合同曲の区分を、ブランドと同じ形で (曲の画面の名前と、曲の集計の 1 行に使う)。
+pub fn joint_brand() -> Brand {
+    Brand {
+        id: JOINT_BRAND_ID.to_string(),
+        name: tr("合同曲").to_string(),
+        short_name: tr("合同").to_string(),
+        color: None,
+        sort_order: 100,
+        icon_url: None,
+    }
+}
+
 impl Song {
     /// 参加ブランドを順に (`brand_id` が先頭、続いて `joint_brand_ids`)。
+    /// 合同曲の [`JOINT_BRAND_ID`] は参加ブランドではないので含めない。
     pub fn brand_ids(&self) -> impl Iterator<Item = &str> {
         self.brand_id
             .as_deref()
             .into_iter()
             .chain(split_csv(self.joint_brand_ids.as_deref()))
-            .filter(|b| !b.is_empty())
+            .filter(|b| !b.is_empty() && *b != JOINT_BRAND_ID)
     }
 
     /// そのブランドの曲一覧に出るか。**合同曲は参加ブランド全部に出る**
     /// (VOY@GER は 765AS の一覧にもシンデレラの一覧にも出る)。
+    /// [`JOINT_BRAND_ID`] を渡すと合同曲だけに当たる。
     pub fn belongs_to_brand(&self, brand_id: &str) -> bool {
-        self.brand_ids().any(|b| b == brand_id)
+        self.brand_id.as_deref() == Some(brand_id) || self.brand_ids().any(|b| b == brand_id)
+    }
+
+    /// 選んだブランドのどれかの曲一覧に出るか ([`Self::belongs_to_brand`] の複数版)。
+    pub fn belongs_to_any_brand(&self, brand_ids: &HashSet<&str>) -> bool {
+        brand_ids.iter().any(|b| self.belongs_to_brand(b))
     }
 }
 
@@ -238,6 +270,18 @@ mod brand_ids_tests {
         };
         assert_eq!(song.brand_ids().collect::<Vec<_>>(), ["765as", "ml", "cg"]);
         assert!(song.belongs_to_brand("cg"));
+    }
+
+    #[test]
+    fn a_series_wide_song_belongs_to_every_participant_but_to_no_main_brand() {
+        let song = Song {
+            brand_id: Some(JOINT_BRAND_ID.into()),
+            joint_brand_ids: Some("765as,cg".into()),
+            ..Song::default()
+        };
+        assert_eq!(song.brand_ids().collect::<Vec<_>>(), ["765as", "cg"], "合同は参加ブランドではない");
+        assert!(song.belongs_to_brand("765as") && song.belongs_to_brand("cg") && song.belongs_to_brand(JOINT_BRAND_ID));
+        assert!(!song.belongs_to_brand("ml"));
     }
 }
 
@@ -766,6 +810,8 @@ pub struct Snapshot {
     /// 人が実際に使う呼び方で 1 件も当たらない。id ("ml") も綴りに入れて、
     /// LLM が語彙表から拾った id をそのまま投げても当たるようにする。
     pub brand_search: Vec<TextSearchIndex>,
+    /// 表示する言語の表記に置き換えた名前の、DB の表記。日本語で出しているときは空。
+    pub original_names: crate::domain::name_translations::OriginalNames,
     pub venues: Vec<Venue>,
     /// 並びはテーブル出現順 (SQL 時代の fetchAll も ORDER BY なし)。
     pub venue_names: Vec<VenueName>,
@@ -992,6 +1038,17 @@ impl Snapshot {
 
     pub fn brand(&self, id: &str) -> Option<&Brand> {
         self.brand_index_by_id.get(id).map(|&i| &self.brands[i as usize])
+    }
+
+    /// 曲を主ブランドごとに数えるときの並び。ブランドの表示順に、合同曲があれば最後に
+    /// [`joint_brand`] を足す (足さないと、内訳の合計が全体の曲数に合わなくなる)。
+    pub fn song_brands(&self) -> Vec<Brand> {
+        let has_joint = self.songs.iter().any(|s| s.brand_id.as_deref() == Some(JOINT_BRAND_ID));
+        self.brand_order
+            .iter()
+            .map(|&b| self.brands[b as usize].clone())
+            .chain(has_joint.then(joint_brand))
+            .collect()
     }
 
     pub fn venue(&self, id: &str) -> Option<&Venue> {

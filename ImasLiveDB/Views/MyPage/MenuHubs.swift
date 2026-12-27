@@ -13,7 +13,7 @@ struct RecordsHubView: View {
             ImasPage {
                 MyRecordsSection(seed: nil) { navPath.append($0) }
             }
-            .navigationTitle("記録")
+            .navigationTitle(String(localized: L10n.Mypage.menuRecords))
             .navigationDestination(for: MyRecordRoute.self) { route in
                 MyRecordDestination(route: route) { sheetDestination = $0 }
             }
@@ -35,7 +35,7 @@ struct ResearchHubView: View {
             ImasPage {
                 ResearchShortcutGroup(seed: nil, timelineBrandId: nil) { sheetDestination = .glossaryIndex }
             }
-            .navigationTitle("しらべる")
+            .navigationTitle(String(localized: L10n.Mypage.menuResearch))
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .sheet(item: $sheetDestination) { DetailSheetView(destination: $0).environment(database) }
             .trackScreen("menu_research")

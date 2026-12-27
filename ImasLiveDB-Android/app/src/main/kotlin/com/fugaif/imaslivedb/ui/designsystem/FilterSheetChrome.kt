@@ -14,6 +14,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.imasPress
@@ -37,7 +39,7 @@ fun ImasFilterSheetToolbar(
     onReset: () -> Unit,
     onApply: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "フィルタ"
+    title: String = L10n.Design.filterTitle.resolve()
 ) {
     Box(
         modifier
@@ -45,7 +47,7 @@ fun ImasFilterSheetToolbar(
             .heightIn(min = 56.dp)
             .padding(horizontal = DS.Space.gap)
     ) {
-        WordButton("リセット", enabled = canReset, bold = false, onClick = onReset, modifier = Modifier.align(Alignment.CenterStart))
+        WordButton(L10n.Design.filterReset.resolve(), enabled = canReset, bold = false, onClick = onReset, modifier = Modifier.align(Alignment.CenterStart))
         Text(
             title,
             style = ImasType.heading(17.sp, FontWeight.Bold),
@@ -55,7 +57,7 @@ fun ImasFilterSheetToolbar(
                 .align(Alignment.Center)
                 .semantics { heading() }
         )
-        WordButton("適用", enabled = true, bold = true, onClick = onApply, modifier = Modifier.align(Alignment.CenterEnd))
+        WordButton(L10n.Common.actionApply.resolve(), enabled = true, bold = true, onClick = onApply, modifier = Modifier.align(Alignment.CenterEnd))
     }
 }
 

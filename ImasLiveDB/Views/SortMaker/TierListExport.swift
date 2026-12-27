@@ -31,19 +31,19 @@ struct TierListExportSheet: View {
                     } else {
                         VStack(spacing: DS.sp3) {
                             ImasInlineLoading()
-                            Text("画像を作っています…").font(.imasCaption).foregroundStyle(DS.ink3)
+                            Text(String(localized: L10n.Sortmaker.exportRendering)).font(.imasCaption).foregroundStyle(DS.ink3)
                         }
                         .frame(maxWidth: .infinity, minHeight: 320)
                     }
                     if board.unplacedIds.count > 0 {
-                        ImasNote("未分類の \(board.unplacedIds.count) 件は画像に入りません。")
+                        ImasNote(String(localized: L10n.Sortmaker.exportUnplacedNote(count: board.unplacedIds.count)))
                     }
                 }
                 .padding(DS.sp5)
             }
             .background(DS.bg)
             .safeAreaInset(edge: .bottom) { actions }
-            .navigationTitle("画像にする")
+            .navigationTitle(String(localized: L10n.Sortmaker.exportTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .alert(saveMessage ?? "", isPresented: Binding(get: { saveMessage != nil }, set: { if !$0 { saveMessage = nil } })) {
@@ -57,17 +57,17 @@ struct TierListExportSheet: View {
     private var actions: some View {
         VStack(spacing: DS.sp3) {
             HStack(spacing: DS.sp3) {
-                ImasButton(title: "写真に保存", systemImage: "square.and.arrow.down", role: .primary, size: .large) {
+                ImasButton(title: String(localized: L10n.Sortmaker.exportSave), systemImage: "square.and.arrow.down", role: .primary, size: .large) {
                     AppAnalytics.tap("tier_list.save_photo")
                     Task { await saveToPhotos() }
                 }
-                ImasButton(title: "シェア", systemImage: "square.and.arrow.up", role: .secondary, size: .large) {
+                ImasButton(title: String(localized: L10n.Sortmaker.exportShare), systemImage: "square.and.arrow.up", role: .secondary, size: .large) {
                     AppAnalytics.tap("tier_list.share_image")
                     if let image { SystemShare.present(items: [ShareCardImageSource(image)]) }
                 }
             }
             .disabled(image == nil)
-            ImasButton(title: "テキストでシェア", role: .plain, size: .medium) {
+            ImasButton(title: String(localized: L10n.Sortmaker.shareText), role: .plain, size: .medium) {
                 AppAnalytics.tap("tier_list.share_text")
                 SystemShare.present(items: [shareText])
             }
@@ -154,7 +154,7 @@ struct TierListExportSheet: View {
         guard let image else { return }
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            saveMessage = "写真への保存が許可されていません。設定アプリの「写真」から許可してください。"
+            saveMessage = String(localized: L10n.Sortmaker.exportPhotosDenied)
             return
         }
         do {
@@ -163,10 +163,10 @@ struct TierListExportSheet: View {
             try await PHPhotoLibrary.shared().performChanges { @Sendable in
                 PHAssetChangeRequest.creationRequestForAsset(from: image)
             }
-            saveMessage = "写真に保存しました"
+            saveMessage = String(localized: L10n.Sortmaker.exportSaved)
         } catch {
             logger.error("tier_list_save_photo_failed: \(error.localizedDescription)")
-            saveMessage = "保存できませんでした。もう一度試してください。"
+            saveMessage = String(localized: L10n.Sortmaker.exportSaveFailed)
         }
     }
 }

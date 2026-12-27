@@ -42,23 +42,23 @@ struct EditHistoryView: View {
             .padding(.vertical, DS.sp4)
         }
         .background(DS.bg)
-        .navigationTitle("編集履歴")
+        .navigationTitle(String(localized: L10n.Components.historyTitle))
         .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if isLoading && entries.isEmpty {
-                ImasLoadingState(title: "読み込み中...")
+                ImasLoadingState(title: String(localized: L10n.Components.historyLoading))
             } else if entries.isEmpty && !isLoading && errorMessage == nil {
                 ImasEmptyState(
                     systemImage: "clock.arrow.circlepath",
-                    title: "編集履歴はありません",
-                    message: "このデータがまだ一度も編集されていないか、編集が反映待ちです。"
+                    title: String(localized: L10n.Components.historyEmptyTitle),
+                    message: String(localized: L10n.Components.historyEmptyMessage)
                 )
             } else if let errorMessage, entries.isEmpty {
                 ImasEmptyState(
                     systemImage: "exclamationmark.triangle",
-                    title: "読み込みに失敗しました",
+                    title: String(localized: L10n.Units.detailLoadErrorTitle),
                     message: errorMessage,
-                    actionTitle: "再試行",
+                    actionTitle: String(localized: L10n.Common.actionRetry),
                     action: { Task { await reload() } }
                 )
             }
@@ -153,20 +153,20 @@ private struct HistoryRow: View {
 
     private var title: String {
         switch Op(entry.op) {
-        case .create: return "新規追加されました"
-        case .delete: return "削除されました"
-        case .snapshot: return "セットリスト全体が更新されました"
-        case .update: return "内容が更新されました"
+        case .create: return String(localized: L10n.Components.historyCreated)
+        case .delete: return String(localized: L10n.Components.historyDeleted)
+        case .snapshot: return String(localized: L10n.Components.historySetlistUpdated)
+        case .update: return String(localized: L10n.Components.historyUpdated)
         }
     }
 
     private var badges: [ImasBadgeSpec] {
         var specs = [ImasBadgeSpec(text: EditFeedFormat.opLabel(entry.op), kind: EditFeedFormat.opBadgeKind(entry.op))]
         if entry.source == "revert" || entry.source == "admin", entry.op != "revert" {
-            specs.append(ImasBadgeSpec(text: entry.source == "admin" ? "運営" : "巻き戻し", kind: .attention))
+            specs.append(ImasBadgeSpec(text: entry.source == "admin" ? String(localized: L10n.Components.historyByAdmin) : String(localized: L10n.Components.historyRollback), kind: .attention))
         }
         if entry.reverted {
-            specs.append(ImasBadgeSpec(text: "差戻し済み", kind: .negative))
+            specs.append(ImasBadgeSpec(text: String(localized: L10n.Components.historyReverted), kind: .negative))
         }
         return specs
     }
@@ -184,12 +184,12 @@ private struct FieldDiffRow: View {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                 Text(label).imasText(.sectionLabel)
                 HStack(alignment: .top, spacing: DS.Space.gapTight) {
-                    Text(before?.displayString ?? "(なし)")
+                    Text(before?.displayString ?? String(localized: L10n.Components.historyNoValue))
                         .imasText(.meta)
                         .strikethrough(true, color: DS.ink3)
                         .lineLimit(2)
                     Image(systemName: "arrow.right").imasText(.meta)
-                    Text(after?.displayString ?? "(なし)").imasText(.note, color: DS.ink).lineLimit(2)
+                    Text(after?.displayString ?? String(localized: L10n.Components.historyNoValue)).imasText(.note, color: DS.ink).lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,63 +199,70 @@ private struct FieldDiffRow: View {
 
 // MARK: - Field label mapping
 
-/// CloudKit フィールド名 (camelCase) → 日本語ラベル。履歴 diff の見出しに使う。
+/// CloudKit フィールド名 (camelCase) → 画面に出す名前。履歴 diff の見出しに使う。
 /// オープン編集で実際に編集対象になるフィールド (各 *EditView の fields) を網羅する。
 /// 未知のフィールドはキー名をそのまま見せる (網羅漏れでも壊れない)。
 enum EditFieldLabel {
-    private static let map: [String: String] = [
+    private static func resource(for field: String) -> LocalizedStringResource? {
+        switch field {
         // 共通
-        "modifiedAt": "更新日時",
-        "deletedAt": "削除フラグ",
-        "brandId": "ブランド",
-        "name": "名称",
-        "title": "タイトル",
-        "sortOrder": "並び順",
-        "position": "順番",
+        case "modifiedAt": return L10n.Components.historyFieldUpdatedAt
+        case "deletedAt": return L10n.Components.historyFieldDeleted
+        case "brandId": return L10n.Events.infoBrand
+        case "name": return L10n.Components.historyFieldName
+        case "title": return L10n.Songs.editTitle
+        case "sortOrder": return L10n.Components.historyFieldSortOrder
+        case "position": return L10n.Components.historyFieldPosition
         // Event
-        "startDate": "開始日",
-        "endDate": "終了日",
-        "venue": "会場",
-        "city": "都市",
-        "officialUrl": "公式URL",
-        "eventType": "種別",
+        case "startDate": return L10n.Components.historyFieldStartDate
+        case "endDate": return L10n.Components.historyFieldEndDate
+        case "venue": return L10n.Events.infoVenue
+        case "city": return L10n.Components.historyFieldCity
+        case "officialUrl": return L10n.Components.historyFieldOfficialUrl
+        case "eventType": return L10n.Songs.editType
         // Show
-        "eventId": "ライブ",
-        "showDate": "公演日",
-        "openTime": "開場",
-        "startTime": "開演",
-        "dayLabel": "公演ラベル",
+        case "eventId": return L10n.Nav.destinationEvents
+        case "showDate": return L10n.Components.historyFieldShowDate
+        case "openTime": return L10n.Components.historyFieldOpenTime
+        case "startTime": return L10n.Components.historyFieldStartTime
+        case "dayLabel": return L10n.Components.historyFieldDayLabel
         // Song
-        "appleMusicId": "Apple Music ID",
-        "artworkUrl": "ジャケット画像",
-        "releaseDate": "初出",
-        "streamingDate": "配信開始日",
-        "cdReleaseDate": "CD 発売日",
-        "firstAppearanceNote": "初出の補足",
-        "kana": "読み (かな)",
-        "romaji": "ローマ字",
+        case "artworkUrl": return L10n.Components.historyFieldArtwork
+        case "releaseDate": return L10n.Songs.editFirstAppearance
+        case "streamingDate": return L10n.Songs.editStreamingDate
+        case "cdReleaseDate": return L10n.Songs.editCdDate
+        case "firstAppearanceNote": return L10n.Songs.editFirstAppearanceNote
+        case "kana": return L10n.Components.historyFieldKana
+        case "romaji": return L10n.Idols.editRomaji
         // SetlistItem
-        "songId": "曲",
-        "showId": "公演",
-        "blockLabel": "ブロック",
-        "note": "メモ",
-        "isEncore": "アンコール",
-        "isMc": "MC",
+        case "songId": return L10n.Songs.song
+        case "showId": return L10n.Calendar.filterShow
+        case "blockLabel": return L10n.Components.historyFieldBlock
+        case "note": return L10n.Components.note
+        case "isEncore": return L10n.Components.historyFieldEncore
         // SetlistPerformer / ShowCast
-        "idolId": "アイドル",
-        "castId": "キャスト",
-        "setlistItemId": "セトリ項目",
+        case "idolId": return L10n.Idols.listTabIdols
+        case "castId": return L10n.Components.historyFieldCast
+        case "setlistItemId": return L10n.Components.historyFieldSetlistItem
         // Idol
-        "kanaName": "読み (かな)",
-        "color": "イメージカラー",
-        "height": "身長",
-        "birthday": "誕生日",
-        "bloodType": "血液型",
-        "age": "年齢",
-        "cv": "CV",
-    ]
+        case "kanaName": return L10n.Components.historyFieldKana
+        case "color": return L10n.Components.historyFieldColor
+        case "height": return L10n.Idols.sortHeight
+        case "birthday": return L10n.Idols.sortBirthday
+        case "bloodType": return L10n.Idols.editBloodType
+        case "age": return L10n.Idols.sortAge
+        default: return nil
+        }
+    }
 
     static func label(for field: String) -> String {
-        map[field] ?? field
+        if let resource = resource(for: field) { return String(localized: resource) }
+        switch field {
+        // どの言語でも同じ名前。
+        case "appleMusicId": return "Apple Music ID"
+        case "isMc": return "MC"
+        case "cv": return "CV"
+        default: return field
+        }
     }
 }

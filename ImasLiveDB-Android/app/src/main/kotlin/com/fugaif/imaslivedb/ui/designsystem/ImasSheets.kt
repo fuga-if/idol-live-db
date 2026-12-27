@@ -81,6 +81,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasBackdrop
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
@@ -220,14 +222,14 @@ fun ImasSheetToolbar(kind: ImasSheetToolbarKind, modifier: Modifier = Modifier, 
         val trailing: @Composable () -> Unit
         when (kind) {
             is ImasSheetToolbarKind.Filter -> {
-                leading = { SheetButton("閉じる", SheetButtonRole.CANCEL, onClick = kind.onClose) }
-                trailing = { SheetButton("この条件で絞る", SheetButtonRole.CONFIRM, onClick = kind.onApply) }
+                leading = { SheetButton(L10n.Common.actionClose.resolve(), SheetButtonRole.CANCEL, onClick = kind.onClose) }
+                trailing = { SheetButton(L10n.Design.sheetApplyFilter.resolve(), SheetButtonRole.CONFIRM, onClick = kind.onApply) }
             }
             is ImasSheetToolbarKind.Edit -> {
-                leading = { SheetButton("キャンセル", SheetButtonRole.CANCEL, onClick = kind.onCancel) }
+                leading = { SheetButton(L10n.Common.actionCancel.resolve(), SheetButtonRole.CANCEL, onClick = kind.onCancel) }
                 trailing = {
                     SheetButton(
-                        "保存",
+                        L10n.Design.sheetSave.resolve(),
                         SheetButtonRole.CONFIRM,
                         enabled = kind.canSave && !kind.isSaving,
                         isLoading = kind.isSaving,
@@ -236,10 +238,10 @@ fun ImasSheetToolbar(kind: ImasSheetToolbarKind, modifier: Modifier = Modifier, 
                 }
             }
             is ImasSheetToolbarKind.Submit -> {
-                leading = { SheetButton("キャンセル", SheetButtonRole.CANCEL, onClick = kind.onCancel) }
+                leading = { SheetButton(L10n.Common.actionCancel.resolve(), SheetButtonRole.CANCEL, onClick = kind.onCancel) }
                 trailing = {
                     SheetButton(
-                        "送信",
+                        L10n.Design.sheetSend.resolve(),
                         SheetButtonRole.CONFIRM,
                         enabled = kind.canSubmit && !kind.isSubmitting,
                         isLoading = kind.isSubmitting,
@@ -248,33 +250,33 @@ fun ImasSheetToolbar(kind: ImasSheetToolbarKind, modifier: Modifier = Modifier, 
                 }
             }
             is ImasSheetToolbarKind.Select -> {
-                leading = { SheetButton("キャンセル", SheetButtonRole.CANCEL, onClick = kind.onCancel) }
-                trailing = { SheetButton("完了", SheetButtonRole.CONFIRM, enabled = kind.canFinish, onClick = kind.onFinish) }
+                leading = { SheetButton(L10n.Common.actionCancel.resolve(), SheetButtonRole.CANCEL, onClick = kind.onCancel) }
+                trailing = { SheetButton(L10n.Design.sheetDone.resolve(), SheetButtonRole.CONFIRM, enabled = kind.canFinish, onClick = kind.onFinish) }
             }
             is ImasSheetToolbarKind.Read -> {
                 leading = null
-                trailing = { SheetButton("閉じる", SheetButtonRole.CLOSE, onClick = kind.onClose) }
+                trailing = { SheetButton(L10n.Common.actionClose.resolve(), SheetButtonRole.CLOSE, onClick = kind.onClose) }
             }
             is ImasSheetToolbarKind.Chat -> {
                 leading = if (kind.onHistory == null && kind.onNew == null) null else ({
                     Row {
-                        kind.onHistory?.let { SheetButton("会話の履歴", SheetButtonRole.CANCEL, enabled = kind.canOpenHistory, icon = Icons.Filled.History, onClick = it) }
+                        kind.onHistory?.let { SheetButton(L10n.Assistant.historyTitle.resolve(), SheetButtonRole.CANCEL, enabled = kind.canOpenHistory, icon = Icons.Filled.History, onClick = it) }
                         kind.onNew?.let {
-                            SheetButton("新しい会話", SheetButtonRole.CANCEL, enabled = kind.canStartNew, icon = Icons.Filled.Edit, onClick = it)
+                            SheetButton(L10n.Assistant.chatNew.resolve(), SheetButtonRole.CANCEL, enabled = kind.canStartNew, icon = Icons.Filled.Edit, onClick = it)
                         }
                     }
                 })
-                trailing = { kind.onClose?.let { SheetButton("閉じる", SheetButtonRole.CLOSE, onClick = it) } }
+                trailing = { kind.onClose?.let { SheetButton(L10n.Common.actionClose.resolve(), SheetButtonRole.CLOSE, onClick = it) } }
             }
             is ImasSheetToolbarKind.Prompt -> {
-                leading = { SheetButton("あとで", SheetButtonRole.CANCEL, onClick = kind.onLater) }
-                trailing = { SheetButton("記録する", SheetButtonRole.CONFIRM, enabled = kind.canRecord, onClick = kind.onRecord) }
+                leading = { SheetButton(L10n.Design.sheetLater.resolve(), SheetButtonRole.CANCEL, onClick = kind.onLater) }
+                trailing = { SheetButton(L10n.Design.sheetRecord.resolve(), SheetButtonRole.CONFIRM, enabled = kind.canRecord, onClick = kind.onRecord) }
             }
             is ImasSheetToolbarKind.Decide -> {
-                leading = { SheetButton("あとで", SheetButtonRole.CANCEL, onClick = kind.onLater) }
+                leading = { SheetButton(L10n.Design.sheetLater.resolve(), SheetButtonRole.CANCEL, onClick = kind.onLater) }
                 trailing = {
                     SheetButton(
-                        "決める",
+                        L10n.Design.sheetDecide.resolve(),
                         SheetButtonRole.CONFIRM,
                         enabled = kind.canDecide && !kind.isDeciding,
                         isLoading = kind.isDeciding,
@@ -412,12 +414,12 @@ fun ImasListBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScop
 @Composable
 fun ImasDiscardConfirmation(isPresented: Boolean, onDismiss: () -> Unit, onDiscard: () -> Unit) {
     ImasConfirmDestructive(
-        title = "変更を破棄しますか？",
+        title = L10n.Design.discardTitle.resolve(),
         isPresented = isPresented,
         onDismiss = onDismiss,
         onConfirm = onDiscard,
-        actionTitle = "変更を破棄",
-        dismissTitle = "編集を続ける"
+        actionTitle = L10n.Design.discardConfirm.resolve(),
+        dismissTitle = L10n.Design.discardKeep.resolve()
     )
 }
 
@@ -766,7 +768,7 @@ fun ImasFilterBar(items: List<ImasFilterBarItem>, modifier: Modifier = Modifier,
             ImasRemovableChip(text = item.title, onRemove = item.onRemove, seed = item.seed, brand = item.brand)
         }
         if (items.size >= 2 && onClearAll != null) {
-            ImasButton(title = "すべて解除", onClick = onClearAll, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
+            ImasButton(title = L10n.Design.filterClearAll.resolve(), onClick = onClearAll, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
         }
     }
 }
@@ -781,7 +783,7 @@ fun ImasFilterBar(items: List<ImasFilterBarItem>, modifier: Modifier = Modifier,
 fun <T> ImasListSummary(
     count: Int,
     modifier: Modifier = Modifier,
-    unit: String = "件",
+    unit: String = L10n.Design.unitItems.resolve(),
     sortOptions: List<T> = emptyList(),
     sortSelection: T? = null,
     onSortChange: ((T) -> Unit)? = null,
@@ -800,9 +802,11 @@ fun <T> ImasListSummary(
         Spacer(Modifier.weight(1f).widthIn(min = DS.Space.gap))
         if (sortSelection != null && onSortChange != null && sortOptions.isNotEmpty()) {
             var open by remember { mutableStateOf(false) }
-            val spoken = buildString {
-                append("並び替え: ").append(sortLabel(sortSelection))
-                if (sortAscending != null) append("、").append(if (sortAscending) "昇順" else "降順")
+            val order = L10n.Design.sortA11y(order = sortLabel(sortSelection)).resolve()
+            val spoken = when (sortAscending) {
+                null -> order
+                true -> L10n.Design.sortA11yDirection(base = order, direction = L10n.Design.sortAscending.resolve()).resolve()
+                false -> L10n.Design.sortA11yDirection(base = order, direction = L10n.Design.sortDescending.resolve()).resolve()
             }
             Box {
                 val shape = RoundedCornerShape(DS.rControl(DS.Size.chip))
@@ -846,7 +850,7 @@ fun <T> ImasListSummary(
                     }
                     if (sortAscending != null && onSortAscendingChange != null) {
                         HorizontalDivider(color = DS.sep)
-                        listOf(true to "昇順", false to "降順").forEach { (asc, text) ->
+                        listOf(true to L10n.Design.sortAscending.resolve(), false to L10n.Design.sortDescending.resolve()).forEach { (asc, text) ->
                             DropdownMenuItem(
                                 text = { Text(text, color = DS.ink) },
                                 leadingIcon = {
@@ -902,7 +906,7 @@ fun <T> ImasSelectionTray(
         verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
     ) {
         Text(
-            "選んだもの ${items.size}",
+            L10n.Design.selectedCount(number = items.size).resolve(),
             style = ImasTextRole.SECTION_LABEL.style,
             color = ImasTextRole.SECTION_LABEL.color,
             modifier = Modifier.padding(horizontal = DS.Space.screen)

@@ -127,7 +127,7 @@ pub fn decorate(
             if is_hidden_variant(song) {
                 return None;
             }
-            if filter.brand.as_deref().is_some_and(|b| song.brand_id.as_deref() != Some(b)) {
+            if filter.brand.as_deref().is_some_and(|b| !song.belongs_to_brand(b)) {
                 return None;
             }
             if filter.song_type.as_deref().is_some_and(|t| song.song_type.as_deref() != Some(t)) {

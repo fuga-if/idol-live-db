@@ -21,6 +21,7 @@
 //! ブランド・名義・開催日のように、**人がその 1 行だけ見て選べる情報**を入れる。
 //! 文言の組み立ては `display_join` / `performer_label` の既存規則に乗せる。
 
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::brand_label;
 use crate::domain::display_join::{join_parts, year_of};
 use crate::domain::event_detail_queries::search_shows_with_event_name;
@@ -423,7 +424,7 @@ fn collect_creators(snap: &Snapshot, probe: &Probe) -> Vec<(MatchTier, EntityHit
                 Some(creator.name_kana.clone()),
                 creator.aliases.as_ref().map(|a| a.replace('\n', " / ")),
             ]);
-            (tier, hit(EntityKind::Creator, &creator.id, &creator.name, hint, tier))
+            (tier, hit(EntityKind::Creator, &creator.id, &display_name(NameKind::Creator, &creator.name), hint, tier))
         })
         .collect()
 }

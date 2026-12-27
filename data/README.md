@@ -28,7 +28,8 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
 | フォルダ | 追加するもの | 主なキー |
 |---|---|---|
 | `data/songs/` | 楽曲 | `id` `title` `brand_id` `song_type` `release_date` `original_singers[]` |
-| | 合同曲なら + | `joint_brand_ids` (参加ブランドをカンマ区切り、`brand_id` 以外) `is_collab` |
+| | 1 ブランドの曲に他ブランドが参加 (Remix など) なら + | `joint_brand_ids` (参加ブランドをカンマ区切り、`brand_id` 以外) `is_collab` |
+| | シリーズ全体の合同曲 (VOY@GER・→→→SP など) なら | `brand_id` を `joint`、`joint_brand_ids` に参加ブランドを**全部** (`765as` も)、`is_collab` を 1 |
 | `data/setlists/` | セットリスト | `show_id` `songs[]`（`position` + `title`/`song_id` + `performers`） |
 | `data/events/` | ライブ/イベント + 公演 | `events[]`（`id` `brand_id` `name` `kind` + `shows[]`） |
 | `data/shows/` | 既にあるライブに公演を足す（ツアーの追加公演など） | `shows[]`（`id` `event_id` `name` `date` + 任意で `venue` `venue_id` `start_time` `sort_order`） |
@@ -148,7 +149,8 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
 
 ## 値の決まり
 
-- **brand_id**: `765as` / `cg` / `ml` / `sidem` / `sc`（シャニ）/ `gakuen`（学マス）/ `876` / `961` / `other`
+- **brand_id**: `765as` / `cg` / `ml` / `sidem` / `sc`（シャニ）/ `gakuen`（学マス）/ `876` / `961` / `other`。
+  曲だけは、シリーズ全体の合同曲の `joint` も使える
 - **idols.attribute** (ブランド内の属性): `cute` / `cool` / `passion` (CG)、`princess` / `fairy` / `angel` (ML・765AS)、
   `intelli` / `physical` / `mental` (SideM)、`sol` / `luna` / `stella` (シャニ)。表示名は `imas-core/src/domain/idol_attributes.rs`
 - **idols.sub_attribute** (属性をさらに分けたサブ属性。ミリシタ BATTLE OF THEATER): `pretty` / `girly` (princess)、

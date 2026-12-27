@@ -42,7 +42,7 @@ struct CallGuideClapGlyph: View {
                 Image(systemName: "plus.circle")
                     .font(.imasCaption2)
                     .foregroundStyle(DS.ink3)
-                    .accessibilityLabel("手拍子を指定")
+                    .accessibilityLabel(String(localized: L10n.Songs.callClapSetA11y))
             } else {
                 Color.clear
             }
@@ -117,10 +117,10 @@ struct CallGuideCallRows: View {
             if call.isOverlapping, !call.isPenlight {
                 ImasBadge(text: CallTiming.over.label, kind: .neutral)
             } else if isMixed, !call.hasAnchor {
-                ImasBadge(text: "行末", kind: .neutral)
+                ImasBadge(text: String(localized: L10n.Songs.callLineEnd), kind: .neutral)
             }
             if call.isStale {
-                ImasBadge(text: "ズレ", kind: .attention)
+                ImasBadge(text: String(localized: L10n.Songs.callStaleBadge), kind: .attention)
             }
             Spacer(minLength: 0)
         }
@@ -132,8 +132,8 @@ struct CallGuideCallRows: View {
 
     private func accessibilityLabel(_ call: LyricCall) -> String {
         if call.isPenlight { return call.text }
-        let place = call.hasAnchor ? call.timing.label : "行末"
-        return "\(place)のコール: \(call.text)。\(call.emphasis.label)"
+        let place = call.hasAnchor ? call.timing.label : String(localized: L10n.Songs.callLineEnd)
+        return String(localized: L10n.Songs.callLabelA11y(place: place, call: call.text, kind: call.emphasis.label))
     }
 
 
@@ -172,7 +172,7 @@ struct CallGuideAppendCallButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("行末にコールを追加")
+        .accessibilityLabel(String(localized: L10n.Songs.callAddLineEnd))
         .accessibilityHidden(isAccessibilityHidden)
     }
 }
@@ -202,7 +202,7 @@ struct CallGuideLegend: View {
                     legendItem(symbol: clap.symbol, text: clap.label)
                 }
                 if showsOverTiming {
-                    legendItem(symbol: CallTiming.over.label, text: "歌に被せる")
+                    legendItem(symbol: CallTiming.over.label, text: String(localized: L10n.Songs.callOverLegend))
                 }
             }
         }
@@ -313,10 +313,10 @@ struct CallGuideSelectableLine: View {
         .onChange(of: resetToken) { _, _ in reset() }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)
-        .accessibilityHint("語をタップすると、その語に被せるコールを付けられます。長押しからなぞると語をまたいだ範囲を選べます")
+        .accessibilityHint(String(localized: L10n.Songs.callLineHintA11y))
         .accessibilityActions {
             if let onAppendCall {
-                Button("行末にコールを追加", action: onAppendCall)
+                Button(String(localized: L10n.Songs.callAddLineEnd), action: onAppendCall)
             }
         }
     }

@@ -33,7 +33,7 @@ struct ImasMeAvatar: View {
                 .fontWeight(.light)
                 .frame(width: size, height: size)
                 .foregroundStyle(DS.ink2)
-                .accessibilityLabel("サインインしていません")
+                .accessibilityLabel(String(localized: L10n.Design.meSignedOutA11y))
         }
     }
 }
@@ -105,7 +105,7 @@ struct ImasAvatarCropper: View {
         .contentShape(Rectangle())
         .gesture(drag(side: s).simultaneously(with: pinch(side: s)))
         .accessibilityElement()
-        .accessibilityLabel("切り抜く範囲")
+        .accessibilityLabel(String(localized: L10n.Design.meCropA11y))
     }
 
     private func drag(side s: CGFloat) -> some Gesture {
@@ -159,7 +159,7 @@ struct ImasSideMenu<Content: View>: View {
                     .ignoresSafeArea()
                     .allowsHitTesting(isOpen)
                     .onTapGesture { close() }
-                    .accessibilityLabel("メニューを閉じる")
+                    .accessibilityLabel(String(localized: L10n.Design.meCloseMenuA11y))
                     .accessibilityAddTraits(.isButton)
                     .accessibilityHidden(!isOpen)
                 VStack(alignment: .leading, spacing: 0) { content }
@@ -241,7 +241,7 @@ struct ImasSideMenuHeader: View {
         }
         .buttonStyle(.imasPress)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("自分の画面を開く")
+        .accessibilityHint(String(localized: L10n.Design.meOpenA11y))
     }
 }
 

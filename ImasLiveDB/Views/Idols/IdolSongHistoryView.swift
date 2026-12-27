@@ -30,18 +30,18 @@ struct IdolSongHistoryView: View {
                 } else if history.isEmpty {
                     ImasEmptyState(
                         systemImage: "music.microphone",
-                        title: "披露履歴がありません",
-                        message: "\(idol.name) による「\(song.title)」の披露記録はありません",
+                        title: String(localized: L10n.Idols.songHistoryEmptyTitle),
+                        message: String(localized: L10n.Idols.songHistoryEmptyMessage(name: idol.name, title: song.title)),
                         seed: seed,
                         brand: brandColor
                     )
                     .padding(.top, DS.sp6)
                 } else {
                     VStack(alignment: .leading, spacing: DS.sp3) {
-                        ImasSectionHeader(title: "披露履歴", count: "\(history.count)", tight: true)
+                        ImasSectionHeader(title: String(localized: L10n.Idols.songHistoryTitle), count: "\(history.count)", tight: true)
                             .padding(.horizontal, DS.sp5)
                         ForEach(yearGroups, id: \.year) { group in
-                            ImasDateHeader(big: group.year, imprint: "\(group.rows.count) 件")
+                            ImasDateHeader(big: group.year, imprint: String(localized: L10n.Idols.historyCount(count: group.rows.count)))
                                 .padding(.horizontal, DS.sp5)
                             VStack(spacing: DS.Space.gap) {
                                 ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in

@@ -550,7 +550,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "태그 해제"
+            "value" : "태그 떼기"
           }
         }
       }
@@ -744,7 +744,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "찾기 해제"
+            "value" : "필터 해제"
           }
         }
       }
@@ -780,7 +780,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "찾기 결과가 없어요"
+            "value" : "필터 결과가 없어요"
           }
         }
       }

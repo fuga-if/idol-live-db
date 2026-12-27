@@ -14,7 +14,7 @@ description: アイドルライブDB の変更が正しいかを確かめる。�
 
 | 変えた場所 | 手元 | CI |
 |---|---|---|
-| `imas-core/` `imas-text-fold/` `db/master.sql` | `bash tools/build_db.sh` → `cd imas-core && cargo test --locked`、`cargo test --locked --features agent`、`cargo test --locked --manifest-path ../imas-text-fold/Cargo.toml` | `core-guard`。iOS・Android・Web の CI も動く |
+| `imas-core/` `imas-text-fold/` `db/master.sql` | `bash tools/build_db.sh` → `cd imas-core && cargo check --locked --all-targets`、`cargo test --locked --features agent` (既定のテストを全部含む)、`cargo test --locked --manifest-path ../imas-text-fold/Cargo.toml` | `core-guard`。iOS・Android・Web の CI も動く |
 | `imas-core/src/web_export/` | 上に加えて `cargo test --locked --features web-export`。`web/src/lib/schema/` と `web/wasm/imas-sync-wasm/types/` に差分が出たら一緒に commit | `web-deploy` の build |
 | `web/wasm/imas-query-wasm` `imas-sync-wasm` | `cargo test --locked --manifest-path web/wasm/<名前>/Cargo.toml` | `core-guard` |
 | `imas-live-api/` `imas-article/` | `cd imas-live-api && npm ci && npm run typecheck && npm test` (`npm run test:quick` はカバレッジなし) → `npx wrangler deploy --dry-run` | `worker-guard` |
@@ -61,6 +61,12 @@ description: アイドルライブDB の変更が正しいかを確かめる。�
 - iOS か Android の片方だけを変えたなら、もう片方をどうするかを書いた (`CONTRIBUTING.md` §3)。
 - 飛ばした検査 (`SKIP`・CI の path フィルタで動かなかったもの) を報告に書いた。
 - アプリやサーバーの動きが変わるコミットなら、入れる前に `takt -w imas-review` か `/code-review medium` を 1 回かけ、指摘を直すか、直さない理由を報告に書いた。
+
+## 消す・速くする・安くする変更をするとき
+
+1. 先に今の数字を測る (時間、読む行数、落ちた回数、件数)。測れないものは直さない。
+2. 直す前に、別のエージェントに「その案は誤り」「そのコードは要る」と示させる。呼び出し元だけでなく、設定・ビルドの手順・CI・公開済みのアプリも見させる。示せなかったものだけを直す。
+3. コミットの文に、前と後の数字と測り方を書く。
 
 ## やってはいけないこと
 

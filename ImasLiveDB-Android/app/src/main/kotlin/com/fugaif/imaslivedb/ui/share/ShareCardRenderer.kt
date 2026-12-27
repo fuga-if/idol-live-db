@@ -50,6 +50,8 @@ import coil3.request.allowHardware
 import coil3.size.Size
 import com.fugaif.imaslivedb.ui.theme.ImasAlwaysDark
 import coil3.toBitmap
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -100,15 +102,23 @@ const val SHARE_CARD_SCALE = 2f
  * シェアシートで選べるアスペクト比。iOS `ShareCard.Ratio` の移植で、論理サイズも同じ。
  * 長辺基準を揃えてあり、X / Instagram フィード / ストーリーズに最適化している。
  */
-enum class ShareCardRatio(val label: String, val caption: String, val size: ShareCardSize) {
+enum class ShareCardRatio(val label: String, val size: ShareCardSize) {
     /** 1:1 正方形 (1080×1080px)。Instagram フィードの基本形。 */
-    SQUARE("1:1", "正方形", ShareCardSize(540, 540)),
+    SQUARE("1:1", ShareCardSize(540, 540)),
 
     /** 4:5 縦長 (1080×1350px)。既定。X タイムラインで存在感が出る。 */
-    PORTRAIT("4:5", "縦長", ShareCardSize(540, 675)),
+    PORTRAIT("4:5", ShareCardSize(540, 675)),
 
     /** 9:16 縦長 (1080×1920px)。ストーリーズ / リール向け。 */
-    STORY("9:16", "ストーリーズ", ShareCardSize(540, 960));
+    STORY("9:16", ShareCardSize(540, 960));
+
+    /** 用途の一言 (比率トグルの 2 行目)。 */
+    val caption: String
+        get() = when (this) {
+            SQUARE -> L10n.Events.shareRatioSquare.text()
+            PORTRAIT -> L10n.Events.shareRatioPortrait.text()
+            STORY -> L10n.Events.shareRatioStory.text()
+        }
 
     companion object {
         /** 既定の比率。デザインの主役は 4:5。 */

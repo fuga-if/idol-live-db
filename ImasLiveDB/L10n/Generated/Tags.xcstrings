@@ -1,0 +1,2048 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "tags.activity.attached" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」タグが付きました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” 태그가 달렸어요"
+          }
+        }
+      }
+    },
+    "tags.activity.empty.any" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを付けると、ここに反映されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 달면 여기에 표시돼요."
+          }
+        }
+      }
+    },
+    "tags.activity.empty.idol" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルにタグを付けると、ここに反映されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌에 태그를 달면 여기에 표시돼요."
+          }
+        }
+      }
+    },
+    "tags.activity.empty.song" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲にタグを付けると、ここに反映されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡에 태그를 달면 여기에 표시돼요."
+          }
+        }
+      }
+    },
+    "tags.activity.empty.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ動きがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 활동이 없어요"
+          }
+        }
+      }
+    },
+    "tags.activity.loading_idol" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルを読み込み中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 불러오는 중"
+          }
+        }
+      }
+    },
+    "tags.activity.loading_song" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を読み込み中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 불러오는 중"
+          }
+        }
+      }
+    },
+    "tags.activity.recent" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近つけられたタグ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 달린 태그"
+          }
+        }
+      }
+    },
+    "tags.activity.recent_count" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "直近%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "최근 %arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.activity.rise_count" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.activity.rise_name" : {
+      "comment" : "タグが急増中の行。name はタグの名前 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”"
+          }
+        }
+      }
+    },
+    "tags.activity.rising" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグが急増中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 급증"
+          }
+        }
+      }
+    },
+    "tags.activity.tab_idol" : {
+      "comment" : "切り替え (曲 / アイドル) (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "tags.activity.tab_song" : {
+      "comment" : "切り替え (曲 / アイドル) (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "tags.activity.total_count" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "累計%arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "누적 %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.activity.trending" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伸びてるタグ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뜨는 태그"
+          }
+        }
+      }
+    },
+    "tags.attach.detach_failed" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外せなかったものがあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "떼지 못한 태그가 있어요"
+          }
+        }
+      }
+    },
+    "tags.attach.failed" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを付けられませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 달지 못했어요"
+          }
+        }
+      }
+    },
+    "tags.attach.title" : {
+      "comment" : "タグを付ける相手を選ぶ画面の題 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 달기"
+          }
+        }
+      }
+    },
+    "tags.attach.undo" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌리기"
+          }
+        }
+      }
+    },
+    "tags.chip.add_hint" : {
+      "comment" : "タグの札の読み上げ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップで追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭해서 추가"
+          }
+        }
+      }
+    },
+    "tags.chip.added" : {
+      "comment" : "タグの札の読み上げ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 추가됨"
+          }
+        }
+      }
+    },
+    "tags.chip.selected" : {
+      "comment" : "タグの札の読み上げ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택됨"
+          }
+        }
+      }
+    },
+    "tags.create.failed" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들지 못했어요"
+          }
+        }
+      }
+    },
+    "tags.create.failed_reason" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成に失敗しました: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들지 못했어요: %1$@"
+          }
+        }
+      }
+    },
+    "tags.create.limit" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日10件まで作成できます。明日試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루에 10개까지 만들 수 있어요. 내일 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "tags.create.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規タグ作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 태그 만들기"
+          }
+        }
+      }
+    },
+    "tags.detail.attach_idol" : {
+      "comment" : "このタグをアイドルに付けるボタンの読み上げ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルに付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌에 달기"
+          }
+        }
+      }
+    },
+    "tags.detail.attach_song" : {
+      "comment" : "このタグを曲に付けるボタンの読み上げ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲に付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡에 달기"
+          }
+        }
+      }
+    },
+    "tags.detail.attach_unit" : {
+      "comment" : "このタグをユニットに付けるボタンの読み上げ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニットに付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛에 달기"
+          }
+        }
+      }
+    },
+    "tags.detail.edit" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグの説明を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 설명 편집"
+          }
+        }
+      }
+    },
+    "tags.detail.empty_idols" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだこのタグが付いたアイドルはいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 이 태그가 달린 아이돌이 없어요"
+          }
+        }
+      }
+    },
+    "tags.detail.empty_songs" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだこのタグが付いた曲はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 이 태그가 달린 곡이 없어요"
+          }
+        }
+      }
+    },
+    "tags.detail.empty_units" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだこのタグが付いたユニットはいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 이 태그가 달린 유닛이 없어요"
+          }
+        }
+      }
+    },
+    "tags.detail.find_idol" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルを探して付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌을 찾아서 달기"
+          }
+        }
+      }
+    },
+    "tags.detail.find_song" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を探して付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡을 찾아서 달기"
+          }
+        }
+      }
+    },
+    "tags.detail.find_unit" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニットを探して付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛을 찾아서 달기"
+          }
+        }
+      }
+    },
+    "tags.detail.history" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグの説明の編集履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 설명 편집 기록"
+          }
+        }
+      }
+    },
+    "tags.detail.ranking_idols" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "「%1$@」なアイドルランキング（%arg人）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@” 아이돌 랭킹 (%arg명)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.detail.ranking_songs" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」な曲ランキング（%2$@曲）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” 곡 랭킹 (%2$@곡)"
+          }
+        }
+      }
+    },
+    "tags.detail.ranking_units" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "「%1$@」なユニットランキング（%arg組）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@” 유닛 랭킹 (%arg팀)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.detail.report" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不適切なタグを通報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부적절한 태그 신고"
+          }
+        }
+      }
+    },
+    "tags.detail.tab_idols" : {
+      "comment" : "タグ詳細の切り替え (記事 / 付いたアイドル) (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付いたアイドル %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그된 아이돌 %1$@"
+          }
+        }
+      }
+    },
+    "tags.detail.tab_songs" : {
+      "comment" : "タグ詳細の切り替え (記事 / 付いた曲) (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付いた曲 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그된 곡 %1$@"
+          }
+        }
+      }
+    },
+    "tags.detail.tab_units" : {
+      "comment" : "タグ詳細の切り替え (記事 / 付いたユニット) (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付いたユニット %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그된 유닛 %1$@"
+          }
+        }
+      }
+    },
+    "tags.edit.failed" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "tags.edit.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” 편집"
+          }
+        }
+      }
+    },
+    "tags.filter.empty" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그가 없어요"
+          }
+        }
+      }
+    },
+    "tags.filter.popular" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人気タグランキング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인기 태그 랭킹"
+          }
+        }
+      }
+    },
+    "tags.filter.results" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索結果"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색 결과"
+          }
+        }
+      }
+    },
+    "tags.filter.search" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ名で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 이름으로 검색"
+          }
+        }
+      }
+    },
+    "tags.filter.selected" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "選択中 (%arg) — すべてを含む曲に絞り込み"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "선택 중 (%arg) — 모두 달린 곡만 필터"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.filter.uses" : {
+      "comment" : "そのタグが付いた曲の数 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡"
+          }
+        }
+      }
+    },
+    "tags.form.category" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카테고리 (선택)"
+          }
+        }
+      }
+    },
+    "tags.form.color" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색 (선택)"
+          }
+        }
+      }
+    },
+    "tags.form.description" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明文（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설명 (선택)"
+          }
+        }
+      }
+    },
+    "tags.form.description_prompt" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どんな時に使うタグか（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떨 때 쓰는 태그인지 (선택)"
+          }
+        }
+      }
+    },
+    "tags.form.description_prompt_edit" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どんな時に使うタグか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떨 때 쓰는 태그인지"
+          }
+        }
+      }
+    },
+    "tags.form.name" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 이름"
+          }
+        }
+      }
+    },
+    "tags.form.name_prompt" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: エモい"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 뭉클함"
+          }
+        }
+      }
+    },
+    "tags.history.edited" : {
+      "comment" : "履歴の 1 行の題 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설명 편집"
+          }
+        }
+      }
+    },
+    "tags.history.empty" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集履歴はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집 기록이 없어요"
+          }
+        }
+      }
+    },
+    "tags.history.no_description" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（説明なし）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(설명 없음)"
+          }
+        }
+      }
+    },
+    "tags.history.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집 기록"
+          }
+        }
+      }
+    },
+    "tags.list.category_all" : {
+      "comment" : "タグのカテゴリの絞り込み (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "tags.list.category_free" : {
+      "comment" : "タグのカテゴリ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フリー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자유"
+          }
+        }
+      }
+    },
+    "tags.list.category_mood" : {
+      "comment" : "タグのカテゴリ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ムード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무드"
+          }
+        }
+      }
+    },
+    "tags.list.category_scene" : {
+      "comment" : "タグのカテゴリ (どんな場面で聴くか) (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シーン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상황"
+          }
+        }
+      }
+    },
+    "tags.list.category_special" : {
+      "comment" : "タグのカテゴリ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "특별"
+          }
+        }
+      }
+    },
+    "tags.list.create" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 만들기"
+          }
+        }
+      }
+    },
+    "tags.list.empty.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグはまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 태그가 없어요"
+          }
+        }
+      }
+    },
+    "tags.list.layout_category" : {
+      "comment" : "見せ方の切り替え (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카테고리별"
+          }
+        }
+      }
+    },
+    "tags.list.layout_flat" : {
+      "comment" : "見せ方の切り替え (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록"
+          }
+        }
+      }
+    },
+    "tags.list.name_filter" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ名で絞り込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 이름으로 찾기"
+          }
+        }
+      }
+    },
+    "tags.list.no_match.message" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」に一致するタグがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”에 맞는 태그가 없어요"
+          }
+        }
+      }
+    },
+    "tags.list.no_match.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絞り込み結果がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터 결과가 없어요"
+          }
+        }
+      }
+    },
+    "tags.list.row.a11y" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그: %1$@"
+          }
+        }
+      }
+    },
+    "tags.list.sort" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정렬"
+          }
+        }
+      }
+    },
+    "tags.list.sort_name" : {
+      "comment" : "並び順 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
+          }
+        }
+      }
+    },
+    "tags.list.sort_popular" : {
+      "comment" : "並び順 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人気"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인기"
+          }
+        }
+      }
+    },
+    "tags.list.sort_recent" : {
+      "comment" : "並び順 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新着"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신"
+          }
+        }
+      }
+    },
+    "tags.list.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그"
+          }
+        }
+      }
+    },
+    "tags.list.uses" : {
+      "comment" : "そのタグが付いた曲の数 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags.picker.candidates" : {
+      "comment" : "検索に合ったタグ (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보"
+          }
+        }
+      }
+    },
+    "tags.picker.create_full" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色やカテゴリを付けて新規作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색과 카테고리를 정해 새로 만들기"
+          }
+        }
+      }
+    },
+    "tags.picker.create_named" : {
+      "comment" : "検索した言葉で新しいタグを作る (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」を作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” 만들기"
+          }
+        }
+      }
+    },
+    "tags.picker.failed" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグの追加に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 추가하지 못했어요"
+          }
+        }
+      }
+    },
+    "tags.picker.no_results" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグが見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "tags.picker.popular" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく使われるタグ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자주 쓰는 태그"
+          }
+        }
+      }
+    },
+    "tags.picker.search" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを検索 / 新規作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 검색 / 새로 만들기"
+          }
+        }
+      }
+    },
+    "tags.picker.this_song" : {
+      "comment" : "曲名が引けないときの代わり (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡"
+          }
+        }
+      }
+    },
+    "tags.picker.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 추가"
+          }
+        }
+      }
+    },
+    "tags.report.action" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通報する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고하기"
+          }
+        }
+      }
+    },
+    "tags.report.done.message" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご報告ありがとうございます。内容を確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알려 주셔서 고맙습니다. 내용을 확인할게요."
+          }
+        }
+      }
+    },
+    "tags.report.done.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通報しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고했어요"
+          }
+        }
+      }
+    },
+    "tags.report.error.limit" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日通報上限です。明日また試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘은 더 신고할 수 없어요. 내일 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "tags.report.error.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通報エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고 오류"
+          }
+        }
+      }
+    },
+    "tags.report.error.unknown" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エラーが発生しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오류가 발생했어요"
+          }
+        }
+      }
+    },
+    "tags.report.message" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不適切なコンテンツとして通報します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부적절한 콘텐츠로 신고해요"
+          }
+        }
+      }
+    },
+    "tags.report.title" : {
+      "comment" : "タグの画面 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを通報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 신고"
+          }
+        }
+      }
+    },
+    "tags.unit.votes" : {
+      "comment" : "票数の数字のすぐ後ろに付く単位 (i18n/catalog/tags.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

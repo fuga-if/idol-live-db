@@ -10,7 +10,7 @@ import org.robolectric.annotation.Config
 /**
  * [L10nCatalogJaTest] と同じ検査を ko で行う。
  *
- * ko は channel=dev なので values-ko は debug の overlay (app/i18n/debug) にだけある。JVM の単体テストは
+ * JVM の単体テストは
  * debug でだけ回り、Robolectric は debug の統合済みリソースを見るので、ここから ko の表が引ける。
  * ko の訳が無いキーは values/ (ja) に落ちる (期待値も同じ)。
  */
@@ -20,7 +20,7 @@ class L10nCatalogKoTest {
 
     private val app = RuntimeEnvironment.getApplication()
 
-    /** ko の表が実際に引けている (debug の overlay が効いている) こと。 */
+    /** ko の表が実際に引けている こと。 */
     @Test
     fun displayLocaleIsKo() {
         val locale = DisplayLocale.of(app)

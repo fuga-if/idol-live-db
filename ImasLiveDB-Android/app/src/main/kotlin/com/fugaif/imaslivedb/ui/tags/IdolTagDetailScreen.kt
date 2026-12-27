@@ -59,6 +59,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasTagHeaderCard
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.data.auth.startCommunityEdit
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.polls.IdolPollCandidatePicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
@@ -98,32 +100,32 @@ fun IdolTagDetailScreen(
                 title = { Text(uiState.tag?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 },
                 actions = {
                     IconButton(onClick = { openAttachPicker() }) {
-                        Icon(Icons.Filled.Add, contentDescription = "アイドルに付ける")
+                        Icon(Icons.Filled.Add, contentDescription = L10n.Tags.detailAttachIdol.resolve())
                     }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
+                            Icon(Icons.Filled.MoreVert, contentDescription = L10n.Mypage.menuA11y.resolve())
                         }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                             // タグの説明 (1 行の説明文) の編集と履歴。記事の「記事を編集・編集履歴」と
                             // 取り違えないよう、本文の前に並べずここに置く。
                             DropdownMenuItem(
-                                text = { Text("タグの説明を編集", color = DS.ink) },
+                                text = { Text(L10n.Tags.detailEdit.resolve(), color = DS.ink) },
                                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = DS.ink) },
                                 onClick = { showMenu = false; showEditSheet = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("タグの説明の編集履歴", color = DS.ink) },
+                                text = { Text(L10n.Tags.detailHistory.resolve(), color = DS.ink) },
                                 leadingIcon = { Icon(Icons.Filled.History, contentDescription = null, tint = DS.ink) },
                                 onClick = { showMenu = false; showHistorySheet = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("不適切なタグを通報", color = DS.danger) },
+                                text = { Text(L10n.Tags.detailReport.resolve(), color = DS.danger) },
                                 leadingIcon = { Icon(Icons.Filled.Flag, contentDescription = null, tint = DS.danger) },
                                 onClick = { showMenu = false; showReportConfirm = true }
                             )
@@ -159,7 +161,7 @@ fun IdolTagDetailScreen(
                         }
                         item {
                             ImasSegmented(
-                                labels = listOf("記事", "付いたアイドル ${uiState.idols.size}"),
+                                labels = listOf(L10n.Articles.tab.resolve(), L10n.Tags.detailTabIdols(n = uiState.idols.size).resolve()),
                                 selection = tab,
                                 onSelect = { tab = it },
                                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
@@ -170,13 +172,13 @@ fun IdolTagDetailScreen(
                         } else {
                             item {
                                 // 見出しは 0 人でも出す (前の版と同じ)。
-                                ImasListSection(title = "「${tag.name}」なアイドルランキング (${uiState.idols.size}人)") {
+                                ImasListSection(title = L10n.Tags.detailRankingIdolsList(tag = tag.name, n = uiState.idols.size).resolve()) {
                                     if (uiState.idols.isEmpty()) {
-                                        ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いたアイドルはいません")
+                                        ImasEmptyState(icon = Icons.Filled.Sell, title = L10n.Tags.detailEmptyIdols.resolve())
                                     } else {
                                         uiState.idols.forEachIndexed { idx, row -> IdolRankRow(row, idx + 1, onIdolClick) }
                                     }
-                                    ImasActionRow(title = "アイドルを探して付ける", onClick = { openAttachPicker() }, icon = Icons.Filled.Add)
+                                    ImasActionRow(title = L10n.Tags.detailFindIdol.resolve(), onClick = { openAttachPicker() }, icon = Icons.Filled.Add)
                                 }
                             }
                         }
@@ -184,13 +186,13 @@ fun IdolTagDetailScreen(
                         // タグの読み込みに失敗 (tag が null) した時も、前と同じ案内を出す (真っ白にしない)。
                         item {
                             ImasListSection {
-                                ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いたアイドルはいません")
+                                ImasEmptyState(icon = Icons.Filled.Sell, title = L10n.Tags.detailEmptyIdols.resolve())
                             }
                         }
                     }
                 }
             }
-            ImasSavingOverlay(attachState.isWorking, label = "送信中")
+            ImasSavingOverlay(attachState.isWorking, label = L10n.Common.statusSending.resolve())
         }
     }
 
@@ -198,7 +200,7 @@ fun IdolTagDetailScreen(
         IdolPollCandidatePicker(
             alreadySelected = emptySet(),
             remaining = Int.MAX_VALUE,
-            title = "タグを付ける",
+            title = L10n.Tags.attachTitle.resolve(),
             onDismiss = { showAttachPicker = false },
             onConfirm = { ids ->
                 showAttachPicker = false
@@ -224,25 +226,25 @@ fun IdolTagDetailScreen(
         TagHistorySheet(tagId = tagId, domain = TagDomain.IDOL, onDismiss = { showHistorySheet = false })
     }
     ImasConfirmDestructive(
-        title = "タグを通報",
-        message = "不適切なコンテンツとして通報します",
+        title = L10n.Tags.reportTitle.resolve(),
+        message = L10n.Tags.reportMessage.resolve(),
         isPresented = showReportConfirm,
         onDismiss = { showReportConfirm = false },
         onConfirm = { viewModel.reportTag() },
-        actionTitle = "通報する"
+        actionTitle = L10n.Tags.reportAction.resolve()
     )
     if (uiState.reportSubmitted) {
         ImasErrorAlert(
-            message = "ご報告ありがとうございます。内容を確認します。",
+            message = L10n.Tags.reportDoneMessage.resolve(),
             onDismiss = { viewModel.clearReportState() },
-            title = "通報しました"
+            title = L10n.Tags.reportDoneTitle.resolve()
         )
     }
     if (uiState.reportError != null) {
         ImasErrorAlert(
             message = uiState.reportError,
             onDismiss = { viewModel.clearReportState() },
-            title = "通報エラー"
+            title = L10n.Tags.reportErrorTitle.resolve()
         )
     }
 }
@@ -257,7 +259,7 @@ private fun IdolRankRow(row: IdolTagRankRow, rank: Int, onIdolClick: (String) ->
             rank = rank,
             title = idol.name,
             metric = "${row.voteCount}",
-            unit = "票",
+            unit = L10n.Tags.unitVotes.resolve(),
             seed = idol.color,
             brand = idol.brandId,
             onClick = { onIdolClick(idol.id) }
@@ -270,7 +272,7 @@ private fun IdolRankRow(row: IdolTagRankRow, rank: Int, onIdolClick: (String) ->
             ImasRow(
                 title = row.idolId,
                 modifier = Modifier.weight(1f),
-                trailing = ImasRowTrailing.Metric("${row.voteCount}", unit = "票"),
+                trailing = ImasRowTrailing.Metric("${row.voteCount}", unit = L10n.Tags.unitVotes.resolve()),
                 emphasis = ImasRowEmphasis.DIMMED
             )
         }

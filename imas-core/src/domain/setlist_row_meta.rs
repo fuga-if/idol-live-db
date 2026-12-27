@@ -22,6 +22,7 @@ use crate::domain::collection_gap::{
     attended_real_live_shows, collection_gap, is_real_live, show_collection_summary, CollectionGap,
     ShowCollectionRecord,
 };
+use crate::domain::display_language::tr;
 use crate::domain::performance_gap::{
     PerformanceGap,
     is_performance, new_performer_debut_label, new_performer_debuts, original_singers,
@@ -268,7 +269,7 @@ pub fn setlist_row_meta(
             };
             // 「原唱」の段を出す行だけ、歌っていないオリメンを一覧の下に並べる (行には書かない)。
             let absent_originals: Vec<SetlistAbsentOriginalRecord> = if performance
-                && public.iter().any(|g| g.label == ORIGINAL_AXIS)
+                && public.iter().any(|g| g.label == tr(ORIGINAL_AXIS))
             {
                 snap.song_artists(&song.id, Some("original"))
                     .into_iter()
@@ -341,7 +342,7 @@ pub fn setlist_row_meta(
                 lineup,
                 performer_notes,
                 absent_originals,
-                absent_originals_heading: ABSENT_ORIGINALS_HEADING.to_string(),
+                absent_originals_heading: tr(ABSENT_ORIGINALS_HEADING).to_string(),
                 new_performer_debuts: debuts
                     .into_iter()
                     .map(|d| SetlistNewPerformerDebutRecord {

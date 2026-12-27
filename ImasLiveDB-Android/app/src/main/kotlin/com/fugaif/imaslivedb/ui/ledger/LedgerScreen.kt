@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Expense
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -63,7 +66,7 @@ import uniffi.imas_core.LedgerLinkage
 import uniffi.imas_core.expenseCategoryLabel
 import uniffi.imas_core.formatYen
 
-private val PERIOD_LABELS = listOf("月別", "年別", "全期間")
+private val PERIOD_LABELS get() = listOf(L10n.Ledger.periodMonth.text(), L10n.Ledger.periodYear.text(), L10n.Ledger.periodAll.text())
 
 /**
  * アイマス関連の収支 (家計簿)。iOS `LedgerView` の移植。
@@ -87,21 +90,21 @@ fun LedgerScreen(viewModel: LedgerViewModel = viewModel()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("収支") },
+                title = { Text(L10n.Ledger.title.resolve()) },
                 actions = {
                     // 入口は + 1 つ。何を足すかをメニューで選ぶ (アイコンを並べると意味が伝わらない)。iOS と対。
                     Box {
                         IconButton(onClick = { addMenuOpen = true }) {
-                            Icon(Icons.Filled.Add, "支出を足す")
+                            Icon(Icons.Filled.Add, L10n.Ledger.editTitleNew.resolve())
                         }
                         DropdownMenu(expanded = addMenuOpen, onDismissRequest = { addMenuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("支出を入力") },
+                                text = { Text(L10n.Ledger.menuAdd.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                                 onClick = { addMenuOpen = false; editorTarget = EditorTarget(null) }
                             )
                             DropdownMenuItem(
-                                text = { Text("アソビストアの明細を入力") },
+                                text = { Text(L10n.Ledger.menuStore.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.ShoppingBag, contentDescription = null) },
                                 onClick = { addMenuOpen = false; showingStoreImport = true }
                             )
@@ -123,8 +126,8 @@ fun LedgerScreen(viewModel: LedgerViewModel = viewModel()) {
                 if (state.expenses.isEmpty()) {
                     item {
                         ImasEmptyState(
-                            Icons.Filled.AttachMoney, "まだ記録がありません",
-                            "右上の + から、チケット代や遠征費を足してください。アソビストアのグッズ代は「アソビストアの明細を入力」から購入履歴をまとめて取り込めます。"
+                            Icons.Filled.AttachMoney, L10n.Ledger.emptyTitle.resolve(),
+                            L10n.Ledger.emptyMessage.resolve()
                         )
                     }
                 } else {
@@ -135,7 +138,7 @@ fun LedgerScreen(viewModel: LedgerViewModel = viewModel()) {
                             item(key = expense.id) {
                                 MasterySwipeRow(
                                     onStart = { viewModel.delete(expense) },
-                                    startLabel = "削除",
+                                    startLabel = L10n.Ledger.delete.resolve(),
                                     startColor = DS.danger,
                                 ) {
                                     ExpenseRow(
@@ -188,9 +191,9 @@ fun LedgerScreen(viewModel: LedgerViewModel = viewModel()) {
 @Composable
 private fun BackfillBanner(count: Int, onClick: () -> Unit) {
     ImasTicketRow(
-        title = "過去の参加からチケット代を取り込む",
+        title = L10n.Ledger.backfillBanner.resolve(),
         icon = Icons.Filled.ConfirmationNumber,
-        subtitle = "チケット代が未記録の公演が${count}件あります",
+        subtitle = L10n.Ledger.backfillBannerDetail(count = count).resolve(),
         onClick = onClick,
         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
     )
@@ -202,15 +205,15 @@ private data class EditorTarget(val expense: Expense?)
 @Composable
 private fun SummarySection(state: LedgerUiState) {
     val s = state.summary
-    ImasSection("使った額", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Ledger.summaryTitle.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCard {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
-                ImasMetric(value = formatYen(s.total), unit = "${s.count}件", size = ImasNumeralSize.LARGE, emphasized = true)
+                ImasMetric(value = formatYen(s.total), unit = L10n.Ledger.summaryCount(count = s.count.toInt()).resolve(), size = ImasNumeralSize.LARGE, emphasized = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.section)) {
-                    Metric("遠征費", formatYen(s.travelTotal))
+                    Metric(L10n.Ledger.summaryTravel.resolve(), formatYen(s.travelTotal))
                     if (s.showCount > 0u) {
-                        Metric("1公演あたり", formatYen(s.averagePerShow))
-                        Metric("公演数", "${s.showCount}")
+                        Metric(L10n.Ledger.summaryPerShow.resolve(), formatYen(s.averagePerShow))
+                        Metric(L10n.Ledger.summaryShows.resolve(), "${s.showCount}")
                     }
                 }
             }
@@ -246,15 +249,15 @@ private fun ControlsSection(state: LedgerUiState, vm: LedgerViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasSegmented(PERIOD_LABELS, state.periodIndex, vm::setPeriodIndex, Modifier.padding(horizontal = DS.Space.screen))
         ImasChipRow {
-            ImasFilterChip("全期間", state.yearFilter.isEmpty(), { vm.setYearFilter("") })
+            ImasFilterChip(L10n.Ledger.periodAll.resolve(), state.yearFilter.isEmpty(), { vm.setYearFilter("") })
             state.years.forEach { year ->
-                ImasFilterChip("${year}年", state.yearFilter == year, { vm.setYearFilter(year) })
+                ImasFilterChip(L10n.Ledger.filterYear(year = year).resolve(), state.yearFilter == year, { vm.setYearFilter(year) })
             }
         }
         ImasChipRow {
-            ImasFilterChip("すべて", state.linkage == LedgerLinkage.ALL, { vm.setLinkage(LedgerLinkage.ALL) })
-            ImasFilterChip("公演あり", state.linkage == LedgerLinkage.LINKED_ONLY, { vm.setLinkage(LedgerLinkage.LINKED_ONLY) })
-            ImasFilterChip("公演なし", state.linkage == LedgerLinkage.UNLINKED_ONLY, { vm.setLinkage(LedgerLinkage.UNLINKED_ONLY) })
+            ImasFilterChip(L10n.Ledger.filterAll.resolve(), state.linkage == LedgerLinkage.ALL, { vm.setLinkage(LedgerLinkage.ALL) })
+            ImasFilterChip(L10n.Ledger.filterLinked.resolve(), state.linkage == LedgerLinkage.LINKED_ONLY, { vm.setLinkage(LedgerLinkage.LINKED_ONLY) })
+            ImasFilterChip(L10n.Ledger.filterUnlinked.resolve(), state.linkage == LedgerLinkage.UNLINKED_ONLY, { vm.setLinkage(LedgerLinkage.UNLINKED_ONLY) })
         }
     }
 }

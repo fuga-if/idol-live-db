@@ -22,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.rememberSearchFiltered
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasRow
@@ -70,9 +72,9 @@ fun MemoryShowPickerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("思い出の公演") },
+                title = { Text(L10n.ProducerCard.showsMemories.text()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.text()) }
                 }
             )
         }
@@ -85,7 +87,7 @@ fun MemoryShowPickerScreen(
             LazyColumn(Modifier.fillMaxSize()) {
                 item {
                     ImasSearchField(
-                        prompt = "公演名・会場で検索", text = query, onTextChange = { query = it },
+                        prompt = L10n.ProducerCard.showsSearch.text(), text = query, onTextChange = { query = it },
                         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
                     )
                 }
@@ -94,13 +96,13 @@ fun MemoryShowPickerScreen(
                         sectionKey = "picked",
                         items = picks.picked,
                         key = { it.showId },
-                        title = "載せる公演",
+                        title = L10n.ProducerCard.showsPickerTitle.text(),
                         count = "${picks.picked.size} / ${picks.max}",
-                        footer = if (picks.chosenByHand) "載せる順に並びます。矢印で並べ替え、左に引くと外します。"
-                        else "まだ選んでいないので、お気に入りに付けたライブの公演を新しい順に載せています。選び直すとその順になります。",
+                        footer = if (picks.chosenByHand) L10n.ProducerCard.pickerFooterOrderAndroid.text()
+                        else L10n.ProducerCard.showsFooterAuto.text(),
                         emptyContent = {
                             Text(
-                                "下の参加した公演から選んでください。",
+                                L10n.ProducerCard.showsPickBelow.text(),
                                 style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color,
                                 modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowV)
                             )
@@ -109,7 +111,7 @@ fun MemoryShowPickerScreen(
                         val index = picks.picked.indexOfFirst { it.showId == show.showId }
                         ImasSwipe(
                             background = DS.surface,
-                            trailing = listOf(ImasSwipeAction(ImasSwipeKind.DELETE, "外す") {
+                            trailing = listOf(ImasSwipeAction(ImasSwipeKind.DELETE, L10n.ProducerCard.actionRemove.text()) {
                                 set(profileToggleMemory(current, record, show.showId))
                             })
                         ) {
@@ -121,11 +123,11 @@ fun MemoryShowPickerScreen(
                                 IconButton(
                                     onClick = { set(profileMoveMemory(current, record, index.toUInt(), (index - 1).toUInt())) },
                                     enabled = index > 0
-                                ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "${show.title}を上へ") }
+                                ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = L10n.ProducerCard.pickerMoveUpA11y(name = show.title).text()) }
                                 IconButton(
                                     onClick = { set(profileMoveMemory(current, record, index.toUInt(), (index + 1).toUInt())) },
                                     enabled = index < picks.picked.size - 1
-                                ) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "${show.title}を下へ") }
+                                ) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = L10n.ProducerCard.pickerMoveDownA11y(name = show.title).text()) }
                             }
                         }
                     }
@@ -134,9 +136,9 @@ fun MemoryShowPickerScreen(
                     sectionKey = "attended",
                     items = candidates,
                     key = { it.showId },
-                    title = "参加した公演",
-                    count = "${candidates.size}公演",
-                    footer = if (picks.full) "載せられるのは ${picks.max} 公演までです。足すときは先にどれかを外してください。" else null
+                    title = L10n.ProducerCard.showsAttended.text(),
+                    count = L10n.ProducerCard.showsAttendedCount(count = candidates.size).text(),
+                    footer = if (picks.full) L10n.ProducerCard.showsFooterFull(max = picks.max.toInt()).text() else null
                 ) { show ->
                     val isPicked = show.showId in pickedIds
                     ImasSelectableRow(

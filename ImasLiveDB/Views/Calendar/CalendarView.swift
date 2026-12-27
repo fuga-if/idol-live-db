@@ -141,7 +141,7 @@ struct CalendarView: View {
                 Image(systemName: DailyPickSheet.symbol(for: DailyPickSheet.defaultKind()))
             }
             .accessibilityLabel(DailyPickSheet.title(for: DailyPickSheet.defaultKind()))
-            .accessibilityHint("各ブランドの日替わりピックにタグを付けて投票します")
+            .accessibilityHint(String(localized: L10n.Calendar.dailyPickHint))
         }
         if let reportOfferYear {
             ToolbarItem(placement: .topBarTrailing) {
@@ -151,7 +151,7 @@ struct CalendarView: View {
                 } label: {
                     Image(systemName: "book.pages")
                 }
-                .accessibilityLabel("\(String(reportOfferYear)) 年の P 活動報告")
+                .accessibilityLabel(String(localized: L10n.Calendar.yearReportA11y(year: String(reportOfferYear))))
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
@@ -161,7 +161,7 @@ struct CalendarView: View {
             } label: {
                 Image(systemName: "ticket")
             }
-            .accessibilityLabel("チケット")
+            .accessibilityLabel(String(localized: L10n.Calendar.ticketTitle))
         }
     }
 
@@ -169,7 +169,7 @@ struct CalendarView: View {
         content
             .background(DS.bg)
             .sideMenuRoot()
-            .navigationTitle("スケジュール")
+            .navigationTitle(String(localized: L10n.Nav.destinationSchedule))
             .navigationBarTitleDisplayMode(.large)
             .toolbar { toolbarItems }
             .sheet(isPresented: $showDailySong) {
@@ -248,19 +248,19 @@ struct CalendarView: View {
         NavigationStack {
             contentWithReloads
                 // マイ予定: 権限拒否 → 設定アプリ誘導
-                .alert("カレンダーへのアクセスが必要です", isPresented: $showPersonalPermissionAlert) {
-                    Button("設定を開く") {
+                .alert(String(localized: L10n.Calendar.personalDeniedTitle), isPresented: $showPersonalPermissionAlert) {
+                    Button(String(localized: L10n.Common.actionOpenSettings)) {
                         if let url = CalendarImportService.shared.settingsURL {
                             UIApplication.shared.open(url)
                         }
                     }
-                    Button("キャンセル", role: .cancel) {}
+                    Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
                 } message: {
-                    Text("マイ予定を重ねて表示するには、設定アプリでカレンダーへの「フルアクセス」を許可してください。")
+                    Text(String(localized: L10n.Calendar.personalDeniedMessage))
                 }
                 // マイ予定: 権限リクエスト等のエラー表示
                 .alert(
-                    "マイ予定を読み込めませんでした",
+                    String(localized: L10n.Calendar.personalLoadFailed),
                     isPresented: Binding(
                         get: { personalErrorMessage != nil },
                         set: { if !$0 { personalErrorMessage = nil } }
@@ -325,7 +325,7 @@ struct CalendarView: View {
             chipScroller
             Spacer(minLength: DS.sp2)
             // 月/週 切替
-            ImasSegmented(labels: ["月", "週"], selection: $displayMode)
+            ImasSegmented(labels: [String(localized: L10n.Calendar.modeMonth), String(localized: L10n.Calendar.modeWeek)], selection: $displayMode)
                 .frame(width: 80)
                 .padding(.trailing, DS.Space.screen)
         }
@@ -337,13 +337,13 @@ struct CalendarView: View {
     /// 初期表示で先頭 chip が欠けて見えることはない。
     private var chipScroller: some View {
         ImasChipRow(fades: true) {
-            CalendarFilterChip(label: "公演", systemImage: "music.mic", seed: CalendarEntry.ThemeSeed.show, isOn: $showShows)
-            CalendarFilterChip(label: "リリース", systemImage: "opticaldisc", color: DS.warning, isOn: $showReleases)
-            CalendarFilterChip(label: "誕生日", systemImage: "gift", color: DS.pick, isOn: $showBirthdays)
-            CalendarFilterChip(label: "事務員", systemImage: "person.text.rectangle", color: DS.pick, isOn: $showStaffBirthdays)
-            CalendarFilterChip(label: "記念日", systemImage: "sparkles", color: DS.sys, isOn: $showAnniversaries)
-            CalendarFilterChip(label: "チケット", systemImage: "ticket", color: DS.danger, isOn: $showTickets)
-            CalendarFilterChip(label: "マイ予定", systemImage: "person.crop.circle", color: DS.sys, isOn: $showPersonal)
+            CalendarFilterChip(label: String(localized: L10n.Calendar.filterShow), systemImage: "music.mic", seed: CalendarEntry.ThemeSeed.show, isOn: $showShows)
+            CalendarFilterChip(label: String(localized: L10n.Calendar.filterRelease), systemImage: "opticaldisc", color: DS.warning, isOn: $showReleases)
+            CalendarFilterChip(label: String(localized: L10n.Calendar.filterBirthday), systemImage: "gift", color: DS.pick, isOn: $showBirthdays)
+            CalendarFilterChip(label: String(localized: L10n.Calendar.filterStaff), systemImage: "person.text.rectangle", color: DS.pick, isOn: $showStaffBirthdays)
+            CalendarFilterChip(label: String(localized: L10n.Calendar.filterAnniversary), systemImage: "sparkles", color: DS.sys, isOn: $showAnniversaries)
+            CalendarFilterChip(label: String(localized: L10n.Calendar.ticketTitle), systemImage: "ticket", color: DS.danger, isOn: $showTickets)
+            CalendarFilterChip(label: String(localized: L10n.Calendar.filterPersonal), systemImage: "person.crop.circle", color: DS.sys, isOn: $showPersonal)
         }
     }
 
@@ -407,13 +407,13 @@ struct CalendarView: View {
     private var selectedDayHeader: some View {
         let isToday = calendar.isDate(selectedDate, inSameDayAs: today)
         let dateText = selectedDate.formatted(.dateTime.month().day().weekday(.short))
-        let suffix = isToday ? " ・ 今日" : ""
-        let countText = "\(selectedDayEntries.count)件"
+        let suffix = isToday ? String(localized: L10n.Calendar.todaySuffix) : ""
+        let countText = String(localized: L10n.Calendar.count(count: selectedDayEntries.count))
         // 「何の日？」は選んだ日と同じ月日の過去の記念日・ライブ・リリース (既定の選択日は今日)。
         return ImasSectionHeader(
             "\(dateText)\(suffix) ・ \(countText)",
             style: .small,
-            actionTitle: "何の日？",
+            actionTitle: String(localized: L10n.Calendar.onThisDayAction),
             actionSystemImage: "clock.arrow.circlepath",
             onAction: {
                 AppAnalytics.tap("calendar.on_this_day")
@@ -436,8 +436,8 @@ struct CalendarView: View {
             VStack {
                 ImasEmptyState(
                     systemImage: "calendar",
-                    title: "予定なし",
-                    message: "この日はライブ・リリース・誕生日の記録がありません"
+                    title: String(localized: L10n.Calendar.selectedEmptyTitle),
+                    message: String(localized: L10n.Calendar.dayEmptyMessage)
                 )
                 Spacer(minLength: 0)
             }
@@ -575,6 +575,6 @@ private struct CalendarFilterChip: View {
             color: color
         ) { isOn.toggle() }
         .accessibilityLabel(label)
-        .accessibilityValue(isOn ? "表示" : "非表示")
+        .accessibilityValue(isOn ? String(localized: L10n.Calendar.filterOnA11y) : String(localized: L10n.Calendar.filterOffA11y))
     }
 }

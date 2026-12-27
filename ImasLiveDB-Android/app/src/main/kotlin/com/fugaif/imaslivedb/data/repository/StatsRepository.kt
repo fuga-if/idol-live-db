@@ -33,6 +33,13 @@ class StatsRepository(
     suspend fun fetchBrands(): List<Brand> =
         snapshots.query { store -> store.brandRecords().map { it.toBrand() } }
 
+    /**
+     * 曲の画面で使うブランド。全ブランドの最後に、シリーズ全体の合同曲 (VOY@GER など) の「合同」を足したもの。
+     * アイドル・ライブ・クイズの並びには [fetchBrands] を使う。
+     */
+    suspend fun fetchSongBrands(): List<Brand> =
+        snapshots.query { store -> store.songBrandRecords().map { it.toBrand() } }
+
     suspend fun fetchBrandSongCounts(): List<BrandSongCount> =
         snapshots.query { store ->
             store.brandSongCounts().map {

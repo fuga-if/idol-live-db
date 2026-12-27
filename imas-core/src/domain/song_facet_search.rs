@@ -17,6 +17,7 @@
 //!
 //! 項目の行がまだ無い DB (古い同梱 DB) では何も拾わず、今までどおり語で探す。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Snapshot, SongFacetRow};
 use crate::domain::song_facets::facets_of_song;
 use crate::domain::song_search::CountRange;
@@ -177,46 +178,102 @@ pub(crate) fn singer_count(snap: &Snapshot, song: u32) -> u32 {
 // 札
 // ---------------------------------------------------------------------------
 
-/// 札の (種類の小さな字, 名前)。
-pub(crate) fn facet_chip(c: &SongFacetCondition) -> (&'static str, String) {
-    let name = |s: &str| s.to_string();
-    match (c.facet.as_str(), c.value.as_str()) {
-        ("anniversary", "" | "周年") => ("", name("周年曲")),
-        ("anniversary", v) => ("記念", name(v)),
-        ("theme", "") => ("", name("テーマソング")),
-        ("theme", v) => ("", name(v)),
-        ("anime", "") => ("", name("アニメの曲")),
-        ("anime", v) => ("アニメ", name(v)),
-        (GAME, v) => ("ゲーム", name(v)),
-        ("game_attr", "") => ("", name("タイプのある曲")),
-        ("game_attr", v) => ("タイプ", name(v)),
-        ("game_event", "") => ("", name("イベント曲")),
-        ("game_event", v) => ("イベント", name(v)),
-        ("tie_up", "") => ("", name("コラボ・タイアップ")),
-        ("tie_up", v) => ("タイアップ", name(v)),
-        ("original", "") => ("", name("原曲のある曲")),
-        ("original", v) => ("原曲", name(v)),
-        ("radio", "") => ("", name("ラジオの曲")),
-        ("radio", v) => ("ラジオ", name(v)),
-        ("written_for", "" | "書き下ろし") => ("", name("ライブの書き下ろし")),
-        ("written_for", "会場") => ("", name("会場限定CD")),
-        ("written_for", v) => ("ライブ", name(v)),
-        ("project", "") => ("", name("企画の曲")),
-        ("project", v) => ("企画", name(v)),
-        ("media", "") => ("", name("舞台・漫画の曲")),
-        ("media", "MUSICAL") => ("作品", name("ミュージカル")),
-        ("media", v) => ("作品", name(v)),
-        (_, v) => ("", name(v)),
+/// 値によく出る言葉。札では表示言語で出す (ほかの値は名前なのでデータのまま)。
+fn value_label(value: &str) -> String {
+    if let Some(n) = value.strip_suffix("周年").and_then(|n| n.parse::<u32>().ok()) {
+        return trf("{n}周年", &[("n", &n)]);
     }
+    let word = match value {
+        "挿入歌" => tr("挿入歌"),
+        "劇中歌" => tr("劇中歌"),
+        "主題歌" => tr("主題歌"),
+        "特典CD" => tr("特典CD"),
+        "劇場版" => tr("劇場版"),
+        "テーマソング" => tr("テーマソング"),
+        "イメージソング" => tr("イメージソング"),
+        "総選挙" => tr("総選挙"),
+        "投票" => tr("投票"),
+        "誕生日記念" => tr("誕生日記念"),
+        "エイプリルフール" => tr("エイプリルフール"),
+        "越境" => tr("越境"),
+        "朗読劇" => tr("朗読劇"),
+        "舞台" => tr("舞台"),
+        "漫画" => tr("漫画"),
+        "MUSICAL" => tr("ミュージカル"),
+        "キュート" => tr("キュート"),
+        "クール" => tr("クール"),
+        "パッション" => tr("パッション"),
+        "フィジカル" => tr("フィジカル"),
+        "インテリ" => tr("インテリ"),
+        "メンタル" => tr("メンタル"),
+        "全タイプ" => tr("全タイプ"),
+        _ => return value.to_string(),
+    };
+    word.to_string()
+}
+
+/// 札の (種類の小さな字, 名前)。種類は原文で返す (`SearchChip::new` が表示言語にする)。
+pub(crate) fn facet_chip(c: &SongFacetCondition) -> (&'static str, String) {
+    let (kind, name) = match (c.facet.as_str(), c.value.as_str()) {
+        ("anniversary", "" | "周年") => ("", tr("周年曲")),
+        ("anniversary", v) => return ("記念", value_label(v)),
+        ("theme", "") => ("", tr("テーマソング")),
+        ("anime", "") => ("", tr("アニメの曲")),
+        ("anime", v) => return ("アニメ", value_label(v)),
+        (GAME, v) => return ("ゲーム", value_label(v)),
+        ("game_attr", "") => ("", tr("タイプのある曲")),
+        ("game_attr", v) => return ("タイプ", value_label(v)),
+        ("game_event", "") => ("", tr("イベント曲")),
+        ("game_event", v) => return ("イベント", value_label(v)),
+        ("tie_up", "") => ("", tr("コラボ・タイアップ")),
+        ("tie_up", v) => return ("タイアップ", value_label(v)),
+        ("original", "") => ("", tr("原曲のある曲")),
+        ("original", v) => return ("原曲", value_label(v)),
+        ("radio", "") => ("", tr("ラジオの曲")),
+        ("radio", v) => return ("ラジオ", value_label(v)),
+        ("written_for", "" | "書き下ろし") => ("", tr("ライブの書き下ろし")),
+        ("written_for", "会場") => ("", tr("会場限定CD")),
+        ("written_for", v) => return ("ライブ", value_label(v)),
+        ("project", "") => ("", tr("企画の曲")),
+        ("project", v) => return ("企画", value_label(v)),
+        ("media", "") => ("", tr("舞台・漫画の曲")),
+        ("media", v) => return ("作品", value_label(v)),
+        (_, v) => return ("", value_label(v)),
+    };
+    (kind, name.to_string())
+}
+
+/// 数の後ろに付ける言葉。
+#[derive(Clone, Copy)]
+pub(crate) enum RangeUnit {
+    /// 数だけ (BPM)。
+    Plain,
+    People,
+    Times,
 }
 
 /// 数の幅の文言 (`2人` `180以上` `150〜180`)。
-pub(crate) fn range_label(r: &CountRange, unit: &str) -> String {
+pub(crate) fn range_label(r: &CountRange, unit: RangeUnit) -> String {
+    let one = |n: u32, plain, people, times| {
+        let text = match unit {
+            RangeUnit::Plain => plain,
+            RangeUnit::People => people,
+            RangeUnit::Times => times,
+        };
+        trf(text, &[("n", &n)])
+    };
     match (r.min, r.max) {
-        (Some(a), Some(b)) if a == b => format!("{a}{unit}"),
-        (Some(a), Some(b)) => format!("{a}〜{b}{unit}"),
-        (Some(a), None) => format!("{a}{unit}以上"),
-        (None, Some(b)) => format!("{b}{unit}以下"),
+        (Some(a), Some(b)) if a == b => one(a, "{n}", "{n}人", "{n} 回"),
+        (Some(a), Some(b)) => {
+            let text = match unit {
+                RangeUnit::Plain => "{min}〜{max}",
+                RangeUnit::People => "{min}〜{max}人",
+                RangeUnit::Times => "{min}〜{max} 回",
+            };
+            trf(text, &[("min", &a), ("max", &b)])
+        }
+        (Some(a), None) => one(a, "{n}以上", "{n}人以上", "{n} 回以上"),
+        (None, Some(b)) => one(b, "{n}以下", "{n}人以下", "{n} 回以下"),
         (None, None) => String::new(),
     }
 }
@@ -697,6 +754,20 @@ mod tests {
         assert!(has_word("ミリシタ 11周年", "周年"));
         assert!(has_word("デレアニ OP", "OP"));
         assert!(!has_word("POPLINKS", "OP"));
+    }
+
+    #[test]
+    fn 札の文言は表示言語で出し_名前はデータのまま() {
+        let chip = |facet: &str, value: &str| facet_chip(&SongFacetCondition::new(facet, value)).1;
+        assert_eq!(chip("anniversary", "7周年"), "7周年");
+        assert_eq!(range_label(&CountRange { min: Some(3), max: Some(3) }, RangeUnit::People), "3人");
+        crate::domain::display_language::tests::in_korean(|| {
+            assert_eq!(chip("anniversary", "周年"), "주년 기념곡");
+            assert_eq!(chip("anniversary", "7周年"), "7주년");
+            assert_eq!(chip("anime", "挿入歌"), "삽입곡");
+            assert_eq!(chip("game", "ミリシタ"), "ミリシタ");
+            assert_eq!(range_label(&CountRange { min: Some(180), max: None }, RangeUnit::Plain), "180 이상");
+        });
     }
 
     #[test]

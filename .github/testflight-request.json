@@ -1,6 +1,6 @@
 {
   "ref": "develop",
-  "internal_only": true,
+  "internal_only": false,
   "swift_flags": "",
-  "why": "GitHub から上げる最初の 1 本。楽曲の検索の直し (周年曲) を実機で見る"
+  "why": "韓国語の画面と名前を実機で見る。よければこのビルドを審査に使う"
 }

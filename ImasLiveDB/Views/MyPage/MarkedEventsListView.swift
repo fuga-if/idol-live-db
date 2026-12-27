@@ -12,7 +12,7 @@ struct MarkedEventsListView: View {
 
     var body: some View {
         List {
-            ImasListSection("\(events.count)件") {
+            ImasListSection(String(localized: L10n.Mypage.itemCount(count: events.count))) {
                 ForEach(events) { ew in
                     NavigationLink(value: ew.event) {
                         ImasEventRow(event: ew.event, date: ew.firstDate, subtitle: ew.dateRange)

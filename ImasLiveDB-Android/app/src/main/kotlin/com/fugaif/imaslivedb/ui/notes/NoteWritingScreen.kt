@@ -51,6 +51,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.community.NoteApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.articles.ArticleLinkPicker
 import com.fugaif.imaslivedb.ui.articles.ArticleNameBook
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceDialog
@@ -160,7 +163,7 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
     fun refreshMeta() {
         val parts = buildList {
             add(noteKindLabel(kind))
-            if (kind == NOTE_KIND_REPORT) add(showLabel ?: "公演を選ぶ")
+            if (kind == NOTE_KIND_REPORT) add(showLabel ?: L10n.Notes.reportPickShow.text())
         }
         editor.setMeta(parts.joinToString("  ·  "))
     }
@@ -305,16 +308,16 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
 
     val count = noteCharCount(editor.markdown).toInt()
     val status = if (isPreviewing) {
-        "プレビュー · まだ公開していません"
+        L10n.Notes.editorPreviewing.resolve()
     } else {
         val state = when (saveState) {
-            SaveState.IDLE -> if (draftId == null) "" else "下書き"
-            SaveState.SAVING -> "保存しています"
-            SaveState.SAVED -> "下書きに保存しました"
-            SaveState.FAILED -> "下書きに保存できませんでした"
+            SaveState.IDLE -> if (draftId == null) "" else L10n.Notes.editorDraft.resolve()
+            SaveState.SAVING -> L10n.Notes.editorSaving.resolve()
+            SaveState.SAVED -> L10n.Notes.editorSaved.resolve()
+            SaveState.FAILED -> L10n.Notes.editorSaveFailedTitle.resolve()
         }
         val uploading = if (editor.pendingImages > 0) "${imageTexts.uploading}…" else ""
-        listOf(uploading.ifEmpty { state }, if (count > 0) "%,d 字".format(count) else "")
+        listOf(uploading.ifEmpty { state }, if (count > 0) L10n.Notes.editorChars(chars = "%,d".format(count)).resolve() else "")
             .filter { it.isNotEmpty() }.joinToString(" · ")
     }
     val canPublish = !isPublishing && editor.pendingImages == 0 && editor.title.isNotBlank() && editor.markdown.isNotEmpty()
@@ -366,36 +369,36 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
                                 }
                             }
                             Spacer(Modifier.weight(1f))
-                            NoteToolButton(Icons.Filled.ArrowUpward, "上へ", { editor.moveBlock(-1) }, enabled = editor.canMoveUp)
-                            NoteToolButton(Icons.Filled.ArrowDownward, "下へ", { editor.moveBlock(1) }, enabled = editor.canMoveDown)
-                            NoteToolButton(Icons.AutoMirrored.Filled.KeyboardReturn, "下に書く", editor::writeBelow)
+                            NoteToolButton(Icons.Filled.ArrowUpward, L10n.Notes.editorMoveUp.resolve(), { editor.moveBlock(-1) }, enabled = editor.canMoveUp)
+                            NoteToolButton(Icons.Filled.ArrowDownward, L10n.Notes.editorMoveDown.resolve(), { editor.moveBlock(1) }, enabled = editor.canMoveDown)
+                            NoteToolButton(Icons.AutoMirrored.Filled.KeyboardReturn, L10n.Notes.editorWriteBelow.resolve(), editor::writeBelow)
                         } else {
                             NoteFormatToggle(isOpen = editor.panel) { editor.showPanel(!editor.panel) }
-                            NoteToolButton(Icons.Filled.FormatBold, "太字", editor::toggleBold, on = editor.bold)
-                            if (editor.inLink) NoteToolButton(Icons.Filled.LinkOff, "リンクを外す", editor::removeLink, on = true)
-                            else NoteToolButton(Icons.Filled.Link, "リンク", editor::beginLink)
+                            NoteToolButton(Icons.Filled.FormatBold, L10n.Notes.formatBold.resolve(), editor::toggleBold, on = editor.bold)
+                            if (editor.inLink) NoteToolButton(Icons.Filled.LinkOff, L10n.Notes.editorUnlink.resolve(), editor::removeLink, on = true)
+                            else NoteToolButton(Icons.Filled.Link, L10n.Notes.editorLink.resolve(), editor::beginLink)
                             Box {
-                                NoteToolButton(Icons.Filled.Add, "差し込む", { insertMenuOpen = true })
+                                NoteToolButton(Icons.Filled.Add, L10n.Notes.editorInsert.resolve(), { insertMenuOpen = true })
                                 DropdownMenu(expanded = insertMenuOpen, onDismissRequest = { insertMenuOpen = false }) {
                                     @Composable
                                     fun entry(title: String, icon: ImageVector, action: () -> Unit) = DropdownMenuItem(
                                         text = { Text(title) }, leadingIcon = { Icon(icon, contentDescription = null) },
                                         onClick = { insertMenuOpen = false; action() }
                                     )
-                                    entry("曲", Icons.Filled.MusicNote) { chooser = Chooser.SONG }
-                                    entry("アイドル", Icons.Filled.Person) { chooser = Chooser.IDOL }
-                                    entry("ユニット", Icons.Filled.Groups) { chooser = Chooser.UNIT }
-                                    entry("セトリの曲", Icons.Filled.FormatListNumbered) { chooser = Chooser.SETLIST }
-                                    entry("歌詞の引用", Icons.Filled.FormatQuote) { chooser = Chooser.LYRICS }
+                                    entry(L10n.Notes.insertSong.resolve(), Icons.Filled.MusicNote) { chooser = Chooser.SONG }
+                                    entry(L10n.Notes.insertIdol.resolve(), Icons.Filled.Person) { chooser = Chooser.IDOL }
+                                    entry(L10n.Notes.insertUnit.resolve(), Icons.Filled.Groups) { chooser = Chooser.UNIT }
+                                    entry(L10n.Notes.insertSetlist.resolve(), Icons.Filled.FormatListNumbered) { chooser = Chooser.SETLIST }
+                                    entry(L10n.Notes.insertLyrics.resolve(), Icons.Filled.FormatQuote) { chooser = Chooser.LYRICS }
                                     entry(imageTexts.menuLabel, Icons.Filled.Photo) {
                                         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                     }
-                                    entry("ページ・画像の URL", Icons.Filled.Link) { showsWebPrompt = true }
+                                    entry(L10n.Notes.insertUrl.resolve(), Icons.Filled.Link) { showsWebPrompt = true }
                                 }
                             }
                             Spacer(Modifier.weight(1f))
                         }
-                        NoteToolButton(Icons.Filled.KeyboardHide, "キーボードを閉じる", editor::dismissKeyboard)
+                        NoteToolButton(Icons.Filled.KeyboardHide, L10n.Notes.editorCloseKeyboard.resolve(), editor::dismissKeyboard)
                     }
                     if (editor.panel && editor.embed == null) {
                         NoteFormatPanel(
@@ -409,18 +412,18 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
                 }
             }
         }
-        ImasSavingOverlay(isPublishing, label = "公開中")
+        ImasSavingOverlay(isPublishing, label = L10n.Notes.editorPublishing.resolve())
         ImasSavingOverlay(isUploading, label = imageTexts.uploading)
     }
 
     ImasErrorAlert(message = uploadError, onDismiss = { uploadError = null }, title = imageTexts.failedTitle)
-    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = "公開できませんでした")
-    ImasCompletionAlert(title = "下書きを分けました", message = forkedNotice, onDismiss = { forkedNotice = null })
+    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = L10n.Notes.editorPublishFailed.resolve())
+    ImasCompletionAlert(title = L10n.Notes.editorForked.resolve(), message = forkedNotice, onDismiss = { forkedNotice = null })
     ImasChoiceDialog(
-        title = "下書きに保存できませんでした",
-        message = "閉じると書いたものが消えます。電波のよいところで、もう一度閉じてください。",
+        title = L10n.Notes.editorSaveFailedTitle.resolve(),
+        message = L10n.Notes.editorSaveFailedMessage.resolve(),
         isPresented = showsSaveFailed,
-        options = listOf("discard" to "保存せずに閉じる"),
+        options = listOf("discard" to L10n.Notes.editorSaveFailedDiscard.resolve()),
         onPick = { showsSaveFailed = false; onDismiss() },
         onDismiss = { showsSaveFailed = false }
     )
@@ -432,7 +435,7 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
     }
     if (showsWebPrompt) {
         ImasTextInputDialog(
-            title = "画像やページを差し込む", confirmLabel = "差し込む", label = "https://", dismissTitle = "キャンセル",
+            title = L10n.Notes.editorWebTitle.resolve(), confirmLabel = L10n.Notes.editorInsert.resolve(), label = "https://", dismissTitle = L10n.Common.actionCancel.resolve(),
             onDismiss = { showsWebPrompt = false },
             onConfirm = { input ->
                 showsWebPrompt = false
@@ -445,7 +448,7 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
     when (chooser) {
         // 曲は曲のカード (ジャケ・歌った人・試聴) で差し込む。セトリの 1 曲と同じ見た目。
         Chooser.SONG -> SongPollCandidatePicker(
-            alreadySelected = emptySet(), remaining = PICK_LIMIT, title = "曲を差し込む",
+            alreadySelected = emptySet(), remaining = PICK_LIMIT, title = L10n.Notes.insertSongTitle.resolve(),
             onDismiss = { chooser = null },
             onConfirm = { ids ->
                 chooser = null
@@ -453,7 +456,7 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
             }
         )
         Chooser.IDOL -> IdolPollCandidatePicker(
-            alreadySelected = emptySet(), remaining = 1, exactCount = 1, title = "アイドル",
+            alreadySelected = emptySet(), remaining = 1, exactCount = 1, title = L10n.Notes.insertIdol.resolve(),
             onDismiss = { chooser = null },
             onConfirm = { ids ->
                 chooser = null
@@ -461,7 +464,7 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
             }
         )
         Chooser.UNIT -> UnitPollCandidatePicker(
-            alreadySelected = emptySet(), remaining = PICK_LIMIT, title = "ユニット",
+            alreadySelected = emptySet(), remaining = PICK_LIMIT, title = L10n.Notes.insertUnit.resolve(),
             onDismiss = { chooser = null },
             onConfirm = { ids ->
                 chooser = null
@@ -469,7 +472,7 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
             }
         )
         Chooser.LYRICS -> SongPollCandidatePicker(
-            alreadySelected = emptySet(), remaining = 1, title = "歌詞を引用する曲",
+            alreadySelected = emptySet(), remaining = 1, title = L10n.Notes.insertLyricsTitle.resolve(),
             onDismiss = { chooser = null },
             onConfirm = { ids ->
                 chooser = null
@@ -479,14 +482,14 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
             }
         )
         Chooser.SETLIST -> NoteShowPickerSheet(
-            title = "どの公演の曲？", onDismiss = { chooser = null },
+            title = L10n.Notes.insertSetlistTitle.resolve(), onDismiss = { chooser = null },
             onPick = { option ->
                 chooser = null
                 option?.showIds?.firstOrNull()?.let { setlistShow = it to option.label }
             }
         )
         Chooser.SHOW -> NoteShowPickerSheet(
-            title = "どの公演のレポ？", allowsNone = true, groups = true, onDismiss = { chooser = null },
+            title = L10n.Notes.reportShowTitle.resolve(), allowsNone = true, groups = true, onDismiss = { chooser = null },
             onPick = { option ->
                 chooser = null
                 showIds = option?.showIds.orEmpty()

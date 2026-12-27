@@ -105,15 +105,15 @@ struct MyRecordsSection: View {
         VStack(spacing: DS.Space.gap) {
             // 9 枚は 3 列 × 3 段で割り切る (4 列だと最後の 1 枚が 3 段目に取り残される)。
             ImasStatGrid(columns: 3) {
-                tile(.attendedEvents, "music.mic", number(model.attendedCount), "参加ライブ")
-                tile(.myPredictions, "sparkles", number(model.predictionCount), "予想")
-                tile(.favorites, "star.fill", number(model.favoriteCount), "お気に入り")
-                tile(.myContributions, "square.and.pencil", number(model.contributionCount), "投稿")
-                tile(.myVotes, "chart.bar.doc.horizontal", number(voteLog.votedPollCount), "投票")
-                tile(.collectedSongs, "music.note", number(model.collectedCount), "回収")
-                tile(.mastery, "chart.bar.fill", number(model.masteryCount), "習熟度")
-                tile(.ledger, "yensign.circle.fill", formatYen(amount: model.ledgerTotal), "収支")
-                tile(.cardCase, "tray.full.fill", number(model.cardCaseCount), "名刺入れ")
+                tile(.attendedEvents, "music.mic", number(model.attendedCount), String(localized: L10n.Produce.recordsAttended))
+                tile(.myPredictions, "sparkles", number(model.predictionCount), String(localized: L10n.Produce.recordsPredictions))
+                tile(.favorites, "star.fill", number(model.favoriteCount), String(localized: L10n.Produce.recordsFavorites))
+                tile(.myContributions, "square.and.pencil", number(model.contributionCount), String(localized: L10n.Produce.recordsContributions))
+                tile(.myVotes, "chart.bar.doc.horizontal", number(voteLog.votedPollCount), String(localized: L10n.Produce.recordsVotes))
+                tile(.collectedSongs, "music.note", number(model.collectedCount), String(localized: L10n.Produce.recordsCollected))
+                tile(.mastery, "chart.bar.fill", number(model.masteryCount), String(localized: L10n.Produce.recordsMastery))
+                tile(.ledger, "yensign.circle.fill", formatYen(amount: model.ledgerTotal), String(localized: L10n.Produce.recordsLedger))
+                tile(.cardCase, "tray.full.fill", number(model.cardCaseCount), String(localized: L10n.Produce.recordsCardCase))
             }
             feedbackCards
             // 行は面を持たないので、ほかの面と同じ角丸の面に入れる。
@@ -122,7 +122,7 @@ struct MyRecordsSection: View {
                 Button {
                     if NavThrottle.allow() { onOpen(.watchedEvents) }
                 } label: {
-                    ImasNavRow(title: "視聴したライブ", subtitle: "アーカイブ・円盤・レンタルで見たライブ",
+                    ImasNavRow(title: String(localized: L10n.Produce.watchedTitle), subtitle: String(localized: L10n.Produce.watchedSubtitle),
                                systemImage: UserMarkKind.watched.activeIcon, value: number(model.watchedEvents.count))
                 }
                 .buttonStyle(.imasRow)
@@ -130,7 +130,7 @@ struct MyRecordsSection: View {
                 Button {
                     if NavThrottle.allow() { onOpen(.discOwnedEvents) }
                 } label: {
-                    ImasNavRow(title: "円盤を持っているライブ", subtitle: "Blu-ray・DVD を持っているライブ",
+                    ImasNavRow(title: String(localized: L10n.Produce.discTitle), subtitle: String(localized: L10n.Produce.discSubtitle),
                                systemImage: "opticaldisc.fill", value: number(model.discOwnedEvents.count))
                 }
                 .buttonStyle(.imasRow)
@@ -138,7 +138,7 @@ struct MyRecordsSection: View {
                 Button {
                     if NavThrottle.allow() { onOpen(.playlists) }
                 } label: {
-                    ImasNavRow(title: "プレイリスト", subtitle: "曲を並べて Apple Music で続けて聴く",
+                    ImasNavRow(title: String(localized: L10n.Produce.playlists), subtitle: String(localized: L10n.Produce.playlistsSubtitle),
                                systemImage: "music.note.list")
                 }
                 .buttonStyle(.imasRow)
@@ -162,16 +162,16 @@ struct MyRecordsSection: View {
         if feedbackStore.newLyricsCount > 0 {
             link(.myContributions) {
                 ImasEntryCard(systemImage: "text.quote",
-                              title: "あなたが投稿した歌詞が \(feedbackStore.newLyricsCount) 曲公開されました",
+                              title: String(localized: L10n.Produce.feedbackLyricsPublished(count: feedbackStore.newLyricsCount)),
                               preview: (feedbackStore.feedback?.lyrics?.likeTotal ?? 0) > 0
-                                  ? "ここ好き \(feedbackStore.feedback?.lyrics?.likeTotal ?? 0)" : nil,
+                                  ? String(localized: L10n.Produce.feedbackLyricLikes(count: feedbackStore.feedback?.lyrics?.likeTotal ?? 0)) : nil,
                               seed: seed)
             }
         }
         if feedbackStore.newGoodTotal > 0 {
             link(.myContributions) {
                 ImasEntryCard(systemImage: "hand.thumbsup.fill",
-                              title: "あなたの編集に Good が \(feedbackStore.newGoodTotal) 件届きました",
+                              title: String(localized: L10n.Produce.feedbackGoods(count: feedbackStore.newGoodTotal)),
                               preview: feedbackStore.feedback?.goods.first(where: { $0.newGoodCount > 0 })?.summary,
                               seed: seed)
             }
@@ -179,8 +179,8 @@ struct MyRecordsSection: View {
         if let reach = feedbackStore.feedback?.setlistReach, reach.viewers > 0 {
             link(.myContributions) {
                 ImasEntryCard(systemImage: "eye.fill",
-                              title: "先週、あなたが入れたセトリが のべ \(reach.viewers) 人に見られました",
-                              preview: "\(reach.shows) 公演のセトリ",
+                              title: String(localized: L10n.Produce.feedbackSetlistViewers(count: reach.viewers)),
+                              preview: String(localized: L10n.Produce.feedbackSetlistShows(count: reach.shows)),
                               seed: seed)
             }
         }
@@ -219,21 +219,21 @@ struct MyRecordDestination: View {
         switch route {
         case .attendedEvents: AttendedEventsListView(events: model.attendedEvents)
         case .watchedEvents:
-            MarkedEventsListView(title: "視聴したライブ", events: model.watchedEvents,
-                                 emptyIcon: UserMarkKind.watched.icon, emptyTitle: "視聴したライブはまだありません",
-                                 emptyMessage: "公演の画面の「視聴」で記録できます。アーカイブ・円盤・レンタル、見た手段は問いません。",
+            MarkedEventsListView(title: String(localized: L10n.Produce.watchedTitle), events: model.watchedEvents,
+                                 emptyIcon: UserMarkKind.watched.icon, emptyTitle: String(localized: L10n.Produce.watchedEmptyTitle),
+                                 emptyMessage: String(localized: L10n.Produce.watchedEmptyMessage),
                                  screenName: "watched_events")
         case .discOwnedEvents:
-            MarkedEventsListView(title: "円盤を持っているライブ", events: model.discOwnedEvents,
-                                 emptyIcon: "opticaldisc", emptyTitle: "円盤の記録はまだありません",
-                                 emptyMessage: "ライブの画面の「円盤」で記録できます。",
+            MarkedEventsListView(title: String(localized: L10n.Produce.discTitle), events: model.discOwnedEvents,
+                                 emptyIcon: "opticaldisc", emptyTitle: String(localized: L10n.Produce.discEmptyTitle),
+                                 emptyMessage: String(localized: L10n.Produce.discEmptyMessage),
                                  screenName: "disc_owned_events")
         case .myPredictions: MyPredictionsView()
         case .favorites: FavoritesListView().environment(database)
         case .myVotes: MyVotesView().environment(database)
         case .myContributions: MyContributionsView()
         case .collectedSongs:
-            FilteredSongsView(criterion: .songIds(model.collectedSongIds, title: "回収した楽曲")) { onOpenSong($0) }
+            FilteredSongsView(criterion: .songIds(model.collectedSongIds, title: String(localized: L10n.Produce.collectedSongs))) { onOpenSong($0) }
                 .environment(database)
         case .mastery: MasteryView().environment(database)
         case .ledger: LedgerView().environment(database)

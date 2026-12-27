@@ -7,9 +7,11 @@
   "namespace": "i18n",
   "strings": {
     "language_tag": {
+      "en": "en",
       "ja": "ja",
       "ko": "ko",
-      "note": "実際に解決された表示言語のコード。訳文ではなく言語コードを入れる (DisplayLocale がこれを読む)"
+      "note": "実際に解決された表示言語のコード。訳文ではなく言語コードを入れる (DisplayLocale がこれを読む)",
+      "zh-Hans": "zh-Hans"
     }
   }
 }

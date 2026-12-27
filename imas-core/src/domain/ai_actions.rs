@@ -16,6 +16,7 @@
 //! 実行そのものは各 OS (GRDB・通知・再生は OS の持ち物)。操作 1 件 = 既存の書き込み口 1 回。
 
 use crate::domain::ai_producer_card::{self, AiProducerCardEdit, AiProducerCardRef};
+use crate::domain::display_language::{tr, trf};
 use crate::domain::ledger::{self, ExpenseCategory};
 use crate::domain::ticket_sales::{self, TicketApplication};
 use crate::domain::show_naming::show_title;
@@ -543,7 +544,7 @@ fn attendance_label(kind: &str) -> &'static str {
 pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> Result<AiPlannedAction, Refusal> {
     use AiActionReach::{Device, Screen, Shared};
     let on = on_arg(args)?;
-    let toggled = |what: &str| if on { format!("{what}に入れる") } else { format!("{what}から外す") };
+    let toggled = |what: &'static str| if on { trf("{what}に入れる", &[("what", &tr(what))]) } else { trf("{what}から外す", &[("what", &tr(what))]) };
     match name {
         "set_attendance" => {
             let (show_id, target) = show_name(snap, text_arg(args, "show_id"))?;
@@ -555,7 +556,7 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
             let label = attendance_label(attendance);
             let has = ctx.records.attendance.iter().any(|a| a.show_id == show_id && a.types.iter().any(|t| t == attendance));
             already(has, on, &format!("{label}参加"))?;
-            let title = if on { format!("{label}参加を付ける") } else { format!("{label}参加を外す") };
+            let title = if on { trf("{label}参加を付ける", &[("label", &tr(label))]) } else { trf("{label}参加を外す", &[("label", &tr(label))]) };
             Ok(planned(AiAction::SetAttendance { show_id, attendance: attendance.into(), on }, Device, title, target))
         }
         "set_favorite_song" => {
@@ -572,13 +573,13 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
             let kind = text_arg(args, "kind");
             let (id, target) = entity(snap, kind, text_arg(args, "id"), &["song", "idol", "event", "show"])?;
             let text = clipped(text_arg(args, "text"), MAX_NOTE_CHARS, "メモ")?;
-            let title = if text.is_empty() { "メモを消す".to_string() } else { format!("メモを「{text}」にする (前のメモは置き換わります)") };
+            let title = if text.is_empty() { tr("メモを消す").to_string() } else { trf("メモを「{text}」にする (前のメモは置き換わります)", &[("text", &text)]) };
             Ok(planned(AiAction::SetNote { entity: kind.into(), id, text }, Device, title, target))
         }
         "set_seat" => {
             let (show_id, target) = show_name(snap, text_arg(args, "show_id"))?;
             let text = clipped(text_arg(args, "text"), MAX_NAME_CHARS, "座席")?;
-            let title = if text.is_empty() { "座席を消す".to_string() } else { format!("座席を「{text}」にする (前の座席は置き換わります)") };
+            let title = if text.is_empty() { tr("座席を消す").to_string() } else { trf("座席を「{text}」にする (前の座席は置き換わります)", &[("text", &text)]) };
             Ok(planned(AiAction::SetSeat { show_id, text }, Device, title, target))
         }
         "add_personal_tag" | "remove_personal_tag" => {
@@ -589,10 +590,10 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 return Err("name が空です".into());
             }
             if name == "add_personal_tag" {
-                let title = format!("自分用のタグ「{tag}」を付ける");
+                let title = trf("自分用のタグ「{tag}」を付ける", &[("tag", &tag)]);
                 Ok(planned(AiAction::AddPersonalTag { entity: kind.into(), id, name: tag }, Device, title, target))
             } else {
-                let title = format!("自分用のタグ「{tag}」を外す");
+                let title = trf("自分用のタグ「{tag}」を外す", &[("tag", &tag)]);
                 Ok(planned(AiAction::RemovePersonalTag { entity: kind.into(), id, name: tag }, Device, title, target))
             }
         }
@@ -603,20 +604,20 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 return Err(format!("{key} が空です").into());
             }
             let song_ids = songs(snap, args)?;
-            let target = format!("{} 曲", song_ids.len());
+            let target = trf("{n} 曲", &[("n", &song_ids.len())]);
             if name == "create_playlist" {
-                let title = format!("プレイリスト「{list}」を作る");
+                let title = trf("プレイリスト「{list}」を作る", &[("list", &list)]);
                 return Ok(planned(AiAction::CreatePlaylist { name: list, song_ids }, Device, title, target));
             }
             // どのプレイリストに足すかはここで決める (各 OS で名前を照らし合わせない)。
             let matches: Vec<&AiPlaylistRef> = ctx.playlists.iter().filter(|p| p.name.trim() == list).collect();
             match matches.as_slice() {
                 [] => {
-                    let title = format!("プレイリスト「{list}」を新しく作って入れる");
+                    let title = trf("プレイリスト「{list}」を新しく作って入れる", &[("list", &list)]);
                     Ok(planned(AiAction::CreatePlaylist { name: list, song_ids }, Device, title, target))
                 }
                 [one] => {
-                    let title = format!("プレイリスト「{list}」に足す");
+                    let title = trf("プレイリスト「{list}」に足す", &[("list", &list)]);
                     Ok(planned(AiAction::AddToPlaylist { playlist_id: one.id.clone(), song_ids }, Device, title, target))
                 }
                 _ => Err(format!("「{list}」という名前のプレイリストが複数あって、どれに足すか決められません。利用者にそう伝える").into()),
@@ -650,13 +651,13 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 && show_id.is_some()
                 && ctx.records.expenses.iter().any(|e| e.category == ExpenseCategory::Ticket && e.show_id == show_id);
             let caution = if same {
-                " (同じ支出がもう入っています)"
+                tr(" (同じ支出がもう入っています)")
             } else if ticket_again {
-                " (この公演のチケット代はもう入っています)"
+                tr(" (この公演のチケット代はもう入っています)")
             } else {
                 ""
             };
-            let title = format!("収支に {} {} を足す{caution}", info.label, ledger::format_yen(amount));
+            let title = trf("収支に {category} {amount} を足す{caution}", &[("category", &info.label), ("amount", &ledger::format_yen(amount)), ("caution", &caution)]);
             let target = show_label.map(|l| format!("{date} {l}")).unwrap_or_else(|| date.to_string());
             let mut p = planned(
                 AiAction::AddExpense { date: date.into(), category: info.category, amount, show_id, event_id, note },
@@ -675,16 +676,16 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 _ => "",
             };
             let title = match section {
-                "history" => "披露履歴を開く",
-                "lyrics" => "歌詞とコールを開く",
-                _ => "開く",
+                "history" => tr("披露履歴を開く"),
+                "lyrics" => tr("歌詞とコールを開く"),
+                _ => tr("開く"),
             };
             Ok(planned(AiAction::Open { entity: kind.into(), id, section: section.into() }, Screen, title, target))
         }
         "play_songs" => {
             let song_ids = songs(snap, args)?;
-            let target = format!("{} 曲", song_ids.len());
-            Ok(planned(AiAction::PlaySongs { song_ids }, Screen, "続けて流す", target))
+            let target = trf("{n} 曲", &[("n", &song_ids.len())]);
+            Ok(planned(AiAction::PlaySongs { song_ids }, Screen, tr("続けて流す"), target))
         }
         "set_owned_release" => {
             let id = text_arg(args, "release_id");
@@ -694,7 +695,7 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 .find(|r| r.id == id)
                 .ok_or_else(|| format!("円盤の id が DB にありません: {id} (get_event の releases から)"))?;
             already(ctx.records.owned_release_ids.contains(&release.id), on, "持っている印")?;
-            let title = if on { "持っている円盤に入れる" } else { "持っている円盤から外す" };
+            let title = if on { tr("持っている円盤に入れる") } else { tr("持っている円盤から外す") };
             Ok(planned(AiAction::SetOwnedRelease { release_id: release.id.clone(), on }, Device, title, release.title.clone()))
         }
         "set_ticket_application" => {
@@ -715,8 +716,8 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 return Err("この受付は抽選ではないので、当選・落選は付けられません".into());
             }
             let title = match application {
-                Some(a) => format!("申込の記録を「{}」にする", ticket_sales::ticket_application_label(sale.kind, a)),
-                None => "申込の記録を消す".to_string(),
+                Some(a) => trf("申込の記録を「{status}」にする", &[("status", &ticket_sales::ticket_application_label(sale.kind, a))]),
+                None => tr("申込の記録を消す").to_string(),
             };
             let target = format!("{} — {}", sale.name, snap.events[sale.event as usize].name);
             Ok(planned(AiAction::SetTicketApplication { sale_id: sale.id.clone(), application }, Device, title, target))
@@ -729,46 +730,46 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 return Err(format!("level は 0 から {steps} まで").into());
             }
             let title = match level {
-                0 => "習熟度を未設定に戻す".to_string(),
-                n => format!("習熟度を「{}」にする (前の段階は置き換わります)", ctx.mastery_labels[n as usize - 1]),
+                0 => tr("習熟度を未設定に戻す").to_string(),
+                n => trf("習熟度を「{level}」にする (前の段階は置き換わります)", &[("level", &(ctx.mastery_labels[n as usize - 1]))]),
             };
             let target = match song_ids.as_slice() {
                 [one] => song_title(snap, one)?.1,
-                many => format!("{} 曲", many.len()),
+                many => trf("{n} 曲", &[("n", &many.len())]),
             };
             Ok(planned(AiAction::SetMastery { song_ids, level: level as u32 }, Device, title, target))
         }
         "add_to_calendar" => {
             let (show_id, target) = show_name(snap, text_arg(args, "show_id"))?;
-            Ok(planned(AiAction::AddToCalendar { show_id }, Device, "カレンダーに足す", target))
+            Ok(planned(AiAction::AddToCalendar { show_id }, Device, tr("カレンダーに足す"), target))
         }
         "set_notification" => {
             let (kind, label) = match text_arg(args, "kind") {
-                k @ "oshi_birthday" => (k, "担当の誕生日"),
-                k @ "live_week" => (k, "ライブの前"),
-                k @ "ticket" => (k, "チケットの受付"),
-                k @ "monday" => (k, "月曜のお知らせ"),
+                k @ "oshi_birthday" => (k, tr("担当の誕生日")),
+                k @ "live_week" => (k, tr("ライブの前")),
+                k @ "ticket" => (k, tr("チケットの受付")),
+                k @ "monday" => (k, tr("月曜のお知らせ")),
                 other => return Err(format!("kind が語彙にありません: {other}").into()),
             };
-            let title = if on { "通知をオンにする" } else { "通知をオフにする" };
+            let title = if on { tr("通知をオンにする") } else { tr("通知をオフにする") };
             Ok(planned(AiAction::SetNotification { kind: kind.into(), on }, Device, title, label))
         }
         "open_list" => {
             let (list, label) = match text_arg(args, "list") {
-                l @ "events" => (l, "ライブ"),
-                l @ "songs" => (l, "楽曲"),
-                l @ "idols" => (l, "アイドル"),
+                l @ "events" => (l, tr("ライブ")),
+                l @ "songs" => (l, tr("楽曲")),
+                l @ "idols" => (l, tr("アイドル")),
                 other => return Err(format!("list は events / songs / idols のどれか: {other}").into()),
             };
             let query = clipped(text_arg(args, "query"), MAX_NAME_CHARS, "検索の語")?;
-            let title = if query.is_empty() { "一覧を開く".to_string() } else { format!("一覧を開いて「{query}」で探す") };
+            let title = if query.is_empty() { tr("一覧を開く").to_string() } else { trf("一覧を開いて「{query}」で探す", &[("query", &query)]) };
             Ok(planned(AiAction::OpenList { list: list.into(), query }, Screen, title, label))
         }
         "open_screen" => {
             let key = text_arg(args, "screen");
             let (key, label) =
                 SCREENS.iter().find(|s| s.0 == key).ok_or_else(|| format!("screen が語彙にありません: {key}"))?;
-            Ok(planned(AiAction::OpenScreen { screen: (*key).into() }, Screen, "開く", *label))
+            Ok(planned(AiAction::OpenScreen { screen: (*key).into() }, Screen, tr("開く"), tr(label)))
         }
         ai_producer_card::NAME => ai_producer_card::plan(snap, args, ctx),
         "predict_song" | "like_setlist_song" => {
@@ -784,10 +785,10 @@ pub fn plan(snap: &Snapshot, name: &str, args: &Value, ctx: PlanContext<'_>) -> 
                 return Err("まだ開かれていない公演のセトリには「いいね」できません".into());
             }
             if name == "predict_song" {
-                let title = if on { "セトリ予想に 1 票入れる" } else { "セトリ予想の票を取り消す" };
+                let title = if on { tr("セトリ予想に 1 票入れる") } else { tr("セトリ予想の票を取り消す") };
                 Ok(planned(AiAction::PredictSong { show_id, song_id, on }, Shared, title, target))
             } else {
-                let title = if on { "セトリの曲に「いいね」を付ける" } else { "「いいね」を外す" };
+                let title = if on { tr("セトリの曲に「いいね」を付ける") } else { tr("「いいね」を外す") };
                 Ok(planned(AiAction::LikeSetlistSong { show_id, song_id, on }, Shared, title, target))
             }
         }

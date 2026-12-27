@@ -322,6 +322,9 @@ class EventRepository(
      *
      * 表示側 (SetlistViewModel) は [fetchPerformersByItem] を通るので、こことは別経路。
      */
+    /** セトリの DB の行。編集画面が、表示言語のユニット名で書き戻さないために読む。 */
+    suspend fun fetchMasterSetlist(showId: String): List<SetlistRow> = db.setlistDao().masterSetlist(showId)
+
     suspend fun fetchSetlist(showId: String): List<SetlistRow> {
         return db.setlistDao().fetchSetlist(showId)
     }

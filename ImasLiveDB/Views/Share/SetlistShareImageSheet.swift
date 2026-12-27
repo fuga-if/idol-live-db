@@ -62,7 +62,7 @@ struct SetlistShareImageSheet: View {
                             .foregroundStyle(DS.ink3)
                     }
                     if loadFailed {
-                        ImasNote("画像の中身を読み込めませんでした。少し待ってから開き直してください。")
+                        ImasNote(String(localized: L10n.Events.shareSetlistLoadFailed))
                     } else {
                         choices
                         options
@@ -72,7 +72,7 @@ struct SetlistShareImageSheet: View {
             }
             .background(DS.bg)
             .safeAreaInset(edge: .bottom) { actions }
-            .navigationTitle("セトリ画像")
+            .navigationTitle(String(localized: L10n.Events.menuSetlistImage))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -88,8 +88,8 @@ struct SetlistShareImageSheet: View {
 
     private var choices: some View {
         HStack(alignment: .top, spacing: DS.sp4) {
-            choice(title: "セットリスト", image: wideImage, isOn: $includesWide, key: "wide")
-            choice(title: "歌唱メンバー", image: matrixImage, isOn: $includesMatrix, key: "matrix")
+            choice(title: String(localized: L10n.Events.shareSetlistWide), image: wideImage, isOn: $includesWide, key: "wide")
+            choice(title: String(localized: L10n.Events.shareSetlistMatrix), image: matrixImage, isOn: $includesMatrix, key: "matrix")
         }
     }
 
@@ -136,16 +136,16 @@ struct SetlistShareImageSheet: View {
 
     private var options: some View {
         VStack(spacing: 0) {
-            optionRow(key: "名前", value: Self.nameOptions.first { $0.mode == nameMode }?.label ?? "") {
-                Picker("名前", selection: $nameMode) {
+            optionRow(key: String(localized: L10n.Events.shareSetlistName), value: Self.nameOptions.first { $0.mode == nameMode }?.label ?? "") {
+                Picker(String(localized: L10n.Events.shareSetlistName), selection: $nameMode) {
                     ForEach(Self.nameOptions, id: \.raw) { option in
                         Text(option.label).tag(option.mode)
                     }
                 }
             }
             Divider().padding(.leading, DS.sp4)
-            optionRow(key: "背景", value: theme.label) {
-                Picker("背景", selection: $themeRaw) {
+            optionRow(key: String(localized: L10n.Events.shareSetlistBackground), value: theme.label) {
+                Picker(String(localized: L10n.Events.shareSetlistBackground), selection: $themeRaw) {
                     ForEach(SetlistShareTheme.allCases) { theme in
                         Text(theme.label).tag(theme.rawValue)
                     }
@@ -178,13 +178,13 @@ struct SetlistShareImageSheet: View {
 
     private var actions: some View {
         VStack(spacing: DS.sp3) {
-            ImasButton(title: "シェアする", systemImage: "square.and.arrow.up", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Events.shareAction), systemImage: "square.and.arrow.up", role: .primary, size: .large) {
                 AppAnalytics.tap("setlist_share_image.share")
                 var items: [Any] = selectedImages.map { ShareCardImageSource($0) }
                 if let record { items.append(sharePayloadPlainText(payload: record.share)) }
                 SystemShare.present(items: items)
             }
-            ImasButton(title: "画像を保存", systemImage: "square.and.arrow.down", role: .secondary, size: .large) {
+            ImasButton(title: String(localized: L10n.Events.shareSaveImage), systemImage: "square.and.arrow.down", role: .secondary, size: .large) {
                 AppAnalytics.tap("setlist_share_image.save")
                 Task { await saveSelected() }
             }
@@ -228,7 +228,7 @@ struct SetlistShareImageSheet: View {
         #endif
         if wideImage == nil || matrixImage == nil {
             logger.error("setlist_share_image_render_failed")
-            message = "画像を作れませんでした。もう一度開き直してください。"
+            message = String(localized: L10n.Events.shareSetlistRenderFailed)
         }
     }
 
@@ -240,7 +240,7 @@ struct SetlistShareImageSheet: View {
         defer { isSaving = false }
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            message = "写真への保存が許可されていません。設定アプリの「写真」から許可してください。"
+            message = String(localized: L10n.Events.sharePhotosDenied)
             return
         }
         do {
@@ -248,10 +248,10 @@ struct SetlistShareImageSheet: View {
             try await PHPhotoLibrary.shared().performChanges { @Sendable in
                 for image in images { PHAssetChangeRequest.creationRequestForAsset(from: image) }
             }
-            message = "写真に保存しました"
+            message = String(localized: L10n.Events.shareSaved)
         } catch {
             logger.error("setlist_share_image_save_failed: \(error.localizedDescription)")
-            message = "保存できませんでした。もう一度試してください。"
+            message = String(localized: L10n.Events.shareSaveFailed)
         }
     }
 }

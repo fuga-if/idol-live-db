@@ -35,13 +35,13 @@ struct ColorMatchGameView: View {
     @State private var selectedBrandIds: Set<String> = []
     /// 遊び方: 0=4択 / 1=並べる。
     @State private var playMode = 0
-    private let playModeLabels = ["4択", "並べる"]
+    private let playModeLabels = [String(localized: L10n.Games.modeChoice4), String(localized: L10n.Games.colorModeMatch)]
     private var isChoiceMode: Bool { playMode == 0 }
     /// 難度: 0=やさしい(色を散らす) / 1=ふつう(ランダム) / 2=むずい(最も近い色・人数増)。
     /// セグメントの index はコアの `ColorMatchDifficulty` の並びにそのまま対応する。
     @State private var difficulty = 1
     @State private var questionCount = 5
-    private let levelLabels = ["やさしい", "ふつう", "むずい"]
+    private let levelLabels = [String(localized: L10n.Games.levelEasy), String(localized: L10n.Games.levelNormal), String(localized: L10n.Games.levelHard)]
     private let questionCountOptions = [5, 10]
     /// 「合わせる」が成立する最低人数。コアの `MIN_POOL_SIZE` (=2) と同値だが、
     /// 開始ボタンを塞ぐ判定は呼び出し側の責務なので定数だけここに置く。
@@ -109,7 +109,7 @@ struct ColorMatchGameView: View {
                 }
                 .background(DS.bg.ignoresSafeArea())
                 .scrollContentBackground(.hidden)
-                .navigationTitle("メンバーカラー合わせ")
+                .navigationTitle(String(localized: L10n.Games.colorTitle))
                 .navigationBarTitleDisplayMode(.inline)
             }
         }
@@ -123,40 +123,40 @@ struct ColorMatchGameView: View {
 
     private var setup: some View {
         VStack(alignment: .leading, spacing: DS.sp5) {
-            Text("出題ブランドを選んで、似た色のメンバーの色を当てよう。")
+            Text(String(localized: L10n.Games.colorLead))
                 .font(.imasFootnote).foregroundStyle(DS.ink2)
 
             VStack(alignment: .leading, spacing: DS.sp2) {
-                ImasSectionHeader(title: "遊び方", tight: true)
+                ImasSectionHeader(title: String(localized: L10n.Games.setupHowToPlay), tight: true)
                 ImasSegmented(labels: playModeLabels, selection: $playMode)
-                Text(isChoiceMode ? "名前を見て、その子のイメージカラーを 4 色から選ぶ"
-                                  : "何人かの名前に、色をドラッグで割り当てる")
+                Text(isChoiceMode ? String(localized: L10n.Games.colorChoiceNote)
+                                  : String(localized: L10n.Games.colorMatchNote))
                     .font(.imasCaption).foregroundStyle(DS.ink3)
             }
 
             VStack(alignment: .leading, spacing: DS.sp2) {
-                ImasSectionHeader(title: "難易度", tight: true)
+                ImasSectionHeader(title: String(localized: L10n.Games.setupLevel), tight: true)
                 ImasSegmented(labels: levelLabels, selection: $difficulty)
             }
 
             VStack(alignment: .leading, spacing: DS.sp2) {
-                ImasSectionHeader(title: "問題数", tight: true)
-                ImasSegmented(labels: questionCountOptions.map { "\($0)問" },
+                ImasSectionHeader(title: String(localized: L10n.Games.setupQuestionCount), tight: true)
+                ImasSegmented(labels: questionCountOptions.map { String(localized: L10n.Games.setupQuestions(count: $0)) },
                               selection: Binding(
                                 get: { questionCountOptions.firstIndex(of: questionCount) ?? 0 },
                                 set: { questionCount = questionCountOptions[$0] }))
             }
 
             VStack(alignment: .leading, spacing: DS.sp3) {
-                ImasSectionHeader(title: "出題ブランド", tight: true)
-                Text("未選択なら全ブランドから出題")
+                ImasSectionHeader(title: String(localized: L10n.Games.setupBrands), tight: true)
+                Text(String(localized: L10n.Games.setupBrandsNote))
                     .font(.imasCaption).foregroundStyle(DS.ink3)
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds)
             }
 
-            ImasCandidateCount(count: pool.count, unit: "人", minimum: requiredPool, label: "出題候補")
+            ImasCandidateCount(count: pool.count, unit: String(localized: L10n.Games.unitPeople), minimum: requiredPool, label: String(localized: L10n.Games.setupPool))
 
-            ImasButton(title: "はじめる（全\(questionCount)問）", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Games.setupStartCount(count: questionCount)), role: .primary, size: .large) {
                 AppAnalytics.tap("color_match_game.start"); startSession()
             }
             .disabled(pool.count < requiredPool)
@@ -176,17 +176,17 @@ struct ColorMatchGameView: View {
     }
 
     private var stage: some View {
-        QuizStageScaffold(title: "メンバーカラー", header: header,
+        QuizStageScaffold(title: String(localized: L10n.Games.colorShortTitle), header: header,
                           onClose: { if sessionResult == nil { resetToSetup() } else { dismiss() } },
                           trailing: {
             if let sessionResult {
-                QuizStageRoundButton(systemImage: "square.and.arrow.up", label: "結果を画像でシェア") {
+                QuizStageRoundButton(systemImage: "square.and.arrow.up", label: String(localized: L10n.Games.shareImageA11y)) {
                     AppAnalytics.tap("color_match_game.share_image")
-                    QuizShareCard(title: "メンバーカラー合わせ",
-                                  subtitle: "\(isChoiceMode ? "4択" : "並べる") · \(levelLabels[difficulty])",
+                    QuizShareCard(title: String(localized: L10n.Games.colorTitle),
+                                  subtitle: "\(playModeLabels[isChoiceMode ? 0 : 1]) · \(levelLabels[difficulty])",
                                   result: sessionResult, rows: plays.shareRows,
                                   longestStreak: plays.longestStreak, isNewBest: isNewBest)
-                        .share(text: QuizShareCard.text("メンバーカラー合わせ", sessionResult))
+                        .share(text: QuizShareCard.text(QuizShareGameName.colorMatch, sessionResult))
                 }
             }
         }) {
@@ -200,7 +200,7 @@ struct ColorMatchGameView: View {
                 choiceStage
             } else {
                 QuizStageProgress(slots: plays.penlights(total: questionCount, answering: !judged),
-                                  caption: "全員当てると点灯 · \(levelLabels[difficulty])",
+                                  caption: String(localized: L10n.Games.colorLightAll(level: levelLabels[difficulty])),
                                   streak: plays.streak, streakBrokeAt: plays.streakBrokeAt)
                     .padding(.bottom, 2)
                 if let judgement { roundVerdict(judgement) }
@@ -238,7 +238,7 @@ struct ColorMatchGameView: View {
     private func choiceTicket(_ q: ColorQuizQuestion) -> some View {
         let idol = idolById[q.answer.id]
         return QuizTicket {
-            QuizTicketTitleBlock(label: "IMAGE COLOR", question: "この子のイメージカラーはどれ？",
+            QuizTicketTitleBlock(label: "IMAGE COLOR", question: String(localized: L10n.Games.colorQuestion),
                                  value: Int(choiceHint.currentValue), base: Int(choiceHint.baseValue)) {
                 HStack(spacing: 14) {
                     ImasAvatar(label: idol?.shortName ?? "", seed: nil, size: 56,
@@ -257,14 +257,14 @@ struct ColorMatchGameView: View {
             QuizTicketNotch()
             QuizTicketHintTiles {
                 if let family = choiceHint.familyLabel {
-                    QuizTicketHintTile(title: "色の系統", phase: .open(value: family))
+                    QuizTicketHintTile(title: String(localized: L10n.Games.colorHintFamily), phase: .open(value: family))
                 }
                 ForEach(choiceHint.hints, id: \.kind) { option in
-                    QuizTicketHintTile(title: option.kind == .family ? "色の系統" : "2択にする",
+                    QuizTicketHintTile(title: option.kind == .family ? String(localized: L10n.Games.colorHintFamily) : String(localized: L10n.Games.hintFifty),
                                        phase: .available(cost: Int(option.cost), action: { openChoiceHint(option.kind, q) }))
                 }
                 if choiceOpened.contains(.fiftyFifty) {
-                    QuizTicketHintTile(title: "2択にする", phase: .open(value: "2色に"))
+                    QuizTicketHintTile(title: String(localized: L10n.Games.hintFifty), phase: .open(value: String(localized: L10n.Games.colorHintFiftyOpen)))
                 }
             }
         }
@@ -325,15 +325,15 @@ struct ColorMatchGameView: View {
     private func roundVerdict(_ j: ColorMatchJudgement) -> some View {
         let cleared = j.score == j.outOf
         return ImasStagePartialVerdictCard(number: roundIndex + 1, isPerfect: cleared,
-                                           headline: cleared ? "全員正解！" : "\(j.score) / \(j.outOf) 正解",
+                                           headline: cleared ? String(localized: L10n.Games.colorAllCorrect) : String(localized: L10n.Games.resultCorrect(correct: String(j.score), total: String(j.outOf))),
                                            score: Int(j.score))
     }
 
     private var ticket: some View {
         QuizTicket {
             QuizTicketHeading(label: "IMAGE COLOR",
-                              question: judged ? "答え合わせ" : "だれのイメージカラー？")
-            Text(judged ? "丸の中が選んだ色、名前の下が本人の色" : "色をドラッグ、またはタップで割り当て")
+                              question: judged ? String(localized: L10n.Games.colorAnswers) : String(localized: L10n.Games.colorMatchQuestion))
+            Text(judged ? String(localized: L10n.Games.colorAnswersNote) : String(localized: L10n.Games.colorMatchHint))
                 .font(QS.text(12, weight: .bold)).foregroundStyle(QS.paperSub)
                 .padding(.horizontal, 18).padding(.bottom, 8)
             QuizTicketNotch()
@@ -419,7 +419,7 @@ struct ColorMatchGameView: View {
                                 onNext: advance, onFinish: advance)
         } else {
             let ready = assignments.count == round.members.count
-            QuizStagePrimaryButton(title: ready ? "判定する" : "あと \(round.members.count - assignments.count) 人") {
+            QuizStagePrimaryButton(title: ready ? String(localized: L10n.Games.colorJudge) : String(localized: L10n.Games.colorPeopleLeft(count: round.members.count - assignments.count))) {
                 AppAnalytics.tap("color_match_game.judge"); judge()
             }
             .disabled(!ready)

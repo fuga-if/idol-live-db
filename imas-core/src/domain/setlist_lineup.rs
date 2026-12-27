@@ -6,6 +6,7 @@
 //! 「誰が揃っていないか」はファンが一番知りたいことの 1 つで、集合の差そのもの。
 //! ここで求めて Ref に解決するのは呼び出し側に任せる (この層は id しか見ない)。
 
+use crate::domain::display_language::{tr, trf};
 use std::collections::BTreeSet;
 
 /// 出演者全員で歌う行の札。
@@ -56,10 +57,10 @@ impl Lineup {
     /// 一部のときは「何人中何人いるか」を札が持つ (名前を並べない行でも数は分かる)。
     pub fn label(self, present: usize, total: usize) -> String {
         match self {
-            Self::Original => "オリメン".to_string(),
-            Self::OriginalPlus => "オリメン+α".to_string(),
-            Self::Partial => format!("オリメン {present}/{total}"),
-            Self::Cover => "オリメン不在".to_string(),
+            Self::Original => tr("オリメン").to_string(),
+            Self::OriginalPlus => tr("オリメン+α").to_string(),
+            Self::Partial => trf("オリメン {present}/{total}", &[("present", &present), ("total", &total)]),
+            Self::Cover => tr("オリメン不在").to_string(),
         }
     }
 }
@@ -118,7 +119,7 @@ impl LineupSummary<'_> {
             kind: self.lineup,
             label: self.label(),
             absent_in_cast_ids: self.absent_in_cast.iter().map(|id| id.to_string()).collect(),
-            missing_label: MISSING_LABEL.to_string(),
+            missing_label: tr(MISSING_LABEL).to_string(),
         }
     }
 }

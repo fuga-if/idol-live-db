@@ -26,6 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
@@ -48,11 +51,27 @@ import uniffi.imas_core.articleRequest
 import uniffi.imas_core.articleWantedFromJson
 
 /** 索引の切り替え (記事の対象の種類・ラベル・数の単位)。 */
-private enum class GlossaryPool(val type: String, val label: String, val unit: String?) {
-    SONG_TAG("song_tag", "曲", "曲"),
-    IDOL_TAG("idol_tag", "アイドル", "人"),
-    UNIT_TAG("unit_tag", "ユニット", "組"),
-    TERM("term", "言葉", null)
+private enum class GlossaryPool(val type: String) {
+    SONG_TAG("song_tag"),
+    IDOL_TAG("idol_tag"),
+    UNIT_TAG("unit_tag"),
+    TERM("term");
+
+    val label: String
+        get() = when (this) {
+            SONG_TAG -> L10n.Articles.glossaryTabSong
+            IDOL_TAG -> L10n.Articles.glossaryTabIdol
+            UNIT_TAG -> L10n.Articles.glossaryTabUnit
+            TERM -> L10n.Articles.glossaryTabTerm
+        }.text()
+
+    val unit: String?
+        get() = when (this) {
+            SONG_TAG -> L10n.Articles.glossaryUnitSong
+            IDOL_TAG -> L10n.Articles.glossaryUnitIdol
+            UNIT_TAG -> L10n.Articles.glossaryUnitUnit
+            TERM -> null
+        }?.text()
 }
 
 /**
@@ -107,9 +126,9 @@ fun GlossaryIndexScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("用語辞典") },
+                title = { Text(L10n.Articles.glossaryTitle.resolve()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -125,7 +144,7 @@ fun GlossaryIndexScreen(onBack: () -> Unit) {
                             onSelect = { selection = it }
                         )
                         if (view != null) {
-                            ImasNote("${view.total} 語・記事あり ${view.withArticle} 語", Modifier.padding(top = DS.Space.gap))
+                            ImasNote(L10n.Articles.glossaryCount(total = view.total.toInt(), written = view.withArticle.toInt()).resolve(), Modifier.padding(top = DS.Space.gap))
                         }
                     }
                 }
@@ -134,16 +153,16 @@ fun GlossaryIndexScreen(onBack: () -> Unit) {
                     failed && view == null -> item {
                         ImasEmptyState(
                             ImasEmptyStateKind.FAILED,
-                            title = "読み込めませんでした",
-                            actionTitle = "もう一度",
+                            title = L10n.Articles.glossaryLoadFailed.resolve(),
+                            actionTitle = L10n.Articles.loadErrorAction.resolve(),
                             onAction = { reload++ }
                         )
                     }
                     view != null && view.sections.isEmpty() -> item {
                         ImasEmptyState(
                             ImasEmptyStateKind.EMPTY,
-                            title = if (pool == GlossaryPool.TERM) "まだ言葉のページはありません" else "まだありません",
-                            message = if (pool == GlossaryPool.TERM) "記事の中で [[言葉]] と書くと、ここに並びます。" else null
+                            title = if (pool == GlossaryPool.TERM) L10n.Articles.glossaryEmptyTermTitle.resolve() else L10n.Articles.glossaryEmptyTitle.resolve(),
+                            message = if (pool == GlossaryPool.TERM) L10n.Articles.glossaryEmptyTermMessage.resolve() else null
                         )
                     }
                     view != null -> items(view.sections, key = { "${pool.type}:${it.label}" }) { section ->

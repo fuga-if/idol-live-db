@@ -24,6 +24,9 @@ import com.fugaif.imaslivedb.data.local.localWrite
 import com.fugaif.imaslivedb.data.model.Expense
 import com.fugaif.imaslivedb.data.repository.AttendanceMarkedEvent
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormAmount
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
@@ -97,7 +100,7 @@ fun TicketExpensePrompt() {
                             ticketKind = req.kind
                         )
                         // 保存できたときだけ閉じる (書けなかったら知らせて、シートは残す)。
-                        localWrite("チケット代の記録") { module.expenseRepository.save(expense) } ?: return@launch
+                        localWrite(L10n.Ledger.writeTicket.text()) { module.expenseRepository.save(expense) } ?: return@launch
                         done()
                     }
                 },
@@ -122,7 +125,7 @@ private suspend fun prepare(module: AppModule, event: AttendanceMarkedEvent): Ti
     val option = module.expenseRepository.attendedShowOptions().firstOrNull { it.id == event.showId }
     return TicketExpenseRequest(
         showId = event.showId,
-        showLabel = option?.label ?: "この公演",
+        showLabel = option?.label ?: L10n.Ledger.ticketThisShow.text(),
         eventId = option?.eventId,
         date = option?.date.orEmpty(),
         kind = prompt.kind,
@@ -168,7 +171,7 @@ private fun TicketExpenseSheet(
                     onLater = onDismiss,
                     onRecord = { ticket?.let { onSave(it, (amount ?: 0).toLong()) } }
                 ),
-                title = "チケット代を記録"
+                title = L10n.Ledger.ticketTitle.resolve()
             )
 
             Column(
@@ -177,14 +180,14 @@ private fun TicketExpenseSheet(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
                     Text(request.showLabel, style = ImasTextRole.SECTION_TITLE.style, color = ImasTextRole.SECTION_TITLE.color)
-                    Text("${ticketKindLabel(request.kind)}で参加", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                    Text(L10n.Ledger.ticketAttendedAs(kind = ticketKindLabel(request.kind)).resolve(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
                 }
 
-                ImasSection("券種", style = ImasSectionHeaderStyle.SMALL) {
+                ImasSection(L10n.Ledger.ticketKinds.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                     ImasCardList(items = request.tickets, key = { it.id }) { candidate ->
                         ImasSelectableRow(
                             title = candidate.name,
-                            subtitle = if (candidate.isEstimate) "推定" else null,
+                            subtitle = if (candidate.isEstimate) L10n.Ledger.ticketEstimate.resolve() else null,
                             trailing = ImasRowTrailing.Custom {
                                 Text(formatYen(candidate.price), style = ImasTextRole.VALUE.style, color = DS.ink2)
                             },
@@ -200,14 +203,14 @@ private fun TicketExpenseSheet(
 
                 ImasFormCard {
                     ImasFormAmount(
-                        label = "記録する金額",
+                        label = L10n.Ledger.ticketAmount.resolve(),
                         imprint = "AMOUNT",
                         icon = Icons.Filled.AttachMoney,
                         amount = amount,
                         onAmountChange = { amount = it }
                     )
                 }
-                ImasNote("手数料や先行の差額を含めたいときは、ここで直してください。")
+                ImasNote(L10n.Ledger.ticketNote.resolve())
             }
         }
     }

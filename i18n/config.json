@@ -7,7 +7,7 @@
       "channel": "release"
     },
     "ko": {
-      "channel": "dev"
+      "channel": "release"
     },
     "zh-Hans": {
       "channel": "planned"

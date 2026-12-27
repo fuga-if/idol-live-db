@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/widget.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="widget_next_live_days_left">%1$d일 남음</string>
+    <string name="widget_next_live_empty">다음 라이브 정보 없음</string>
+    <string name="widget_next_live_title">다음 라이브</string>
+    <string name="widget_next_live_today_short">오늘</string>
+    <string name="widget_oshi_add_image">앱에서 이미지 추가</string>
+    <string name="widget_oshi_add_image_hint">아이돌 상세에서 가져올 수 있어요</string>
+    <string name="widget_oshi_configure_empty_message">앱의 아이돌 상세에서 이미지를 가져오면 여기에 표시돼요.</string>
+    <string name="widget_oshi_configure_empty_title">표시할 수 있는 아이돌이 없어요.</string>
+    <string name="widget_oshi_configure_note">위젯에 보여 줄 아이돌을 골라요. 이미지를 가져온 아이돌이 표시돼요.</string>
+    <string name="widget_oshi_configure_search">이름·브랜드로 찾기</string>
+    <string name="widget_oshi_configure_title">담당 고르기</string>
+    <string name="widget_ticket_empty">마감이 가까운 티켓 없음</string>
+    <string name="widget_ticket_title">티켓 마감</string>
+    <string name="widget_today_song_preparing">오늘의 한 곡 준비 중</string>
+    <string name="widget_today_song_preparing_hint">데이터를 다 받으면 보여요</string>
+    <string name="widget_today_song_title">오늘의 한 곡</string>
+</resources>

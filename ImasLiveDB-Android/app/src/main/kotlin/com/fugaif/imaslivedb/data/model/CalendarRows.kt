@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.model
 
 import androidx.room.ColumnInfo
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 /** カレンダー用: 月内の公演 (イベント名・ブランド付き)。 */
 data class CalShowRow(
@@ -65,7 +67,7 @@ enum class TicketDateKind {
         get() = when (this) {
             DEADLINE -> Vocab.ticketDate("ends_at")?.label.orEmpty()
             LOTTERY -> Vocab.ticketDate("result_at")?.label.orEmpty()
-            ARCHIVE_END -> "アーカイブ終了"
+            ARCHIVE_END -> L10n.Models.ticketDateArchiveEnd.text()
         }
 }
 

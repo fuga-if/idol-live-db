@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,7 +47,7 @@ class MyVotesViewModel(app: Application) : AndroidViewModel(app) {
                 val detail = runCatching { api.pollDetail(pollId) }.getOrNull() ?: return@mapNotNull null
                 // 候補の名前は種類ごとに PollCandidateResolver で引く (ペア・ライブ・公演・披露も同じ道)。
                 val found = runCatching { resolver.resolve(entityIds.toList(), detail.target) }.getOrDefault(emptyMap())
-                val choices = entityIds.sorted().map { id -> MyVoteChoice(id, found[id]?.title ?: "(削除済み)") }
+                val choices = entityIds.sorted().map { id -> MyVoteChoice(id, found[id]?.title ?: L10n.Polls.deleted.text()) }
                 MyVoteEntry(detail, choices)
             }
             // 開催中→終了 の順、内部は締切新しい順。

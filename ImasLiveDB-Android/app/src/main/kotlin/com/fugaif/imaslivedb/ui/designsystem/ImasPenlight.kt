@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.lyrics.LyricPartCast
 import com.fugaif.imaslivedb.data.lyrics.LyricPenlight
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.QS
@@ -85,7 +87,7 @@ class PenlightLook(val penlight: LyricPenlight, private val cast: LyricPartCast)
     val colorName: String?
         get() {
             val given = if (parsed?.kind == PenlightColorKind.IDOL) {
-                parsed.idolId?.let { cast.names(listOf(it)).firstOrNull() }?.let { "${it}の色" }
+                parsed.idolId?.let { cast.names(listOf(it)).firstOrNull() }?.let { L10n.Design.penlightIdolColor(name = it).text() }
             } else null
             return lyricPenlightColorName(penlight.color, given)
         }
@@ -202,10 +204,10 @@ fun ImasGlowstickCounter(
         modifier
             .sizeIn(minWidth = DS.Size.touch, minHeight = DS.Size.touch)
             .clearAndSetSemantics {
-                contentDescription = "${shortLabel}を 1 本足す、$count 本"
+                contentDescription = L10n.Design.penlightCounterA11y(color = shortLabel, count = count).text()
                 role = Role.Button
-                onClick(label = "1 本足す") { haptics.impactLight(); onClick(); true }
-                if (onLongClick != null) onLongClick(label = "色ごとに直す") { onLongClick(); true }
+                onClick(label = L10n.Design.penlightAddOneA11y.text()) { haptics.impactLight(); onClick(); true }
+                if (onLongClick != null) onLongClick(label = L10n.Design.penlightEditA11y.text()) { onLongClick(); true }
             }
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },

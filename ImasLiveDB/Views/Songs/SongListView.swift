@@ -17,9 +17,9 @@ enum SongListMode: String, CaseIterable {
     /// 名前絞り込みが絞る対象。検索欄の頭のチップに出す。
     var nameFilterLabel: String {
         switch self {
-        case .songs:  "曲名"
-        case .albums: "アルバム名"
-        case .series: "シリーズ名"
+        case .songs:  String(localized: L10n.Songs.listTargetSongs)
+        case .albums: String(localized: L10n.Songs.listTargetAlbums)
+        case .series: String(localized: L10n.Songs.listTargetSeries)
         }
     }
 }
@@ -267,7 +267,7 @@ struct SongListView: View {
             .onChange(of: searchText) { _, _ in searchInputChanged() }
                 .onChange(of: dismissedChips) { _, _ in searchInputChanged() }
                 .onChange(of: sheetQuery) { _, _ in searchInputChanged() }
-                .navigationTitle("楽曲")
+                .navigationTitle(String(localized: L10n.Nav.destinationSongs))
                 // 絞り込みフィールドをナビバー内に置くので、タイトルは常に inline。
                 // (.large だと大タイトル 52pt + バーの 2 行になり、畳んだ意味が無くなる)
                 .navigationBarTitleDisplayMode(.inline)
@@ -328,7 +328,7 @@ struct SongListView: View {
                     // いま表示中(絞り込み済み)の曲をそのまま出題プールにしてイントロドンへ。
                     IntroGameSetupView(
                         presetPool: vm.displayedSongs.map(\.song),
-                        presetLabel: "曲一覧の絞り込み"
+                        presetLabel: String(localized: L10n.Songs.listNarrowed)
                     )
                     .environment(database)
                 }
@@ -442,8 +442,8 @@ struct SongListView: View {
         // dismiss はせず onSelectPool だけ呼ぶ。
         ImasSuggestionBar(
             systemImage: "checkmark.circle.fill",
-            title: "この範囲で出題",
-            detail: playable < 4 ? "\(playable)曲・4曲以上必要" : "\(playable)曲",
+            title: String(localized: L10n.Songs.listIntroPick),
+            detail: playable < 4 ? String(localized: L10n.Songs.listIntroNeed(count: playable)) : String(localized: L10n.Songs.count(count: playable)),
             style: .prominent,
             isEnabled: playable >= 4,
             showsChevron: true
@@ -458,8 +458,8 @@ struct SongListView: View {
     private func normalIntroDonBar(playable: Int) -> some View {
         ImasSuggestionBar(
             systemImage: "music.note.list",
-            title: "この絞り込みでイントロドン",
-            detail: "\(playable)曲",
+            title: String(localized: L10n.Songs.listIntroStart),
+            detail: String(localized: L10n.Songs.count(count: playable)),
             style: .subtle,
             action: {
                 AppAnalytics.tap("song_list.introdon")
@@ -469,16 +469,16 @@ struct SongListView: View {
                 AppAnalytics.tap("song_list.introdon_hide")
                 withAnimation { introDonBarHidden = true }
             },
-            dismissLabel: "イントロドン導線を隠す"
+            dismissLabel: String(localized: L10n.Songs.listIntroHideA11y)
         )
     }
 
     /// 選択モードで呼び元に返す範囲ラベル (適用中フィルタの簡潔な説明)。
     private var selectionRangeLabel: String {
-        if !searchText.isEmpty { return "「\(searchText)」検索" }
+        if !searchText.isEmpty { return String(localized: L10n.Songs.listSearchRange(query: searchText)) }
         let chips = activeFilterChips
         if !chips.isEmpty { return chips.map(\.label).joined(separator: "・") }
-        return "曲一覧の絞り込み"
+        return String(localized: L10n.Songs.listNarrowed)
     }
 
     /// タグ絞り込みの取得に失敗した (オフライン等) ことを知らせるバナー。
@@ -487,7 +487,7 @@ struct SongListView: View {
     @ViewBuilder
     private var tagFilterErrorBanner: some View {
         if vm.tagFilterError {
-            ImasNotice(kind: .warning, message: "タグ絞り込みの取得に失敗しました。表示中の一覧にはタグ条件が反映されていません。")
+            ImasNotice(kind: .warning, message: String(localized: L10n.Songs.listFailedTag))
                 .padding(.horizontal, DS.Space.screen)
                 .padding(.vertical, DS.Space.gapTight)
         }
@@ -498,22 +498,22 @@ struct SongListView: View {
     @ViewBuilder
     private var callGuideFilterErrorBanner: some View {
         if vm.lyricsFilterError {
-            ImasNotice(kind: .warning, message: "歌詞のある曲の情報を取得できませんでした。表示中の一覧には歌詞の条件が反映されていません。")
+            ImasNotice(kind: .warning, message: String(localized: L10n.Songs.listFailedLyrics))
                 .padding(.horizontal, DS.Space.screen)
                 .padding(.vertical, DS.Space.gapTight)
         }
         if vm.partFilterError {
-            ImasNotice(kind: .warning, message: "パート分けの情報を取得できませんでした。表示中の一覧にはパート分けの条件が反映されていません。")
+            ImasNotice(kind: .warning, message: String(localized: L10n.Songs.listFailedParts))
                 .padding(.horizontal, DS.Space.screen)
                 .padding(.vertical, DS.Space.gapTight)
         }
         if vm.lyricTimingFilterError {
-            ImasNotice(kind: .warning, message: "歌詞のタイミングの情報を取得できませんでした。表示中の一覧にはタイミング条件が反映されていません。")
+            ImasNotice(kind: .warning, message: String(localized: L10n.Songs.listFailedTiming))
                 .padding(.horizontal, DS.Space.screen)
                 .padding(.vertical, DS.Space.gapTight)
         }
         if vm.callGuideFilterError {
-            ImasNotice(kind: .warning, message: "コールガイドの情報を取得できませんでした。表示中の一覧にはコールガイド条件が反映されていません。")
+            ImasNotice(kind: .warning, message: String(localized: L10n.Songs.listFailedCall))
                 .padding(.horizontal, DS.Space.screen)
                 .padding(.vertical, DS.Space.gapTight)
         }
@@ -593,52 +593,52 @@ struct SongListView: View {
     private var activeFilterChips: [ActiveFilterChip] {
         var chips: [ActiveFilterChip] = []
         if myMarkFilter.requireMyPick {
-            chips.append(.init(id: "pick", kind: "マイマーク", label: "担当") { myMarkFilter.requireMyPick = false; reload() })
+            chips.append(.init(id: "pick", kind: String(localized: L10n.Songs.filterMyMarks), label: String(localized: L10n.Common.myPick)) { myMarkFilter.requireMyPick = false; reload() })
         }
         if myMarkFilter.requireFavorite {
-            chips.append(.init(id: "fav", kind: "マイマーク", label: "お気に入り") { myMarkFilter.requireFavorite = false; reload() })
+            chips.append(.init(id: "fav", kind: String(localized: L10n.Songs.filterMyMarks), label: String(localized: L10n.Events.filterFavorite)) { myMarkFilter.requireFavorite = false; reload() })
         }
         if myMarkFilter.requireNote {
-            chips.append(.init(id: "note", kind: "マイマーク", label: "メモあり") { myMarkFilter.requireNote = false; reload() })
+            chips.append(.init(id: "note", kind: String(localized: L10n.Songs.filterMyMarks), label: String(localized: L10n.Events.filterHasNote)) { myMarkFilter.requireNote = false; reload() })
         }
         switch collectFilter {
         case .all: break
         case .collected:
-            chips.append(.init(id: "collected", kind: "マイマーク", label: "現地回収済") { collectFilter = .all; reload() })
+            chips.append(.init(id: "collected", kind: String(localized: L10n.Songs.filterMyMarks), label: String(localized: L10n.Songs.filterCollected)) { collectFilter = .all; reload() })
         case .uncollected:
-            chips.append(.init(id: "uncollected", kind: "マイマーク", label: "未回収") { collectFilter = .all; reload() })
+            chips.append(.init(id: "uncollected", kind: String(localized: L10n.Songs.filterMyMarks), label: String(localized: L10n.Songs.filterUncollected)) { collectFilter = .all; reload() })
         }
         // アルバム/シリーズ表示ではこの絞り込みは効かない (曲行を絞る条件なので)。
         // 効いていない条件をチップに出すと、外しても件数が変わらず理由が分からなくなる。
         if lyricsOnly, listMode == .songs {
             // 解除の後始末は `onChange(of: lyricsOnly)` が担う。
-            chips.append(.init(id: "lyrics", kind: "あり", label: "歌詞") { lyricsOnly = false })
+            chips.append(.init(id: "lyrics", kind: String(localized: L10n.Songs.filterExists), label: String(localized: L10n.Songs.lyrics)) { lyricsOnly = false })
         }
         if callGuideOnly, listMode == .songs {
             // 解除の後始末 (集合を捨てて引き直す) は `onChange(of: callGuideOnly)` が担う。
-            chips.append(.init(id: "call_guide", kind: "あり", label: "コールガイド") { callGuideOnly = false })
+            chips.append(.init(id: "call_guide", kind: String(localized: L10n.Songs.filterExists), label: String(localized: L10n.Nav.destinationCallGuide)) { callGuideOnly = false })
         }
         if lyricTimingOnly, listMode == .songs {
             // 解除の後始末は `onChange(of: lyricTimingOnly)` が担う。
-            chips.append(.init(id: "lyric_timing", kind: "あり", label: "歌詞タイミング") { lyricTimingOnly = false })
+            chips.append(.init(id: "lyric_timing", kind: String(localized: L10n.Songs.filterExists), label: String(localized: L10n.Songs.filterTiming)) { lyricTimingOnly = false })
         }
         if partsOnly, listMode == .songs {
-            chips.append(.init(id: "lyric_parts", kind: "あり", label: "パート分け") { partsOnly = false })
+            chips.append(.init(id: "lyric_parts", kind: String(localized: L10n.Songs.filterExists), label: String(localized: L10n.Songs.filterParts)) { partsOnly = false })
         }
         if kamisabiOnly, listMode == .songs {
             // 解除の後始末 (再読み込み) は `onChange(of: kamisabiOnly)` が担う。
-            chips.append(.init(id: "kamisabi", label: "KAMISABI収録") { kamisabiOnly = false })
+            chips.append(.init(id: "kamisabi", label: String(localized: L10n.Songs.filterKamisabi)) { kamisabiOnly = false })
         }
         for tag in selectedTags {
             // 重複なしの曲数を表示 (totalUses は票数合計=同曲への複数票を含み実曲数とズレるため使わない)。
             // 単一タグ時は取得済みの該当曲数、複数タグ時は名前のみ。
             let label: String
             if selectedTags.count == 1, !vm.tagVoteCounts.isEmpty {
-                label = "\(tag.name) \(vm.tagVoteCounts.count)曲"
+                label = String(localized: L10n.Songs.filterTagCount(name: tag.name, count: vm.tagVoteCounts.count))
             } else {
                 label = tag.name
             }
-            chips.append(.init(id: "tag_\(tag.id)", kind: "タグ", label: label) { removeTag(tag) })
+            chips.append(.init(id: "tag_\(tag.id)", kind: String(localized: L10n.Songs.tag), label: label) { removeTag(tag) })
         }
         return chips
     }
@@ -685,8 +685,8 @@ struct SongListView: View {
             // 文のまま打てる。拾った語には欄の中で色を敷く (範囲はコア)。
             ImasSentenceSearchField(
                 prompt: listMode == .songs && !selectionMode
-                    ? (Self.examples.isEmpty ? "曲名・歌った人・会場など" : Self.examples[exampleIndex % Self.examples.count])
-                    : "曲名・歌った人・会場など",
+                    ? (Self.examples.isEmpty ? String(localized: L10n.Songs.listSearchPrompt) : Self.examples[exampleIndex % Self.examples.count])
+                    : String(localized: L10n.Songs.listSearchPrompt),
                 text: $searchText,
                 highlights: listMode == .songs ? (vm.searchView?.highlights ?? []) : [],
                 highlightsText: vm.searchViewText,
@@ -702,21 +702,21 @@ struct SongListView: View {
     private var songMenuActions: [ListToolbarAction] {
         var actions: [ListToolbarAction] = []
         if EditPermission.showEditAffordance {
-            actions.append(ListToolbarAction(id: "add", title: "曲を追加", systemImage: "plus") {
+            actions.append(ListToolbarAction(id: "add", title: String(localized: L10n.Songs.add), systemImage: "plus") {
                 AppAnalytics.tap("song_list.add")
                 startCreate()
             })
         }
         actions.append(ListToolbarAction(
             id: "tag",
-            title: selectedTags.isEmpty ? "タグで絞り込み" : "タグ: \(selectedTags.count)件",
+            title: selectedTags.isEmpty ? String(localized: L10n.Songs.filterByTag) : String(localized: L10n.Songs.filterTagsSelected(count: selectedTags.count)),
             systemImage: selectedTags.isEmpty ? "tag" : "tag.fill"
         ) {
             AppAnalytics.tap("song_list.tag_filter")
             showTagPicker = true
         })
         if filterBadgeCount > 0 {
-            actions.append(ListToolbarAction(id: "clear", title: "フィルタを解除",
+            actions.append(ListToolbarAction(id: "clear", title: String(localized: L10n.Events.filterClear),
                                              systemImage: "xmark.circle", isDestructive: true) {
                 AppAnalytics.tap("song_list.filter_clear")
                 resetAllFilters()
@@ -730,7 +730,7 @@ struct SongListView: View {
         // ChatGPT の答えの札 (picked) は外す対象ではないので数えない。
         let sheet = (vm.searchView?.chips ?? []).filter { !$0.fromText && $0.key != "picked" }.map { "\($0.kind) \($0.name)".trimmingCharacters(in: .whitespaces) }
         let screen = activeFilterChips.map { "\($0.kind) \($0.label)".trimmingCharacters(in: .whitespaces) }
-        let brands = filter.brandIds.isEmpty ? [] : ["ブランド"]
+        let brands = filter.brandIds.isEmpty ? [] : [String(localized: L10n.Events.infoBrand)]
         return sheet + screen + brands
     }
 
@@ -819,8 +819,8 @@ struct SongListView: View {
             } else if vm.songs.isEmpty && filterBadgeCount > 0 && searchText.isEmpty && sheetQuery.picked == nil {
                 ImasEmptyState(
                     systemImage: "line.3.horizontal.decrease",
-                    title: "条件に一致する楽曲がありません",
-                    message: "フィルタ条件を変更するか、フィルタを解除してください。"
+                    title: String(localized: L10n.Songs.listFilterEmptyTitle),
+                    message: String(localized: L10n.Common.filterEmptyMessage)
                 )
             } else {
                 let display = vm.displayedSongs
@@ -830,19 +830,19 @@ struct SongListView: View {
                     if filters.isEmpty {
                         ImasEmptyState(
                             systemImage: "line.3.horizontal.decrease",
-                            title: "絞り込み結果がありません",
-                            message: "「\(searchText)」に一致する楽曲がありません"
+                            title: String(localized: L10n.Events.listSearchEmptyTitle),
+                            message: String(localized: L10n.Songs.listSearchEmpty(query: searchText))
                         )
                     } else {
                         // 検索欄の文ではなく、ほかの絞り込みのせいで 0 曲。外せば何曲かも出す。
                         // ChatGPT の答えは端末のマイマーク等を知らずに選ぶので、ここで 0 曲になりうる。
                         let restCount = searchText.isEmpty ? sheetQuery.picked.map { $0.songIds.count } : vm.textOnlyCount
-                        let rest = restCount.map { $0 > 0 ? "（外すと \($0) 曲）" : "（外しても 0 曲）" } ?? ""
+                        let rest = restCount.map { $0 > 0 ? String(localized: L10n.Songs.listWithoutFilters(count: $0)) : String(localized: L10n.Songs.listWithoutFiltersZero) } ?? ""
                         ImasEmptyState(
                             systemImage: "line.3.horizontal.decrease",
-                            title: "絞り込み結果がありません",
-                            message: "\(filters.joined(separator: "・")) で絞っているため 0 曲です\(rest)",
-                            actionTitle: "絞り込みを外す",
+                            title: String(localized: L10n.Events.listSearchEmptyTitle),
+                            message: String(localized: L10n.Songs.listNarrowedToZero(filters: filters.joined(separator: "・"), rest: rest)),
+                            actionTitle: String(localized: L10n.Songs.listRemoveFilters),
                             action: {
                                 AppAnalytics.tap("song_list.clear_narrowing")
                                 clearNarrowingKeepingText()
@@ -871,7 +871,7 @@ struct SongListView: View {
     private func countSortBar(count: Int) -> some View {
         ImasListSummary(
             count: count,
-            unit: "曲",
+            unit: String(localized: L10n.Songs.song),
             sortOptions: Self.sortOptions.map(\.key),
             sortSelection: Binding(get: { vm.sortKey }, set: { changeSortKey($0) }),
             sortLabel: { key in Self.sortOptions.first { $0.key == key }?.label ?? vm.sortLabel },
@@ -920,7 +920,7 @@ struct SongListView: View {
             ForEach(display) { item in
                 // 語の一部だけが当たった曲 (全部当たる曲が無いとき) の手前に見出しを 1 回。
                 if item.song.id == vm.firstNearId {
-                    ImasSectionHeader("近い曲", style: .small)
+                    ImasSectionHeader(String(localized: L10n.Songs.listNear), style: .small)
                         .listRowInsets(EdgeInsets(top: DS.Space.gapLoose, leading: DS.sp5, bottom: DS.Space.gapTight, trailing: DS.sp5))
                         .listRowBackground(DS.bg)
                         .listRowSeparator(.hidden)
@@ -937,7 +937,7 @@ struct SongListView: View {
                     HStack(spacing: DS.Space.rowGap) {
                         Image(systemName: "text.magnifyingglass")
                             .foregroundStyle(.tint)
-                        Text("ChatGPTに聞く").imasText(.rowTitle)
+                        Text(String(localized: L10n.Songs.listAskChatgpt)).imasText(.rowTitle)
                         Spacer(minLength: DS.Space.gap)
                         ImasRowChevron()
                     }

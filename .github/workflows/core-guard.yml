@@ -9,12 +9,20 @@ on:
     paths:
       - "imas-core/**"
       - "imas-text-fold/**"
+      - "i18n/names/**"
+      - "i18n/core/**"
       - "web/wasm/imas-query-wasm/**"
       - "web/wasm/imas-sync-wasm/**"
       - "db/master.sql"
       # 下の Build master.sqlite の段で実行している (壊れたら FK ゲートが黙って外れる)
       - "tools/build_db.sh"
       - "tools/check_fk_integrity.py"
+      # コアのテストが中身を読んで突き合わせるファイル。ここだけ直しても食い違いに気づけるようにする
+      - "imas-live-api/src/routes/desk.ts"
+      - "imas-live-api/src/routes/sync_manifest.ts"
+      - "imas-live-api/src/routes/minimum_version.ts"
+      - "tools/apply_data.py"
+      - "ImasLiveDB/Database/DatabaseMigrations.swift"
       - "ImasLiveDB-Android/app/schemas/**"
       - ".github/workflows/core-guard.yml"
   push:
@@ -22,11 +30,19 @@ on:
     paths:
       - "imas-core/**"
       - "imas-text-fold/**"
+      - "i18n/names/**"
+      - "i18n/core/**"
       - "web/wasm/imas-query-wasm/**"
       - "web/wasm/imas-sync-wasm/**"
       - "db/master.sql"
       - "tools/build_db.sh"
       - "tools/check_fk_integrity.py"
+      # コアのテストが中身を読んで突き合わせるファイル。ここだけ直しても食い違いに気づけるようにする
+      - "imas-live-api/src/routes/desk.ts"
+      - "imas-live-api/src/routes/sync_manifest.ts"
+      - "imas-live-api/src/routes/minimum_version.ts"
+      - "tools/apply_data.py"
+      - "ImasLiveDB/Database/DatabaseMigrations.swift"
       - "ImasLiveDB-Android/app/schemas/**"
       - ".github/workflows/core-guard.yml"
 
@@ -62,9 +78,11 @@ jobs:
       - name: Build master.sqlite from db/master.sql
         run: bash tools/build_db.sh
 
-      - name: Test
+      # アプリに入るのは既定の feature のほうなので、こちらもコンパイルが通ることを確かめる。
+      # テストは下の agent feature の回が全部含むので、同じものを 2 度は走らせない。
+      - name: Check (default features)
         working-directory: imas-core
-        run: cargo test --locked
+        run: cargo check --locked --all-targets
 
       # agent feature は既定 off なので、これを足さないと src/agent/** と
       # bin/imas-mcp が CI で 1 度もコンパイルされない (壊れても緑のまま)。

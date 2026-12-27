@@ -7,6 +7,8 @@
 //! (Princess / Fairy / Angel をそれぞれ 2 つに分けたもの。765AS の 13 人も入る)。
 //! 出典: <https://idolmaster-official.jp/news/01_15862>
 
+use crate::domain::display_language::tr;
+
 /// 選択肢 1 件。`value` は DB に入っている値、`label` は画面に出す名前。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct IdolAttributeOption {
@@ -55,8 +57,8 @@ const SUB_ATTRIBUTES: &[SubAttributeDef] = &[
     SubAttributeDef { attribute: "angel", value: "charming", label: "チャーミング" },
 ];
 
-fn option(value: &str, label: &str) -> IdolAttributeOption {
-    IdolAttributeOption { value: value.to_string(), label: label.to_string() }
+fn option(value: &str, label: &'static str) -> IdolAttributeOption {
+    IdolAttributeOption { value: value.to_string(), label: tr(label).to_string() }
 }
 
 /// そのブランドの属性の選択肢。属性で分けないブランドは空。
@@ -80,12 +82,12 @@ pub fn all_sub_attributes() -> Vec<String> {
 
 /// 属性の表示名 (`princess` → 「プリンセス」)。表に無い値は `None`。
 pub fn attribute_label(attribute: &str) -> Option<&'static str> {
-    ATTRIBUTES.iter().find(|a| a.value == attribute).map(|a| a.label)
+    ATTRIBUTES.iter().find(|a| a.value == attribute).map(|a| tr(a.label))
 }
 
 /// サブ属性の表示名 (`pretty` → 「プリティ」)。表に無い値は `None`。
 pub fn sub_attribute_label(sub_attribute: &str) -> Option<&'static str> {
-    SUB_ATTRIBUTES.iter().find(|t| t.value == sub_attribute).map(|t| t.label)
+    SUB_ATTRIBUTES.iter().find(|t| t.value == sub_attribute).map(|t| tr(t.label))
 }
 
 /// サブ属性の属性 (`pretty` → `princess`)。
@@ -96,7 +98,7 @@ pub fn sub_attribute_attribute(sub_attribute: &str) -> Option<&'static str> {
 /// サブ属性の正式な呼び名 (`pretty` → 「プリンセス プリティ」)。公式の読みどおり属性を前に付ける。
 pub fn sub_attribute_full_name(sub_attribute: &str) -> Option<String> {
     let t = SUB_ATTRIBUTES.iter().find(|t| t.value == sub_attribute)?;
-    Some(format!("{} {}", attribute_label(t.attribute)?, t.label))
+    Some(format!("{} {}", attribute_label(t.attribute)?, tr(t.label)))
 }
 
 /// プロフィールに出す属性の文 (「プリンセス」/「プリンセス プリティ」)。

@@ -39,6 +39,9 @@ import com.fugaif.imaslivedb.data.gacha.GachaDrawResult
 import com.fugaif.imaslivedb.data.gacha.GachaRepository
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasCandidateCount
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -161,8 +164,8 @@ fun GachaScreen(onBack: () -> Unit, onOpenTitles: () -> Unit, viewModel: GachaVi
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("称号ガチャ", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Gacha.title.resolve(), fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         },
         bottomBar = {
@@ -176,7 +179,7 @@ fun GachaScreen(onBack: () -> Unit, onOpenTitles: () -> Unit, viewModel: GachaVi
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
-            ImasSetupHeader(icon = Icons.Filled.ConfirmationNumber, title = "称号ガチャ")
+            ImasSetupHeader(icon = Icons.Filled.ConfirmationNumber, title = L10n.Gacha.title.resolve())
             if (authState.isSignedIn) {
                 ImasGachaPointPanel(
                     dateLabel = LocalDate.now(ZoneId.of("Asia/Tokyo")).format(DateTimeFormatter.ofPattern("yyyy.MM.dd")),
@@ -184,24 +187,24 @@ fun GachaScreen(onBack: () -> Unit, onOpenTitles: () -> Unit, viewModel: GachaVi
                     titleCount = if (titlesLoaded) titles.size else null
                 )
             } else {
-                ImasSignInPrompt(message = "ガチャを引くにはログインが必要です")
+                ImasSignInPrompt(message = L10n.Gacha.signIn.resolve())
             }
-            ImasSection(title = "ブランド", style = ImasSectionHeaderStyle.SMALL) {
+            ImasSection(title = L10n.Gacha.poolBrand.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasBrandPicker(
                     brands = brands, selection = selection, onSelectionChange = { viewModel.select(it) },
-                    allLabel = "すべて", allowsMultiple = false
+                    allLabel = L10n.Gacha.poolAll.resolve(), allowsMultiple = false
                 )
             }
             ImasCandidateCount(
-                count = pool?.total?.toInt(), unit = "件", label = "当たる候補",
-                isLoading = pool == null, loadingText = "数えています…"
+                count = pool?.total?.toInt(), unit = L10n.Gacha.poolUnit.resolve(), label = L10n.Gacha.poolCount.resolve(),
+                isLoading = pool == null, loadingText = L10n.Gacha.poolCounting.resolve()
             )
             ImasCardList {
-                ImasNavRow(title = "集めた称号", value = if (titlesLoaded) "${titles.size}" else null, onClick = onOpenTitles)
+                ImasNavRow(title = L10n.Gacha.titlesCollected.resolve(), value = if (titlesLoaded) "${titles.size}" else null, onClick = onOpenTitles)
                 ImasRowDivider()
-                ImasNavRow(title = "値段と出る割合", onClick = { sheet = "rates" })
+                ImasNavRow(title = L10n.Gacha.ratesTitle.resolve(), onClick = { sheet = "rates" })
                 ImasRowDivider()
-                ImasNavRow(title = "ポイントがつくこと", onClick = { sheet = "points" })
+                ImasNavRow(title = L10n.Gacha.pointsTitle.resolve(), onClick = { sheet = "points" })
             }
         }
     }
@@ -235,7 +238,7 @@ fun GachaScreen(onBack: () -> Unit, onOpenTitles: () -> Unit, viewModel: GachaVi
         }
     }
 
-    ImasErrorAlert(message = error, onDismiss = { viewModel.clearError() }, title = "引けませんでした")
+    ImasErrorAlert(message = error, onDismiss = { viewModel.clearError() }, title = L10n.Gacha.errorDrawTitle.text())
 }
 
 /** 値段と出る割合 (iOS `GachaRatesSheetView`)。 */
@@ -244,15 +247,15 @@ private fun GachaRatesContent(repo: GachaRepository) {
     val cost = repo.cost
     val sheet = remember { gachaRatesSheet() }
     Column {
-        Text("値段と出る割合", style = com.fugaif.imaslivedb.ui.theme.ImasTextRole.SECTION_TITLE.style, color = DS.ink)
-        ImasSection(title = "1回の値段", style = ImasSectionHeaderStyle.SMALL) {
+        Text(L10n.Gacha.ratesTitle.resolve(), style = com.fugaif.imaslivedb.ui.theme.ImasTextRole.SECTION_TITLE.style, color = DS.ink)
+        ImasSection(title = L10n.Gacha.ratesCost.resolve(), style = ImasSectionHeaderStyle.SMALL) {
             ImasCardList {
-                ImasValueRow(key = "すべて", value = "${cost.all}pt　10回 ${cost.all * 10u}pt", monospaced = true)
+                ImasValueRow(key = L10n.Gacha.poolAll.resolve(), value = L10n.Gacha.ratesCostValue(one = cost.all.toInt(), ten = cost.all.toInt() * 10).resolve(), monospaced = true)
                 ImasRowDivider()
-                ImasValueRow(key = "ブランドを選ぶ", value = "${cost.brand}pt　10回 ${cost.brand * 10u}pt", monospaced = true)
+                ImasValueRow(key = L10n.Gacha.ratesByBrand.resolve(), value = L10n.Gacha.ratesCostValue(one = cost.brand.toInt(), ten = cost.brand.toInt() * 10).resolve(), monospaced = true)
             }
         }
-        ImasSection(title = "レア度", style = ImasSectionHeaderStyle.SMALL) {
+        ImasSection(title = L10n.Gacha.ratesRarity.resolve(), style = ImasSectionHeaderStyle.SMALL) {
             ImasCardList {
                 sheet.rarities.forEachIndexed { i, r ->
                     if (i > 0) ImasRowDivider()
@@ -260,7 +263,7 @@ private fun GachaRatesContent(repo: GachaRepository) {
                 }
             }
         }
-        ImasSection(title = "出るもの", style = ImasSectionHeaderStyle.SMALL, footer = sheet.footnote) {
+        ImasSection(title = L10n.Gacha.ratesKinds.resolve(), style = ImasSectionHeaderStyle.SMALL, footer = sheet.footnote) {
             ImasCardList {
                 sheet.kinds.forEachIndexed { i, k ->
                     if (i > 0) ImasRowDivider()
@@ -276,7 +279,7 @@ private fun GachaRatesContent(repo: GachaRepository) {
 private fun GachaPointsContent(repo: GachaRepository) {
     val sheet = repo.pointsSheet()
     Column {
-        Text("ポイントがつくこと", style = com.fugaif.imaslivedb.ui.theme.ImasTextRole.SECTION_TITLE.style, color = DS.ink)
+        Text(L10n.Gacha.pointsTitle.resolve(), style = com.fugaif.imaslivedb.ui.theme.ImasTextRole.SECTION_TITLE.style, color = DS.ink)
         ImasSection(footer = sheet.footnote) {
             ImasCardList {
                 sheet.rows.forEachIndexed { i, r ->

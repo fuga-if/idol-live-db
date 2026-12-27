@@ -72,9 +72,9 @@ struct LyricTimingEditorView: View {
                          selection: Binding(get: { recorder.lane }, set: { recorder.lane = $0 }),
                          seed: seed) { lane in
                     switch lane {
-                    case .lines: "歌詞"
-                    case .calls: "コール"
-                    case .parts: "パート"
+                    case .lines: String(localized: L10n.Songs.lyrics)
+                    case .calls: String(localized: L10n.Songs.callTitle)
+                    case .parts: String(localized: L10n.Songs.timingLaneParts)
                     }
                 }
                 .padding(.horizontal, DS.sp5)
@@ -88,8 +88,8 @@ struct LyricTimingEditorView: View {
             if recorder.lane == .parts {
                 ImasSegmented(options: [PartsView.live, .list], selection: $partsView, seed: seed) { view in
                     switch view {
-                    case .live: "リアルタイム"
-                    case .list: "一覧"
+                    case .live: String(localized: L10n.Songs.timingLive)
+                    case .list: String(localized: L10n.Events.setlistViewList)
                     }
                 }
                 .padding(.horizontal, DS.sp5)
@@ -125,11 +125,11 @@ struct LyricTimingEditorView: View {
         }
         .task(id: playback.isFullLoaded) { await poll() }
         .sensoryFeedback(.impact(weight: .medium), trigger: recordToken)
-        .confirmationDialog("保存せずに閉じますか？", isPresented: $confirmDiscard, titleVisibility: .visible) {
-            Button("保存せずに閉じる", role: .destructive) { dismiss() }
-            Button("編集を続ける", role: .cancel) {}
+        .confirmationDialog(String(localized: L10n.Songs.timingDiscardTitle), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(String(localized: L10n.Songs.timingDiscard), role: .destructive) { dismiss() }
+            Button(String(localized: L10n.Songs.timingKeepEditing), role: .cancel) {}
         }
-        .alert("保存できませんでした", isPresented: Binding(get: { saveError != nil },
+        .alert(String(localized: L10n.Songs.saveFailed), isPresented: Binding(get: { saveError != nil },
                                                     set: { if !$0 { saveError = nil } })) {
             Button("OK", role: .cancel) { saveError = nil }
         } message: {
@@ -142,23 +142,23 @@ struct LyricTimingEditorView: View {
 
     private var header: some View {
         HStack(spacing: DS.sp3) {
-            ImasIconButton(systemImage: "xmark", label: "閉じる", size: .small) {
+            ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose), size: .small) {
                 if recorder.isDirty { confirmDiscard = true } else { dismiss() }
             }
             VStack(alignment: .leading, spacing: DS.sp1) {
-                Text("タイミング編集").imasText(.rowTitle)
+                Text(String(localized: L10n.Songs.timingTitle)).imasText(.rowTitle)
                 Text(song.title).imasText(.rowSubtitle).lineLimit(1)
             }
             Spacer(minLength: 0)
-            ImasIconButton(systemImage: "arrow.uturn.backward", label: "取り消す", size: .small) {
+            ImasIconButton(systemImage: "arrow.uturn.backward", label: String(localized: L10n.Songs.timingUndo), size: .small) {
                 recorder.undo()
             }
             .disabled(!recorder.canUndo)
-            ImasIconButton(systemImage: "arrow.uturn.forward", label: "やり直す", size: .small) {
+            ImasIconButton(systemImage: "arrow.uturn.forward", label: String(localized: L10n.Songs.timingRedo), size: .small) {
                 recorder.redo()
             }
             .disabled(!recorder.canRedo)
-            ImasButton(title: "保存", role: .primary, size: .small, isLoading: recorder.saveState == .saving) {
+            ImasButton(title: String(localized: L10n.Songs.save), role: .primary, size: .small, isLoading: recorder.saveState == .saving) {
                 AppAnalytics.tap("lyric_timing.save")
                 Task { await save() }
             }
@@ -205,22 +205,28 @@ struct LyricTimingEditorView: View {
 
     // MARK: - 段ごとの歌詞: 動かして選ぶ
 
+    private var cursorNote: String {
+        if recorder.cursor == nil { return String(localized: L10n.Songs.timingCursorDone) }
+        return recorder.cursorOverwrites
+            ? String(localized: L10n.Songs.timingCursorOverwrite)
+            : String(localized: L10n.Songs.timingCursorEmpty)
+    }
+
     /// 歌詞の段の頭: 次に記録する行の状態と、1 行ずつ選び直す矢印。
     private var cursorBar: some View {
         HStack(spacing: DS.sp3) {
             VStack(alignment: .leading, spacing: DS.sp1) {
-                Text("次に記録する行").imasText(.eyebrow)
-                Text(recorder.cursor == nil ? "最後まで記録しました。行をタップすると、そこから押し直せます。"
-                     : recorder.cursorOverwrites ? "記録済み・押すと上書き" : "まだ時刻がありません")
+                Text(String(localized: L10n.Songs.timingCursorTitle)).imasText(.eyebrow)
+                Text(cursorNote)
                     .imasText(.meta, color: DS.ink3)
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
-            ImasIconButton(systemImage: "chevron.up", label: "前の行にする", size: .small) {
+            ImasIconButton(systemImage: "chevron.up", label: String(localized: L10n.Songs.timingCursorPrevious), size: .small) {
                 AppAnalytics.tap("lyric_timing.step_cursor")
                 recorder.stepCursor(by: -1)
             }
-            ImasIconButton(systemImage: "chevron.down", label: "次の行にする", size: .small) {
+            ImasIconButton(systemImage: "chevron.down", label: String(localized: L10n.Songs.timingCursorNext), size: .small) {
                 AppAnalytics.tap("lyric_timing.step_cursor")
                 recorder.stepCursor(by: 1)
             }
@@ -275,11 +281,11 @@ struct LyricTimingEditorView: View {
 
     private var laneHint: String {
         switch recorder.lane {
-        case .lines: "行をタップすると、その行から記録します。押すたびに次の行へ進みます。"
-        case .calls: "コールをタップして選ぶと、前後に寄せられます。"
+        case .lines: String(localized: L10n.Songs.timingHintLines)
+        case .calls: String(localized: L10n.Songs.timingHintCalls)
         case .parts where isPartsList:
-            "行をタップして選び、語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。もう一度で外れます。"
-        case .parts: "いま歌っている行を塗ります。過ぎた行はタップするとそこへ戻って聴き直せます。語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。"
+            String(localized: L10n.Songs.timingHintPartsList)
+        case .parts: String(localized: L10n.Songs.timingHintPartsLive)
         }
     }
 
@@ -309,7 +315,7 @@ struct LyricTimingEditorView: View {
                     laneText(line.text, isCurrent: isCurrent || isNext)
                 }
                 VStack(alignment: .trailing, spacing: DS.sp1) {
-                    if isNext { Text("次に記録").imasText(.meta, color: accent) }
+                    if isNext { Text(String(localized: L10n.Songs.timingNextMark)).imasText(.meta, color: accent) }
                     ImasLyricTimeLabel(ms: recorder.start(for: line.id), isEmphasized: isNext)
                 }
             }
@@ -321,7 +327,7 @@ struct LyricTimingEditorView: View {
         }
         .buttonStyle(.imasPress)
         .accessibilityAddTraits(isNext ? .isSelected : [])
-        .accessibilityHint("この行から記録します")
+        .accessibilityHint(String(localized: L10n.Songs.timingRecordFromA11y))
     }
 
     @ViewBuilder
@@ -356,7 +362,7 @@ struct LyricTimingEditorView: View {
                         ImasPlayerCallLine(marker: call.hasAnchor ? "↳" : "»", text: call.text,
                                            color: call.emphasis.color(accent: accent),
                                            isActive: selectedId == call.id || isNext)
-                        if isNext { Text("次に記録").imasText(.meta, color: DS.ink2) }
+                        if isNext { Text(String(localized: L10n.Songs.timingNextMark)).imasText(.meta, color: DS.ink2) }
                         if let ms = recorder.start(for: call.id) { ImasLyricTimeLabel(ms: ms, isEmphasized: false) }
                     }
                 }
@@ -398,7 +404,7 @@ struct LyricTimingEditorView: View {
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     ImasIconButton(systemImage: partsErasing ? "eraser.fill" : "paintbrush.fill",
-                                   label: partsErasing ? "行まるごと消す" : "行まるごと塗る", size: .small) {
+                                   label: partsErasing ? String(localized: L10n.Songs.timingEraseLine) : String(localized: L10n.Songs.timingPaintLine), size: .small) {
                         paint(line.id, start: 0, end: line.text.unicodeScalars.count)
                     }
                 }
@@ -415,7 +421,7 @@ struct LyricTimingEditorView: View {
                                        role: .secondary, size: .small) {
                                 paint(line.id, start: Int(span.start), end: Int(span.end))
                             }
-                            .accessibilityLabel("括弧の中「\(shown)」を\(partsErasing ? "消す" : "塗る")")
+                            .accessibilityLabel(partsErasing ? String(localized: L10n.Songs.timingEraseAsideA11y(text: shown)) : String(localized: L10n.Songs.timingPaintAsideA11y(text: shown)))
                         }
                         ForEach(anchored) { call in
                             ImasButton(title: call.anchorText.isEmpty ? call.text : call.anchorText,
@@ -423,7 +429,7 @@ struct LyricTimingEditorView: View {
                                        role: .secondary, size: .small) {
                                 paint(line.id, start: call.start, end: call.end)
                             }
-                            .accessibilityLabel("コール「\(call.text)」の所を\(partsErasing ? "消す" : "塗る")")
+                            .accessibilityLabel(partsErasing ? String(localized: L10n.Songs.timingEraseCallA11y(call: call.text)) : String(localized: L10n.Songs.timingPaintCallA11y(call: call.text)))
                         }
                     }
                 }
@@ -531,23 +537,23 @@ struct LyricTimingEditorView: View {
                 HStack(spacing: DS.sp3) {
                     // 消しゴム: 持っている間は、行や語をタップ・なぞると、その字の歌う人をみな外す。
                     VStack(spacing: DS.sp1) {
-                        ImasIconButton(systemImage: "eraser", label: "消しゴム",
+                        ImasIconButton(systemImage: "eraser", label: String(localized: L10n.Songs.timingEraser),
                                        style: partsErasing ? .filled : .plain) {
                             partsErasing.toggle()
                             partsAdding = false
                         }
                             .accessibilityAddTraits(partsErasing ? .isSelected : [])
-                        Text("消しゴム").imasText(.meta, color: partsErasing ? DS.ink : DS.ink3)
+                        Text(String(localized: L10n.Songs.timingEraser)).imasText(.meta, color: partsErasing ? DS.ink : DS.ink3)
                     }
                     // 一緒に歌う: 持っている間は、歌う人のタップで筆に足す / 外す (2 人以上で歌う所を塗る)。
                     VStack(spacing: DS.sp1) {
-                        ImasIconButton(systemImage: "person.2.fill", label: "一緒に歌う",
+                        ImasIconButton(systemImage: "person.2.fill", label: String(localized: L10n.Songs.timingSingTogether),
                                        style: partsAdding ? .filled : .plain) {
                             partsAdding.toggle()
                             partsErasing = false
                         }
                             .accessibilityAddTraits(partsAdding ? .isSelected : [])
-                        Text("一緒に歌う").imasText(.meta, color: partsAdding ? DS.ink : DS.ink3)
+                        Text(String(localized: L10n.Songs.timingSingTogether)).imasText(.meta, color: partsAdding ? DS.ink : DS.ink3)
                     }
                     ForEach(cast.artists, id: \.id) { idol in
                         let isOn = !partsErasing && brush.contains(idol.id)
@@ -560,21 +566,21 @@ struct LyricTimingEditorView: View {
                         .onTapGesture { partsAdding ? toggleBrush(idol.id) : pickBrush(idol.id) }
                         .onLongPressGesture(minimumDuration: 0.35) { toggleBrush(idol.id) }
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(idol.shortName)で塗る")
+                        .accessibilityLabel(String(localized: L10n.Songs.timingBrushA11y(name: idol.shortName)))
                         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
                         .accessibilityAction { pickBrush(idol.id) }
-                        .accessibilityAction(named: "一緒に歌う人に足す・外す") { toggleBrush(idol.id) }
+                        .accessibilityAction(named: String(localized: L10n.Songs.timingToggleSingerA11y)) { toggleBrush(idol.id) }
                     }
                 }
                 .padding(.horizontal, DS.sp5)
             }
             HStack(spacing: DS.sp2) {
-                ImasButton(title: isEveryone ? "1 人に戻す" : "全員を選ぶ", systemImage: "person.3.fill",
+                ImasButton(title: isEveryone ? String(localized: L10n.Songs.timingOneSinger) : String(localized: L10n.Songs.timingAllSingers), systemImage: "person.3.fill",
                            role: .secondary, size: .small) {
                     partsErasing = false
                     partsBrushIds = isEveryone ? Array(everyone.prefix(1)) : everyone
                 }
-                ImasButton(title: "前の行と同じ人にする", systemImage: "arrow.turn.down.right", role: .secondary,
+                ImasButton(title: String(localized: L10n.Songs.timingSameAsPrevious), systemImage: "arrow.turn.down.right", role: .secondary,
                        size: .small) {
                 guard let id = partsTargetId else { return }
                 recorder.copyPreviousSingers(lineId: id)
@@ -623,21 +629,21 @@ struct LyricTimingEditorView: View {
                     // 被せ ⇄ メインの切り替え。括弧だけでは決めきれない行を人が決める。
                     let overlay = isOverlay(index)
                     ImasIconButton(systemImage: overlay ? "square.stack.fill" : "square.stack",
-                                   label: overlay ? "メインに戻す" : "被せにする", size: .small) {
+                                   label: overlay ? String(localized: L10n.Songs.timingMain) : String(localized: L10n.Songs.timingOverlay), size: .small) {
                         recorder.setOverlay(lineId: id, !overlay)
                     }
                 }
                 Spacer(minLength: 0)
-                ImasButton(title: "-0.1秒", role: .secondary, size: .small) {
+                ImasButton(title: String(localized: L10n.Songs.timingEarlier), role: .secondary, size: .small) {
                     recorder.nudge(id: id, byMs: -100)
                 }
-                ImasButton(title: "+0.1秒", role: .secondary, size: .small) {
+                ImasButton(title: String(localized: L10n.Songs.timingLater), role: .secondary, size: .small) {
                     recorder.nudge(id: id, byMs: 100)
                 }
-                ImasIconButton(systemImage: "arrow.right.to.line", label: "再生位置に合わせる", size: .small) {
+                ImasIconButton(systemImage: "arrow.right.to.line", label: String(localized: L10n.Songs.timingToPlayhead), size: .small) {
                     recorder.adjust(id: id, toMs: playheadMs)
                 }
-                ImasIconButton(systemImage: "play.fill", label: "この行から再生して押し直す", size: .small) {
+                ImasIconButton(systemImage: "play.fill", label: String(localized: L10n.Songs.timingRetake), size: .small) {
                     AppAnalytics.tap("lyric_timing.retake_from")
                     seek(max(0, start - 1500))
                     recorder.aim(at: id)
@@ -645,7 +651,7 @@ struct LyricTimingEditorView: View {
                 }
             }
         } else {
-            ImasNote("帯をタップして選ぶと、前後に寄せられます。地をなぞって戻すと、そこから押し直せます。",
+            ImasNote(String(localized: L10n.Songs.timingHintBand),
                      systemImage: "hand.draw")
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -653,23 +659,33 @@ struct LyricTimingEditorView: View {
 
     private var transport: some View {
         HStack(spacing: DS.sp8) {
-            ImasIconButton(systemImage: "gobackward.5", label: "5 秒戻す") {
+            ImasIconButton(systemImage: "gobackward.5", label: String(localized: L10n.Songs.playerBack5)) {
                 seek(max(0, playheadMs - 5000))
             }
             ImasIconButton(systemImage: playback.isPlaying ? "pause.fill" : "play.fill",
-                           label: playback.isPlaying ? "一時停止" : "再生", style: .filled) {
+                           label: playback.isPlaying ? String(localized: L10n.Songs.playerPause) : String(localized: L10n.Songs.playerPlay), style: .filled) {
                 playback.togglePlay()
             }
-            ImasIconButton(systemImage: "goforward.5", label: "5 秒進める") {
+            ImasIconButton(systemImage: "goforward.5", label: String(localized: L10n.Songs.playerForward5)) {
                 seek(min(duration, playheadMs + 5000))
             }
         }
     }
 
+    private var recordTitle: String {
+        if recorder.laneCursor == nil { return String(localized: L10n.Songs.timingDone) }
+        if recorder.lane == .lines {
+            return recorder.cursorOverwrites
+                ? String(localized: L10n.Songs.timingPressLineAgain)
+                : String(localized: L10n.Songs.timingPressLine)
+        }
+        return recorder.cursorOverwrites
+            ? String(localized: L10n.Songs.timingPressCallAgain)
+            : String(localized: L10n.Songs.timingPressCall)
+    }
+
     private var recordButton: some View {
-        ImasButton(title: recorder.laneCursor == nil ? "最後まで記録しました"
-                   : recorder.lane == .lines ? (recorder.cursorOverwrites ? "歌い出しで押し直す" : "歌い出しで押す")
-                   : (recorder.cursorOverwrites ? "コールの頭で押し直す" : "コールの頭で押す"),
+        ImasButton(title: recordTitle,
                    systemImage: "hand.tap.fill", role: .primary, size: .large, fillsWidth: true) {
             guard let ms = playback.positionMs() else { return }
             recorder.recordNext(positionMs: ms)

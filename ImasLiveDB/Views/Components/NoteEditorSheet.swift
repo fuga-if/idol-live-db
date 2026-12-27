@@ -12,7 +12,7 @@ struct NoteEditorSheet: View {
         NavigationStack {
             TextEditor(text: $draft)
                 .padding()
-                .navigationTitle("メモ")
+                .navigationTitle(String(localized: L10n.Components.note))
                 .navigationBarTitleDisplayMode(.inline)
                 .imasSheetToolbar(.edit(
                     onCancel: {
@@ -31,7 +31,7 @@ struct NoteEditorSheet: View {
                             dismiss()
                         } catch {
                             // 書けなかったら閉じない (打ったメモを捨てずに、もう一度押せるように)。
-                            LocalWriteFailure.report(error, action: "メモの保存")
+                            LocalWriteFailure.report(error, action: String(localized: L10n.Components.writeNote))
                         }
                     }
                 ))

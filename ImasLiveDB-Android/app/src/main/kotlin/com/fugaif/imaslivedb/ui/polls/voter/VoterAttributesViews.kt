@@ -30,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.local.VoterAttributesStore
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasMenuRow
@@ -54,32 +56,32 @@ fun VoterAttributesFields(attributes: VoterAttributes, onChange: (VoterAttribute
     val ages = remember { ageBandOptions() }
     val careers = remember { careerYearOptions(Calendar.getInstance().get(Calendar.YEAR).toUInt()) }
     ImasListSection(
-        "あなたについて",
-        footer = "アカウントに保存して、これからの投票すべてに添えます。設定のアカウントからいつでも変えられます。どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。"
+        L10n.Polls.voterSection.resolve(),
+        footer = L10n.Polls.voterFooter.resolve()
     ) {
         ImasMenuRow(
-            title = "性別", icon = Icons.Filled.Person,
+            title = L10n.Polls.voterGender.resolve(), icon = Icons.Filled.Person,
             options = genders.indices.toList(),
             selection = genders.indexOfFirst { it.value == attributes.gender }.coerceAtLeast(0),
             onSelect = { onChange(attributes.copy(gender = genders[it].value)) },
             label = { genders[it].label }
         )
         ImasMenuRow(
-            title = "年代", icon = Icons.Filled.CalendarMonth,
+            title = L10n.Polls.voterAge.resolve(), icon = Icons.Filled.CalendarMonth,
             options = ages.indices.toList(),
             selection = ages.indexOfFirst { it.value == attributes.age }.coerceAtLeast(0),
             onSelect = { onChange(attributes.copy(age = ages[it].value)) },
             label = { ages[it].label }
         )
         ImasMenuRow(
-            title = "Pになった年", icon = Icons.Filled.Star,
+            title = L10n.Polls.voterCareer.resolve(), icon = Icons.Filled.Star,
             options = careers.indices.toList(),
             selection = careers.indexOfFirst { it.value == attributes.careerStartYear }.coerceAtLeast(0),
             onSelect = { onChange(attributes.copy(careerStartYear = careers[it].value)) },
             label = { careers[it].label }
         )
         ImasToggleRow(
-            title = "担当ブランドを添える", subtitle = "設定の担当ブランドのメインを添えます",
+            title = L10n.Polls.voterShareBrands.resolve(), subtitle = L10n.Polls.voterShareBrandsNote.resolve(),
             icon = Icons.Filled.Favorite,
             isOn = attributes.shareBrands,
             onCheckedChange = { onChange(attributes.copy(shareBrands = it)) }
@@ -97,9 +99,9 @@ fun VoterAttributesSettingsScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("投票に添える属性") },
+                title = { Text(L10n.Polls.voterTitle.resolve()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -137,7 +139,7 @@ fun VoterAttributesPromptSheet(onFinish: () -> Unit) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
                 ImasSheetToolbar(
                     kind = ImasSheetToolbarKind.Prompt(onLater = { finish(record = false) }, onRecord = { finish(record = true) }),
-                    title = "投票に添える属性"
+                    title = L10n.Polls.voterTitle.resolve()
                 )
                 VoterAttributesFields(attributes = draft, onChange = { draft = it })
             }

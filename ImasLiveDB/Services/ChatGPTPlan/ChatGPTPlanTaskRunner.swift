@@ -63,7 +63,7 @@ enum ChatGPTPlanTaskRunner {
             } catch is ChatGPTPlanClient.RetryWithoutBuiltInTools {
                 // 外したものがある仕事だけ、1 回だけやり直す (往復には数えない)。
                 guard let fallback = request.toolsWithoutBuiltInsJson, fallback != toolsJson else {
-                    throw RunnerError(message: "ChatGPT とのやりとりに失敗しました")
+                    throw RunnerError(message: String(localized: L10n.Errors.chatgptExchange))
                 }
                 toolsJson = fallback
                 continue

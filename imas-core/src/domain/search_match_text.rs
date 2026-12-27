@@ -9,6 +9,8 @@
 //! - 「ほか N 人」の N は**表記に並んでいる人数** (当たった 1 人を除く)。
 //! - 当たったかどうかは検索と同じ照合 ([`FoldedNeedle`]) で決める (一覧に載せる判定と食い違わない)。
 
+use crate::domain::name_translations::display_credits;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::text_search_index::FoldedNeedle;
 
 /// 連名表記から歌唱者名を取り出す。「ユニット名（A、B、C）」は全角括弧の中が歌唱者
@@ -42,7 +44,7 @@ fn performer_match_text_folded(labels: &[String], needle: &FoldedNeedle) -> Opti
         let names = performer_names(label);
         let matched = names.iter().find(|name| needle.matches(name))?;
         let others = names.len() - 1;
-        Some(if others > 0 { format!("{matched} ほか{others}人") } else { matched.clone() })
+        Some(if others > 0 { trf("{name} ほか{others}人", &[("name", matched), ("others", &others)]) } else { matched.clone() })
     })
 }
 
@@ -62,9 +64,12 @@ fn creator_match_text_folded(
     arranger: Option<&str>,
     needle: &FoldedNeedle,
 ) -> Option<String> {
-    let parts: Vec<String> = [("作詞", lyricist), ("作曲", composer), ("編曲", arranger)]
+    let parts: Vec<String> = [(tr("作詞"), lyricist), (tr("作曲"), composer), (tr("編曲"), arranger)]
         .into_iter()
-        .filter_map(|(role, name)| name.filter(|n| needle.matches(n)).map(|n| format!("{role} {n}")))
+        .filter_map(|(role, name)| {
+            let shown = display_credits(name?);
+            (needle.matches(name?) || needle.matches(&shown)).then(|| format!("{role} {shown}"))
+        })
         .collect();
     (!parts.is_empty()).then(|| parts.join(" / "))
 }

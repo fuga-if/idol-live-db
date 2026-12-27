@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -108,7 +110,7 @@ class IdolTagDetailViewModel : ViewModel() {
             _uiState.value = if (ok) {
                 _uiState.value.copy(reportSubmitted = true, reportError = null)
             } else {
-                _uiState.value.copy(reportError = "通報に失敗しました。しばらくしてからお試しください。")
+                _uiState.value.copy(reportError = L10n.Tags.reportErrorFailed.text())
             }
         }
     }

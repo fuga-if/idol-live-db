@@ -17,11 +17,11 @@ struct PenlightVoteSheet: View {
         NavigationStack {
             Group {
                 if isLoading {
-                    ImasLoadingState(title: "読み込み中…")
+                    ImasLoadingState(title: String(localized: L10n.Community.penlightLoading))
                 } else {
                     List {
                         Section {
-                            ImasNote("ペンライトの色を選んで投票してください。複数選択できます。")
+                            ImasNote(String(localized: L10n.Community.penlightIntro))
                         }
                         .listRowBackground(DS.surface)
                         .listRowSeparatorTint(DS.sep)
@@ -30,15 +30,15 @@ struct PenlightVoteSheet: View {
                             Section {
                                 ImasEmptyState(
                                     systemImage: "exclamationmark.triangle",
-                                    title: "カラーを取得できません",
-                                    message: "通信状況を確認して再度お試しください"
+                                    title: String(localized: L10n.Community.penlightLoadErrorTitle),
+                                    message: String(localized: L10n.Community.penlightLoadErrorMessage)
                                 )
                             }
                             .listRowBackground(DS.surface)
                             .listRowSeparatorTint(DS.sep)
                         }
 
-                        ImasListSection("カラーを選択") {
+                        ImasListSection(String(localized: L10n.Community.penlightPick)) {
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: DS.Space.card) {
                                 ForEach(palette.filter { $0.colorHex != nil }) { entry in
                                     if let hex = entry.colorHex {
@@ -60,7 +60,7 @@ struct PenlightVoteSheet: View {
                         }
 
                         if !selectedColors.isEmpty {
-                            ImasListSection("選択中のセット") {
+                            ImasListSection(String(localized: L10n.Community.penlightSelected)) {
                                 ImasPenlightColorBar(colors: Array(selectedColors).map(\.rawValue).sorted(), height: 32)
                             }
                         }
@@ -70,7 +70,7 @@ struct PenlightVoteSheet: View {
                     .background(DS.bg)
                 }
             }
-            .navigationTitle("ペンライトカラーを投票")
+            .navigationTitle(String(localized: L10n.Community.penlightTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.submit(
                 canSubmit: !selectedColors.isEmpty && !isSending,
@@ -82,8 +82,8 @@ struct PenlightVoteSheet: View {
                 }
             ))
             .task { await loadPalette() }
-            .imasErrorAlert(isLoadError ? "カラーを取得できませんでした" : "投票できませんでした", message: Binding(
-                get: { alertError?.errorDescription ?? (alertError != nil ? "不明なエラーが発生しました" : nil) },
+            .imasErrorAlert(isLoadError ? String(localized: L10n.Community.penlightLoadFailed) : String(localized: L10n.Community.penlightVoteFailed), message: Binding(
+                get: { alertError?.errorDescription ?? (alertError != nil ? String(localized: L10n.Community.errorUnknown) : nil) },
                 set: { if $0 == nil { alertError = nil } }
             ))
             .trackScreen("penlight_vote")
@@ -162,7 +162,7 @@ private struct PenlightColorChip: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("色: \(entry.name)")
+        .accessibilityLabel(String(localized: L10n.Community.penlightColorA11y(name: entry.name)))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .popover(isPresented: $showNote) {
             if let note = entry.note {

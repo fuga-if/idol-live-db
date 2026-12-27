@@ -147,7 +147,7 @@ struct SetlistRowView: View {
         if !unitNames.isEmpty {
             result.append(contentsOf: unitNames.map { ImasBadgeSpec(text: $0, kind: .unit, seed: seed) })
         } else if isFullCast {
-            result.append(ImasBadgeSpec(text: "全員", kind: .all, seed: seed))
+            result.append(ImasBadgeSpec(text: String(localized: L10n.Events.setlistAllCast), kind: .all, seed: seed))
         }
         return result
     }
@@ -308,11 +308,11 @@ private struct CommentCardMenu: ViewModifier {
         if isEnabled {
             content.contextMenu {
                 Button(action: action) {
-                    Label("感想カードを作る", systemImage: "square.and.arrow.up")
+                    Label(String(localized: L10n.Events.setlistMakeCard), systemImage: "square.and.arrow.up")
                 }
                 if let onEditGlowsticks {
                     Button(action: onEditGlowsticks) {
-                        Label("折ったサイリウムの本数", systemImage: "light.max")
+                        Label(String(localized: L10n.Events.setlistGlowsticks), systemImage: "light.max")
                     }
                 }
             }

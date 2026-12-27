@@ -86,9 +86,9 @@ struct CrossTabCountChips: View {
                 // 「絞り込む対象を変える」のか「別の画面へ移る」のかが読めない。
                 ImasChipRow {
                     if !suggestions.isEmpty {
-                        Text("別のタブ").imasText(.note)
+                        Text(String(localized: L10n.Search.crossTabTitle)).imasText(.note)
                         ForEach(suggestions, id: \.tab) { item in
-                            ImasFilterChip(text: "\(item.tab.label)に \(item.count)", isSelected: false) {
+                            ImasFilterChip(text: String(localized: L10n.Search.crossTabCount(tab: item.tab.label, count: item.count)), isSelected: false) {
                                 AppAnalytics.tap("cross_tab_search.jump")
                                 CrossTabSearch.shared.hand(query, to: item.tab)
                             }
@@ -97,14 +97,14 @@ struct CrossTabCountChips: View {
                     // 語の一致で届かないもの (「去年の合同ライブに出たアイドル」) の行き先。
                     // ChatGPT とつないである人にだけ出す。
                     if offersNaturalSearch {
-                        ImasFilterChip(text: "文で探す", systemImage: "text.magnifyingglass", isSelected: false) {
+                        ImasFilterChip(text: String(localized: L10n.Search.natural), systemImage: "text.magnifyingglass", isSelected: false) {
                             AppAnalytics.tap("natural_search.open")
                             naturalSearch = NaturalSearchQuery(text: query)
                         }
                     }
                     // 一覧で返せない問い (「次のライブはいつ？」) と、やってほしいこと (「〜に参加を付けて」) の行き先。
                     if offersAssistant {
-                        ImasFilterChip(text: "チャットで聞く", systemImage: "text.bubble", isSelected: false) {
+                        ImasFilterChip(text: String(localized: L10n.Search.askChat), systemImage: "text.bubble", isSelected: false) {
                             AppAnalytics.tap("assistant.open")
                             assistantOrder = AssistantOrder(text: query)
                         }

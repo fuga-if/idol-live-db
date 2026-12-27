@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -163,18 +165,31 @@ data class MyProducerCard(
 }
 
 /** 名刺に載せる項目のうち、1 つずつ外せるもの。[key] は保存のキー (iOS と同じ値。変えない)。 */
-enum class ProducerCardField(val key: String, val label: String) {
-    OSHI("oshi", "担当"),
-    MESSAGE("message", "ひとこと"),
-    SINCE("since", "P歴"),
-    LINKS("links", "リンク"),
-    SHOW_COUNT("show_count", "参加公演数"),
-    SONG_COUNT("song_count", "回収曲数"),
-    NEXT("next", "次の現場"),
-    ATTENDED("attended", "参加した公演の一覧"),
+enum class ProducerCardField(val key: String) {
+    OSHI("oshi"),
+    MESSAGE("message"),
+    SINCE("since"),
+    LINKS("links"),
+    SHOW_COUNT("show_count"),
+    SONG_COUNT("song_count"),
+    NEXT("next"),
+    ATTENDED("attended"),
 
     /** 表の判子の下のブランドの略称 (既定で外す。コアの `ProducerCard.showBrandLabels`)。 */
-    BRAND_LABELS("brand_labels", "ブランド名");
+    BRAND_LABELS("brand_labels");
+
+    val label: String
+        get() = when (this) {
+            OSHI -> L10n.ProducerCard.oshi.text()
+            MESSAGE -> L10n.Models.cardFieldMessage.text()
+            SINCE -> L10n.Models.cardFieldSince.text()
+            LINKS -> L10n.Models.cardFieldLinks.text()
+            SHOW_COUNT -> L10n.Models.cardFieldShowCount.text()
+            SONG_COUNT -> L10n.Models.cardFieldSongCount.text()
+            NEXT -> L10n.Models.cardFieldNext.text()
+            ATTENDED -> L10n.Models.cardFieldAttended.text()
+            BRAND_LABELS -> L10n.Models.cardFieldBrandLabels.text()
+        }
 
     companion object {
         /** 既定で外す項目。保存の文字列には「載せる」と決めたときだけ書く。 */

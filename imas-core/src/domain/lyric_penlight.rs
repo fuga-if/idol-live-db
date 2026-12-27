@@ -7,6 +7,8 @@
 //! `text` は古いアプリ向けの代わりの文言で、アプリは [`fallback_text`] で作って送る
 //! (色の名前はアプリがマスタから引いて渡す)。
 
+use crate::domain::display_language::tr;
+
 /// 色の指示の種類。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PenlightColorKind {
@@ -74,7 +76,7 @@ pub fn fixed_color_value(rgb: u32) -> String {
     format!("#{:06X}", rgb & 0xFF_FFFF)
 }
 
-/// 決まった色の名前 (選択肢にある色だけ)。
+/// 決まった色の名前 (選択肢にある色だけ。日本語)。
 pub fn preset_name(rgb: u32) -> Option<&'static str> {
     PRESETS.iter().find(|(v, _)| *v == rgb).map(|(_, n)| *n)
 }
@@ -82,7 +84,7 @@ pub fn preset_name(rgb: u32) -> Option<&'static str> {
 pub fn presets() -> Vec<PenlightPreset> {
     PRESETS
         .iter()
-        .map(|(rgb, name)| PenlightPreset { value: fixed_color_value(*rgb), rgb: *rgb, name: (*name).into() })
+        .map(|(rgb, name)| PenlightPreset { value: fixed_color_value(*rgb), rgb: *rgb, name: tr(name).into() })
         .collect()
 }
 
@@ -92,19 +94,29 @@ pub fn color_name(spec: Option<&str>, given: Option<&str>) -> Option<String> {
     if let Some(g) = given.map(str::trim).filter(|g| !g.is_empty()) {
         return Some(g.to_string());
     }
+    own_color_name(spec).map(|name| tr(name).into())
+}
+
+/// 担当色と選択肢の色の名前 (日本語)。
+fn own_color_name(spec: Option<&str>) -> Option<&'static str> {
     let color = parse_color(spec?)?;
     match color.kind {
-        PenlightColorKind::Oshi => Some("担当色".into()),
+        PenlightColorKind::Oshi => Some("担当色"),
         PenlightColorKind::Idol => None,
-        PenlightColorKind::Fixed => preset_name(color.rgb?).map(Into::into),
+        PenlightColorKind::Fixed => preset_name(color.rgb?),
     }
 }
 
 /// 古いアプリ向けの代わりの文言 (「ペンライト: 青・2本持ち」)。
 /// Worker の `penlightFallbackText` と同じ並び (色・メモ)。
+///
+/// 保存して他の人にも届く文なので、表示言語によらず日本語で書く。担当色と選択肢の色は、
+/// アプリが渡す (表示言語の) 名前ではなく自前の名前を使う。
 pub fn fallback_text(color_spec: Option<&str>, color_given_name: Option<&str>, note: Option<&str>) -> String {
     let parts: Vec<String> = [
-        color_name(color_spec, color_given_name),
+        own_color_name(color_spec)
+            .or_else(|| color_given_name.map(str::trim).filter(|g| !g.is_empty()))
+            .map(Into::into),
         note.map(str::trim).filter(|n| !n.is_empty()).map(Into::into),
     ]
     .into_iter()
@@ -140,6 +152,15 @@ mod tests {
         // アイドルの色で名前が渡されなければ色は書かない (id を人に見せない)。
         assert_eq!(fallback_text(Some("idol:x"), None, None), "ペンライト");
         assert_eq!(fallback_text(Some("#123456"), None, None), "ペンライト");
+    }
+
+    /// 画面の色の名前は表示言語、保存する文は日本語のまま。
+    #[test]
+    fn only_the_displayed_name_follows_the_display_language() {
+        crate::domain::display_language::tests::in_korean(|| {
+            assert_eq!(color_name(Some("oshi"), None).as_deref(), Some("담당 컬러"));
+            assert_eq!(fallback_text(Some("oshi"), Some("담당 컬러"), None), "ペンライト: 担当色");
+        });
     }
 
     #[test]

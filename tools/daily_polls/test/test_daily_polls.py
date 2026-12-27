@@ -86,16 +86,26 @@ class TestSelect(unittest.TestCase):
         self.assertEqual(pick.parse_time("2026-12-22 15:00:00").isoformat(), "2026-12-23T00:00:00+09:00")
         self.assertEqual(pick.parse_time("2026-12-22T15:00:00.000Z").isoformat(), "2026-12-23T00:00:00+09:00")
 
-    def test_today_is_until_midnight_in_deadline_order(self):
+    def test_today_is_until_four_in_the_morning_in_deadline_order(self):
         sel = select([
             row("noon", ends="2026-12-23 03:00:00"),       # 正午ちょうどに締切 = もう投票できない
             row("night", ends="2026-12-23 14:59:00"),
             row("midnight", ends="2026-12-23 15:00:00"),
-            row("next", ends="2026-12-23 15:00:01"),
+            row("morning", ends="2026-12-23 19:00:00"),
+            row("next", ends="2026-12-23 19:00:01"),
             row("soon", ends="2026-12-23 03:01:00"),
         ])
-        self.assertEqual(ids(sel.today), ["soon", "night", "midnight"])
+        self.assertEqual(ids(sel.today), ["soon", "night", "midnight", "morning"])
         self.assertEqual(ids(sel.others), ["next"])        # 次の投稿の前に締め切る
+
+    def test_today_after_midnight_ends_this_morning(self):
+        rows = [row("this", "今朝までの曲", "2026-12-23 19:00:00"), row("tomorrow", "翌朝までの曲", "2026-12-24 19:00:00")]
+        night, morning = NOON + dt.timedelta(hours=14), NOON + dt.timedelta(hours=16)
+        self.assertEqual(ids(select(rows, night).today), ["this"])
+        self.assertEqual(pick.closing_note(night), "朝4時まで")
+        self.assertIn("・今朝までの曲\n\n", pick.post_text(select(rows, night), night))
+        self.assertEqual(ids(select(rows, morning).today), ["tomorrow"])
+        self.assertEqual([pick.closing_note(t) for t in (morning, NOON)], ["明日の朝4時まで"] * 2)
 
     def test_tomorrow_afternoon_waits_for_tomorrow(self):
         sel = select([row("tomorrow", ends="2026-12-24 08:00:00")])
@@ -138,23 +148,59 @@ class TestSelect(unittest.TestCase):
 
 
 class TestPostText(unittest.TestCase):
-    def test_quotes_the_popular_one_closing_tonight(self):
-        text = pick.post_text(select([
-            row("a", "昼に終わる曲", "2026-12-23 05:00:00", votes=99),
-            row("b", "夜に終わる曲", "2026-12-23 10:00:00", votes=5),
-            row("c", "「推し」といえば？", "2026-12-23 15:00:00", votes=7),
-        ]))
-        self.assertEqual(text, "「『推し』といえば？」、今日までです。ほかのお題もどうぞ。\n" + pick.POLLS_URL + "\n")
+    def text(self, rows):
+        return pick.post_text(select(rows), NOON)
 
-    def test_nothing_closing_today(self):
-        text = pick.post_text(select([row("n", "あくタイプのアイドル", created="2026-12-22 00:00:00")]))
-        self.assertTrue(text.startswith("「あくタイプのアイドル」が新しく来ました。"))
+    def picks(self, rows):
+        return [line[1:] for line in self.text(rows).splitlines() if line.startswith("・")]
 
-    def test_does_not_quote_mentions_links_or_tags(self):
-        for bad in ("@someone が歌う曲", "#推し の曲", "example.com の曲", "あ" * 60):
-            text = pick.post_text(select([row("x", bad, "2026-12-23 10:00:00"),
-                                          row("y", "普通の曲", "2026-12-23 09:30:00")]))
-            self.assertTrue(text.startswith("「普通の曲」"), bad)
+    def test_shape(self):
+        self.assertEqual(self.text([
+            row("a", "昼に締め切るお題の曲", "2026-12-23 05:00:00", votes=99),
+            row("b", "こたつで寝ると叱ってくれるアイドル", "2026-12-23 10:00:00", votes=5, kind="idol"),
+            row("c", "「三拍子」といえば思い浮かぶ曲は？", "2026-12-23 15:00:00", votes=7),
+            row("d", "トンチキソングと言えば", "2026-12-23 09:00:00", votes=6),
+        ]), """【開催中のお題一覧】
+
+12/23 時点の開催中お題です
+
+・「三拍子」といえば思い浮かぶ曲は？
+・トンチキソングと言えば
+・こたつで寝ると叱ってくれるアイドル
+
+投票お願いします！
+
+https://idollivedb.fugaapp.site/polls/
+
+#アイドルライブDB
+""")
+
+    def test_third_one_comes_from_the_other_kind(self):
+        tonight = [row(f"t{i}", f"トンチキソング{i}と言えば", "2026-12-23 10:00:00", votes=9 - i) for i in range(4)]
+        new = row("n", "あくタイプのアイドル", created="2026-12-22 00:00:00", kind="idol")
+        self.assertEqual(self.picks([*tonight, new]), ["トンチキソング0と言えば", "トンチキソング1と言えば", "あくタイプのアイドル"])
+        self.assertEqual(self.picks(tonight)[2], "トンチキソング2と言えば")
+
+    def test_new_ones_fill_in_when_few_close_tonight(self):
+        self.assertEqual(self.picks([
+            row("d", "昼に締め切るお題の曲", "2026-12-23 05:00:00"),
+            row("n", "あくタイプのアイドル", created="2026-12-22 00:00:00", kind="idol"),
+            row("t", "トンチキソングと言えば", "2026-12-23 10:00:00"),
+        ]), ["トンチキソングと言えば", "あくタイプのアイドル", "昼に締め切るお題の曲"])
+
+    def test_leaves_out_mentions_links_and_tags(self):
+        for bad in ("@someone が歌う曲", "#推し の曲", "example.com の曲", "HTTPS://a の曲"):
+            self.assertEqual(self.picks([row("x", bad, "2026-12-23 10:00:00"), row("y", "普通の曲", "2026-12-23 09:30:00")]),
+                             ["普通の曲"], bad)
+
+    def test_stays_within_the_limit_of_x(self):
+        rows = [row(f"l{i}", "あ" * 60 + str(i), "2026-12-23 10:00:00") for i in range(3)]
+        self.assertEqual(len(self.picks(rows)), 1)
+        self.assertLessEqual(pick.x_length(self.text(rows)), 280)
+
+    def test_no_polls_to_name(self):
+        self.assertNotIn("・", self.text([]))
+        self.assertIn("お題です\n\n投票お願いします！", self.text([]))
 
 
 class TestQuery(unittest.TestCase):

@@ -10,20 +10,20 @@ extension CommunityRankingKind: CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .popular: "人気"
-        case .trending: "急上昇"
-        case .favorites: "お気に入り"
-        case .preview: "試聴"
-        case .full: "フル再生"
+        case .popular: String(localized: L10n.Stats.rankingPopular)
+        case .trending: String(localized: L10n.Stats.rankingTrending)
+        case .favorites: String(localized: L10n.Stats.rankingFavorites)
+        case .preview: String(localized: L10n.Stats.rankingPreview)
+        case .full: String(localized: L10n.Stats.rankingFull)
         }
     }
 
     var unit: String {
         switch self {
         case .popular: "pt"
-        case .trending: "回/今週"
+        case .trending: String(localized: L10n.Stats.rankingUnitWeek)
         case .favorites: "★"
-        case .preview, .full: "回"
+        case .preview, .full: String(localized: L10n.Stats.unitTimes)
         }
     }
 
@@ -40,7 +40,7 @@ struct CommunityBrandChips: View {
 
     var body: some View {
         ImasChipRow {
-            chip(label: "すべて", brandId: nil, seed: nil)
+            chip(label: String(localized: L10n.Stats.rankingAllBrands), brandId: nil, seed: nil)
             ForEach(brands) { brand in
                 chip(label: brand.shortName, brandId: brand.id, seed: brand.color)
             }
@@ -81,16 +81,16 @@ struct CommunityRankingList: View {
                 ImasCard {
                     ImasEmptyState(
                         .failed,
-                        title: "ランキングを取得できませんでした",
-                        message: "通信を確かめてもう一度開いてください。"
+                        title: String(localized: L10n.Stats.rankingFailed),
+                        message: String(localized: L10n.Stats.rankingFailedMessage)
                     )
                 }
             } else if rows.isEmpty {
                 ImasCard {
                     ImasEmptyState(
                         systemImage: kind.emptyIcon,
-                        title: "まだデータがありません",
-                        message: "お気に入りや再生が増えると、ここにランキングが表示されます。"
+                        title: String(localized: L10n.Stats.rankingEmpty),
+                        message: String(localized: L10n.Stats.rankingEmptyMessage)
                     )
                 }
             } else {
@@ -133,7 +133,7 @@ struct CommunityRankingList: View {
             let kind = kind, brandId = brandId, limit = limit
             let ranked = try await CommunityRankingLoader.rank(
                 snapshot: AppContainer.shared.coreSnapshot, stats: stats, kind: kind, brandId: brandId, limit: limit)
-            let songs = (try? AppDatabase.shared.fetchSongs(ids: ranked.map(\.songId))) ?? []
+            let songs = (try? AppDatabase.shared.fetchSongs(ids: ranked.map(\.songId)).withDisplayNames()) ?? []
             let byId = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             rows = ranked.map { Row(ranked: $0, song: byId[$0.songId]) }
             playsSince = stats.playsSince
@@ -159,7 +159,7 @@ struct CommunityRankingList: View {
         guard let raw else { return nil }
         let parts = raw.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
-        return "\(parts[0])年\(parts[1])月\(parts[2])日から集計"
+        return String(localized: L10n.Stats.rankingSince(year: String(parts[0]), month: parts[1], day: parts[2]))
     }
 }
 
@@ -184,7 +184,7 @@ struct CommunityRankingView: View {
                 }
             }
         }
-        .navigationTitle("みんなの曲ランキング")
+        .navigationTitle(String(localized: L10n.Stats.rankingTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task { brands = (try? await AppContainer.shared.brandReading.brands()) ?? [] }
         .sheet(item: $selectedSong) { song in

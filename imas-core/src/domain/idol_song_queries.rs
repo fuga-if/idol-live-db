@@ -16,6 +16,7 @@
 //! - user_marks (担当/お気に入り/回収) はスナップショットに無い。回収バッジ等は
 //!   プラットフォーム側が song_id で引く (この層は関与しない)。
 
+use crate::domain::display_language::tr;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::vocabulary;
 use std::cmp::Reverse;
@@ -336,36 +337,36 @@ fn section_kind_of(song_type: Option<&str>) -> IdolSongSectionKind {
 fn section_heading(kind: IdolSongSectionKind) -> String {
     match kind {
         IdolSongSectionKind::Solo => {
-            vocabulary::song_type("solo").map(|t| t.label.to_string()).unwrap_or_default()
+            vocabulary::song_type("solo").map(|t| tr(t.label).to_string()).unwrap_or_default()
         }
         IdolSongSectionKind::Unit => {
-            vocabulary::song_type("unit").map(|t| t.label.to_string()).unwrap_or_default()
+            vocabulary::song_type("unit").map(|t| tr(t.label).to_string()).unwrap_or_default()
         }
         IdolSongSectionKind::All => {
-            vocabulary::song_type("all").map(|t| t.label.to_string()).unwrap_or_default()
+            vocabulary::song_type("all").map(|t| tr(t.label).to_string()).unwrap_or_default()
         }
         IdolSongSectionKind::Cover => {
-            vocabulary::song_type("cover").map(|t| t.label.to_string()).unwrap_or_default()
+            vocabulary::song_type("cover").map(|t| tr(t.label).to_string()).unwrap_or_default()
         }
-        IdolSongSectionKind::Other => OTHER_SECTION_HEADING.to_string(),
+        IdolSongSectionKind::Other => tr(OTHER_SECTION_HEADING).to_string(),
     }
 }
 
 fn section_short_heading(kind: IdolSongSectionKind) -> String {
     match kind {
         IdolSongSectionKind::Solo => {
-            vocabulary::song_type("solo").map(|t| t.short_label.to_string()).unwrap_or_default()
+            vocabulary::song_type("solo").map(|t| tr(t.short_label).to_string()).unwrap_or_default()
         }
         IdolSongSectionKind::Unit => {
-            vocabulary::song_type("unit").map(|t| t.short_label.to_string()).unwrap_or_default()
+            vocabulary::song_type("unit").map(|t| tr(t.short_label).to_string()).unwrap_or_default()
         }
         IdolSongSectionKind::All => {
-            vocabulary::song_type("all").map(|t| t.short_label.to_string()).unwrap_or_default()
+            vocabulary::song_type("all").map(|t| tr(t.short_label).to_string()).unwrap_or_default()
         }
         IdolSongSectionKind::Cover => {
-            vocabulary::song_type("cover").map(|t| t.short_label.to_string()).unwrap_or_default()
+            vocabulary::song_type("cover").map(|t| tr(t.short_label).to_string()).unwrap_or_default()
         }
-        IdolSongSectionKind::Other => OTHER_SECTION_HEADING.to_string(),
+        IdolSongSectionKind::Other => tr(OTHER_SECTION_HEADING).to_string(),
     }
 }
 

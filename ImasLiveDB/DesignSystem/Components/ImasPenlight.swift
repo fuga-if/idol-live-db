@@ -197,9 +197,9 @@ struct ImasGlowstickCounter: View {
         .sensoryFeedback(.increase, trigger: count)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("\(shortLabel)を 1 本足す")
-        .accessibilityValue("\(count) 本")
+        .accessibilityLabel(String(localized: L10n.Design.penlightAddA11y(color: shortLabel)))
+        .accessibilityValue(String(localized: L10n.Design.penlightCountA11y(count: count)))
         .accessibilityAction(.default, action)
-        .accessibilityAction(named: "色ごとに直す") { onLongPress?() }
+        .accessibilityAction(named: String(localized: L10n.Design.penlightEditA11y)) { onLongPress?() }
     }
 }

@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 
@@ -54,7 +56,7 @@ fun FilteredIdolsScreen(
                 title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -63,9 +65,9 @@ fun FilteredIdolsScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 state.isLoading -> ImasLoadingState()
-                state.idols.isEmpty() -> FilteredEmptyState(Icons.Filled.Person, "アイドルが見つかりません")
+                state.idols.isEmpty() -> FilteredEmptyState(Icons.Filled.Person, L10n.Components.filteredNoIdols.resolve())
                 else -> LazyColumn(Modifier.fillMaxSize()) {
-                    item(key = "count") { ImasListSummary<Nothing>(count = state.idols.size, unit = "人") }
+                    item(key = "count") { ImasListSummary<Nothing>(count = state.idols.size, unit = L10n.Components.unitPeople.resolve()) }
                     items(state.idols, key = { it.id }) { idol ->
                         FilteredIdolRow(idol) { onIdolClick(idol.id) }
                     }

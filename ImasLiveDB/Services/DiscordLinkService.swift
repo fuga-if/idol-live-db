@@ -30,8 +30,8 @@ enum DiscordLinkService {
     /// 失敗をユーザー向けの短い文言にする。503 は「連携を止めている (未設定)」。
     static func errorMessage(for error: Error) -> String {
         if case let APIClientError.server(status, _) = error, status == 503 {
-            return "いまは受け付けていません"
+            return String(localized: L10n.Errors.discordClosed)
         }
-        return "Discordのページを開けませんでした。時間をおいて再試行してください。"
+        return String(localized: L10n.Errors.discordOpenFailed)
     }
 }

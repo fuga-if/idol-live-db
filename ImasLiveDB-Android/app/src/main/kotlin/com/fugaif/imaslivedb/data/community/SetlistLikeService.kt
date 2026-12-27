@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.community
 
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -30,7 +32,7 @@ class SetlistLikeService(private val http: WorkerHttpClient) {
     data class LikeEntry(val songId: String, val likeCount: Int, val hasUserLiked: Boolean)
 
     /** like / unlike が「認証されていない」で弾かれたことを表す。呼び出し側はログイン誘導に使う。 */
-    class Unauthorized : Exception("Like するにはログインが必要です")
+    class Unauthorized : Exception(L10n.Errors.likeSignIn.text())
 
     private class CacheHit(val entries: List<LikeEntry>, val atMillis: Long)
 

@@ -78,7 +78,7 @@ describe("POST /polls (お題の作成)", () => {
     }
   });
 
-  it("201 で作ったお題を返す。締切は日数 (1〜30、既定 14) で決まる", async () => {
+  it("201 で作ったお題を返す。締切は日数 (1〜30、既定 14) のあとの朝 4 時", async () => {
     await insertUser(OWNER);
     const res = await callJson("POST", "/polls", {
       headers: await bearer(OWNER),
@@ -93,7 +93,9 @@ describe("POST /polls (お題の作成)", () => {
       total_votes: 0, entry_count: 0,
     });
     expect(res.body.ends_at - res.body.created_at).toBeGreaterThanOrEqual(30 * 86400 - 5);
-    expect(res.body.ends_at - res.body.created_at).toBeLessThanOrEqual(30 * 86400 + 5);
+    expect(res.body.ends_at - res.body.created_at).toBeLessThanOrEqual(31 * 86400 + 5);
+    // 日本時間の 4:00 ちょうど (UTC の 19:00)。
+    expect(res.body.ends_at % 86400).toBe(19 * 3600);
   });
 
   it("brand スコープは D1 の brands に在る id だけ受け付ける (重複は畳む)", async () => {

@@ -25,6 +25,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasMotion
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -66,9 +69,9 @@ fun ImasDisclosureRow(
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
                 contentDescription = listOfNotNull(title, count, subtitle).joinToString(" ")
-                stateDescription = if (isExpanded) "開いている" else "畳んでいる"
+                stateDescription = if (isExpanded) L10n.Design.expandedA11y.text() else L10n.Design.collapsedA11y.text()
             }
-            .imasRowPress(onClickLabel = if (isExpanded) "畳む" else "開く", onClick = onToggle)
+            .imasRowPress(onClickLabel = if (isExpanded) L10n.Design.collapseA11y.resolve() else L10n.Design.expandA11y.resolve(), onClick = onToggle)
             .heightIn(min = DS.Size.touch)
             .padding(horizontal = DS.Space.rowH, vertical = if (subtitle != null) DS.Space.rowVCompact else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(DS.Space.rowGap),

@@ -53,6 +53,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.imasPress
@@ -87,7 +89,7 @@ fun ImasToolbarButton(
             .clearAndSetSemantics {
                 contentDescription = label
                 role = Role.Button
-                if (badge > 0) stateDescription = "$badge 件"
+                if (badge > 0) stateDescription = L10n.Design.badgeCountA11y(count = badge).text()
                 onClick { onClick(); true }
             }
             .imasPress(onClick = onClick),
@@ -178,7 +180,7 @@ private fun ChromeField(
                     if (hasText) {
                         Modifier
                             .clearAndSetSemantics {
-                                contentDescription = "絞り込みを解除"
+                                contentDescription = L10n.Design.filterClearA11y.text()
                                 role = Role.Button
                                 onClick { onTextChange(""); true }
                             }

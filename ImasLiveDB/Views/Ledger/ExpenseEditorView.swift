@@ -37,14 +37,14 @@ struct ExpenseEditorView: View {
         NavigationStack {
             ImasFormPage {
                 ImasFormCard {
-                    ImasFormAmount(label: "金額", imprint: "AMOUNT", systemImage: "yensign.circle", amount: $amount)
+                    ImasFormAmount(label: String(localized: L10n.Ledger.editAmount), imprint: "AMOUNT", systemImage: "yensign.circle", amount: $amount)
                 }
                 if let error = validation, amount != nil || error == .badDate {
                     Text(message(for: error)).imasText(.note, color: DS.danger)
                 }
 
                 ImasFormCard {
-                    ImasFormField(label: "費目", imprint: "CATEGORY") {
+                    ImasFormField(label: String(localized: L10n.Ledger.editCategory), imprint: "CATEGORY") {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.Space.gap), count: 3),
                                   spacing: DS.Space.gap) {
                             // 並びはコアが決める。画面ごとに並べ替えない。
@@ -58,15 +58,15 @@ struct ExpenseEditorView: View {
                 }
 
                 ImasFormCard {
-                    ImasFormField(label: "日付", imprint: "DATE") {
-                        DatePicker("日付", selection: $date, displayedComponents: .date)
+                    ImasFormField(label: String(localized: L10n.Ledger.editDate), imprint: "DATE") {
+                        DatePicker(String(localized: L10n.Ledger.editDate), selection: $date, displayedComponents: .date)
                             .labelsHidden()
                             .datePickerStyle(.compact)
                     }
                 }
 
                 ImasFormCard {
-                    ImasFormField(label: "公演", imprint: "SHOW") {
+                    ImasFormField(label: String(localized: L10n.Ledger.editShow), imprint: "SHOW") {
                         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                             Button {
                                 showPicker = true
@@ -82,19 +82,19 @@ struct ExpenseEditorView: View {
                                     showId = nil
                                     eventId = nil
                                 } label: {
-                                    Text("公演との紐づけを外す").imasText(.note, color: DS.danger)
+                                    Text(String(localized: L10n.Ledger.editUnlink)).imasText(.note, color: DS.danger)
                                 }
                             }
                         }
                     }
                 }
-                ImasNote("紐づけると「この遠征でいくら使ったか」が出ます。課金やグッズの通販は紐づけなくて構いません。")
+                ImasNote(String(localized: L10n.Ledger.editLinkNote))
 
                 ImasFormCard {
-                    ImasFormTextArea(label: "メモ", imprint: "NOTE", text: $note, prompt: "任意")
+                    ImasFormTextArea(label: String(localized: L10n.Ledger.editMemo), imprint: "NOTE", text: $note, prompt: String(localized: L10n.Common.optional))
                 }
             }
-            .navigationTitle(expense == nil ? "支出を足す" : "支出を直す")
+            .navigationTitle(expense == nil ? String(localized: L10n.Ledger.editTitleNew) : String(localized: L10n.Ledger.editTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(
                 canSave: validation == nil && !isSaving,
@@ -119,15 +119,15 @@ struct ExpenseEditorView: View {
     }
 
     private var linkedLabel: String {
-        guard let showId else { return "公演に紐づけない" }
-        return showOptions.first { $0.id == showId }?.label ?? "紐づけた公演"
+        guard let showId else { return String(localized: L10n.Ledger.showNone) }
+        return showOptions.first { $0.id == showId }?.label ?? String(localized: L10n.Ledger.showLinked)
     }
 
     private func message(for error: ExpenseInputError) -> String {
         switch error {
-        case .badDate: return "日付を選んでください"
-        case .notPositive: return "金額を入れてください"
-        case .tooLarge: return "桁が多すぎます (1 億円未満)"
+        case .badDate: return String(localized: L10n.Ledger.editErrorDate)
+        case .notPositive: return String(localized: L10n.Ledger.editErrorAmount)
+        case .tooLarge: return String(localized: L10n.Ledger.editErrorTooLarge)
         }
     }
 
@@ -188,12 +188,12 @@ struct LedgerShowPicker: View {
         NavigationStack {
             List {
                 ImasListSection {
-                    ImasActionRow(title: "公演に紐づけない", systemImage: "xmark.circle") { onPick(nil) }
+                    ImasActionRow(title: String(localized: L10n.Ledger.showNone), systemImage: "xmark.circle") { onPick(nil) }
                     if options.isEmpty {
                         ImasEmptyState(
                             systemImage: "music.mic",
-                            title: "参加した公演がありません",
-                            message: "ライブに「参加」を付けると、ここに並びます。"
+                            title: String(localized: L10n.Ledger.showEmptyTitle),
+                            message: String(localized: L10n.Ledger.showEmptyMessage)
                         )
                     }
                     ForEach(shown) { option in
@@ -208,8 +208,8 @@ struct LedgerShowPicker: View {
             }
             .listStyle(.insetGrouped)
             .imasForm()
-            .searchable(text: $query, prompt: "公演を探す")
-            .navigationTitle("公演を選ぶ")
+            .searchable(text: $query, prompt: String(localized: L10n.Ledger.showSearch))
+            .navigationTitle(String(localized: L10n.Ledger.showPick))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
         }
