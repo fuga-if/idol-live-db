@@ -48,4 +48,13 @@ final class GachaAPITests: XCTestCase {
         XCTAssertNil(r.titles[1].coreInput.firstDrawnAt)
         XCTAssertEqual(r.titles[1].coreInput.brandId, "ml")
     }
+
+    /// 「1回引く」と「10連引く」は 1 : 1.4 で並ぶ (前は 1 回のほうの幅が 0 だった)。
+    func testDrawButtonsShareTheWidth() {
+        let two = ImasGachaDrawRow.widths(count: 2, total: 346, spacing: 10)
+        XCTAssertEqual(two[0], 140, accuracy: 0.01)
+        XCTAssertEqual(two[1], 196, accuracy: 0.01)
+        XCTAssertEqual(ImasGachaDrawRow.widths(count: 1, total: 160, spacing: 10)[0], 160, accuracy: 0.01)
+        XCTAssertTrue(ImasGachaDrawRow.widths(count: 0, total: 160, spacing: 10).isEmpty)
+    }
 }
