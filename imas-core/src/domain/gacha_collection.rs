@@ -215,14 +215,16 @@ fn art(snap: &Snapshot, owned: &Owned, brand: Option<&str>, songs: &[usize], ido
                     .iter()
                     .copied()
                     .filter(|&i| match kind {
-                        GachaItemKind::Song => {
-                            snap.songs[i].brand_id.as_deref() == *b
-                                && snap.songs[i].artwork_url.as_deref().is_some_and(|u| !u.is_empty())
-                        }
+                        GachaItemKind::Song => snap.songs[i].brand_id.as_deref() == *b,
                         _ => Some(idol_brand_prefix(&snap.idols[i].id)) == *b,
                     })
                     .collect();
-                v.sort_by_cached_key(|&i| Reverse(shuffle_key(seed, id_at(snap, kind, i))));
+                // 後ろから取るので、先に使いたいもの (ジャケットのある曲) を後ろに置く。
+                let has_picture = |i: usize| match kind {
+                    GachaItemKind::Song => snap.songs[i].artwork_url.as_deref().is_some_and(|u| !u.is_empty()),
+                    _ => true,
+                };
+                v.sort_by_cached_key(|&i| (has_picture(i), shuffle_key(seed, id_at(snap, kind, i))));
                 v
             })
             .collect()
