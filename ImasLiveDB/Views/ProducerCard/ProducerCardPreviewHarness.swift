@@ -618,6 +618,7 @@ private struct YearReportHarness: View {
                       AND EXISTS (SELECT 1 FROM setlist_items si WHERE si.show_id = sh.id)
                     ORDER BY (sh.rowid * 7919) % 101 LIMIT \(ProcessInfo.processInfo.environment["YR_LIMIT"] ?? "24")
                     """)
+                try d.execute(sql: "DELETE FROM user_marks WHERE kind = 'attended'")
                 for (i, id) in ids.enumerated() {
                     attended.append(id)
                     try d.execute(sql: """

@@ -317,6 +317,7 @@ struct YearReportView: View {
             progress = 1
             return
         }
+        if ProcessInfo.processInfo.environment["YEAR_REPORT_PAGE"] != nil { return }
         guard !paused else { return }
         let start = index
         let step = 0.05
