@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// 称号ガチャの状態 (ポイント・称号・付けている称号)。ガチャ画面と P名刺で共有する。
+/// 称号ガチャの状態 (ポイント・称号・付けている称号・選べる SSR)。ガチャ画面・入口・P名刺で共有する。
 @MainActor
 @Observable
 final class GachaStore {
@@ -11,9 +11,54 @@ final class GachaStore {
     private(set) var titles: [GachaOwnedTitle] = []
     private(set) var worn: GachaOwnedTitle?
     private(set) var titlesLoaded = false
+    /// まだ選んでいない SSR (古い順)。
+    private(set) var picks: [GachaPick] = []
+    /// ポイントを読んだ日 (日本時間)。日付が変わったら無料の 10 連が戻るので読み直す。
+    private var pointsDay: String?
+    /// 開いたときの帯を閉じた日。
+    private(set) var bandClosedDay = UserDefaults.standard.string(forKey: GachaStore.bandKey)
     var errorMessage: String?
 
+    private static let bandKey = "gacha_band_closed_day"
+
     private init() {}
+
+    /// 日本時間の今日 (`2026-12-27`)。
+    static func today(_ now: Date = Date()) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Tokyo") ?? .current
+        let c = calendar.dateComponents([.year, .month, .day], from: now)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// ALL の 10 連の無料が、今日まだ残っているか。
+    var dailyFree: Bool { points?.dailyFree?.available ?? false }
+
+    /// アプリを開いたときに、下に出す帯を見せるか。
+    var showsBand: Bool {
+        gachaShowsEntryBand(dailyFree: dailyFree, today: Self.today(), closedDay: bandClosedDay)
+    }
+
+    func closeBand() {
+        bandClosedDay = Self.today()
+        UserDefaults.standard.set(bandClosedDay, forKey: Self.bandKey)
+    }
+
+    /// 入口 (Pデスク・横メニュー・帯) に出す分だけ読む。今日もう読んでいれば何もしない。
+    func refreshEntry() async {
+        guard AuthService.shared.isSignedIn, pointsDay != Self.today() else { return }
+        await loadPoints()
+    }
+
+    private func loadPoints() async {
+        let day = Self.today()
+        guard let p = try? await GachaAPI.points() else { return }
+        points = p
+        picks = p.picks ?? []
+        pointsDay = day
+    }
+
+    var titleInputs: [GachaTitleInput] { titles.map(\.coreInput) }
 
     var cost: GachaCost {
         points.map { GachaCost(all: UInt32(clamping: $0.cost.all), brand: UInt32(clamping: $0.cost.brand)) }
@@ -24,7 +69,7 @@ final class GachaStore {
 
     func drawButtons(brandSelected: Bool) -> [GachaDrawButton] {
         gachaDrawButtons(cost: cost, brandSelected: brandSelected,
-                         firstDrawFree: points?.firstDrawFree ?? false,
+                         dailyFree: dailyFree,
                          balance: UInt32(clamping: points?.balance ?? 0))
     }
 
@@ -40,9 +85,9 @@ final class GachaStore {
 
     func refresh() async {
         guard AuthService.shared.isSignedIn else { return }
-        async let p = try? GachaAPI.points()
+        async let p: Void = loadPoints()
         async let t = try? GachaAPI.titles()
-        if let p = await p { points = p }
+        await p
         if let t = await t {
             titles = t.titles
             worn = t.worn
@@ -54,19 +99,38 @@ final class GachaStore {
     func draw(count: Int, brand: String?) async -> GachaDrawResponse? {
         do {
             let r = try await GachaAPI.draw(count: count, brand: brand)
-            if let p = points {
-                points = GachaPointsResponse(balance: r.draw.balance, today: p.today, dailyCap: p.dailyCap,
-                                             firstDrawFree: false, cost: p.cost, rules: p.rules)
-            }
+            points?.balance = r.draw.balance
+            if brand == nil, count == points?.dailyFree?.count { points?.dailyFree?.available = false }
             merge(r.items)
+            picks += r.items.compactMap { i in
+                i.pickId.map { GachaPick(id: $0, brand: brand, kind: i.kind, itemId: i.id, title: i.title) }
+            }
             return r
         } catch GachaAPIError.notEnoughPoints(let balance, let cost) {
             errorMessage = gachaNotEnoughText(balance: UInt32(clamping: balance), price: UInt32(clamping: cost))
             await refresh()
             return nil
+        } catch GachaAPIError.allUR {
+            errorMessage = String(localized: L10n.Gacha.errorAllUr)
+            await refresh()
+            return nil
         } catch {
             errorMessage = String(localized: L10n.Gacha.errorDraw)
             return nil
+        }
+    }
+
+    /// 好きな SSR をもらう。もらえたら true。
+    func pick(_ pick: GachaPick, entry: GachaEntry) async -> Bool {
+        do {
+            let r = try await GachaAPI.pick(pick, kind: gachaKindId(kind: entry.kind), id: entry.id)
+            picks = r.picks
+            merge([r.item])
+            return true
+        } catch {
+            errorMessage = String(localized: L10n.Gacha.errorPick)
+            await refresh()
+            return false
         }
     }
 
@@ -86,13 +150,11 @@ final class GachaStore {
     /// 引いた分を手元の称号に足す (一覧を開き直さなくても数が合うように)。
     private func merge(_ items: [GachaDrawnItem]) {
         for item in items {
-            if let i = titles.firstIndex(where: { $0.kind == item.kind && $0.id == item.id && $0.rarity == item.rarity }) {
-                let o = titles[i]
-                titles[i] = GachaOwnedTitle(kind: o.kind, id: o.id, rarity: o.rarity, title: o.title,
-                                            brandId: o.brandId, color: o.color, count: item.count)
-            } else {
-                titles.insert(item.ownedTitle, at: 0)
-            }
+            // 同じものは 1 つだけ持つ。上がったら、前のレア度の分と入れ替える。
+            titles.removeAll { $0.kind == item.kind && $0.id == item.id }
+            titles.insert(item.ownedTitle, at: 0)
+            // 付けている称号は、上がったレア度に付いてくる。
+            if let w = worn, w.kind == item.kind, w.id == item.id { worn = item.ownedTitle }
         }
     }
 
@@ -101,5 +163,7 @@ final class GachaStore {
         titles = []
         worn = nil
         titlesLoaded = false
+        picks = []
+        pointsDay = nil
     }
 }

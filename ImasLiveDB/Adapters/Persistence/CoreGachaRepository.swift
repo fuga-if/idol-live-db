@@ -4,6 +4,18 @@ import Foundation
 struct CoreGachaRepository: GachaReading {
     let snapshot: CoreSnapshotManager
 
+    func tickets(titles: [GachaTitleInput], seed: UInt32) async throws -> [GachaTicket] {
+        try await snapshot.withStore { try $0.gachaTickets(titles: titles, seed: seed) }
+    }
+
+    func contents(brand: String?, kind: GachaItemKind, filter: GachaOwnedFilter, titles: [GachaTitleInput]) async throws -> [GachaEntry] {
+        try await snapshot.withStore { try $0.gachaContents(brand: brand, kind: kind, filter: filter, titles: titles) }
+    }
+
+    func pickSheet(brand: String?, titles: [GachaTitleInput]) async throws -> GachaPickSheet {
+        try await snapshot.withStore { try $0.gachaPickSheet(brand: brand, titles: titles) }
+    }
+
     func poolCount(brand: String?) async throws -> GachaPoolCount {
         try await snapshot.withStore { try $0.gachaPoolCount(brand: brand) }
     }

@@ -128,6 +128,12 @@ pub fn gacha_rarity_label(rarity: GachaRarity) -> String {
     rarity.label().into()
 }
 
+/// 種類の名前 (「曲」「アイドル」「ユニット」「公演」)。
+#[uniffi::export]
+pub fn gacha_kind_label(kind: g::GachaItemKind) -> String {
+    kind.label().into()
+}
+
 /// 札の英字の小見出し (`"event"` → `"LIVE"`)。
 #[uniffi::export]
 pub fn gacha_kind_tag(kind: String) -> String {

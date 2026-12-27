@@ -31,6 +31,7 @@ struct GachaShowView: View {
     @State private var previewSong: Song?
     @State private var music = MusicKitService.shared
     @State private var path: [Route] = []
+    @State private var showsPick = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Route: Hashable {
@@ -50,6 +51,7 @@ struct GachaShowView: View {
     }
 
     private var items: [GachaDrawnItem] { request.response.items }
+    private var hasPicks: Bool { items.contains { i in store.picks.contains { $0.id == i.pickId } } }
     private var isSingle: Bool { items.count == 1 }
     private var top: Int { Int(plan.topIndex) }
 
@@ -85,6 +87,7 @@ struct GachaShowView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        .sheet(isPresented: $showsPick) { GachaPickView() }
         .task { await prepare() }
         .onDisappear {
             timeline?.cancel()
@@ -224,6 +227,17 @@ struct GachaShowView: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            if !stage.isShort, let from = items[i].promotedFrom.flatMap({ gachaParseRarity(rarity: $0) }), let up = plan.cards[i].upMs {
+                TimelineView(.animation) { context in
+                    let u = ImasGachaBoard.ease((Double(elapsed(context.date)) - Double(up)) / 180)
+                    ImasGachaRankUp(from: from, to: plan.cards[i].rarity)
+                        .opacity(u)
+                        .scaleEffect(reduceMotion ? 1 : 1.25 - 0.25 * u)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, stage.y(140))
+                .allowsHitTesting(false)
+            }
             let m = model(i)
             tapArea("\(gachaRarityLabel(rarity: m.rarity)) \(m.title)") { tap() }
             header(isSingle ? String(localized: L10n.Gacha.title) : "\(i + 1) / \(items.count)", large: !isSingle, stage: stage)
@@ -363,6 +377,10 @@ struct GachaShowView: View {
         let buttons = store.drawButtons(brandSelected: brand != nil)
         let again = buttons.first { Int($0.count) == items.count }
         return VStack(spacing: DS.sp3) {
+            // UR がもう一度出た分。選ぶ前に閉じても、ガチャの画面から選べる。
+            if hasPicks {
+                QuizStagePrimaryButton(title: String(localized: L10n.Gacha.pickTitle)) { showsPick = true }
+            }
             HStack(spacing: DS.sp4) {
                 if isSingle, let again {
                     ImasGachaDrawButtons(buttons: [again], surface: .stage, again: true) { close($0) }
@@ -387,7 +405,9 @@ struct GachaShowView: View {
         return ImasGachaTicketModel(
             rarity: plan.cards[i].rarity, kindTag: gachaKindTag(kind: item.kind), title: item.title,
             detail: details["\(item.kind):\(item.id)"] ?? item.brand, color: item.color,
-            isNew: item.isNew, dupBadge: gachaDupBadge(count: UInt32(clamping: item.count)),
+            isNew: item.isNew,
+            dupBadge: gachaRepeatBadge(rarity: item.rarity, promotedFrom: item.promotedFrom, hasPick: item.pickId != nil,
+                                       count: UInt32(clamping: item.count)),
             art: arts[i] ?? fallbackArt(item))
     }
 

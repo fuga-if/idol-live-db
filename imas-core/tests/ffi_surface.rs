@@ -154,6 +154,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_gacha_draw_buttons,
     uniffi_imas_core_checksum_func_gacha_draw_note,
     uniffi_imas_core_checksum_func_gacha_kind_id,
+    uniffi_imas_core_checksum_func_gacha_kind_label,
     uniffi_imas_core_checksum_func_gacha_kind_tag,
     uniffi_imas_core_checksum_func_gacha_not_enough_text,
     uniffi_imas_core_checksum_func_gacha_parse_kind,

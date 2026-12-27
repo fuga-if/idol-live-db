@@ -5,6 +5,112 @@
   "kind": "ui",
   "namespace": "gacha",
   "strings": {
+    "contents.empty_missing": {
+      "en": "You have them all",
+      "ja": "全部あります",
+      "ko": "전부 있어요",
+      "note": "「まだ」に切り替えて 1 つも無いとき",
+      "zh-Hans": "已全部拥有"
+    },
+    "contents.empty_owned": {
+      "en": "None yet",
+      "ja": "まだありません",
+      "ko": "아직 없어요",
+      "note": "「ある」に切り替えて 1 つも無いとき",
+      "zh-Hans": "还没有"
+    },
+    "contents.filter_all": {
+      "en": "All",
+      "ja": "すべて",
+      "ko": "전체",
+      "note": "中身の一覧の切り替え",
+      "zh-Hans": "全部"
+    },
+    "contents.filter_missing": {
+      "en": "Not yet",
+      "ja": "まだ",
+      "ko": "아직",
+      "note": "中身の一覧の切り替え。持っていないものだけ",
+      "zh-Hans": "未有"
+    },
+    "contents.filter_owned": {
+      "en": "Owned",
+      "ja": "ある",
+      "ko": "있음",
+      "note": "中身の一覧の切り替え。持っているものだけ",
+      "zh-Hans": "已有"
+    },
+    "contents.missing.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "{title}, not yet",
+      "ja": "{title} まだ",
+      "ko": "{title} 아직 없음",
+      "note": "持っていない称号の読み上げ",
+      "zh-Hans": "{title} 未拥有"
+    },
+    "contents.owned.a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "rarity",
+          "type": "string"
+        }
+      ],
+      "en": "{title}, {rarity}",
+      "ja": "{title} {rarity}",
+      "ko": "{title} {rarity}",
+      "note": "持っている称号の読み上げ",
+      "zh-Hans": "{title} {rarity}"
+    },
+    "contents.rates": {
+      "en": "Odds",
+      "ja": "出る割合",
+      "ko": "확률",
+      "note": "中身の一覧から、値段と出る割合を開く",
+      "zh-Hans": "概率"
+    },
+    "contents.title": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Titles in {name}",
+      "ja": "{name}で出る称号",
+      "ko": "{name}에서 나오는 칭호",
+      "note": "中身の一覧の題。name は ALL やブランドの名前",
+      "zh-Hans": "{name}可抽到的称号"
+    },
+    "entry.draw": {
+      "en": "Draw",
+      "ja": "引く",
+      "ko": "뽑기",
+      "note": "開いたときの帯のボタン",
+      "zh-Hans": "去抽"
+    },
+    "entry.free": {
+      "en": "10 free draws every day!",
+      "ja": "毎日10連無料！",
+      "ko": "매일 10연차 무료!",
+      "note": "ガチャの入口 (Pデスク・横メニュー・開いたときの帯)",
+      "zh-Hans": "每天免费十连！"
+    },
+    "error.all_ur": {
+      "en": "Everything in this gacha is UR",
+      "ja": "このガチャは全部URになりました",
+      "ko": "이 가챠는 전부 UR이 됐어요",
+      "note": "中身が全部 UR になったガチャを引こうとしたとき",
+      "zh-Hans": "这个扭蛋已全部为UR"
+    },
     "error.draw": {
       "en": "Couldn't draw. Check your connection and try again",
       "ja": "引けませんでした。通信を確かめてもう一度どうぞ",
@@ -21,6 +127,13 @@
         "android"
       ],
       "zh-Hans": "未能抽取"
+    },
+    "error.pick": {
+      "en": "Couldn't get it. Check your connection and try again",
+      "ja": "もらえませんでした。通信を確かめてもう一度どうぞ",
+      "ko": "받지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요",
+      "note": "好きなSSRを選んで、通信に失敗したとき",
+      "zh-Hans": "未能获得。请检查网络后再试一次"
     },
     "error.title": {
       "en": "Something went wrong",
@@ -49,19 +162,65 @@
       ],
       "zh-Hans": "未能佩戴"
     },
+    "pick.again": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "You got {title} again",
+      "ja": "{title} がもう一度出た",
+      "ko": "{title}, 또 나왔어요",
+      "note": "もう一度出た UR の名前",
+      "zh-Hans": "再次抽到了 {title}"
+    },
+    "pick.get": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Get {title} as SSR",
+      "ja": "{title} をSSRでもらう",
+      "ko": "{title}, SSR로 받기",
+      "note": "選んだものをもらうボタン",
+      "zh-Hans": "以SSR获得 {title}"
+    },
+    "pick.get_ur": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Raise {title} to UR",
+      "ja": "{title} をURにする",
+      "ko": "{title}, UR로 올리기",
+      "note": "選んだものを UR にするボタン",
+      "zh-Hans": "将 {title} 升为UR"
+    },
+    "pick.title": {
+      "en": "Choose an SSR",
+      "ja": "好きなSSRを選ぶ",
+      "ko": "원하는 SSR 고르기",
+      "note": "URがもう一度出たときに、好きなものを SSR でもらう画面の題",
+      "zh-Hans": "选择喜欢的SSR"
+    },
+    "pick.title_ur": {
+      "en": "Choose an SSR to raise to UR",
+      "ja": "URにするSSRを選ぶ",
+      "ko": "UR로 올릴 SSR 고르기",
+      "note": "SSR より下が残っていないときの題",
+      "zh-Hans": "选择要升为UR的SSR"
+    },
     "points.title": {
       "en": "Ways to earn points",
       "ja": "ポイントがつくこと",
       "ko": "포인트 얻는 방법",
       "note": "称号ガチャ",
       "zh-Hans": "获得积分的方式"
-    },
-    "pool.all": {
-      "en": "All",
-      "ja": "すべて",
-      "ko": "전체",
-      "note": "ブランドを絞らない",
-      "zh-Hans": "全部"
     },
     "pool.brand": {
       "en": "Brand",
@@ -70,40 +229,12 @@
       "note": "見出し",
       "zh-Hans": "企划"
     },
-    "pool.count": {
-      "en": "Possible titles",
-      "ja": "当たる候補",
-      "ko": "나올 수 있는 칭호",
-      "note": "数の見出し",
-      "zh-Hans": "可抽到的候选"
-    },
-    "pool.counting": {
-      "en": "Counting…",
-      "ja": "数えています…",
-      "ko": "세는 중…",
-      "note": "称号ガチャ",
-      "zh-Hans": "正在统计…"
-    },
-    "pool.unit": {
-      "en": "items",
-      "ja": "件",
-      "ko": "개",
-      "note": "当たる候補の数に付く単位",
-      "zh-Hans": "项"
-    },
-    "rates.by_brand": {
-      "en": "Pick a brand",
-      "ja": "ブランドを選ぶ",
-      "ko": "브랜드 선택",
-      "note": "ブランドを絞って引くときの値段",
-      "zh-Hans": "选择企划"
-    },
     "rates.cost": {
-      "en": "Price per draw",
-      "ja": "1回の値段",
-      "ko": "1회 가격",
+      "en": "Price",
+      "ja": "値段",
+      "ko": "가격",
       "note": "称号ガチャ",
-      "zh-Hans": "每次价格"
+      "zh-Hans": "价格"
     },
     "rates.cost_value": {
       "args": [
@@ -116,18 +247,24 @@
           "type": "int"
         }
       ],
-      "en": "{one} pt · 10 draws {ten} pt",
-      "ja": "{one}pt　10回 {ten}pt",
-      "ko": "{one}pt · 10회 {ten}pt",
+      "en": "1 draw {one} pt · 10 draws {ten} pt",
+      "ja": "1回 {one}pt　10連 {ten}pt",
+      "ko": "1회 {one}pt　10연차 {ten}pt",
       "note": "1 回と 10 回の値段",
-      "zh-Hans": "{one}pt　10次 {ten}pt"
+      "zh-Hans": "1次 {one}pt　十连 {ten}pt"
     },
     "rates.kinds": {
-      "en": "What you can get",
-      "ja": "出るもの",
-      "ko": "나오는 칭호",
-      "note": "称号ガチャ",
-      "zh-Hans": "可抽到的内容"
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "What you can get in {name}",
+      "ja": "{name}で出るもの",
+      "ko": "{name}에서 나오는 것",
+      "note": "値段と出る割合の見出し。name は ALL やブランドの名前",
+      "zh-Hans": "{name}可抽到的内容"
     },
     "rates.rarity": {
       "en": "Rarity",
@@ -135,6 +272,13 @@
       "ko": "레어도",
       "note": "称号ガチャ",
       "zh-Hans": "稀有度"
+    },
+    "rates.repeat": {
+      "en": "If you get one again",
+      "ja": "もう一度出たら",
+      "ko": "또 나오면",
+      "note": "同じ称号がもう一度出たときの決まりの見出し",
+      "zh-Hans": "再次抽到时"
     },
     "rates.title": {
       "en": "Prices and odds",
@@ -174,6 +318,13 @@
       "ko": "잔여 {count}pt",
       "note": "残りの P ポイント (1 回引いたとき)",
       "zh-Hans": "剩余{count}pt"
+    },
+    "show.rank_up": {
+      "en": "Rank up",
+      "ja": "昇格",
+      "ko": "승격",
+      "note": "同じ称号がもう一度出て、レア度が上がったとき",
+      "zh-Hans": "晋升"
     },
     "show.see_titles": {
       "en": "View titles",
@@ -219,6 +370,61 @@
       "ko": "가챠를 뽑으려면 로그인해야 해요",
       "note": "称号ガチャ",
       "zh-Hans": "抽卡需要登录"
+    },
+    "ticket.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{name} gacha",
+      "ja": "{name}のガチャ",
+      "ko": "{name} 가챠",
+      "note": "券の読み上げ",
+      "zh-Hans": "{name}扭蛋"
+    },
+    "ticket.all_ur": {
+      "en": "All UR",
+      "ja": "全部UR",
+      "ko": "전부 UR",
+      "note": "中身が全部 UR になったガチャ",
+      "zh-Hans": "全部UR"
+    },
+    "ticket.complete": {
+      "en": "Complete",
+      "ja": "コンプリート",
+      "ko": "컴플리트",
+      "note": "そのガチャの称号を全部集めたときの判子の文字",
+      "zh-Hans": "已集齐"
+    },
+    "ticket.contents": {
+      "en": "See the titles",
+      "ja": "出る称号を見る",
+      "ko": "나오는 칭호 보기",
+      "note": "券の下の行。押すと中身の一覧",
+      "zh-Hans": "查看可抽到的称号"
+    },
+    "ticket.left": {
+      "en": "Left",
+      "ja": "あと",
+      "ko": "남은 수",
+      "note": "残りの数の前に付く",
+      "zh-Hans": "还差"
+    },
+    "ticket.to_all_ur": {
+      "en": "Left to all UR",
+      "ja": "全部URまであと",
+      "ko": "전부 UR까지",
+      "note": "全部集めたあと、全部を UR にするまでの残り。後ろに数が付く",
+      "zh-Hans": "全部UR还差"
+    },
+    "ticket.to_complete": {
+      "en": "To complete",
+      "ja": "コンプリートまで",
+      "ko": "컴플리트까지",
+      "note": "券の見出し。下に残りの数が大きく出る",
+      "zh-Hans": "距离集齐"
     },
     "title": {
       "en": "Title gacha",

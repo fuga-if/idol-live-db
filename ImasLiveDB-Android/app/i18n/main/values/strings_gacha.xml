@@ -1,36 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/gacha.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- gacha.contents.empty_missing: 「まだ」に切り替えて 1 つも無いとき -->
+    <string name="gacha_contents_empty_missing">全部あります</string>
+    <!-- gacha.contents.empty_owned: 「ある」に切り替えて 1 つも無いとき -->
+    <string name="gacha_contents_empty_owned">まだありません</string>
+    <!-- gacha.contents.filter_all: 中身の一覧の切り替え -->
+    <string name="gacha_contents_filter_all">すべて</string>
+    <!-- gacha.contents.filter_missing: 中身の一覧の切り替え。持っていないものだけ -->
+    <string name="gacha_contents_filter_missing">まだ</string>
+    <!-- gacha.contents.filter_owned: 中身の一覧の切り替え。持っているものだけ -->
+    <string name="gacha_contents_filter_owned">ある</string>
+    <!-- gacha.contents.missing.a11y: 持っていない称号の読み上げ -->
+    <string name="gacha_contents_missing_a11y">%1$s まだ</string>
+    <!-- gacha.contents.owned.a11y: 持っている称号の読み上げ -->
+    <string name="gacha_contents_owned_a11y">%1$s %2$s</string>
+    <!-- gacha.contents.rates: 中身の一覧から、値段と出る割合を開く -->
+    <string name="gacha_contents_rates">出る割合</string>
+    <!-- gacha.contents.title: 中身の一覧の題。name は ALL やブランドの名前 -->
+    <string name="gacha_contents_title">%1$sで出る称号</string>
+    <!-- gacha.entry.draw: 開いたときの帯のボタン -->
+    <string name="gacha_entry_draw">引く</string>
+    <!-- gacha.entry.free: ガチャの入口 (Pデスク・横メニュー・開いたときの帯) -->
+    <string name="gacha_entry_free">毎日10連無料！</string>
+    <!-- gacha.error.all_ur: 中身が全部 UR になったガチャを引こうとしたとき -->
+    <string name="gacha_error_all_ur">このガチャは全部URになりました</string>
     <!-- gacha.error.draw: 称号ガチャ -->
     <string name="gacha_error_draw">引けませんでした。通信を確かめてもう一度どうぞ</string>
     <!-- gacha.error.draw_title: ガチャを引けなかったときの見出し -->
     <string name="gacha_error_draw_title">引けませんでした</string>
+    <!-- gacha.error.pick: 好きなSSRを選んで、通信に失敗したとき -->
+    <string name="gacha_error_pick">もらえませんでした。通信を確かめてもう一度どうぞ</string>
     <!-- gacha.error.wear: 称号ガチャ -->
     <string name="gacha_error_wear">名刺に付けられませんでした</string>
     <!-- gacha.error.wear_title: 称号を名刺に付けられなかったときの見出し -->
     <string name="gacha_error_wear_title">付けられませんでした</string>
+    <!-- gacha.pick.again: もう一度出た UR の名前 -->
+    <string name="gacha_pick_again">%1$s がもう一度出た</string>
+    <!-- gacha.pick.get: 選んだものをもらうボタン -->
+    <string name="gacha_pick_get">%1$s をSSRでもらう</string>
+    <!-- gacha.pick.get_ur: 選んだものを UR にするボタン -->
+    <string name="gacha_pick_get_ur">%1$s をURにする</string>
+    <!-- gacha.pick.title: URがもう一度出たときに、好きなものを SSR でもらう画面の題 -->
+    <string name="gacha_pick_title">好きなSSRを選ぶ</string>
+    <!-- gacha.pick.title_ur: SSR より下が残っていないときの題 -->
+    <string name="gacha_pick_title_ur">URにするSSRを選ぶ</string>
     <!-- gacha.points.title: 称号ガチャ -->
     <string name="gacha_points_title">ポイントがつくこと</string>
-    <!-- gacha.pool.all: ブランドを絞らない -->
-    <string name="gacha_pool_all">すべて</string>
     <!-- gacha.pool.brand: 見出し -->
     <string name="gacha_pool_brand">ブランド</string>
-    <!-- gacha.pool.count: 数の見出し -->
-    <string name="gacha_pool_count">当たる候補</string>
-    <!-- gacha.pool.counting: 称号ガチャ -->
-    <string name="gacha_pool_counting">数えています…</string>
-    <!-- gacha.pool.unit: 当たる候補の数に付く単位 -->
-    <string name="gacha_pool_unit">件</string>
-    <!-- gacha.rates.by_brand: ブランドを絞って引くときの値段 -->
-    <string name="gacha_rates_by_brand">ブランドを選ぶ</string>
     <!-- gacha.rates.cost: 称号ガチャ -->
-    <string name="gacha_rates_cost">1回の値段</string>
+    <string name="gacha_rates_cost">値段</string>
     <!-- gacha.rates.cost_value: 1 回と 10 回の値段 -->
-    <string name="gacha_rates_cost_value">%1$dpt\u300010回 %2$dpt</string>
-    <!-- gacha.rates.kinds: 称号ガチャ -->
-    <string name="gacha_rates_kinds">出るもの</string>
+    <string name="gacha_rates_cost_value">1回 %1$dpt\u300010連 %2$dpt</string>
+    <!-- gacha.rates.kinds: 値段と出る割合の見出し。name は ALL やブランドの名前 -->
+    <string name="gacha_rates_kinds">%1$sで出るもの</string>
     <!-- gacha.rates.rarity: 称号ガチャ -->
     <string name="gacha_rates_rarity">レア度</string>
+    <!-- gacha.rates.repeat: 同じ称号がもう一度出たときの決まりの見出し -->
+    <string name="gacha_rates_repeat">もう一度出たら</string>
     <!-- gacha.rates.title: 称号ガチャ -->
     <string name="gacha_rates_title">値段と出る割合</string>
     <!-- gacha.show.balance_many: 残りの P ポイント (10 回引いたとき) -->
@@ -41,6 +69,8 @@
     <plurals name="gacha_show_balance_one">
         <item quantity="other">残り %1$,dpt</item>
     </plurals>
+    <!-- gacha.show.rank_up: 同じ称号がもう一度出て、レア度が上がったとき -->
+    <string name="gacha_show_rank_up">昇格</string>
     <!-- gacha.show.see_titles: 称号ガチャ -->
     <string name="gacha_show_see_titles">称号を見る</string>
     <!-- gacha.show.skip: 演出を飛ばすボタン -->
@@ -53,6 +83,20 @@
     <string name="gacha_show_worn">名刺に付けました</string>
     <!-- gacha.sign_in: 称号ガチャ -->
     <string name="gacha_sign_in">ガチャを引くにはログインが必要です</string>
+    <!-- gacha.ticket.a11y: 券の読み上げ -->
+    <string name="gacha_ticket_a11y">%1$sのガチャ</string>
+    <!-- gacha.ticket.all_ur: 中身が全部 UR になったガチャ -->
+    <string name="gacha_ticket_all_ur">全部UR</string>
+    <!-- gacha.ticket.complete: そのガチャの称号を全部集めたときの判子の文字 -->
+    <string name="gacha_ticket_complete">コンプリート</string>
+    <!-- gacha.ticket.contents: 券の下の行。押すと中身の一覧 -->
+    <string name="gacha_ticket_contents">出る称号を見る</string>
+    <!-- gacha.ticket.left: 残りの数の前に付く -->
+    <string name="gacha_ticket_left">あと</string>
+    <!-- gacha.ticket.to_all_ur: 全部集めたあと、全部を UR にするまでの残り。後ろに数が付く -->
+    <string name="gacha_ticket_to_all_ur">全部URまであと</string>
+    <!-- gacha.ticket.to_complete: 券の見出し。下に残りの数が大きく出る -->
+    <string name="gacha_ticket_to_complete">コンプリートまで</string>
     <!-- gacha.title: 機能名。ポイントで引いて称号を集める -->
     <string name="gacha_title">称号ガチャ</string>
     <!-- gacha.titles.cancel: 何もせず閉じる -->
