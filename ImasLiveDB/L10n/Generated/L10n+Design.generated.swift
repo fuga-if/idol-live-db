@@ -328,25 +328,9 @@ extension L10n {
         static var gachaAgain: LocalizedStringResource {
             LocalizedStringResource("design.gacha.again", defaultValue: "もう1回", table: "Design", bundle: L10n.bundle)
         }
-        /// もう{count}回 — ガチャをもう 10 回引くボタン — 引数: count (count)
+        /// もう{count}連 — ガチャをもう 10 連引くボタン — 引数: count (count)
         static func gachaAgainCount(count: Int) -> LocalizedStringResource {
-            LocalizedStringResource("design.gacha.again_count", defaultValue: "もう\(count)回", table: "Design", bundle: L10n.bundle)
-        }
-        /// 持っている — ガチャのポイントの残り。下に「120pt」
-        static var gachaBalance: LocalizedStringResource {
-            LocalizedStringResource("design.gacha.balance", defaultValue: "持っている", table: "Design", bundle: L10n.bundle)
-        }
-        /// {number}枚目をめくる — 共通の部品 — 引数: number (int)
-        static func gachaFlipA11y(number: Int) -> LocalizedStringResource {
-            LocalizedStringResource("design.gacha.flip.a11y", defaultValue: "\(String(number))枚目をめくる", table: "Design", bundle: L10n.bundle)
-        }
-        /// 称号 — ガチャで当てた称号の数
-        static var gachaTitles: LocalizedStringResource {
-            LocalizedStringResource("design.gacha.titles", defaultValue: "称号", table: "Design", bundle: L10n.bundle)
-        }
-        /// 今日 — 今日もらったポイント。下に「20/50」
-        static var gachaToday: LocalizedStringResource {
-            LocalizedStringResource("design.gacha.today", defaultValue: "今日", table: "Design", bundle: L10n.bundle)
+            LocalizedStringResource("design.gacha.again_count", defaultValue: "もう\(count)連", table: "Design", bundle: L10n.bundle)
         }
         /// 名刺に付ける — 称号を名刺に付けるボタン
         static var gachaWear: LocalizedStringResource {

@@ -2,12 +2,18 @@ import Foundation
 
 /// 称号ガチャの手元のマスタの読み取りポート (driven port)。
 ///
-/// 当たる候補の数・結果の札の 2 行目は imas-core の `domain/gacha.rs` が決める。
+/// 中身・コンプリートまでの残り・結果の札の 2 行目は imas-core の `domain/gacha.rs`・`gacha_collection.rs` が決める。
 /// 実装は `Adapters/Persistence/CoreGachaRepository`。
 ///
 /// ⚠️ Domain 規約: このファイルは `SwiftUI` / `GRDB` / `CloudKit` を import しない。
 protocol GachaReading: Sendable {
-    /// 当たる候補の数。`brand` nil は「すべて」。
+    /// 横に並ぶ券 (ALL → 各ブランド)。`seed` は絵を選ぶ種 (日付)。
+    func tickets(titles: [GachaTitleInput], seed: UInt32) async throws -> [GachaTicket]
+    /// 出る称号 (1 種類ぶん)。`brand` nil は ALL。
+    func contents(brand: String?, kind: GachaItemKind, filter: GachaOwnedFilter, titles: [GachaTitleInput]) async throws -> [GachaEntry]
+    /// 「好きなSSRを選ぶ」の候補。`brand` は引いたガチャ。
+    func pickSheet(brand: String?, titles: [GachaTitleInput]) async throws -> GachaPickSheet
+    /// 当たる候補の数。`brand` nil は ALL。
     func poolCount(brand: String?) async throws -> GachaPoolCount
     /// 結果の札の 2 行目 (「ミリオン・出演 115公演」)。
     func itemDetail(kind: String, id: String) async throws -> String?

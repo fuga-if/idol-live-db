@@ -1,21 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/gacha.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources>
+    <string name="gacha_contents_empty_missing">전부 있어요</string>
+    <string name="gacha_contents_empty_owned">아직 없어요</string>
+    <string name="gacha_contents_filter_all">전체</string>
+    <string name="gacha_contents_filter_missing">아직</string>
+    <string name="gacha_contents_filter_owned">있음</string>
+    <string name="gacha_contents_missing_a11y">%1$s 아직 없음</string>
+    <string name="gacha_contents_owned_a11y">%1$s %2$s</string>
+    <string name="gacha_contents_rates">확률</string>
+    <string name="gacha_contents_title">%1$s에서 나오는 칭호</string>
+    <string name="gacha_entry_draw">뽑기</string>
+    <string name="gacha_entry_free">매일 10연차 무료!</string>
+    <string name="gacha_error_all_ur">이 가챠는 전부 UR이 됐어요</string>
     <string name="gacha_error_draw">뽑지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요</string>
-    <string name="gacha_error_draw_title">뽑지 못했어요</string>
+    <string name="gacha_error_pick">받지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요</string>
+    <string name="gacha_error_title">문제가 생겼어요</string>
     <string name="gacha_error_wear">명함에 달지 못했어요</string>
     <string name="gacha_error_wear_title">달지 못했어요</string>
+    <string name="gacha_pick_again">%1$s, 또 나왔어요</string>
+    <string name="gacha_pick_get">%1$s, SSR로 받기</string>
+    <string name="gacha_pick_get_ur">%1$s, UR로 올리기</string>
+    <string name="gacha_pick_title">원하는 SSR 고르기</string>
+    <string name="gacha_pick_title_ur">UR로 올릴 SSR 고르기</string>
     <string name="gacha_points_title">포인트 얻는 방법</string>
-    <string name="gacha_pool_all">전체</string>
     <string name="gacha_pool_brand">브랜드</string>
-    <string name="gacha_pool_count">나올 수 있는 칭호</string>
-    <string name="gacha_pool_counting">세는 중…</string>
-    <string name="gacha_pool_unit">개</string>
-    <string name="gacha_rates_by_brand">브랜드 선택</string>
-    <string name="gacha_rates_cost">1회 가격</string>
-    <string name="gacha_rates_cost_value">%1$dpt · 10회 %2$dpt</string>
-    <string name="gacha_rates_kinds">나오는 칭호</string>
+    <string name="gacha_rates_cost">가격</string>
+    <string name="gacha_rates_cost_value">1회 %1$dpt\u300010연차 %2$dpt</string>
+    <string name="gacha_rates_kinds">%1$s에서 나오는 것</string>
     <string name="gacha_rates_rarity">레어도</string>
+    <string name="gacha_rates_repeat">또 나오면</string>
     <string name="gacha_rates_title">가격과 확률</string>
     <plurals name="gacha_show_balance_many">
         <item quantity="other">%1$,dpt 남음</item>
@@ -23,16 +37,20 @@
     <plurals name="gacha_show_balance_one">
         <item quantity="other">잔여 %1$,dpt</item>
     </plurals>
-    <string name="gacha_show_flip">열기</string>
-    <plurals name="gacha_show_flip_count">
-        <item quantity="other">%1$,d장 열기</item>
-    </plurals>
+    <string name="gacha_show_rank_up">승격</string>
     <string name="gacha_show_see_titles">칭호 보기</string>
     <string name="gacha_show_skip">건너뛰기</string>
     <string name="gacha_show_start_a11y">개막하기</string>
     <string name="gacha_show_tap_to_start">탭해서 개막</string>
     <string name="gacha_show_worn">명함에 달았어요</string>
     <string name="gacha_sign_in">가챠를 뽑으려면 로그인해야 해요</string>
+    <string name="gacha_ticket_a11y">%1$s 가챠</string>
+    <string name="gacha_ticket_all_ur">전부 UR</string>
+    <string name="gacha_ticket_complete">컴플리트</string>
+    <string name="gacha_ticket_contents">나오는 칭호 보기</string>
+    <string name="gacha_ticket_left">남은 수</string>
+    <string name="gacha_ticket_to_all_ur">전부 UR까지</string>
+    <string name="gacha_ticket_to_complete">컴플리트까지</string>
     <string name="gacha_title">칭호 가챠</string>
     <string name="gacha_titles_cancel">취소</string>
     <string name="gacha_titles_collected">모은 칭호</string>

@@ -592,6 +592,8 @@ struct ImasNavRow: View {
     var seed: String? = nil
     var brand: String? = nil
     var value: String? = nil
+    /// 値の色。目を引きたいとき (今日の無料など) だけ替える。
+    var valueColor: Color = DS.ink2
     /// 押してから外へ飛ぶまでの待ち。矢印をくるくるに替える。
     var isLoading: Bool = false
     /// 矢印を描くか。`NavigationLink` の中など、OS 側が既に矢印を出す場所では `false` にする
@@ -610,7 +612,7 @@ struct ImasNavRow: View {
             trailing: .custom(AnyView(
                 HStack(spacing: DS.Space.gap) {
                     if let value {
-                        Text(value).imasText(.value, color: DS.ink2).lineLimit(1)
+                        Text(value).imasText(.value, color: valueColor).lineLimit(1)
                     }
                     if isLoading {
                         ProgressView().controlSize(.small)

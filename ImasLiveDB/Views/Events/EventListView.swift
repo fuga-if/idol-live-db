@@ -332,10 +332,12 @@ struct EventListView: View {
                                 .listRowSeparator(.hidden)
 
                         case .row(let ew):
-                            NavigationLink(value: ew.event) {
+                            Group {
                                 // 「ライブ一覧をバナーで並べる」が入っていて、バナーを取り込んであるライブだけ
                                 // カードにする。バナーの無いライブはいつもの半券の行のまま。
                                 if bannerCards, let banner = EventBannerService.shared.bannerURL(for: ew.event.id) {
+                                    // カードを NavigationLink の中に置くと、List が外側に「>」を足して幅を取る。
+                                    // 見えないリンクを裏に敷くと、押す・払う動きは行のまま「>」だけ出ない。
                                     ImasEventBannerCard(
                                         event: ew.event,
                                         banner: banner,
@@ -343,16 +345,24 @@ struct EventListView: View {
                                         subtitle: ew.dateRange,
                                         rainbow: !ew.event.jointBrandIdList.isEmpty
                                     )
+                                    .accessibilityAddTraits(.isButton)
+                                    .background { NavigationLink(value: ew.event) { EmptyView() }.opacity(0) }
                                 } else {
-                                    ImasEventRow(
-                                        event: ew.event,
-                                        date: ew.firstDate,
-                                        subtitle: ew.dateRange,
-                                        rainbow: !ew.event.jointBrandIdList.isEmpty
-                                    )
+                                    NavigationLink(value: ew.event) {
+                                        ImasEventRow(
+                                            event: ew.event,
+                                            date: ew.firstDate,
+                                            subtitle: ew.dateRange,
+                                            rainbow: !ew.event.jointBrandIdList.isEmpty
+                                        )
+                                    }
                                 }
                             }
                             .buttonStyle(.plain)
+                            // 行の設定は、札やカードの中に書いてもここまで届かないので、行に付ける。
+                            .listRowInsets(EdgeInsets(top: 5, leading: DS.Space.screen, bottom: 5, trailing: DS.Space.screen))
+                            .listRowBackground(DS.bg)
+                            .listRowSeparator(.hidden)
                             // イベントは公演 (show) を複数束ねることがあり、参加は show 単位でしか
                             // 保存できない。ここで「1 公演なら直接登録」等の判定を新設すると
                             // 出し分け規則の二重管理になるので、公演ごとの参加管理は既存の

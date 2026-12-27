@@ -25,7 +25,7 @@ final class SideMenuState {
 
 /// 横メニューから開く画面。
 enum SideMenuDestination: String, Identifiable {
-    case me, settings, oshi, notes, producerCard, help, login
+    case me, settings, oshi, notes, producerCard, gacha, help, login
     case polls, play, records, research
     var id: String { rawValue }
 }
@@ -35,6 +35,7 @@ struct SideMenuView: View {
     @State private var state = SideMenuState.shared
     @State private var showLogoutConfirm = false
     @State private var records = MyRecordsModel.shared
+    @State private var gacha = GachaStore.shared
     private var auth: AuthService { AuthService.shared }
 
     var body: some View {
@@ -55,6 +56,7 @@ struct SideMenuView: View {
                 VStack(spacing: 0) {
                     item(String(localized: L10n.Mypage.oshiTitle), "heart", .oshi, count: records.pickCount)
                     item(String(localized: L10n.Mypage.menuCard), "person.text.rectangle", .producerCard)
+                    gachaItem
                     ImasRowDivider(inset: DS.Space.rowH)
                     // お題とブログは 1 行で直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
                     item(String(localized: L10n.Mypage.menuPolls), "chart.bar.doc.horizontal", .polls)
@@ -82,11 +84,28 @@ struct SideMenuView: View {
             }
             .padding(.vertical, DS.Space.gap)
         }
-        .task(id: state.isOpen) { if state.isOpen { await records.loadLocal() } }
+        .task(id: state.isOpen) { if state.isOpen { await records.loadLocal(); await gacha.refreshEntry() } }
         .imasConfirmDestructive(String(localized: L10n.Mypage.accountLogoutConfirm), isPresented: $showLogoutConfirm, actionTitle: String(localized: L10n.Mypage.accountLogout)) {
             AppAnalytics.tap("side_menu.logout")
             auth.signOut()
         }
+    }
+
+    /// 称号ガチャ。今日の無料が残っていれば右にそう書き、使った後は持っている pt。
+    private var gachaItem: some View {
+        Button {
+            AppAnalytics.tap("side_menu.gacha")
+            state.go(.gacha)
+        } label: {
+            if gacha.dailyFree {
+                ImasNavRow(title: String(localized: L10n.Gacha.title), systemImage: "ticket",
+                           value: String(localized: L10n.Gacha.entryFree), valueColor: DS.stamp, showsChevron: false)
+            } else {
+                ImasNavRow(title: String(localized: L10n.Gacha.title), systemImage: "ticket",
+                           value: gacha.points.map { "\($0.balance)pt" }, showsChevron: false)
+            }
+        }
+        .buttonStyle(.imasRow)
     }
 
     /// 行。右に数を薄く添える (0 なら出さない)。
@@ -118,6 +137,7 @@ struct SideMenuDestinationScreen: View {
         // ログイン中は自分のブログから、未ログインはみんなのブログから。
         case .notes: wrapped { NotesView(initialTab: AuthService.shared.isSignedIn ? 1 : 0) }
         case .producerCard: wrapped { MyProducerCardView() }
+        case .gacha: NavigationStack { GachaView(onClose: { dismiss() }) }
         case .oshi: MyOshiView()
         case .polls: PollsHubView()
         case .play: PlayHubView()

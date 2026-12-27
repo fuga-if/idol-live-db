@@ -229,7 +229,9 @@ class AppModule private constructor(context: Context) {
     val communityApi: CommunityApi by lazy { CommunityApi(workerHttpClient) }
     /** 称号ガチャのポイント・称号 (ガチャ画面と P名刺で共有)。 */
     val gachaRepository: com.fugaif.imaslivedb.data.gacha.GachaRepository by lazy {
-        com.fugaif.imaslivedb.data.gacha.GachaRepository(workerHttpClient)
+        com.fugaif.imaslivedb.data.gacha.GachaRepository(
+            workerHttpClient, appContext.getSharedPreferences("gacha", Context.MODE_PRIVATE)
+        )
     }
     val deskApi: com.fugaif.imaslivedb.data.community.DeskApi by lazy { com.fugaif.imaslivedb.data.community.DeskApi(workerHttpClient) }
     /** ノート (ブログ) の読み書き。 */

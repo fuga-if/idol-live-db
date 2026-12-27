@@ -936,30 +936,10 @@
         "one": "Draw {count} more",
         "other": "Draw {count} more"
       },
-      "ja": "もう{count}回",
-      "ko": "{count}번 더",
-      "note": "ガチャをもう 10 回引くボタン",
-      "zh-Hans": "再抽{count}次"
-    },
-    "gacha.balance": {
-      "en": "Balance",
-      "ja": "持っている",
-      "ko": "보유",
-      "note": "ガチャのポイントの残り。下に「120pt」",
-      "zh-Hans": "持有"
-    },
-    "gacha.flip.a11y": {
-      "args": [
-        {
-          "name": "number",
-          "type": "int"
-        }
-      ],
-      "en": "Flip card {number}",
-      "ja": "{number}枚目をめくる",
-      "ko": "{number}번째 카드 뒤집기",
-      "note": "共通の部品",
-      "zh-Hans": "翻开第{number}张"
+      "ja": "もう{count}連",
+      "ko": "{count}연차 더",
+      "note": "ガチャをもう 10 連引くボタン",
+      "zh-Hans": "再抽{count}连"
     },
     "gacha.row.a11y": {
       "args": [
@@ -980,20 +960,6 @@
         "android"
       ],
       "zh-Hans": "{title} {rarity}"
-    },
-    "gacha.titles": {
-      "en": "Titles",
-      "ja": "称号",
-      "ko": "칭호",
-      "note": "ガチャで当てた称号の数",
-      "zh-Hans": "称号"
-    },
-    "gacha.today": {
-      "en": "Today",
-      "ja": "今日",
-      "ko": "오늘",
-      "note": "今日もらったポイント。下に「20/50」",
-      "zh-Hans": "今天"
     },
     "gacha.wear": {
       "en": "Put on card",
