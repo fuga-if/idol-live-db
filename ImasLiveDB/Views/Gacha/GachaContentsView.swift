@@ -84,7 +84,7 @@ struct GachaEntryGrid: View {
     var onSelect: ((GachaEntry) -> Void)? = nil
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: kind == .idol ? 72 : 100), spacing: DS.sp4, alignment: .top)], spacing: DS.sp5) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: ImasGachaGridSize.minimum(isIdol: kind == .idol)), spacing: DS.sp4, alignment: .top)], spacing: DS.sp5) {
             ForEach(entries, id: \.id) { e in
                 let cell = ImasGachaEntryCell(kind: e.kind, title: e.title, rarity: e.rarity, art: arts.art(e), isSelected: e.id == selectedId)
                 if let onSelect {
