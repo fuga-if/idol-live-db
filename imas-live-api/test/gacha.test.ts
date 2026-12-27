@@ -106,6 +106,21 @@ describe("レア度と演出の決め方", () => {
     expect(rollRarities(1, () => 0)).toEqual(["N"]);
   });
 
+  it("確定の 1 枚は SR 95%・SSR 4.5%・UR 0.5%", () => {
+    const last = (x: number) => rollRarities(10, seq(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, x))[9];
+    expect(last(0)).toBe("SR");
+    expect(last(0.9499)).toBe("SR");
+    expect(last(0.9501)).toBe("SSR");
+    expect(last(0.9949)).toBe("SSR");
+    expect(last(0.9951)).toBe("UR");
+    expect(last(0.9999)).toBe("UR");
+  });
+
+  it("SR 以上が出ている 10 回は引き直さない", () => {
+    const r = rollRarities(10, seq(0.8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9999));
+    expect(r).toEqual(["SR", ...Array(9).fill("N")]);
+  });
+
   it("演出は結果より上の色を出さず、3 回目はいちばん上の色", () => {
     for (const top of ["N", "R", "SR", "SSR", "UR"] as Rarity[]) {
       for (const x of [0, 0.3, 0.6, 0.99]) {

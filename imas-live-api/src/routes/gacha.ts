@@ -117,14 +117,14 @@ export function rollRarity(rand: Rand): Rarity {
   return "N";
 }
 
-/** SR 以上だけで 1 枚決める (10 回引くときの保証)。割合は SR:SSR:UR = 150:45:5。 */
+/**
+ * 10 回引いて SR 以上が 1 枚も無かったときの、確定の 1 枚。
+ * SSR と UR はふつうの 1 回と同じ割合 (4.5%・0.5%) で、残り (95%) は SR。
+ */
 function rollSrOrBetter(rand: Rand): Rarity {
-  const upper = (["SR", "SSR", "UR"] as const).map((r) => [r, RARITY_PER_MILLE[r]] as const);
-  let x = rand() * upper.reduce((s, [, w]) => s + w, 0);
-  for (const [r, w] of upper) {
-    x -= w;
-    if (x < 0) return r;
-  }
+  const x = rand() * 1000;
+  if (x >= 1000 - RARITY_PER_MILLE.UR) return "UR";
+  if (x >= 1000 - RARITY_PER_MILLE.UR - RARITY_PER_MILLE.SSR) return "SSR";
   return "SR";
 }
 
