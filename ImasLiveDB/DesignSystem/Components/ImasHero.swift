@@ -240,7 +240,9 @@ struct ImasTabs<Selection: Hashable>: View {
     @Environment(\.imasTheme) private var envTheme
     @Environment(\.colorScheme) private var scheme
     @Environment(\.displayScale) private var displayScale
-    @Namespace private var namespace
+    /// 下線の動き。収まる並びと流す並びで分ける (同じ名前の下線が 2 つにならないように)。
+    @Namespace private var fitting
+    @Namespace private var scrolling
 
     private let seed: String?
     private let brand: String?
@@ -255,40 +257,48 @@ struct ImasTabs<Selection: Hashable>: View {
     }
 
     var body: some View {
-        let t = ImasChipColors.theme(seed: seed, brand: brand, color: nil, env: envTheme, scheme: scheme)
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 22) {
-                ForEach(options, id: \.self) { option in
-                    let on = option == selection
-                    Button {
-                        withAnimation(.imasStandard) { selection = option }
-                    } label: {
-                        Text(label(option))
-                            .font(.imasHeading(16, weight: .heavy))
-                            .foregroundStyle(on ? DS.ink : DS.ink3)
-                            .lineLimit(1)
-                            .padding(.vertical, 12)
-                            .overlay(alignment: .bottom) {
-                                if on {
-                                    Capsule()
-                                        .fill(t.penlight)
-                                        .frame(height: 3)
-                                        .matchedGeometryEffect(id: "underline", in: namespace)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }
+        // 幅に収まるときはスクロールに入れない。ナビバーのすぐ下に置いた横スクロールは、OS の版によって
+        // 中の文字が描かれず空白になる (Pデスク、iOS シミュレータ、2026-12-28)。収まらないときだけ流す。
+        ViewThatFits(in: .horizontal) {
+            row(underline: fitting)
+            ScrollView(.horizontal, showsIndicators: false) { row(underline: scrolling) }
+                .scrollClipDisabled()
+                .imasNoScrollEdgeEffect()
         }
-        .scrollClipDisabled()
-        .imasNoScrollEdgeEffect()
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .bottom) {
             Rectangle().fill(DS.sep).frame(height: 1 / displayScale)
         }
         .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private func row(underline: Namespace.ID) -> some View {
+        let t = ImasChipColors.theme(seed: seed, brand: brand, color: nil, env: envTheme, scheme: scheme)
+        return HStack(spacing: 22) {
+            ForEach(options, id: \.self) { option in
+                let on = option == selection
+                Button {
+                    withAnimation(.imasStandard) { selection = option }
+                } label: {
+                    Text(label(option))
+                        .font(.imasHeading(16, weight: .heavy))
+                        .foregroundStyle(on ? DS.ink : DS.ink3)
+                        .lineLimit(1)
+                        .padding(.vertical, 12)
+                        .overlay(alignment: .bottom) {
+                            if on {
+                                Capsule()
+                                    .fill(t.penlight)
+                                    .frame(height: 3)
+                                    .matchedGeometryEffect(id: "underline", in: underline)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
     }
 }
 
