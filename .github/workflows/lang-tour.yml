@@ -214,6 +214,7 @@ jobs:
           shoot shows-12 12 0 shows 0 "$JA"
           shoot travel-24 24 0 travel 0 "$JA"
           shoot collected-ko 12 0 collected 0 "-AppleLanguages (ko) -AppleLocale ko_KR"
+          shoot detail-24 24 0 share 1 "$JA"
       - name: Print shots
         run: |
           show() { # 元 名前 長辺
