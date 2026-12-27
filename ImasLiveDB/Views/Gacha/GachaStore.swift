@@ -183,8 +183,7 @@ final class GachaStore {
                 for (i, e) in all.enumerated() where brand != nil || i % 4 == 1 {
                     guard seen.insert("\(gachaKindId(kind: kind)):\(e.id)").inserted else { continue }
                     owned.append(GachaOwnedTitle(kind: gachaKindId(kind: kind), id: e.id, rarity: rarities[owned.count % 10], title: e.title,
-                                                 brandId: e.brandId, color: e.color, count: 1 + owned.count % 3,
-                                                 firstDrawnAt: Date(timeIntervalSinceNow: Double(-7200 * owned.count)).ISO8601Format()))
+                                                 brandId: e.brandId, color: e.color, count: 1 + owned.count % 3))
                 }
             }
         }
