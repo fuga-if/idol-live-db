@@ -98,13 +98,12 @@ final class GachaTitlesUITests: XCTestCase {
         shot("03 filters back")
         XCTAssertNotNil(hit("全ブランド"), "上へ戻してもブランドの札が出ない")
 
-        tap("N へ", prefix: false)
-        shot("04 jump N")
-        let first = cells().sorted { ($0.1.minY, $0.1.minX) < ($1.1.minY, $1.1.minX) }
-        XCTAssertTrue(first.first?.0.hasSuffix(" N") ?? false, "N へ飛ばない: \(first.prefix(3).map(\.0))")
-        tap("UR へ", prefix: false)
-        shot("05 jump UR")
-        XCTAssertTrue(cells().contains { $0.0.hasSuffix(" UR") }, "UR へ戻らない: \(cells().prefix(3).map(\.0))")
+        for r in ["N", "SSR", "R", "UR", "SR", "N", "UR"] {
+            tap("\(r) へ", prefix: false)
+            shot("04 jump \(r)")
+            let first = cells().sorted { ($0.1.minY, $0.1.minX) < ($1.1.minY, $1.1.minX) }
+            XCTAssertTrue(first.first?.0.hasSuffix(" \(r)") ?? false, "\(r) へ飛ばない: \(first.prefix(3).map(\.0))")
+        }
 
         tap("アイドル")
         shot("06 idols", wait: 3)
@@ -152,6 +151,9 @@ final class GachaTitlesUITests: XCTestCase {
             let all = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", l)).allElementsBoundByIndex
             print("GEOM[row \(l)] \(all.prefix(4).map { "\($0.elementType.rawValue) \($0.frame) \($0.isHittable)" })")
         }
+        if let one = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "1回引く")).allElementsBoundByIndex.first {
+            XCTAssertTrue(one.isHittable && one.frame.width > 100, "1回引くが見えない: \(one.frame)")
+        } else { XCTFail("1回引くが無い") }
         app.swipeUp(); shot("21 gacha scrolled")
         XCTAssertNotNil(hit("出る称号を見る"), "送っても「出る称号を見る」が押せない")
         XCTAssertNotNil(hit("好きなSSRを選ぶ"), "送っても「好きなSSRを選ぶ」が押せない")
