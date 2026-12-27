@@ -27,7 +27,9 @@ final class GachaTitlesUITests: XCTestCase {
             e.children.forEach(walk)
         }
         walk(root)
-        print("GEOM[\(name)] \(Int(w.width))x\(Int(w.height)) " + out.prefix(70).joined(separator: " | "))
+        // 手前の画面 (あとに積んだもの) を残す。
+        out = Array(out.suffix(75))
+        print("GEOM[\(name)] \(Int(w.width))x\(Int(w.height)) " + out.joined(separator: " | "))
     }
 
     private func hit(_ label: String, prefix: Bool = true) -> XCUIElement? {
@@ -50,8 +52,6 @@ final class GachaTitlesUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 8)
         app.tabBars.firstMatch.buttons.element(boundBy: 4).tap()
         Thread.sleep(forTimeInterval: 3)
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "メニュー")).firstMatch.tap()
-        Thread.sleep(forTimeInterval: 2)
         tap("称号ガチャ")
     }
 
