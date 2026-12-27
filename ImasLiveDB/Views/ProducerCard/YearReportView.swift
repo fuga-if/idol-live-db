@@ -72,7 +72,7 @@ struct YearReportView: View {
                 ShareCardSheet(title: opened.card.title, screenName: "year_report_card") {
                     ShareCardActionPane(card: { size in
                         YearReportShareCard(report: loaded.report, card: opened.card, assets: loaded.assets, size: size)
-                    }, shareText: loaded.report.shareText)
+                    }, shareText: loaded.report.shareText, imageScale: opened.card.kind.imageScale)
                 }
             }
         }
@@ -204,7 +204,7 @@ struct YearReportView: View {
             ScrollView {
                 VStack(spacing: DS.Space.gapLoose) {
                     if let hero = r.shareCards.first {
-                        shareTile(hero, loaded: loaded, limit: limit).frame(maxWidth: 300)
+                        shareTile(hero, loaded: loaded, limit: limit, marksCorner: true).frame(maxWidth: 300)
                     }
                     if r.shareCards.count > 1 {
                         ScrollView(.horizontal) {
@@ -240,11 +240,13 @@ struct YearReportView: View {
         }
     }
 
-    private func shareTile(_ card: YearShareCard, loaded: YearReportSource.Loaded, limit: Int) -> some View {
+    private func shareTile(_ card: YearShareCard, loaded: YearReportSource.Loaded, limit: Int,
+                           marksCorner: Bool = false) -> some View {
         ImasYearShareTile(
             title: card.title,
             isSelected: selected.contains(card.kind),
             isSelectable: selected.count < limit,
+            marksCorner: marksCorner,
             canvas: CGSize(width: ShareCard.portrait.width, height: ShareCard.portrait.height),
             onToggle: { toggle(card.kind, limit: limit) },
             onOpen: { openedCard = OpenedCard(card: card) }
@@ -264,7 +266,8 @@ struct YearReportView: View {
     private func shareSelected(_ loaded: YearReportSource.Loaded) {
         let cards = loaded.report.shareCards.filter { selected.contains($0.kind) }
         let images = cards.compactMap { card in
-            ShareCardRenderer.render(YearReportShareCard(report: loaded.report, card: card, assets: loaded.assets))
+            ShareCardRenderer.render(YearReportShareCard(report: loaded.report, card: card, assets: loaded.assets),
+                                     scale: card.kind.imageScale)
         }
         guard images.count == cards.count, !images.isEmpty else {
             shareError = String(localized: L10n.ProducerCard.imageRetryHint)
@@ -356,7 +359,7 @@ extension YearReportView {
             let name = "\(card.kind)"
             guard kind == "all" || kind == name else { continue }
             let view = YearReportShareCard(report: loaded.report, card: card, assets: loaded.assets)
-            if let data = ShareCardRenderer.render(view)?.pngData() {
+            if let data = ShareCardRenderer.render(view, scale: card.kind.imageScale)?.pngData() {
                 try? data.write(to: dir.appending(path: "\(i + 1)_\(name).png"))
             }
         }

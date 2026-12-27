@@ -278,3 +278,8 @@ struct YearShareTicket<Content: View>: View {
         .foregroundStyle(YearShareInk.footer)
     }
 }
+
+extension YearShareCardKind {
+    /// 焼く倍率。曲名を小さい字で全部並べる「はじめて回収した曲」だけ、広げて読めるよう 4 倍 (2160×2700px)。
+    var imageScale: CGFloat { self == .collected ? 4 : 2 }
+}
