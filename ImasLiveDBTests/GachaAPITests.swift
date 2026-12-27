@@ -45,4 +45,16 @@ final class GachaAPITests: XCTestCase {
         XCTAssertEqual(ImasGachaDrawRow.widths(count: 1, total: 160, spacing: 10)[0], 160, accuracy: 0.01)
         XCTAssertTrue(ImasGachaDrawRow.widths(count: 0, total: 160, spacing: 10).isEmpty)
     }
+
+    func testReadsTitlesWithAndWithoutFirstDrawnAt() throws {
+        let r = try decode(GachaTitlesResponse.self, """
+        {"titles":[{"kind":"song","id":"ml_thank_you","rarity":"SR","title":"Thank You!","brandId":"ml","color":null,"count":2,
+                    "firstDrawnAt":"2026-12-27T15:00:00.000Z"},
+                   {"kind":"idol","id":"ml_mogami","rarity":"N","title":"最上静香","brandId":"ml","color":"#6495CF","count":1}],
+         "worn":null}
+        """)
+        XCTAssertEqual(r.titles[0].coreInput.firstDrawnAt, "2026-12-27T15:00:00.000Z")
+        XCTAssertNil(r.titles[1].coreInput.firstDrawnAt)
+        XCTAssertEqual(r.titles[1].coreInput.brandId, "ml")
+    }
 }

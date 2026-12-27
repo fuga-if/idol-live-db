@@ -420,6 +420,13 @@
       "note": "機能名。ポイントで引いて称号を集める",
       "zh-Hans": "称号抽卡"
     },
+    "titles.all_brands": {
+      "en": "All brands",
+      "ja": "全ブランド",
+      "ko": "전체 브랜드",
+      "note": "ブランドの札の先頭。絞り込まない",
+      "zh-Hans": "全部企划"
+    },
     "titles.cancel": {
       "en": "Cancel",
       "ja": "やめる",
@@ -433,6 +440,22 @@
       "ko": "모은 칭호",
       "note": "称号ガチャ",
       "zh-Hans": "收集的称号"
+    },
+    "titles.copies": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} copy",
+        "other": "{count} copies"
+      },
+      "ja": "{count}枚",
+      "ko": "{count}장",
+      "note": "その称号が出た回数",
+      "zh-Hans": "{count}张"
     },
     "titles.empty": {
       "en": "No titles yet",
@@ -448,12 +471,60 @@
       "note": "称号ガチャ",
       "zh-Hans": "抽卡可获得歌曲、偶像、组合和场次的称号"
     },
+    "titles.jump_a11y": {
+      "args": [
+        {
+          "name": "rarity",
+          "type": "string"
+        }
+      ],
+      "en": "Go to {rarity}",
+      "ja": "{rarity} へ",
+      "ko": "{rarity}(으)로 이동",
+      "note": "右端の、レア度へ飛ぶ印の読み上げ",
+      "zh-Hans": "跳到 {rarity}"
+    },
+    "titles.missing": {
+      "en": "You don’t have it yet",
+      "ja": "まだ持っていません",
+      "ko": "아직 없어요",
+      "note": "探して出た、持っていない称号を押したとき",
+      "zh-Hans": "尚未拥有"
+    },
     "titles.none": {
       "en": "No title",
       "ja": "付けない",
       "ko": "달지 않기",
       "note": "名刺に称号を付けない",
       "zh-Hans": "不佩戴"
+    },
+    "titles.not_found": {
+      "en": "No matches",
+      "ja": "見つかりません",
+      "ko": "찾을 수 없어요",
+      "note": "名前で探して、1つも当たらなかったとき",
+      "zh-Hans": "未找到"
+    },
+    "titles.order_newest": {
+      "en": "Newest",
+      "ja": "新しい順",
+      "ko": "최신순",
+      "note": "並べ方の切り替え。はじめて出た日の新しい順",
+      "zh-Hans": "按时间"
+    },
+    "titles.order_rarity": {
+      "en": "Rarity",
+      "ja": "レア度順",
+      "ko": "레어도순",
+      "note": "並べ方の切り替え。英語は短く",
+      "zh-Hans": "按稀有度"
+    },
+    "titles.search": {
+      "en": "Song or idol name",
+      "ja": "曲名・アイドル名",
+      "ko": "곡명·아이돌명",
+      "note": "集めた称号の検索欄に薄く出す字",
+      "zh-Hans": "歌曲名、偶像名"
     },
     "titles.take_off": {
       "en": "Remove from card",

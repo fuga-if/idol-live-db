@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.ui.designsystem
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +58,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -271,11 +275,11 @@ fun ImasGachaTabs(names: List<String>, selection: Int, onSelect: (Int) -> Unit, 
 }
 
 /** 種類の切り替えの 1 つ。[count] は「84/459」(候補を選ぶ画面では、選べる数)。 */
-data class ImasGachaKindTab(val kind: GachaItemKind, val label: String, val count: String)
+data class ImasGachaKindTab<K : GachaItemKind?>(val kind: K, val label: String, val count: String)
 
-/** 種類の切り替え (名前と、持っている数/全部の数)。 */
+/** 種類の切り替え (名前と、持っている数/全部の数)。集めた称号は先頭に「すべて」(null) がある。 */
 @Composable
-fun ImasGachaKindTabs(options: List<ImasGachaKindTab>, selection: GachaItemKind, onSelect: (GachaItemKind) -> Unit) {
+fun <K : GachaItemKind?> ImasGachaKindTabs(options: List<ImasGachaKindTab<K>>, selection: K, onSelect: (K) -> Unit) {
     val haptics = rememberImasHaptics()
     Row(Modifier.fillMaxWidth().background(DS.bg).underline(DS.sep, 1.dp).padding(horizontal = 12.dp)) {
         options.forEach { o ->
@@ -304,14 +308,16 @@ object ImasGachaGridSize {
 /** 出る称号・好きなSSRを選ぶ の 1 つ。持っていないものは破線の枠に名前。 */
 @Composable
 fun ImasGachaEntryCell(
-    kind: GachaItemKind, title: String, rarity: GachaRarity?, art: ImasGachaArt, modifier: Modifier = Modifier, isSelected: Boolean = false
+    kind: GachaItemKind, title: String, rarity: GachaRarity?, art: ImasGachaArt, modifier: Modifier = Modifier, isSelected: Boolean = false,
+    /** 絵の右上に重ねる印 (「付けている」「メイン」「サブ」)。 */
+    mark: String? = null
 ) {
     val isRound = kind == GachaItemKind.IDOL
     val shape = if (isRound) CircleShape else RoundedCornerShape(7.dp)
     val strong = rarity != null || isSelected
     val a11y = (if (rarity != null) L10n.Gacha.contentsOwnedA11y(title = title, rarity = gachaRarityLabel(rarity)) else L10n.Gacha.contentsMissingA11y(title = title)).text()
     Column(
-        modifier.clearAndSetSemantics { contentDescription = a11y; selected = isSelected },
+        modifier.clearAndSetSemantics { contentDescription = if (mark != null) "$a11y $mark" else a11y; selected = isSelected },
         verticalArrangement = Arrangement.spacedBy(if (isRound) 9.dp else 5.dp)
     ) {
         val stamp = DS.stamp
@@ -328,6 +334,13 @@ fun ImasGachaEntryCell(
                 ImasGachaRarityChip(
                     rarity, size = if (isRound) 10 else 11,
                     modifier = if (isRound) Modifier.align(Alignment.BottomCenter).offset(y = 5.dp) else Modifier.align(Alignment.BottomStart).padding(5.dp)
+                )
+            }
+            if (mark != null) {
+                Text(
+                    mark, style = QS.text(11, FontWeight.Bold), color = DS.onSys, maxLines = 1,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(if (isRound) 0.dp else 4.dp)
+                        .background(DS.sys, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
         }
@@ -457,5 +470,59 @@ fun ImasGachaBand(art: List<ImasGachaArt>, onDraw: () -> Unit, onClose: () -> Un
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(width = 40.dp, height = 44.dp).imasPress(onClick = onClose).semantics { contentDescription = close }
         ) { Icon(Icons.Filled.Close, null, tint = DS.boardDim, modifier = Modifier.size(16.dp)) }
+    }
+}
+
+// MARK: 集めた称号
+
+/** 集めた称号の区切りの見出し (レア度の札か「今日」と、その数)。 */
+@Composable
+fun ImasGachaTitleSectionHeader(rarity: GachaRarity?, label: String, count: Int, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth().background(DS.bg).heightIn(min = 36.dp).semantics(mergeDescendants = true) { heading() }
+    ) {
+        if (rarity != null) ImasGachaRarityChip(rarity) else Text(label, style = ImasType.heading(14.sp), color = DS.ink, maxLines = 1)
+        Text("$count", style = QS.num(15, FontWeight.Bold), color = DS.ink2)
+    }
+}
+
+/** [ImasGachaRarityJump] の幅。格子はこの分だけ右を空ける。 */
+val ImasGachaRarityJumpWidth = 38.dp
+
+/** 右端に縦に並べる、レア度へ飛ぶ印。 */
+@Composable
+fun ImasGachaRarityJump(rarities: List<GachaRarity>, modifier: Modifier = Modifier, onJump: (GachaRarity) -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
+    Column(modifier.background(DS.surface.copy(alpha = 0.94f), shape).border(1.dp, DS.sep, shape)) {
+        rarities.forEach { r ->
+            val a11y = L10n.Gacha.titlesJumpA11y(rarity = gachaRarityLabel(r)).text()
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(width = ImasGachaRarityJumpWidth, height = 44.dp).clickable(role = Role.Button) { onJump(r) }
+                    .clearAndSetSemantics { contentDescription = a11y; role = Role.Button; onClick { onJump(r); true } }
+            ) { ImasGachaRarityChip(r, size = 11) }
+        }
+    }
+}
+
+/**
+ * 集めた称号を 1 つ押したときに、下から出す中身 (絵・名前・レア度・枚数)。
+ *
+ * @param detail 「ミリオン・出演 115公演」。
+ * @param note 「2枚」「まだ持っていません」。
+ */
+@Composable
+fun ImasGachaTitleSummary(title: String, rarity: GachaRarity?, art: ImasGachaArt, detail: String?, note: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+        ImasGachaArtView(art, 84.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (rarity != null) ImasGachaRarityChip(rarity)
+                Text(note, style = QS.text(13), color = DS.ink2)
+            }
+            Text(title, style = ImasType.heading(18.sp), color = DS.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (detail != null) Text(detail, style = QS.text(13), color = DS.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

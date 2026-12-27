@@ -54,11 +54,22 @@
     <string name="gacha_ticket_to_all_ur">Left to all UR</string>
     <string name="gacha_ticket_to_complete">Collected</string>
     <string name="gacha_title">Title gacha</string>
+    <string name="gacha_titles_all_brands">All brands</string>
     <string name="gacha_titles_cancel">Cancel</string>
     <string name="gacha_titles_collected">Titles collected</string>
+    <plurals name="gacha_titles_copies">
+        <item quantity="one">%1$,d copy</item>
+        <item quantity="other">%1$,d copies</item>
+    </plurals>
     <string name="gacha_titles_empty">No titles yet</string>
     <string name="gacha_titles_empty_note">Draw to win titles for songs, idols, units, and shows</string>
+    <string name="gacha_titles_jump_a11y">Go to %1$s</string>
+    <string name="gacha_titles_missing">You don’t have it yet</string>
     <string name="gacha_titles_none">No title</string>
+    <string name="gacha_titles_not_found">No matches</string>
+    <string name="gacha_titles_order_newest">Newest</string>
+    <string name="gacha_titles_order_rarity">Rarity</string>
+    <string name="gacha_titles_search">Song or idol name</string>
     <string name="gacha_titles_take_off">Remove from card</string>
     <string name="gacha_titles_title">Titles</string>
     <string name="gacha_titles_wear">Put on card</string>
