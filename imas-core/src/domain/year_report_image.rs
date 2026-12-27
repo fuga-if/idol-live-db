@@ -287,7 +287,7 @@ pub fn year_collected_layout(song_counts: &[u32], unit_widths: &[f64]) -> YearCo
     const TOP: f64 = 70.0;
     const BOTTOM: f64 = 626.0;
     const MAX_FONT: f64 = 17.0;
-    const MIN_FONT: f64 = 6.0;
+    const MIN_FONT: f64 = 3.4;
     let width = RIGHT - LEFT;
     let lay = |font: f64| -> (Vec<YearCollectedGroupLayout>, f64) {
         let step = font * 1.52;
@@ -428,6 +428,12 @@ mod tests {
         let count: usize = many.groups.iter().flat_map(|g| &g.lines).map(|l| l.songs.len()).sum();
         assert_eq!(count, 210);
         assert!(many.groups.iter().flat_map(|g| &g.lines).all(|l| l.y <= 626.0));
+        // 60 公演で 600 曲回収した年も、年末の公演まで全部入る。
+        let year = year_collected_layout(&[15; 40], &vec![7.0; 600]);
+        assert_eq!(year.groups.len(), 40);
+        let count: usize = year.groups.iter().flat_map(|g| &g.lines).map(|l| l.songs.len()).sum();
+        assert_eq!(count, 600);
+        assert!(year.font >= 3.4, "{}", year.font);
         // 入りきらない数でも、はみ出さない。
         let over = year_collected_layout(&[20; 60], &vec![7.0; 1200]);
         assert!(over.groups.iter().flat_map(|g| &g.lines).all(|l| l.y <= 626.0));

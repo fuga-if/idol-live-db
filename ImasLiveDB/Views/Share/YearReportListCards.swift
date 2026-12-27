@@ -266,9 +266,13 @@ struct YearCollectedCard: View {
 
     private func songs(_ pen: YearCardPen) {
         let groups = report.collectedGroups
-        let layout = yearCollectedLayout(
-            songCounts: groups.map { UInt32($0.songs.count) },
-            unitWidths: groups.flatMap(\.songs).map { Double(pen.width($0.title, Self.measuringSize) / Self.measuringSize) })
+        func place(measuredAt size: CGFloat) -> YearCollectedLayout {
+            yearCollectedLayout(
+                songCounts: groups.map { UInt32($0.songs.count) },
+                unitWidths: groups.flatMap(\.songs).map { Double(pen.width($0.title, size) / size) })
+        }
+        // 小さい文字ほど字の間が広がるので、決まった大きさで測り直してもう一度割り付ける。
+        let layout = place(measuredAt: CGFloat(place(measuredAt: Self.measuringSize).font))
         let font = CGFloat(layout.font)
         let left = YearCardFrame.left, right = YearCardFrame.right
         for (group, placed) in zip(groups, layout.groups) {

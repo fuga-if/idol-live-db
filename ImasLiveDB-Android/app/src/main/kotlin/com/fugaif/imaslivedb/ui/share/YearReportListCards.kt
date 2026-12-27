@@ -295,10 +295,12 @@ fun YearCollectedCard(report: YearReport, assets: YearReportShareAssets, modifie
 
 private fun YearCardPen.collectedSongs(report: YearReport, assets: YearReportShareAssets) {
     val groups = report.collectedGroups
-    val layout = yearCollectedLayout(
+    fun place(size: Float) = yearCollectedLayout(
         songCounts = groups.map { it.songs.size.toUInt() },
-        unitWidths = groups.flatMap { it.songs }.map { (width(it.title, MEASURING_SIZE) / MEASURING_SIZE).toDouble() }
+        unitWidths = groups.flatMap { it.songs }.map { (width(it.title, size) / size).toDouble() }
     )
+    // 小さい文字ほど字の間が広がる書体があるので、決まった大きさで測り直してもう一度割り付ける。
+    val layout = place(place(MEASURING_SIZE).font.toFloat())
     val font = layout.font.toFloat()
     groups.zip(layout.groups).forEach { (group, placed) ->
         val headingSize = font * 0.95f

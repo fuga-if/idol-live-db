@@ -401,6 +401,8 @@ struct ImasYearShareTile<Card: View>: View {
     let isSelected: Bool
     /// 選べる数に達していて、まだ選んでいない (印を薄くする)。
     var isSelectable: Bool = true
+    /// 印を画像の角に半分はみ出して置く (大きく見せる 1 枚で、右下の文字を隠さない)。
+    var marksCorner = false
     let canvas: CGSize
     let onToggle: () -> Void
     let onOpen: () -> Void
@@ -430,6 +432,7 @@ struct ImasYearShareTile<Card: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .offset(x: marksCorner ? 12 + DS.Space.gapTight : 0, y: marksCorner ? 12 + DS.Space.gapTight : 0)
             .opacity(isSelectable || isSelected ? 1 : 0.35)
             .accessibilityLabel(title)
             .accessibilityValue(isSelected ? String(localized: L10n.Design.selectedA11y) : String(localized: L10n.Design.unselectedA11y))
