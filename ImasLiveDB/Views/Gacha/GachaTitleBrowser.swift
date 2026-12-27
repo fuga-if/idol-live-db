@@ -99,7 +99,7 @@ struct GachaTitleBrowser<Top: View>: View {
                     ImasEmptyState(systemImage: isSearching ? "magnifyingglass" : "ticket",
                                    title: String(localized: isSearching ? L10n.Gacha.titlesNotFound : L10n.Gacha.contentsEmptyOwned))
                 }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: kind == .idol ? 72 : 100), spacing: DS.sp4, alignment: .top)],
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: ImasGachaGridSize.minimum(isIdol: kind == .idol, besideJump: shelf.showsJump)), spacing: DS.sp4, alignment: .top)],
                           spacing: DS.sp5, pinnedViews: [.sectionHeaders]) {
                     ForEach(shelf.sections, id: \.id) { s in
                         Section {

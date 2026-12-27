@@ -248,6 +248,14 @@ struct ImasGachaKindTabs<Kind: Hashable>: View {
 
 // MARK: - 格子のセル
 
+/// 格子の列の最小の幅。電話でアイドルの丸 4 列・ジャケットなど 3 列 (広い画面では列が増える)。
+enum ImasGachaGridSize {
+    /// `besideJump`: 右端にレア度へ飛ぶ印を並べるとき。その分だけ狭くして、列の数を変えない。
+    static func minimum(isIdol: Bool, besideJump: Bool = false) -> CGFloat {
+        isIdol ? (besideJump ? 62 : 72) : (besideJump ? 88 : 100)
+    }
+}
+
 /// 出る称号・好きなSSRを選ぶ の 1 つ。持っていないものは破線の枠に名前。
 struct ImasGachaEntryCell: View {
     let kind: GachaItemKind
