@@ -17,10 +17,11 @@ struct ImasSentenceSearchField: View {
     var highlights: [TextSpan]
     var highlightsText: String
     var onSubmit: () -> Void = {}
-    /// 押して打ち始めたとき (楽曲一覧はここで検索モードに切り替える)。
-    var onBeginEditing: (() -> Void)? = nil
+    /// 押して打ち始めたとき (楽曲一覧はここで検索モードに切り替える)。欄の枠 (window の座標) を渡す。
+    var onBeginEditing: ((CGRect) -> Void)? = nil
 
     @Environment(\.colorScheme) private var scheme
+    @State private var frameReader = WindowFrameReader()
 
     var body: some View {
         HStack(spacing: DS.sp2) {
@@ -34,7 +35,7 @@ struct ImasSentenceSearchField: View {
                 highlightColor: UIColor(ImasTheme.derive(seed: nil, scheme: scheme).accent.opacity(0.42)),
                 textColor: UIColor(DS.ink),
                 onSubmit: onSubmit,
-                onBeginEditing: onBeginEditing)
+                onBeginEditing: onBeginEditing.map { begin in { begin(frameReader.frame) } })
             // 出し入れすると IME の未確定文字が確定されるので、常に置いて見た目だけ消す
             // (`ImasSearchField` と同じ理由)。
             Button { text = "" } label: {
@@ -52,8 +53,29 @@ struct ImasSentenceSearchField: View {
         // `ImasSearchField` と同じく、理想幅を大きく返してナビバーの中央いっぱいに広げる。
         .frame(idealWidth: 10_000, maxWidth: .infinity, minHeight: imasSearchFieldHeight)
         .background(DS.fill, in: Capsule())
+        .background(WindowFrameProbe(reader: frameReader))
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
+}
+
+/// 欄の枠を、押した時にだけ window の座標で読む (枠が変わるたびに画面を組み直さない)。
+@MainActor
+private final class WindowFrameReader {
+    weak var view: UIView?
+    var frame: CGRect { view.map { $0.convert($0.bounds, to: nil) } ?? .zero }
+}
+
+private struct WindowFrameProbe: UIViewRepresentable {
+    let reader: WindowFrameReader
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        reader.view = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { reader.view = view }
 }
 
 /// 部分的に背景色を敷ける 1 行の入力欄。
@@ -251,35 +273,53 @@ struct ImasDatedPickerRow: View {
 // =============================================================================
 // 検索モード (楽曲一覧の検索欄を押したあと)
 //
-// 構成  上に「キャンセル」、大きな欄 (太い枠と影・文字 19pt・2 行まで折り返す・拾った語に色)、
-//       欄が空なら「最近」と「こんな探し方も」の行、打ち始めたら候補の行。
+// 構成  押した欄がその場から広がった欄 (薄い面だけ・文字 19pt・2 行まで折り返す・拾った語に色) と
+//       右に「キャンセル」。欄が空なら「最近」と「こんな探し方も」の行、打ち始めたら候補の行。
 // =============================================================================
 
-/// 検索モードの大きな欄。文字が大きく、2 行まで折り返す。拾った語に色を敷く (範囲はコア)。
+/// 検索モードの欄。文字が大きく、2 行まで折り返す。拾った語に色を敷く (範囲はコア)。
 /// 改行は打てず、Return で確定する。
+///
+/// `progress` が 0 のとき一覧の検索欄 (`source`) とぴったり重なり、1 で自分の枠いっぱいに広がる。
+/// 動くのは面の形と中身の拡大率だけで、欄の大きさは最初から決まっている (動きの間に文字を組み直さない)。
 struct ImasLargeSentenceField: View {
     let prompt: String
     @Binding var text: String
     var highlights: [TextSpan]
     var highlightsText: String
+    /// 押した欄の枠。この欄の左上を原点にした座標。
+    var source: CGRect
+    var progress: CGFloat
+    /// 打てる状態か。真になるのと同時にキーボードを出し、偽で下げる。
+    var isFocused: Bool
     var onSubmit: () -> Void
 
     @Environment(\.colorScheme) private var scheme
 
+    /// 一覧の検索欄の文字 (15pt) と、この欄の文字 (19pt) の比。
+    private static let sourceScale: CGFloat = 15 / 19
+
     var body: some View {
+        let shape = ImasExpandingFieldShape(source: source, progress: progress)
         HStack(alignment: .top, spacing: DS.Space.gap) {
-            Image(systemName: "magnifyingglass")
-                .font(.imasScaled(17, weight: .semibold))
-                .foregroundStyle(DS.ink3)
-                .padding(.top, 4)
-            HighlightingTextView(
-                prompt: prompt,
-                text: $text,
-                highlights: highlightsText == text ? highlights : [],
-                highlightColor: UIColor(ImasTheme.derive(seed: nil, scheme: scheme).accent.opacity(0.42)),
-                textColor: UIColor(DS.ink),
-                placeholderColor: UIColor(DS.ink3),
-                onSubmit: onSubmit)
+            HStack(alignment: .top, spacing: DS.Space.gap) {
+                Image(systemName: "magnifyingglass")
+                    .font(.imasScaled(17, weight: .semibold))
+                    .foregroundStyle(DS.ink3)
+                    .padding(.top, 2)
+                HighlightingTextView(
+                    prompt: prompt,
+                    text: $text,
+                    highlights: highlightsText == text ? highlights : [],
+                    highlightColor: UIColor(ImasTheme.derive(seed: nil, scheme: scheme).accent.opacity(0.42)),
+                    textColor: UIColor(DS.ink),
+                    placeholderColor: UIColor(DS.ink3),
+                    isFocused: isFocused,
+                    onSubmit: onSubmit)
+            }
+            .scaleEffect(Self.sourceScale + (1 - Self.sourceScale) * progress, anchor: .topLeading)
+            .offset(x: (source.minX + DS.sp4 - DS.Space.card) * (1 - progress),
+                    y: source.minY * (1 - progress))
             Button { text = "" } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.imasScaled(18))
@@ -287,18 +327,36 @@ struct ImasLargeSentenceField: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: L10n.Design.clearInputA11y))
-            .opacity(text.isEmpty ? 0 : 1)
+            .opacity(text.isEmpty ? 0 : progress)
             .disabled(text.isEmpty)
             .accessibilityHidden(text.isEmpty)
         }
         .padding(.leading, DS.Space.card)
         .padding(.trailing, DS.Space.gapLoose)
-        .padding(.vertical, DS.Space.card)
-        .frame(minHeight: 92, alignment: .top)
-        .background(DS.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(DS.ink, lineWidth: 2))
-        .shadow(color: DS.ink.opacity(0.10), radius: 7, y: 4)
+        .padding(.vertical, DS.Space.gapLoose)
+        .clipShape(shape)
+        // 下に残っている一覧の検索欄が透けて二重に見えないよう、紙の色を敷いてから面を塗る。
+        .background { shape.fill(DS.bg).overlay { shape.fill(DS.fill) } }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+}
+
+/// 一覧の検索欄の枠 (`source`) から、自分の枠まで広がる角丸。
+struct ImasExpandingFieldShape: Shape {
+    var source: CGRect
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * progress }
+        let frame = CGRect(x: mix(source.minX, rect.minX), y: mix(source.minY, rect.minY),
+                           width: max(0, mix(source.width, rect.width)), height: max(0, mix(source.height, rect.height)))
+        let radius = min(mix(source.height / 2, 16), min(frame.width, frame.height) / 2)
+        return Path(roundedRect: frame, cornerRadius: max(0, radius), style: .continuous)
     }
 }
 
@@ -310,12 +368,13 @@ private struct HighlightingTextView: UIViewRepresentable {
     var highlightColor: UIColor
     var textColor: UIColor
     var placeholderColor: UIColor
+    var isFocused: Bool
     var onSubmit: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
+    func makeUIView(context: Context) -> FocusingTextView {
+        let view = FocusingTextView()
         view.font = Self.font
         view.adjustsFontForContentSizeCategory = true
         view.textColor = textColor
@@ -341,20 +400,19 @@ private struct HighlightingTextView: UIViewRepresentable {
             placeholder.widthAnchor.constraint(equalTo: view.widthAnchor),
         ])
         context.coordinator.placeholder = placeholder
-        // 出たらすぐ打てるように。
-        DispatchQueue.main.async { view.becomeFirstResponder() }
         return view
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: FocusingTextView, context: Context) -> CGSize? {
         // 2 行ぶんの高さ。それより長い文は中で送る。
         let width = proposal.width ?? 300
         let lines = min(2, max(1, Int(ceil(uiView.sizeThatFits(CGSize(width: width, height: .infinity)).height / Self.font.lineHeight))))
         return CGSize(width: width, height: CGFloat(max(lines, 2)) * Self.font.lineHeight)
     }
 
-    func updateUIView(_ view: UITextView, context: Context) {
+    func updateUIView(_ view: FocusingTextView, context: Context) {
         context.coordinator.parent = self
+        view.wantsFocus = isFocused
         context.coordinator.placeholder?.text = prompt
         context.coordinator.placeholder?.isHidden = !text.isEmpty
         guard view.markedTextRange == nil else { return }
@@ -390,6 +448,8 @@ private struct HighlightingTextView: UIViewRepresentable {
         init(_ parent: HighlightingTextView) { self.parent = parent }
 
         func textViewDidChange(_ view: UITextView) {
+            // 閉じるときにキーボードが確定した変換中の文字は、決めた文・元の文に混ぜない。
+            guard parent.isFocused else { return }
             let value = view.text ?? ""
             placeholder?.isHidden = !value.isEmpty
             if parent.text != value { parent.text = value }
@@ -410,6 +470,27 @@ private struct HighlightingTextView: UIViewRepresentable {
                 return false
             }
             return true
+        }
+    }
+}
+
+/// 画面に載った時点でキーボードを出す入力欄。次のコマまで待つと、欄の動きとキーボードがずれる。
+private final class FocusingTextView: UITextView {
+    var wantsFocus = false {
+        didSet { if wantsFocus != oldValue { applyFocus() } }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        applyFocus()
+    }
+
+    private func applyFocus() {
+        guard window != nil else { return }
+        if wantsFocus {
+            if !isFirstResponder { becomeFirstResponder() }
+        } else if isFirstResponder {
+            resignFirstResponder()
         }
     }
 }
