@@ -124,7 +124,7 @@ impl<'a> Owned<'a> {
     }
 }
 
-fn id_at(snap: &Snapshot, kind: GachaItemKind, i: usize) -> &str {
+pub(crate) fn id_at(snap: &Snapshot, kind: GachaItemKind, i: usize) -> &str {
     match kind {
         GachaItemKind::Song => &snap.songs[i].id,
         GachaItemKind::Idol => &snap.idols[i].id,
@@ -139,7 +139,12 @@ fn first_date(snap: &Snapshot, event: usize) -> Option<&str> {
     shows.iter().map(|&s| snap.shows[s as usize].date.as_str()).filter(|d| !d.is_empty()).min()
 }
 
-fn entry(snap: &Snapshot, owned: &Owned, kind: GachaItemKind, i: usize) -> GachaEntry {
+fn owned_entry(snap: &Snapshot, owned: &Owned, kind: GachaItemKind, i: usize) -> GachaEntry {
+    GachaEntry { rarity: owned.rarity(kind, id_at(snap, kind, i)), ..entry(snap, kind, i) }
+}
+
+/// マスタの 1 件を、名前と絵にする。レア度は入れない。
+pub(crate) fn entry(snap: &Snapshot, kind: GachaItemKind, i: usize) -> GachaEntry {
     let brand_color = |b: Option<&str>| {
         b.and_then(|b| snap.brand_index_by_id.get(b)).and_then(|&i| snap.brands[i as usize].color.clone())
     };
@@ -152,7 +157,7 @@ fn entry(snap: &Snapshot, owned: &Owned, kind: GachaItemKind, i: usize) -> Gacha
         brand_id,
         artwork_url: None,
         date: None,
-        rarity: owned.rarity(kind, id),
+        rarity: None,
     };
     match kind {
         GachaItemKind::Song => {
@@ -247,7 +252,7 @@ fn art(snap: &Snapshot, owned: &Owned, brand: Option<&str>, songs: &[usize], ido
             None => take(&mut song_q, turn).map(|i| (GachaItemKind::Song, i)),
         };
         if let Some((kind, i)) = picked {
-            out.push(entry(snap, owned, kind, i));
+            out.push(owned_entry(snap, owned, kind, i));
         }
     }
     out
@@ -303,7 +308,7 @@ pub fn contents(
     let owned = Owned::new(titles);
     sorted(snap, pool_indexes(snap, brand, kind), kind)
         .into_iter()
-        .map(|i| entry(snap, &owned, kind, i))
+        .map(|i| owned_entry(snap, &owned, kind, i))
         .filter(|e| match filter {
             GachaOwnedFilter::All => true,
             GachaOwnedFilter::Owned => e.rarity.is_some(),
@@ -321,7 +326,7 @@ pub fn pick_sheet(snap: &Snapshot, brand: Option<&str>, titles: &[GachaTitleInpu
         .flat_map(|&kind| {
             sorted(snap, pool_indexes(snap, brand, kind), kind).into_iter().map(move |i| (kind, i))
         })
-        .map(|(kind, i)| entry(snap, &owned, kind, i))
+        .map(|(kind, i)| owned_entry(snap, &owned, kind, i))
         .collect();
     let lower = |e: &GachaEntry| e.rarity.is_none_or(|r| r < GachaRarity::Ssr);
     if all.iter().any(lower) {
@@ -346,7 +351,7 @@ mod tests {
     use crate::test_support::bundle_snapshot;
 
     fn title(e: &GachaEntry, rarity: &str) -> GachaTitleInput {
-        GachaTitleInput { kind: e.kind.id().into(), id: e.id.clone(), rarity: rarity.into(), title: e.title.clone(), color: None, count: 1 }
+        GachaTitleInput { kind: e.kind.id().into(), id: e.id.clone(), rarity: rarity.into(), title: e.title.clone(), brand_id: None, color: None, count: 1, first_drawn_at: None }
     }
 
     fn everything(brand: Option<&str>, rarity: &str) -> Vec<GachaTitleInput> {
@@ -420,7 +425,8 @@ mod tests {
         // 外す前に引いた Other の称号は、数にも中身にも入らない。
         let song = snap.songs.iter().find(|s| s.brand_id.as_deref() == Some("other")).unwrap();
         let old = GachaTitleInput {
-            kind: "song".into(), id: song.id.clone(), rarity: "SR".into(), title: song.title.clone(), color: None, count: 1,
+            kind: "song".into(), id: song.id.clone(), rarity: "SR".into(), title: song.title.clone(), brand_id: None, color: None, count: 1,
+            first_drawn_at: None,
         };
         assert_eq!(tickets(snap, std::slice::from_ref(&old), 1)[0], tickets(snap, &[], 1)[0]);
         assert!(contents(snap, None, GachaItemKind::Song, GachaOwnedFilter::Owned, &[old]).is_empty());

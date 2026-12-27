@@ -157,6 +157,7 @@ pub mod song_family;
 pub mod gacha;
 pub mod gacha_collection;
 pub mod gacha_show;
+pub mod gacha_titles;
 pub mod song_guess;
 pub mod song_list_filtering;
 pub mod song_list_queries;
