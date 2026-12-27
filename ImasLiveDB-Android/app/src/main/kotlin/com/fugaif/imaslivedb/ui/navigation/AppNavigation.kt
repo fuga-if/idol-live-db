@@ -319,7 +319,6 @@ fun AppNavigation() {
     }
     LaunchedEffect(menuDest) {
         val dest = menuDest ?: return@LaunchedEffect
-        SideMenuController.destination = null
         when (dest) {
             SideMenuDestination.PRODUCER_CARD, SideMenuDestination.PLAY, SideMenuDestination.RECORDS,
             SideMenuDestination.RESEARCH, SideMenuDestination.POLLS, SideMenuDestination.NOTES -> {
@@ -339,6 +338,9 @@ fun AppNavigation() {
             }
             else -> menuOverlay = dest
         }
+        // 行き先を空にするのは開き終えてから。先に空にするとこの処理のキーが変わり、プロデュースのタブを
+        // まだ開いていない (グラフを待つ) ときに途中で打ち切られて、Pデスクの頭が出たままになる。
+        SideMenuController.destination = null
     }
     // タブのルートにいるときだけ、左端から右へ払って横メニューを開ける。
     val currentEntry by navControllers.getValue(current).currentBackStackEntryAsState()
