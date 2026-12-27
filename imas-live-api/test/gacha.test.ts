@@ -320,6 +320,43 @@ describe("称号ガチャ", () => {
     expect((await draw(A, { count: 10 })).status).toBe(201);
   });
 
+  it("Other は ALL からも出ず、選べもしない。ブランドの無いものは出る", async () => {
+    const put = (kind: string, id: string, body: unknown) =>
+      env.MASTER_DB!.prepare("INSERT INTO docs (kind, id, body) VALUES (?, ?, ?)").bind(kind, id, JSON.stringify(body));
+    await env.MASTER_DB!.batch([
+      put("card", "song:o_s", { kind: "song", title: "カバー曲", brand: "Other", themeKey: "brand:other" }),
+      put("card", "unit:ユニットO", { kind: "unit", title: "ユニットO", brand: "Other", themeKey: "brand:other" }),
+      put("unit", "ユニットO", { brand: { id: "other" }, song_count: 3 }),
+      put("card", "event:ev_o", { kind: "event", title: "ほかのフェス", brand: "Other", themeKey: "brand:other" }),
+      put("card", "song:n_s", { kind: "song", title: "ブランドの無い曲", brand: null, themeKey: "neutral" }),
+    ]);
+    // Other 以外を全部 UR にすると、残りは Other だけ。
+    await ownAllMl(A, "UR");
+    for (let i = 0; i < 25; i++) await own(A, "song", `cg_s${i}`, "UR");
+    await own(A, "song", "n_s", "N");
+    // 前に引いた Other は残る。
+    await own(A, "song", "o_s", "SR");
+    const res = await draw(A, { count: 10 });
+    expect(res.status).toBe(201);
+    for (const i of res.body.items as { id: string }[]) expect(["o_s", "ユニットO", "ev_o"]).not.toContain(i.id);
+
+    await exec("UPDATE gacha_titles SET rarity = 'UR' WHERE uid = ? AND item_id = 'n_s'", A);
+    await give(A, 200);
+    expect((await draw(A, { count: 10 })).body.error).toBe("all_ur");
+
+    await exec(
+      `INSERT INTO gacha_picks (id, uid, draw_id, brand, item_kind, item_id, title, created_at)
+       VALUES ('p_other', ?, 'd', NULL, 'song', 'ml_s0', 'ml_s0', '2026-12-28T00:00:00.000Z')`,
+      A
+    );
+    const body = (kind: string, id: string) => ({ pickId: "p_other", kind, id });
+    for (const [kind, id] of [["song", "o_s"], ["unit", "ユニットO"], ["event", "ev_o"]]) {
+      expect((await callJson("POST", "/gacha/pick", { headers: await bearer(A), body: body(kind, id) })).status).toBe(404);
+    }
+    const mine = (await callJson("GET", "/me/titles", { headers: await bearer(A) })).body.titles as { id: string; rarity: string }[];
+    expect(mine.find((t) => t.id === "o_s")).toMatchObject({ rarity: "SR" });
+  });
+
   describe("UR がもう一度出たら、好きな SSR を 1 つもらえる", () => {
     const choose = async (uid: string, body: unknown) => callJson("POST", "/gacha/pick", { headers: await bearer(uid), body });
     /** 1 曲だけ SSR より下を残し、ほかは UR の状態でミリオンを 10 連する。 */
