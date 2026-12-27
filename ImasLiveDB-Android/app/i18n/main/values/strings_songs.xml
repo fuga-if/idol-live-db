@@ -307,6 +307,8 @@
     <string name="songs_history_total">総披露</string>
     <!-- songs.info.artist: 曲の詳細 -->
     <string name="songs_info_artist">アーティスト</string>
+    <!-- songs.info.bpm: 曲のテンポ。値は 172 や 120〜180 -->
+    <string name="songs_info_bpm">BPM</string>
     <!-- songs.info.cd: 曲の情報の行。値は CD 名 -->
     <string name="songs_info_cd">収録</string>
     <!-- songs.info.duration: 曲の長さ -->

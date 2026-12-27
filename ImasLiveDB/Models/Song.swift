@@ -55,9 +55,14 @@ struct Song: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable
     var cdReleaseDate: String?
     /// 初出が何だったか (「TVアニメ第14話 新OP」)。曲詳細の初出の行に添える (添え方はコア)。
     var firstAppearanceNote: String?
+    /// テンポ (BPM)。曲の頭から並べた JSON の配列。読み方はコア (`song_tempo`) が決める。
+    var bpm: String?
+    /// テンポの出どころ (見たページの URL)。値を後から見直すために残す。
+    var bpmSource: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, composer, lyricist, arranger, isrc, note
+        case id, title, composer, lyricist, arranger, isrc, note, bpm
+        case bpmSource = "bpm_source"
         case streamingDate = "streaming_date"
         case cdReleaseDate = "cd_release_date"
         case firstAppearanceNote = "first_appearance_note"

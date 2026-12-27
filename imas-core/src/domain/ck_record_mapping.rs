@@ -500,6 +500,25 @@ pub struct CkSongStreamRow {
     pub checked_at: String,
 }
 
+/// song_facets (`SongFacet`)
+///
+/// 曲の項目 1 値 1 行。語彙 (`facet` / `origin`) は**検査しない** (取り込みは寛容にし、
+/// 投入の検査は `apply_data.py`、定義は [`crate::domain::song_facets`] が持つ)。
+#[derive(uniffi::Record, serde::Serialize, Clone, Debug, PartialEq)]
+pub struct CkSongFacetRow {
+    pub id: String,
+    pub song_id: String,
+    pub facet: String,
+    pub value: String,
+    /// その事実の日 (`YYYY-MM-DD` / `YYYY-MM` / `YYYY`)。分からなければ無し。
+    pub date: Option<String>,
+    /// `official` (公式で確かめた) / `reference` (二次情報)。
+    pub origin: String,
+    pub source_url: Option<String>,
+    pub source_note: Option<String>,
+    pub sort_order: i64,
+}
+
 /// ticket_sales
 ///
 /// チケット受付。`kind` と日時は**検査しない** (取り込みは寛容にし、検査は domain
@@ -594,6 +613,10 @@ pub struct CkSongRow {
     pub cd_release_date: Option<String>,
     /// 初出が何だったかの補足。
     pub first_appearance_note: Option<String>,
+    /// テンポ (JSON の配列。読み方は [`crate::domain::song_tempo`])。
+    pub bpm: Option<String>,
+    /// テンポの出どころ (見たページの URL)。
+    pub bpm_source: Option<String>,
 }
 
 /// units
@@ -703,6 +726,7 @@ pub enum CkRow {
     ShowTicket { row: CkShowTicketRow },
     TicketSale { row: CkTicketSaleRow },
     SongStream { row: CkSongStreamRow },
+    SongFacet { row: CkSongFacetRow },
     IdolFacet { row: CkIdolFacetRow },
     IdolHairstyle { row: CkIdolHairstyleRow },
 }
@@ -1013,6 +1037,8 @@ pub fn song(record: &CkRecordInput) -> Option<CkSongRow> {
         streaming_date: f.str("streamingDate"),
         cd_release_date: f.str("cdReleaseDate"),
         first_appearance_note: f.str("firstAppearanceNote"),
+        bpm: f.str("bpm"),
+        bpm_source: f.str("bpmSource"),
     })
 }
 
@@ -1141,6 +1167,21 @@ pub fn song_stream(record: &CkRecordInput) -> Option<CkSongStreamRow> {
     })
 }
 
+pub fn song_facet(record: &CkRecordInput) -> Option<CkSongFacetRow> {
+    let f = Fields::new(record);
+    Some(CkSongFacetRow {
+        id: f.entity_id()?,
+        song_id: f.required("songId")?,
+        facet: f.required("facet")?,
+        value: f.required("value")?,
+        date: f.str("date"),
+        origin: origin_or_official(&f),
+        source_url: f.str("sourceUrl"),
+        source_note: f.str("sourceNote"),
+        sort_order: f.int_value("sortOrder"),
+    })
+}
+
 pub fn ticket_sale(record: &CkRecordInput) -> Option<CkTicketSaleRow> {
     let f = Fields::new(record);
     let id = f.entity_id()?;
@@ -1194,6 +1235,7 @@ pub fn map_record(record_type: &str, record: &CkRecordInput, now_millis: i64) ->
         "ShowTicket" => show_ticket(record).map(|row| CkRow::ShowTicket { row }),
         "TicketSale" => ticket_sale(record).map(|row| CkRow::TicketSale { row }),
         "SongStream" => song_stream(record).map(|row| CkRow::SongStream { row }),
+        "SongFacet" => song_facet(record).map(|row| CkRow::SongFacet { row }),
         "IdolFacet" => idol_facet(record).map(|row| CkRow::IdolFacet { row }),
         "IdolHairstyle" => idol_hairstyle(record).map(|row| CkRow::IdolHairstyle { row }),
         _ => None,
@@ -1311,6 +1353,7 @@ pub const INGESTED_RECORD_TYPES: &[&str] = &[
     "ShowTicket",
     "TicketSale",
     "SongStream",
+    "SongFacet",
     "IdolFacet",
     "IdolHairstyle",
 ];
@@ -1505,6 +1548,38 @@ mod tests {
         let off = song_stream(&rec("x", &[("songId", text("s1")), ("service", text("spotify")), ("available", int(0))])).unwrap();
         assert!(!off.available);
         assert!(song_stream(&rec("y", &[("service", text("spotify"))])).is_none());
+    }
+
+    #[test]
+    fn song_facet_reads_every_column() {
+        let r = rec(
+            "sf_1",
+            &[
+                ("songId", text("ml_union")),
+                ("facet", text("anniversary")),
+                ("value", text("ミリシタ 1周年")),
+                ("date", text("2018-06-29")),
+                ("origin", text("reference")),
+                ("sourceUrl", text("https://example.com/a")),
+                ("sourceNote", text("一覧に記載")),
+                ("sortOrder", int(2)),
+            ],
+        );
+        let row = song_facet(&r).unwrap();
+        assert_eq!(row.id, "sf_1");
+        assert_eq!(row.song_id, "ml_union");
+        assert_eq!(row.facet, "anniversary");
+        assert_eq!(row.value, "ミリシタ 1周年");
+        assert_eq!(row.date.as_deref(), Some("2018-06-29"));
+        assert_eq!(row.origin, "reference");
+        assert_eq!(row.source_url.as_deref(), Some("https://example.com/a"));
+        assert_eq!(row.source_note.as_deref(), Some("一覧に記載"));
+        assert_eq!(row.sort_order, 2);
+        // 必須は曲・項目・値。origin が欠けていれば official (列の既定値と同じ)。
+        let min = song_facet(&rec("sf_2", &[("songId", text("s")), ("facet", text("game")), ("value", text("ミリシタ"))])).unwrap();
+        assert_eq!((min.origin.as_str(), min.date.as_deref(), min.sort_order), ("official", None, 0));
+        assert!(song_facet(&rec("sf_3", &[("facet", text("game")), ("value", text("ミリシタ"))])).is_none());
+        assert!(song_facet(&rec("sf_4", &[("songId", text("s")), ("facet", text("game"))])).is_none());
     }
 
     #[test]
@@ -2048,6 +2123,21 @@ mod tests {
             (plain.streaming_date, plain.cd_release_date, plain.first_appearance_note),
             (None, None, None)
         );
+    }
+
+    #[test]
+    fn song_reads_bpm_and_its_source() {
+        // 読み落とすと同期のたびに消えるので、読んでいることを固定する。
+        let s = song(&rec(
+            "s1",
+            &[("title", text("曲")), ("bpm", text(r#"[{"bpm":120},{"bpm":180}]"#)), ("bpmSource", text("https://example.com/"))],
+        ))
+        .unwrap();
+        assert_eq!(s.bpm.as_deref(), Some(r#"[{"bpm":120},{"bpm":180}]"#));
+        assert_eq!(s.bpm_source.as_deref(), Some("https://example.com/"));
+
+        let plain = song(&rec("s2", &[("title", text("GO MY WAY!!"))])).unwrap();
+        assert_eq!((plain.bpm, plain.bpm_source), (None, None));
     }
 
     #[test]

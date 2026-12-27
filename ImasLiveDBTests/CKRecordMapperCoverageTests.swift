@@ -28,7 +28,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
     func testEveryRecordTypeHasASample() {
         let names = Set(samples(flag: true).map(caseName))
         XCTAssertEqual(names.count, samples(flag: true).count, "同じレコード型のサンプルが重なっている")
-        XCTAssertEqual(names.count, 25)
+        XCTAssertEqual(names.count, 26)
     }
 
     func testEveryFieldReachesTheModel() {
@@ -64,6 +64,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         case .showTicket: "showTicket"
         case .ticketSale: "ticketSale"
         case .songStream: "songStream"
+        case .songFacet: "songFacet"
         case .idolFacet: "idolFacet"
         case .idolHairstyle: "idolHairstyle"
         }
@@ -166,7 +167,8 @@ final class CKRecordMapperCoverageTests: XCTestCase {
                 unitId: v("unitId"), seriesGroup: v("seriesGroup"), unitVersionId: v("unitVersionId"),
                 jointBrandIds: v("jointBrandIds"), isCollab: flag, hasKamisabiCard: !flag,
                 note: v("note"), streamingDate: v("streamingDate"), cdReleaseDate: v("cdReleaseDate"),
-                firstAppearanceNote: v("firstAppearanceNote"))),
+                firstAppearanceNote: v("firstAppearanceNote"),
+                bpm: v("bpm"), bpmSource: v("bpmSource"))),
             .unit(row: CkUnitRow(
                 id: v("id"), brandId: v("brandId"), name: v("name"), isPermanent: flag,
                 nameAlt: v("nameAlt"), nameKana: v("nameKana"))),
@@ -193,6 +195,9 @@ final class CKRecordMapperCoverageTests: XCTestCase {
             .songStream(row: CkSongStreamRow(
                 songId: v("songId"), service: v("service"), serviceId: v("serviceId"), available: flag,
                 checkedAt: v("checkedAt"))),
+            .songFacet(row: CkSongFacetRow(
+                id: v("id"), songId: v("songId"), facet: v("facet"), value: v("value"), date: v("date"),
+                origin: v("origin"), sourceUrl: v("sourceUrl"), sourceNote: v("sourceNote"), sortOrder: 22)),
             .idolFacet(row: CkIdolFacetRow(
                 id: v("id"), idolId: v("idolId"), facet: v("facet"), value: v("value"), origin: v("origin"),
                 sourceNote: v("sourceNote"), sortOrder: 20)),
@@ -204,9 +209,9 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         ]
     }
 
-    // MARK: - CKRecord → モデル (24 型を 1 件ずつ)
+    // MARK: - CKRecord → モデル (全部の型を 1 件ずつ)
 
-    /// 24 型それぞれ、サンプルの行と同じ値を載せた CKRecord を型名つきで取り込み、
+    /// 型ごとに、サンプルの行と同じ値を載せた CKRecord を型名つきで取り込み、
     /// モデルまで届くこと。`mapped(_:as:)` に渡す型名を打ち間違えると、その型の同期が
     /// 黙って全件落ちる (nil で warning ログが出るだけ) ので、ここで捕まえる。
     func testEveryRecordTypeIsIngestedFromACKRecord() {
@@ -325,6 +330,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         case .showTicket: CKRecordMapper.showTicket(from: rec)
         case .ticketSale: CKRecordMapper.ticketSale(from: rec)
         case .songStream: CKRecordMapper.songStream(from: rec)
+        case .songFacet: CKRecordMapper.songFacet(from: rec)
         case .idolFacet: CKRecordMapper.idolFacet(from: rec)
         case .idolHairstyle: CKRecordMapper.idolHairstyle(from: rec)
         }
@@ -346,6 +352,8 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         rec["streamingDate"] = "2016-03-10" as NSString
         rec["cdReleaseDate"] = "2011-11-09" as NSString
         rec["firstAppearanceNote"] = "TVアニメ第14話 新OP" as NSString
+        rec["bpm"] = "[{\"bpm\":120,\"sec\":0},{\"bpm\":180,\"sec\":75}]" as NSString
+        rec["bpmSource"] = "https://example.com/" as NSString
 
         let song = try XCTUnwrap(CKRecordMapper.song(from: rec))
         XCTAssertEqual(song.title, "蒼い鳥")
@@ -357,5 +365,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         XCTAssertEqual(song.streamingDate, "2016-03-10")
         XCTAssertEqual(song.cdReleaseDate, "2011-11-09")
         XCTAssertEqual(song.firstAppearanceNote, "TVアニメ第14話 新OP")
+        XCTAssertEqual(song.bpm, "[{\"bpm\":120,\"sec\":0},{\"bpm\":180,\"sec\":75}]")
+        XCTAssertEqual(song.bpmSource, "https://example.com/")
     }
 }

@@ -1156,6 +1156,7 @@ mod tests {
             song_streams: Vec::new(),
             idol_facets: vec![],
             idol_hairstyles: vec![],
+            song_facets: vec![],
             song_artists: vec![
                 original("unit", "i1"),
                 original("unit", "i2"),

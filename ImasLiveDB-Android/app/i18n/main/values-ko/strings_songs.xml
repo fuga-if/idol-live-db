@@ -157,6 +157,7 @@
     <string name="songs_history_together_note">두 곡을 모두 부른 공연 수예요 (한 공연에서 두 번 불러도 1회). 다음 라이브에도 함께 나온다는 뜻은 아니에요.</string>
     <string name="songs_history_total">총 공연</string>
     <string name="songs_info_artist">아티스트</string>
+    <string name="songs_info_bpm">BPM</string>
     <string name="songs_info_cd">수록 CD</string>
     <string name="songs_info_duration">재생 시간</string>
     <string name="songs_info_kana">읽는 법</string>

@@ -136,6 +136,7 @@ export type { SingerRow } from "./SingerRow";
 export type { SiteEntry } from "./SiteEntry";
 export type { SiteMeta } from "./SiteMeta";
 export type { SongCommunity } from "./SongCommunity";
+export type { SongFacetCondition } from "./SongFacetCondition";
 export type { SongFacets } from "./SongFacets";
 export type { SongListItem } from "./SongListItem";
 export type { SongListKind } from "./SongListKind";

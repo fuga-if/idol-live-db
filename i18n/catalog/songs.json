@@ -2130,6 +2130,11 @@
       "note": "曲の詳細",
       "zh-Hans": "艺人"
     },
+    "info.bpm": {
+      "ja": "BPM",
+      "ko": "BPM",
+      "note": "曲のテンポ。値は 172 や 120〜180"
+    },
     "info.cd": {
       "en": "Appears on",
       "ja": "収録",

@@ -107,6 +107,9 @@ Production に列が無いうちに push すると弾かれる。
 > この import では、積み残していた `Costume` / `CostumeWear` も一緒に development へ入った。
 >
 > 2026-09-25: `Song` に `note` を足した (曲の注記)。Development へ import → Dashboard で Production へ昇格済み。
+>
+> 2026-12-28: `Song` に `bpm` / `bpmSource`、新しい型 `SongFacet` (曲の項目) を足した。**どちらの環境にもまだ入れていない。**
+> 昇格したあとに `data/song_facets/20261225_*.json` (12 本) と `data/fixes/20261225_songs_bpm.json` を push する。
 
 **ckdb を編集したら必ず `xcrun cktool validate-schema` を通すこと。**
 鍵の要らない事前検査 (二重定義・削除・型変更・インデックス外し) は
@@ -204,6 +207,15 @@ python3 tools/sync_master_d1.py --remote --yes --from-cloudkit --key-file tools/
 - CloudKit のレコード型 `IdolFacet` / `IdolHairstyle` は Production に昇格済みで、日次 export が `db/master.sql` に出す。
   DDL の正本は `imas-core/src/domain/master_schema.sql`。アプリは同梱 DB と CloudKit の同期で持つ。
 - 同期 (`sync-data-api`) は、`facts` 文書も `docs` 表に組んで置く (追加の設定は要らない)。
+
+## 曲の項目 (`song_facets`)
+
+周年・テーマソング・アニメ・収録ゲーム・タイアップなど「どういう曲か」の事実。設計は
+[`ARCHITECTURE-facets.md`](ARCHITECTURE-facets.md) §14、入れ方は [`data/README.md`](../data/README.md)。
+
+- 投入口は `data/song_facets/` (`apply_data.py --check` → `--apply --push`)。直しは `data/fixes/`。
+- CloudKit のレコード型は `SongFacet`。**Production への昇格が先**で、昇格前の `--push` は弾かれる。
+  昇格前の日次 export は、この表だけ据え置いて続ける。
 
 ## events の種別 (`event_type`)
 

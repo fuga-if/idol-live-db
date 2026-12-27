@@ -816,6 +816,10 @@ extension L10n {
         static var infoArtist: LocalizedStringResource {
             LocalizedStringResource("songs.info.artist", defaultValue: "アーティスト", table: "Songs", bundle: L10n.bundle)
         }
+        /// BPM — 曲のテンポ。値は 172 や 120〜180
+        static var infoBpm: LocalizedStringResource {
+            LocalizedStringResource("songs.info.bpm", defaultValue: "BPM", table: "Songs", bundle: L10n.bundle)
+        }
         /// 作曲 / 編曲 — 曲の詳細
         static var infoComposerArranger: LocalizedStringResource {
             LocalizedStringResource("songs.info.composer_arranger", defaultValue: "作曲 / 編曲", table: "Songs", bundle: L10n.bundle)

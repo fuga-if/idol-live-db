@@ -306,6 +306,8 @@ object L10nSongs {
     val historyTotal: DisplayText get() = DisplayText.Res(R.string.songs_history_total)
     /** アーティスト — 曲の詳細 */
     val infoArtist: DisplayText get() = DisplayText.Res(R.string.songs_info_artist)
+    /** BPM — 曲のテンポ。値は 172 や 120〜180 */
+    val infoBpm: DisplayText get() = DisplayText.Res(R.string.songs_info_bpm)
     /** 収録 — 曲の情報の行。値は CD 名 */
     val infoCd: DisplayText get() = DisplayText.Res(R.string.songs_info_cd)
     /** 再生時間 — 曲の長さ */

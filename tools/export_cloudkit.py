@@ -234,7 +234,7 @@ def main():
         if table in PRESERVED_TABLES:
             continue
         if table in masterdb.FACET_TABLES and not sk.get_column_info(conn, table):
-            # アイドルの項目の表は、CloudKit に recordType が昇格されるまで db/master.sql に無い。
+            # 項目の表 (アイドル・曲) が db/master.sql に無いときの扱い。
             # 昇格済みのときだけ表を作って取り込む (未昇格のままなら master.sql の形を変えない)。
             try:
                 query_all(sk.RECORD_TYPE_MAP[table])
