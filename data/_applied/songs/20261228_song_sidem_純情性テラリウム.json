@@ -1,0 +1,42 @@
+{
+ "title": "SideM の発売前の曲「純情性テラリウム」の追加",
+ "author": "claude (daily-data-crawl 2026-12-28)",
+ "source": [
+  "https://www.lantis.jp/sidem/releaseinfo/release_LACA-35337.html / https://idolmaster-official.jp/news/01_20695 (～What's it taste like?～ Bitter。発売日・歌 315 STARS (メンタルVer.)。初回盤のソロVer. が 16 曲)",
+  "https://github.com/fuga-if/idol-live-db/issues/575 (曲名は曲一覧の表記。レーベルのページは「新曲」のままで公式未確認)",
+  "derived:メンタル 16 人は登録済みの同じ編成 (sidem_リトルハピネス) から。ソロVer. の曲数と一致。release_date は CD 発売日。title_kana は曲名から起こした読み (公式未確認)"
+ ],
+ "songs": [
+  {
+   "id": "sidem_純情性テラリウム",
+   "title": "純情性テラリウム",
+   "title_kana": "じゅんじょうせいてらりうむ",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2027-03-10",
+   "cd_release_date": "2027-03-10",
+   "unit_id": "unit_315_starsメンタル_ver",
+   "unit_name": "315 STARS (メンタル Ver.)",
+   "singer_label": "315 STARS(メンタルVer.)（御手洗翔太、柏木翼、都築圭、ピエール、蒼井悠介、信玄誠司、華村翔真、清澄九郎、若里春名、神谷幸広、卯月巻緒、姫野かのん、舞田類、秋月涼、北村想楽、花園百々人）",
+   "cd_series": "THE IDOLM@STER SideM ～What's it taste like?～ Bitter",
+   "original_singers": [
+    "sidem_ピエール",
+    "sidem_信玄誠司",
+    "sidem_北村想楽",
+    "sidem_卯月巻緒",
+    "sidem_姫野かのん",
+    "sidem_御手洗翔太",
+    "sidem_柏木翼",
+    "sidem_清澄九郎",
+    "sidem_神谷幸広",
+    "sidem_秋月涼",
+    "sidem_舞田類",
+    "sidem_花園百々人",
+    "sidem_若里春名",
+    "sidem_華村翔真",
+    "sidem_蒼井悠介",
+    "sidem_都築圭"
+   ]
+  }
+ ]
+}
