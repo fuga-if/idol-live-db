@@ -33,6 +33,7 @@ struct ImasEventBanner: View {
 }
 
 /// ライブ一覧をバナーで並べるときの 1 件。
+/// 行の余白・区切り線・地の色は、`List` の行の側 (呼び出し側) で決める。
 struct ImasEventBannerCard: View {
     let event: Event
     let banner: URL
@@ -50,6 +51,7 @@ struct ImasEventBannerCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ImasEventBanner(url: banner)
+                .frame(maxWidth: .infinity)
             HStack(alignment: .top, spacing: 0) {
                 ImasLeadBar(brand: BrandColors.hex(for: event.brandId), rainbow: rainbow)
                     .padding(.vertical, 2)
@@ -69,6 +71,8 @@ struct ImasEventBannerCard: View {
                 .padding(.leading, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            // 色の縦線は高さをあるだけ取るので、題と日付の高さで止める。
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
         }
@@ -77,9 +81,6 @@ struct ImasEventBannerCard: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel([eventDisplayName(event.name), metaLine].compactMap { $0 }.joined(separator: "、"))
-        .listRowInsets(EdgeInsets(top: 5, leading: DS.Space.screen, bottom: 5, trailing: DS.Space.screen))
-        .listRowSeparator(.hidden)
-        .listRowBackground(Color.clear)
     }
 }
 
