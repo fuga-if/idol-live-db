@@ -183,21 +183,35 @@ jobs:
           tail -3 build.log
           du -sh "$RUNNER_TEMP/compile-cache" || true
 
-      - name: Tour in Korean
+      - name: Shoot the year report
         run: |
-          xcodebuild test-without-building \
-            -scheme ImasLiveDB \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
-            -resultBundlePath Tour.xcresult \
-            CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
-            > tour.log 2>&1 || true
-          grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40 || true
-          grep -E "error:" tour.log | sort -u | head -8 | sed 's/^/::warning::/' || true
-          python3 tools/i18n/leftover_screens.py tour.log | tee -a "$GITHUB_STEP_SUMMARY"
+          set -x
+          U="${{ steps.sim.outputs.udid }}"
+          APP="$(find ~/Library/Developer/Xcode/DerivedData -type d -name ImasLiveDB.app -path '*iphonesimulator*' | head -1)"
           mkdir -p shots
-          xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots || true
-          cp tour.log shots/
+          shoot() { # 名前 件数 配信だけ ページ 詳細 言語
+            xcrun simctl terminate "$U" com.fugaif.ImasLiveDB || true
+            xcrun simctl uninstall "$U" com.fugaif.ImasLiveDB || true
+            xcrun simctl install "$U" "$APP"
+            SIMCTL_CHILD_SCREENSHOT_MODE=1 SIMCTL_CHILD_PRODUCER_CARD_PREVIEW=yearReport SIMCTL_CHILD_YR_LIMIT="$2" \
+              SIMCTL_CHILD_YR_STREAM="$3" SIMCTL_CHILD_YEAR_REPORT_PAGE="$4" SIMCTL_CHILD_YEAR_REPORT_DETAIL="$5" \
+              SIMCTL_CHILD_YEAR_REPORT_EXPORT=all \
+              xcrun simctl launch "$U" com.fugaif.ImasLiveDB $6 || true
+            sleep "${7:-40}"
+            xcrun simctl io "$U" screenshot "shots/$1.png" || true
+            D="$(xcrun simctl get_app_container "$U" com.fugaif.ImasLiveDB data)"
+            mkdir -p "shots/$1-export"; cp "$D"/Documents/year_report_exports/* "shots/$1-export/" || true
+          }
+          JA="-AppleLanguages (ja) -AppleLocale ja_JP"
+          shoot share-24 24 0 share 0 "$JA" 60
+          shoot collected-24 24 0 collected 0 "$JA"
+          shoot collected-3 3 0 collected 0 "$JA"
+          shoot share-60 60 0 share 0 "$JA"
+          shoot share-stream 4 1 share 0 "$JA"
+          shoot shows-12 12 0 shows 0 "$JA"
+          shoot detail-3 3 0 share 1 "$JA"
+          shoot share-en 12 0 share 0 "-AppleLanguages (en) -AppleLocale en_US"
+          shoot collected-ko 12 0 collected 0 "-AppleLanguages (ko) -AppleLocale ko_KR"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tour
