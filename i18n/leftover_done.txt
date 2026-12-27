@@ -298,6 +298,7 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/ShareCardR
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/ShareCardScaffold.kt
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/SocialShare.kt
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/TagShareCard.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/YearReportListCards.kt
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/YearReportShareCard.kt
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/songs/LyricShareSelection.kt
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/songs/LyricsColophon.kt
@@ -665,6 +666,7 @@ ImasLiveDB/Views/Share/ShareCardRenderer.swift
 ImasLiveDB/Views/Share/ShareCardScaffold.swift
 ImasLiveDB/Views/Share/SocialShare.swift
 ImasLiveDB/Views/Share/TagShareCard.swift
+ImasLiveDB/Views/Share/YearReportListCards.swift
 ImasLiveDB/Views/Share/YearReportShareCard.swift
 ImasLiveDB/Views/Songs/AlbumGridView.swift
 ImasLiveDB/Views/Songs/LyricLineEditSheet.swift

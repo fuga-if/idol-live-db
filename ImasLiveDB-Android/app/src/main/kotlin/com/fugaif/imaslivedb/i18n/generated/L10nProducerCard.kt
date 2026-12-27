@@ -470,26 +470,12 @@ object L10nProducerCard {
     val receivedShow: DisplayText get() = DisplayText.Res(R.string.producer_card_received_show)
     /** 公演に紐づけない — P名刺の画面 */
     val receivedShowNone: DisplayText get() = DisplayText.Res(R.string.producer_card_received_show_none)
-    /** はじめて回収した曲 — P名刺の画面 */
-    val reportCollectedTitle: DisplayText get() = DisplayText.Res(R.string.producer_card_report_collected_title)
     /** 公演・曲・アイドル・会場をすべて並べる — P名刺の画面 */
     val reportDetailSubtitle: DisplayText get() = DisplayText.Res(R.string.producer_card_report_detail_subtitle)
     /** 公演に参加の印を付けると、1 年の記録がここにまとまります。 — P名刺の画面 */
     val reportEmptyMessage: DisplayText get() = DisplayText.Res(R.string.producer_card_report_empty_message)
     /** {year} 年に参加した公演はまだありません — P名刺の画面 — 引数: year (string) */
     fun reportEmptyTitle(year: String): DisplayText = DisplayText.Res(R.string.producer_card_report_empty_title, listOf(year))
-    /** {imprint} · 回収 — ページの上の小さな見出し — 引数: imprint (string) */
-    fun reportImprintCollected(imprint: String): DisplayText = DisplayText.Res(R.string.producer_card_report_imprint_collected, listOf(imprint))
-    /** {imprint} · 収支 — ページの上の小さな見出し — 引数: imprint (string) */
-    fun reportImprintMoney(imprint: String): DisplayText = DisplayText.Res(R.string.producer_card_report_imprint_money, listOf(imprint))
-    /** {year} · シェア — ページの上の小さな見出し — 引数: year (string) */
-    fun reportImprintShare(year: String): DisplayText = DisplayText.Res(R.string.producer_card_report_imprint_share, listOf(year))
-    /** {imprint} · 参加公演 — ページの上の小さな見出し。imprint は西暦 (2026) — 引数: imprint (string) */
-    fun reportImprintShows(imprint: String): DisplayText = DisplayText.Res(R.string.producer_card_report_imprint_shows, listOf(imprint))
-    /** {imprint} · いちばん聴いた曲 — ページの上の小さな見出し。ライブでいちばん聴いた曲 — 引数: imprint (string) */
-    fun reportImprintSong(imprint: String): DisplayText = DisplayText.Res(R.string.producer_card_report_imprint_song, listOf(imprint))
-    /** {imprint} · 遠征 — ページの上の小さな見出し。imprint は西暦 (2026) — 引数: imprint (string) */
-    fun reportImprintTravel(imprint: String): DisplayText = DisplayText.Res(R.string.producer_card_report_imprint_travel, listOf(imprint))
     /** P 活動報告 — 年の振り返りを開く行 */
     val reportLink: DisplayText get() = DisplayText.Res(R.string.producer_card_report_link)
     /** 1 年の現場を、1 枚ずつめくって振り返る — P名刺の画面 */
@@ -502,20 +488,14 @@ object L10nProducerCard {
     val reportMoneyTitle: DisplayText get() = DisplayText.Res(R.string.producer_card_report_money_title)
     /** 画像を選んでください — P名刺の画面 */
     val reportPickImage: DisplayText get() = DisplayText.Res(R.string.producer_card_report_pick_image)
-    /** 画像を準備中… — P名刺の画面 */
-    val reportPreparing: DisplayText get() = DisplayText.Res(R.string.producer_card_report_preparing)
     /** {count} 枚をシェア — P名刺の画面 — 引数: count (count) */
     fun reportShareCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.producer_card_report_share_count, count, listOf(count))
     /** 画像を作れませんでした。もう一度試すか、アプリを再起動してください。 — 失敗したときに下に出る一言 */
     val reportShareFailedRetry: DisplayText get() = DisplayText.Res(R.string.producer_card_report_share_failed_retry)
-    /** {count} 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。 — P名刺の画面 — 引数: count (count) */
-    fun reportShareNote(count: Int): DisplayText = DisplayText.Plural(R.plurals.producer_card_report_share_note, count, listOf(count))
     /** シェアを開けませんでした — 失敗したときに下に出る一言 */
     val reportShareOpenFailed: DisplayText get() = DisplayText.Res(R.string.producer_card_report_share_open_failed)
-    /** 投稿する画像を選ぶ — P名刺の画面 */
+    /** シェアする画像 — P名刺の画面 */
     val reportShareTitle: DisplayText get() = DisplayText.Res(R.string.producer_card_report_share_title)
-    /** 「{title}」 {count} 回 — title は曲名 — 引数: title (string), count (count) */
-    fun reportTopSong(title: String, count: Int): DisplayText = DisplayText.Plural(R.plurals.producer_card_report_top_song, count, listOf(title, count))
     /** {year} 年 — P名刺の画面 — 引数: year (string) */
     fun reportYear(year: String): DisplayText = DisplayText.Res(R.string.producer_card_report_year, listOf(year))
     /** {year} 年 ▾ — 年を選ぶメニューのボタン — 引数: year (string) */

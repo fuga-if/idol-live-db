@@ -475,26 +475,12 @@
     <string name="producer_card_received_show">受け取った公演</string>
     <!-- producer_card.received_show.none: P名刺の画面 -->
     <string name="producer_card_received_show_none">公演に紐づけない</string>
-    <!-- producer_card.report.collected_title: P名刺の画面 -->
-    <string name="producer_card_report_collected_title">はじめて回収した曲</string>
     <!-- producer_card.report.detail_subtitle: P名刺の画面 -->
     <string name="producer_card_report_detail_subtitle">公演・曲・アイドル・会場をすべて並べる</string>
     <!-- producer_card.report.empty_message: P名刺の画面 -->
     <string name="producer_card_report_empty_message">公演に参加の印を付けると、1 年の記録がここにまとまります。</string>
     <!-- producer_card.report.empty_title: P名刺の画面 -->
     <string name="producer_card_report_empty_title">%1$s 年に参加した公演はまだありません</string>
-    <!-- producer_card.report.imprint_collected: ページの上の小さな見出し -->
-    <string name="producer_card_report_imprint_collected">%1$s · 回収</string>
-    <!-- producer_card.report.imprint_money: ページの上の小さな見出し -->
-    <string name="producer_card_report_imprint_money">%1$s · 収支</string>
-    <!-- producer_card.report.imprint_share: ページの上の小さな見出し -->
-    <string name="producer_card_report_imprint_share">%1$s · シェア</string>
-    <!-- producer_card.report.imprint_shows: ページの上の小さな見出し。imprint は西暦 (2026) -->
-    <string name="producer_card_report_imprint_shows">%1$s · 参加公演</string>
-    <!-- producer_card.report.imprint_song: ページの上の小さな見出し。ライブでいちばん聴いた曲 -->
-    <string name="producer_card_report_imprint_song">%1$s · いちばん聴いた曲</string>
-    <!-- producer_card.report.imprint_travel: ページの上の小さな見出し。imprint は西暦 (2026) -->
-    <string name="producer_card_report_imprint_travel">%1$s · 遠征</string>
     <!-- producer_card.report.link: 年の振り返りを開く行 -->
     <string name="producer_card_report_link">P 活動報告</string>
     <!-- producer_card.report.link_detail: P名刺の画面 -->
@@ -507,26 +493,16 @@
     <string name="producer_card_report_money_title">使った金額</string>
     <!-- producer_card.report.pick_image: P名刺の画面 -->
     <string name="producer_card_report_pick_image">画像を選んでください</string>
-    <!-- producer_card.report.preparing: P名刺の画面 -->
-    <string name="producer_card_report_preparing">画像を準備中…</string>
     <!-- producer_card.report.share_count: P名刺の画面 -->
     <plurals name="producer_card_report_share_count">
         <item quantity="other">%1$,d 枚をシェア</item>
     </plurals>
     <!-- producer_card.report.share_failed_retry: 失敗したときに下に出る一言 -->
     <string name="producer_card_report_share_failed_retry">画像を作れませんでした。もう一度試すか、アプリを再起動してください。</string>
-    <!-- producer_card.report.share_note: P名刺の画面 -->
-    <plurals name="producer_card_report_share_note">
-        <item quantity="other">%1$,d 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。</item>
-    </plurals>
     <!-- producer_card.report.share_open_failed: 失敗したときに下に出る一言 -->
     <string name="producer_card_report_share_open_failed">シェアを開けませんでした</string>
     <!-- producer_card.report.share_title: P名刺の画面 -->
-    <string name="producer_card_report_share_title">投稿する画像を選ぶ</string>
-    <!-- producer_card.report.top_song: title は曲名 -->
-    <plurals name="producer_card_report_top_song">
-        <item quantity="other">「%1$s」 %2$,d 回</item>
-    </plurals>
+    <string name="producer_card_report_share_title">シェアする画像</string>
     <!-- producer_card.report.year: P名刺の画面 -->
     <string name="producer_card_report_year">%1$s 年</string>
     <!-- producer_card.report.year_menu: 年を選ぶメニューのボタン -->

@@ -5233,24 +5233,6 @@
         }
       }
     },
-    "events.share.rank_first" : {
-      "comment" : "年まとめの札 (i18n/catalog/events.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 位"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1위"
-          }
-        }
-      }
-    },
     "events.share.ratio.portrait" : {
       "comment" : "画像の形 (i18n/catalog/events.json)",
       "extractionState" : "manual",

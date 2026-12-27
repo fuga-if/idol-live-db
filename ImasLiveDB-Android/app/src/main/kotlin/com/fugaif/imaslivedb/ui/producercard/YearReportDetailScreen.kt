@@ -28,7 +28,7 @@ import uniffi.imas_core.YearDetailKind
 import uniffi.imas_core.YearReport
 
 /**
- * 「〈年〉 年のぜんぶ」。1 年の記録を省かずに縦に並べる (公演全件・聴いた曲の順位・会えたアイドルの順位・
+ * 「〈年〉 年のぜんぶ」。1 年の記録を省かずに縦に並べる (公演全件・参加した公演で歌われた曲・現地の公演で歌ったアイドル・
  * 使った金額の内訳・会場ごとの回数・UO の曲順位・交換した名刺・はじめて回収した曲の全曲名)。
  * iOS `YearReportDetailView` の移植。節と並びはコア (`yearReport` の `detailSections` と各一覧)、
  * 部品は DS (`ImasYearLedger*`)。
@@ -78,12 +78,12 @@ private fun Rows(report: YearReport, assets: YearReportShareAssets, kind: YearDe
         YearDetailKind.SONGS -> report.songs.forEach { song ->
             ImasYearLedgerRow(
                 title = song.title, lead = ImasYearLedgerLead.Rank(song.rank.toInt()),
-                bar = assets.brandColor(song.brandId), trailing = "${song.count}"
+                bar = assets.brandColor(song.brandId), trailing = song.countLabel
             )
         }
         YearDetailKind.IDOLS -> report.idols.forEach { idol ->
             ImasYearLedgerRow(
-                title = idol.name, lead = ImasYearLedgerLead.Rank(idol.rank.toInt()), trailing = "${idol.count}",
+                title = idol.name, lead = ImasYearLedgerLead.Rank(idol.rank.toInt()), trailing = idol.countLabel,
                 icon = {
                     ImasAvatar(
                         label = idol.shortName, seed = idol.color, brand = idol.brandId, size = 24.dp,

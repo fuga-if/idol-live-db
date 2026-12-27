@@ -195,3 +195,5 @@ pub mod sort_maker;
 pub mod tag_attach;
 pub mod tier_list;
 pub mod year_report;
+pub mod year_report_image;
+pub mod year_report_songs;
