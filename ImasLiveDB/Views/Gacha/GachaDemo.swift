@@ -8,16 +8,17 @@ import Foundation
 ///     SIMCTL_CHILD_GACHA_DEMO_STEP=auto|result … タップを待たずに開演 / リザルトから
 enum GachaDemo {
     static var mode: String? { ProcessInfo.processInfo.environment["GACHA_DEMO"] }
+    static var fill: String? { ProcessInfo.processInfo.environment["GACHA_FILL"] }
     static var step: String? { ProcessInfo.processInfo.environment["GACHA_DEMO_STEP"] }
 
     static func response(_ mode: String) -> GachaDrawResponse {
         func item(_ kind: String, _ id: String, _ title: String, _ brand: String, _ brandId: String, _ color: String,
-                  _ rarity: String, from: String? = nil, isNew: Bool = true, count: Int = 1, preview: String? = nil) -> GachaDrawnItem {
+                  _ rarity: String, from: String? = nil, isNew: Bool = true, count: Int = 1, preview: String? = nil, promoted: String? = nil) -> GachaDrawnItem {
             GachaDrawnItem(kind: kind, id: id, title: title, brand: brand, brandId: brandId, color: color, rarity: rarity,
-                           from: from, isNew: isNew, count: count, previewSongId: preview)
+                           from: from ?? promoted, isNew: isNew, count: count, previewSongId: preview, promotedFrom: promoted)
         }
         let shizuka = item("idol", "ml_最上静香", "最上静香", "ミリオン", "ml", "#6495CF", "SSR", from: "SR", preview: "ml_precious_grain")
-        let contrast = item("song", "gakuen_コントラスト", "コントラスト", "学マス", "gakuen", "#f39800", "SR", isNew: false, count: 2)
+        let contrast = item("song", "gakuen_コントラスト", "コントラスト", "学マス", "gakuen", "#f39800", "SR", isNew: false, count: 2, promoted: "R")
         func one(_ i: GachaDrawnItem, _ closeups: [String], puchun: Bool = false) -> GachaDrawResponse {
             GachaDrawResponse(draw: .init(id: "demo", cost: 30, balance: 296),
                               effect: .init(cue: closeups[0], closeups: closeups, puchun: puchun, urBrand: nil), items: [i])
