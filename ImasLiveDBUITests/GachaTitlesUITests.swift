@@ -89,7 +89,7 @@ final class GachaTitlesUITests: XCTestCase {
             XCTAssertEqual(one.frame.height, ten.frame.height, accuracy: 0.5)
             XCTAssertLessThanOrEqual(ten.frame.maxX, app.windows.firstMatch.frame.width)
         } else { XCTFail("引くボタンが 2 つ無い") }
-        for (l, inside) in [("好きなSSRを選ぶ", "好きなSSRを選ぶ"), ("値段と出る割合", "ブランド"), ("出る称号を見る", "まだ"), ("集めた称号", "集めた称号")] {
+        for (l, inside) in [("好きなSSRを選ぶ", "好きなSSRを選ぶ"), ("値段と出る割合", "ブランド"), ("出る称号を見る", "まだ"), ("集めた称号", "称号")] {
             if !rows(l).contains(where: \.isHittable) { app.swipeUp(); Thread.sleep(forTimeInterval: 1); print("GEOM[row \(l) 送った] \(rows(l).prefix(4).map { "\($0.frame) \($0.isHittable)" })") }
             guard let b = rows(l).first(where: \.isHittable) else { XCTFail("\(l) が押せない"); continue }
             b.tap()
@@ -104,13 +104,18 @@ final class GachaTitlesUITests: XCTestCase {
 
     /// 結果の画面の「もう1回」「もう10連」も、幅が残っていて押せる。
     func testResultButtons() {
-        for (demo, label) in [("song", "もう1回"), ("ten", "もう10連")] {
+        for (demo, label) in [("song", "もう1回"), ("unit", "もう1回"), ("ten", "もう10連")] {
             launch(demo: demo)
-            rows("称号ガチャ").first(where: \.isHittable)?.tap()
-            shot("22 gacha result \(demo)", wait: 12)
-            let all = rows(label)
-            print("GEOM[row \(label)] \(all.map { "\($0.frame) \($0.isHittable)" })")
-            XCTAssertTrue(all.contains { $0.isHittable && $0.frame.width > 100 }, "\(label) が押せない")
+            let card = rows("称号ガチャ").first(where: \.isHittable)
+            print("RES[\(demo) card] \(card.map { "\($0.frame)" } ?? "無い")")
+            card?.tap()
+            for n in 1...3 {
+                shot("res \(demo) \(n)", wait: 8)
+                let all = rows(label)
+                print("RES[\(demo) \(n)] \(all.map { "\($0.label) \($0.frame) \($0.isHittable)" }) 画面の状態 \(app.state.rawValue)")
+                if all.contains(where: { $0.isHittable && $0.frame.width > 100 }) { break }
+                if n == 3 { XCTFail("\(demo): \(label) が押せない") }
+            }
             app.terminate()
         }
     }

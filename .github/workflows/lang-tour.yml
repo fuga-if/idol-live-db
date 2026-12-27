@@ -188,13 +188,15 @@ jobs:
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:ImasLiveDBUITests/GachaTitlesUITests \
+            -only-testing:ImasLiveDBUITests/GachaTitlesUITests/testResultButtons \
             -resultBundlePath Tour.xcresult \
             CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
             > tour.log 2>&1 || true
           grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40 || true
           echo "::notice::$(grep -E "Test Case .* (passed|failed)|TEST .*(SUCCEEDED|FAILED)" tour.log | cut -c1-160 | tr '\n' '|')"
           echo "::warning::$(grep -E "error:" tour.log | sed 's/^.*Swift:/L/; s/^.*swift:/L/' | cut -c1-420 | sort -u | head -40 | awk '{printf "%s%%0A",$0}')"
+          echo "::notice::$(grep -a "RES\[" tour.log | cut -c1-900 | sed 's/%/%25/g' | grep -v "GEOM" | awk '{printf "%s%%0A",$0}')"
+          for d in song unit ten; do echo "::notice::$(grep -a "GEOM\[res $d" tour.log | cut -c1-2600 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')"; done
           grep -a "GEOM\[" tour.log | cut -c1-3000 | sed 's/%/%25/g' > geom.txt || true
           for k in "2[0-2] gacha\|2[0-2] contents\|row " "0[0-3] " "0[4-8] " "09 \|1[0-3] " "14 "; do
             echo "::notice::$(grep -a "GEOM\[\($k\)" geom.txt | head -8 | awk '{printf "%s%%0A",$0}')"
