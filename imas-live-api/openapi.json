@@ -1707,7 +1707,7 @@
       "post": {
         "operationId": "postPolls",
         "summary": "お題を作る",
-        "description": "1 日の枠 (poll) を使う。締切は days 日後 (1〜30、既定 14)。",
+        "description": "1 日の枠 (poll) を使う。締切は days 日後 (1〜30、既定 14) の、次の日本時間の朝 4 時。",
         "tags": [
           "お題"
         ],
