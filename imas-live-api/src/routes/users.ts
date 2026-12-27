@@ -117,6 +117,10 @@ async function deleteMe(ctx: RouteContext, { user }: { user: AuthUser }): Promis
     env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE author_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM note_drafts WHERE author_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM account_marks WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM point_events WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM gacha_draws WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM gacha_titles WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM gacha_worn WHERE uid = ?").bind(uid),
     env.DB.prepare(
       "UPDATE notes SET like_count = like_count - 1 WHERE id IN (SELECT note_id FROM note_likes WHERE user_id = ?) AND like_count > 0"
     ).bind(uid),

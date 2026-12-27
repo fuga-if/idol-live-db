@@ -41,6 +41,7 @@ import { authUser } from "./steps";
 import { HANDLE_COOLDOWN_DAYS } from "./handles";
 import { readJsonBody, requireActiveUser } from "./guards";
 import { deleteNoteImages, foreignImage, imageUseStatements, ownImageIds, purgeNoteImages } from "./note_images";
+import { queuePoints } from "../points";
 
 export const NOTE_KINDS = ["report", "oshi", "songs", "ranking", "free"] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
@@ -342,6 +343,7 @@ async function postNote(ctx: RouteContext): Promise<Response | null> {
     ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
   ]);
   purge(ctx, id);
+  await queuePoints(ctx, uid, "note", id);
   const row = await readNote(ctx, id);
   return json({ note: row ? presentNote(row) : null }, 201);
 }

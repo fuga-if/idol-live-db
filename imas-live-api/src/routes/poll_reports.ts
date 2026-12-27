@@ -23,6 +23,7 @@ import { checkIsAdmin, upsertUser } from "../users";
 import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
+import { awardPoints } from "../points";
 
 /** 自動で隠すのに要る bad の最低の件数。投票した人が少ないお題は、割合によらずこの件数で隠す。 */
 export const POLL_AUTO_HIDE_REPORTS = 3;
@@ -133,6 +134,7 @@ async function ratePoll(ctx: RouteContext, rawId: string): Promise<Response> {
   if (rating === "bad") {
     await db.prepare("DELETE FROM poll_goods WHERE poll_id = ? AND user_id = ?").bind(id, uid).run();
     const added = await addBad(ctx, poll, uid, POLL_BAD_REASON, null);
+    await queueRatingPoints(ctx, id, uid, null);
     return json({ rating, hidden: added.status === "hidden" }, 200, PRIVATE);
   }
   // good・外す: 自分の bad (通報) を外して数え直す。隠れたあとは戻さない (戻すのは運営)。
@@ -147,8 +149,27 @@ async function ratePoll(ctx: RouteContext, rawId: string): Promise<Response> {
       )
       .bind(id)
   );
-  await db.batch(stmts);
+  const written = await db.batch(stmts);
+  if (rating === "good") await queueRatingPoints(ctx, id, uid, written[1]?.meta.changes ? poll.created_by : null);
   return json({ rating, hidden: false }, 200, PRIVATE);
+}
+
+/**
+ * Good / Bad を付けた人にポイント (投票したお題だけ。points.ts の rate)。
+ * Good を新しく付けたときは、お題を立てた人にもポイント (付けた人ごとに 1 回。good_received)。
+ */
+async function queueRatingPoints(ctx: RouteContext, pollId: string, uid: string, goodTo: string | null): Promise<void> {
+  const db = ctx.env.DB;
+  const p = (async () => {
+    const voted = await db.prepare("SELECT 1 FROM poll_votes WHERE poll_id = ? AND user_id = ? LIMIT 1").bind(pollId, uid).first();
+    if (!voted) return;
+    await awardPoints(db, uid, "rate", pollId);
+    if (goodTo) await awardPoints(db, goodTo, "good_received", `${pollId}:${uid}`);
+  })().catch((e: unknown) => {
+    console.error(`[points] rating award failed: ${String((e as Error)?.message ?? e)}`);
+  });
+  if (ctx.waitUntil) ctx.waitUntil(p);
+  else await p;
 }
 
 /** bad (通報) を 1 件足し、数え直して「3 件以上、かつ投票した人数の 10% 以上」なら隠す。2 回目は数えない。新しく足したときだけ運営へ知らせる。 */

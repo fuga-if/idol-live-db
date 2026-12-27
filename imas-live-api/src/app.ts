@@ -31,6 +31,7 @@ import { tagsRoutes } from "./routes/tags";
 import { articlesRoutes } from "./routes/articles";
 import { noteDraftsRoutes, notesRoutes } from "./routes/notes";
 import { marksRoutes } from "./routes/marks";
+import { gachaRoutes } from "./routes/gacha";
 import { avatarsRoutes } from "./routes/avatars";
 import { noteImagesRoutes } from "./routes/note_images";
 import { lyricsRoutes } from "./routes/lyrics";
@@ -212,6 +213,8 @@ const ROUTES: readonly Entry[] = [
   handlesRoutes,
   // 投票に添える属性 (/users/me/voter-attributes)。/users/me より前。
   voterAttributesRoutes,
+  // Pポイントと称号ガチャ (/me/points・/gacha/draw・/me/titles・/me/title)。本人だけ・キャッシュしない。
+  gachaRoutes,
   usersRoutes,
   editsRoutes,
   adminRoutes,

@@ -17,6 +17,8 @@ import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
 import { authUser, optionalUser, pathParam } from "./steps";
 import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+import { queuePoints } from "../points";
+import { pollEndsAtMs } from "../poll_deadline";
 import * as v from "valibot";
 import { errors, type RouteDoc } from "../route_doc";
 
@@ -260,7 +262,7 @@ const docs = {
   },
   create: {
     summary: "お題を作る",
-    description: "1 日の枠 (poll) を使う。締切は days 日後 (1〜30、既定 14)。",
+    description: "1 日の枠 (poll) を使う。締切は days 日後 (1〜30、既定 14) の、次の日本時間の朝 4 時。",
     tags: TAGS,
     body: v.object({
       title: v.pipe(v.string(), v.maxLength(80)),
@@ -837,8 +839,7 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
 
   const daysNum = typeof days === "number" ? Math.min(Math.max(1, Math.floor(days)), 30) : 14;
   const pollId = crypto.randomUUID();
-  const now = new Date();
-  const endsAt = new Date(now.getTime() + daysNum * 24 * 60 * 60 * 1000);
+  const endsAt = new Date(pollEndsAtMs(Date.now(), daysNum));
   const endsAtStr = endsAt.toISOString().replace("T", " ").replace(/\.\d{3}Z$/, "");
 
   await env.DB.prepare(
@@ -863,6 +864,7 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
       hasCategory ? category : null
     )
     .run();
+  await queuePoints(ctx, user.uid, "poll_create", pollId);
 
   const created = await env.DB.prepare(
     `SELECT id, title, description, target_type, created_by,
@@ -1032,6 +1034,8 @@ async function postPollVote(ctx: RouteContext, { id: pollId, user }: { id: strin
   const myNow = now?.c ?? myVoteCount;
   const countNow = shown(now?.vote_count ?? 0);
   if (inserted.meta.changes) {
+    // ポイントはお題に 1 回だけなので、2 票目からは台帳を読まない。
+    if (myVoteCount === 0) await queuePoints(ctx, user.uid, "vote", pollId);
     return json({ entity_id, vote_count: countNow, my_vote_count: myNow }, 201);
   }
   // 入らなかった: 同じ候補への同時の投票が先に入った (再投票と同じ 200) か、同じ人の別の投票が
