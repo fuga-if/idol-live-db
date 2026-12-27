@@ -336,7 +336,7 @@ pub fn new_performer_debut_label(performer_name: &str) -> String {
 }
 
 /// 古い順に並べるキー。同じ日の昼夜は `shows.sort_order` → セトリ内の `position` の順。
-fn chronological_key(snap: &Snapshot, item: u32) -> (&str, i64, i64, u32) {
+pub(crate) fn chronological_key(snap: &Snapshot, item: u32) -> (&str, i64, i64, u32) {
     let row = &snap.setlist_items[item as usize];
     let show = &snap.shows[row.show as usize];
     (show.date.as_str(), show.sort_order, row.position, item)

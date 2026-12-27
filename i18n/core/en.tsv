@@ -300,8 +300,6 @@ iTunes Store で買う	Buy on iTunes Store
 あなたも投票しよう	Vote too	
 あなたも投票しよう ・ {date}まで	Vote too · Until {date}	
 あり	Has	
-いちばん会えたアイドル	Idol you saw most	
-いちばん聴いた曲	Song you heard most	
 いま {r}位	Now #{r}	
 いまの ID です	This is your current ID	
 いまはプロフィール画像を変えられません。時間をおいて試してください。	You can't change your profile image right now. Try again later.	
@@ -394,8 +392,9 @@ iTunes Store で買う	Buy on iTunes Store
 に投票した人として書きます	Posting as a voter for this pick	
 はじめての参加・最近の現場	First show and latest show	
 はじめての担当・知ったきっかけ・衝撃を受けた	First idol, how you got into it, what blew you away	
+はじめて回収	First-time songs	
 はじめて回収した曲	Songs heard live for the first time	
-はじめて生で聴いた曲 {n} 曲	Songs heard live for the first time: {n}	
+はじめて配信で聴いた曲	Songs heard on stream for the first time	
 ぱっつん	Blunt bangs	
 ひとこと	Message	
 ひとこと「{message}」	message “{message}”	
@@ -504,6 +503,7 @@ iTunes Store で買う	Buy on iTunes Store
 サブスクの配信	Streaming availability	
 サービス	Service	
 シャニ	SC	
+シャニマス	Shiny Colors	
 ショート	Short	
 シリーズ	Series	
 シリーズなし	No series	
@@ -666,6 +666,7 @@ iTunes Store で買う	Buy on iTunes Store
 不明	Unknown	
 並び順	Sort order	
 中盤	Middle	
+久しぶりに歌われた曲	Songs back after years	
 乱数が足りません	Not enough random numbers	
 予定	Planned	
 予想	Predictions	
@@ -697,7 +698,6 @@ iTunes Store で買う	Buy on iTunes Store
 付けられませんでした。通信を確かめて、少し待ってからもう一度お試しください	Couldn't add the tag. Check your connection, wait a moment, and try again	
 以上	End	
 件	Performances	
-会えたアイドル	Idols you saw	
 会場	Venues	
 会場で交換	Exchanged at the venue	
 会場で見た	Saw it at the venue	
@@ -776,6 +776,8 @@ iTunes Store で買う	Buy on iTunes Store
 初披露	First performance	
 初披露 {date} {event}	First performance {date} {event}	
 初披露の新しい順	Newest first performance	
+初披露を生で見た曲	Debuts you saw live	
+初披露を配信で見た曲	Debuts you saw on stream	
 初歌唱	First time singing	
 別のアプリ向けの結果が返ってきました ({client})	The result was for a different app ({client})	
 別のログインのものです	This is from a different sign-in	
@@ -797,6 +799,7 @@ iTunes Store で買う	Buy on iTunes Store
 原唱	Original singers	
 参加した {n} 公演をまとめて	{n} shows you attended in one post	
 参加した公演	Attended shows	
+参加した公演で歌われた曲	Songs sung at your shows	
 参加レポ	Concert reports	
 参加予定	Going	
 参加予定・あと{d}日	Going · Days left: {d}	
@@ -936,7 +939,6 @@ iTunes Store で買う	Buy on iTunes Store
 担当 ({names})	idols ({names})	
 担当/お気に入り等を {marks} 件、投票履歴を {votes} 件 追加しました。	My idols, favorites, and other marks added: {marks}. Votes added: {votes}.	
 担当が歌った曲	Songs your idol sang	
-担当の歌 {n} 回	Songs by your idol: {n}	
 担当の誕生日	My idol's birthday	
 担当は{max}人まで載せられます	You can add up to {max} idols	
 担当や好きなアイドルのこと	About your idol or other idols you like	
@@ -1052,6 +1054,8 @@ iTunes Store で買う	Buy on iTunes Store
 特別	Special	
 特技	Talents	
 現地	In person	
+現地の公演で歌ったアイドル	Idols who sang at your in-person shows	
+現地の公演で歌われた分だけ	Only songs sung at shows you attended in person	
 理由を選んでください。	Pick a reason.	
 生配信	Livestream	
 申込の記録を「{status}」にする	Set application record to “{status}”	
@@ -1122,7 +1126,6 @@ iTunes Store で買う	Buy on iTunes Store
 習熟度	Familiarity	
 習熟度を「{level}」にする (前の段階は置き換わります)	Set familiarity to “{level}” (replaces the previous level)	
 習熟度を未設定に戻す	Reset familiarity to not set	
-聴いた曲	Songs you heard	
 聴きたい場面	When to listen	
 聴きながら塗るには Apple Music か Spotify でのフル再生が必要です。一覧なら聴かずに塗れます。	To mark songs while listening, you need full playback on Apple Music or Spotify. In the list, you can mark them without listening.	
 聴き取って書き起こした歌詞	Lyrics transcribed by ear	

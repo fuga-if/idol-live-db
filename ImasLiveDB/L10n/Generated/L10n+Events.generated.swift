@@ -1060,10 +1060,6 @@ extension L10n {
         static var shareProfileYear: LocalizedStringResource {
             LocalizedStringResource("events.share.profile.year", defaultValue: "年", table: "Events", bundle: L10n.bundle)
         }
-        /// 1 位 — 年まとめの札
-        static var shareRankFirst: LocalizedStringResource {
-            LocalizedStringResource("events.share.rank_first", defaultValue: "1 位", table: "Events", bundle: L10n.bundle)
-        }
         /// 縦長 — 画像の形
         static var shareRatioPortrait: LocalizedStringResource {
             LocalizedStringResource("events.share.ratio.portrait", defaultValue: "縦長", table: "Events", bundle: L10n.bundle)

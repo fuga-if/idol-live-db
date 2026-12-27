@@ -900,10 +900,6 @@ extension L10n {
         static var receivedShowNone: LocalizedStringResource {
             LocalizedStringResource("producer_card.received_show.none", defaultValue: "公演に紐づけない", table: "ProducerCard", bundle: L10n.bundle)
         }
-        /// はじめて回収した曲 — P名刺の画面
-        static var reportCollectedTitle: LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.collected_title", defaultValue: "はじめて回収した曲", table: "ProducerCard", bundle: L10n.bundle)
-        }
         /// 公演・曲・アイドル・会場をすべて並べる — P名刺の画面
         static var reportDetailSubtitle: LocalizedStringResource {
             LocalizedStringResource("producer_card.report.detail_subtitle", defaultValue: "公演・曲・アイドル・会場をすべて並べる", table: "ProducerCard", bundle: L10n.bundle)
@@ -915,30 +911,6 @@ extension L10n {
         /// {year} 年に参加した公演はまだありません — P名刺の画面 — 引数: year (string)
         static func reportEmptyTitle(year: String) -> LocalizedStringResource {
             LocalizedStringResource("producer_card.report.empty_title", defaultValue: "\(year) 年に参加した公演はまだありません", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// {imprint} · 回収 — ページの上の小さな見出し — 引数: imprint (string)
-        static func reportImprintCollected(imprint: String) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.imprint_collected", defaultValue: "\(imprint) · 回収", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// {imprint} · 収支 — ページの上の小さな見出し — 引数: imprint (string)
-        static func reportImprintMoney(imprint: String) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.imprint_money", defaultValue: "\(imprint) · 収支", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// {year} · シェア — ページの上の小さな見出し — 引数: year (string)
-        static func reportImprintShare(year: String) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.imprint_share", defaultValue: "\(year) · シェア", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// {imprint} · 参加公演 — ページの上の小さな見出し。imprint は西暦 (2026) — 引数: imprint (string)
-        static func reportImprintShows(imprint: String) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.imprint_shows", defaultValue: "\(imprint) · 参加公演", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// {imprint} · いちばん聴いた曲 — ページの上の小さな見出し。ライブでいちばん聴いた曲 — 引数: imprint (string)
-        static func reportImprintSong(imprint: String) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.imprint_song", defaultValue: "\(imprint) · いちばん聴いた曲", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// {imprint} · 遠征 — ページの上の小さな見出し。imprint は西暦 (2026) — 引数: imprint (string)
-        static func reportImprintTravel(imprint: String) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.imprint_travel", defaultValue: "\(imprint) · 遠征", table: "ProducerCard", bundle: L10n.bundle)
         }
         /// P 活動報告 — 年の振り返りを開く行
         static var reportLink: LocalizedStringResource {
@@ -964,10 +936,6 @@ extension L10n {
         static var reportPickImage: LocalizedStringResource {
             LocalizedStringResource("producer_card.report.pick_image", defaultValue: "画像を選んでください", table: "ProducerCard", bundle: L10n.bundle)
         }
-        /// 画像を準備中… — P名刺の画面
-        static var reportPreparing: LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.preparing", defaultValue: "画像を準備中…", table: "ProducerCard", bundle: L10n.bundle)
-        }
         /// {count} 枚をシェア — P名刺の画面 — 引数: count (count)
         static func reportShareCount(count: Int) -> LocalizedStringResource {
             LocalizedStringResource("producer_card.report.share_count", defaultValue: "\(count) 枚をシェア", table: "ProducerCard", bundle: L10n.bundle)
@@ -976,17 +944,9 @@ extension L10n {
         static var reportShareFailed: LocalizedStringResource {
             LocalizedStringResource("producer_card.report.share_failed", defaultValue: "画像を作れませんでした", table: "ProducerCard", bundle: L10n.bundle)
         }
-        /// {count} 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。 — P名刺の画面 — 引数: count (count)
-        static func reportShareNote(count: Int) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.share_note", defaultValue: "\(count) 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// 投稿する画像を選ぶ — P名刺の画面
+        /// シェアする画像 — P名刺の画面
         static var reportShareTitle: LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.share_title", defaultValue: "投稿する画像を選ぶ", table: "ProducerCard", bundle: L10n.bundle)
-        }
-        /// 「{title}」 {count} 回 — title は曲名 — 引数: title (string), count (count)
-        static func reportTopSong(title: String, count: Int) -> LocalizedStringResource {
-            LocalizedStringResource("producer_card.report.top_song", defaultValue: "「\(title)」 \(count) 回", table: "ProducerCard", bundle: L10n.bundle)
+            LocalizedStringResource("producer_card.report.share_title", defaultValue: "シェアする画像", table: "ProducerCard", bundle: L10n.bundle)
         }
         /// {year} 年 — P名刺の画面 — 引数: year (string)
         static func reportYear(year: String) -> LocalizedStringResource {

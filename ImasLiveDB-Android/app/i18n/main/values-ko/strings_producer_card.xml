@@ -243,35 +243,21 @@
     <string name="producer_card_receive_title">명함 받기</string>
     <string name="producer_card_received_show">받은 공연</string>
     <string name="producer_card_received_show_none">공연에 연결 안 함</string>
-    <string name="producer_card_report_collected_title">처음 회수한 곡</string>
     <string name="producer_card_report_detail_subtitle">공연·곡·아이돌·공연장을 모두 보기</string>
     <string name="producer_card_report_empty_message">공연에 참가 표시를 하면 한 해의 기록이 여기에 모여요.</string>
     <string name="producer_card_report_empty_title">%1$s년에 참가한 공연이 아직 없어요</string>
-    <string name="producer_card_report_imprint_collected">%1$s · 회수</string>
-    <string name="producer_card_report_imprint_money">%1$s · 가계부</string>
-    <string name="producer_card_report_imprint_share">%1$s · 공유</string>
-    <string name="producer_card_report_imprint_shows">%1$s · 참가 공연</string>
-    <string name="producer_card_report_imprint_song">%1$s · 가장 많이 들은 곡</string>
-    <string name="producer_card_report_imprint_travel">%1$s · 원정</string>
     <string name="producer_card_report_link">P 활동 보고</string>
     <string name="producer_card_report_link_detail">한 해 동안 다녀온 라이브를 한 장씩 넘기며 돌아보기</string>
     <string name="producer_card_report_link_detail_past">참가했던 해의 라이브를 한 장씩 넘기며 돌아보기</string>
     <string name="producer_card_report_link_year">%1$s년 P 활동 보고</string>
     <string name="producer_card_report_money_title">쓴 금액</string>
     <string name="producer_card_report_pick_image">이미지를 골라 주세요</string>
-    <string name="producer_card_report_preparing">이미지 준비 중…</string>
     <plurals name="producer_card_report_share_count">
         <item quantity="other">%1$,d장 공유</item>
     </plurals>
     <string name="producer_card_report_share_failed_retry">이미지를 만들지 못했어요. 다시 시도하거나 앱을 다시 실행해 주세요.</string>
-    <plurals name="producer_card_report_share_note">
-        <item quantity="other">%1$,d장까지 골라 한꺼번에 올릴 수 있어요. 이미지를 누르면 한 장씩 저장할 수 있어요.</item>
-    </plurals>
     <string name="producer_card_report_share_open_failed">공유 화면을 열지 못했어요</string>
-    <string name="producer_card_report_share_title">올릴 이미지 고르기</string>
-    <plurals name="producer_card_report_top_song">
-        <item quantity="other">“%1$s” %2$,d회</item>
-    </plurals>
+    <string name="producer_card_report_share_title">공유할 이미지</string>
     <string name="producer_card_report_year">%1$s년</string>
     <string name="producer_card_report_year_menu">%1$s년 ▾</string>
     <string name="producer_card_report_year_menu_a11y">다른 해 열기</string>

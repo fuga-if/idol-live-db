@@ -7,35 +7,34 @@ import uniffi.imas_core.YearShareCardKind
 /** P 活動報告のシェアのページで画像を選ぶ規則 (上限・外す・投稿の並び)。 */
 class YearReportSelectionTest {
     private val all = listOf(
-        YearShareCardKind.SHOWS, YearShareCardKind.SONGS, YearShareCardKind.IDOLS,
-        YearShareCardKind.COLLECTED, YearShareCardKind.MONEY, YearShareCardKind.TRAVEL
+        YearShareCardKind.OVERVIEW, YearShareCardKind.COLLECTED, YearShareCardKind.TRAVEL,
+        YearShareCardKind.GLOWSTICKS, YearShareCardKind.MONEY
     )
+    private val full = all.take(4).toSet()
 
     @Test
-    fun startsWithTheFirstOnesUpToTheLimit() {
-        assertEquals(all.take(4).toSet(), YearReportSelection.initial(all, 4))
-        assertEquals(all.take(2).toSet(), YearReportSelection.initial(all.take(2), 4))
+    fun startsWithOnlyTheOverview() {
+        assertEquals(setOf(YearShareCardKind.OVERVIEW), YearReportSelection.initial(all))
+        assertEquals(emptySet<YearShareCardKind>(), YearReportSelection.initial(emptyList()))
     }
 
     @Test
     fun cannotAddBeyondTheLimit() {
-        val full = YearReportSelection.initial(all, 4)
-        assertEquals(full, YearReportSelection.toggle(full, YearShareCardKind.TRAVEL, 4))
+        assertEquals(full, YearReportSelection.toggle(full, YearShareCardKind.MONEY, 4))
     }
 
     @Test
     fun removingFreesASlot() {
-        val full = YearReportSelection.initial(all, 4)
-        val freed = YearReportSelection.toggle(full, YearShareCardKind.SHOWS, 4)
+        val freed = YearReportSelection.toggle(full, YearShareCardKind.OVERVIEW, 4)
         assertEquals(3, freed.size)
-        assertEquals(freed + YearShareCardKind.TRAVEL, YearReportSelection.toggle(freed, YearShareCardKind.TRAVEL, 4))
+        assertEquals(freed + YearShareCardKind.MONEY, YearReportSelection.toggle(freed, YearShareCardKind.MONEY, 4))
     }
 
     @Test
     fun postsInTheCoreOrderNotTheOrderPicked() {
         var picked = emptySet<YearShareCardKind>()
         picked = YearReportSelection.toggle(picked, YearShareCardKind.MONEY, 4)
-        picked = YearReportSelection.toggle(picked, YearShareCardKind.SHOWS, 4)
-        assertEquals(listOf(YearShareCardKind.SHOWS, YearShareCardKind.MONEY), YearReportSelection.inOrder(all, picked))
+        picked = YearReportSelection.toggle(picked, YearShareCardKind.OVERVIEW, 4)
+        assertEquals(listOf(YearShareCardKind.OVERVIEW, YearShareCardKind.MONEY), YearReportSelection.inOrder(all, picked))
     }
 }

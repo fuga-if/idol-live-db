@@ -457,8 +457,6 @@
     <string name="events_share_profile_photo_size">縦 36〜40mm\n横 24〜30mm</string>
     <!-- events.share.profile.year: P名刺の画像の表の頭 -->
     <string name="events_share_profile_year">年</string>
-    <!-- events.share.rank_first: 年まとめの札 -->
-    <string name="events_share_rank_first">1 位</string>
     <!-- events.share.ratio.portrait: 画像の形 -->
     <string name="events_share_ratio_portrait">縦長</string>
     <!-- events.share.ratio.square: 画像の形 -->
