@@ -106,6 +106,9 @@ fun PollsScreen(
     val authService = remember { AppModule.from(context).authService }
     val authState by authService.state.collectAsState()
 
+    // 運営でなくなったら、メニューから消える絞り込みを残さない。
+    LaunchedEffect(authState.isAdmin) { if (!authState.isAdmin) viewModel.setXPostFilter(PollXPostFilter.ALL) }
+
     // 詳細でお題を削除したり投票したりして戻ってきた時に一覧を追従させる
     // (この画面はバックスタックに残るので、composable の初回起動だけでは古いままになる)。
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
@@ -312,7 +315,15 @@ fun PollsScreen(
                                 )
                             }
                         }
-                        if (state.hasMorePast) {
+                        if (state.hasMorePast && state.loadError != null) {
+                            // 短い一覧では続きを読む印が出直さないので、読めなかったら押して読み直せるようにする。
+                            item(key = "past-retry") {
+                                ImasEmptyState(
+                                    Icons.Filled.ErrorOutline, state.loadError.orEmpty(),
+                                    actionTitle = L10n.Common.actionRetry.resolve(), onAction = viewModel::retryPast
+                                )
+                            }
+                        } else if (state.hasMorePast) {
                             item(key = "load-more-past") {
                                 LaunchedEffect(state.pastProgress) { viewModel.loadMorePast() }
                                 ImasInlineLoading(modifier = Modifier.fillMaxWidth())

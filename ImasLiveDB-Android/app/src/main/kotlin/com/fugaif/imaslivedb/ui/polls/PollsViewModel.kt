@@ -94,6 +94,8 @@ data class PollsUiState(
     val pastSections: List<PollMonthSection> = emptyList(),
     /** 終了タブにまだ読んでいない続き (最後の月の残りか、古い月) があるか。 */
     val hasMorePast: Boolean = false,
+    /** 読み直しと重なって続きを捨てた回数 (続きをもう一度読むための値)。 */
+    val pastAttempt: Int = 0,
     val isLoading: Boolean = true,
     /** 開催中タブの次のページ / 終了タブの「1 か月古い月」を読んでいる最中か。 */
     val isLoadingMore: Boolean = false,
@@ -147,8 +149,9 @@ data class PollsUiState(
                 (xPostFilter == PollXPostFilter.ALL || visibleCards(it).isNotEmpty())
         }
 
-    /** 終了タブで読んだ月の数と件数。絞り込みで 1 件も増えなかったときも続きを読むための値。 */
-    val pastProgress: Pair<Int, Int> get() = pastSections.size to (pastSections.lastOrNull()?.cards?.size ?: 0)
+    /** 終了タブで読んだ月の数と件数。絞り込みで 1 件も増えなかったときも続きを読むための値。[pastAttempt] も含む。 */
+    val pastProgress: Triple<Int, Int, Int>
+        get() = Triple(pastSections.size, pastSections.lastOrNull()?.cards?.size ?: 0, pastAttempt)
 
     /** 終了タブの頭に出す件数と、まだ続きがあって「件以上」になるか。 */
     val pastTotal: Pair<Int, Boolean>
@@ -526,23 +529,30 @@ class PollsViewModel internal constructor(
             // 並びを変えたときは新しい月だけ。
             val keepCount = (if (resetPaging) 1 else maxOf(1, pastSections?.size ?: 0)).coerceAtMost(months.size)
             val sections = mutableListOf<PollMonthSection>()
-            // 月ごとに前に読んだ件数までは読み直し、続きを畳まない。
-            val readCounts = if (resetPaging) emptyList() else pastSections.orEmpty().map { it.cards.size }
-            months.take(keepCount).forEachIndexed { index, month ->
-                val target = readCounts.getOrElse(index) { 0 }
+            // 続きを足せるのは最後の月だけなので、それより新しい月は読み切る。
+            // 最後の月は、前に読んだ件数までは読み直し、続きを畳まない。
+            val kept = months.take(keepCount)
+            kept.forEach { month ->
+                val target = when {
+                    month != kept.last() -> Int.MAX_VALUE
+                    resetPaging -> 0
+                    else -> pastSections?.firstOrNull { it.month.month == month.month }?.cards?.size ?: 0
+                }
+                var offset = 0
                 val cards = mutableListOf<PollCard>()
                 var hasMore: Boolean
                 do {
                     val polls = runCatching {
-                        api.pastPolls(month.month, offset = cards.size, limit = PAST_PAGE_SIZE, sort = sort, category = category)
+                        api.pastPolls(month.month, offset = offset, limit = PAST_PAGE_SIZE, sort = sort, category = category)
                     }.getOrNull()
                     if (polls == null) {
                         if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = L10n.Polls.errorNetwork.text())
                         return@launch
                     }
+                    offset += polls.size
                     cards.addAll(newCards(polls, cards))
                     hasMore = polls.size >= PAST_PAGE_SIZE
-                } while (hasMore && cards.size < target)
+                } while (hasMore && offset < target)
                 sections.add(PollMonthSection(month, cards, hasMore))
             }
             if (sort != pastSort || category != categoryFilter) return@launch
@@ -558,6 +568,11 @@ class PollsViewModel internal constructor(
                 )
             }
         }
+    }
+
+    /** 終了タブの続きが読めなかったあと、もう一度読む。 */
+    fun retryPast() {
+        _uiState.value = _uiState.value.copy(loadError = null)
     }
 
     /**
@@ -581,7 +596,7 @@ class PollsViewModel internal constructor(
             }.getOrNull()
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
             if (pastMonths !== months || pastSections !== sections || sort != pastSort || category != categoryFilter) {
-                _uiState.value = _uiState.value.copy(isLoadingMore = false)
+                _uiState.value = _uiState.value.copy(isLoadingMore = false, pastAttempt = _uiState.value.pastAttempt + 1)
                 return@launch
             }
             val stillCurrent = { !_uiState.value.showActive }

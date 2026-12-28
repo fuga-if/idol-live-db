@@ -114,6 +114,8 @@ struct PollListView: View {
             }
             .onChange(of: segmentIndex) { _, _ in Task { await vm.load(active: segmentIndex == 0) } }
             .refreshable { await vm.load(active: segmentIndex == 0) }
+            // 運営でなくなったら、メニューから消える絞り込みを残さない。
+            .onChange(of: PollAdmin.isAdmin) { _, isAdmin in if !isAdmin { vm.xPostFilter = .all } }
             .trackScreen("poll_list")
     }
 
@@ -256,7 +258,11 @@ struct PollListView: View {
                         if sections.isEmpty, !vm.hasMorePast {
                             ImasEmptyState(systemImage: "chart.bar.doc.horizontal", title: String(localized: L10n.Polls.listEmptyEndedTitle))
                         }
-                        if vm.hasMorePast {
+                        if vm.hasMorePast, let loadError = vm.loadError {
+                            // 短い一覧では印が出直さないので、読めなかったら押して読み直せるようにする。
+                            ImasEmptyState(systemImage: "exclamationmark.triangle", title: loadError,
+                                           actionTitle: String(localized: L10n.Common.actionRetry), action: { vm.retryPast() })
+                        } else if vm.hasMorePast {
                             // 絞り込みで 1 件も増えなかったときも続けて読むよう、読むたびに出し直す。
                             ImasInlineLoading()
                                 .id(vm.pastProgress)

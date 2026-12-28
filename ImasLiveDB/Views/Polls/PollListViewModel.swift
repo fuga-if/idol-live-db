@@ -144,7 +144,12 @@ final class PollListViewModel {
     var hasMorePast: Bool { pastSections.last?.hasMore == true || pastSections.count < pastMonths.count }
 
     /// 終了タブで読んだ件数と月の数。絞り込みで 1 件も増えなかったときも続きを読む印を出し直すための値。
-    var pastProgress: [Int] { [pastSections.count, pastSections.last?.polls.count ?? 0] }
+    /// 読み直しと重なって続きを読まずに終わったときも変わる。
+    var pastProgress: [Int] { [pastSections.count, pastSections.last?.polls.count ?? 0, pastAttempt] }
+    private var pastAttempt = 0
+
+    /// 終了タブの続きが読めなかったあと、もう一度読む (案内を消すと、続きを読む印が出て読み始める)。
+    func retryPast() { loadError = nil }
 
     /// 開催中の並び (選んでいる切り替えのもの)。
     private var activeSort: PollListSort {
@@ -202,7 +207,10 @@ final class PollListViewModel {
     ///   false なら詳細から戻ったときの読み直しとして、読み進めたところまで畳まない。
     func load(active: Bool, resetPaging: Bool = false) async {
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            isLoading = false
+            if !active { pastAttempt += 1 }
+        }
         do {
             if active {
                 let feed = self.feed
@@ -229,7 +237,7 @@ final class PollListViewModel {
                 let category = categoryFilter
                 let months = try await voting.pollMonths()
                 let keep = months.prefix(resetPaging ? 1 : max(1, pastSections.count))
-                let loaded = try await sections(for: Array(keep), readCounts: resetPaging ? [] : pastSections.map(\.polls.count),
+                let loaded = try await sections(for: Array(keep), readCount: resetPaging ? 0 : keep.last.flatMap { last in pastSections.first { $0.month.month == last.month }?.polls.count } ?? 0,
                                                 sort: sort, category: category)
                 guard sort == pastSort, category == categoryFilter else { return }
                 pastSections = loaded
@@ -314,7 +322,7 @@ final class PollListViewModel {
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
             guard pastSections.count < pastMonths.count, pastMonths[pastSections.count] == month, sort == pastSort,
                   category == categoryFilter
-            else { return }
+            else { return pastAttempt += 1 }
             pastSections.append(PollMonthSection(month: month, polls: polls, hasMore: polls.count == Self.maxPageSize))
             loadError = nil
         } catch {
@@ -333,7 +341,7 @@ final class PollListViewModel {
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
             guard let last = pastSections.last, last.id == section.id, last.polls.count == offset, sort == pastSort,
                   category == categoryFilter
-            else { return }
+            else { return pastAttempt += 1 }
             let known = Set(last.polls.map(\.id))
             pastSections[pastSections.count - 1] = PollMonthSection(
                 month: last.month, polls: last.polls + page.filter { !known.contains($0.id) },
@@ -354,21 +362,24 @@ final class PollListViewModel {
         if let counts { self.counts = PollCounts(active: counts.active + 1, past: counts.past) }
     }
 
-    /// 月ごとに読む。`readCounts` は前に読んだ件数 (月の順)。その件数までは読み直し、続きを畳まない。
-    private func sections(for months: [PollMonth], readCounts: [Int], sort: PollListSort,
+    /// 月ごとに読む。続きを足せるのは最後の月だけなので、それより新しい月は読み切る。
+    /// 最後の月は、前に読んだ件数 (`readCount`) までは読み直し、続きを畳まない。
+    private func sections(for months: [PollMonth], readCount: Int, sort: PollListSort,
                           category: String?) async throws -> [PollMonthSection] {
         var result: [PollMonthSection] = []
-        for (index, month) in months.enumerated() {
-            let target = index < readCounts.count ? readCounts[index] : 0
+        for month in months {
+            let target = month.month == months.last?.month ? readCount : .max
+            var offset = 0
             var polls: [Poll] = []
             var hasMore = false
             repeat {
-                let page = try await voting.pastPolls(month: month.month, offset: polls.count, limit: Self.maxPageSize,
+                let page = try await voting.pastPolls(month: month.month, offset: offset, limit: Self.maxPageSize,
                                                       sort: sort, category: category)
+                offset += page.count
                 let known = Set(polls.map(\.id))
                 polls += page.filter { !known.contains($0.id) }
                 hasMore = page.count == Self.maxPageSize
-            } while hasMore && polls.count < target
+            } while hasMore && offset < target
             result.append(PollMonthSection(month: month, polls: polls, hasMore: hasMore))
         }
         return result

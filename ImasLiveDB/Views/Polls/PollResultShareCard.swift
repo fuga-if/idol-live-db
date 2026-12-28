@@ -238,6 +238,8 @@ private struct PollShareXPostedToggle: View {
                     Text(label)
                         .font(.imasScaled(13, weight: .semibold))
                         .foregroundStyle(isOn ? DS.ink : DS.ink2)
+                        // 丸 (20) と 1 行目の中心を揃える。日時が付いても動かない。
+                        .frame(minHeight: 20)
                     if let time {
                         Text(time)
                             .font(.imasScaled(12))

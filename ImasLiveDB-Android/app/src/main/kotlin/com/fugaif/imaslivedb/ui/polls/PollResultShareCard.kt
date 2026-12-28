@@ -53,6 +53,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -283,7 +284,11 @@ private fun PollShareXPostedToggle(postedAtMs: Long?, enabled: Boolean, onToggle
     ) {
         ImasSelectionMark(isSelected = isOn, color = DS.ink, size = 20.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
-            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (isOn) DS.ink else DS.ink2)
+            // 丸 (20) と 1 行目の中心を揃える。日時が付いても動かない。
+            Text(
+                label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (isOn) DS.ink else DS.ink2,
+                modifier = Modifier.heightIn(min = 20.dp).wrapContentHeight()
+            )
             if (postedAtMs != null) Text(pollXPostedTime(postedAtMs), fontSize = 12.sp, color = DS.ink2)
         }
     }
