@@ -937,15 +937,18 @@ struct SongListView: View {
 
     private func songsList(_ display: [SongWithArtists]) -> some View {
         List {
-            ForEach(display) { item in
-                // 語の一部だけが当たった曲 (全部当たる曲が無いとき) の手前に見出しを 1 回。
-                if item.song.id == vm.firstNearId {
-                    ImasSectionHeader(String(localized: L10n.Songs.listNear), style: .small)
-                        .listRowInsets(EdgeInsets(top: DS.Space.gapLoose, leading: DS.sp5, bottom: DS.Space.gapTight, trailing: DS.sp5))
-                        .listRowBackground(DS.bg)
-                        .listRowSeparator(.hidden)
-                }
-                songRow(item)
+            // 語の一部だけが当たった曲 (全部当たる曲が無いとき) の手前に見出しを 1 回。
+            // 見出しを ForEach の中に条件つきで混ぜると、1 件が何行になるか決まらず、List が行を数えるために
+            // 画面の外の曲まで全部組み立てる (約 2,000 曲で、画面が変わるたびに数百 ms 止まる)。
+            // 見出しの前と後で ForEach を分け、1 件 = 1 行にそろえる。
+            let near = vm.firstNearId.flatMap { id in display.firstIndex { $0.song.id == id } }
+            ForEach(near.map { Array(display[..<$0]) } ?? display) { songRow($0) }
+            if let near {
+                ImasSectionHeader(String(localized: L10n.Songs.listNear), style: .small)
+                    .listRowInsets(EdgeInsets(top: DS.Space.gapLoose, leading: DS.sp5, bottom: DS.Space.gapTight, trailing: DS.sp5))
+                    .listRowBackground(DS.bg)
+                    .listRowSeparator(.hidden)
+                ForEach(Array(display[near...])) { songRow($0) }
             }
             if showsAskChatGPT {
                 Button {
