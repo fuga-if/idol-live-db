@@ -392,9 +392,9 @@ extension L10n {
         static var reportErrorTitle: LocalizedStringResource {
             LocalizedStringResource("tags.report.error.title", defaultValue: "通報エラー", table: "Tags", bundle: L10n.bundle)
         }
-        /// エラーが発生しました — タグの画面
+        /// 通報できませんでした。もう一度お試しください。 — タグの画面
         static var reportErrorUnknown: LocalizedStringResource {
-            LocalizedStringResource("tags.report.error.unknown", defaultValue: "エラーが発生しました", table: "Tags", bundle: L10n.bundle)
+            LocalizedStringResource("tags.report.error.unknown", defaultValue: "通報できませんでした。もう一度お試しください。", table: "Tags", bundle: L10n.bundle)
         }
         /// 不適切なコンテンツとして通報します — タグの画面
         static var reportMessage: LocalizedStringResource {

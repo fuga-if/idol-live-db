@@ -16,7 +16,20 @@ struct ImasQuietSingingMatrix: View {
     private static let songColumn: CGFloat = 150
     private static let memberColumn: CGFloat = 30
     private static let rowHeight: CGFloat = 30
-    private static let headerHeight: CGFloat = 96
+    /// 名前と色の線の間。
+    private static let nameGap: CGFloat = 6
+    private static let colorBarHeight: CGFloat = 3
+    /// 見出しの高さの下限 (6 字の名前がちょうど入る)。
+    private static let minimumHeaderHeight: CGFloat = 96
+
+    /// 見出しの高さ。いちばん長い名前が全部入る所まで伸ばす。
+    /// 韓国語の名前は 7 字を超えるものが多く、日本語にも 14 字の名前がある。固定の高さだと頭の字が切れる。
+    static func headerHeight(names: [String]) -> CGFloat {
+        let longest = names.map(\.count).max() ?? 0
+        return max(minimumHeaderHeight, CGFloat(longest) * VerticalName.characterHeight + nameGap + colorBarHeight)
+    }
+
+    private var headerHeight: CGFloat { Self.headerHeight(names: record.members.map(\.name)) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -40,7 +53,7 @@ struct ImasQuietSingingMatrix: View {
     /// 1 行おきの縞。曲の列と出演者の列にまたがって 1 本に引く (別々に塗ると横スクロールの端で切れて見える)。
     private var stripes: some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: Self.headerHeight + 6)
+            Color.clear.frame(height: headerHeight + 6)
             ForEach(record.rows.indices, id: \.self) { index in
                 (index.isMultiple(of: 2) ? DS.ink.opacity(0.03) : Color.clear).frame(height: Self.rowHeight)
             }
@@ -54,7 +67,7 @@ struct ImasQuietSingingMatrix: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(record.matrixSongHeading)
                 .imasQuiet(12, color: DS.ink3)
-                .frame(height: Self.headerHeight, alignment: .bottomLeading)
+                .frame(height: headerHeight, alignment: .bottomLeading)
                 .padding(.bottom, 6)
                 .padding(.leading, DS.sp4)
             ForEach(record.rows, id: \.itemId) { row in
@@ -98,16 +111,16 @@ struct ImasQuietSingingMatrix: View {
                     AppAnalytics.tap("show_page.singing_matrix.member")
                     withAnimation(.imasStandard) { selected = on ? nil : index }
                 } label: {
-                    VStack(spacing: 6) {
+                    VStack(spacing: Self.nameGap) {
                         VerticalName(text: member.name)
                             .font(.system(size: 12, weight: on ? .bold : .regular))
                             .foregroundStyle(nameColor(index: index, member: member))
                         RoundedRectangle(cornerRadius: 1.5)
                             .fill(Color(hexString: member.color?.base, default: DS.ink3))
-                            .frame(width: 14, height: 3)
+                            .frame(width: 14, height: Self.colorBarHeight)
                             .opacity(selected == nil || on ? 1 : 0.3)
                     }
-                    .frame(width: Self.memberColumn, height: Self.headerHeight, alignment: .bottom)
+                    .frame(width: Self.memberColumn, height: headerHeight, alignment: .bottom)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -177,6 +190,9 @@ struct ImasQuietSingingMatrix: View {
 
 /// 縦書きの名前 (1 字ずつ縦に積む。長音などは縦向きに回す)。
 private struct VerticalName: View {
+    /// 1 字ぶんの高さ。見出しの高さもこれで数える。
+    static let characterHeight: CGFloat = 13
+
     let text: String
 
     var body: some View {
@@ -184,7 +200,7 @@ private struct VerticalName: View {
             ForEach(Array(text.enumerated()), id: \.offset) { _, char in
                 Text(String(char))
                     .rotationEffect("ー〜～-—–‐(（)）「」…".contains(char) ? .degrees(90) : .zero)
-                    .frame(height: 13)
+                    .frame(height: Self.characterHeight)
             }
         }
         .fixedSize()

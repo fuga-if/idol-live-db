@@ -184,7 +184,7 @@
     <!-- help.live.title: 分類の題 -->
     <string name="help_live_title">ライブを探す</string>
     <!-- help.live.years.detail: 使い方の説明 -->
-    <string name="help_live_years_detail">1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。</string>
+    <string name="help_live_years_detail">公演を年ごとに分け、新しい順に並べています。</string>
     <!-- help.live.years.label: できることの題 -->
     <string name="help_live_years_label">年別リストで時系列に追える</string>
     <!-- help.mark.attended.detail: 使い方の説明 -->
@@ -238,7 +238,7 @@
     <!-- help.penlight.result.label: できることの題 -->
     <string name="help_penlight_result_label">集計結果を確認</string>
     <!-- help.penlight.summary: 分類の説明 -->
-    <string name="help_penlight_summary">曲ごとの「振る色」をみんなで投票して可視化。</string>
+    <string name="help_penlight_summary">その曲で振りたい色を、みんなの投票で見られます。</string>
     <!-- help.penlight.title: 分類の題 -->
     <string name="help_penlight_title">ペンライト投票</string>
     <!-- help.penlight.vote.detail: 使い方の説明 -->

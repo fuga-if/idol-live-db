@@ -36,7 +36,7 @@
     <!-- common.call_matrix.unregistered.a11y: 呼び方が登録されていないマスの読み上げ -->
     <string name="common_call_matrix_unregistered_a11y">未登録</string>
     <!-- common.error.save_failed: reason は OS のエラー文 -->
-    <string name="common_error_save_failed">保存に失敗しました: %1$s</string>
+    <string name="common_error_save_failed">保存できませんでした: %1$s</string>
     <!-- common.error.save_failed_short: reason は OS のエラー文 -->
     <string name="common_error_save_failed_short">保存失敗: %1$s</string>
     <!-- common.error.send_failed: 失敗の見出し -->

@@ -188,7 +188,7 @@ object L10nHelp {
     val liveSummary: DisplayText get() = DisplayText.Res(R.string.help_live_summary)
     /** ライブを探す — 分類の題 */
     val liveTitle: DisplayText get() = DisplayText.Res(R.string.help_live_title)
-    /** 1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。 — 使い方の説明 */
+    /** 公演を年ごとに分け、新しい順に並べています。 — 使い方の説明 */
     val liveYearsDetail: DisplayText get() = DisplayText.Res(R.string.help_live_years_detail)
     /** 年別リストで時系列に追える — できることの題 */
     val liveYearsLabel: DisplayText get() = DisplayText.Res(R.string.help_live_years_label)
@@ -242,7 +242,7 @@ object L10nHelp {
     val penlightResultDetail: DisplayText get() = DisplayText.Res(R.string.help_penlight_result_detail)
     /** 集計結果を確認 — できることの題 */
     val penlightResultLabel: DisplayText get() = DisplayText.Res(R.string.help_penlight_result_label)
-    /** 曲ごとの「振る色」をみんなで投票して可視化。 — 分類の説明 */
+    /** その曲で振りたい色を、みんなの投票で見られます。 — 分類の説明 */
     val penlightSummary: DisplayText get() = DisplayText.Res(R.string.help_penlight_summary)
     /** ペンライト投票 — 分類の題 */
     val penlightTitle: DisplayText get() = DisplayText.Res(R.string.help_penlight_title)
