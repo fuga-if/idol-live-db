@@ -26,6 +26,9 @@ final class SongSearchPresenter {
     }
 
     func close(reduceMotion: Bool) {
+        // キーボードは状態を変える前に下げる。画面の更新の中で下げると、SwiftUI が欄に
+        // 入力を戻し、下がりかけたキーボードがもう一度出ようとする。
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         guard !reduceMotion else {
             isExpanded = false
             isPresented = false
