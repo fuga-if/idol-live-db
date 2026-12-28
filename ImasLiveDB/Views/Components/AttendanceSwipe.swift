@@ -84,8 +84,13 @@ struct EventAttendanceSwipeActions: ViewModifier {
     var seed: String? = nil
     var brand: String? = nil
 
-    @State private var shows: [Show] = []
-    @State private var showSheet = false
+    /// 開くシートの中身。公演と開閉を別々に持つと、シートが空の公演のまま開く。
+    @State private var target: Target?
+
+    private struct Target: Identifiable {
+        let id = UUID()
+        let shows: [Show]
+    }
 
     func body(content: Content) -> some View {
         content
@@ -93,16 +98,16 @@ struct EventAttendanceSwipeActions: ViewModifier {
                 Button {
                     AppAnalytics.tap("attendance_swipe.open_event_sheet")
                     Task {
-                        shows = (try? await AppContainer.shared.showReading.shows(eventId: event.id)) ?? []
-                        showSheet = true
+                        let shows = (try? await AppContainer.shared.showReading.shows(eventId: event.id)) ?? []
+                        target = Target(shows: shows)
                     }
                 } label: {
                     Label(String(localized: L10n.Components.attendanceAdd), systemImage: UserMarkKind.attended.icon)
                 }
                 .tint(UserMarkKind.attended.tint)
             }
-            .sheet(isPresented: $showSheet) {
-                EventAttendanceSheet(shows: shows, event: event, seed: seed, brand: brand) {}
+            .sheet(item: $target) { target in
+                EventAttendanceSheet(shows: target.shows, event: event, seed: seed, brand: brand) {}
             }
     }
 }
