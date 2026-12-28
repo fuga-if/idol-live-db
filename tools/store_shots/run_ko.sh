@@ -6,11 +6,14 @@
 # 先に、コアのビルド・同梱 DB・GoogleService-Info.plist・xcodegen generate を済ませておく。
 # 撮影専用のシミュレータ「ImasStoreShots」を作って使い、終わったら閉じて消す。
 # すでにあるシミュレータと、つないである iPhone には触らない。
-# 撮り直し: ONLY=test2Setlist KEEP_SIM=1 のように渡すと、その画面だけ撮り、シミュレータを残す。
+# 歌唱表の撮り直し: RETAKE=singing を渡すと、歌唱表だけを韓国語 (保存先/ko) と日本語 (保存先/ja) で撮る。
+#   RETAKE=singing+setlist なら、韓国語のセトリも撮る。
+# 1 画面の撮り直し: ONLY=test2Setlist KEEP_SIM=1 のように渡すと、その画面だけ撮り、シミュレータを残す。
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 OUT="${1:?画像の保存先を渡してください}"
+case "${RETAKE:-}" in ""|singing|singing+setlist) ;; *) echo "RETAKE に渡せるのは singing か singing+setlist" >&2; exit 1 ;; esac
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 APP_ID=com.fugaif.ImasLiveDB
@@ -55,15 +58,38 @@ DATA="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)"
 python3 tools/store_shots/seed_ko.py "$DATA/Documents/master.sqlite" "$OUT/tier.hex"
 
 TARGET=ImasLiveDBUITests/StoreShotsUITests
-if [ -n "${ONLY:-}" ]; then TARGET="$TARGET/$ONLY"; fi
-rm -rf "$OUT/result.xcresult"
 STATUS=0
-TEST_RUNNER_STORE_SHOTS_DIR="$OUT" TEST_RUNNER_STORE_SHOTS_TIER_HEX="$(cat "$OUT/tier.hex")" \
-  xcodebuild test-without-building -scheme ImasLiveDB -destination "id=$UDID" -derivedDataPath "$DERIVED" \
-  -parallel-testing-enabled NO -only-testing:"$TARGET" -resultBundlePath "$OUT/result.xcresult" \
-  "${SIGN[@]}" > "$OUT/test.log" 2>&1 || STATUS=$?
-grep -E "Test Case .* (passed|failed|skipped)|error:" "$OUT/test.log" | sort -u || true
-for f in "$OUT"/*.png; do
-  sips -g pixelWidth -g pixelHeight "$f" | awk -v n="$(basename "$f")" '/pixel/ {s = s " " $2} END {print n s}'
-done
+
+# shoot <言語> <保存先> [テストの名前...]  名前が無ければ 9 画面すべて。
+shoot() {
+  local lang="$1" dir="$2" only=() name code=0
+  shift 2
+  for name in "$@"; do only+=("-only-testing:$TARGET/$name"); done
+  [ "${#only[@]}" -gt 0 ] || only=("-only-testing:$TARGET")
+  mkdir -p "$dir"
+  rm -rf "$dir/result.xcresult"
+  TEST_RUNNER_STORE_SHOTS_DIR="$dir" TEST_RUNNER_STORE_SHOTS_LANG="$lang" \
+    TEST_RUNNER_STORE_SHOTS_TIER_HEX="$(cat "$OUT/tier.hex")" \
+    xcodebuild test-without-building -scheme ImasLiveDB -destination "id=$UDID" -derivedDataPath "$DERIVED" \
+    -parallel-testing-enabled NO "${only[@]}" -resultBundlePath "$dir/result.xcresult" \
+    "${SIGN[@]}" > "$dir/test.log" 2>&1 || code=$?
+  [ "$code" -eq 0 ] || STATUS="$code"
+  echo "== $lang: $dir"
+  grep -E "Test Case .* (passed|failed|skipped)|error:" "$dir/test.log" | sort -u || true
+  for name in "$dir"/*.png; do
+    [ -e "$name" ] || continue
+    sips -g pixelWidth -g pixelHeight "$name" | awk -v n="$(basename "$name")" '/pixel/ {s = s " " $2} END {print n s}'
+  done
+}
+
+case "${RETAKE:-}" in
+  singing*)
+    if [ "$RETAKE" = singing ]; then shoot ko "$OUT/ko" test3SingingTable
+    else shoot ko "$OUT/ko" test2Setlist test3SingingTable; fi
+    shoot ja "$OUT/ja" test3SingingTable
+    ;;
+  "")
+    if [ -n "${ONLY:-}" ]; then shoot ko "$OUT" "$ONLY"; else shoot ko "$OUT"; fi
+    ;;
+esac
 exit "$STATUS"

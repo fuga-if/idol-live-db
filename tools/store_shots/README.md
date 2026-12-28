@@ -11,11 +11,11 @@
 
 ## 使うコード
 - 枝 `tmp/ko-store-shots` の先頭。依頼に書いたコミットの番号と同じかを、手順 1 で確かめる。
-- 中身は develop の `16f09ed5` に、撮る道具 3 ファイルとこの手順書を足しただけ。
+- 中身は develop に、撮る道具 3 ファイルとこの手順書を足しただけ。
   - `ImasLiveDBUITests/StoreShotsUITests.swift`: 9 画面を開いて撮る
   - `tools/store_shots/seed_ko.py`: 見本の記録を入れる (シミュレータの DB 以外では止まる)
   - `tools/store_shots/run_ko.sh`: 通しで動かす
-- 道具の Swift は、まだ一度もビルドしていない。道具の 3 ファイルがビルドや操作で失敗したら、その 3 ファイルに限って直し、`tmp/ko-store-shots` に push してよい。
+- 道具の 3 ファイルがビルドや操作で失敗したら、その 3 ファイルに限って直し、`tmp/ko-store-shots` に push してよい。
 
 ## 手順
 1. いまの作業場とは別の worktree を作る。
@@ -27,6 +27,7 @@
    git rev-parse HEAD   # 依頼に書いた番号と違えば、止めて報告
    bash tools/link_shared_build_dirs.sh
    ```
+   前に作った `../idol-live-db-shots` が残っていれば、その中で `git fetch origin tmp/ko-store-shots && git checkout --detach origin/tmp/ko-store-shots` とし、番号を確かめる。2 と 3 はもう一度する。
 2. ビルドの準備をする。
    ```bash
    bash imas-core/build.sh --ios-only
@@ -38,8 +39,13 @@
    tools/store_shots/run_ko.sh ~/Desktop/ko-store-shots
    ```
    専用のシミュレータ (iPhone 17 Pro Max。無ければ 16 Pro Max) を作り、時計 9:41・電池満タン・明るい外観にして、見本の記録を入れ、9 画面を撮る。
-5. 1 画面だけ撮り直すとき: `ONLY=test2Setlist KEEP_SIM=1 tools/store_shots/run_ko.sh ~/Desktop/ko-store-shots`。`KEEP_SIM=1` を付けた回のあとは、最後に `xcrun simctl shutdown ImasStoreShots; xcrun simctl delete ImasStoreShots` で片づける。
-6. 画像を渡して報告が済んだら、worktree を `git worktree remove` で片づける。`~/Desktop/ko-store-shots` は残す。
+5. 歌唱表の見出しの直しが入ったあとの撮り直しは、4 の代わりに次の 1 回で済む。韓国語の歌唱表が `ko/`、日本語の歌唱表が `ja/` に入る。
+   ```bash
+   RETAKE=singing tools/store_shots/run_ko.sh ~/Desktop/store-shots-singing
+   ```
+   見る所は「撮り直しの点検」。
+6. 1 画面だけ撮り直すとき: `ONLY=test2Setlist KEEP_SIM=1 tools/store_shots/run_ko.sh ~/Desktop/ko-store-shots`。`KEEP_SIM=1` を付けた回のあとは、最後に `xcrun simctl shutdown ImasStoreShots; xcrun simctl delete ImasStoreShots` で片づける。
+7. 画像を渡して報告が済んだら、worktree を `git worktree remove` で片づける。`~/Desktop/ko-store-shots` は残す。
 
 ## 端末と画像の大きさ
 どれも 1320×2868 の PNG。最後に大きさの一覧が出るので、違うものがあれば報告する。
@@ -73,6 +79,14 @@
 - 名前が「…」で切れていないか。ジャケットが灰色のまま、くるくる回る印のままになっていないか。通信待ちなら撮り直す。
 - 時計が 9:41 か。通知や許可を求める窓が重なっていないか。
 - ログインの案内、エラーの帯、デバッグ用の表示が写っていないか。
+
+## 撮り直しの点検 (RETAKE=singing)
+できる画像は 6 枚: `ko/3-singing-a`〜`c`、`ja/3-singing-a`〜`c`。開き方は、上の表の 3 と同じ。日本語は起動の引数を `-AppleLanguages (ja) -AppleLocale ja_JP` にするだけ。
+- `3-singing-*`: 出演者 7 人の名前が、縦書きの 1 文字目から全部見えるか。表の 1 行おきの色と曲の行がずれていないか。
+- `ja/3-singing-*`: 画面が日本語になっているか。
+- 依頼に「セトリも」とあるときだけ `RETAKE=singing+setlist` にする。`ko/2-setlist-b` の 5 曲目の歌唱者の間に、日本語の読点「、」が残っていないかを見る。
+
+渡すときは、`ko/` は `img/ko/<ファイル名>.png`、`ja/` は `img/ja/<ファイル名>.png` に置く。
 
 ## 画像の渡し方
 撮った PNG は GitHub Actions の成果物にしない (受け取る側が取り出せない)。リポジトリにも入れない。

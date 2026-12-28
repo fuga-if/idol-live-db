@@ -5,6 +5,7 @@ import XCTest
 /// 見本の記録は先に `tools/store_shots/seed_ko.py` がシミュレータの DB に入れる。
 /// 通しで動かすのは `tools/store_shots/run_ko.sh`。`STORE_SHOTS_DIR` が無ければ飛ばすので、普段のテストでは動かない。
 /// 1 画面につき送った位置を変えて何枚か残し、使う 1 枚は後で選ぶ。
+/// `STORE_SHOTS_LANG=ja` で日本語にできるのは、画面の文字で探さない 2 (セトリ) と 3 (歌唱表) だけ。ほかは韓国語の文字でボタンを探す。
 @MainActor
 final class StoreShotsUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -128,7 +129,8 @@ final class StoreShotsUITests: XCTestCase {
 
     private func launch(_ extra: [String: String] = [:]) {
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        let japanese = env["STORE_SHOTS_LANG"] == "ja"
+        app.launchArguments = ["-AppleLanguages", japanese ? "(ja)" : "(ko)", "-AppleLocale", japanese ? "ja_JP" : "ko_KR"]
         // ティアー表は UserDefaults にあるので、見本の表を起動の引数で渡す (<16 進> は Data として読まれる)。
         if let board = env["STORE_SHOTS_TIER_HEX"], !board.isEmpty {
             app.launchArguments += ["-tier_list_boards_v2", "<\(board)>"]
