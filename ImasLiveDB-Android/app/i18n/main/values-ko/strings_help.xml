@@ -92,7 +92,7 @@
     <string name="help_live_show_label">상세에서 세트리스트·출연자·티켓 정보 확인</string>
     <string name="help_live_summary">모든 브랜드의 라이브·공연·세트리스트를 연도별로 볼 수 있어요.</string>
     <string name="help_live_title">라이브 찾기</string>
-    <string name="help_live_years_detail">1000회가 넘는 공연을 연도별로 나눠서 보여 줘요. 최신순이라 최근 라이브부터 과거까지 한 번에 훑어볼 수 있어요.</string>
+    <string name="help_live_years_detail">공연을 연도별로 나눠서 최신순으로 보여 줘요.</string>
     <string name="help_live_years_label">연도별 목록으로 시간순으로 보기</string>
     <string name="help_mark_attended_detail">라이브 상세에서 참가를 표시하면 마이페이지에 참가 기록이 쌓여요.</string>
     <string name="help_mark_attended_label">참가한 라이브</string>
@@ -119,7 +119,7 @@
     <string name="help_penlight_once_label">기기당 1표, 바꾸기 가능</string>
     <string name="help_penlight_result_detail">투표 결과는 색 조합별 표수로 나와요. 라이브 전에 색을 맞출 때 써 보세요.</string>
     <string name="help_penlight_result_label">집계 결과 확인</string>
-    <string name="help_penlight_summary">곡마다 ‘흔드는 색’을 함께 투표해서 볼 수 있어요.</string>
+    <string name="help_penlight_summary">그 곡에서 흔들고 싶은 색을 모두의 투표로 볼 수 있어요.</string>
     <string name="help_penlight_title">펜라이트 투표</string>
     <string name="help_penlight_vote_detail">공식 팔레트에서 그 곡에 흔들고 싶은 색 (한 가지 / 여러 가지)을 골라 투표할 수 있어요.</string>
     <string name="help_penlight_vote_label">곡 상세에서 원하는 색 조합에 투표</string>

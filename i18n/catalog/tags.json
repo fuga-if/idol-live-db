@@ -1162,14 +1162,14 @@
       "zh-Hans": "举报出错"
     },
     "report.error.unknown": {
-      "en": "Something went wrong",
-      "ja": "エラーが発生しました",
-      "ko": "오류가 발생했어요",
+      "en": "Couldn't send the report. Try again.",
+      "ja": "通報できませんでした。もう一度お試しください。",
+      "ko": "신고하지 못했어요. 다시 시도해 주세요.",
       "note": "タグの画面",
       "platforms": [
         "ios"
       ],
-      "zh-Hans": "出错了"
+      "zh-Hans": "未能举报。请再试一次。"
     },
     "report.message": {
       "en": "Report this as inappropriate content",

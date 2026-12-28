@@ -1978,13 +1978,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エラーが発生しました"
+            "value" : "通報できませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오류가 발생했어요"
+            "value" : "신고하지 못했어요. 다시 시도해 주세요."
           }
         }
       }

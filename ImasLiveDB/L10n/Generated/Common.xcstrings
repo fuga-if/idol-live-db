@@ -296,7 +296,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存に失敗しました: %1$@"
+            "value" : "保存できませんでした: %1$@"
           }
         },
         "ko" : {
