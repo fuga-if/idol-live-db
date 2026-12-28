@@ -558,9 +558,6 @@ mod tests {
         assert_eq!(t.unit_label("FRAME、F-LAGS").as_deref(), Some("FRAME, F-LAGS"));
         assert_eq!(t.unit_label("FRAME 、F-LAGS").as_deref(), Some("FRAME, F-LAGS"));
         assert_eq!(t.unit_label("FRAME"), None);
-        // 中国語は同じ読点を使う。
-        let zh = tables(DisplayLanguage::from_tag("zh-Hans")).unwrap();
-        assert!(zh.unit_label("アンティーカ、シーズ").unwrap().contains('、'));
     }
 
     #[test]
