@@ -7,13 +7,13 @@
 # 撮影専用のシミュレータ「ImasStoreShots」を作って使い、終わったら閉じて消す。
 # すでにあるシミュレータと、つないである iPhone には触らない。
 # 歌唱表の撮り直し: RETAKE=singing を渡すと、歌唱表だけを韓国語 (保存先/ko) と日本語 (保存先/ja) で撮る。
-#   RETAKE=singing+setlist なら、韓国語のセトリも撮る。
+#   RETAKE=setlist なら韓国語のセトリだけ (保存先/ko)、RETAKE=singing+setlist なら両方を撮る。
 # 1 画面の撮り直し: ONLY=test2Setlist KEEP_SIM=1 のように渡すと、その画面だけ撮り、シミュレータを残す。
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 OUT="${1:?画像の保存先を渡してください}"
-case "${RETAKE:-}" in ""|singing|singing+setlist) ;; *) echo "RETAKE に渡せるのは singing か singing+setlist" >&2; exit 1 ;; esac
+case "${RETAKE:-}" in ""|singing|setlist|singing+setlist) ;; *) echo "RETAKE に渡せるのは singing / setlist / singing+setlist" >&2; exit 1 ;; esac
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 APP_ID=com.fugaif.ImasLiveDB
@@ -83,6 +83,9 @@ shoot() {
 }
 
 case "${RETAKE:-}" in
+  setlist)
+    shoot ko "$OUT/ko" test2Setlist
+    ;;
   singing*)
     if [ "$RETAKE" = singing ]; then shoot ko "$OUT/ko" test3SingingTable
     else shoot ko "$OUT/ko" test2Setlist test3SingingTable; fi
