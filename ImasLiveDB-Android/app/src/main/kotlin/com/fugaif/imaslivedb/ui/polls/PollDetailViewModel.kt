@@ -49,6 +49,8 @@ data class PollDetailUiState(
     val deleteError: String? = null,
     /** Good / Bad・運営の「戻す」の通信中 (連打防止)。 */
     val isModerating: Boolean = false,
+    /** 「Xに投稿済み」の付け外しの通信中 (連打防止)。 */
+    val isMarkingXPosted: Boolean = false,
     /** Good / Bad・戻すの失敗。 */
     val moderationError: String? = null
 ) {
@@ -244,6 +246,22 @@ class PollDetailViewModel internal constructor(
             val ok = runCatching { api.moderatePoll(id, "active") }.getOrDefault(false)
             _uiState.value = _uiState.value.copy(isModerating = false, moderationError = if (ok) null else pollRatingTexts().restoreFailed)
             if (ok) reload()
+        }
+    }
+
+    /** 運営が「結果を公式の X に投稿した」印を付ける・外す。失敗したら [onFailed] (印は変えない)。 */
+    fun setXPosted(posted: Boolean, onFailed: () -> Unit) {
+        val id = pollId ?: return
+        if (_uiState.value.isMarkingXPosted) return
+        _uiState.value = _uiState.value.copy(isMarkingXPosted = true)
+        viewModelScope.launch {
+            val result = runCatching { api.setPollXPosted(id, posted) }.getOrNull()
+            val s = _uiState.value
+            _uiState.value = s.copy(
+                isMarkingXPosted = false,
+                detail = if (result == null) s.detail else s.detail?.copy(xPostedAtMs = result.postedAtMs)
+            )
+            if (result == null) onFailed()
         }
     }
 

@@ -586,6 +586,9 @@ fun PollDetailScreen(
             // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
             shareText = sharePollResultText(detail.title, detail.description, state.scopeNote),
             loadComment = { comments.shareComment() },
+            // 投稿したかを付けるのは運営だけ、終わったお題だけ。
+            setXPosted = if (authState.isAdmin && !detail.isActive) viewModel::setXPosted else null,
+            isMarkingXPosted = state.isMarkingXPosted,
             onDismiss = { showResultShare = false }
         )
     }

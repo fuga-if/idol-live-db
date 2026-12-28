@@ -167,7 +167,7 @@ struct PollListView: View {
         return HStack(alignment: .firstTextBaseline) {
             ImasMetric(value: "\(count.count)", unit: count.isPartial ? String(localized: L10n.Polls.unitItemsOrMore) : String(localized: L10n.Polls.unitItems), size: .small)
             Spacer(minLength: DS.Space.gap)
-            filterMenu
+            filterMenu(past: false)
         }
         .padding(.horizontal, DS.Space.rowH)
         .padding(.top, DS.Space.gapTight)
@@ -248,15 +248,18 @@ struct PollListView: View {
                     // 並び替えは月の中に効く (月の区切りは新しい月からのまま)。
                     LazyVStack(alignment: .leading, spacing: 0) {
                         listHeader(String(localized: L10n.Polls.listEnded))
-                        ForEach(vm.pastSections) { section in
-                            // カテゴリで絞って空になった月は見出しごと出さない。
-                            if vm.categoryFilter == nil || !section.polls.isEmpty {
-                                ImasDateHeader(big: section.month.label, imprint: String(localized: L10n.Polls.listMonthCount(count: vm.pastCount(section))), isPast: true)
-                                pollCards(vm.filtered(section.polls))
-                            }
+                        let sections = vm.visiblePastSections
+                        ForEach(sections) { section in
+                            ImasDateHeader(big: section.month.label, imprint: monthCountLabel(section), isPast: true)
+                            pollCards(vm.visiblePolls(section))
+                        }
+                        if sections.isEmpty, !vm.hasMorePast {
+                            ImasEmptyState(systemImage: "chart.bar.doc.horizontal", title: String(localized: L10n.Polls.listEmptyEndedTitle))
                         }
                         if vm.hasMorePast {
+                            // 絞り込みで 1 件も増えなかったときも続けて読むよう、読むたびに出し直す。
                             ImasInlineLoading()
+                                .id(vm.pastProgress)
                                 .onAppear { Task { await vm.loadMorePast() } }
                         }
                     }
@@ -285,15 +288,34 @@ struct PollListView: View {
     private func listHeader(_ title: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             ImasSectionHeader(title, style: .small)
-            filterMenu
+            filterMenu(past: true)
         }
         .padding(.horizontal, DS.Space.rowH)
         .padding(.bottom, DS.Space.header)
     }
 
-    /// 種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。
-    private var filterMenu: some View {
-        ImasHeaderFilterMenu(title: vm.filterLabel) {
+    /// 月の見出しの件数 (「42 件」「42 件以上」)。
+    private func monthCountLabel(_ section: PollMonthSection) -> String {
+        let count = vm.pastCount(section)
+        return String(localized: count.isPartial ? L10n.Polls.listMonthCountOrMore(count: count.count) : L10n.Polls.listMonthCount(count: count.count))
+    }
+
+    /// 種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。終了では運営にだけ、結果を X に投稿したかも選べる。
+    private func filterMenu(past: Bool) -> some View {
+        ImasHeaderFilterMenu(title: past ? vm.pastFilterLabel : vm.filterLabel) {
+            if past, PollAdmin.isAdmin {
+                Section(String(localized: L10n.Polls.listXPost)) {
+                    ForEach(PollXPostFilter.allCases, id: \.self) { filter in
+                        Toggle(filter.label, isOn: Binding(
+                            get: { vm.xPostFilter == filter },
+                            set: { on in
+                                guard on else { return }
+                                AppAnalytics.tap("poll_list.x_post_filter")
+                                vm.xPostFilter = filter
+                            }))
+                    }
+                }
+            }
             Section(String(localized: L10n.Polls.listKind)) {
                 ForEach([nil] + PollTargetType.inCreateOrder.map(Optional.some), id: \.self) { kind in
                     Toggle(kind?.label ?? String(localized: L10n.Polls.listKindAll), isOn: Binding(
@@ -376,6 +398,17 @@ struct PollListView: View {
     }
 }
 
+/// 結果を X に投稿したかの印 (付け外し・絞り込み) を出すか。運営だけ。
+@MainActor
+enum PollAdmin {
+    static var isAdmin: Bool {
+        #if DEBUG
+        if PollPreviewHarness.forcesAdmin { return true }
+        #endif
+        return AuthService.shared.isAdmin
+    }
+}
+
 // MARK: - PollRowView
 
 /// お題の一覧の行。題の上に種類の印字 (主役があれば「SONG · 花海咲季のお題」、文言はコアの `pollRowImprint`)、
@@ -442,6 +475,10 @@ struct PollRowView: View {
                     // 票数はサインインして読んだ一覧にだけ入る (匿名は nil = 投票できないので札なし)。
                     if let mine = CommunityVoteLimit.myVoteBadge(myVoteCount: poll.myVoteCount ?? 0, isActive: poll.isActive) {
                         ImasBadge(text: mine, kind: .positive, systemImage: "checkmark")
+                    }
+                    // 結果を公式の X に投稿したお題か (運営にだけ日時が返る)。
+                    if !poll.isActive, let postedAt = poll.xPostedAt {
+                        ImasBadge(text: pollXPostedBadge(postedAtMs: Poll.epochMs(postedAt)), kind: .planned)
                     }
                     scopeBadge
                     ImasBadge(text: deadlineLabel, kind: poll.isActive ? .attention : .neutral)

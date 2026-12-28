@@ -27,6 +27,18 @@ pub fn poll_deadline_badge(ends_at_ms: i64, now_ms: i64) -> String {
     poll_feed::poll_deadline_badge(ends_at_ms, now_ms)
 }
 
+/// 結果を公式の X に投稿したお題の札 (「X投稿 12/28」)。運営にだけ出す。
+#[uniffi::export]
+pub fn poll_x_posted_badge(posted_at_ms: i64) -> String {
+    poll_feed::poll_x_posted_badge(posted_at_ms)
+}
+
+/// 結果を公式の X に投稿した日時 (「12/28 14:25」)。
+#[uniffi::export]
+pub fn poll_x_posted_time(posted_at_ms: i64) -> String {
+    poll_feed::poll_x_posted_time(posted_at_ms)
+}
+
 /// 急上昇の行に添える「2日で14人」。0 人・値が無いときは None。
 #[uniffi::export]
 pub fn poll_recent_voters_label(recent_voters: Option<u32>) -> Option<String> {

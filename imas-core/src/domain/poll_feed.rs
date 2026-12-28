@@ -77,7 +77,6 @@ pub fn poll_deadline_badge(ends_at_ms: i64, now_ms: i64) -> String {
     if ends_at_ms <= now_ms {
         return tr("終了").into();
     }
-    let in_japan = |ms: i64| DateTime::from_timestamp_millis(ms).unwrap_or(DateTime::UNIX_EPOCH).with_timezone(&jst());
     let at = in_japan(ends_at_ms);
     let time = format!("{}:{:02}", at.hour(), at.minute());
     match at.date_naive().num_days_from_ce() - in_japan(now_ms).date_naive().num_days_from_ce() {
@@ -85,6 +84,23 @@ pub fn poll_deadline_badge(ends_at_ms: i64, now_ms: i64) -> String {
         1 => trf("明日 {time} 締切", &[("time", &time)]),
         _ => trf("{time} 締切", &[("time", &format!("{}/{} {time}", at.month(), at.day()))]),
     }
+}
+
+/// 結果を公式の X に投稿したお題の札 (「X投稿 12/28」)。終了の一覧で、運営にだけ出す。
+pub fn poll_x_posted_badge(posted_at_ms: i64) -> String {
+    let at = in_japan(posted_at_ms);
+    trf("X投稿 {date}", &[("date", &format!("{}/{}", at.month(), at.day()))])
+}
+
+/// 結果を公式の X に投稿した日時 (「12/28 14:25」)。シェアの画面の「Xに投稿済み」の下に添える。
+pub fn poll_x_posted_time(posted_at_ms: i64) -> String {
+    let at = in_japan(posted_at_ms);
+    format!("{}/{} {}:{:02}", at.month(), at.day(), at.hour(), at.minute())
+}
+
+/// 日本時間の日時。
+fn in_japan(ms: i64) -> DateTime<chrono::FixedOffset> {
+    DateTime::from_timestamp_millis(ms).unwrap_or(DateTime::UNIX_EPOCH).with_timezone(&jst())
 }
 
 /// 急上昇の行に添える「2日で14人」(API の `recent_voters`、直近 48 時間)。0 人・値が無いときは出さない。
@@ -173,6 +189,16 @@ mod tests {
         assert_eq!(poll_deadline_badge(NOW + 37 * HOUR, NOW), "明日 14:40 締切");
         assert_eq!(poll_deadline_badge(NOW + 61 * HOUR, NOW), "12/27 14:40 締切");
         assert_eq!(poll_deadline_badge(NOW - 1, NOW), "終了");
+    }
+
+    #[test]
+    fn x_posted_labels_are_in_japan_time() {
+        // 2026-12-28 05:25 UTC = 14:25 JST
+        assert_eq!(poll_x_posted_badge(1_798_435_500_000), "X投稿 12/28");
+        assert_eq!(poll_x_posted_time(1_798_435_500_000), "12/28 14:25");
+        // UTC では前の日の 15:05 = 日本時間の 0:05
+        assert_eq!(poll_x_posted_badge(1_798_383_900_000), "X投稿 12/28");
+        assert_eq!(poll_x_posted_time(1_798_383_900_000), "12/28 0:05");
     }
 
     #[test]

@@ -15,6 +15,7 @@
 //   PUT  /polls/:id/rating { rating: "good" | "bad" | null }  good / bad を付ける・外す
 //   POST /polls/:id/report { reason, detail? }              理由つきの通報 (開発版の旧画面。数え方は bad と同じ)
 //   PUT  /admin/polls/:id { status }                        運営が戻す (active)・隠す (hidden)・消す (removed)
+//   PUT  /admin/polls/:id/x-posted { posted: boolean }      運営が「結果を X に投稿した」印を付ける・外す
 
 import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
@@ -78,6 +79,7 @@ export const pollReportsRoutes: readonly Route[] = [
   { method: "POST", path: "/polls/:id/report", handler: (ctx, p) => reportPoll(ctx, p.id) },
   { method: "PUT", path: "/polls/:id/rating", handler: (ctx, p) => ratePoll(ctx, p.id) },
   { method: "PUT", path: "/admin/polls/:id", handler: (ctx, p) => moderate(ctx, p.id) },
+  { method: "PUT", path: "/admin/polls/:id/x-posted", handler: (ctx, p) => markXPosted(ctx, p.id) },
 ];
 
 /** POST /polls/:id/report { reason, detail? } */
@@ -243,6 +245,30 @@ async function moderate(ctx: RouteContext, rawId: string): Promise<Response> {
     .bind(status, id)
     .run();
   return ctx.json({ id, status }, 200, PRIVATE);
+}
+
+/**
+ * PUT /admin/polls/:id/x-posted { posted: boolean } — 結果を公式の X に投稿した印を付ける・外す。
+ * 付いているお題にもう一度付けても、最初の日時のまま。返す日時は epoch 秒 (外したら null)。
+ */
+async function markXPosted(ctx: RouteContext, rawId: string): Promise<Response> {
+  const id = decodePathParam(ctx, rawId, "poll_id");
+  if (id instanceof Response) return id;
+  const user = await getAuthUser(ctx.request, ctx.env);
+  if (!user) return ctx.error("Unauthorized", 401);
+  if (!(await checkIsAdmin(ctx.env, user.uid))) return ctx.error("Forbidden", 403);
+  const input = await readJsonBody(ctx);
+  if (input instanceof Response) return input;
+  if (typeof input.posted !== "boolean") return ctx.error("posted must be a boolean");
+  const row = await ctx.env.DB.prepare(
+    `UPDATE polls SET x_posted_at = CASE WHEN ?2 = 1 THEN COALESCE(x_posted_at, datetime('now')) ELSE NULL END
+      WHERE id = ?1
+      RETURNING CAST(strftime('%s', x_posted_at) AS INTEGER) AS x_posted_at`
+  )
+    .bind(id, input.posted ? 1 : 0)
+    .first<{ x_posted_at: number | null }>();
+  if (!row) return ctx.error("Poll not found", 404);
+  return ctx.json({ id, x_posted_at: row.x_posted_at }, 200, PRIVATE);
 }
 
 /** 退会したとき。本人の通報 (bad) と good を消す (立てたお題そのものの扱いは users.ts の匿名化)。 */

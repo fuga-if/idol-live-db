@@ -2628,6 +2628,9 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "ko"), "count=1", { L10n.Polls.listMonthCount(count = 1) }, mapOf("ja" to "1 件", "ko" to "1건")),
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "ko"), "count=3", { L10n.Polls.listMonthCount(count = 3) }, mapOf("ja" to "3 件", "ko" to "3건")),
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "ko"), "count=1234", { L10n.Polls.listMonthCount(count = 1234) }, mapOf("ja" to "1,234 件", "ko" to "1,234건")),
+        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "ko"), "count=1", { L10n.Polls.listMonthCountOrMore(count = 1) }, mapOf("ja" to "1 件以上", "ko" to "1건 이상")),
+        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "ko"), "count=3", { L10n.Polls.listMonthCountOrMore(count = 3) }, mapOf("ja" to "3 件以上", "ko" to "3건 이상")),
+        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "ko"), "count=1234", { L10n.Polls.listMonthCountOrMore(count = 1234) }, mapOf("ja" to "1,234 件以上", "ko" to "1,234건 이상")),
         L10nCatalogSample("polls.list.my_pick", "polls_list_my_pick", listOf("ja", "ko"), "", { L10n.Polls.listMyPick }, mapOf("ja" to "担当のお題", "ko" to "담당 관련 주제")),
         L10nCatalogSample("polls.list.screen_title", "polls_list_screen_title", listOf("ja", "ko"), "", { L10n.Polls.listScreenTitle }, mapOf("ja" to "投票・予想", "ko" to "투표·예상")),
         L10nCatalogSample("polls.list.tab_active", "polls_list_tab_active", listOf("ja", "ko"), "", { L10n.Polls.listTabActive }, mapOf("ja" to "開催中", "ko" to "진행 중")),
@@ -2635,18 +2638,21 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.list.total_votes_plain", "polls_list_total_votes_plain", listOf("ja", "ko"), "n=2026", { L10n.Polls.listTotalVotesPlain(n = 2026) }, mapOf("ja" to "計2026票", "ko" to "총 2026표")),
         L10nCatalogSample("polls.list.winner", "polls_list_winner", listOf("ja", "ko"), "name=かな カナ1", { L10n.Polls.listWinner(name = "かな カナ1") }, mapOf("ja" to "1位 かな カナ1", "ko" to "1위 かな カナ1")),
         L10nCatalogSample("polls.list.winner_votes", "polls_list_winner_votes", listOf("ja", "ko"), "name=かな カナ1, votes=2026", { L10n.Polls.listWinnerVotes(name = "かな カナ1", votes = 2026) }, mapOf("ja" to "1位 かな カナ1 · 2026票", "ko" to "1위 かな カナ1 · 2026표")),
+        L10nCatalogSample("polls.list.x_post", "polls_list_x_post", listOf("ja", "ko"), "", { L10n.Polls.listXPost }, mapOf("ja" to "結果のX投稿", "ko" to "결과 X 게시")),
+        L10nCatalogSample("polls.list.x_post_done", "polls_list_x_post_done", listOf("ja", "ko"), "", { L10n.Polls.listXPostDone }, mapOf("ja" to "投稿済み", "ko" to "게시함")),
+        L10nCatalogSample("polls.list.x_post_none", "polls_list_x_post_none", listOf("ja", "ko"), "", { L10n.Polls.listXPostNone }, mapOf("ja" to "まだ投稿していない", "ko" to "아직 게시 안 함")),
         L10nCatalogSample("polls.live.all_events", "polls_live_all_events", listOf("ja", "ko"), "", { L10n.Polls.liveAllEvents }, mapOf("ja" to "すべてのライブ", "ko" to "모든 라이브")),
         L10nCatalogSample("polls.live.all_shows", "polls_live_all_shows", listOf("ja", "ko"), "", { L10n.Polls.liveAllShows }, mapOf("ja" to "すべての公演", "ko" to "모든 공연")),
         L10nCatalogSample("polls.live.attended_events", "polls_live_attended_events", listOf("ja", "ko"), "", { L10n.Polls.liveAttendedEvents }, mapOf("ja" to "参加したライブ", "ko" to "참가한 라이브")),
+    )
+
+    private fun polls1(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("polls.live.attended_shows", "polls_live_attended_shows", listOf("ja", "ko"), "", { L10n.Polls.liveAttendedShows }, mapOf("ja" to "参加した公演", "ko" to "참가한 공연")),
         L10nCatalogSample("polls.live.events", "polls_live_events", listOf("ja", "ko"), "", { L10n.Polls.liveEvents }, mapOf("ja" to "ライブ", "ko" to "라이브")),
         L10nCatalogSample("polls.live.no_results", "polls_live_no_results", listOf("ja", "ko"), "", { L10n.Polls.liveNoResults }, mapOf("ja" to "見つかりません", "ko" to "찾을 수 없어요")),
         L10nCatalogSample("polls.live.search_events", "polls_live_search_events", listOf("ja", "ko"), "", { L10n.Polls.liveSearchEvents }, mapOf("ja" to "ライブ名・会場で検索", "ko" to "라이브명·공연장으로 검색")),
         L10nCatalogSample("polls.live.search_shows", "polls_live_search_shows", listOf("ja", "ko"), "", { L10n.Polls.liveSearchShows }, mapOf("ja" to "公演名・ライブ名・会場で検索", "ko" to "공연명·라이브명·공연장으로 검색")),
         L10nCatalogSample("polls.live.shows", "polls_live_shows", listOf("ja", "ko"), "", { L10n.Polls.liveShows }, mapOf("ja" to "公演", "ko" to "공연")),
-    )
-
-    private fun polls1(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("polls.my_votes.empty.message", "polls_my_votes_empty_message", listOf("ja", "ko"), "", { L10n.Polls.myVotesEmptyMessage }, mapOf("ja" to "みんなの投票でお題に投票すると、ここに履歴が残ります", "ko" to "모두의 투표에서 주제에 투표하면 여기에 기록이 남아요")),
         L10nCatalogSample("polls.my_votes.empty.title", "polls_my_votes_empty_title", listOf("ja", "ko"), "", { L10n.Polls.myVotesEmptyTitle }, mapOf("ja" to "まだ投票していません", "ko" to "아직 투표하지 않았어요")),
         L10nCatalogSample("polls.my_votes.title", "polls_my_votes_title", listOf("ja", "ko"), "", { L10n.Polls.myVotesTitle }, mapOf("ja" to "マイ投票", "ko" to "내 투표")),
@@ -2666,6 +2672,9 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.result_share.image.a11y", "polls_result_share_image_a11y", listOf("ja", "ko"), "label=かな カナ1", { L10n.Polls.resultShareImageA11y(label = "かな カナ1") }, mapOf("ja" to "かな カナ1 の画像", "ko" to "かな カナ1 이미지")),
         L10nCatalogSample("polls.result_share.preparing", "polls_result_share_preparing", listOf("ja", "ko"), "", { L10n.Polls.resultSharePreparing }, mapOf("ja" to "画像を準備中…", "ko" to "이미지 준비 중…")),
         L10nCatalogSample("polls.result_share.voted_for", "polls_result_share_voted_for", listOf("ja", "ko"), "name=かな カナ1", { L10n.Polls.resultShareVotedFor(name = "かな カナ1") }, mapOf("ja" to "・ かな カナ1に投票", "ko" to "· かな カナ1 투표")),
+        L10nCatalogSample("polls.result_share.x_mark", "polls_result_share_x_mark", listOf("ja", "ko"), "", { L10n.Polls.resultShareXMark }, mapOf("ja" to "Xに投稿済みにする", "ko" to "X에 게시함으로 표시")),
+        L10nCatalogSample("polls.result_share.x_mark_failed", "polls_result_share_x_mark_failed", listOf("ja", "ko"), "", { L10n.Polls.resultShareXMarkFailed }, mapOf("ja" to "投稿済みのチェックを変えられませんでした", "ko" to "게시 표시를 바꾸지 못했어요")),
+        L10nCatalogSample("polls.result_share.x_marked", "polls_result_share_x_marked", listOf("ja", "ko"), "", { L10n.Polls.resultShareXMarked }, mapOf("ja" to "Xに投稿済み", "ko" to "X에 게시함")),
         L10nCatalogSample("polls.scope.brand", "polls_scope_brand", listOf("ja", "ko"), "", { L10n.Polls.scopeBrand }, mapOf("ja" to "ブランド限定", "ko" to "브랜드 한정")),
         L10nCatalogSample("polls.scope.brands", "polls_scope_brands", listOf("ja", "ko"), "count=1", { L10n.Polls.scopeBrands(count = 1) }, mapOf("ja" to "ブランド限定×1", "ko" to "브랜드 한정×1")),
         L10nCatalogSample("polls.scope.brands", "polls_scope_brands", listOf("ja", "ko"), "count=3", { L10n.Polls.scopeBrands(count = 3) }, mapOf("ja" to "ブランド限定×3", "ko" to "브랜드 한정×3")),

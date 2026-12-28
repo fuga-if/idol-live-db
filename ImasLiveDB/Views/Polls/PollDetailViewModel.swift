@@ -25,6 +25,8 @@ final class PollDetailViewModel {
     var deleteErrorMessage: String?
     /// 通報・運営の「戻す」の進行中 (連打防止)。
     private(set) var isModerating = false
+    /// 「Xに投稿済み」の付け外しの通信中 (連打防止)。
+    private(set) var isMarkingXPosted = false
     /// 通報・戻すの失敗。
     var moderationErrorMessage: String?
 
@@ -189,6 +191,26 @@ final class PollDetailViewModel {
         } catch {
             isModerating = false
             moderationErrorMessage = pollRatingTexts().restoreFailed
+        }
+    }
+
+    /// 運営が「結果を公式の X に投稿した」印を付ける・外す。失敗したら false (印は変えない)。
+    func setXPosted(_ posted: Bool) async -> Bool {
+        guard !isMarkingXPosted else { return true }
+        isMarkingXPosted = true
+        defer { isMarkingXPosted = false }
+        do {
+            let postedAt = try await voting.setPollXPosted(id: pollId, posted: posted)
+            // 待っている間に投票などで中身が変わっていても、印だけを差し替える。
+            guard let detail else { return true }
+            var poll = detail.poll
+            poll.xPostedAt = postedAt
+            self.detail = PollDetail(poll: poll, entries: detail.entries, myVoteCount: detail.myVoteCount,
+                                     votesHidden: detail.votesHidden)
+            AppAnalytics.event(posted ? "poll_x_posted_mark" : "poll_x_posted_clear")
+            return true
+        } catch {
+            return false
         }
     }
 

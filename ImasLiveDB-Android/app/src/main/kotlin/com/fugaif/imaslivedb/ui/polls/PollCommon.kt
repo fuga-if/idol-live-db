@@ -23,6 +23,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.theme.DS
 import uniffi.imas_core.pollMyVoteBadge
+import uniffi.imas_core.pollXPostedBadge
 
 /** お題の候補スコープ (ブランド限定 / 指定候補) を示す小さな札。 `all` の時は何も出さない。 */
 @Composable
@@ -56,6 +57,13 @@ private fun ScopeBadge(scope: CommunityApi.PollCandidateScope, brandCount: Int, 
 fun MyVoteBadge(poll: CommunityApi.PollSummary, modifier: Modifier = Modifier) {
     val text = pollMyVoteBadge(poll.myVoteCount.coerceAtLeast(0).toUInt(), poll.isActive) ?: return
     ImasBadge(text = text, icon = Icons.Filled.Check, kind = ImasBadgeKind.POSITIVE, modifier = modifier.padding(end = DS.Space.gap))
+}
+
+/** 結果を公式の X に投稿したお題の札 (「X投稿 12/28」)。日時は運営にだけ返るので、ほかの人には出ない。 */
+@Composable
+fun XPostedBadge(poll: CommunityApi.PollSummary, modifier: Modifier = Modifier) {
+    val postedAtMs = poll.xPostedAtMs?.takeIf { !poll.isActive } ?: return
+    ImasBadge(text = pollXPostedBadge(postedAtMs), kind = ImasBadgeKind.PLANNED, modifier = modifier.padding(end = DS.Space.gap))
 }
 
 /** 種類を表す記号 (作る画面の札・主役も 1 位も無い行の顔)。iOS `PollTargetType.systemImage`。 */
