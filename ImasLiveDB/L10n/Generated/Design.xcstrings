@@ -4005,6 +4005,24 @@
         }
       }
     },
+    "design.seen_shows.a11y" : {
+      "comment" : "会場の履歴の行の読み上げ (i18n/catalog/design.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見た公演 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본 공연 %1$@"
+          }
+        }
+      }
+    },
     "design.selected.a11y" : {
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
@@ -4933,6 +4951,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 영상은 앱 안에서 재생할 수 없어요. YouTube에서 열기"
+          }
+        }
+      }
+    },
+    "design.year_strip.a11y" : {
+      "comment" : "ライブ一覧の右の年の帯の読み上げ (i18n/catalog/design.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年へ移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연도로 이동"
           }
         }
       }

@@ -131,15 +131,21 @@ struct CoreEventRepository: EventReading {
         }
     }
 
-    func openTicketSales() async throws -> [OpenTicketSale] {
+    func openTicketSales(nowEpochSeconds: Int64) async throws -> [OpenTicketSale] {
         try await snapshot.withStore { store in
-            try store.openTicketSales(nowEpochSeconds: JSTDay.nowEpochSeconds())
+            try store.openTicketSales(nowEpochSeconds: nowEpochSeconds)
         }
     }
 
-    func openArchives() async throws -> [OpenArchive] {
+    func openArchives(nowEpochSeconds: Int64) async throws -> [OpenArchive] {
         try await snapshot.withStore { store in
-            try store.openArchives(nowEpochSeconds: JSTDay.nowEpochSeconds())
+            try store.openArchives(nowEpochSeconds: nowEpochSeconds)
+        }
+    }
+
+    func liveLists(_ query: LiveListQuery, nowEpochSeconds: Int64) async throws -> LiveLists {
+        try await snapshot.withStore { store in
+            try store.liveLists(query: query, nowEpochSeconds: nowEpochSeconds)
         }
     }
 

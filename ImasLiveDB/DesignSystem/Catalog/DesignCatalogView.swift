@@ -17,7 +17,7 @@ enum DesignCatalogPage: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .venue: return "会場の部品 (チケット・掲示板・印)"
-        case .venueRows: return "半券の行・入場証・名札"
+        case .venueRows: return "ライブの行・入場証・名札"
         case .application: return "申込書 (編集シートの欄)"
         case .buttons: return "ボタン"
         case .chips: return "チップ・札・数字"
@@ -102,6 +102,26 @@ struct DesignCatalogPageView: View {
 // MARK: - 見本の色
 
 private enum Sample {
+    struct LiveRow {
+        let first: String
+        var last: String? = nil
+        let title: String
+        let venue: String
+        var brand: String? = nil
+        var status: ImasStubStatus? = nil
+        var seen: String? = nil
+    }
+
+    static let liveRows: [LiveRow] = [
+        .init(first: "2026-12-26", last: "2026-12-27", title: "F＠NTASTIC BATTLE FES 長野公演", venue: "ホクト文化ホール",
+              brand: "#0fbe94", status: .init(text: "一般発売2次　26日 23:00まで", isUrgent: true)),
+        .init(first: "2027-03-22", title: "ORCHESTRA CONCERT -Radiant Chord-", venue: "パシフィコ横浜",
+              brand: "#8dbbff", status: .init(text: "参加予定")),
+        .init(first: "2026-11-07", last: "2026-11-08", title: "LIVE TOUR -標- Kアリーナ横浜公演 (FINAL)", venue: "Kアリーナ横浜",
+              brand: gakuen, seen: "DAY1・2"),
+        .init(first: "2025-12", title: "765PRO ALLSTARS × CINDERELLA GIRLS 合同ライブ", venue: "京セラドーム大阪"),
+    ]
+
     /// 切り抜きの見本の絵 (縦長)。
     static let cropperImage: CGImage? = {
         let size = CGSize(width: 600, height: 800)
@@ -218,7 +238,7 @@ private struct VenuePage: View {
     }
 }
 
-// MARK: - 半券の行・入場証・名札
+// MARK: - ライブの行・入場証・名札
 
 private struct VenueRowsPage: View {
     @State private var pick = true
@@ -235,23 +255,35 @@ private struct VenueRowsPage: View {
 
     var body: some View {
         ImasPage {
-            ImasSection("半券の行", style: .small, footer: "ライブ・公演・記録の一覧。参加・参加予定は事実の札で出す。右に引くと参加予定にできる。") {
+            ImasSection("ライブの行", style: .small, footer: "日付・ブランド色の縦線・題・会場・状態・見た印。面の中に続けて並べる。") {
+                ImasStubGroup(Sample.liveRows, id: \.title) { row in
+                    ImasStubRow(date: ImasStubDate(row.first, last: row.last), title: row.title, subtitle: row.venue,
+                                brand: row.brand, status: row.status, seen: row.seen, rainbow: row.brand == nil)
+                }
+            }
+            ImasSection("当日のチケット", style: .small, footer: "開演前・開演中・終わった公演 (右の半券が切れる)。") {
                 VStack(spacing: DS.Space.gap) {
-                    ImasStubRow(date: ImasStubDate("2026-11-07"),
-                                title: "学園アイドルマスター LIVE TOUR -標- Kアリーナ横浜公演 (FINAL) DAY1",
-                                subtitle: "Kアリーナ横浜 · 17:00", brand: Sample.gakuen,
-                                badges: [.init(text: "参加予定", kind: .planned)])
-                    ImasStubRow(date: ImasStubDate("2026-10-28"), title: "灯里愛夏 BIRTHDAY ONLINE LIVE 2026",
-                                subtitle: "配信 · ASOBI STAGE", brand: "#656a75",
-                                badges: [.init(text: "配信", kind: .neutral)])
-                    ImasStubRow(date: ImasStubDate("2026-09-23"), title: "学園アイドルマスター LIVE TOUR -標- 岩手公演 DAY2",
-                                subtitle: "トーサイクラシックホール岩手", brand: Sample.gakuen,
-                                badges: [.init(text: "参加", kind: .positive)])
-                    ImasStubRow(date: ImasStubDate("2024-08"), title: "日付が月までの公演", subtitle: "会場未定")
-                    ImasStubRow(date: ImasStubDate("2025-12-13"), title: "765PRO ALLSTARS × CINDERELLA GIRLS 合同ライブ",
-                                subtitle: "京セラドーム大阪", badges: [.init(text: "合同", kind: .unit)], rainbow: true)
-                    ImasStubRow(date: ImasStubDate("2026-11-28"), title: "絞り込み結果から開いた公演",
-                                subtitle: "Kアリーナ横浜", brand: Sample.cg, showsChevron: true)
+                    ImasDayTicket(title: "DAY1", line: "11月7日（土）　会場で見た", isUsed: true)
+                    ImasDayTicket(title: "DAY1", line: "11月7日（土）　17:00 開演", stub: .init(value: "開演中"))
+                    ImasDayTicket(title: "DAY2", line: "11月8日（日）　17:00 開演",
+                                  stub: .init(prefix: "開演まで", value: "19", unit: "時間"))
+                }
+            }
+            ImasSection("本日開催・開催済みの部品", style: .small) {
+                VStack(alignment: .leading, spacing: DS.Space.section) {
+                    ImasQuietChoice(question: "DAY1をどこで見ましたか",
+                                    options: [.init(id: "venue", title: "会場"), .init(id: "remote", title: "配信・LV"),
+                                              .init(id: "none", title: "見ていない")],
+                                    selection: "venue") { _ in }
+                    ImasQuietVeil(message: "DAY2に参加予定なので、曲名を隠しています。", actionTitle: "曲名を見る") {}
+                    ImasQuietInfoCell(title: "F＠NTASTIC BATTLE FES", lines: ["一般発売2次", "公演は12月26日・27日"],
+                                      due: "あと 2 日", isUrgent: true)
+                    ImasYearStrip(years: ["2026", "2025", "2024", "2023"], current: "2025") { _ in }
+                    ImasSeenTileRow {
+                        ImasSeenTile(title: "Kアリーナ横浜公演", caption: "11/7〜8　DAY1・2", brand: Sample.gakuen)
+                    } right: {
+                        ImasSeenTile(title: "合同ライブ", caption: "12/13", rainbow: true)
+                    }
                 }
             }
             ImasSection("半券の形の短い行", style: .small) {

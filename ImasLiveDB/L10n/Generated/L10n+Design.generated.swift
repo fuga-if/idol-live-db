@@ -844,6 +844,10 @@ extension L10n {
         static var seeAll: LocalizedStringResource {
             LocalizedStringResource("design.see_all", defaultValue: "すべて見る", table: "Design", bundle: L10n.bundle)
         }
+        /// 見た公演 {shows} — 会場の履歴の行の読み上げ — 引数: shows (core)
+        static func seenShowsA11y(shows: String) -> LocalizedStringResource {
+            LocalizedStringResource("design.seen_shows.a11y", defaultValue: "見た公演 \(shows)", table: "Design", bundle: L10n.bundle)
+        }
         /// 選択中 — 共通の部品
         static var selectedA11y: LocalizedStringResource {
             LocalizedStringResource("design.selected.a11y", defaultValue: "選択中", table: "Design", bundle: L10n.bundle)
@@ -1043,6 +1047,10 @@ extension L10n {
         /// この動画はアプリ内で再生できません。YouTube で開く — 共通の部品
         static var videoUnavailableA11y: LocalizedStringResource {
             LocalizedStringResource("design.video.unavailable.a11y", defaultValue: "この動画はアプリ内で再生できません。YouTube で開く", table: "Design", bundle: L10n.bundle)
+        }
+        /// 年へ移動 — ライブ一覧の右の年の帯の読み上げ
+        static var yearStripA11y: LocalizedStringResource {
+            LocalizedStringResource("design.year_strip.a11y", defaultValue: "年へ移動", table: "Design", bundle: L10n.bundle)
         }
     }
 }

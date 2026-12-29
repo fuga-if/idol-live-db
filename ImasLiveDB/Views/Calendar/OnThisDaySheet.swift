@@ -132,8 +132,7 @@ struct OnThisDaySheet: View {
         }
         if !day.lives.isEmpty {
             ImasSection(String(localized: L10n.Nav.destinationEvents), count: String(localized: L10n.Calendar.count(count: day.lives.count))) {
-                VStack(spacing: DS.Space.gap) {
-                    ForEach(day.lives, id: \.showIds) { live in
+                ImasStubGroup(day.lives, id: \.showIds) { live in
                         Button { openEvent(live.eventId) } label: {
                             ImasShowRow(
                                 date: live.date,
@@ -147,7 +146,6 @@ struct OnThisDaySheet: View {
                             )
                         }
                         .buttonStyle(.plain)
-                    }
                 }
             }
         }

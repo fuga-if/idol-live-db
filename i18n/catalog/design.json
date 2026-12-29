@@ -2379,6 +2379,20 @@
       "note": "見出しの右のリンク",
       "zh-Hans": "查看全部"
     },
+    "seen_shows.a11y": {
+      "args": [
+        {
+          "name": "shows",
+          "type": "core"
+        }
+      ],
+      "ja": "見た公演 {shows}",
+      "ko": "본 공연 {shows}",
+      "note": "会場の履歴の行の読み上げ",
+      "platforms": [
+        "ios"
+      ]
+    },
     "selected.a11y": {
       "en": "Selected",
       "ja": "選択中",
@@ -2883,6 +2897,14 @@
         "ios"
       ],
       "zh-Hans": "此视频无法在应用内播放。在 YouTube 中打开"
+    },
+    "year_strip.a11y": {
+      "ja": "年へ移動",
+      "ko": "연도로 이동",
+      "note": "ライブ一覧の右の年の帯の読み上げ",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }
