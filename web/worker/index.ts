@@ -37,6 +37,7 @@ import {
   type PollRow,
   type PollTexts,
 } from "./polls";
+import { collectionPage, matchCollection, type SharedCollection } from "./collection";
 import { listPage, listQuery, loginPage, minePage, notePage, welcomePage, writerPage, type MyDraft, type MyNote, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
 type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
@@ -48,6 +49,7 @@ const SHELL = "/notes-shell/";
 type Frame = { path: string; root: string; page?: string };
 const NOTES_FRAME: Frame = { path: SHELL, root: "[data-note-root]", page: "notes" };
 const POLLS_FRAME: Frame = { path: "/polls-shell/", root: "[data-poll-root]" };
+const COLLECTION_FRAME: Frame = { path: "/collection-shell/", root: "[data-collection-root]" };
 /** 書く画面の枠 (Astro が焼く。サイトのヘッダ・フッタは無い) と、その中の編集面 (アプリと同じ 1 枚)。 */
 const WRITE_SHELL = "/notes-write-shell/";
 const EDITOR = "/notes-editor.html";
@@ -67,6 +69,7 @@ export default {
     const api = handleApi(request, url, env);
     if (api) return api;
     if (url.pathname === "/polls" || url.pathname.startsWith("/polls/")) return withSignedInMark(request, await servePolls(request, url, env, ctx));
+    if (url.pathname.startsWith("/collection/")) return serveCollection(request, url, env, ctx);
     if (!url.pathname.startsWith("/notes")) return env.ASSETS.fetch(request);
     const res = await serve(request, url, env, ctx);
     return withSignedInMark(request, res);
@@ -431,6 +434,33 @@ function unavailable(env: Env): Promise<Response> {
 // ---------------------------------------------------------------------------
 // お題 (/polls/*)。組み方は polls.ts の頭 (docs/WEB-POLLS.md)。
 // ---------------------------------------------------------------------------
+
+/** シェアされた未回収の一覧 (/collection/<id>/)。/collection/ そのものは静的ページ (自分の回収率)。 */
+async function serveCollection(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const route = matchCollection(url.pathname);
+  if (!route) return env.ASSETS.fetch(request);
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/`, 308);
+  const cache = (caches as unknown as CacheStorage).default;
+  const key = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let r: SharedCollection | number;
+  try {
+    r = await api<SharedCollection>(env, `/collection-shares/${route.id}`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") {
+    if (r === 404) return notFound(env, 404);
+    const main = `<p role="alert">読み込めませんでした。少し時間をおいて開き直してください。</p>`;
+    return shell(env, { head: { title: "未回収の曲 | アイドルライブDB", description: "", canonical: "/collection/", robots: "noindex,follow" }, main }, 503, "website", false, COLLECTION_FRAME);
+  }
+  // 本人が消したら見られなくなるまで最長 1 分 (shell の public, max-age=60)。
+  const res = await shell(env, collectionPage(route.id, r, await pollBrands(env)), 200, "website", true, COLLECTION_FRAME);
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
 
 async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });

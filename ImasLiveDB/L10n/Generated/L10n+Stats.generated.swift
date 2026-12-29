@@ -144,6 +144,118 @@ extension L10n {
         static var seeAll: LocalizedStringResource {
             LocalizedStringResource("stats.see_all", defaultValue: "すべて見る", table: "Stats", bundle: L10n.bundle)
         }
+        /// 画像{count}枚とリンクをシェア — 回収をシェアする画面のボタン — 引数: count (count)
+        static func shareActionBoth(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("stats.share.action.both", defaultValue: "画像\(count)枚とリンクをシェア", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 画像{count}枚をシェア — 回収をシェアする画面のボタン — 引数: count (count)
+        static func shareActionImages(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("stats.share.action.images", defaultValue: "画像\(count)枚をシェア", table: "Stats", bundle: L10n.bundle)
+        }
+        /// リンクをシェア — 回収をシェアする画面のボタン
+        static var shareActionLink: LocalizedStringResource {
+            LocalizedStringResource("stats.share.action.link", defaultValue: "リンクをシェア", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 全曲 — シェアの画像の中の文字
+        static var shareImageAll: LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.all", defaultValue: "全曲", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 現地で聴けた曲 — シェアの画像の中の文字
+        static var shareImageHeard: LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.heard", defaultValue: "現地で聴けた曲", table: "Stats", bundle: L10n.bundle)
+        }
+        /// ライブで聴けた曲 — シェアの画像の中の文字。配信の参加も数える設定のとき
+        static var shareImageHeardAny: LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.heard_any", defaultValue: "ライブで聴けた曲", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 回収できる曲　{count}曲 — シェアの画像の中の文字 — 引数: count (count)
+        static func shareImageList(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.list", defaultValue: "回収できる曲　\(count)曲", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 回収できる曲　{all}曲のうち、披露の多い{shown}曲 — シェアの画像の中の文字。全部は載らないとき — 引数: all (int), shown (int)
+        static func shareImageListPart(all: Int, shown: Int) -> LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.list_part", defaultValue: "回収できる曲　\(String(all))曲のうち、披露の多い\(String(shown))曲", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 披露済み — シェアの画像の中の文字
+        static var shareImagePerformed: LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.performed", defaultValue: "披露済み", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 回収率の画像 — 回収をシェアする画面の画像の読み上げ
+        static var shareImageRate: LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.rate", defaultValue: "回収率の画像", table: "Stats", bundle: L10n.bundle)
+        }
+        /// {name}の未回収 — シェアの画像の中の文字の題。name はブランドの名前など — 引数: name (string)
+        static func shareImageUncollected(name: String) -> LocalizedStringResource {
+            LocalizedStringResource("stats.share.image.uncollected", defaultValue: "\(name)の未回収", table: "Stats", bundle: L10n.bundle)
+        }
+        /// リンクも付ける — 回収をシェアする画面
+        static var shareLink: LocalizedStringResource {
+            LocalizedStringResource("stats.share.link", defaultValue: "リンクも付ける", table: "Stats", bundle: L10n.bundle)
+        }
+        /// リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。 — 回収をシェアする画面。リンクを付けると誰に何が見えるか
+        static var shareLinkNote: LocalizedStringResource {
+            LocalizedStringResource("stats.share.link.note", defaultValue: "リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// ログインすると、リンクも付けられます。 — 回収をシェアする画面。ログインしていないとき
+        static var shareLinkSignedOut: LocalizedStringResource {
+            LocalizedStringResource("stats.share.link.signed_out", defaultValue: "ログインすると、リンクも付けられます。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// リンクを作れませんでした。少し時間をおいてもう一度試してください。 — 回収をシェアする画面
+        static var shareLinkFailed: LocalizedStringResource {
+            LocalizedStringResource("stats.share.link_failed", defaultValue: "リンクを作れませんでした。少し時間をおいてもう一度試してください。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 置けるリンクの数がいっぱいです。使っていないリンクを消してください。 — 回収をシェアする画面
+        static var shareLinkFull: LocalizedStringResource {
+            LocalizedStringResource("stats.share.link_full", defaultValue: "置けるリンクの数がいっぱいです。使っていないリンクを消してください。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// シェアしたリンク — 回収をシェアする画面。作ったリンクの一覧
+        static var shareLinks: LocalizedStringResource {
+            LocalizedStringResource("stats.share.links", defaultValue: "シェアしたリンク", table: "Stats", bundle: L10n.bundle)
+        }
+        /// {count}件 — 回収をシェアする画面 — 引数: count (count)
+        static func shareLinksCount(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("stats.share.links.count", defaultValue: "\(count)件", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 消す — 回収をシェアする画面
+        static var shareLinksDelete: LocalizedStringResource {
+            LocalizedStringResource("stats.share.links.delete", defaultValue: "消す", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 消せませんでした。少し時間をおいてもう一度試してください。 — 回収をシェアする画面
+        static var shareLinksDeleteFailed: LocalizedStringResource {
+            LocalizedStringResource("stats.share.links.delete_failed", defaultValue: "消せませんでした。少し時間をおいてもう一度試してください。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// シェアしたリンクはありません — 回収をシェアする画面
+        static var shareLinksEmpty: LocalizedStringResource {
+            LocalizedStringResource("stats.share.links.empty", defaultValue: "シェアしたリンクはありません", table: "Stats", bundle: L10n.bundle)
+        }
+        /// リンクを読み込めませんでした。通信を確かめてもう一度開いてください。 — 回収をシェアする画面
+        static var shareLinksFailed: LocalizedStringResource {
+            LocalizedStringResource("stats.share.links.failed", defaultValue: "リンクを読み込めませんでした。通信を確かめてもう一度開いてください。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 名前あり — 回収をシェアする画面。名前を出しているリンク
+        static var shareLinksNamed: LocalizedStringResource {
+            LocalizedStringResource("stats.share.links.named", defaultValue: "名前あり", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 消すと、リンクを開いても見られなくなります。反映まで1分ほどかかることがあります。 — 回収をシェアする画面
+        static var shareLinksNote: LocalizedStringResource {
+            LocalizedStringResource("stats.share.links.note", defaultValue: "消すと、リンクを開いても見られなくなります。反映まで1分ほどかかることがあります。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 名前を出す — 回収をシェアする画面
+        static var shareName: LocalizedStringResource {
+            LocalizedStringResource("stats.share.name", defaultValue: "名前を出す", table: "Stats", bundle: L10n.bundle)
+        }
+        /// ブログの名前を、画像とリンク先に出します。 — 回収をシェアする画面
+        static var shareNameNote: LocalizedStringResource {
+            LocalizedStringResource("stats.share.name.note", defaultValue: "ブログの名前を、画像とリンク先に出します。", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 未回収の曲の範囲 — 回収をシェアする画面
+        static var shareScope: LocalizedStringResource {
+            LocalizedStringResource("stats.share.scope", defaultValue: "未回収の曲の範囲", table: "Stats", bundle: L10n.bundle)
+        }
+        /// 回収をシェア — 回収をシェアする画面の題
+        static var shareTitle: LocalizedStringResource {
+            LocalizedStringResource("stats.share.title", defaultValue: "回収をシェア", table: "Stats", bundle: L10n.bundle)
+        }
         /// {songs}曲 — 未回収の曲の数 — 引数: songs (int)
         static func songCount(songs: Int) -> LocalizedStringResource {
             LocalizedStringResource("stats.song_count", defaultValue: "\(String(songs))曲", table: "Stats", bundle: L10n.bundle)

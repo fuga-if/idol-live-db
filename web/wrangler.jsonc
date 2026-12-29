@@ -36,7 +36,7 @@
     "binding": "ASSETS",
     // ノートとお題だけ Worker を先に通す (中身をその場で差し込む。worker/index.ts)。
     // /api/* は書き込みの中継 (Cookie のセッションを Bearer にして API へ。worker/auth.ts)。
-    "run_worker_first": ["/notes", "/notes/*", "/polls", "/polls/*", "/api/*"]
+    "run_worker_first": ["/notes", "/notes/*", "/polls", "/polls/*", "/collection/*", "/api/*"]
   },
   // ノートの中身は API の Web 専用の口 (imas-live-api の WebReader) から読む。
   // service binding なのでインターネットには出ず、ブラウザからも見えない。

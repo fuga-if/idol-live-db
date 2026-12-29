@@ -453,7 +453,10 @@ export function loginPage(next: string, error: string | null, providers: { apple
     providers.apple ? `<a class="note-auth__btn" href="/notes/auth/apple/start${esc(q)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>Apple でログイン</a>` : "",
     providers.google ? `<a class="note-auth__btn" href="/notes/auth/google/start${esc(q)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>Google でログイン</a>` : "",
   ].join("");
-  const main = `<section class="note-auth"><h1 class="note-auth__title">ノートを書く</h1><p class="note-auth__lead">アプリと同じアカウントでログインすると、アプリで書いたノートや @ID がそのまま使えます。</p>${
+  const collection = next === "/collection/";
+  const main = `<section class="note-auth"><h1 class="note-auth__title">${collection ? "ログイン" : "ノートを書く"}</h1><p class="note-auth__lead">${
+    collection ? "アプリと同じアカウントでログインすると、アプリで記録した参加がそのまま使えます。" : "アプリと同じアカウントでログインすると、アプリで書いたノートや @ID がそのまま使えます。"
+  }</p>${
     error ? `<p class="note-auth__error" role="alert">${esc(LOGIN_ERRORS[error] ?? LOGIN_ERRORS.rejected!)}</p>` : ""
   }<div class="note-auth__btns">${buttons || `<p class="note-auth__lead">いまは Web からログインできません。</p>`}</div><p class="note-auth__fine">ログインすると<a href="/about/">利用規約</a>に同意したものとみなします。ログインの情報はこのサイトの中だけで使います。</p></section>`;
   return { head: { title: "ログイン | ノート | アイドルライブDB", description: "", canonical: "/notes/login/", robots: "noindex,follow" }, main };

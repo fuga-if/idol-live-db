@@ -76,6 +76,62 @@ object L10nStats {
     val scopeMyPick: DisplayText get() = DisplayText.Res(R.string.stats_scope_my_pick)
     /** すべて見る — 統計 (回収) の画面 */
     val seeAll: DisplayText get() = DisplayText.Res(R.string.stats_see_all)
+    /** 画像{count}枚とリンクをシェア — 回収をシェアする画面のボタン — 引数: count (count) */
+    fun shareActionBoth(count: Int): DisplayText = DisplayText.Plural(R.plurals.stats_share_action_both, count, listOf(count))
+    /** 画像{count}枚をシェア — 回収をシェアする画面のボタン — 引数: count (count) */
+    fun shareActionImages(count: Int): DisplayText = DisplayText.Plural(R.plurals.stats_share_action_images, count, listOf(count))
+    /** リンクをシェア — 回収をシェアする画面のボタン */
+    val shareActionLink: DisplayText get() = DisplayText.Res(R.string.stats_share_action_link)
+    /** 全曲 — シェアの画像の中の文字 */
+    val shareImageAll: DisplayText get() = DisplayText.Res(R.string.stats_share_image_all)
+    /** 現地で聴けた曲 — シェアの画像の中の文字 */
+    val shareImageHeard: DisplayText get() = DisplayText.Res(R.string.stats_share_image_heard)
+    /** ライブで聴けた曲 — シェアの画像の中の文字。配信の参加も数える設定のとき */
+    val shareImageHeardAny: DisplayText get() = DisplayText.Res(R.string.stats_share_image_heard_any)
+    /** 回収できる曲　{count}曲 — シェアの画像の中の文字 — 引数: count (count) */
+    fun shareImageList(count: Int): DisplayText = DisplayText.Plural(R.plurals.stats_share_image_list, count, listOf(count))
+    /** 回収できる曲　{all}曲のうち、披露の多い{shown}曲 — シェアの画像の中の文字。全部は載らないとき — 引数: all (int), shown (int) */
+    fun shareImageListPart(all: Int, shown: Int): DisplayText = DisplayText.Res(R.string.stats_share_image_list_part, listOf(all, shown))
+    /** 披露済み — シェアの画像の中の文字 */
+    val shareImagePerformed: DisplayText get() = DisplayText.Res(R.string.stats_share_image_performed)
+    /** 回収率の画像 — 回収をシェアする画面の画像の読み上げ */
+    val shareImageRate: DisplayText get() = DisplayText.Res(R.string.stats_share_image_rate)
+    /** {name}の未回収 — シェアの画像の中の文字の題。name はブランドの名前など — 引数: name (string) */
+    fun shareImageUncollected(name: String): DisplayText = DisplayText.Res(R.string.stats_share_image_uncollected, listOf(name))
+    /** リンクも付ける — 回収をシェアする画面 */
+    val shareLink: DisplayText get() = DisplayText.Res(R.string.stats_share_link)
+    /** リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。 — 回収をシェアする画面。リンクを付けると誰に何が見えるか */
+    val shareLinkNote: DisplayText get() = DisplayText.Res(R.string.stats_share_link_note)
+    /** ログインすると、リンクも付けられます。 — 回収をシェアする画面。ログインしていないとき */
+    val shareLinkSignedOut: DisplayText get() = DisplayText.Res(R.string.stats_share_link_signed_out)
+    /** リンクを作れませんでした。少し時間をおいてもう一度試してください。 — 回収をシェアする画面 */
+    val shareLinkFailed: DisplayText get() = DisplayText.Res(R.string.stats_share_link_failed)
+    /** 置けるリンクの数がいっぱいです。使っていないリンクを消してください。 — 回収をシェアする画面 */
+    val shareLinkFull: DisplayText get() = DisplayText.Res(R.string.stats_share_link_full)
+    /** シェアしたリンク — 回収をシェアする画面。作ったリンクの一覧 */
+    val shareLinks: DisplayText get() = DisplayText.Res(R.string.stats_share_links)
+    /** {count}件 — 回収をシェアする画面 — 引数: count (count) */
+    fun shareLinksCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.stats_share_links_count, count, listOf(count))
+    /** 消す — 回収をシェアする画面 */
+    val shareLinksDelete: DisplayText get() = DisplayText.Res(R.string.stats_share_links_delete)
+    /** 消せませんでした。少し時間をおいてもう一度試してください。 — 回収をシェアする画面 */
+    val shareLinksDeleteFailed: DisplayText get() = DisplayText.Res(R.string.stats_share_links_delete_failed)
+    /** シェアしたリンクはありません — 回収をシェアする画面 */
+    val shareLinksEmpty: DisplayText get() = DisplayText.Res(R.string.stats_share_links_empty)
+    /** リンクを読み込めませんでした。通信を確かめてもう一度開いてください。 — 回収をシェアする画面 */
+    val shareLinksFailed: DisplayText get() = DisplayText.Res(R.string.stats_share_links_failed)
+    /** 名前あり — 回収をシェアする画面。名前を出しているリンク */
+    val shareLinksNamed: DisplayText get() = DisplayText.Res(R.string.stats_share_links_named)
+    /** 消すと、リンクを開いても見られなくなります。反映まで1分ほどかかることがあります。 — 回収をシェアする画面 */
+    val shareLinksNote: DisplayText get() = DisplayText.Res(R.string.stats_share_links_note)
+    /** 名前を出す — 回収をシェアする画面 */
+    val shareName: DisplayText get() = DisplayText.Res(R.string.stats_share_name)
+    /** ブログの名前を、画像とリンク先に出します。 — 回収をシェアする画面 */
+    val shareNameNote: DisplayText get() = DisplayText.Res(R.string.stats_share_name_note)
+    /** 未回収の曲の範囲 — 回収をシェアする画面 */
+    val shareScope: DisplayText get() = DisplayText.Res(R.string.stats_share_scope)
+    /** 回収をシェア — 回収をシェアする画面の題 */
+    val shareTitle: DisplayText get() = DisplayText.Res(R.string.stats_share_title)
     /** {songs}曲 — 未回収の曲の数 — 引数: songs (int) */
     fun songCount(songs: Int): DisplayText = DisplayText.Res(R.string.stats_song_count, listOf(songs))
     /** 回収ダッシュボード — 画面の題 */

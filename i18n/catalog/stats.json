@@ -363,6 +363,254 @@
       "note": "統計 (回収) の画面",
       "zh-Hans": "查看全部"
     },
+    "share.action.both": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Share {count} image and link",
+        "other": "Share {count} images and link"
+      },
+      "ja": "画像{count}枚とリンクをシェア",
+      "ko": "이미지 {count}장과 링크 공유",
+      "note": "回収をシェアする画面のボタン",
+      "zh-Hans": "分享{count}张图片和链接"
+    },
+    "share.action.images": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Share {count} image",
+        "other": "Share {count} images"
+      },
+      "ja": "画像{count}枚をシェア",
+      "ko": "이미지 {count}장 공유",
+      "note": "回収をシェアする画面のボタン",
+      "zh-Hans": "分享{count}张图片"
+    },
+    "share.action.link": {
+      "en": "Share link",
+      "ja": "リンクをシェア",
+      "ko": "링크 공유",
+      "note": "回収をシェアする画面のボタン",
+      "zh-Hans": "分享链接"
+    },
+    "share.image.all": {
+      "en": "All",
+      "ja": "全曲",
+      "ko": "전곡",
+      "note": "シェアの画像の中の文字",
+      "zh-Hans": "全部"
+    },
+    "share.image.heard": {
+      "en": "Heard in person",
+      "ja": "現地で聴けた曲",
+      "ko": "현장에서 들은 곡",
+      "note": "シェアの画像の中の文字",
+      "zh-Hans": "现场听到的歌"
+    },
+    "share.image.heard_any": {
+      "en": "Heard at lives",
+      "ja": "ライブで聴けた曲",
+      "ko": "라이브에서 들은 곡",
+      "note": "シェアの画像の中の文字。配信の参加も数える設定のとき",
+      "zh-Hans": "在Live听到的歌"
+    },
+    "share.image.list": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Can be heard: {count} song",
+        "other": "Can be heard: {count} songs"
+      },
+      "ja": "回収できる曲　{count}曲",
+      "ko": "회수할 수 있는 곡　{count}곡",
+      "note": "シェアの画像の中の文字",
+      "zh-Hans": "可回收的歌　{count}首"
+    },
+    "share.image.list_part": {
+      "args": [
+        {
+          "name": "all",
+          "type": "int"
+        },
+        {
+          "name": "shown",
+          "type": "int"
+        }
+      ],
+      "en": "Top {shown} most performed of {all} songs",
+      "ja": "回収できる曲　{all}曲のうち、披露の多い{shown}曲",
+      "ko": "회수할 수 있는 곡 {all}곡 중 많이 공연된 {shown}곡",
+      "note": "シェアの画像の中の文字。全部は載らないとき",
+      "zh-Hans": "可回收的{all}首中，表演最多的{shown}首"
+    },
+    "share.image.performed": {
+      "en": "Performed",
+      "ja": "披露済み",
+      "ko": "공연된 곡",
+      "note": "シェアの画像の中の文字",
+      "zh-Hans": "已表演"
+    },
+    "share.image.rate": {
+      "en": "Collection rate image",
+      "ja": "回収率の画像",
+      "ko": "회수율 이미지",
+      "note": "回収をシェアする画面の画像の読み上げ",
+      "zh-Hans": "回收率图片"
+    },
+    "share.image.uncollected": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Not heard: {name}",
+      "ja": "{name}の未回収",
+      "ko": "{name} 미회수",
+      "note": "シェアの画像の中の文字の題。name はブランドの名前など",
+      "zh-Hans": "{name}未回收"
+    },
+    "share.link": {
+      "en": "Add a link",
+      "ja": "リンクも付ける",
+      "ko": "링크도 첨부",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "附上链接"
+    },
+    "share.link.note": {
+      "en": "Anyone with the link can see all your uncollected songs on the web. The shows you attended are not included.",
+      "ja": "リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。",
+      "ko": "링크를 아는 사람은 웹에서 미회수 곡을 모두 볼 수 있습니다. 참가한 공연은 표시되지 않습니다.",
+      "note": "回収をシェアする画面。リンクを付けると誰に何が見えるか",
+      "zh-Hans": "知道链接的人可以在网页上看到全部未回收歌曲。不会显示你参加过的场次。"
+    },
+    "share.link.signed_out": {
+      "en": "Sign in to add a link.",
+      "ja": "ログインすると、リンクも付けられます。",
+      "ko": "로그인하면 링크도 첨부할 수 있습니다.",
+      "note": "回収をシェアする画面。ログインしていないとき",
+      "zh-Hans": "登录后可以附上链接。"
+    },
+    "share.link_failed": {
+      "en": "Could not create the link. Please try again later.",
+      "ja": "リンクを作れませんでした。少し時間をおいてもう一度試してください。",
+      "ko": "링크를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "无法创建链接。请稍后再试。"
+    },
+    "share.link_full": {
+      "en": "You have reached the link limit. Delete links you no longer use.",
+      "ja": "置けるリンクの数がいっぱいです。使っていないリンクを消してください。",
+      "ko": "링크를 더 만들 수 없습니다. 쓰지 않는 링크를 삭제해 주세요.",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "链接数量已达上限。请删除不用的链接。"
+    },
+    "share.links": {
+      "en": "Shared links",
+      "ja": "シェアしたリンク",
+      "ko": "공유한 링크",
+      "note": "回収をシェアする画面。作ったリンクの一覧",
+      "zh-Hans": "分享过的链接"
+    },
+    "share.links.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} link",
+        "other": "{count} links"
+      },
+      "ja": "{count}件",
+      "ko": "{count}건",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "{count}个"
+    },
+    "share.links.delete": {
+      "en": "Delete",
+      "ja": "消す",
+      "ko": "삭제",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "删除"
+    },
+    "share.links.delete_failed": {
+      "en": "Could not delete the link. Please try again later.",
+      "ja": "消せませんでした。少し時間をおいてもう一度試してください。",
+      "ko": "삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "无法删除。请稍后再试。"
+    },
+    "share.links.empty": {
+      "en": "No shared links",
+      "ja": "シェアしたリンクはありません",
+      "ko": "공유한 링크가 없습니다",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "没有分享过的链接"
+    },
+    "share.links.failed": {
+      "en": "Could not load your links. Check your connection and try again.",
+      "ja": "リンクを読み込めませんでした。通信を確かめてもう一度開いてください。",
+      "ko": "링크를 불러오지 못했습니다. 통신을 확인하고 다시 열어 주세요.",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "无法加载链接。请检查网络后重新打开。"
+    },
+    "share.links.named": {
+      "en": "With name",
+      "ja": "名前あり",
+      "ko": "이름 표시",
+      "note": "回収をシェアする画面。名前を出しているリンク",
+      "zh-Hans": "显示名字"
+    },
+    "share.links.note": {
+      "en": "Once deleted, the link no longer opens. This can take about a minute.",
+      "ja": "消すと、リンクを開いても見られなくなります。反映まで1分ほどかかることがあります。",
+      "ko": "삭제하면 링크를 열어도 볼 수 없게 됩니다. 반영까지 1분 정도 걸릴 수 있습니다.",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "删除后，链接将无法打开。生效可能需要约1分钟。"
+    },
+    "share.name": {
+      "en": "Show my name",
+      "ja": "名前を出す",
+      "ko": "이름 표시",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "显示名字"
+    },
+    "share.name.note": {
+      "en": "Shows your blog name on the images and the linked page.",
+      "ja": "ブログの名前を、画像とリンク先に出します。",
+      "ko": "블로그 이름을 이미지와 링크 페이지에 표시합니다.",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "在图片和链接页面上显示你的博客名字。"
+    },
+    "share.scope": {
+      "en": "Which uncollected songs",
+      "ja": "未回収の曲の範囲",
+      "ko": "미회수 곡의 범위",
+      "note": "回収をシェアする画面",
+      "zh-Hans": "未回收歌曲的范围"
+    },
+    "share.title": {
+      "en": "Share collection",
+      "ja": "回収をシェア",
+      "ko": "회수 공유",
+      "note": "回収をシェアする画面の題",
+      "zh-Hans": "分享回收"
+    },
     "song_count": {
       "args": [
         {

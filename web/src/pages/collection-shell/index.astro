@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { SeoBlock } from "../../lib/schema/SeoBlock";
+
+/**
+ * シェアされた未回収の一覧の枠 (直接は開かない)。web の Worker (worker/collection.ts) が
+ * <head> の値と `[data-collection-root]` の中身を差し込む。sitemap からは外す (astro.config)。
+ */
+const seo: SeoBlock = {
+  title: "未回収の曲 | アイドルライブDB",
+  description: "ライブでまだ聴けていない曲。",
+  canonical: "/collection/",
+  ogImage: "/og/default.png",
+  robots: "noindex,follow",
+  jsonLd: {},
+  breadcrumbs: [{ name: "ホーム", path: "/" }],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="collection" data-collection-root></div>
+</BaseLayout>

@@ -33,7 +33,7 @@ object L10nCatalogKeys {
 
     /** 全キー × 見本 */
     val all: List<L10nCatalogSample>
-        get() = appShell0() + articles0() + assistant0() + assistant1() + calendar0() + callGuide0() + common0() + community0() + components0() + design0() + design1() + design2() + errors0() + events0() + events1() + events2() + gacha0() + games0() + games1() + games2() + help0() + help1() + i18n0() + idols0() + introdon0() + ledger0() + mastery0() + models0() + mypage0() + mypage1() + mypage2() + nav0() + notes0() + playlists0() + polls0() + polls1() + produce0() + producerCard0() + producerCard1() + producerCard2() + producerCard3() + search0() + songs0() + songs1() + songs2() + songs3() + sortmaker0() + sortmaker1() + stats0() + system0() + tags0() + timeline0() + units0() + widget0()
+        get() = appShell0() + articles0() + assistant0() + assistant1() + calendar0() + callGuide0() + common0() + community0() + components0() + design0() + design1() + design2() + errors0() + events0() + events1() + events2() + gacha0() + games0() + games1() + games2() + help0() + help1() + i18n0() + idols0() + introdon0() + ledger0() + mastery0() + models0() + mypage0() + mypage1() + mypage2() + nav0() + notes0() + playlists0() + polls0() + polls1() + produce0() + producerCard0() + producerCard1() + producerCard2() + producerCard3() + search0() + songs0() + songs1() + songs2() + songs3() + sortmaker0() + sortmaker1() + stats0() + stats1() + system0() + tags0() + timeline0() + units0() + widget0()
 
     private fun appShell0(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("app_shell.app_name", "app_shell_app_name", listOf("ja", "ko"), "", { L10n.AppShell.appName }, mapOf("ja" to "アイドルライブDB", "ko" to "아이돌 라이브 DB")),
@@ -3669,6 +3669,42 @@ object L10nCatalogKeys {
         L10nCatalogSample("stats.scope.all_brands", "stats_scope_all_brands", listOf("ja", "ko"), "", { L10n.Stats.scopeAllBrands }, mapOf("ja" to "全ブランド", "ko" to "전체 브랜드")),
         L10nCatalogSample("stats.scope.my_pick", "stats_scope_my_pick", listOf("ja", "ko"), "", { L10n.Stats.scopeMyPick }, mapOf("ja" to "担当のオリ曲", "ko" to "담당의 오리지널 곡")),
         L10nCatalogSample("stats.see_all", "stats_see_all", listOf("ja", "ko"), "", { L10n.Stats.seeAll }, mapOf("ja" to "すべて見る", "ko" to "모두 보기")),
+        L10nCatalogSample("stats.share.action.both", "stats_share_action_both", listOf("ja", "ko"), "count=1", { L10n.Stats.shareActionBoth(count = 1) }, mapOf("ja" to "画像1枚とリンクをシェア", "ko" to "이미지 1장과 링크 공유")),
+        L10nCatalogSample("stats.share.action.both", "stats_share_action_both", listOf("ja", "ko"), "count=3", { L10n.Stats.shareActionBoth(count = 3) }, mapOf("ja" to "画像3枚とリンクをシェア", "ko" to "이미지 3장과 링크 공유")),
+        L10nCatalogSample("stats.share.action.both", "stats_share_action_both", listOf("ja", "ko"), "count=1234", { L10n.Stats.shareActionBoth(count = 1234) }, mapOf("ja" to "画像1,234枚とリンクをシェア", "ko" to "이미지 1,234장과 링크 공유")),
+        L10nCatalogSample("stats.share.action.images", "stats_share_action_images", listOf("ja", "ko"), "count=1", { L10n.Stats.shareActionImages(count = 1) }, mapOf("ja" to "画像1枚をシェア", "ko" to "이미지 1장 공유")),
+        L10nCatalogSample("stats.share.action.images", "stats_share_action_images", listOf("ja", "ko"), "count=3", { L10n.Stats.shareActionImages(count = 3) }, mapOf("ja" to "画像3枚をシェア", "ko" to "이미지 3장 공유")),
+        L10nCatalogSample("stats.share.action.images", "stats_share_action_images", listOf("ja", "ko"), "count=1234", { L10n.Stats.shareActionImages(count = 1234) }, mapOf("ja" to "画像1,234枚をシェア", "ko" to "이미지 1,234장 공유")),
+        L10nCatalogSample("stats.share.action.link", "stats_share_action_link", listOf("ja", "ko"), "", { L10n.Stats.shareActionLink }, mapOf("ja" to "リンクをシェア", "ko" to "링크 공유")),
+        L10nCatalogSample("stats.share.image.all", "stats_share_image_all", listOf("ja", "ko"), "", { L10n.Stats.shareImageAll }, mapOf("ja" to "全曲", "ko" to "전곡")),
+        L10nCatalogSample("stats.share.image.heard", "stats_share_image_heard", listOf("ja", "ko"), "", { L10n.Stats.shareImageHeard }, mapOf("ja" to "現地で聴けた曲", "ko" to "현장에서 들은 곡")),
+        L10nCatalogSample("stats.share.image.heard_any", "stats_share_image_heard_any", listOf("ja", "ko"), "", { L10n.Stats.shareImageHeardAny }, mapOf("ja" to "ライブで聴けた曲", "ko" to "라이브에서 들은 곡")),
+        L10nCatalogSample("stats.share.image.list", "stats_share_image_list", listOf("ja", "ko"), "count=1", { L10n.Stats.shareImageList(count = 1) }, mapOf("ja" to "回収できる曲　1曲", "ko" to "회수할 수 있는 곡　1곡")),
+        L10nCatalogSample("stats.share.image.list", "stats_share_image_list", listOf("ja", "ko"), "count=3", { L10n.Stats.shareImageList(count = 3) }, mapOf("ja" to "回収できる曲　3曲", "ko" to "회수할 수 있는 곡　3곡")),
+        L10nCatalogSample("stats.share.image.list", "stats_share_image_list", listOf("ja", "ko"), "count=1234", { L10n.Stats.shareImageList(count = 1234) }, mapOf("ja" to "回収できる曲　1,234曲", "ko" to "회수할 수 있는 곡　1,234곡")),
+        L10nCatalogSample("stats.share.image.list_part", "stats_share_image_list_part", listOf("ja", "ko"), "all=2026, shown=2026", { L10n.Stats.shareImageListPart(all = 2026, shown = 2026) }, mapOf("ja" to "回収できる曲　2026曲のうち、披露の多い2026曲", "ko" to "회수할 수 있는 곡 2026곡 중 많이 공연된 2026곡")),
+        L10nCatalogSample("stats.share.image.performed", "stats_share_image_performed", listOf("ja", "ko"), "", { L10n.Stats.shareImagePerformed }, mapOf("ja" to "披露済み", "ko" to "공연된 곡")),
+        L10nCatalogSample("stats.share.image.rate", "stats_share_image_rate", listOf("ja", "ko"), "", { L10n.Stats.shareImageRate }, mapOf("ja" to "回収率の画像", "ko" to "회수율 이미지")),
+        L10nCatalogSample("stats.share.image.uncollected", "stats_share_image_uncollected", listOf("ja", "ko"), "name=かな カナ1", { L10n.Stats.shareImageUncollected(name = "かな カナ1") }, mapOf("ja" to "かな カナ1の未回収", "ko" to "かな カナ1 미회수")),
+        L10nCatalogSample("stats.share.link", "stats_share_link", listOf("ja", "ko"), "", { L10n.Stats.shareLink }, mapOf("ja" to "リンクも付ける", "ko" to "링크도 첨부")),
+        L10nCatalogSample("stats.share.link.note", "stats_share_link_note", listOf("ja", "ko"), "", { L10n.Stats.shareLinkNote }, mapOf("ja" to "リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。", "ko" to "링크를 아는 사람은 웹에서 미회수 곡을 모두 볼 수 있습니다. 참가한 공연은 표시되지 않습니다.")),
+        L10nCatalogSample("stats.share.link.signed_out", "stats_share_link_signed_out", listOf("ja", "ko"), "", { L10n.Stats.shareLinkSignedOut }, mapOf("ja" to "ログインすると、リンクも付けられます。", "ko" to "로그인하면 링크도 첨부할 수 있습니다.")),
+        L10nCatalogSample("stats.share.link_failed", "stats_share_link_failed", listOf("ja", "ko"), "", { L10n.Stats.shareLinkFailed }, mapOf("ja" to "リンクを作れませんでした。少し時間をおいてもう一度試してください。", "ko" to "링크를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.")),
+        L10nCatalogSample("stats.share.link_full", "stats_share_link_full", listOf("ja", "ko"), "", { L10n.Stats.shareLinkFull }, mapOf("ja" to "置けるリンクの数がいっぱいです。使っていないリンクを消してください。", "ko" to "링크를 더 만들 수 없습니다. 쓰지 않는 링크를 삭제해 주세요.")),
+        L10nCatalogSample("stats.share.links", "stats_share_links", listOf("ja", "ko"), "", { L10n.Stats.shareLinks }, mapOf("ja" to "シェアしたリンク", "ko" to "공유한 링크")),
+        L10nCatalogSample("stats.share.links.count", "stats_share_links_count", listOf("ja", "ko"), "count=1", { L10n.Stats.shareLinksCount(count = 1) }, mapOf("ja" to "1件", "ko" to "1건")),
+        L10nCatalogSample("stats.share.links.count", "stats_share_links_count", listOf("ja", "ko"), "count=3", { L10n.Stats.shareLinksCount(count = 3) }, mapOf("ja" to "3件", "ko" to "3건")),
+        L10nCatalogSample("stats.share.links.count", "stats_share_links_count", listOf("ja", "ko"), "count=1234", { L10n.Stats.shareLinksCount(count = 1234) }, mapOf("ja" to "1,234件", "ko" to "1,234건")),
+        L10nCatalogSample("stats.share.links.delete", "stats_share_links_delete", listOf("ja", "ko"), "", { L10n.Stats.shareLinksDelete }, mapOf("ja" to "消す", "ko" to "삭제")),
+        L10nCatalogSample("stats.share.links.delete_failed", "stats_share_links_delete_failed", listOf("ja", "ko"), "", { L10n.Stats.shareLinksDeleteFailed }, mapOf("ja" to "消せませんでした。少し時間をおいてもう一度試してください。", "ko" to "삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.")),
+        L10nCatalogSample("stats.share.links.empty", "stats_share_links_empty", listOf("ja", "ko"), "", { L10n.Stats.shareLinksEmpty }, mapOf("ja" to "シェアしたリンクはありません", "ko" to "공유한 링크가 없습니다")),
+        L10nCatalogSample("stats.share.links.failed", "stats_share_links_failed", listOf("ja", "ko"), "", { L10n.Stats.shareLinksFailed }, mapOf("ja" to "リンクを読み込めませんでした。通信を確かめてもう一度開いてください。", "ko" to "링크를 불러오지 못했습니다. 통신을 확인하고 다시 열어 주세요.")),
+        L10nCatalogSample("stats.share.links.named", "stats_share_links_named", listOf("ja", "ko"), "", { L10n.Stats.shareLinksNamed }, mapOf("ja" to "名前あり", "ko" to "이름 표시")),
+        L10nCatalogSample("stats.share.links.note", "stats_share_links_note", listOf("ja", "ko"), "", { L10n.Stats.shareLinksNote }, mapOf("ja" to "消すと、リンクを開いても見られなくなります。反映まで1分ほどかかることがあります。", "ko" to "삭제하면 링크를 열어도 볼 수 없게 됩니다. 반영까지 1분 정도 걸릴 수 있습니다.")),
+        L10nCatalogSample("stats.share.name", "stats_share_name", listOf("ja", "ko"), "", { L10n.Stats.shareName }, mapOf("ja" to "名前を出す", "ko" to "이름 표시")),
+        L10nCatalogSample("stats.share.name.note", "stats_share_name_note", listOf("ja", "ko"), "", { L10n.Stats.shareNameNote }, mapOf("ja" to "ブログの名前を、画像とリンク先に出します。", "ko" to "블로그 이름을 이미지와 링크 페이지에 표시합니다.")),
+        L10nCatalogSample("stats.share.scope", "stats_share_scope", listOf("ja", "ko"), "", { L10n.Stats.shareScope }, mapOf("ja" to "未回収の曲の範囲", "ko" to "미회수 곡의 범위")),
+        L10nCatalogSample("stats.share.title", "stats_share_title", listOf("ja", "ko"), "", { L10n.Stats.shareTitle }, mapOf("ja" to "回収をシェア", "ko" to "회수 공유")),
         L10nCatalogSample("stats.song_count", "stats_song_count", listOf("ja", "ko"), "songs=2026", { L10n.Stats.songCount(songs = 2026) }, mapOf("ja" to "2026曲", "ko" to "2026곡")),
         L10nCatalogSample("stats.title", "stats_title", listOf("ja", "ko"), "", { L10n.Stats.title }, mapOf("ja" to "回収ダッシュボード", "ko" to "회수 대시보드")),
         L10nCatalogSample("stats.uncollected", "stats_uncollected", listOf("ja", "ko"), "", { L10n.Stats.uncollected }, mapOf("ja" to "まだ生で聴けていない曲", "ko" to "아직 라이브에서 듣지 못한 곡")),
@@ -3696,6 +3732,9 @@ object L10nCatalogKeys {
         L10nCatalogSample("stats.unit.shows", "stats_unit_shows", listOf("ja", "ko"), "", { L10n.Stats.unitShows }, mapOf("ja" to "公演", "ko" to "회")),
         L10nCatalogSample("stats.unit.songs", "stats_unit_songs", listOf("ja", "ko"), "", { L10n.Stats.unitSongs }, mapOf("ja" to "曲", "ko" to "곡")),
         L10nCatalogSample("stats.unit.times", "stats_unit_times", listOf("ja", "ko"), "", { L10n.Stats.unitTimes }, mapOf("ja" to "回", "ko" to "회")),
+    )
+
+    private fun stats1(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("stats.unperformed", "stats_unperformed", listOf("ja", "ko"), "", { L10n.Stats.unperformed }, mapOf("ja" to "未披露", "ko" to "미공연")),
         L10nCatalogSample("stats.variants", "stats_variants", listOf("ja", "ko"), "", { L10n.Stats.variants }, mapOf("ja" to "ver違い", "ko" to "다른 버전")),
         L10nCatalogSample("stats.variants_count", "stats_variants_count", listOf("ja", "ko"), "count=2026", { L10n.Stats.variantsCount(count = 2026) }, mapOf("ja" to "ver違い 2026", "ko" to "다른 버전 2026")),

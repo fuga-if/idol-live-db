@@ -212,6 +212,8 @@ export default defineConfig({
         !page.includes("/notes-shell/") &&
         !page.includes("/notes-write-shell/") &&
         !page.includes("/polls-shell/") &&
+        // 自分の回収率と、シェアされた未回収の一覧の枠 (人ごとのページ)。
+        !page.includes("/collection") &&
         !routes().noindex.has(decodePath(new URL(page).pathname)),
       // `loc` を routes.json の綴りに揃える (Astro は `@` を生で出すため)。
       serialize: (item) => {

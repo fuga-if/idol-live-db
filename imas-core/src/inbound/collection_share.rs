@@ -2,7 +2,8 @@
 //! 文字の幅の測定・描画・通信は各 OS に残る。
 
 use crate::domain::backup_summary::BackupUserMarkRecord;
-use crate::domain::collection_dashboard::{CollectionScope, UncollectedListRecord};
+use super::snapshot_store::{SnapshotError, SnapshotStore};
+use crate::domain::collection_dashboard::{uncollected_songs, CollectionScope};
 use crate::domain::collection_share as domain;
 
 /// 一覧の曲名の幅を測る文字の大きさ (大きい方・小さい方の順)。
@@ -17,10 +18,19 @@ pub fn collection_share_layout(normal: Vec<f64>, tight: Vec<f64>) -> domain::Col
     domain::share_layout(&normal, &tight)
 }
 
-/// リンクを作る要求 (`POST /me/collection-shares`) の本体。
 #[uniffi::export]
-pub fn collection_share_create_json(scope: CollectionScope, list: UncollectedListRecord, show_name: bool) -> String {
-    domain::share_create_json(&scope, &list, show_name)
+impl SnapshotStore {
+    /// リンクを作る要求 (`POST /me/collection-shares`) の本体。引数は `uncollected_songs` と同じ集合と範囲。
+    pub fn collection_share_create_json(
+        &self,
+        collected_song_ids: Vec<String>,
+        scope: CollectionScope,
+        show_name: bool,
+    ) -> Result<String, SnapshotError> {
+        let snap = self.current()?;
+        let list = uncollected_songs(&snap, &collected_song_ids, &scope);
+        Ok(domain::share_create_json(&scope, &list, show_name))
+    }
 }
 
 #[uniffi::export]

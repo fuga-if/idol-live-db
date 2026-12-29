@@ -84,6 +84,8 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/note-mine.ts": "/notes/api/me/note-drafts/:id",
   // 記録 (回収・参加) のアカウントへの写し。同じオリジンの Worker の中継 (/notes/api/me/marks/sync) だけ。
   "src/lib/marks/store.ts": "/notes/api/me/marks/sync",
+  // 自分の回収率のシェア。ログインしている人だけ、Worker の中継でリンクを作る・並べる・消す、名前を読む。
+  "src/lib/collection/island.ts": "/api/me/collection-shares · /api/me/collection-shares/<id> · /api/auth/me",
   // お題のページ。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/api/polls/…) と札 (/polls/cards.json)。
   "src/lib/poll-vote.ts": "/api/polls/… · /api/users/me/voter-attributes · /polls/cards.json",
   // お題の候補ピッカー。開いたときだけ、同じサイトの静的ファイル (/poll-pick/*.json) を読む。

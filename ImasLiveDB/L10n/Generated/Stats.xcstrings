@@ -663,6 +663,638 @@
         }
       }
     },
+    "stats.share.action.both" : {
+      "comment" : "回収をシェアする画面のボタン (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "画像%arg枚とリンクをシェア"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "이미지 %arg장과 링크 공유"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stats.share.action.images" : {
+      "comment" : "回収をシェアする画面のボタン (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "画像%arg枚をシェア"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "이미지 %arg장 공유"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stats.share.action.link" : {
+      "comment" : "回収をシェアする画面のボタン (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクをシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 공유"
+          }
+        }
+      }
+    },
+    "stats.share.image.all" : {
+      "comment" : "シェアの画像の中の文字 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전곡"
+          }
+        }
+      }
+    },
+    "stats.share.image.heard" : {
+      "comment" : "シェアの画像の中の文字 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現地で聴けた曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현장에서 들은 곡"
+          }
+        }
+      }
+    },
+    "stats.share.image.heard_any" : {
+      "comment" : "シェアの画像の中の文字。配信の参加も数える設定のとき (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブで聴けた曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브에서 들은 곡"
+          }
+        }
+      }
+    },
+    "stats.share.image.list" : {
+      "comment" : "シェアの画像の中の文字 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "回収できる曲　%arg曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "회수할 수 있는 곡　%arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stats.share.image.list_part" : {
+      "comment" : "シェアの画像の中の文字。全部は載らないとき (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収できる曲　%1$@曲のうち、披露の多い%2$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수할 수 있는 곡 %1$@곡 중 많이 공연된 %2$@곡"
+          }
+        }
+      }
+    },
+    "stats.share.image.performed" : {
+      "comment" : "シェアの画像の中の文字 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연된 곡"
+          }
+        }
+      }
+    },
+    "stats.share.image.rate" : {
+      "comment" : "回収をシェアする画面の画像の読み上げ (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収率の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수율 이미지"
+          }
+        }
+      }
+    },
+    "stats.share.image.uncollected" : {
+      "comment" : "シェアの画像の中の文字の題。name はブランドの名前など (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の未回収"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 미회수"
+          }
+        }
+      }
+    },
+    "stats.share.link" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクも付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크도 첨부"
+          }
+        }
+      }
+    },
+    "stats.share.link.note" : {
+      "comment" : "回収をシェアする画面。リンクを付けると誰に何が見えるか (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크를 아는 사람은 웹에서 미회수 곡을 모두 볼 수 있습니다. 참가한 공연은 표시되지 않습니다."
+          }
+        }
+      }
+    },
+    "stats.share.link.signed_out" : {
+      "comment" : "回収をシェアする画面。ログインしていないとき (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインすると、リンクも付けられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인하면 링크도 첨부할 수 있습니다."
+          }
+        }
+      }
+    },
+    "stats.share.link_failed" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを作れませんでした。少し時間をおいてもう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크를 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "stats.share.link_full" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "置けるリンクの数がいっぱいです。使っていないリンクを消してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크를 더 만들 수 없습니다. 쓰지 않는 링크를 삭제해 주세요."
+          }
+        }
+      }
+    },
+    "stats.share.links" : {
+      "comment" : "回収をシェアする画面。作ったリンクの一覧 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェアしたリンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 링크"
+          }
+        }
+      }
+    },
+    "stats.share.links.count" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stats.share.links.delete" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "stats.share.links.delete_failed" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消せませんでした。少し時間をおいてもう一度試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제하지 못했습니다. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "stats.share.links.empty" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェアしたリンクはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 링크가 없습니다"
+          }
+        }
+      }
+    },
+    "stats.share.links.failed" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを読み込めませんでした。通信を確かめてもう一度開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크를 불러오지 못했습니다. 통신을 확인하고 다시 열어 주세요."
+          }
+        }
+      }
+    },
+    "stats.share.links.named" : {
+      "comment" : "回収をシェアする画面。名前を出しているリンク (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前あり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 표시"
+          }
+        }
+      }
+    },
+    "stats.share.links.note" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消すと、リンクを開いても見られなくなります。反映まで1分ほどかかることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제하면 링크를 열어도 볼 수 없게 됩니다. 반영까지 1분 정도 걸릴 수 있습니다."
+          }
+        }
+      }
+    },
+    "stats.share.name" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を出す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 표시"
+          }
+        }
+      }
+    },
+    "stats.share.name.note" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブログの名前を、画像とリンク先に出します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "블로그 이름을 이미지와 링크 페이지에 표시합니다."
+          }
+        }
+      }
+    },
+    "stats.share.scope" : {
+      "comment" : "回収をシェアする画面 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未回収の曲の範囲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미회수 곡의 범위"
+          }
+        }
+      }
+    },
+    "stats.share.title" : {
+      "comment" : "回収をシェアする画面の題 (i18n/catalog/stats.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収をシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수 공유"
+          }
+        }
+      }
+    },
     "stats.song_count" : {
       "comment" : "未回収の曲の数 (i18n/catalog/stats.json)",
       "extractionState" : "manual",

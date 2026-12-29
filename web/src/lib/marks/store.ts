@@ -80,6 +80,11 @@ export function getMark(entityType: string, entityId: string, kind: string): Mar
   return current().rows[keyOf(entityType, entityId, kind)];
 }
 
+/** その種類の行を全部 (外した行も入る。付いているかは isMarkOn で見る)。 */
+export function marksOfKind(kind: string): Mark[] {
+  return Object.values(current().rows).filter((m) => m.kind === kind);
+}
+
 let queue: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();
 

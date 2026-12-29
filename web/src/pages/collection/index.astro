@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { SeoBlock } from "../../lib/schema/SeoBlock";
+import { meta } from "../../lib/data";
+
+/**
+ * 自分の回収率 (`/collection/`)。中身は人ごとに違うので、島 (lib/collection/island.ts) が
+ * アカウントの記録から描く。ログインしていない人には案内だけを出し、通信もしない。
+ * シェアされたリンク (`/collection/<id>/`) は Worker が描く (worker/collection.ts)。
+ */
+const seo: SeoBlock = {
+  title: "回収率 | アイドルライブDB",
+  description: "ライブで聴けた曲の割合と、まだ生で聴けていない曲。",
+  canonical: "/collection/",
+  ogImage: "/og/default.png",
+  robots: "noindex,follow",
+  jsonLd: {},
+  breadcrumbs: [
+    { name: "ホーム", path: "/" },
+    { name: "回収率", path: "/collection/" },
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="collection" data-collection data-today={meta().todayJst}>
+    <section data-collection-login class="collection-login">
+      <h1>あなたの回収率</h1>
+      <p>ログインすると、アプリで記録した参加から回収率と未回収の曲を出します。</p>
+      <a class="btn" href="/notes/login/?next=/collection/">ログイン</a>
+    </section>
+    <p data-collection-loading hidden role="status">読み込んでいます…</p>
+    <p data-collection-failed hidden role="alert">読み込めませんでした。少し時間をおいて開き直してください。</p>
+    <div data-collection-body hidden class="collection-body">
+      <a class="collection-back" data-collection-back href="/collection/" hidden>‹ あなたの回収率</a>
+      <div class="collection-head">
+        <h1 data-collection-title>あなたの回収率</h1>
+        <button class="btn" type="button" data-collection-share>シェア</button>
+      </div>
+      <div data-collection-board></div>
+      <div class="collection-content" data-collection-content></div>
+
+      <dialog class="mark-dialog collection-dialog" data-collection-dialog aria-label="回収をシェア">
+        <div class="collection-dialog__head">
+          <p class="mark-dialog__title">回収をシェア</p>
+          <button class="collection-dialog__close" type="button" data-collection-close aria-label="閉じる">×</button>
+        </div>
+        <div class="collection-shots" data-collection-previews></div>
+        <label class="collection-field">
+          <span>未回収の曲の範囲</span>
+          <select data-collection-scope></select>
+        </label>
+        <label class="collection-option">
+          <span>リンクも付ける<small>リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。</small></span>
+          <input type="checkbox" data-collection-link checked />
+        </label>
+        <label class="collection-option">
+          <span>名前を出す<small>ブログの名前を、画像とリンク先に出します。</small></span>
+          <input type="checkbox" data-collection-name />
+        </label>
+        <p class="collection-message" data-collection-message role="status" hidden></p>
+        <button class="btn collection-submit" type="button" data-collection-submit disabled>シェア</button>
+        <details class="collection-links" data-collection-links hidden>
+          <summary>シェアしたリンク<span data-collection-links-count></span></summary>
+          <ul></ul>
+        </details>
+      </dialog>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { startCollection } from "../../lib/collection/island";
+  void startCollection();
+</script>

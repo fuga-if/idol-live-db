@@ -73,6 +73,70 @@
     <string name="stats_scope_my_pick">担当のオリ曲</string>
     <!-- stats.see_all: 統計 (回収) の画面 -->
     <string name="stats_see_all">すべて見る</string>
+    <!-- stats.share.action.both: 回収をシェアする画面のボタン -->
+    <plurals name="stats_share_action_both">
+        <item quantity="other">画像%1$,d枚とリンクをシェア</item>
+    </plurals>
+    <!-- stats.share.action.images: 回収をシェアする画面のボタン -->
+    <plurals name="stats_share_action_images">
+        <item quantity="other">画像%1$,d枚をシェア</item>
+    </plurals>
+    <!-- stats.share.action.link: 回収をシェアする画面のボタン -->
+    <string name="stats_share_action_link">リンクをシェア</string>
+    <!-- stats.share.image.all: シェアの画像の中の文字 -->
+    <string name="stats_share_image_all">全曲</string>
+    <!-- stats.share.image.heard: シェアの画像の中の文字 -->
+    <string name="stats_share_image_heard">現地で聴けた曲</string>
+    <!-- stats.share.image.heard_any: シェアの画像の中の文字。配信の参加も数える設定のとき -->
+    <string name="stats_share_image_heard_any">ライブで聴けた曲</string>
+    <!-- stats.share.image.list: シェアの画像の中の文字 -->
+    <plurals name="stats_share_image_list">
+        <item quantity="other">回収できる曲\u3000%1$,d曲</item>
+    </plurals>
+    <!-- stats.share.image.list_part: シェアの画像の中の文字。全部は載らないとき -->
+    <string name="stats_share_image_list_part">回収できる曲\u3000%1$d曲のうち、披露の多い%2$d曲</string>
+    <!-- stats.share.image.performed: シェアの画像の中の文字 -->
+    <string name="stats_share_image_performed">披露済み</string>
+    <!-- stats.share.image.rate: 回収をシェアする画面の画像の読み上げ -->
+    <string name="stats_share_image_rate">回収率の画像</string>
+    <!-- stats.share.image.uncollected: シェアの画像の中の文字の題。name はブランドの名前など -->
+    <string name="stats_share_image_uncollected">%1$sの未回収</string>
+    <!-- stats.share.link: 回収をシェアする画面 -->
+    <string name="stats_share_link">リンクも付ける</string>
+    <!-- stats.share.link.note: 回収をシェアする画面。リンクを付けると誰に何が見えるか -->
+    <string name="stats_share_link_note">リンクを知っている人は、Webで未回収の曲を全部見られます。参加した公演は出ません。</string>
+    <!-- stats.share.link.signed_out: 回収をシェアする画面。ログインしていないとき -->
+    <string name="stats_share_link_signed_out">ログインすると、リンクも付けられます。</string>
+    <!-- stats.share.link_failed: 回収をシェアする画面 -->
+    <string name="stats_share_link_failed">リンクを作れませんでした。少し時間をおいてもう一度試してください。</string>
+    <!-- stats.share.link_full: 回収をシェアする画面 -->
+    <string name="stats_share_link_full">置けるリンクの数がいっぱいです。使っていないリンクを消してください。</string>
+    <!-- stats.share.links: 回収をシェアする画面。作ったリンクの一覧 -->
+    <string name="stats_share_links">シェアしたリンク</string>
+    <!-- stats.share.links.count: 回収をシェアする画面 -->
+    <plurals name="stats_share_links_count">
+        <item quantity="other">%1$,d件</item>
+    </plurals>
+    <!-- stats.share.links.delete: 回収をシェアする画面 -->
+    <string name="stats_share_links_delete">消す</string>
+    <!-- stats.share.links.delete_failed: 回収をシェアする画面 -->
+    <string name="stats_share_links_delete_failed">消せませんでした。少し時間をおいてもう一度試してください。</string>
+    <!-- stats.share.links.empty: 回収をシェアする画面 -->
+    <string name="stats_share_links_empty">シェアしたリンクはありません</string>
+    <!-- stats.share.links.failed: 回収をシェアする画面 -->
+    <string name="stats_share_links_failed">リンクを読み込めませんでした。通信を確かめてもう一度開いてください。</string>
+    <!-- stats.share.links.named: 回収をシェアする画面。名前を出しているリンク -->
+    <string name="stats_share_links_named">名前あり</string>
+    <!-- stats.share.links.note: 回収をシェアする画面 -->
+    <string name="stats_share_links_note">消すと、リンクを開いても見られなくなります。反映まで1分ほどかかることがあります。</string>
+    <!-- stats.share.name: 回収をシェアする画面 -->
+    <string name="stats_share_name">名前を出す</string>
+    <!-- stats.share.name.note: 回収をシェアする画面 -->
+    <string name="stats_share_name_note">ブログの名前を、画像とリンク先に出します。</string>
+    <!-- stats.share.scope: 回収をシェアする画面 -->
+    <string name="stats_share_scope">未回収の曲の範囲</string>
+    <!-- stats.share.title: 回収をシェアする画面の題 -->
+    <string name="stats_share_title">回収をシェア</string>
     <!-- stats.song_count: 未回収の曲の数 -->
     <string name="stats_song_count">%1$d曲</string>
     <!-- stats.title: 画面の題 -->

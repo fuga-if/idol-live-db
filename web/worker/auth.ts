@@ -41,6 +41,9 @@ const API_ALLOWED: { method: RegExp; path: RegExp }[] = [
   { method: /^GET$/, path: /^\/me\/(notes|note-bookmarks|following-notes)$/ },
   // 自分の記録 (参加・お気に入り…) の同期。アプリと同じ口 (routes/marks.ts)。
   { method: /^POST$/, path: /^\/me\/marks\/sync$/ },
+  // 回収率と未回収の一覧のシェアのリンク (作る・自分の一覧・消す)。
+  { method: /^(GET|POST)$/, path: /^\/me\/collection-shares$/ },
+  { method: /^DELETE$/, path: /^\/me\/collection-shares\/[a-z0-9]{8,32}$/ },
   { method: /^(GET|POST)$/, path: /^\/me\/note-drafts$/ },
   { method: /^(GET|PUT|DELETE)$/, path: /^\/me\/note-drafts\/[a-z0-9]{1,20}$/ },
   { method: /^POST$/, path: /^\/notes$/ },
@@ -75,9 +78,9 @@ export function apiAllowed(method: string, path: string): boolean {
   return API_ALLOWED.some((a) => a.method.test(method) && a.path.test(path));
 }
 
-/** ログインのあとに戻す先。ノートとお題の中の道だけ (外へは飛ばさない)。 */
+/** ログインのあとに戻す先。ノートとお題の中の道と、自分の回収率だけ (外へは飛ばさない)。 */
 export function safeNext(raw: string | null | undefined): string {
-  if (!raw || !(raw.startsWith("/notes/") || raw.startsWith("/polls/")) || raw.startsWith("//") || /[\\\s]/.test(raw) || raw.startsWith("/notes/auth/")) return "/notes/";
+  if (!raw || !(raw.startsWith("/notes/") || raw.startsWith("/polls/") || raw === "/collection/") || raw.startsWith("//") || /[\\\s]/.test(raw) || raw.startsWith("/notes/auth/")) return "/notes/";
   return raw;
 }
 
