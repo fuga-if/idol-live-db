@@ -263,6 +263,10 @@ targets:
     platform: iOS
     sources:
       - path: ImasLiveDBWidget
+        excludes:
+          - PrivacyInfo.xcprivacy
+      - path: ImasLiveDBWidget/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: ImasLiveDB/Shared
     settings:
       base:
