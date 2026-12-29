@@ -461,6 +461,7 @@ private fun TierListChip(
         brand = BrandColors.hex(item?.brandId),
         isSelected = isSelected,
         modifier = modifier,
+        titleLines = item?.titleLines,
         accessibilityTitle = if (item == null) L10n.Sortmaker.unknownA11y.resolve() else null,
         onClick = onClick,
         onLongClick = onLongClick,

@@ -108,4 +108,9 @@ extension Idol {
     var shortName: String {
         idolShortName(name: name, givenName: givenName, nickname: nickname)
     }
+
+    /// 幅の狭い札に氏名を最後まで出すための行 (1 行か 2 行)。割り方の規則はコア (`idol_name_lines`)。
+    var nameLines: [String] {
+        idolNameLines(name: name, givenName: givenName, nickname: nickname)
+    }
 }
