@@ -523,7 +523,7 @@ async function pollImage(id: string, kind: "card" | "post", url: URL, env: Env, 
   let png: Uint8Array;
   try {
     const read = (path: string) => env.API.fetch(`${API}${path}`);
-    const drawsStamps = kind === "card" && ["idol", "pair"].includes(r.poll.target_type);
+    const drawsStamps = ["idol", "pair"].includes(r.poll.target_type);
     const [cards, brands, marks] = await Promise.all([fetchCards(read, shareCardKeys(r)), pollBrands(env), drawsStamps ? idolMarks(env) : {}]);
     const { renderPollImage } = await import("./og-render");
     png = await renderPollImage(pollShare(r, cards, brands, Date.now(), marks), kind, env.ASSETS, SITE_ORIGIN);
