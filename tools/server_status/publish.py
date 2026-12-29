@@ -35,6 +35,7 @@ WORKERS = (
 LABEL = "server-status"
 ISSUE_AUTHOR = "github-actions[bot]"
 TITLE = "サーバーの状態 (自動更新)"
+PAGE_URL = "https://fuga-if.github.io/idol-live-db/"
 
 JST = dt.timezone(dt.timedelta(hours=9))
 UTC = dt.timezone.utc
@@ -227,6 +228,7 @@ def length(d):
 
 def render(results, now):
     out = ["**更新 %s (日本時間)** ・ だいたい 1 時間ごとに自動で書き換わります。" % jst(now), "",
+           "グラフは[サーバーの状態のページ](%s)で見られます。" % PAGE_URL, "",
            "## 直近 24 時間", "",
            "| サーバー | リクエスト (その前の 24 時間から) | エラー | 応答時間 中央 | 応答時間 95% | 最後のデプロイ |",
            "|---|--:|--:|--:|--:|---|"]
