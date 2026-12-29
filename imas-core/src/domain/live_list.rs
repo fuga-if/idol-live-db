@@ -662,13 +662,14 @@ pub(crate) mod fixture {
             costume_wears: vec![], ticket_sales: sales, show_archives: vec![], song_streams: vec![], idol_facets: vec![],
             idol_hairstyles: vec![], song_artists: vec![], setlist_performers: vec![], show_cast: vec![],
             show_cast_performers: vec![], unit_members: vec![], unit_member_colors: vec![], idol_brands: vec![],
+            song_facets: vec![],
         })
     }
 
     fn blank_song() -> Song {
         Song {
             id: String::new(), title: String::new(), is_collab: false, has_kamisabi_card: false,
-            title_kana: None, brand_id: None, song_type: None, release_date: None, duration_sec: None, composer: None, lyricist: None, arranger: None, cd_series: None, cd_title: None, artwork_url: None, preview_url: None, apple_music_id: None, apple_music_album_id: None, isrc: None, lyrics_url: None, parent_song_id: None, singer_label: None, unit_name: None, unit_id: None, unit_version_id: None, series_group: None, jasrac_code: None, joint_brand_ids: None, note: None, streaming_date: None, cd_release_date: None, first_appearance_note: None,
+            title_kana: None, brand_id: None, song_type: None, release_date: None, duration_sec: None, composer: None, lyricist: None, arranger: None, cd_series: None, cd_title: None, artwork_url: None, preview_url: None, apple_music_id: None, apple_music_album_id: None, isrc: None, lyrics_url: None, parent_song_id: None, singer_label: None, unit_name: None, unit_id: None, unit_version_id: None, series_group: None, jasrac_code: None, joint_brand_ids: None, note: None, streaming_date: None, cd_release_date: None, first_appearance_note: None, bpm: None,
         }
     }
 }

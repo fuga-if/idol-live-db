@@ -10,7 +10,7 @@ use std::collections::HashSet;
 use crate::domain::display_language::{tr, trf};
 use crate::domain::jst_day::live_day_key;
 use crate::domain::live_list::{
-    is_stream_sale, long_day, next_planned, parse_day, past_groups, sale_in_leg, sale_name_in_leg, show_label,
+    is_stream_sale, long_day, next_planned, past_groups, sale_in_leg, sale_name_in_leg, show_label,
     split_legs, upcoming_groups, venue_label, EventLeg, LiveMarks, LiveYearGroup, MarkIndex, NextPlannedShow,
 };
 use crate::domain::show_page::{seen_texts, show_page_title, SeenKind};
