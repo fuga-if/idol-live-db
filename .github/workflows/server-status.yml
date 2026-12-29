@@ -1,0 +1,35 @@
+name: Server status
+
+# サーバー 3 つ (imas-live-api / imas-data-api / imas-live-web) の数字の表を、固定の Issue に書く。
+# いまは準備中: 登録済みの読み取り用の鍵で、集計を読めるかだけを確かめる (何も書かない)。
+# Actions の実行ログは公開なので、応答の中身・アカウント ID・ほかの Worker の名前は出さない。
+on:
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/server-status.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: server-status
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: cloudflare
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check read access
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_OBSERVABILITY_TOKEN: ${{ secrets.CLOUDFLARE_OBSERVABILITY_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 tools/server_status/probe.py
