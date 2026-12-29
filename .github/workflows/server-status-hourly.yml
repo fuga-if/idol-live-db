@@ -19,7 +19,8 @@ on:
 # つながりは 1 本だけ。待っている間に来た新しい回は後ろに並び、さらに来たら前の待ちは取り消される。
 concurrency:
   group: server-status-hourly
-  cancel-in-progress: false
+  # このファイルを直して push したときだけ、待っている古い回を止めて新しい内容で始め直す
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions: {}
 
