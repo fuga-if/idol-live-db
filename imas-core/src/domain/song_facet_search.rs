@@ -165,6 +165,15 @@ impl FacetProbe {
     }
 }
 
+/// その曲の役目の名前 (`学マス 初星学園の校歌` → `校歌`)。テーマソングの項目の、最後の言葉。
+/// 曲名と同じ重みで当てる: 「校歌」と打つ人は、曲名に「校歌」と付く曲だけを探しているのではない。
+pub(crate) fn role_names(snap: &Snapshot, song: u32) -> impl Iterator<Item = &str> + '_ {
+    facets_of_song(snap, song)
+        .filter(|r| r.facet == "theme")
+        .filter_map(|r| r.value.rsplit([' ', 'の']).next())
+        .filter(|name| !name.is_empty())
+}
+
 /// 曲をもともと歌っている人数。分からない曲は 0。
 pub(crate) fn singer_count(snap: &Snapshot, song: u32) -> u32 {
     let mut idols: Vec<u32> =
