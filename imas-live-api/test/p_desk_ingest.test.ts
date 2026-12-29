@@ -265,6 +265,20 @@ describe("公式 YouTube の取り込み", () => {
     ]);
   });
 
+  it("前に読めてから 1 日は、混雑 (429・403・5xx) では投げない。1 日を超えたら投げる", async () => {
+    mockFeed(feed(entry("vid_aaa1", "一本目", "2026-12-01T00:00:00Z")));
+    await ingestVideos(dbOnly(), NOW);
+    for (const status of [429, 403, 503]) {
+      mockFeed("busy", status);
+      expect(await ingestVideos(dbOnly(), NOW + DAY)).toBe(0);
+    }
+    mockFeed("busy", 503);
+    await expect(ingestVideos(dbOnly(), NOW + DAY + 1)).rejects.toThrow(`HTTP 503 youtube ${CHANNEL}`);
+    // チャンネルが消えたときの 404 は待たずに投げる。
+    mockFeed("gone", 404);
+    await expect(ingestVideos(dbOnly(), NOW + 1)).rejects.toThrow(`HTTP 404 youtube ${CHANNEL}`);
+  });
+
   it("読める動画が無ければ 0、HTTP エラーなら投げる", async () => {
     mockFeed(feed(""));
     expect(await ingestVideos(dbOnly(), NOW)).toBe(0);
