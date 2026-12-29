@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +53,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSongRow
 import com.fugaif.imaslivedb.ui.designsystem.LocalImasRowPosition
 import com.fugaif.imaslivedb.ui.events.ShowPageScreen
 import com.fugaif.imaslivedb.ui.songs.SongDetailScreen
+import com.fugaif.imaslivedb.ui.share.CollectionShareSheet
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import uniffi.imas_core.CollectionScope
@@ -66,6 +68,20 @@ sealed interface UncollectedListScope {
     data object All : UncollectedListScope
     data class Brand(val id: String, val name: String, val color: String?) : UncollectedListScope
     data object MyPick : UncollectedListScope
+
+    /** 題に出す名前 (「学マス」「担当のオリ曲」「全ブランド」)。 */
+    @Composable
+    fun displayName(): String = when (this) {
+        All -> L10n.Stats.scopeAllBrands.resolve()
+        is Brand -> name
+        MyPick -> L10n.Stats.scopeMyPick.resolve()
+    }
+
+    suspend fun toCore(module: AppModule): CollectionScope = when (this) {
+        All -> CollectionScope.All
+        is Brand -> CollectionScope.Brand(id)
+        MyPick -> CollectionScope.MyPick(module.userMarkRepository.pickedIdolIdList())
+    }
 }
 
 /**
@@ -84,26 +100,18 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var brands by remember { mutableStateOf<List<Brand>>(emptyList()) }
     var expanded by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var showShare by rememberSaveable { mutableStateOf(false) }
     var selectedSongId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedShowId by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(scope) {
         runCatching {
             brands = module.statsRepository.fetchSongBrands()
-            val coreScope = when (scope) {
-                UncollectedListScope.All -> CollectionScope.All
-                is UncollectedListScope.Brand -> CollectionScope.Brand(scope.id)
-                UncollectedListScope.MyPick -> CollectionScope.MyPick(module.userMarkRepository.pickedIdolIdList())
-            }
-            module.statsRepository.fetchUncollectedSongs(module.songRepository.fetchCollectedSongIds(), coreScope)
+            module.statsRepository.fetchUncollectedSongs(module.songRepository.fetchCollectedSongIds(), scope.toCore(module))
         }.onSuccess { list = it; failed = false }.onFailure { failed = true }
     }
 
-    val name = when (scope) {
-        UncollectedListScope.All -> L10n.Stats.scopeAllBrands.resolve()
-        is UncollectedListScope.Brand -> scope.name
-        UncollectedListScope.MyPick -> L10n.Stats.scopeMyPick.resolve()
-    }
+    val name = scope.displayName()
     val title = list?.let { L10n.Stats.uncollectedTitleCount(name = name, count = it.performed.size + it.unperformed.size).resolve() } ?: L10n.Stats.uncollectedTitle(name = name).resolve()
 
     Scaffold(
@@ -112,6 +120,11 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) }
+                },
+                actions = {
+                    IconButton(onClick = { showShare = true }, enabled = list != null) {
+                        Icon(Icons.Filled.Share, L10n.Stats.shareTitle.resolve())
+                    }
                 }
             )
         }
@@ -165,6 +178,8 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
             }
         }
     }
+
+    if (showShare) CollectionShareSheet(initialScope = scope, onDismiss = { showShare = false })
 
     selectedSongId?.let { id ->
         ImasFullScreenDialog(onDismissRequest = { selectedSongId = null }) {

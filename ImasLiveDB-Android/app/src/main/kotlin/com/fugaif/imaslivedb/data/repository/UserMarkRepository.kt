@@ -8,6 +8,8 @@ import com.fugaif.imaslivedb.data.model.UserMark
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import com.fugaif.imaslivedb.data.db.dao.UserMarkDao
+import uniffi.imas_core.collectionIncludeStreamMark
 import uniffi.imas_core.BackupUserMarkRecord
 import uniffi.imas_core.backupMeaningfulMarkIndices
 import uniffi.imas_core.markSyncStamp
@@ -358,6 +360,14 @@ class UserMarkRepository(
         get() = CollectionPreferences.includeStream
         set(value) { CollectionPreferences.includeStream = value }
 
+    /**
+     * 「配信参加も回収に含める」の設定を記録の行に写す。アカウントの同期に載せて、ほかの端末と Web で
+     * 同じ数にするため (設定の実体は端末の設定のまま)。値が同じなら書かない。iOS `saveCollectionIncludeStreamMark` と対。
+     */
+    suspend fun saveIncludeStreamMark(on: Boolean) {
+        if (writeIncludeStreamMark(dao, on)) onMarksChanged()
+    }
+
     /** お気に入りアイドル一覧。 */
     suspend fun favoriteIdols(): List<Idol> =
         fetchIdols(dao.idsFor(UserMark.IDOL, UserMark.FAVORITE))
@@ -428,3 +438,18 @@ data class AttendedEventTypeSets(
     val stream: Set<String>,
     val liveViewing: Set<String>
 )
+
+/** 設定の行の鍵 (コアの `collectionIncludeStreamMark`)。 */
+internal suspend fun includeStreamMark(dao: UserMarkDao): UserMark? {
+    val key = collectionIncludeStreamMark(true, null)
+    return dao.mark(key.entityType, key.entityId, key.kind)
+}
+
+/** 設定の行を書く。書いたら true。[onlyIfAbsent] なら、行が無いときだけ。 */
+internal suspend fun writeIncludeStreamMark(dao: UserMarkDao, on: Boolean, onlyIfAbsent: Boolean = false): Boolean {
+    val current = includeStreamMark(dao)
+    if (current?.boolValue == on || (onlyIfAbsent && current != null)) return false
+    val r = collectionIncludeStreamMark(on, current?.updatedAt)
+    dao.upsert(UserMark(r.entityType, r.entityId, r.kind, r.boolValue, r.textValue, r.updatedAt))
+    return true
+}

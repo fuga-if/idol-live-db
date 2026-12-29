@@ -403,6 +403,8 @@ struct ImasYearShareTile<Card: View>: View {
     var isSelectable: Bool = true
     /// 印を画像の角に半分はみ出して置く (大きく見せる 1 枚で、右下の文字を隠さない)。
     var marksCorner = false
+    /// 暗い板の上に置くか (明るい紙の上なら枠を墨にする)。
+    var onBoard = true
     let canvas: CGSize
     let onToggle: () -> Void
     let onOpen: () -> Void
@@ -419,7 +421,7 @@ struct ImasYearShareTile<Card: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: DS.rSM, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: DS.rSM, style: .continuous)
-                    .strokeBorder(isSelected ? DS.boardInk : DS.boardLine, lineWidth: isSelected ? 2 : 1)
+                    .strokeBorder(isSelected ? (onBoard ? DS.boardInk : DS.ink) : (onBoard ? DS.boardLine : DS.line), lineWidth: isSelected ? 2 : 1)
             }
         }
         .buttonStyle(.plain)

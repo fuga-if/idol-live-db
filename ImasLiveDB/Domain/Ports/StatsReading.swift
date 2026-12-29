@@ -26,6 +26,8 @@ protocol StatsReading: Sendable {
     ) async throws -> CollectionDashboard
     /// 未回収一覧の画面 1 つぶん (範囲の回収率と、未回収を披露済み/未披露に分けたもの)。原曲単位。
     func uncollectedSongs(collectedSongIds: Set<String>, scope: CollectionScope) async throws -> UncollectedSongList
+    /// シェアのリンクを作る要求の本体 (JSON)。引数は `uncollectedSongs` と同じ。
+    func collectionShareJson(collectedSongIds: Set<String>, scope: CollectionScope, showName: Bool) async throws -> String
     /// 回収した原曲の数 (P名刺・プロフィール帳の「回収曲」。ダッシュボードの全体の回収数と同じ)。
     func collectedOriginalSongCount(collectedSongIds: Set<String>) async throws -> Int
     /// 回収した原曲の id (プロデュースの「回収した楽曲」)。数は `collectedOriginalSongCount` と同じ。

@@ -367,7 +367,7 @@ private fun CollectionSummarySection(collected: Int, total: Int, performedCollec
     }
 
     if (showShareCard) {
-        CollectionShareSheet(collected = collected, total = total, onDismiss = { showShareCard = false })
+        CollectionShareSheet(onDismiss = { showShareCard = false })
     }
 }
 

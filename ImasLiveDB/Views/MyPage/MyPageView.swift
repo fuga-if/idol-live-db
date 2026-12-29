@@ -655,8 +655,11 @@ struct MyPageView: View {
             footer: String(localized: L10n.Mypage.collectionNote)
         ) {
             ImasToggleRow(title: String(localized: L10n.Mypage.collectionIncludeStream), isOn: $includeStreamInCollection)
-                .onChange(of: includeStreamInCollection) {
+                .onChange(of: includeStreamInCollection) { _, on in
                     UserMarkService.shared.refreshAutoCollected()
+                    if (try? AppDatabase.shared.saveCollectionIncludeStreamMark(on)) == true {
+                        UserMarkSyncService.shared.scheduleSync()
+                    }
                 }
         }
     }

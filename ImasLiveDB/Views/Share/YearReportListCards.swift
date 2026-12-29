@@ -10,19 +10,19 @@ import SwiftUI
 // ここは曲名の幅を測って渡し、返ってきた基線に書くだけ。座標は 540×675 の画布の pt。
 // =============================================================================
 
-/// 画布に基線の高さで文字を置く筆。
-private struct YearCardPen {
+/// 画布に基線の高さで文字を置く筆 (P 活動報告と回収のシェア画像)。
+struct YearCardPen {
     let context: GraphicsContext
 
-    private func resolve(_ string: String, _ size: CGFloat, _ weight: Font.Weight, _ color: Color)
-        -> GraphicsContext.ResolvedText {
-        context.resolve(Text(verbatim: string).font(.system(size: size, weight: weight)).foregroundStyle(color))
+    private func resolve(_ string: String, _ size: CGFloat, _ weight: Font.Weight, _ color: Color,
+                         _ face: Font.Width = .standard) -> GraphicsContext.ResolvedText {
+        context.resolve(Text(verbatim: string).font(.system(size: size, weight: weight).width(face)).foregroundStyle(color))
     }
 
     private static let unbounded = CGSize(width: 10_000, height: 1_000)
 
-    func width(_ string: String, _ size: CGFloat, _ weight: Font.Weight = .bold) -> CGFloat {
-        resolve(string, size, weight, .black).measure(in: Self.unbounded).width
+    func width(_ string: String, _ size: CGFloat, _ weight: Font.Weight = .bold, face: Font.Width = .standard) -> CGFloat {
+        resolve(string, size, weight, .black, face).measure(in: Self.unbounded).width
     }
 
     enum Align { case leading, trailing }
@@ -31,23 +31,23 @@ private struct YearCardPen {
     @discardableResult
     func text(_ string: String, x: CGFloat, y: CGFloat, size: CGFloat, weight: Font.Weight = .bold,
               color: Color = YearShareInk.ink, align: Align = .leading,
-              maxWidth: CGFloat = .infinity, minScale: CGFloat = 0.86) -> CGFloat {
+              maxWidth: CGFloat = .infinity, minScale: CGFloat = 0.86, face: Font.Width = .standard) -> CGFloat {
         var string = string
         var size = size
-        var used = width(string, size, weight)
+        var used = width(string, size, weight, face: face)
         if used > maxWidth {
             size *= max(minScale, maxWidth / used)
-            used = width(string, size, weight)
+            used = width(string, size, weight, face: face)
         }
         if used > maxWidth + 0.5 {
             var kept = string.prefix(Int(CGFloat(string.count) * maxWidth / used) + 2)
             repeat {
                 kept = kept.dropLast()
                 string = kept.trimmingCharacters(in: .whitespaces) + "…"
-                used = width(string, size, weight)
+                used = width(string, size, weight, face: face)
             } while used > maxWidth && !kept.isEmpty
         }
-        let text = resolve(string, size, weight, color)
+        let text = resolve(string, size, weight, color, face)
         let left = align == .leading ? x : x - used
         context.draw(text, at: CGPoint(x: left, y: y - text.firstBaseline(in: Self.unbounded)), anchor: .topLeading)
         return used

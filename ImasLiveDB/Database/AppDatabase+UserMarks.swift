@@ -162,6 +162,32 @@ extension AppDatabase {
         }
     }
 
+    /// 「配信参加も回収に含める」の設定を記録の行に写す。アカウントの同期に載せて、ほかの端末と Web で
+    /// 同じ数にするため (設定の実体は端末の UserDefaults のまま)。値が同じなら書かない。書いたら true。
+    @discardableResult
+    func saveCollectionIncludeStreamMark(_ on: Bool, onlyIfAbsent: Bool = false) throws -> Bool {
+        try dbQueue.write { db in
+            let current = try Self.collectionIncludeStreamRow(db)
+            if current?.boolValue == on || (onlyIfAbsent && current != nil) { return false }
+            let r = collectionIncludeStreamMark(on: on, previousUpdatedAt: current?.updatedAt)
+            try UserMark(entityType: r.entityType, entityId: r.entityId, kind: r.kind,
+                         boolValue: r.boolValue, textValue: r.textValue, updatedAt: r.updatedAt).save(db)
+            return true
+        }
+    }
+
+    /// 記録の行にある「配信参加も回収に含める」の値。行が無ければ nil。
+    func collectionIncludeStreamMarkValue() throws -> Bool? {
+        try dbQueue.read { db in try Self.collectionIncludeStreamRow(db)?.boolValue }
+    }
+
+    private static func collectionIncludeStreamRow(_ db: Database) throws -> UserMark? {
+        let key = collectionIncludeStreamMark(on: true, previousUpdatedAt: nil)
+        return try UserMark.filter(
+            UserMark.Columns.entityType == key.entityType && UserMark.Columns.entityId == key.entityId
+                && UserMark.Columns.kind == key.kind).fetchOne(db)
+    }
+
     /// entity 横断で kind に一致する、付いているマーク (`UserMark.meaningful`)。
     func fetchAllUserMarks(kind: UserMarkKind) throws -> [UserMark] {
         let rows = try dbQueue.read { db in

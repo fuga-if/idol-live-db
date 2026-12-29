@@ -13,6 +13,24 @@ struct UncollectedSongsView: View {
         case brand(id: String, name: String, color: String?)
         /// 担当のオリ曲。
         case myPick
+
+        @MainActor
+        var core: CollectionScope {
+            switch self {
+            case .all: .all
+            case let .brand(id, _, _): .brand(brandId: id)
+            case .myPick: .myPick(idolIds: Array(UserMarkService.shared.allMarked(kind: .myPick, entity: .idol)))
+            }
+        }
+
+        /// 題に出す名前 (「学マス」「担当のオリ曲」「全ブランド」)。
+        var name: String {
+            switch self {
+            case .all: String(localized: L10n.Stats.scopeAllBrands)
+            case let .brand(_, name, _): name
+            case .myPick: String(localized: L10n.Stats.scopeMyPick)
+            }
+        }
     }
 
     let scope: Scope
@@ -23,6 +41,7 @@ struct UncollectedSongsView: View {
     @State private var brands: [Brand] = []
     @State private var expanded: Set<String> = []
     @State private var selectedSong: Song?
+    @State private var showShare = false
 
     var body: some View {
         ImasPage {
@@ -61,6 +80,17 @@ struct UncollectedSongsView: View {
         .sheet(item: $selectedSong) { song in
             DetailSheetView(destination: .song(song))
                 .environment(database)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ImasToolbarButton(systemImage: "square.and.arrow.up", label: String(localized: L10n.Stats.shareTitle)) {
+                    showShare = true
+                }
+                .disabled(list == nil)
+            }
+        }
+        .sheet(isPresented: $showShare) {
+            CollectionShareSheet(initialScope: scope)
         }
         .trackScreen("uncollected_songs")
     }
@@ -146,12 +176,7 @@ struct UncollectedSongsView: View {
     }
 
     private var title: String {
-        let name: String
-        switch scope {
-        case .all: name = String(localized: L10n.Stats.scopeAllBrands)
-        case let .brand(_, brandName, _): name = brandName
-        case .myPick: name = String(localized: L10n.Stats.scopeMyPick)
-        }
+        let name = scope.name
         guard let list else { return String(localized: L10n.Stats.uncollectedTitle(name: name)) }
         return String(localized: L10n.Stats.uncollectedTitleCount(name: name, count: list.uncollectedCount))
     }
@@ -159,16 +184,10 @@ struct UncollectedSongsView: View {
     // MARK: - 読み込み
 
     private func load() async {
-        let coreScope: CollectionScope
-        switch scope {
-        case .all: coreScope = .all
-        case let .brand(id, _, _): coreScope = .brand(brandId: id)
-        case .myPick: coreScope = .myPick(idolIds: Array(UserMarkService.shared.allMarked(kind: .myPick, entity: .idol)))
-        }
         do {
             brands = (try? await AppContainer.shared.brandReading.songBrands()) ?? []
             list = try await AppContainer.shared.statsReading.uncollectedSongs(
-                collectedSongIds: UserMarkService.shared.autoCollectedSongIds(), scope: coreScope)
+                collectedSongIds: UserMarkService.shared.autoCollectedSongIds(), scope: scope.core)
             failed = false
             #if DEBUG
             // シミュレータで ver 違いを開いた形を撮るため (`UNCOLLECTED_EXPAND_FIRST=1`)。

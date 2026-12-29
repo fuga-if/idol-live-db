@@ -494,6 +494,8 @@ fun ImasYearShareTile(
     isSelectable: Boolean = true,
     /** 印を画像の角に半分はみ出して置く (大きく見せる 1 枚で、右下の文字を隠さない)。 */
     marksCorner: Boolean = false,
+    /** 暗い板の上に置くか (明るい紙の上なら枠を墨にする)。 */
+    onBoard: Boolean = true,
     card: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(DS.rSM)
@@ -502,7 +504,10 @@ fun ImasYearShareTile(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .border(if (isSelected) 2.dp else 1.dp, if (isSelected) DS.boardInk else DS.boardLine, shape)
+                .border(if (isSelected) 2.dp else 1.dp, when {
+                    isSelected -> if (onBoard) DS.boardInk else DS.ink
+                    else -> if (onBoard) DS.boardLine else DS.line
+                }, shape)
                 .clickable(onClickLabel = L10n.Design.openImageA11y(title = title).resolve(), onClick = onOpen)
         ) { card() }
         Box(

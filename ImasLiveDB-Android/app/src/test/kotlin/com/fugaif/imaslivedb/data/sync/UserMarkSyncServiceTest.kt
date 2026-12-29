@@ -27,6 +27,7 @@ class UserMarkSyncServiceTest {
     private val sent = mutableListOf<JSONObject>()
     private var reply = """{"marks":[],"next":null,"cursor":7}"""
     private var account: String? = "acct-1"
+    private var includeStream = false
 
     private fun service(): UserMarkSyncService {
         val prefs = RuntimeEnvironment.getApplication()
@@ -36,7 +37,9 @@ class UserMarkSyncServiceTest {
             scope = CoroutineScope(Dispatchers.Unconfined),
             accountId = { account },
             post = { body -> sent += JSONObject(body); reply },
-            prefs = prefs
+            prefs = prefs,
+            includeStream = { includeStream },
+            onIncludeStream = { includeStream = it }
         )
     }
 
@@ -148,5 +151,24 @@ class UserMarkSyncServiceTest {
             .encodeToString("""{"sub":"user-9"}""".toByteArray())
         assertEquals("user-9", com.fugaif.imaslivedb.data.auth.AuthService.jwtSubject("h.$payload.s"))
         assertNull(com.fugaif.imaslivedb.data.auth.AuthService.jwtSubject("garbage"))
+    }
+
+    /** 「配信参加も回収に含める」は記録の行に写して送り、ほかの端末で変わった値は設定に写す。 */
+    @Test
+    fun includeStreamSettingTravelsWithMarks() = runBlocking {
+        // オフのままなら行を作らない。
+        service().syncNow()
+        assertEquals(0, db.userMarkDao().getAll().size)
+
+        includeStream = true
+        service().syncNow()
+        val row = sent.last { it.getJSONArray("changes").length() > 0 }.getJSONArray("changes").getJSONObject(0)
+        assertEquals("setting", row.getString("entityType"))
+        assertEquals("includeStream", row.getString("kind"))
+        assertTrue(row.getBoolean("boolValue"))
+
+        reply = """{"marks":[{"entityType":"setting","entityId":"collection","kind":"includeStream","boolValue":false,"updatedAt":"2099-01-01T00:00:00.000Z"}],"next":null,"cursor":8}"""
+        service().syncNow()
+        assertFalse(includeStream)
     }
 }

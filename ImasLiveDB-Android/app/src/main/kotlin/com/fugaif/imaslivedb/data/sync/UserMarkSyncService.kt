@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.room.withTransaction
 import com.fugaif.imaslivedb.data.db.AppDatabase
 import com.fugaif.imaslivedb.data.model.UserMark
+import com.fugaif.imaslivedb.data.repository.includeStreamMark
+import com.fugaif.imaslivedb.data.repository.writeIncludeStreamMark
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -47,7 +49,11 @@ class UserMarkSyncService(
     private val accountId: () -> String?,
     private val post: suspend (body: String) -> String,
     private val prefs: SharedPreferences,
-    private val debounceMs: Long = DEBOUNCE_MS
+    private val debounceMs: Long = DEBOUNCE_MS,
+    /** 端末の設定「配信参加も回収に含める」。記録の行に写して一緒に運ぶ。 */
+    private val includeStream: () -> Boolean = { false },
+    /** ほかの端末で変わった値を、この端末の設定に写す。 */
+    private val onIncludeStream: (Boolean) -> Unit = {}
 ) {
     private val lock = Mutex()
     private var pending: Job? = null
@@ -101,6 +107,8 @@ class UserMarkSyncService(
         }
         var applied = 0
         try {
+            // 設定を同期に載せる前から「配信参加も回収に含める」をオンにしていた端末の分。
+            if (includeStream()) writeIncludeStreamMark(db.userMarkDao(), true, onlyIfAbsent = true)
             // 送る: 前回の印より後に書き換わった行 (多ければ 500 行ずつ)。受け取るのは応答と一緒に、
             // 多ければ page で続きを読む。送り残しがあれば読み終えてからもう 1 周。
             var watermark = prefs.getString(KEY_WATERMARK, null)
@@ -133,7 +141,10 @@ class UserMarkSyncService(
             // 通信できない・ログインが切れた等。端末の記録はそのまま、次の機会にもう一度。
             Log.i(TAG, "mark sync skipped: ${e.message}")
         }
-        if (applied > 0) Log.i(TAG, "mark sync applied $applied rows")
+        if (applied > 0) {
+            Log.i(TAG, "mark sync applied $applied rows")
+            includeStreamMark(db.userMarkDao())?.boolValue?.let { if (it != includeStream()) onIncludeStream(it) }
+        }
         return applied
     }
 

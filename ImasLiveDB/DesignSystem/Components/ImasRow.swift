@@ -634,6 +634,7 @@ struct ImasToggleRow: View {
     let title: String
     var subtitle: String? = nil
     var systemImage: String? = nil
+    var subtitleLineLimit: Int = 1
     @Binding var isOn: Bool
 
     var body: some View {
@@ -643,6 +644,7 @@ struct ImasToggleRow: View {
             leading: systemImage.map { .icon($0, tone: .neutral) } ?? .none,
             trailing: .toggle($isOn),
             density: .compact,
+            subtitleLineLimit: subtitleLineLimit,
             titleRole: .rowLabel
         )
     }

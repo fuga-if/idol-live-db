@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -47,15 +48,16 @@ private const val WIDTH = RIGHT - LEFT
 private const val CANVAS_WIDTH = 540f
 
 /** 画布に基線の高さで文字を置く筆。書く物を先に全部並べておき、描くときは並べた物を置くだけにする。 */
-private class YearCardPen(private val measurer: TextMeasurer, private val density: Float) {
+internal class YearCardPen(private val measurer: TextMeasurer, private val density: Float) {
     private val marks = mutableListOf<DrawScope.() -> Unit>()
 
-    private fun layout(string: String, size: Float, weight: FontWeight, color: Color = Color.Unspecified): TextLayoutResult =
-        measurer.measure(string, TextStyle(fontSize = size.sp, fontWeight = weight, color = color), softWrap = false, maxLines = 1)
+    private fun layout(string: String, size: Float, weight: FontWeight, color: Color = Color.Unspecified, family: FontFamily? = null): TextLayoutResult =
+        measurer.measure(string, TextStyle(fontSize = size.sp, fontWeight = weight, fontFamily = family, color = color), softWrap = false, maxLines = 1)
 
     private fun TextLayoutResult.units(): Float = (getLineRight(0) - getLineLeft(0)) / density
 
-    fun width(string: String, size: Float, weight: FontWeight = FontWeight.Bold): Float = layout(string, size, weight).units()
+    fun width(string: String, size: Float, weight: FontWeight = FontWeight.Bold, family: FontFamily? = null): Float =
+        layout(string, size, weight, family = family).units()
 
     /** 文字を置き、使った幅を返す。[maxWidth] を超えるなら [minScale] まで縮め、それでも入らなければ末尾を省く。 */
     fun text(
@@ -67,24 +69,25 @@ private class YearCardPen(private val measurer: TextMeasurer, private val densit
         color: Color = YearShareInk.ink,
         trailing: Boolean = false,
         maxWidth: Float = Float.MAX_VALUE,
-        minScale: Float = 0.86f
+        minScale: Float = 0.86f,
+        family: FontFamily? = null
     ): Float {
         var shown = string
         var fontSize = size
-        var used = width(shown, fontSize, weight)
+        var used = width(shown, fontSize, weight, family)
         if (used > maxWidth) {
             fontSize *= maxOf(minScale, maxWidth / used)
-            used = width(shown, fontSize, weight)
+            used = width(shown, fontSize, weight, family)
         }
         if (used > maxWidth + 0.5f) {
             var kept = string.take((string.length * maxWidth / used).toInt() + 2)
             do {
                 kept = kept.dropLast(1)
                 shown = kept.trim() + "…"
-                used = width(shown, fontSize, weight)
+                used = width(shown, fontSize, weight, family)
             } while (used > maxWidth && kept.isNotEmpty())
         }
-        val text = layout(shown, fontSize, weight, color)
+        val text = layout(shown, fontSize, weight, color, family)
         val left = if (trailing) x - used else x
         val at = Offset(left * density, y * density - text.firstBaseline)
         marks.add { drawText(text, topLeft = at) }

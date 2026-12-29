@@ -140,6 +140,8 @@ class AppModule private constructor(context: Context) {
             prefs = appContext.getSharedPreferences(
                 com.fugaif.imaslivedb.data.sync.UserMarkSyncService.PREFS_NAME, Context.MODE_PRIVATE
             ),
+            includeStream = { userMarkRepository.includeStreamInCollection },
+            onIncludeStream = { com.fugaif.imaslivedb.ui.theme.AppPreferences.applySyncedIncludeStream(appContext, it) },
         )
     }
     /** アプリ内レビューを出す時機 (参加ライブの登録を数える)。 */
@@ -225,6 +227,10 @@ class AppModule private constructor(context: Context) {
         )
     }
     /** Worker (imas-live-api) への HTTP。セッションはリクエストの時点の値を付ける。 */
+    /** 回収のシェアのリンク。 */
+    val collectionShareApi: com.fugaif.imaslivedb.data.community.CollectionShareApi by lazy {
+        com.fugaif.imaslivedb.data.community.CollectionShareApi(workerHttpClient)
+    }
     val workerHttpClient: WorkerHttpClient by lazy { WorkerHttpClient(appContext, { authService.sessionToken }, renewer = authService) }
     val communityApi: CommunityApi by lazy { CommunityApi(workerHttpClient) }
     /** 称号ガチャのポイント・称号 (ガチャ画面と P名刺で共有)。 */

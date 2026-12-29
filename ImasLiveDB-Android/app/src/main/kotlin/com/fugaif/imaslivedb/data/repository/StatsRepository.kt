@@ -109,6 +109,10 @@ class StatsRepository(
     suspend fun fetchUncollectedSongs(collectedIds: Set<String>, scope: CollectionScope): UncollectedListRecord =
         snapshots.query { store -> store.uncollectedSongs(collectedIds.toList(), scope) }
 
+    /** シェアのリンクを作る要求の本体 (JSON)。引数は [fetchUncollectedSongs] と同じ。 */
+    suspend fun collectionShareJson(collectedIds: Set<String>, scope: CollectionScope, showName: Boolean): String =
+        snapshots.query { store -> store.collectionShareCreateJson(collectedIds.toList(), scope, showName) }
+
     /** その公演で折ったサイリウムの本数 (公演の頭)。記録が無ければ null。集計はコア。iOS `StatsReading` と対。 */
     suspend fun fetchGlowstickShowSummary(showId: String, marks: List<GlowstickMark>): GlowstickShowSummary? =
         snapshots.query { store -> store.glowstickShowSummary(showId, marks) }

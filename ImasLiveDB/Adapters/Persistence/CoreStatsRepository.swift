@@ -77,6 +77,12 @@ struct CoreStatsRepository: StatsReading {
         }
     }
 
+    func collectionShareJson(collectedSongIds: Set<String>, scope: CollectionScope, showName: Bool) async throws -> String {
+        try await snapshot.withStore { store in
+            try store.collectionShareCreateJson(collectedSongIds: Array(collectedSongIds), scope: scope, showName: showName)
+        }
+    }
+
     func collectedOriginalSongCount(collectedSongIds: Set<String>) async throws -> Int {
         try await snapshot.withStore { store in
             Int(try store.collectedOriginalSongCount(collectedSongIds: Array(collectedSongIds)))

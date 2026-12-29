@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.text
+import kotlinx.coroutines.launch
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.eventShortName
 
@@ -171,6 +172,13 @@ object AppPreferences {
      * (iOS の `UserMarkService.refreshAutoCollected()` に相当)。
      */
     fun setIncludeStreamInCollection(context: Context, value: Boolean) {
+        applySyncedIncludeStream(context, value)
+        val module = AppModule.from(context)
+        module.appScope.launch { module.userMarkRepository.saveIncludeStreamMark(value) }
+    }
+
+    /** アカウントの同期で受けた値を写す (記録の行はもう新しいので書かない)。 */
+    fun applySyncedIncludeStream(context: Context, value: Boolean) {
         includeStreamState = value
         prefs?.edit()?.putBoolean(KEY_COLLECTION_INCLUDE_STREAM, value)?.apply()
         pushCollectionScope(context)

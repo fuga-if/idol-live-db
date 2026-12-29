@@ -73,6 +73,10 @@ final class UserMarkSyncService {
         let db = AppDatabase.shared
         var applied = 0
         do {
+            // 設定を同期に載せる前から「配信参加も回収に含める」をオンにしていた端末の分。
+            if defaults.bool(forKey: AppDatabase.collectionIncludeStreamKey) {
+                try db.saveCollectionIncludeStreamMark(true, onlyIfAbsent: true)
+            }
             // 送る: 前回の印より後の行 (多ければ 500 行ずつ)。受け取るのは応答と一緒に、
             // 多ければ page で続きを読む。送り残しがあれば読み終えてからもう 1 周。
             var watermark = defaults.string(forKey: watermarkKey)
@@ -112,6 +116,11 @@ final class UserMarkSyncService {
         }
         if applied > 0 {
             logger.info("mark sync applied \(applied) rows")
+            // ほかの端末で変えた「配信参加も回収に含める」を、この端末の設定に写す。
+            if let on = try? db.collectionIncludeStreamMarkValue(),
+               on != defaults.bool(forKey: AppDatabase.collectionIncludeStreamKey) {
+                defaults.set(on, forKey: AppDatabase.collectionIncludeStreamKey)
+            }
             UserMarkService.shared.reloadAfterExternalWrite()
         }
     }

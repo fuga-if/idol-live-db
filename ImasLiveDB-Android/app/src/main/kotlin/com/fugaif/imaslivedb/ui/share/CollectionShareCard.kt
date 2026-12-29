@@ -1,234 +1,224 @@
 package com.fugaif.imaslivedb.ui.share
 
 import android.content.Context
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.resolve
-import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
+import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.hexToColor
+import uniffi.imas_core.CollectionShareLayout
+import uniffi.imas_core.UncollectedListRecord
+import uniffi.imas_core.collectionShareFonts
+import uniffi.imas_core.collectionShareLayout
 import java.util.Locale
 
 // =============================================================================
-// 機能 1: 楽曲回収率シェアカード
-// 現地参加ライブで聴けた曲 (自動回収) の回収率をカード化する。
+// 回収率と未回収の一覧のシェア画像 (4:5 = 1080×1350px)。
 // iOS ImasLiveDB/Views/Share/CollectionShareCard.swift の移植。
+//
+// CollectionRateCard    回収率: 全体・ブランド別・担当のオリ曲
+// UncollectedListCard   未回収の曲名の一覧。1 枚に収まらなければコアが 3 枚まで分ける
+//
+// 数え方はコア (`collectionDashboard`)、どの曲をどこに置くかもコア (`collectionShareLayout`)。
+// ここは文字の幅を測って渡し、返ってきた所に書くだけ。座標は 540×675 の画布の単位。
 // =============================================================================
 
-/** カードに焼く回収率データ。 */
+private const val LEFT = 28f
+private const val RIGHT = 512f
+private const val CANVAS_WIDTH = 540f
+
+/** 画像に載せる回収率。 */
 @Immutable
 data class CollectionShareStats(
-    val overallCollected: Int,
-    val overallTotal: Int,
-    /** 担当アイドル別の回収状況 (カードに乗せるのは先頭 4 人まで)。 */
-    val idolLines: List<IdolLine> = emptyList()
+    val collected: Int,
+    val total: Int,
+    val performedCollected: Int,
+    val performedTotal: Int,
+    /** 曲のあるブランド (表示順)。 */
+    val brands: List<Line>,
+    /** 担当のオリ曲 (先頭 4 人まで)。 */
+    val picks: List<Line>,
+    /** 配信の参加も数える設定か (題の言い方が変わる)。 */
+    val includesStream: Boolean
 ) {
     @Immutable
-    data class IdolLine(
-        val id: String,
-        val name: String,
-        val color: String?,
-        val collected: Int,
-        val total: Int
-    ) {
-        val ratio: Double get() = if (total > 0) collected.toDouble() / total else 0.0
-    }
+    data class Line(val id: String, val name: String, val color: String?, val collected: Int, val total: Int)
 
-    val overallRatio: Double get() = if (overallTotal > 0) overallCollected.toDouble() / overallTotal else 0.0
-    val overallPercentText: String get() = String.format(Locale.US, "%.1f", overallRatio * 100)
-
-    /** メンバーカラー seed: 先頭の担当カラー → なければニュートラル。 */
-    val seed: String? get() = idolLines.firstOrNull()?.color
+    /** 上の帯の色。「その他」は出さない。 */
+    val bandColors: List<String?> get() = brands.filter { it.id != "other" }.map { it.color }
 
     companion object {
-        /**
-         * 担当アイドル別の内訳を読む。
-         *
-         * 全体の分子/分母はダッシュボードが既に持っているので呼び出し側から受け取り、
-         * 担当ごとの数もダッシュボードと同じコア (`collectionDashboard` の pickProgress。ver 違いは原曲に
-         * まとめ、担当が原曲の原唱者の曲だけ数える) から引く (集計の二重定義を作らない)。
-         */
-        suspend fun load(context: Context, overallCollected: Int, overallTotal: Int): CollectionShareStats {
+        suspend fun load(context: Context): CollectionShareStats {
             val module = AppModule.from(context)
-            val idols = module.userMarkRepository.pickedIdols().take(4)
-            val progress = module.statsRepository
-                .fetchCollectionDashboard(module.songRepository.fetchCollectedSongIds(), idols.map { it.id }.toSet())
-                .pickProgress.associateBy { it.idolId }
-            val lines = idols.map { idol ->
-                IdolLine(
-                    id = idol.id,
-                    name = idol.name,
-                    color = idol.color,
-                    collected = progress[idol.id]?.collected?.toInt() ?: 0,
-                    total = progress[idol.id]?.total?.toInt() ?: 0
-                )
-            }
-            return CollectionShareStats(overallCollected, overallTotal, lines)
+            val idols = module.userMarkRepository.pickedIdols()
+            val d = module.statsRepository.fetchCollectionDashboard(
+                module.songRepository.fetchCollectedSongIds(), idols.map { it.id }.toSet()
+            )
+            val progress = d.pickProgress.associateBy { it.idolId }
+            return CollectionShareStats(
+                collected = d.overallCollected.toInt(),
+                total = d.overallTotal.toInt(),
+                performedCollected = d.overallPerformedCollected.toInt(),
+                performedTotal = d.overallPerformedTotal.toInt(),
+                brands = d.brandProgress.filter { it.total > 0u }.map {
+                    Line(it.brandId, it.shortName, it.color, it.collected.toInt(), it.total.toInt())
+                },
+                picks = idols.take(4).map { idol ->
+                    val p = progress[idol.id]
+                    Line(idol.id, idol.name, idol.color, p?.collected?.toInt() ?: 0, p?.total?.toInt() ?: 0)
+                },
+                includesStream = module.userMarkRepository.includeStreamInCollection
+            )
         }
     }
 }
 
-/**
- * 回収率カード本体。
- * 曲が無いのでジャケ写なし。単色 near-black 地 + 大きな幾何透かしの編集レイアウト。
- * 巨大な回収率 % を明朝でヒーローに。メンバーカラーは担当ドット + バーの差し色のみ。
- */
+private fun fraction(value: Int, total: Int): Float = if (total > 0) value.toFloat() / total else 0f
+
+private fun percentText(value: Int, total: Int): String = "${Math.round(fraction(value, total) * 100)}%"
+
+private fun lineColor(hex: String?): Color = hex?.let { hexToColor(it) } ?: YearShareInk.ink
+
+/** 画布 1 枚 (紙の地)。上の帯と下の帯、題と右の一言は 2 種類で同じ。 */
 @Composable
-fun CollectionShareCard(stats: CollectionShareStats, size: ShareCardSize) {
-    val palette = rememberShareCardPalette(stats.seed)
-
-    SoloShareScaffold(palette = palette, size = size, badge = L10n.Events.shareCollectionBadge.resolve()) {
-        Spacer(Modifier.height(16.dp))
-
-        Text(
-            L10n.Events.shareCollectionHeading.resolve(),
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.0.sp,
-            color = ShareInk.ink2
-        )
-        Spacer(Modifier.height(4.dp))
-
-        // ヒーロー: 巨大な回収率を明朝で。
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                stats.overallPercentText,
-                fontSize = 132.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif,
-                color = ShareInk.ink,
-                maxLines = 1,
-                softWrap = false
-            )
-            Spacer(Modifier.width(2.dp))
-            Text(
-                "%",
-                fontSize = 44.sp,
-                fontFamily = FontFamily.Serif,
-                color = ShareInk.ink2,
-                modifier = Modifier.padding(bottom = 18.dp)
-            )
-        }
-
-        Spacer(Modifier.height(4.dp))
-        Text(
-            L10n.Events.shareCollectionTotal(collected = stats.overallCollected, all = stats.overallTotal).resolve(),
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Medium,
-            color = ShareInk.ink2
-        )
-
-        Spacer(Modifier.height(20.dp))
-        ShareProgressBar(ratio = stats.overallRatio, height = 10.dp, fill = palette.accent)
-
-        if (stats.idolLines.isNotEmpty()) {
-            Spacer(Modifier.height(32.dp))
-            Box(Modifier.fillMaxWidth().height(0.75.dp).background(ShareInk.ink.copy(alpha = 0.14f)))
-            Spacer(Modifier.height(26.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                stats.idolLines.forEach { line -> IdolRow(line, palette) }
-            }
+private fun CollectionCanvas(title: String, note: String, bandColors: List<String?>, key: Any, write: YearCardPen.() -> Unit) {
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val density = LocalDensity.current.density
+    val pen = remember(title, note, key, density) {
+        YearCardPen(measurer, density).apply {
+            val colors = bandColors.map(::lineColor).ifEmpty { listOf(YearShareInk.ink) }
+            val each = CANVAS_WIDTH / colors.size
+            colors.forEachIndexed { i, color -> fill(i * each, 0f, each + 0.5f, 10f, color) }
+            val used = text(note, RIGHT, 56f, 13f, color = YearShareInk.sub, trailing = true, maxWidth = 230f)
+            text(title, LEFT, 57f, 27f, FontWeight.ExtraBold, maxWidth = RIGHT - LEFT - used - 14f, minScale = 0.5f)
+            write()
+            footer("#アイドルライブDB")
         }
     }
-}
-
-@Composable
-private fun IdolRow(line: CollectionShareStats.IdolLine, palette: ShareCardPalette) {
-    val fill = line.color?.let { hexToColor(it) } ?: palette.accent
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(fill))
-            Spacer(Modifier.width(9.dp))
-            Text(
-                line.name,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = ShareInk.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                L10n.Events.shareCollectionIdol(collected = line.collected, all = line.total).resolve(),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                color = ShareInk.ink2
-            )
-        }
-        ShareProgressBar(ratio = line.ratio, height = 5.dp, fill = fill)
-    }
-}
-
-/** プログレスバー。塗りはメンバーカラー (差し色)、地は白の薄塗り。 */
-@Composable
-private fun ShareProgressBar(ratio: Double, height: Dp, fill: Color) {
-    Box(
+    val size = ShareCardRatio.PORTRAIT.size
+    Canvas(
         Modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(CircleShape)
-            .background(ShareInk.ink.copy(alpha = 0.14f))
-    ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            // 0% でも点が残るよう、最小幅をバーの高さにする (iOS と同じ)。
-            val filled = maxOf(height, maxWidth * ratio.coerceIn(0.0, 1.0).toFloat())
-            Box(Modifier.width(filled).fillMaxHeight().clip(CircleShape).background(fill))
+            .size(size.widthUnits.dp, size.heightUnits.dp)
+            .background(YearShareInk.paper)
+            .semantics { contentDescription = title }
+    ) { pen.draw(this) }
+}
+
+/** 回収率の 1 枚。[note] は右上の一言 (名前・日付)。 */
+@Composable
+fun CollectionRateCard(stats: CollectionShareStats, note: String) {
+    val title = if (stats.includesStream) L10n.Stats.shareImageHeardAny.resolve() else L10n.Stats.shareImageHeard.resolve()
+    val all = L10n.Stats.shareImageAll.resolve()
+    val performed = L10n.Stats.shareImagePerformed.resolve()
+    val myPick = L10n.Stats.scopeMyPick.resolve()
+    CollectionCanvas(title, note, stats.bandColors, stats) {
+        val numeral = ImasType.condensedFamily
+        fill(LEFT, 70f, RIGHT - LEFT, 2f, YearShareInk.ink)
+        val rate = String.format(Locale.US, "%.1f", fraction(stats.collected, stats.total) * 100)
+        var x = LEFT + text(rate, LEFT, 168f, 104f, FontWeight.Black, maxWidth = 230f, minScale = 0.5f, family = numeral)
+        x += 3f + text("%", x + 3f, 168f, 42f, FontWeight.ExtraBold, family = numeral) + 20f
+        fun figure(label: String, value: Int, total: Int, y: Float, tail: String?) {
+            val at = x + text(label, x, y, 14f, maxWidth = 90f, minScale = 0.6f) + 6f
+            val end = at + text("$value/$total", at, y, 20f, FontWeight.ExtraBold, family = numeral) + 7f
+            tail?.let { text(it, end, y, 13f, color = YearShareInk.sub) }
+        }
+        figure(all, stats.collected, stats.total, 142f, null)
+        figure(performed, stats.performedCollected, stats.performedTotal, 168f, percentText(stats.performedCollected, stats.performedTotal))
+
+        val rows = stats.brands.size + stats.picks.size + if (stats.picks.isEmpty()) 0f else 1.2f
+        val height = minOf(30f, (626f - 190f) / maxOf(1f, rows))
+        var y = 190f
+        fun bar(line: CollectionShareStats.Line) {
+            val base = y + height * 0.66f
+            val middle = y + height / 2
+            text(line.name, LEFT, base, 14f, maxWidth = 130f, minScale = 0.6f)
+            fill(164f, middle - 4.5f, 214f, 9f, YearShareInk.rule)
+            fill(164f, middle - 4.5f, 214f * fraction(line.collected, line.total).coerceAtMost(1f), 9f, lineColor(line.color))
+            text("${line.collected}/${line.total}", 460f, base, 17f, FontWeight.ExtraBold, trailing = true, family = numeral)
+            text(percentText(line.collected, line.total), RIGHT, base, 15f, color = YearShareInk.sub, trailing = true, family = numeral)
+            y += height
+        }
+        stats.brands.forEach(::bar)
+        if (stats.picks.isNotEmpty()) {
+            y += height * 0.2f
+            text(myPick, LEFT, y + height * 0.66f, 14f, FontWeight.ExtraBold)
+            y += height
+            stats.picks.forEach(::bar)
         }
     }
 }
 
-/** 回収ダッシュボードから開くシェアシート。 */
-@Composable
-fun CollectionShareSheet(collected: Int, total: Int, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    var stats by remember { mutableStateOf<CollectionShareStats?>(null) }
-
-    LaunchedEffect(collected, total) {
-        stats = CollectionShareStats.load(context, collected, total)
-    }
-
-    ShareCardSheet(title = L10n.Events.shareCollectionTitle.resolve(), onDismiss = onDismiss) {
-        val current = stats
-        if (current == null) {
-            ImasInlineLoading()
-        } else {
-            ShareCardActionPane(fileNamePrefix = "collection") { size ->
-                CollectionShareCard(stats = current, size = size)
+/** 未回収の一覧の画像の中身。 */
+@Immutable
+data class UncollectedShareList(val colors: List<String?>, val record: UncollectedListRecord, val layout: CollectionShareLayout) {
+    companion object {
+        /** 画布 ([YearCardPen]) と同じ書体で曲名の幅を測り、コアに割り付けてもらう。曲が多いので画面のスレッドの外で呼ぶ。 */
+        fun measure(measurer: TextMeasurer, density: Float, colors: List<String?>, record: UncollectedListRecord): UncollectedShareList {
+            val pen = YearCardPen(measurer, density)
+            val widths = collectionShareFonts().map { font ->
+                record.performed.map {
+                    (pen.width(it.song.title, font.title.toFloat()) + 3f +
+                        pen.width("${it.playCount}", font.count.toFloat(), family = ImasType.condensedFamily)).toDouble()
+                }
             }
+            return UncollectedShareList(colors, record, collectionShareLayout(widths.first(), widths.last()))
+        }
+    }
+}
+
+/** 未回収の一覧の 1 枚。 */
+@Composable
+fun UncollectedListCard(name: String, list: UncollectedShareList, pageIndex: Int, note: String) {
+    val pages = list.layout.pages
+    val page = pages[pageIndex]
+    val record = list.record
+    val corner = if (pages.size > 1) "$note　${pageIndex + 1} / ${pages.size}" else note
+    val all = L10n.Stats.shareImageAll.resolve()
+    val performed = L10n.Stats.shareImagePerformed.resolve()
+    val songs = record.performed.size
+    val shown = list.layout.shown.toInt()
+    val heading = if (shown == songs) L10n.Stats.shareImageList(count = songs).resolve()
+    else L10n.Stats.shareImageListPart(all = songs, shown = shown).resolve()
+    CollectionCanvas(L10n.Stats.shareImageUncollected(name = name).resolve(), corner, list.colors, list to pageIndex) {
+        val numeral = ImasType.condensedFamily
+        var x = LEFT
+        fun figure(label: String, value: Int, total: Int) {
+            x += text(label, x, 88f, 13f, color = YearShareInk.sub) + 5f
+            x += text("$value/$total", x, 88f, 20f, FontWeight.ExtraBold, family = numeral) + 5f
+            x += text(percentText(value, total), x, 88f, 13f, color = YearShareInk.sub) + 16f
+        }
+        figure(all, record.collected.toInt(), record.total.toInt())
+        figure(performed, record.performedCollected.toInt(), record.performedTotal.toInt())
+        fill(LEFT, 98f, RIGHT - LEFT, 2f, YearShareInk.ink)
+        page.headingY?.let {
+            text(heading, LEFT, it.toFloat(), 14f, FontWeight.ExtraBold, maxWidth = RIGHT - LEFT)
+            fill(LEFT, it.toFloat() + 6f, RIGHT - LEFT, 1f, YearShareInk.rule)
+        }
+        val font = list.layout.font
+        page.items.forEach { item ->
+            val row = record.performed[item.index.toInt()]
+            val count = "${row.playCount}"
+            val countWidth = width(count, font.count.toFloat(), family = numeral)
+            val used = text(
+                row.song.title, item.x.toFloat(), item.y.toFloat(), font.title.toFloat(),
+                maxWidth = item.width.toFloat() - countWidth - 2f, minScale = 0.7f
+            )
+            text(count, item.x.toFloat() + used + 3f, item.y.toFloat(), font.count.toFloat(), color = YearShareInk.sub, family = numeral)
         }
     }
 }
