@@ -169,7 +169,7 @@ struct ImasTierItems<ID: Hashable, Cell: View>: View {
                 }
                 .padding(6)
             case .grid:
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 66), spacing: 6, alignment: .top)], alignment: .leading, spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 66), spacing: 6, alignment: .topLeading)], alignment: .leading, spacing: 6) {
                     ForEach(ids, id: \.self) { cell($0) }
                 }
                 .padding(6)
