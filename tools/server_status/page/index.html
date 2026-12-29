@@ -105,7 +105,7 @@ const H = 3600e3, NS = "http://www.w3.org/2000/svg";
 let data;
 try { const res = await fetch("data.json", { cache: "no-store" }); if (!res.ok) throw 0; data = await res.json(); }
 catch { const all = document.querySelector("#all"); all.dataset.s = "stale"; all.textContent = "数字を読み込めませんでした"; throw new Error("data.json"); }
-const NOW = Date.parse(data.now), q = new URLSearchParams(location.search);
+const NOW = Date.parse(data.now), UPDATED = Date.parse(data.updated), q = new URLSearchParams(location.search);
 let range = RANGES[q.get("r")] ? q.get("r") : "d1";
 let sel = SERVERS.find((x) => x[2] === q.get("s")) ?? SERVERS[0];
 let open = false;
@@ -240,7 +240,7 @@ function draw() {
 }
 const st = SERVERS.map(([w]) => state(w)[0]), worst = ["stale", "bad", "warn"].find((x) => st.includes(x)) ?? "ok", all = document.querySelector("#all");
 all.dataset.s = worst; all.textContent = { ok: "すべて正常", stale: "更新停止", bad: "エラー発生中", warn: "要確認" }[worst];
-document.querySelector("#at").textContent = `${day(NOW)} ${clock(NOW)} 更新`;
+document.querySelector("#at").textContent = `${day(UPDATED)} ${clock(UPDATED)} 更新`;
 draw();
 addEventListener("resize", () => { clearTimeout(draw.t); draw.t = setTimeout(draw, 150); });
 </script>

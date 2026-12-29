@@ -1,6 +1,6 @@
 name: Server status hourly
 
-# サーバーの状態の更新 (server-status.yml) を、毎時 7 分に動かす。
+# サーバーの状態の更新 (server-status.yml) を、毎時 0 分に動かす。
 # GitHub の schedule は、このリポジトリでは 4〜7 時間遅れたり飛んだりする。そこで、次の時刻まで待って
 # 更新を起動し、自分の次の回も起動してつなぐ (GITHUB_TOKEN でも workflow_dispatch は動く)。
 # 新しい鍵は要らない。つながりが切れたときは、schedule か、このファイルの push で始め直す。
@@ -35,9 +35,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Wait until 7 minutes past the hour
+      - name: Wait until the next hour
         run: |
-          wait=$(( (7 * 60 - $(date +%s) % 3600 + 3600) % 3600 ))
+          wait=$(( (3600 - $(date +%s) % 3600) % 3600 ))
           echo "${wait} 秒待つ"
           sleep "$wait"
 

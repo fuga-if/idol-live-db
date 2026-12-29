@@ -120,9 +120,11 @@ def main(argv=None):
     token, account = (os.environ.get(k) for k in ("CLOUDFLARE_OBSERVABILITY_TOKEN", "CLOUDFLARE_ACCOUNT_ID"))
     if not token or not account:
         sys.exit("CLOUDFLARE_OBSERVABILITY_TOKEN と CLOUDFLARE_ACCOUNT_ID が要る")
-    now = (dt.datetime.now(P.UTC) - P.LAG).replace(second=0, microsecond=0)
+    started = dt.datetime.now(P.UTC).replace(second=0, microsecond=0)
+    now = started - P.LAG
     try:
         data = build(lambda worker, selections: P.graphql(token, account, worker, selections), now)
+        data["updated"] = P.iso(started)
     except P.ApiError as e:
         sys.exit("ページの数字を作れない: %s" % e)
     shutil.copytree(PAGE, args.out, dirs_exist_ok=True)
