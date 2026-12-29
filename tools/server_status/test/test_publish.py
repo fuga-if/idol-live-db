@@ -34,7 +34,7 @@ def fake_graphql(version_rows):
             elif alias == "hours":
                 out[alias] = [status_row(200, 10, datetimeHour=P.iso(NOW - H))]
             elif alias.endswith("_t"):
-                out[alias] = [{"quantiles": {"requestDurationP50": 12.4, "requestDurationP95": 1234.0}}]
+                out[alias] = [{"quantiles": {"requestDurationP50": 12400, "requestDurationP95": 1234000}}]
             else:
                 out[alias] = [status_row(200, 150 if alias.startswith("a") else 100)]
         return out
@@ -52,6 +52,12 @@ class TestSummarize(unittest.TestCase):
 
     def test_tiny_rate_is_not_zero(self):
         self.assertEqual(P.rate({"requests": 1000000, "errors": 1}), "0.01% 未満")
+
+    def test_change(self):
+        self.assertEqual([P.change(9, 896), P.change(100, 75), P.change(100, 1200)], ["", " (-25%)", " (12 倍)"])
+
+    def test_only_fetch_is_counted(self):
+        self.assertIn('eventType: "fetch"', P.select("imas-live-api", NOW - H, NOW, "x"))
 
 
 class TestDeploys(unittest.TestCase):

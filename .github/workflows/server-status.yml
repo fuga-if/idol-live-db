@@ -41,4 +41,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_OBSERVABILITY_TOKEN: ${{ secrets.CLOUDFLARE_OBSERVABILITY_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/server_status/publish.py --dry-run
+        run: python3 tools/server_status/publish.py

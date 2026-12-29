@@ -100,7 +100,7 @@ def graphql(token, account, worker, selections):
 
 
 def select(worker, start, end, fields, order=""):
-    return ('workersInvocationsAdaptive(limit: %d, filter: {scriptName: "%s", '
+    return ('workersInvocationsAdaptive(limit: %d, filter: {scriptName: "%s", eventType: "fetch", '
             'datetime_geq: "%s", datetime_lt: "%s"}%s) { %s }'
             % (ROW_LIMIT, worker, iso(start), iso(end), order, fields))
 
@@ -108,7 +108,7 @@ def select(worker, start, end, fields, order=""):
 def window_selections(name, worker, start, end):
     return {
         name + "_t": select(worker, start, end,
-                            "quantiles { requestDurationP50 requestDurationP95 wallTimeP50 }"),
+                            "quantiles { requestDurationP50 requestDurationP95 }"),
         name + "_s": select(worker, start, end,
                             "dimensions { httpResponseStatus } sum { requests errors }"),
     }
@@ -175,7 +175,6 @@ def collect(token, account, worker, now):
         "last_deploy": found[0] if found else None,
         "deploys": deploys,
         "hours": [(t, summarize([], rows)) for t, rows in sorted(hours.items())],
-        "raw": base["now_t"],
     }
 
 
@@ -199,13 +198,17 @@ def rate(s):
     return "%.2f%%" % p
 
 
-def ms(value):
-    return "—" if value is None else "%s ms" % count(round(value))
+def ms(micros):
+    """集計の時間はマイクロ秒で届く。"""
+    return "—" if micros is None else "%s ms" % count(round(micros / 1000.0))
 
 
 def change(before, after):
-    if not before:
+    """増減の割合。もとが少ないと割合が大げさに出るので、添えない。"""
+    if before < 50:
         return ""
+    if after >= 10 * before:
+        return " (%d 倍)" % round(after / before)
     return " (%+d%%)" % round(100.0 * (after - before) / before)
 
 
@@ -263,6 +266,7 @@ def render(results, now):
         "- **デプロイの時刻**は、新しい版が最初にリクエストを受けた時刻です (5 分刻み)。"
         "少しずつ切り替えたときは切り替え始めの時刻で、前の版に戻したときは出ません。",
         "- **imas-live-web** は、サーバーが動くページだけです。曲やライブなどの静的なページは数えていません。",
+        "- 定期実行は数えていません。リクエストが少ない時間帯は、数件の差で割合や時間が大きく動きます。",
         "- 数字は Cloudflare の集計による概算で、直近 10 分は含みません。1 時間ごとの両端は、1 時間に満たないことがあります。",
         "- 更新の時刻が半日以上前なら、[自動更新](https://github.com/fuga-if/idol-live-db/actions/workflows/server-status.yml)が止まっています。", ""]
     return "\n".join(out)
@@ -301,10 +305,6 @@ def main(argv=None):
     try:
         results = [collect(token, account, name, now) for name, _ in WORKERS]
         body = render(results, now)
-        for (name, _), r in zip(WORKERS, results):
-            print("単位の確認", name, json.dumps(r["raw"]))
-            kinds = graphql(token, account, name, {"k": select(name, now - DAY, now, "dimensions { eventType } sum { requests }")})
-            print("種類の確認", name, json.dumps(kinds["k"]))
         print(body if args.dry_run else publish(body))
     except ApiError as e:
         sys.exit("更新できない: %s" % e)
