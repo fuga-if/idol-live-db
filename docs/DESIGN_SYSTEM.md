@@ -565,6 +565,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - `ImasRow(rank:)` — 先頭の顔・ジャケの前に置く順位 (お題のランキング)。
 - `ImasForecastRow(measure: .hidden)` — 数も順位も出さない (締切まで順位を伏せるお題)。`customLeading:` で先頭の顔を差し替える (ペア・ユニットの顔)。
 - `ImasPodium(layout: .row)` — 2・1・3 位を横 1 列に、紙面のまま (みんなの投票の結果)。既定の `.stacked` はゲームの結果。
+- `ImasEventBannerRow` / `ImasEventBannerPodium` — ライブのお題で、候補のどれかのバナーが端末に取り込んであるときの行と表彰台 (2026-12-30)。行は左に小さくバナー (幅 128)、表彰台は 1 位を幅いっぱい・2・3 位を半分ずつ。バナーの無いライブは同じ大きさの地にチケットの記号 (`ImasEventBannerSlot`)。1 枚も無ければ半券の行と `ImasPodium` のまま。シェア画像と Web には出さない (バナーは利用者の端末にだけある)。
 - `IdolPickerView(exactCount:)` — ちょうどその人数を選ぶ (ペアは 2)。
 
 ### 6.23 `ImasGacha*` 称号ガチャ

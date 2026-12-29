@@ -5,20 +5,27 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +40,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +58,7 @@ import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
+import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import java.io.File
@@ -57,13 +69,15 @@ import java.io.File
 // ImasEventBanner       バナー 1 枚。切らずに全体を出す (縦横比 1200:630 の枠に収める)。
 // ImasEventBannerCard   ライブ一覧をバナーで並べるときの 1 件。上にバナー、下に題と期間。
 //                       バナーの無いライブは、いつもの半券の行 (ImasStubRow) で出す。
+// ImasEventBannerRow    みんなの投票の候補 1 件。左に小さくバナー、右に題と期間、下に順位と投票ボタン。
+// ImasEventBannerPodium みんなの投票の結果の 1〜3 位。バナーの無いライブは同じ大きさの地に記号。
 // ImasEventBannerViewer バナーを全画面で見る (2 本指で拡大・2 回押しで拡大)。
 // ImasQuietLink         公演ページの頭の「公式ページを開く ↗」。
 //
 // 画像は利用者が取り込んだ端末内のファイル (EventBannerStore)。アプリには同梱しない。
 // =============================================================================
 
-private const val BANNER_RATIO = 1200f / 630f
+internal const val BANNER_RATIO = 1200f / 630f
 
 /** バナー 1 枚。枠は 1200:630 で、画像は切らずに収める (比率の違う画像は上下か左右に地が出る)。 */
 @Composable
@@ -130,6 +144,145 @@ fun ImasEventBannerCard(
                 if (meta != null) {
                     Text(meta, style = ImasType.mono(11.sp, FontWeight.Medium), color = DS.ink2, maxLines = 1)
                 }
+            }
+        }
+    }
+}
+
+// MARK: - 投票の行と表彰台
+
+/**
+ * バナーの枠 (iOS `ImasEventBannerSlot`)。取り込んであればバナー、無ければ同じ大きさの地にチケットの記号。
+ * バナーのあるライブと無いライブを並べても、行の頭がそろう。
+ */
+@Composable
+fun ImasEventBannerSlot(banner: File?, brand: String?, modifier: Modifier = Modifier, cornerRadius: Dp = 0.dp) {
+    if (banner != null) {
+        ImasEventBanner(banner, modifier, cornerRadius)
+        return
+    }
+    Box(
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(BANNER_RATIO)
+            .clip(RoundedCornerShape(cornerRadius))
+            .background(DS.surface2),
+        contentAlignment = Alignment.Center
+    ) {
+        ImasIconTile(Icons.Filled.ConfirmationNumber, size = ImasIconTileSize.S44, tone = ImasIconTileTone.THEMED, brand = brand)
+    }
+}
+
+/**
+ * ライブ 1 件の行で、左に小さくバナーを置く形 (みんなの投票の候補、iOS `ImasEventBannerRow`)。
+ *
+ * @param subtitle 期間。
+ * @param detail 下段 (順位・票数・投票ボタン)。
+ */
+@Composable
+fun ImasEventBannerRow(
+    title: String,
+    banner: File?,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    brand: String? = null,
+    onClick: (() -> Unit)? = null,
+    detail: @Composable () -> Unit
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(DS.surface, shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+            // 題を右に書くので、絵は読み上げない。
+            Box(Modifier.width(128.dp).clearAndSetSemantics {}) {
+                ImasEventBannerSlot(banner, brand, cornerRadius = 6.dp)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    title,
+                    style = ImasType.heading(14.5.sp, FontWeight.ExtraBold),
+                    color = DS.ink,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (subtitle != null) {
+                    Text(subtitle, style = ImasType.text(11.sp, FontWeight.Medium), color = DS.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        detail()
+    }
+}
+
+/** 表彰台の 1 件 (iOS `ImasEventBannerPodium.Entry`)。 */
+class ImasEventBannerPodiumEntry(
+    val rank: Int,
+    val title: String,
+    val subtitle: String,
+    val brand: String?,
+    val banner: File?,
+    val onClick: () -> Unit
+)
+
+/** ライブの表彰台 (先頭が 1 位、iOS `ImasEventBannerPodium`)。1 位を幅いっぱい、2・3 位をその下に半分ずつ置く。 */
+@Composable
+fun ImasEventBannerPodium(entries: List<ImasEventBannerPodiumEntry>, modifier: Modifier = Modifier) {
+    val first = entries.firstOrNull() ?: return
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+        BannerPodiumCard(first, large = true, modifier = Modifier.fillMaxWidth())
+        val rest = entries.drop(1).take(2)
+        if (rest.isNotEmpty()) {
+            // 2・3 位は題の行数が違っても同じ高さにそろえる。
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                rest.forEach { BannerPodiumCard(it, large = false, modifier = Modifier.weight(1f).fillMaxHeight()) }
+                if (rest.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BannerPodiumCard(entry: ImasEventBannerPodiumEntry, large: Boolean, modifier: Modifier) {
+    val shape = RoundedCornerShape(DS.rCard)
+    val spoken = L10n.Design.podiumA11y(rank = entry.rank, title = entry.title).resolve()
+    Column(
+        modifier
+            .clearAndSetSemantics {
+                contentDescription = "$spoken ${entry.subtitle}"
+                role = Role.Button
+                onClick { entry.onClick(); true }
+            }
+            .imasSurface(shape)
+            .clip(shape)
+            .imasPress(onClick = entry.onClick)
+    ) {
+        ImasEventBannerSlot(entry.banner, entry.brand)
+        Row(
+            Modifier.padding(if (large) 14.dp else 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Text(
+                "${entry.rank}",
+                style = ImasType.numeral(if (large) 28.sp else 20.sp, FontWeight.ExtraBold),
+                color = if (entry.rank == 1) DS.ink else DS.ink2
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    entry.title,
+                    style = if (large) ImasTextRole.ROW_TITLE.style else ImasTextRole.ROW_SUBTITLE.style,
+                    color = DS.ink,
+                    maxLines = if (large) 2 else 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(entry.subtitle, style = ImasTextRole.META.style, color = ImasTextRole.META.color, maxLines = 1)
             }
         }
     }

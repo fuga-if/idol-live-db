@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -55,6 +56,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasDateHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
+import com.fugaif.imaslivedb.ui.designsystem.BANNER_RATIO
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBanner
 import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderFilterMenu
 import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenuItem
 import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenuSection
@@ -443,7 +446,14 @@ fun PollRow(
     } else when (val f = face?.face) {
         null -> ImasRowLeading.Icon(pollTargetIcon(poll.target), tone = ImasIconTileTone.THEMED, seed = poll.targetType)
         is PollFace.SongFace -> ImasRowLeading.Artwork(f.song.title, brand = f.song.brandId, imageUrl = f.song.artworkUrl)
-        else -> ImasRowLeading.Custom(width = DS.Size.Face.row) { PollCandidateFace(face, size = DS.Size.Face.row) }
+        else -> {
+            // バナーを取り込んであるライブは、ほかの行の絵と同じ高さでバナーを出す。
+            val bannerStore = remember { AppModule.from(context).eventBannerStore }
+            val banners by bannerStore.state.collectAsState()
+            val banner = (f as? PollFace.EventFace)?.event?.id?.takeIf { it in banners.entries }?.let { bannerStore.bannerFile(it) }
+            if (banner != null) ImasRowLeading.Custom(width = DS.Size.Face.row * BANNER_RATIO) { ImasEventBanner(banner, cornerRadius = 5.dp) }
+            else ImasRowLeading.Custom(width = DS.Size.Face.row) { PollCandidateFace(face, size = DS.Size.Face.row) }
+        }
     }
     ImasRow(
         title = poll.title,

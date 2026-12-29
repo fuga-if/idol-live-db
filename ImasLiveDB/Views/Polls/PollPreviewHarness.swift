@@ -10,7 +10,7 @@ import SwiftUI
 /// `POLL_PREVIEW_AUTOSHARE=1`: 詳細を開いたらシェアのシートを開く (brands で全体 + ブランド別の画像)。
 struct PollPreviewHarness: View {
     enum Mode: String {
-        case list, active, ended, hidden, pair, live, brands, create, createBlank
+        case list, active, ended, hidden, pair, live, liveEnded, brands, create, createBlank
     }
 
     static var envMode: Mode? {
@@ -108,6 +108,7 @@ struct PollPreviewHarness: View {
             case .hidden: PollDetailView(pollId: "hidden", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
             case .pair: PollDetailView(pollId: "pair", voting: voting)
             case .live: PollDetailView(pollId: "live", voting: voting)
+            case .liveEnded: PollDetailView(pollId: "liveEnded", voting: voting)
             case .brands: PollDetailView(pollId: "brands", voting: voting, commenting: SamplePollCommenting(hideEntity: false))
             case .create:
                 PollCreateSheet(initialSubject: PollSubject(kind: .show, id: SamplePollVoting.showId),
@@ -160,7 +161,8 @@ final class SamplePollVoting: CommunityVoting {
             poll("hiddenPair", "見てみたい2人", .pair, hide: true, total: 12, category: "relation", endsIn: 86_400 * 3, recent: 3),
             poll("pair", "最高のペアは？", .pair, top: pollPairKey(a: "gakuen_花海咲季", b: "gakuen_月村手毬"), total: 64,
                  category: "relation"),
-            poll("live", "今年いちばんのライブは？", .event, total: 31, category: "live"),
+            poll("live", "今年いちばんのライブは？", .event, top: Self.eventId, total: 31, category: "live"),
+            poll("liveEnded", "もう一度行きたいライブは？", .event, active: false, top: Self.eventId, total: 166, category: "live"),
             poll("brands", "ロングヘアが似合うアイドルといえば？", .idol, active: false, top: "765as_如月千早", total: 154,
                  category: "looks"),
             poll("ended", "Kアリーナ DAY2 のベスト披露", .performance, active: false,
@@ -185,6 +187,13 @@ final class SamplePollVoting: CommunityVoting {
         case "live":
             return [PollEntry(entityId: Self.eventId, voteCount: 20, hasUserVoted: false),
                     PollEntry(entityId: "ev_学園アイドルマスター_live_tour_-標-_岩手公演", voteCount: 11, hasUserVoted: true)]
+        case "liveEnded":
+            // バナーの無い古いライブ (4th STAGE・1stLIVE) も混ぜる。
+            return [(Self.eventId, 42), ("ev_the_idolm@ster_million_live_14thlive", 35),
+                    ("ev_the_idolmster_sidem_4th_stage_tresure_gate", 28), ("ev_the_idolm@ster_shiny_colors_8th_live_ito_yume", 21),
+                    ("ev_シンデレラガールズ_15周年_大型イベント", 16), ("ev_the_idolmster_sidem_11th_stage_ever_everfter", 11),
+                    ("ev_the_idolmster_shiny_colors_1stlive_fly_to_the_shiny_sky", 8), ("ev_the_idolmster_msters_of_idol_world_2025", 5)]
+                .map { PollEntry(entityId: $0.0, voteCount: $0.1, hasUserVoted: false) }
         case "brands":
             return [("765as_如月千早", 31), ("cg_渋谷凛", 27), ("ml_最上静香", 22), ("sc_風野灯織", 18), ("sidem_桜庭薫", 14),
                     ("gakuen_月村手毬", 12), ("765as_天海春香", 10), ("cg_島村卯月", 8), ("ml_春日未来", 6), ("sc_櫻木真乃", 4),
