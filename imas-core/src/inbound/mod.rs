@@ -88,6 +88,7 @@ pub mod auth_rules;
 pub mod brand_role;
 pub mod brand_theme;
 pub mod collection_dashboard;
+pub mod collection_share;
 pub mod chatgpt_plan;
 pub mod color_engine;
 pub mod color_names;

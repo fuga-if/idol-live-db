@@ -27,6 +27,7 @@ pub mod call_sheet;
 pub mod cast_song_matching;
 pub mod ck_record_mapping;
 pub mod collection_dashboard;
+pub mod collection_share;
 pub mod collection_gap;
 pub mod chat_sessions;
 pub mod chatgpt_plan;
