@@ -203,7 +203,8 @@ struct ImasTierChip<Media: View>: View {
                 .font(.imasCaption2).foregroundStyle(DS.ink2)
                 .multilineTextAlignment(.center)
                 .lineLimit(titleLines?.count ?? 1)
-                .minimumScaleFactor(titleLines == nil ? 1 : 0.6)
+                // 端末の文字を大きくしていても、いちばん長い氏名が切れない倍率まで縮める。
+                .minimumScaleFactor(titleLines == nil ? 1 : 0.4)
                 .frame(width: 60)
         }
         .padding(3)

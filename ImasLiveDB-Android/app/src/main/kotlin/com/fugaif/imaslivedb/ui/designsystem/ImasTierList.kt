@@ -353,7 +353,7 @@ fun ImasTierChip(
         media(ImasTierChipMediaSize)
         Text(
             titleLines?.joinToString("\n") ?: title,
-            style = ImasType.text(10.sp * tierNameScale(titleLines)), color = DS.ink2,
+            style = ImasType.text(10.sp * tierNameScale(titleLines, LocalDensity.current.fontScale)), color = DS.ink2,
             textAlign = TextAlign.Center, maxLines = titleLines?.size ?: 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 60.dp)
         )
@@ -361,12 +361,12 @@ fun ImasTierChip(
 }
 
 /**
- * 氏名の行が札の幅に入るように文字を縮める倍率 (0.6〜1)。札の幅は文字の 6 倍 (60dp に 10sp、共有画像の 62dp に 9sp)。
- * 半角の文字は全角の 0.6 とみなす。
+ * 氏名の行が札の幅に入るように文字を縮める倍率 (0.4〜1)。札の幅は文字の 6 倍 (60dp に 10sp、共有画像の 62dp に 9sp)。
+ * 半角の文字は全角の 0.6 とみなす。[fontScale] は端末の文字サイズの倍率 (札の幅は変わらないので、その分も縮める)。
  */
-internal fun tierNameScale(lines: List<String>?): Float {
+internal fun tierNameScale(lines: List<String>?, fontScale: Float = 1f): Float {
     val longest = lines?.maxOfOrNull { line -> line.sumOf { if (it.code < 0x80) 0.6 else 1.0 } } ?: return 1f
-    return (5.8 / longest.coerceAtLeast(0.1)).coerceIn(0.6, 1.0).toFloat()
+    return (5.8 / (longest * fontScale).coerceAtLeast(0.1)).coerceIn(0.4, 1.0).toFloat()
 }
 
 /** ドラッグで運ぶ札の印 (他のアプリから運ばれた文字と見分ける)。 */

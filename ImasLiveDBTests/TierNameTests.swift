@@ -38,6 +38,16 @@ final class TierNameTests: XCTestCase {
         }
     }
 
+    /// 端末の文字サイズを標準の範囲でいちばん大きくしても、いちばん長い氏名が札の縮める下限 (0.4) までに入る。
+    func testLongestNamesFitAtTheLargestStandardTextSize() {
+        let large = UIFontMetrics(forTextStyle: .caption2).scaledFont(
+            for: font, compatibleWith: UITraitCollection(preferredContentSizeCategory: .extraExtraExtraLarge))
+        for line in ["아슬란=벨제뷔트", "アスラン=ベル", "ゼビュートⅡ世", "サンタクロース"] {
+            let needed = (line as NSString).size(withAttributes: [.font: large]).width
+            XCTAssertGreaterThan(width / needed, 0.4, line)
+        }
+    }
+
     /// 1 行と 2 行で札の幅は同じ。高さは 1 行分だけ増える。曲名は今までどおり 1 行。
     func testChipLayout() {
         func size(_ title: String, _ lines: [String]?) -> CGSize {
