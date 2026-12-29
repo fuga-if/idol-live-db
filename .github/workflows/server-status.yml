@@ -1,13 +1,17 @@
 name: Server status
 
-# サーバー 3 つ (imas-live-api / imas-data-api / imas-live-web) の数字の表を、固定の Issue に書く。
-# いまは準備中: 登録済みの読み取り用の鍵で、集計を読めるかだけを確かめる (何も書かない)。
-# Actions の実行ログは公開なので、応答の中身・アカウント ID・ほかの Worker の名前は出さない。
+# サーバー 3 つ (imas-live-api / imas-data-api / imas-live-web) のリクエスト数・エラー・応答時間と、
+# デプロイの前後の比較を、固定の Issue 1 件 (ラベル server-status) の本文に書く。
+# Cloudflare の権限が無い協力者も見られるようにするため。コミットは作らない。
+# 実行ログも公開なので、API の応答・アカウント ID・ほかの Worker の名前は出さない。
 on:
+  schedule:
+    - cron: "37 * * * *" # 毎時。GitHub の都合で遅れたり飛んだりする
   push:
     branches: [develop]
     paths:
       - '.github/workflows/server-status.yml'
+      - 'tools/server_status/publish.py'
   workflow_dispatch:
 
 concurrency:
@@ -18,18 +22,23 @@ permissions:
   contents: read
 
 jobs:
-  probe:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    # CLOUDFLARE_OBSERVABILITY_TOKEN (Workers Observability: Read) は environment "cloudflare" の secret。
     environment: cloudflare
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: develop
           persist-credentials: false
 
-      - name: Check read access
+      - name: Update the issue
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_OBSERVABILITY_TOKEN: ${{ secrets.CLOUDFLARE_OBSERVABILITY_TOKEN }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: python3 tools/server_status/probe.py
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/server_status/publish.py --dry-run
