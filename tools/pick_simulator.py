@@ -27,7 +27,7 @@ def main() -> int:
 
     # 同じ機種が複数 runtime にある場合は新しい runtime を優先する
     # (runtime 識別子は ...iOS-26-4 のような形なので文字列順で十分)。
-    runtime, device = sorted(candidates, key=lambda c: c[0])[-1]
+    runtime, device = sorted(candidates, key=lambda c: ("Pro Max" in c[1]["name"], c[0]))[-1]
     print(f"udid={device['udid']}")
     print(f"選んだシミュレータ: {device['name']} ({runtime})", file=sys.stderr)
     return 0

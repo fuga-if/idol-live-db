@@ -151,6 +151,7 @@ jobs:
         run: |
           xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+          xcrun simctl status_bar "${{ steps.sim.outputs.udid }}" override --time 9:41 --batteryState charged --batteryLevel 100 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4
 
       # 署名はアドホック ("-") にする。runner に Apple Developer の証明書は無いので
       # DEVELOPMENT_TEAM を空にして自動プロビジョニングを止める。
