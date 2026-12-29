@@ -1933,6 +1933,7 @@ mod tests {
         ("ml_flyers", "game", "ミリシタ"),
         ("ml_brand_new_theater", "game", "ミリシタ"),
         ("ml_brand_new_theater", "theme", "ミリシタ テーマソング"),
+        ("gakuen_標", "theme", "学マス 初星学園の校歌"),
         ("cg_everafter", "anniversary", "デレステ 10周年"),
         ("cg_beyond_the_starlight", "anniversary", "デレステ 1周年"),
         ("cg_tulip", "game", "デレステ"),
@@ -1995,6 +1996,23 @@ mod tests {
             assert_eq!(got_chips, want_chips, "{text}");
             assert_eq!(got, want, "{text}");
         }
+    }
+
+    #[test]
+    fn a_role_name_is_found_next_to_titles_with_the_same_word() {
+        let snap = with_facets(FACETS);
+        let titles = |text: &str| -> Vec<&str> {
+            let q = parse_song_sentence(snap, text, &[], TODAY).query;
+            let hits = song_search(snap, &q, &SongSearchContext::default());
+            assert!(hits.iter().all(|h| !h.near), "{text}");
+            hits.iter().map(|h| snap.songs[h.song as usize].title.as_str()).collect()
+        };
+        // 曲名に「校歌」と付く曲と、校歌の曲の両方。
+        let got = titles("校歌");
+        assert!(got.contains(&"標") && got.contains(&"聖ミリオン女学園校歌"), "{got:?}");
+        assert_eq!(titles("学マスの校歌"), ["標"]);
+        // 役目の名前の一部では当てない (「ソング」で全部のテーマソングを出さない)。
+        assert!(!titles("ソング").contains(&"Brand New Theater!"));
     }
 
     #[test]

@@ -21,7 +21,9 @@ use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::show_indexes_at_venue;
 use crate::domain::event_naming::event_short_name;
 use crate::domain::snapshot::{split_csv, Snapshot};
-use crate::domain::song_facet_search::{facet_chip, range_label, singer_count, FacetProbe, RangeUnit, SongFacetCondition};
+use crate::domain::song_facet_search::{
+    facet_chip, range_label, role_names, singer_count, FacetProbe, RangeUnit, SongFacetCondition,
+};
 use crate::domain::song_profile;
 use crate::domain::song_tempo::tempo_overlaps;
 use crate::domain::song_list_queries::{
@@ -872,7 +874,11 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
             continue;
         }
         if !words.is_empty() {
-            let in_title = |w: &FoldedNeedle| snap.song_search[i].matches(w.as_bytes());
+            // 役目の名前 (「校歌」) は曲名と同じに扱う。曲名に「校歌」と付く別の曲があっても隠れない。
+            let roles: Vec<FoldedNeedle> = role_names(snap, i as u32).map(FoldedNeedle::new).collect();
+            let in_title = |w: &FoldedNeedle| {
+                snap.song_search[i].matches(w.as_bytes()) || roles.iter().any(|r| r.as_bytes() == w.as_bytes())
+            };
             let n = words.iter().filter(|w| in_title(w) || profile[i].matches(w.as_bytes())).count();
             if n == 0 {
                 continue;
