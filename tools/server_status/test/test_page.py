@@ -47,7 +47,9 @@ class PageTest(unittest.TestCase):
         reader = Reader(at)
         out = page.collect(reader, "imas-live-api", NOW)
         same = [100, 10, 1.5, 90.0]
-        self.assertEqual(out["totals"], {"d1": [same, same], "d7": [same, same], "d30": [same, None]})
+        for key, before in (("d1", same), ("d7", same), ("d30", None)):
+            requests = sum(row[1] for row in out[key])
+            self.assertEqual(out["totals"][key], [[requests, requests // 10, 1.5, 90.0], before])
         self.assertEqual(out["deploys"], [[P.iso(at), 12000, same, same]])
         self.assertTrue(all(len(s) <= page.BATCH for s in reader.seen))
 

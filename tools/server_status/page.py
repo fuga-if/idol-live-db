@@ -14,6 +14,7 @@ import os
 import pathlib
 import shutil
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import publish as P
 
@@ -98,14 +99,18 @@ def collect(read, worker, now):
             wanted["a%d" % i] = (at, at + length)
             wanted["b%d" % i] = (at - DAYS, at - DAYS + length)
     got = windows(read, worker, wanted)
-    out["totals"] = {key: [got[key], got.get(key + "p")] for key in RANGES}
+    # 件数は棒の合計にする。長い期間は集計が抜き取りになり、別々に読むと見出しと棒がずれる。
+    out["totals"] = {key: [[sum(r[i] for r in out[key]) for i in (1, 2)] + got[key][2:], got.get(key + "p")]
+                     for key in RANGES}
     out["deploys"] = [[P.iso(at), int(length.total_seconds()), got.get("a%d" % i), got.get("b%d" % i)]
                       for i, (at, length) in enumerate(zip(times, lengths))]
     return out
 
 
 def build(read, now):
-    return {"now": P.iso(now), "workers": {name: collect(read, name, now) for name, _ in P.WORKERS}}
+    names = [name for name, _ in P.WORKERS]
+    with ThreadPoolExecutor(len(names)) as pool:
+        return {"now": P.iso(now), "workers": dict(zip(names, pool.map(lambda name: collect(read, name, now), names)))}
 
 
 def main(argv=None):
