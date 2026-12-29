@@ -133,19 +133,19 @@ struct OnThisDaySheet: View {
         if !day.lives.isEmpty {
             ImasSection(String(localized: L10n.Nav.destinationEvents), count: String(localized: L10n.Calendar.count(count: day.lives.count))) {
                 ImasStubGroup(day.lives, id: \.showIds) { live in
-                        Button { openEvent(live.eventId) } label: {
-                            ImasShowRow(
-                                date: live.date,
-                                title: [live.eventName, live.showLabel].compactMap { $0 }.joined(separator: " "),
-                                subtitle: [ago(live.years, from: live.date), live.venue].compactMap { $0 }
-                                    .joined(separator: " ・ "),
-                                brandHex: BrandColors.hex(for: live.brandId),
-                                rainbow: live.isJoint,
-                                showsChevron: true,
-                                subtitleLineLimit: 2
-                            )
-                        }
-                        .buttonStyle(.plain)
+                    Button { openEvent(live.eventId) } label: {
+                        ImasShowRow(
+                            date: live.date,
+                            title: [live.eventName, live.showLabel].compactMap { $0 }.joined(separator: " "),
+                            subtitle: [ago(live.years, from: live.date), live.venue].compactMap { $0 }
+                                .joined(separator: " ・ "),
+                            brandHex: BrandColors.hex(for: live.brandId),
+                            rainbow: live.isJoint,
+                            showsChevron: true,
+                            subtitleLineLimit: 2
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
