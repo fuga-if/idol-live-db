@@ -453,7 +453,7 @@ struct GachaShowView: View {
             arts[i] = .unit(unit)
             destinations[i] = .unit(unit)
         case "event":
-            if let first = (try? await app.showReading.shows(eventId: item.id))?.map(\.date).min() { arts[i] = .event(ImasStubDate(first)) }
+            if let first = (try? await app.showReading.shows(eventId: item.id))?.map(\.date).min() { arts[i] = .event(ImasGachaDate(first)) }
             if let event = try? await app.eventReading.event(id: item.id) { destinations[i] = .event(event) }
         default: break
         }
