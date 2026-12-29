@@ -273,7 +273,7 @@ struct TierListChip: View {
     var showsInsertMark = false
 
     var body: some View {
-        ImasTierChip(title: item?.title ?? "", seed: item?.seed, brand: BrandColors.hex(for: item?.brandId),
+        ImasTierChip(title: item?.title ?? "", titleLines: item?.titleLines, seed: item?.seed, brand: BrandColors.hex(for: item?.brandId),
                      isSelected: isSelected, showsInsertMark: showsInsertMark,
                      accessibilityTitle: item == nil ? String(localized: L10n.Sortmaker.unknownA11y) : nil) { size in
             switch item {

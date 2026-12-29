@@ -19,6 +19,14 @@ enum SortMakerItem: Identifiable, Hashable {
         }
     }
 
+    /// 題名を行で決めて最後まで見せるときの行。アイドルの氏名だけ (曲名は 1 行で、入らない分は省略する)。
+    var titleLines: [String]? {
+        switch self {
+        case .song: return nil
+        case .idol(let i): return i.nameLines
+        }
+    }
+
     /// 曲は歌唱名義、アイドルは CV。
     @MainActor
     var subtitle: String? {

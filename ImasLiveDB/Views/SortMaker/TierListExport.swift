@@ -244,10 +244,13 @@ struct TierListBoardImage: View {
             visual(id)
                 .frame(width: cell, height: cell)
             if showsNames {
-                Text(items[id]?.title ?? "")
+                let lines = items[id]?.titleLines
+                Text(lines?.joined(separator: "\n") ?? items[id]?.title ?? "")
                     .font(.system(size: cell >= 60 ? 9 : 7, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
-                    .lineLimit(1)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(lines?.count ?? 1)
+                    .minimumScaleFactor(lines == nil ? 1 : 0.6)
                     .frame(width: cell)
             }
         }

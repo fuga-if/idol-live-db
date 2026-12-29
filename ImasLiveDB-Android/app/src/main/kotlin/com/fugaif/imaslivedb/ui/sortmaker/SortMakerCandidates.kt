@@ -33,6 +33,13 @@ sealed class SortMakerItem {
             is IdolItem -> idol.name
         }
 
+    /** 題名を行で決めて最後まで見せるときの行。アイドルの氏名だけ (曲名は 1 行で、入らない分は省略する)。 */
+    val titleLines: List<String>?
+        get() = when (this) {
+            is SongItem -> null
+            is IdolItem -> idol.nameLines
+        }
+
     /** 曲は歌唱名義、アイドルは CV。 */
     val subtitle: String?
         get() = when (this) {

@@ -71,6 +71,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
 import com.fugaif.imaslivedb.ui.designsystem.ImasNote
 import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
 import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
+import com.fugaif.imaslivedb.ui.designsystem.tierNameScale
 import com.fugaif.imaslivedb.ui.share.PosterShareScaffold
 import com.fugaif.imaslivedb.ui.share.SHARE_CARD_SCALE
 import com.fugaif.imaslivedb.ui.share.ShareCardArtwork
@@ -368,10 +369,12 @@ private fun ExportTile(id: String, items: Map<String, SortMakerItem>, thumbnails
         ExportVisual(id, items, thumbnails)
         if (LocalExportShowsNames.current) {
             val cell = LocalExportCell.current
+            val lines = items[id]?.titleLines
             Text(
-                items[id]?.title ?: "", fontSize = if (cell >= 60.dp) 9.sp else 7.sp, fontWeight = FontWeight.SemiBold,
-                color = Color.White.copy(alpha = 0.85f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(cell)
+                lines?.joinToString("\n") ?: items[id]?.title ?: "",
+                fontSize = (if (cell >= 60.dp) 9.sp else 7.sp) * tierNameScale(lines), fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.85f), textAlign = TextAlign.Center,
+                maxLines = lines?.size ?: 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(cell)
             )
         }
     }
