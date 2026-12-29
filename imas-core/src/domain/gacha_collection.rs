@@ -379,6 +379,21 @@ mod tests {
     }
 
     #[test]
+    fn songs_that_the_server_never_draws_are_not_listed() {
+        let snap = bundle_snapshot();
+        // サーバーの NOT LIKE '%Ver.%' などと同じ。大文字と小文字を区別しない。
+        let never = |title: &str| {
+            let t = title.to_ascii_lowercase();
+            t.contains("ver.") || t.contains("remix") || t.contains("rem@ster")
+        };
+        for brand in [None, Some("765as"), Some("cg"), Some("ml"), Some("gakuen")] {
+            let songs = contents(snap, brand, GachaItemKind::Song, GachaOwnedFilter::All, &[]);
+            assert!(!songs.is_empty());
+            assert_eq!(songs.iter().filter(|e| never(&e.title)).map(|e| e.title.as_str()).collect::<Vec<_>>(), Vec::<&str>::new(), "{brand:?}");
+        }
+    }
+
+    #[test]
     fn art_fills_twelve_without_repeats_and_changes_by_day() {
         let snap = bundle_snapshot();
         let ids = |seed| tickets(snap, &[], seed).into_iter().map(|t| t.art.into_iter().map(|e| e.id).collect::<Vec<_>>()).collect::<Vec<_>>();
