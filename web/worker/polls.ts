@@ -123,9 +123,6 @@ export function pollOgPath(p: { id: string }, nowMs: number): string {
 /** ブランドの短い名前と色 (/poll-pick/brands.json の 1 行)。 */
 export type PollBrand = { brandId: string; shortName: string; color?: string | null };
 
-/** ブランド限定でないお題の帯に並べるブランド (この順で左から)。 */
-const BAND_BRANDS = ["765as", "cg", "ml", "sidem", "sc", "gakuen"];
-
 /** 共有画像に並べる候補の数の上限 (縦長で 1 位 + 2〜6 位)。 */
 export const SHARE_ENTRIES = 6;
 
@@ -153,15 +150,13 @@ export function scopeNote(title: string, scoped: PollBrand[], brands: PollBrand[
 }
 
 /**
- * お題の共有画像に載せる値。ブランド限定のお題はそのブランドの注釈と色、
- * それ以外 (全て・候補指定) は注釈なしで全ブランドの色を帯に並べる。
+ * お題の共有画像に載せる値。ブランド限定のお題だけ、そのブランドの注釈を付ける。
  * idolMarks はアイドルの id → 判子の略称 (/poll-pick/idol-marks.json)。読めなければ名前をそのまま使う。
  * 候補は API の並び (票の多い順) のまま、名前を引けたものを上から。伏せたお題は候補を載せない。
  */
 export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: PollBrand[], nowMs: number, idolMarks: Record<string, string> = {}): PollShare {
   const p = d.poll;
   const byId = new Map(brands.map((b) => [b.brandId, b]));
-  const color = (b: PollBrand | undefined) => (b?.color && /^#[0-9a-fA-F]{6}$/.test(b.color) ? [b.color] : []);
   const scoped = p.candidate_scope === "brand" ? (p.scope_brand_ids ?? []).map((id) => byId.get(id)).filter((b): b is PollBrand => !!b) : [];
   const hidden = !!d.votes_hidden;
   const voted = hidden ? [] : d.entries.filter((e) => e.vote_count > 0);
@@ -182,7 +177,6 @@ export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: Po
     title: p.title,
     description: p.description?.trim() || null,
     scopeNote: scopeNote(p.title, scoped, brands),
-    bandColors: scoped.length ? scoped.flatMap(color) : BAND_BRANDS.flatMap((id) => color(byId.get(id))),
     endsAt: p.ends_at,
     open: isOpen(p.status, p.ends_at, nowMs),
     hidden,
