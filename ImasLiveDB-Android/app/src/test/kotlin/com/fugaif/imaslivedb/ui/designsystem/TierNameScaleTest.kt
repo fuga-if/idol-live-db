@@ -22,4 +22,12 @@ class TierNameScaleTest {
             assertTrue(lines.maxOf { it.length } * 10f * scale <= 62f)
         }
     }
+
+    /** 端末の文字を大きくしていても、札の幅に入る。 */
+    @Test
+    fun largeTextStillFits() {
+        for (lines in listOf(listOf("미야모토", "프레데리카"), listOf("アスラン=ベル", "ゼビュートⅡ世"))) {
+            assertTrue(lines.maxOf { it.length } * 10f * 1.5f * tierNameScale(lines, fontScale = 1.5f) <= 62f)
+        }
+    }
 }

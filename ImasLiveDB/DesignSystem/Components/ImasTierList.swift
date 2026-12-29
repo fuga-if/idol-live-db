@@ -169,7 +169,7 @@ struct ImasTierItems<ID: Hashable, Cell: View>: View {
                 }
                 .padding(6)
             case .grid:
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 66), spacing: 6, alignment: .top)], alignment: .leading, spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 66), spacing: 6, alignment: .topLeading)], alignment: .leading, spacing: 6) {
                     ForEach(ids, id: \.self) { cell($0) }
                 }
                 .padding(6)
@@ -203,7 +203,8 @@ struct ImasTierChip<Media: View>: View {
                 .font(.imasCaption2).foregroundStyle(DS.ink2)
                 .multilineTextAlignment(.center)
                 .lineLimit(titleLines?.count ?? 1)
-                .minimumScaleFactor(titleLines == nil ? 1 : 0.6)
+                // 端末の文字を大きくしていても、いちばん長い氏名が切れない倍率まで縮める。
+                .minimumScaleFactor(titleLines == nil ? 1 : 0.4)
                 .frame(width: 60)
         }
         .padding(3)
