@@ -6,7 +6,8 @@ name: Server status
 # 実行ログも公開なので、API の応答・アカウント ID・ほかの Worker の名前は出さない。
 on:
   schedule:
-    - cron: "37 * * * *" # 毎時。GitHub の都合で遅れたり飛んだりする
+    # 1 時間に 2 回。このリポジトリの定期実行は数時間遅れることがあり、飛んでも片方が残るようにする
+    - cron: "7,37 * * * *"
   push:
     branches: [develop]
     paths:
