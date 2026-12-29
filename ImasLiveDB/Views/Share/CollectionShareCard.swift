@@ -63,6 +63,9 @@ private struct CollectionCanvas: View {
     let bandColors: [String?]
     let draw: (YearCardPen) -> Void
 
+    /// 見本で決めた紙の白と、棒の地 (P 活動報告の紙より明るい)。
+    static let paper = Color(.sRGB, red: 0xFF / 255, green: 0xFD / 255, blue: 0xF8 / 255)
+    static let track = Color(.sRGB, red: 0xEC / 255, green: 0xE5 / 255, blue: 0xD8 / 255)
     static let left: CGFloat = 28
     static let right: CGFloat = 512
 
@@ -77,11 +80,11 @@ private struct CollectionCanvas: View {
                      maxWidth: Self.right - Self.left - used - 14, minScale: 0.5)
             draw(pen)
             pen.fill(0, 638, ShareCard.portrait.width, 37, YearShareInk.ink)
-            pen.text("アイドルライブDB", x: Self.left, y: 661, size: 15, weight: .heavy, color: YearShareInk.paper)
+            pen.text("アイドルライブDB", x: Self.left, y: 661, size: 15, weight: .heavy, color: Self.paper)
             pen.text("#アイドルライブDB", x: Self.right, y: 660.5, size: 12.5, color: YearShareInk.footerSub, align: .trailing)
         }
         .frame(width: ShareCard.portrait.width, height: ShareCard.portrait.height)
-        .background(YearShareInk.paper)
+        .background(Self.paper)
         .accessibilityElement()
         .accessibilityLabel(title)
     }
@@ -104,9 +107,9 @@ struct CollectionRateCard: View {
             let o = stats.overall
             var x = left + pen.text(String(format: "%.1f", o.fraction * 100), x: left, y: 168, size: 104, weight: .black, face: .compressed)
             x += 3 + pen.text("%", x: x + 3, y: 168, size: 42, weight: .heavy, face: .compressed) + 20
-            figure(pen, String(localized: L10n.Stats.shareImageAll), o.collected, o.total, x: x, y: 142, tail: "")
+            figure(pen, String(localized: L10n.Stats.shareImageAll), o.collected, o.total, x: x, y: 142, tail: String(localized: L10n.Stats.unitSongs))
             figure(pen, String(localized: L10n.Stats.shareImagePerformed), o.performedCollected, o.performedTotal,
-                   x: x, y: 168, tail: percentText(o.performedFraction))
+                   x: x, y: 168, tail: "\(String(localized: L10n.Stats.unitSongs))（\(percentText(o.performedFraction))）")
 
             let rows = CGFloat(stats.brands.count + stats.picks.count) + (stats.picks.isEmpty ? 0 : 1.2)
             let height = min(30, (626 - 190) / max(1, rows))
@@ -130,13 +133,13 @@ struct CollectionRateCard: View {
     private func figure(_ pen: YearCardPen, _ label: String, _ value: Int, _ total: Int, x: CGFloat, y: CGFloat, tail: String) {
         let at = x + pen.text(label, x: x, y: y, size: 14, maxWidth: 90, minScale: 0.6) + 6
         let end = at + pen.text("\(value)/\(total)", x: at, y: y, size: 20, weight: .heavy, face: .condensed) + 7
-        if !tail.isEmpty { pen.text(tail, x: end, y: y, size: 13, color: YearShareInk.sub) }
+        pen.text(tail, x: end - 3, y: y, size: 13, maxWidth: CollectionCanvas.right - end + 3, minScale: 0.6)
     }
 
     private func bar(_ pen: YearCardPen, _ line: CollectionShareStats.Line, y: CGFloat, height: CGFloat) {
         let base = y + height * 0.66, middle = y + height / 2
         pen.text(line.name, x: CollectionCanvas.left, y: base, size: 14, maxWidth: 130, minScale: 0.6)
-        pen.fill(164, middle - 4.5, 214, 9, YearShareInk.rule)
+        pen.fill(164, middle - 4.5, 214, 9, CollectionCanvas.track)
         pen.fill(164, middle - 4.5, 214 * min(1, line.fraction), 9, Color(hexString: line.color, default: YearShareInk.ink))
         pen.text("\(line.collected)/\(line.total)", x: 460, y: base, size: 17, weight: .heavy, align: .trailing, face: .condensed)
         pen.text(percentText(line.fraction), x: CollectionCanvas.right, y: base, size: 15, color: YearShareInk.sub, align: .trailing, face: .condensed)
@@ -196,7 +199,7 @@ struct UncollectedListCard: View {
             ] {
                 x += pen.text(label, x: x, y: 88, size: 13, color: YearShareInk.sub) + 5
                 x += pen.text("\(value)/\(total)", x: x, y: 88, size: 20, weight: .heavy, face: .condensed) + 5
-                x += pen.text(percentText(fraction), x: x, y: 88, size: 13, color: YearShareInk.sub) + 16
+                x += pen.text("（\(percentText(fraction))）", x: x - 2, y: 88, size: 13, color: YearShareInk.sub) + 10
             }
             pen.fill(left, 98, right - left, 2, YearShareInk.ink)
             if let y = page.headingY {

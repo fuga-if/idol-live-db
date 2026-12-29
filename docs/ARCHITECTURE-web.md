@@ -474,3 +474,15 @@ https://api.fujiwarahaji.me/doc/v4 。**CC BY-NC 4.0** (表示・非営利。API
 クレジット (About とフッタ)、(2) 独自 UA + 早朝帯 (3〜6 時 JST) の日次バッチ、(3) 経路は
 CloudKit 正 → `db/master.sql` の既存パイプライン (`tools/apply_data.py` の補完ジョブ) で、出面は
 焼き込みのまま (閲覧時に外部 API を叩かない)。実施はユーザー判断。
+
+## 回収率と未回収の一覧 (`/collection/`、2026-12-30)
+
+- `/collection/` は自分の回収率 (静的ページ + 島 `src/lib/collection/island.ts`)。ログインの目印があるときだけ、
+  アカウントの記録の写し (`lib/marks/store.ts`) と生テーブル (`/snapshot/`) からコアの wasm が数える。
+- `/collection/<id>/` はシェアされた一覧。Worker (`worker/collection.ts`) が API の `GET /collection-shares/<id>` から描き、
+  エッジに 60 秒置く (本人が消したら最長 1 分で見られなくなる)。どちらも noindex。
+- 置くのは作った時の未回収の曲・披露回数・数だけ。参加した公演と担当のアイドルは送らない。名前は本人が選んだときだけ出す。
+- 画像はブラウザの canvas で描く。割り付けはアプリと同じコアの `collection_share_layout`。見本は canvas をそのまま置く
+  (`blob:` の画像は CSP の img-src で止まる)。
+- 「配信参加も回収に含める」は `user_marks` の 1 行 (`setting` / `collection` / `includeStream`) に写してアカウントで同期する。
+- 本番に出す順: D1 の `0074_collection_shares.sql` → API → Web (develop への push で自動公開) → アプリ。

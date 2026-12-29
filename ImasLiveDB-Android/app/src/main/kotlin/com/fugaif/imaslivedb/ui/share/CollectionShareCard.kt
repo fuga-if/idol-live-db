@@ -42,6 +42,10 @@ private const val LEFT = 28f
 private const val RIGHT = 512f
 private const val CANVAS_WIDTH = 540f
 
+/** 見本で決めた紙の白と、棒の地 (P 活動報告の紙より明るい)。 */
+private val PAPER = Color(0xFFFFFDF8)
+private val TRACK = Color(0xFFECE5D8)
+
 /** 画像に載せる回収率。 */
 @Immutable
 data class CollectionShareStats(
@@ -114,7 +118,7 @@ private fun CollectionCanvas(title: String, note: String, bandColors: List<Strin
     Canvas(
         Modifier
             .size(size.widthUnits.dp, size.heightUnits.dp)
-            .background(YearShareInk.paper)
+            .background(PAPER)
             .semantics { contentDescription = title }
     ) { pen.draw(this) }
 }
@@ -126,19 +130,20 @@ fun CollectionRateCard(stats: CollectionShareStats, note: String) {
     val all = L10n.Stats.shareImageAll.resolve()
     val performed = L10n.Stats.shareImagePerformed.resolve()
     val myPick = L10n.Stats.scopeMyPick.resolve()
+    val songs = L10n.Stats.unitSongs.resolve()
     CollectionCanvas(title, note, stats.bandColors, stats) {
         val numeral = ImasType.condensedFamily
         fill(LEFT, 70f, RIGHT - LEFT, 2f, YearShareInk.ink)
         val rate = String.format(Locale.US, "%.1f", fraction(stats.collected, stats.total) * 100)
         var x = LEFT + text(rate, LEFT, 168f, 104f, FontWeight.Black, maxWidth = 230f, minScale = 0.5f, family = numeral)
         x += 3f + text("%", x + 3f, 168f, 42f, FontWeight.ExtraBold, family = numeral) + 20f
-        fun figure(label: String, value: Int, total: Int, y: Float, tail: String?) {
+        fun figure(label: String, value: Int, total: Int, y: Float, tail: String) {
             val at = x + text(label, x, y, 14f, maxWidth = 90f, minScale = 0.6f) + 6f
             val end = at + text("$value/$total", at, y, 20f, FontWeight.ExtraBold, family = numeral) + 7f
-            tail?.let { text(it, end, y, 13f, color = YearShareInk.sub) }
+            text(tail, end - 3f, y, 13f, maxWidth = RIGHT - end + 3f, minScale = 0.6f)
         }
-        figure(all, stats.collected, stats.total, 142f, null)
-        figure(performed, stats.performedCollected, stats.performedTotal, 168f, percentText(stats.performedCollected, stats.performedTotal))
+        figure(all, stats.collected, stats.total, 142f, songs)
+        figure(performed, stats.performedCollected, stats.performedTotal, 168f, "$songs（${percentText(stats.performedCollected, stats.performedTotal)}）")
 
         val rows = stats.brands.size + stats.picks.size + if (stats.picks.isEmpty()) 0f else 1.2f
         val height = minOf(30f, (626f - 190f) / maxOf(1f, rows))
@@ -147,7 +152,7 @@ fun CollectionRateCard(stats: CollectionShareStats, note: String) {
             val base = y + height * 0.66f
             val middle = y + height / 2
             text(line.name, LEFT, base, 14f, maxWidth = 130f, minScale = 0.6f)
-            fill(164f, middle - 4.5f, 214f, 9f, YearShareInk.rule)
+            fill(164f, middle - 4.5f, 214f, 9f, TRACK)
             fill(164f, middle - 4.5f, 214f * fraction(line.collected, line.total).coerceAtMost(1f), 9f, lineColor(line.color))
             text("${line.collected}/${line.total}", 460f, base, 17f, FontWeight.ExtraBold, trailing = true, family = numeral)
             text(percentText(line.collected, line.total), RIGHT, base, 15f, color = YearShareInk.sub, trailing = true, family = numeral)
@@ -200,7 +205,7 @@ fun UncollectedListCard(name: String, list: UncollectedShareList, pageIndex: Int
         fun figure(label: String, value: Int, total: Int) {
             x += text(label, x, 88f, 13f, color = YearShareInk.sub) + 5f
             x += text("$value/$total", x, 88f, 20f, FontWeight.ExtraBold, family = numeral) + 5f
-            x += text(percentText(value, total), x, 88f, 13f, color = YearShareInk.sub) + 16f
+            x += text("（${percentText(value, total)}）", x - 2f, 88f, 13f, color = YearShareInk.sub) + 10f
         }
         figure(all, record.collected.toInt(), record.total.toInt())
         figure(performed, record.performedCollected.toInt(), record.performedTotal.toInt())

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.community.CollectionShareApi
 import com.fugaif.imaslivedb.data.model.JstDay
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.DisplayLocale
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.i18n.text
@@ -59,6 +60,7 @@ import kotlinx.coroutines.withContext
 import uniffi.imas_core.CollectionShareLink
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 /**
  * 回収をシェアする画面 (iOS `CollectionShareSheet` の移植)。回収率の 1 枚と未回収の一覧 (最大 3 枚) から
@@ -128,7 +130,11 @@ fun CollectionShareSheet(onDismiss: () -> Unit, initialScope: UncollectedListSco
         when {
             currentStats != null && currentList != null && currentScope != null -> {
                 val name = currentScope.displayName()
-                val date = remember { JstDay.date().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) }
+                val date = remember {
+                    // 端末ではなく、画面に出ている言語で書く。
+                    val locale = Locale.forLanguageTag(DisplayLocale.of(context).languageTag)
+                    JstDay.date().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
+                }
                 val note = listOfNotNull(userName.takeIf { withName }, date).joinToString("　")
                 val count = 1 + currentList.layout.pages.size
                 val selected = (0 until count).filter { it !in unselected }
