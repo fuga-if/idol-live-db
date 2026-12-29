@@ -85,6 +85,8 @@ const LIMITS = {
   // mark_sync: 自分の記録の同期 (POST /me/marks/sync)。アプリを開くたび・付けるたびに送り、
   // 多い人は 500 行ずつ分けて送るので広く取る。
   mark_sync: 2000,
+  // collection_share: 回収率と未回収の一覧のリンクを作る。範囲を変えて出し直す分を見て 1 日 30 回。
+  collection_share: 30,
   // note_action: いいね・あとで読む・フォローの付け外し。
   note_action: 500,
   // note_report: ノートの通報。

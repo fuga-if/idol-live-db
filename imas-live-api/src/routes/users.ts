@@ -17,6 +17,7 @@ import { checkRateLimit } from "../rate_limit";
 import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
 import { authUser, pathParam } from "./steps";
+import { collectionSharesAccountDeletionStatements } from "./collection_shares";
 import { readJsonBody, requireActiveUser } from "./guards";
 
 /** 退会した人の uid の代わりに入れる値。 */
@@ -117,6 +118,7 @@ async function deleteMe(ctx: RouteContext, { user }: { user: AuthUser }): Promis
     env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE author_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM note_drafts WHERE author_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM account_marks WHERE uid = ?").bind(uid),
+    ...collectionSharesAccountDeletionStatements(env.DB, uid),
     env.DB.prepare("DELETE FROM point_events WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM gacha_draws WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM gacha_titles WHERE uid = ?").bind(uid),

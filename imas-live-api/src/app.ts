@@ -31,6 +31,7 @@ import { tagsRoutes } from "./routes/tags";
 import { articlesRoutes } from "./routes/articles";
 import { noteDraftsRoutes, notesRoutes } from "./routes/notes";
 import { marksRoutes } from "./routes/marks";
+import { collectionSharesRoutes } from "./routes/collection_shares";
 import { gachaRoutes } from "./routes/gacha";
 import { avatarsRoutes } from "./routes/avatars";
 import { noteImagesRoutes } from "./routes/note_images";
@@ -243,6 +244,8 @@ const ROUTES: readonly Entry[] = [
   noteDraftsRoutes,
   // 自分の記録 (参加・お気に入り…) のアカウント同期 (POST /me/marks/sync)。本人だけ・キャッシュしない。
   marksRoutes,
+  // 回収率と未回収の一覧のシェアのリンク。作る・消すのは本人、見るのは URL を知っている人。
+  collectionSharesRoutes,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
   //    edgeCacheEligible から明示的に外してあり、共有キャッシュに載らない。

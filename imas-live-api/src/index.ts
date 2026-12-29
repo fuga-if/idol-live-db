@@ -107,7 +107,7 @@ export default worker;
  * ひとことは公開の一覧だけ (本人向けの /comments/me は通さない)。
  */
 export const WEB_READABLE =
-  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|notes\/refs\/[a-z_]{1,20}\/[^/]{1,200}|writers\/[a-z0-9]{1,20}|writers\/@[a-z0-9_]{3,20}|polls|polls\/counts|polls\/[A-Za-z0-9_-]{1,64}|polls\/[A-Za-z0-9_-]{1,64}\/(?:comments|segments)|cards|note-images\/[a-z0-9]{8,32}\.(?:jpg|png|webp|gif)|avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/;
+  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|notes\/refs\/[a-z_]{1,20}\/[^/]{1,200}|writers\/[a-z0-9]{1,20}|writers\/@[a-z0-9_]{3,20}|polls|polls\/counts|polls\/[A-Za-z0-9_-]{1,64}|polls\/[A-Za-z0-9_-]{1,64}\/(?:comments|segments)|cards|collection-shares\/[a-z0-9]{8,32}|note-images\/[a-z0-9]{8,32}\.(?:jpg|png|webp|gif)|avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/;
 
 /** WebReader の中身 (クラスの外に出してあるのはテストから呼ぶため)。 */
 export async function webRead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
