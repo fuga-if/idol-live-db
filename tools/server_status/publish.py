@@ -200,7 +200,9 @@ def rate(s):
 
 def ms(micros):
     """集計の時間はマイクロ秒で届く。"""
-    return "—" if micros is None else "%s ms" % count(round(micros / 1000.0))
+    if micros is None:
+        return "—"
+    return "1 ms 未満" if micros < 1000 else "%s ms" % count(round(micros / 1000.0))
 
 
 def change(before, after):

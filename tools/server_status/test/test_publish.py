@@ -53,6 +53,9 @@ class TestSummarize(unittest.TestCase):
     def test_tiny_rate_is_not_zero(self):
         self.assertEqual(P.rate({"requests": 1000000, "errors": 1}), "0.01% 未満")
 
+    def test_fast_response_is_not_zero(self):
+        self.assertEqual((P.ms(464), P.ms(46136)), ("1 ms 未満", "46 ms"))
+
     def test_change(self):
         self.assertEqual([P.change(9, 896), P.change(100, 75), P.change(100, 1200)], ["", " (-25%)", " (12 倍)"])
 
