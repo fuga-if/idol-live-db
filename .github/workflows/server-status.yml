@@ -5,9 +5,7 @@ name: Server status
 # Cloudflare の権限が無い協力者も見られるようにするため。コミットは作らない。
 # 実行ログも公開なので、API の応答・アカウント ID・ほかの Worker の名前は出さない。
 on:
-  schedule:
-    # 1 時間に 2 回。このリポジトリの定期実行は数時間遅れることがあり、飛んでも片方が残るようにする
-    - cron: "7,37 * * * *"
+  # 毎時の起動は server-status-hourly.yml から来る (schedule は数時間遅れるため)
   push:
     branches: [develop]
     paths:

@@ -137,7 +137,7 @@ function compare(w, at) {
   return d?.[2] ? { at, len: d[1] * 1000, after: stat(d[2]), before: stat(d[3]) } : null;
 }
 function state(w) {
-  if (Date.now() - NOW > 6 * H) return ["stale", "更新停止"];
+  if (Date.now() - NOW > 3 * H) return ["stale", "更新停止"];
   const last = data.workers[w].d1.filter((x) => Date.parse(x[0]) >= NOW - H), x = { n: 0, e: 0, ms: 0 };
   for (const [, n, e, p50] of last) { x.n += n; x.e += e; x.ms += (p50 ?? 0) * n; }
   x.ms = x.n ? x.ms / x.n : 0;
