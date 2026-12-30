@@ -20,6 +20,11 @@ struct PollCandidate: Identifiable {
     var subtitle: String?
     /// 候補のブランド (ブランド別の切り口と色)。
     var brandId: String?
+    /// ブランド別に数えるブランド。ペアは 2 人の分 (どこに数えるかはコアが決める)。
+    var countedBrandIds: [String] {
+        if case let .pair(a, b) = face { return [a.brandId, b.brandId] }
+        return brandId.map { [$0] } ?? []
+    }
     let face: Face
     var destination: DetailDestination?
 

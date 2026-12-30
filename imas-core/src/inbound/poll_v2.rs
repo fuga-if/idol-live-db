@@ -162,6 +162,12 @@ pub fn poll_brand_breakdown(entries: Vec<PollBrandEntryInput>, brand_order: Vec<
     poll_v2::poll_brand_breakdown(&entries, &brand_order)
 }
 
+/// ブランド別タブの頭の断り書き (またぐペアがあるときだけ)。
+#[uniffi::export]
+pub fn poll_brand_overlap_note(entries: Vec<PollBrandEntryInput>) -> Option<String> {
+    poll_v2::poll_brand_overlap_note(&entries)
+}
+
 #[uniffi::export]
 pub fn unit_emblem_style(size_pt: f64) -> UnitEmblemStyle {
     poll_v2::unit_emblem_style(size_pt)

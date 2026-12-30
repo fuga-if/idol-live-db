@@ -187,6 +187,7 @@ iTunes Store で買う	iTunes Store에서 구매	曲の日付
 {name}で{first}	{name} {first}	披露の間隔
 {name}のP名刺.{ext}	{name}의 P 명함.{ext}	P履歴書・活動報告・P名刺
 {name}の{subtitle}	{name} {subtitle}	みんなの投票
+{name}が入る{subtitle}	{name} 포함 {subtitle}	みんなの投票
 {name}のお題	{name} 주제	みんなの投票
 {name}の受付が {date}{time} まで	{name} 접수 {date}{time}까지	いまのできごと・ブログ・記事
 {name}の同期に失敗: {reason}	{name} 동기화 실패: {reason}	同期・バックアップ・お知らせ・AI
@@ -438,6 +439,7 @@ iTunes Store で買う	iTunes Store에서 구매	曲の日付
 みんなの投票 ・ {name}	모두의 투표 · {name}	みんなの投票
 みんなの投票 ・ ブランド別	모두의 투표 · 브랜드별	みんなの投票
 みんなの投票 ・ ブランド別 1位	모두의 투표 · 브랜드별 1위	みんなの投票
+ブランドをまたぐペアは両方に入ります	브랜드가 다른 페어는 양쪽에 포함	みんなの投票
 もう1回やってみる？	한 번 더 해 볼까요?	クイズの結果の一言
 もうすぐライブ！	곧 라이브!	同期・バックアップ・お知らせ・AI
 よく歌われている	자주 불러요	セトリの機械予測

@@ -185,6 +185,7 @@ iTunes Store で買う	Buy on iTunes Store
 {name}で{first}	{first} by {name}	
 {name}のP名刺.{ext}	{name} Producer card.{ext}	
 {name}の{subtitle}	{name} · {subtitle}	
+{name}が入る{subtitle}	With {name} · {subtitle}	
 {name}のお題	Topics for {name}	
 {name}の受付が {date}{time} まで	{name}: apply by {date}{time}	
 {name}の同期に失敗: {reason}	Couldn't sync {name}: {reason}	
@@ -430,6 +431,7 @@ iTunes Store で買う	Buy on iTunes Store
 みんなの投票 ・ {name}	Community polls · {name}	
 みんなの投票 ・ ブランド別	Community polls · By brand	
 みんなの投票 ・ ブランド別 1位	Community polls · No. 1 by brand	
+ブランドをまたぐペアは両方に入ります	Cross-brand pairs count for both	
 もう1回やってみる？	Try again?	クイズの結果の一言
 もうすぐライブ！	Concert coming up	
 よく歌われている	Performed often	
