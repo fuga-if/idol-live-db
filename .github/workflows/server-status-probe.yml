@@ -1,6 +1,6 @@
 name: Server status probe (temporary)
 
-# Grafana の共有画面から本物の集計を読めるかを 1 回だけ確かめる。済んだら、このファイルと probe*.py を消す。
+# できあがった画面の定義で、本物の集計を読めるかを 1 回だけ確かめる。済んだら、このファイルと probe*.py を消す。
 on:
   push:
     branches: [develop]

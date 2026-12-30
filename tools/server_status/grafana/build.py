@@ -3,9 +3,11 @@
 
 Infinity データソースから、publish.py と同じ Cloudflare の集計を直接読む。
 
-- 公開用の共有画面で動くように、変数・フロントエンドで動く解析・ほかのパネルの結果の
-  使い回しを使わない。期間は Infinity のマクロ (${__timeFrom} など) で渡す。
+- 期間は Infinity のマクロ (${__timeFrom} など) で渡す。
 - トークンはデータソースに、アカウント ID は読み込むときに入れる。この JSON には入らない。
+- 外に共有する画面 (Share externally) には使わない。共有画面は変数を使えず、変数をやめて
+  直接書くと、送った問い合わせごとアカウント ID が見る人に返る
+  (2026-12-30、Grafana 13.4.1 と Infinity 4.1.9 で確認)。外に見せるのは page/ のページ。
 
     python3 tools/server_status/grafana/build.py            # dashboard.json を書き直す
 """
@@ -31,14 +33,15 @@ def select(alias, worker, fields, extra=""):
 
 
 def target(selections, root, columns):
-    query = '{ viewer { accounts(filter: {accountTag: "${VAR_CF_ACCOUNT}"}) { %s } } }' % " ".join(selections)
+    query = '{ viewer { accounts(filter: {accountTag: "${cf_account}"}) { %s } } }' % " ".join(selections)
     return {
         "refId": "A", "datasource": DS, "type": "graphql", "source": "url", "parser": "backend", "format": "table",
         "url": "https://api.cloudflare.com/client/v4/graphql",
         "url_options": {"method": "POST", "body_type": "graphql", "body_graphql_query": query,
                         "body_graphql_variables": "", "body_content_type": "application/json", "data": ""},
         # 読めなかったときに 0 件と見せない。
-        "root_selector": '$exists(%s) ? %s : $error("Cloudflare の集計を読めない")' % (A, root), "filters": [], "global_query_id": "",
+        "root_selector": '$exists(%s) ? %s : $error("Cloudflare の集計を読めない")' % (A, root),
+        "filters": [], "global_query_id": "",
         "columns": [{"selector": s, "text": text, "type": kind} for s, text, kind in columns],
     }
 
@@ -113,10 +116,10 @@ def chart(ident, title, description, grid, tgt, custom, defaults, overrides):
                  dict({"custom": dict(base, **custom), "min": 0}, **defaults), overrides, transformations=order(*names))
 
 
-# 区切りごとの行。5xx の行は同じ時刻のものを引き当てる。
+# 区切りごとの行。集計は時刻の順では届かないので並べる。5xx の行は同じ時刻のものを引き当てる。
 COUNTS = ("$b := %s.b{dimensions.t: sum.requests - sum.errors}; %s.a.($t := dimensions.t; $x := $lookup($b, $t); "
           "$e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, "
-          "\"rate\": sum.requests >= 10 ? $e / sum.requests : 0})" % (A, A))
+          "\"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)" % (A, A))
 
 
 def server_row(first, y, worker, label):
@@ -136,7 +139,7 @@ def server_row(first, y, worker, label):
         chart(first + 3, "応答時間", "リクエストが届いてから返し終わるまで。95% は、100 回のうち 95 回がこれより速いという値。",
               (16, y + 1, 8, 7),
               series(worker, "quantiles { requestDurationP50 requestDurationP95 }", False,
-                     "%s.a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}" % A,
+                     "%s.a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}^(t)" % A,
                      [("p50", "中央", "number"), ("p95", "95%", "number")]),
               {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "spanNulls": True}, {"unit": "µs"},
               [override("中央", color=color("blue")), override("95%", color=color("orange"))]),
@@ -170,7 +173,7 @@ def build():
         panels += server_row(10 * (i + 1), 12 + 8 * i, worker, label)
     return {
         "__inputs": [
-            {"name": "DS_CLOUDFLARE", "label": "Cloudflare", "description": "Cloudflare を読む Infinity データソース",
+            {"name": "DS_CLOUDFLARE", "label": "Cloudflare", "description": "トークンを入れたデータソースを選ぶ",
              "type": "datasource", "pluginId": DS["type"], "pluginName": "Infinity"},
             {"name": "VAR_CF_ACCOUNT", "label": "Cloudflare のアカウント ID", "description": "32 文字の英数字",
              "type": "constant", "value": ""}],
@@ -181,7 +184,11 @@ def build():
         "editable": True, "graphTooltip": 1, "timezone": "Asia/Tokyo", "refresh": "5m",
         "time": {"from": "now-24h", "to": "now"},
         "timepicker": {"refresh_intervals": ["5m", "15m", "1h"]},
-        "templating": {"list": []}, "annotations": {"list": []}, "links": [], "panels": panels}
+        "templating": {"list": [
+            # 読み込みの画面で入れた値が置き換わるのは、問い合わせの中ではなく変数の中だけ。
+            {"name": "cf_account", "type": "constant", "label": "Cloudflare のアカウント ID", "hide": 2, "skipUrlSync": True,
+             "query": "${VAR_CF_ACCOUNT}", "current": {"value": "${VAR_CF_ACCOUNT}", "text": "${VAR_CF_ACCOUNT}", "selected": False},
+             "options": [{"value": "${VAR_CF_ACCOUNT}", "text": "${VAR_CF_ACCOUNT}", "selected": False}]}]}, "annotations": {"list": []}, "links": [], "panels": panels}
 
 
 def text():

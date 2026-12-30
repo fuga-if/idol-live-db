@@ -3,7 +3,7 @@
     {
       "name": "DS_CLOUDFLARE",
       "label": "Cloudflare",
-      "description": "Cloudflare を読む Infinity データソース",
+      "description": "トークンを入れたデータソースを選ぶ",
       "type": "datasource",
       "pluginId": "yesoreyeram-infinity-datasource",
       "pluginName": "Infinity"
@@ -51,7 +51,28 @@
     ]
   },
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "cf_account",
+        "type": "constant",
+        "label": "Cloudflare のアカウント ID",
+        "hide": 2,
+        "skipUrlSync": true,
+        "query": "${VAR_CF_ACCOUNT}",
+        "current": {
+          "value": "${VAR_CF_ACCOUNT}",
+          "text": "${VAR_CF_ACCOUNT}",
+          "selected": false
+        },
+        "options": [
+          {
+            "value": "${VAR_CF_ACCOUNT}",
+            "text": "${VAR_CF_ACCOUNT}",
+            "selected": false
+          }
+        ]
+      }
+    ]
   },
   "annotations": {
     "list": []
@@ -88,7 +109,7 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } api_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } web_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } data_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } api_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } web_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } data_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
@@ -307,7 +328,7 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } api_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } web_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } data_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } api_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } web_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } data_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
@@ -528,7 +549,7 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
@@ -638,12 +659,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})) : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -775,12 +796,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})) : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -891,12 +912,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95} : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}^(t) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -1040,12 +1061,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})) : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -1177,12 +1198,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})) : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -1293,12 +1314,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95} : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}^(t) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -1442,12 +1463,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})) : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -1579,12 +1600,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})) : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
@@ -1695,12 +1716,12 @@
           "url_options": {
             "method": "POST",
             "body_type": "graphql",
-            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${VAR_CF_ACCOUNT}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
             "body_graphql_variables": "",
             "body_content_type": "application/json",
             "data": ""
           },
-          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95} : $error(\"Cloudflare の集計を読めない\")",
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}^(t) : $error(\"Cloudflare の集計を読めない\")",
           "filters": [],
           "global_query_id": "",
           "columns": [
