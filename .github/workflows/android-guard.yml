@@ -32,7 +32,7 @@ on:
 permissions:
   contents: read
 
-# 共有コアを 1 回だけ作り、debug と release のビルドを並べて走らせる。
+# 共有コアを 1 回だけ作り、debug・release・lint を並べて走らせる。
 jobs:
   core:
     runs-on: ubuntu-latest
@@ -126,7 +126,10 @@ jobs:
           # release だけが R8 (minify) と lintVital を通る。keep 漏れで落ちるのは release だけで、
           # debug のビルドでは捕まらない。署名の鍵は CI に無いので、未署名の APK まで作る。
           - variant: release
-            tasks: assembleRelease
+            tasks: assembleRelease -x lintVitalRelease
+          # lintVital は release のビルドの半分近く (4 分ほど) を占めるので、別のジョブで並べて走らせる。
+          - variant: lint
+            tasks: lintVitalRelease
     name: build (${{ matrix.variant }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -170,7 +173,7 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: ${{ runner.os }}-robolectric-${{ steps.robolectric.outputs.key }}
 
-      - name: Build (debug はユニットテストも)
+      - name: Gradle (${{ matrix.tasks }})
         working-directory: ImasLiveDB-Android
         run: ./gradlew --no-daemon ${{ matrix.tasks }}
 
