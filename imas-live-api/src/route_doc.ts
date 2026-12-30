@@ -18,6 +18,8 @@ export interface ResponseDoc {
   description: string;
   /** JSON の本文。無ければ本文の形は書かない (照らさない)。 */
   schema?: Schema;
+  /** JSON でない本文の種類 (画像・HTML など)。 */
+  contentType?: string;
 }
 
 export interface RouteDoc {
@@ -25,10 +27,18 @@ export interface RouteDoc {
   description?: string;
   /** spec の tags。画面や機能のまとまり。 */
   tags: readonly string[];
+  /** ログインの要否。前段 (steps.ts の authUser・optionalUser) で確かめるルートには書かない。 */
+  auth?: "required" | "optional";
+  /** パスの値の補足。書かなければ、ただの文字列として spec に出る。 */
+  params?: Readonly<Record<string, { description?: string; schema?: Schema }>>;
+  /** ヘッダ。前段 (steps.ts の deviceWrite) で確かめるものは書かない。 */
+  headers?: Readonly<Record<string, { description: string; required?: boolean }>>;
   /** クエリの値。値はどれも文字列で届くので、schema は文字列の形を書く。 */
   query?: Readonly<Record<string, { description: string; schema: Schema; required?: boolean }>>;
   /** JSON の本文。 */
   body?: Schema;
+  /** JSON でない本文の種類 (画像のアップロード)。 */
+  bodyContentTypes?: readonly string[];
   responses: Readonly<Record<number, ResponseDoc>>;
 }
 
