@@ -18,6 +18,8 @@ Off Vocal・Instrumental・GAME VERSION・ソロ Ver.・リミックス・Live �
 無いので、もう 1 つの目として、ファンが保守している曲一覧 (アイドルマスター楽曲メモの
 「アイドルマスター オリジナル曲一覧」) の曲名とも突き合わせる (--no-list で切る)。
 一覧は候補を見つけるためだけに使い、登録する値は公式・Apple Music で確かめる。
+一覧が読めない日は警告だけ出し、Apple Music で見つけた曲はそのまま出す。アクセスを拒まれた
+とき (401 / 403) は再試行も回避もしない。Apple Music も読めず何も調べられなかった日は失敗にする。
 ゼノグラシア・ラジオ曲・ドラマ・BGM (歌唱者なし)・〈… Ver.〉は対象外として除く。
 
 書き込みはしない (見つけた曲は data/songs/ に JSON を書いて足す)。
@@ -33,6 +35,7 @@ import argparse
 import datetime as dt
 import html
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -108,16 +111,40 @@ def list_candidates(rows: list, known_titles: set) -> list:
     return out
 
 
+class SongListUnavailable(Exception):
+    """曲一覧を読めなかった (理由つき)。Apple Music の候補は捨てずに続ける。"""
+
+
 def fetch_song_list() -> list:
+    reason = ""
     for i in range(3):
         try:
             req = itunes.urllib.request.Request(SONG_LIST_URL, headers={"User-Agent": UA})
             with itunes.urlopen(req, timeout=60) as res:
-                return parse_song_list(res.read().decode("utf-8", "replace"))
-        except Exception as e:  # noqa: BLE001
+                rows = parse_song_list(res.read().decode("utf-8", "replace"))
+            if rows:
+                return rows
+            # 200 でも一覧でないページ (確認画面など) や作りの変更を「漏れなし」と取り違えない
+            raise SongListUnavailable("ページに曲の行が無い")
+        except itunes.urllib.error.HTTPError as e:
+            if e.code in (401, 403):  # 拒否は相手の意思なので、繰り返し取りに行かない
+                raise SongListUnavailable(f"アクセスを拒否された: {e}") from e
+            reason = str(e)
             print(f"  retry song list ({e})", file=sys.stderr)
             time.sleep(3 * (i + 1))
-    raise RuntimeError("曲一覧を読めなかった")
+        except SongListUnavailable:
+            raise
+        except Exception as e:  # noqa: BLE001
+            reason = str(e)
+            print(f"  retry song list ({e})", file=sys.stderr)
+            time.sleep(3 * (i + 1))
+    raise SongListUnavailable(reason)
+
+
+def warn(message: str) -> None:
+    """警告を stderr に出す (stdout は --json の出力)。Actions では実行の画面にも載る。"""
+    prefix = "::warning title=Missing songs::" if os.environ.get("GITHUB_ACTIONS") == "true" else "警告: "
+    print(prefix + message, file=sys.stderr)
 
 
 def main() -> int:
@@ -188,10 +215,20 @@ def main() -> int:
 
     rows = sorted(found.values(), key=lambda x: (x["release"], x["title"]))
     listed = []
+    list_read = False
     if not args.no_list:
+        try:
+            song_list = fetch_song_list()
+            list_read = True
+        except SongListUnavailable as e:
+            if not artists:
+                print(f"Apple Music も曲一覧も読めず、何も調べられなかった ({e})", file=sys.stderr)
+                return 1
+            warn(f"曲一覧を読めなかったので、今回は Apple Music の候補だけです ({e})")
+            song_list = []
         apple_titles = {norm(x["title"]) for x in rows}
         listed = [dict(r, source="song_list", source_url=SONG_LIST_URL)
-                  for r in list_candidates(fetch_song_list(), known_titles)
+                  for r in list_candidates(song_list, known_titles)
                   if norm(r["title"]) not in apple_titles]
     if args.json:
         print(json.dumps(rows + listed, ensure_ascii=False, indent=1))
@@ -199,7 +236,7 @@ def main() -> int:
         print(f"歌い手 {len(artists)} 組 / 配信日 {cutoff} 以降で未登録: {len(rows)} 曲")
         for x in rows:
             print(f"  {x['release']}  {x['title']}  — {x['artist'][:60]}  (id={x['track_id']})")
-        if not args.no_list:
+        if list_read:
             print(f"曲一覧にあって未登録 (配信なし or 上で拾えない): {len(listed)} 曲")
             for x in listed:
                 print(f"  {x['date']}  {x['title']}  — {x['singer']}  [{x['note']}]")
