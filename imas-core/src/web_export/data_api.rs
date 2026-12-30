@@ -311,7 +311,8 @@ mod tests {
         let sql = rendered();
         let db = DB.get_or_init(|| {
             let conn = Connection::open_in_memory().unwrap();
-            conn.execute_batch(sql).expect("出力した SQL がそのまま流せる");
+            // 末尾の NUL は、文ごとに残り全部を複製させないため (`web_export::restore` と同じ)。
+            conn.execute_batch(&format!("{sql}\0")).expect("出力した SQL がそのまま流せる");
             Mutex::new(conn)
         });
         // 他のテストが握ったまま落ちても、DB は読むだけなので中身は壊れていない。

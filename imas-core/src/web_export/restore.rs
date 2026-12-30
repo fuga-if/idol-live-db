@@ -38,7 +38,9 @@ pub fn restore(sql_path: &Path, work_db: &Path) -> Result<()> {
 fn load_dump(conn: &rusqlite::Connection, sql: &str) -> rusqlite::Result<()> {
     conn.pragma_update(None, "foreign_keys", false)?;
     // dump は BEGIN TRANSACTION / COMMIT を含むので execute_batch がそのまま使える。
-    conn.execute_batch(sql)
+    // 末尾に NUL を付けて渡す。NUL で終わらない SQL だと、sqlite3_prepare は 1 文ごとに
+    // 残り全部を複製する (16MB × 13 万文で、復元だけで 1 分を超える)。
+    conn.execute_batch(&format!("{sql}\0"))
 }
 
 /// dump の内容指紋。`shasum -a 256 db/master.sql` と同じ値。

@@ -79,7 +79,9 @@ fn fingerprint(sql: &str) -> u64 {
 pub(super) fn load_dump(conn: &rusqlite::Connection, sql: &str) -> rusqlite::Result<()> {
     conn.pragma_update(None, "foreign_keys", false)?;
     // dump は BEGIN TRANSACTION / COMMIT を含むので execute_batch がそのまま使える。
-    conn.execute_batch(sql)
+    // 末尾の NUL は、sqlite3_prepare が 1 文ごとに残り全部を複製するのを避けるため
+    // (`web_export::restore` と同じ)。
+    conn.execute_batch(&format!("{sql}\0"))
 }
 
 /// dump を一時ファイルに流し込み、できあがってから `db` へ rename する。
