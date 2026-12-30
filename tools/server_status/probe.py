@@ -78,5 +78,6 @@ def lag(minutes):
     print("件数が動かなくなった秒", sorted(round(x) for x in settle))
 
 
-shape()
-lag(int(sys.argv[1]))
+if __name__ == "__main__":
+    shape()
+    lag(int(sys.argv[1]))

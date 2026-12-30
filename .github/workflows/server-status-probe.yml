@@ -1,6 +1,6 @@
 name: Server status probe (temporary)
 
-# 直近の集計の遅れを 1 回だけ測る。測ったら、このファイルと probe.py を消す。
+# Grafana の共有画面から本物の集計を読めるかを 1 回だけ確かめる。済んだら、このファイルと probe*.py を消す。
 on:
   push:
     branches: [develop]
@@ -19,7 +19,19 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - name: Start Grafana
+        run: |
+          mkdir -p "$RUNNER_TEMP/g/plugins" "$RUNNER_TEMP/g/data" && cd "$RUNNER_TEMP/g"
+          curl -sfLo gf.tgz https://dl.grafana.com/grafana/release/13.4.1/grafana_13.4.1_50820429376_linux_amd64.tar.gz
+          curl -sfLo plug.zip 'https://grafana.com/api/plugins/yesoreyeram-infinity-datasource/versions/4.1.9/download?os=linux&arch=amd64'
+          echo "b5b19a018c5cd20bb94b6fdbe248a1572a04a51b060e9cf4ee16275ccc8f32ba  gf.tgz" | sha256sum -c
+          echo "b7d9e7219e26f655c9b03dc19c3d58bd2c4243c5b603956dab34c1c299c3cbe4  plug.zip" | sha256sum -c
+          tar xzf gf.tgz && unzip -q plug.zip -d plugins
+          cd grafana*/
+          GF_PATHS_DATA="$RUNNER_TEMP/g/data" GF_PATHS_LOGS="$RUNNER_TEMP/g/data" GF_PATHS_PLUGINS="$RUNNER_TEMP/g/plugins" \
+            GF_SERVER_HTTP_ADDR=127.0.0.1 GF_SERVER_HTTP_PORT=3300 GF_SECURITY_ADMIN_PASSWORD=admin GF_PLUGINS_PREINSTALL_DISABLED=true \
+            GF_ANALYTICS_REPORTING_ENABLED=false nohup ./bin/grafana server > "$RUNNER_TEMP/g/out" 2>&1 &
       - env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_OBSERVABILITY_TOKEN: ${{ secrets.CLOUDFLARE_OBSERVABILITY_TOKEN }}
-        run: python3 -u tools/server_status/probe.py 45
+        run: python3 -u tools/server_status/probe_grafana.py
