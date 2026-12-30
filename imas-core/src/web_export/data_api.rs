@@ -304,7 +304,7 @@ mod tests {
         SQL.get_or_init(|| render_sql(bundle_snapshot(), "2026-10-01", Some("testhash")).unwrap())
     }
 
-    /// [`rendered`] を流した DB。流すのにも十数秒かかるので、これも 1 つを共有する
+    /// [`rendered`] を流した DB。流すのにも時間がかかるので、これも 1 つを共有する
     /// (テストは読むだけ。`Connection` は `Sync` でないので `Mutex` に入れる)。
     fn load() -> (MutexGuard<'static, Connection>, &'static str) {
         static DB: OnceLock<Mutex<Connection>> = OnceLock::new();
