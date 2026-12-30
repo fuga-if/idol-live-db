@@ -35,7 +35,7 @@ WORKERS = (
 LABEL = "server-status"
 ISSUE_AUTHOR = "github-actions[bot]"
 TITLE = "サーバーの状態 (自動更新)"
-PAGE_URL = "https://fuga-if.github.io/idol-live-db/"
+PAGE_URL = "https://fuga-if.github.io/idol-live-db/status/"
 
 JST = dt.timezone(dt.timedelta(hours=9))
 UTC = dt.timezone.utc

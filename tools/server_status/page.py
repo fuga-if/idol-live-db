@@ -19,6 +19,20 @@ from concurrent.futures import ThreadPoolExecutor
 import publish as P
 
 PAGE = pathlib.Path(__file__).parent / "page"
+# リポジトリ名だけの URL はアプリの紹介に見えるので、ページは status/ に置く。
+# 先に案内した前の URL を開いた人は、選んでいた期間とサーバーのまま送る。
+SUBDIR = "status"
+MOVED = """<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>サーバーの状態 | アイドルライブDB</title>
+<script>location.replace("status/" + location.search)</script>
+<noscript><meta http-equiv="refresh" content="0; url=status/"></noscript>
+<a href="status/">サーバーの状態</a>
+</html>
+"""
 DAYS = dt.timedelta(days=1)
 # 画面の期間: (集計の区切り, 長さ)。24 時間と 7 日は、その前の同じ長さの合計も読む。
 RANGES = {
@@ -113,6 +127,12 @@ def build(read, now):
         return {"now": P.iso(now), "workers": dict(zip(names, pool.map(lambda name: collect(read, name, now), names)))}
 
 
+def write(out, data):
+    shutil.copytree(PAGE, out / SUBDIR, dirs_exist_ok=True)
+    (out / SUBDIR / "data.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    (out / "index.html").write_text(MOVED, encoding="utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=pathlib.Path, help="ページを書き出すフォルダ")
@@ -127,8 +147,7 @@ def main(argv=None):
         data["updated"] = P.iso(started)
     except P.ApiError as e:
         sys.exit("ページの数字を作れない: %s" % e)
-    shutil.copytree(PAGE, args.out, dirs_exist_ok=True)
-    (args.out / "data.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    write(args.out, data)
     print("書いた: " + ", ".join("%s デプロイ %d 件" % (w, len(d["deploys"])) for w, d in data["workers"].items()))
     return 0
 

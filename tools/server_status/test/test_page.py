@@ -2,6 +2,7 @@ import datetime as dt
 import pathlib
 import re
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
@@ -63,6 +64,15 @@ class PageTest(unittest.TestCase):
         self.assertEqual(set(data["workers"]), {"imas-live-api", "imas-data-api", "imas-live-web"})
         for w in data["workers"].values():
             self.assertEqual(set(w), {"d1", "d7", "d30", "totals", "deploys"})
+
+    def test_page_is_under_status_and_old_url_leads_there(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d)
+            page.write(out, {"now": "x"})
+            files = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+            self.assertEqual(files, ["index.html", "status/data.json", "status/index.html"])
+            self.assertTrue(P.PAGE_URL.endswith("/%s/" % page.SUBDIR))
+            self.assertIn('href="%s/"' % page.SUBDIR, (out / "index.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
