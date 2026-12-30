@@ -53,7 +53,7 @@ struct PrivacyPolicyView: View {
                 .heading("連絡先"),
                 .paragraph("プライバシーに関するお問い合わせ・データ削除依頼は下記 GitHub Issue からお願いします。\nhttps://github.com/fuga-if/imas-live-privacy/issues/new"),
 
-                .note("最終更新日: 2026年12月30日"),
+                .note("最終更新日: 2026年12月31日"),
             ])
         }
         .navigationTitle("プライバシーポリシー")
