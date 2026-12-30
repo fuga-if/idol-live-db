@@ -188,9 +188,10 @@ describe("エッジキャッシュ", () => {
     expect(withDevice.res.headers.get("X-Edge-Cache")).toBeNull();
     expect(withDevice.body.planted).toBeUndefined();
     // 端末ヘッダなしなら従来どおりエッジで賄う
-    const shared = await callJson("GET", path);
-    expect(shared.res.headers.get("X-Edge-Cache")).toBe("HIT");
-    expect(shared.body.planted).toBe(true);
+    // (目印は曲詳細の形ではないので、応答を説明に照らす callJson は使わない)
+    const shared = await call("GET", path);
+    expect(shared.headers.get("X-Edge-Cache")).toBe("HIT");
+    expect(await shared.json()).toEqual({ planted: true });
   });
 
   it("Cache-Control が public でない応答 (404) は載せない", async () => {

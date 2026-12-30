@@ -20,6 +20,7 @@
 // 材料の取り込みは p_desk.ts (5 分 cron の中で 30 分に 1 回)。歌詞の公開は song_lyrics の
 // first_published_at (索引あり) をその場で日ごとに束ねる。
 
+import { startupDocs } from "./startup_doc";
 import { jstDay } from "../p_desk";
 import { parseScopeIds } from "../validation";
 import type { AuthUser } from "../auth";
@@ -53,7 +54,7 @@ function parseIds(v: unknown): string[] {
 }
 
 export const deskRoutes: readonly Route[] = [
-  { method: "GET", path: "/desk", handler: (ctx) => handleDesk(ctx) },
+  { method: "GET", path: "/desk", handler: (ctx) => handleDesk(ctx), doc: startupDocs.desk },
 ];
 
 async function handleDesk(ctx: RouteContext): Promise<Response> {
@@ -226,7 +227,7 @@ async function loadReads(ctx: RouteContext, uid: string): Promise<DeskReads> {
 }
 
 export const deskReadsRoutes: readonly Route[] = [
-  { method: ["GET", "PUT"], path: "/me/desk-reads", handler: guarded(authUser)(handleDeskReads) },
+  { method: ["GET", "PUT"], path: "/me/desk-reads", handler: guarded(authUser)(handleDeskReads), docs: { GET: startupDocs.deskReads, PUT: startupDocs.addDeskReads } },
 ];
 
 async function handleDeskReads(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response> {

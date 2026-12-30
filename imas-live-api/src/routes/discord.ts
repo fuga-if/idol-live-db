@@ -15,6 +15,7 @@
 // 戻り先 (redirect_uri) はこの Worker 自身のオリジンから組むので、Discord / GitHub の
 // 管理画面には https://<この Worker>/discord/callback と /github/callback を登録しておく。
 
+import { accountDocs } from "./account_doc";
 import type { AuthUser } from "../auth";
 import {
   addGuildMember,
@@ -55,10 +56,10 @@ async function countKeptEdits(db: D1Database, userId: string): Promise<number> {
 }
 
 export const discordRoutes: readonly Route[] = [
-  { method: "POST", path: "/discord/link", handler: guarded(authUser)(startDiscordLink) },
-  { method: "GET", path: "/discord/callback", handler: (ctx) => discordCallback(ctx) },
-  { method: "POST", path: "/discord/interactions", handler: (ctx) => discordInteractions(ctx) },
-  { method: "GET", path: "/github/callback", handler: (ctx) => githubCallback(ctx) },
+  { method: "POST", path: "/discord/link", handler: guarded(authUser)(startDiscordLink), doc: accountDocs.discordLink },
+  { method: "GET", path: "/discord/callback", handler: (ctx) => discordCallback(ctx), doc: accountDocs.discordCallback },
+  { method: "POST", path: "/discord/interactions", handler: (ctx) => discordInteractions(ctx), doc: accountDocs.discordInteractions },
+  { method: "GET", path: "/github/callback", handler: (ctx) => githubCallback(ctx), doc: accountDocs.githubCallback },
 ];
 
 function guildUrl(ctx: RouteContext): string {

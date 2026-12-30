@@ -6,6 +6,7 @@
 // (imas-core の web_export/cards.rs が書く)。Web のお題のページ (docs/WEB-POLLS.md) が候補の名前を
 // 引くのに使う。誰が読んでも同じなので公開キャッシュに置く。公演の札のセトリは重いので落とす。
 
+import { communityDocs } from "./community_doc";
 import { loadCards } from "../note_render";
 import type { Route } from "../routing";
 import type { RouteContext } from "./context";
@@ -31,7 +32,7 @@ export function parseCardKeys(raw: string | null): { kind: string; id: string }[
   return out;
 }
 
-export const cardsRoutes: readonly Route[] = [{ method: "GET", path: "/cards", handler: (ctx) => getCards(ctx) }];
+export const cardsRoutes: readonly Route[] = [{ method: "GET", path: "/cards", handler: (ctx) => getCards(ctx), doc: communityDocs.cards }];
 
 async function getCards(ctx: RouteContext): Promise<Response | null> {
   const { env, url, json, error } = ctx;

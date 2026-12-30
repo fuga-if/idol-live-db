@@ -27,6 +27,7 @@
 //   GET|POST /me/note-drafts, PUT|DELETE /me/note-drafts/:id  下書き (本人だけ)
 //   PUT    /admin/notes/:id { status }                       伏せる・戻す (モデレーター)
 
+import { notesDocs } from "./notes_doc";
 import { getAuthUser, type AuthUser } from "../auth";
 import { checkNoteMarkdown } from "../article_markdown";
 import { embedCardKind, loadCards, renderNote, sungCount, type Card } from "../note_render";
@@ -271,25 +272,25 @@ async function notifyMods(ctx: RouteContext, text: string) {
 }
 
 export const notesRoutes: readonly Route[] = [
-  { method: "GET", path: "/notes", handler: (ctx) => getNotes(ctx) },
-  { method: "POST", path: "/notes", handler: (ctx) => postNote(ctx) },
-  { method: "GET", path: "/me/notes", handler: guarded(authUser)(getMyNotes) },
-  { method: "GET", path: "/me/note-bookmarks", handler: guarded(authUser)(getMyNoteBookmarks) },
-  { method: "GET", path: "/me/following-notes", handler: guarded(authUser)(getMyFollowingNotes) },
-  { method: "GET", path: "/notes/setlist-songs/:showId", handler: (ctx, p) => getSetlistSongs(ctx, p) },
-  { method: "GET", path: "/notes/song-cards", handler: (ctx) => getSongCards(ctx) },
-  { method: "GET", path: "/notes/refs/:kind{[a-z_]+}/:id", handler: (ctx, p) => getNotesByRef(ctx, p) },
-  { method: "ALL", path: "/writers/:handle{@[a-z0-9_]{3,20}}", handler: (ctx, p) => writerByHandle(ctx, { ...p, follow: "" }) },
-  { method: "ALL", path: "/writers/:handle{@[a-z0-9_]{3,20}}/follow", handler: (ctx, p) => writerByHandle(ctx, { ...p, follow: "1" }) },
-  { method: "ALL", path: "/writers/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => writerByPublicId(ctx, { ...p, follow: "" }) },
-  { method: "ALL", path: "/writers/:id{[a-z0-9]{1,20}}/follow", handler: (ctx, p) => writerByPublicId(ctx, { ...p, follow: "1" }) },
-  { method: "PUT", path: "/admin/notes/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => putNoteModeration(ctx, p) },
-  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => note(ctx, p) },
-  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/me", handler: (ctx, p) => note(ctx, { ...p, sub: "me" }) },
-  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => note(ctx, { ...p, sub: "like" }) },
-  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/bookmark", handler: (ctx, p) => note(ctx, { ...p, sub: "bookmark" }) },
-  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => note(ctx, { ...p, sub: "report" }) },
-  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/rendered", handler: (ctx, p) => note(ctx, { ...p, sub: "rendered" }) },
+  { method: "GET", path: "/notes", handler: (ctx) => getNotes(ctx), doc: notesDocs.list },
+  { method: "POST", path: "/notes", handler: (ctx) => postNote(ctx), doc: notesDocs.create },
+  { method: "GET", path: "/me/notes", handler: guarded(authUser)(getMyNotes), doc: notesDocs.mine },
+  { method: "GET", path: "/me/note-bookmarks", handler: guarded(authUser)(getMyNoteBookmarks), doc: notesDocs.bookmarks },
+  { method: "GET", path: "/me/following-notes", handler: guarded(authUser)(getMyFollowingNotes), doc: notesDocs.following },
+  { method: "GET", path: "/notes/setlist-songs/:showId", handler: (ctx, p) => getSetlistSongs(ctx, p), doc: notesDocs.setlistSongs },
+  { method: "GET", path: "/notes/song-cards", handler: (ctx) => getSongCards(ctx), doc: notesDocs.songCards },
+  { method: "GET", path: "/notes/refs/:kind{[a-z_]+}/:id", handler: (ctx, p) => getNotesByRef(ctx, p), doc: notesDocs.byRef },
+  { method: "ALL", path: "/writers/:handle{@[a-z0-9_]{3,20}}", handler: (ctx, p) => writerByHandle(ctx, { ...p, follow: "" }), docs: { GET: notesDocs.writer } },
+  { method: "ALL", path: "/writers/:handle{@[a-z0-9_]{3,20}}/follow", handler: (ctx, p) => writerByHandle(ctx, { ...p, follow: "1" }), docs: { PUT: notesDocs.follow, DELETE: notesDocs.unfollow } },
+  { method: "ALL", path: "/writers/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => writerByPublicId(ctx, { ...p, follow: "" }), docs: { GET: notesDocs.writer } },
+  { method: "ALL", path: "/writers/:id{[a-z0-9]{1,20}}/follow", handler: (ctx, p) => writerByPublicId(ctx, { ...p, follow: "1" }), docs: { PUT: notesDocs.follow, DELETE: notesDocs.unfollow } },
+  { method: "PUT", path: "/admin/notes/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => putNoteModeration(ctx, p), doc: notesDocs.moderate },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => note(ctx, p), docs: { GET: notesDocs.detail, PUT: notesDocs.update, DELETE: notesDocs.remove } },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/me", handler: (ctx, p) => note(ctx, { ...p, sub: "me" }), docs: { GET: notesDocs.myState } },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => note(ctx, { ...p, sub: "like" }), docs: { PUT: notesDocs.like, DELETE: notesDocs.unlike } },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/bookmark", handler: (ctx, p) => note(ctx, { ...p, sub: "bookmark" }), docs: { PUT: notesDocs.bookmark, DELETE: notesDocs.unbookmark } },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => note(ctx, { ...p, sub: "report" }), docs: { POST: notesDocs.report } },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/rendered", handler: (ctx, p) => note(ctx, { ...p, sub: "rendered" }), docs: { GET: notesDocs.rendered } },
 ];
 
 async function getNotes(ctx: RouteContext): Promise<Response | null> {
@@ -739,9 +740,9 @@ async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean
 }
 
 export const noteDraftsRoutes: readonly Route[] = [
-  { method: "GET", path: "/me/note-drafts", handler: guarded(authUser)(getMyNoteDrafts) },
-  { method: "ALL", path: "/me/note-drafts", handler: (ctx, p) => noteDraft(ctx, p) },
-  { method: "ALL", path: "/me/note-drafts/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => noteDraft(ctx, p) },
+  { method: "GET", path: "/me/note-drafts", handler: guarded(authUser)(getMyNoteDrafts), doc: notesDocs.drafts },
+  { method: "ALL", path: "/me/note-drafts", handler: (ctx, p) => noteDraft(ctx, p), docs: { POST: notesDocs.createDraft } },
+  { method: "ALL", path: "/me/note-drafts/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => noteDraft(ctx, p), docs: { GET: notesDocs.draft, PUT: notesDocs.updateDraft, DELETE: notesDocs.removeDraft } },
 ];
 
 async function getMyNoteDrafts(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {

@@ -57,6 +57,12 @@ function withoutDialect(schema: object): object {
 const json = (schema: v.GenericSchema) => ({ "application/json": { schema: resolver(schema) } });
 const binary = (type: string) => ({ [type]: { schema: { type: "string" as const, ...(type.startsWith("text/") ? {} : { format: "binary" }) } } });
 
+const SECURITY: Record<NonNullable<RouteDoc["auth"]>, Record<string, string[]>[]> = {
+  required: [{ session: [] }],
+  optional: [{}, { session: [] }],
+  operator: [{ session: [] }, { pushToken: [] }],
+};
+
 function describe({ route, doc }: Documented): Parameters<typeof describeRoute>[0] {
   const steps = stepDocs(route);
   const auth = doc.auth ?? steps.find((s): s is { auth: "required" | "optional" } => "auth" in s)?.auth;
@@ -93,8 +99,8 @@ function describe({ route, doc }: Documented): Parameters<typeof describeRoute>[
     ...(doc.description ? { description: doc.description } : {}),
     tags: [...doc.tags],
     ...(parameters.length ? { parameters } : {}),
-    ...(auth === "required" ? { security: [{ session: [] }] } : auth === "optional" ? { security: [{}, { session: [] }] } : {}),
-    ...(doc.body ? { requestBody: { required: true, content: json(doc.body) } } : {}),
+    ...(auth ? { security: SECURITY[auth] } : {}),
+    ...(doc.body ? { requestBody: { required: !doc.bodyOptional, content: json(doc.body) } } : {}),
     ...(doc.bodyContentTypes ? { requestBody: { required: true, content: Object.assign({}, ...doc.bodyContentTypes.map(binary)) } } : {}),
     responses: Object.fromEntries(
       Object.entries(doc.responses).map(([status, r]) => [
@@ -111,10 +117,20 @@ function describe({ route, doc }: Documented): Parameters<typeof describeRoute>[
 /** 説明のあるルートから OpenAPI 3.1 の spec を作る。 */
 export async function buildSpec(routes: readonly Route[] = routeTable) {
   const app = new Hono();
+  // OpenAPI は、値の名前だけが違うパス (/writers/{handle} と /writers/{id}) を同じものとみなし、並べて書けない。
+  // 正規表現で振り分けているルートは先の 1 つだけを出す。説明が違えば、書き落とさないように止める。
+  const seen = new Map<string, RouteDoc>();
   for (const d of documented(routes)) {
+    const shape = `${d.method} ${stripParamRegex(d.route.path).replace(/:\w+/g, "{}")}`;
+    const same = seen.get(shape);
+    if (same && same !== d.doc) throw new Error(`同じ形のパスに違う説明がある: ${d.method} ${d.route.path}`);
+    if (same) continue;
+    seen.set(shape, d.doc);
     app.on(d.method, stripParamRegex(d.route.path), describeRoute(describe(d)), (c) => c.body(null));
   }
   return generateSpecs(app, {
+    // 既定では、拡張子のあるパス (assetlinks.json) を静的ファイルとみなして落とす。
+    excludeStaticFile: false,
     documentation: {
       info: {
         title: "imas-live-api",
@@ -125,6 +141,7 @@ export async function buildSpec(routes: readonly Route[] = routeTable) {
       components: {
         securitySchemes: {
           session: { type: "http", scheme: "bearer", description: "自前のセッション JWT (POST /auth/login で得る)" },
+          pushToken: { type: "apiKey", in: "header", name: "X-Push-Token", description: "歌詞の運用者トークン" },
         },
       },
     },
