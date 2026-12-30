@@ -113,8 +113,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # ビルドとユニットテスト。`./gradlew test` は debug と release の両方のテストを走らせるので、
-  # それぞれのジョブで自分の側を走らせる。
+  # ビルドとユニットテスト。ユニットテストは debug にしか無い (`./gradlew test` が走らせるのは testDebugUnitTest だけ)。
   build:
     needs: core
     runs-on: ubuntu-latest
@@ -123,11 +122,11 @@ jobs:
       matrix:
         include:
           - variant: debug
-            tasks: assembleDebug testDebugUnitTest
+            tasks: assembleDebug test
           # release だけが R8 (minify) と lintVital を通る。keep 漏れで落ちるのは release だけで、
           # debug のビルドでは捕まらない。署名の鍵は CI に無いので、未署名の APK まで作る。
           - variant: release
-            tasks: assembleRelease testReleaseUnitTest
+            tasks: assembleRelease
     name: build (${{ matrix.variant }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -157,6 +156,7 @@ jobs:
       # 入らず、取りに行くのに失敗するとテストが classMethod FAILED でまとめて落ちる
       # (11/24 と 11/27 の develop がこれ)。版と SDK ごとに取っておく。
       - name: Robolectric cache key
+        if: matrix.variant == 'debug'
         id: robolectric
         run: |
           v=$(grep -m1 -E '^robolectric *=' ImasLiveDB-Android/gradle/libs.versions.toml | cut -d'"' -f2)
@@ -164,16 +164,17 @@ jobs:
           echo "key=${v}-sdk${sdk}" >> "$GITHUB_OUTPUT"
 
       - name: Cache Robolectric android-all
+        if: matrix.variant == 'debug'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.m2/repository/org/robolectric
           key: ${{ runner.os }}-robolectric-${{ steps.robolectric.outputs.key }}
 
-      - name: Build and unit tests
+      - name: Build (debug はユニットテストも)
         working-directory: ImasLiveDB-Android
         run: ./gradlew --no-daemon ${{ matrix.tasks }}
 
       # cache が効いているかの確認用。
       - name: Show Robolectric jars
-        if: always()
+        if: always() && matrix.variant == 'debug'
         run: ls -la ~/.m2/repository/org/robolectric/*/ 2>/dev/null || echo "no robolectric jars in ~/.m2"
