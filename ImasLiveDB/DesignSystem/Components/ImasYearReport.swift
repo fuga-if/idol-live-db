@@ -11,11 +11,15 @@ import SwiftUI
 // ImasYearCountUp          数え上がる大きな数
 // ImasYearStubRow          ① 参加した公演の半券の行 (同じライブの DAY はまとめた 1 行)
 // ImasYearStubRoll         ① 半券の行が下から流れてくる束 (入りきらなければその中だけスクロール)
-// ImasYearHeadline         題と、右に大きな数 (回収した曲・シェアのページ)
-// ImasYearSongGroups       ③ はじめて回収した曲を公演ごとに (同じ盤の曲はジャケット 1 枚にまとめる)
+// ImasYearHeadline         題と、右に大きな数 (回収した曲・初披露・シェアのページ)
+// ImasYearSongGroups       ② はじめて回収した曲を公演ごとに (同じ盤の曲はジャケット 1 枚にまとめる)
+// ImasYearNameGroups       ③ 初披露を見た曲を公演ごとに (曲名だけ)
+// ImasYearComebackRow      ④ 久しぶりに歌われた曲の 1 行 (何年ぶりか・前はいつか)
+// ImasYearVenueRow         ⑤ 行った会場の 1 行 (公演の数・見たライブ)
+// ImasYearPageScroll       ③〜⑤ の縦に送る入れ物 (読み始めたら知らせる)
 // ImasYearBoardRow         暗い板の上の名前と数の 1 行 (使った金額の費目)
-// ImasJapanTileMap         ② 都道府県の升の地図 (行った県が順に灯る)
-// ImasYearShareTile        ⑤ シェアする画像の 1 枚 (画像そのものは Views/Share/YearReportShareCard)
+// ImasJapanTileMap         ⑤ 都道府県の升の地図 (行った県が順に灯る)
+// ImasYearShareTile        ⑦ シェアする画像の 1 枚 (画像そのものは Views/Share/YearReportShareCard)
 // ImasYearLedgerSheet      「〈年〉 年のぜんぶ」の明るい紙 (+ ImasYearLedgerHeading / ImasYearLedgerRow)
 // =============================================================================
 
@@ -216,7 +220,7 @@ struct ImasYearHeadline: View {
     }
 }
 
-/// ③ 回収した曲を公演ごとに並べる。
+/// ② 回収した曲を公演ごとに並べる。
 ///
 /// 公演の頭 (ブランドの色の棒・日付・ライブ名・曲の数) の下に、同じ盤の曲はジャケット 1 枚と曲名を全部、
 /// 1 曲だけの盤は小さなジャケットと曲名を 2 列で。曲名は必ず出す (ジャケットだけでは何の曲か読めない)。
@@ -327,6 +331,149 @@ struct ImasYearSongGroups: View {
     }
 }
 
+/// 物語のページの縦に送る入れ物。指で送り始めたら `onTouch` を呼ぶ (読み始めたので、もう自動でめくらない)。
+struct ImasYearPageScroll<Content: View>: View {
+    var onTouch: () -> Void = {}
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ScrollView(.vertical) {
+            LazyVStack(alignment: .leading, spacing: 0) { content() }
+                .padding(.bottom, DS.Space.section)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicatorsFlash(onAppear: true)
+        .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in onTouch() })
+    }
+}
+
+/// ③ 曲名を公演ごとに並べる (初披露を見た曲)。公演の頭 (日付・ライブ名・曲の数) の下に、
+/// 曲名をブランドの色の印つきで流し込む。公演の間は細い線で区切る。
+struct ImasYearNameGroups: View {
+    struct Song: Identifiable {
+        let id: String
+        let title: String
+        let mark: Color
+    }
+
+    struct Group: Identifiable {
+        let id: String
+        let dateLabel: String
+        let title: String
+        /// 「11 曲」。
+        let countLabel: String
+        let songs: [Song]
+    }
+
+    let groups: [Group]
+    var onTouch: () -> Void = {}
+
+    var body: some View {
+        ImasYearPageScroll(onTouch: onTouch) {
+            ForEach(groups) { group in
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    heading(group)
+                    FlowLayout(spacing: 10, lineSpacing: 6) {
+                        ForEach(group.songs) { song in
+                            Text(song.title)
+                                .font(.imasSubhead.weight(.bold))
+                                .foregroundStyle(DS.boardInk)
+                                .padding(.leading, 8)
+                                .overlay(alignment: .leading) {
+                                    Rectangle().fill(song.mark).frame(width: 3).padding(.vertical, 2)
+                                }
+                        }
+                    }
+                }
+                .padding(.vertical, DS.Space.gapLoose)
+                .overlay(alignment: .bottom) { ImasYearBoardLine() }
+            }
+        }
+    }
+
+    private func heading(_ group: Group) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+            Text(group.dateLabel).font(.imasDisplay(14)).monospacedDigit().foregroundStyle(DS.boardInk).fixedSize()
+            Text(group.title).font(.imasFootnote.weight(.heavy)).foregroundStyle(DS.boardInk).lineLimit(2)
+            Spacer(minLength: DS.Space.gap)
+            Text(group.countLabel).font(.imasCaption.weight(.bold)).foregroundStyle(DS.boardDim).fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// 暗い板の上の細い線。
+private struct ImasYearBoardLine: View {
+    var body: some View { Rectangle().fill(DS.boardLine).frame(height: 1) }
+}
+
+/// ④ 久しぶりに歌われた曲の 1 行。左に曲名と歌われた公演、右に何年ぶりかと前の年月。
+struct ImasYearComebackRow: View {
+    let title: String
+    let showLabel: String
+    /// 「16 年 1 か月ぶり」。
+    let sinceLabel: String
+    /// 「前は 2010 年 7 月」。
+    let previousLabel: String
+    let bar: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapLoose) {
+                Text(title).font(.imasCallout.weight(.bold)).foregroundStyle(DS.boardInk).lineLimit(2)
+                Spacer(minLength: 0)
+                Text(sinceLabel).font(.imasHeading(19, weight: .heavy)).foregroundStyle(DS.boardInk)
+                    .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapLoose) {
+                Text(showLabel).lineLimit(1)
+                Spacer(minLength: 0)
+                Text(previousLabel).lineLimit(1).layoutPriority(1)
+            }
+            .font(.imasCaption.weight(.semibold))
+            .foregroundStyle(DS.boardDim)
+        }
+        .padding(.leading, 14)
+        .overlay(alignment: .leading) { Rectangle().fill(bar).frame(width: 4) }
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) { ImasYearBoardLine() }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// ⑤ 行った会場の 1 行。左に都道府県、会場の名前の下に見たライブ、右に公演の数。
+struct ImasYearVenueRow: View {
+    /// 「神奈川」。都道府県の分からない会場は空けておく。
+    let prefecture: String?
+    let name: String
+    let showsLabel: String
+    /// 「6 公演」。
+    let countLabel: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+            Text(prefecture ?? "")
+                .font(.imasCaption.weight(.bold))
+                .foregroundStyle(DS.boardDim)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 46, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+                    Text(name).font(.imasFootnote.weight(.bold)).foregroundStyle(DS.boardInk).lineLimit(2)
+                    Spacer(minLength: 0)
+                    Text(countLabel).font(.imasFootnote.weight(.heavy)).foregroundStyle(DS.boardInk).fixedSize()
+                }
+                Text(showsLabel).font(.imasCaption2).foregroundStyle(DS.boardDim).lineLimit(1)
+            }
+        }
+        .padding(.vertical, 6)
+        .overlay(alignment: .bottom) { ImasYearBoardLine() }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// 暗い板の上の名前と数の 1 行 (使った金額の費目)。
 struct ImasYearBoardRow: View {
     let title: String
@@ -344,7 +491,7 @@ struct ImasYearBoardRow: View {
     }
 }
 
-/// ② 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。
+/// ⑤ 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。
 struct ImasJapanTileMap: View {
     /// 初めて行った順の JIS コード。
     let lit: [Int]
@@ -394,7 +541,7 @@ struct ImasJapanTileMap: View {
     }
 }
 
-/// ⑤ シェアする画像の 1 枚。実寸の画像 (`canvas` の大きさ) を幅に合わせて縮めて見せ、
+/// ⑦ シェアする画像の 1 枚。実寸の画像 (`canvas` の大きさ) を幅に合わせて縮めて見せ、
 /// 右下 (画像の地の暗い所) に選択の印。印を押すと選ぶ / 外す、画像を押すとその 1 枚を大きく開く (1 枚だけ保存・シェア)。
 struct ImasYearShareTile<Card: View>: View {
     let title: String

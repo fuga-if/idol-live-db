@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -55,7 +56,12 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasStoryProgress
 import com.fugaif.imaslivedb.ui.designsystem.ImasToolbarButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearAlbum
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearBoardRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearComebackRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearHeadline
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearName
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearNameGroup
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearNameGroups
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearPageScroll
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearSong
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearSongGroup
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearSongGroups
@@ -68,6 +74,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasYearShareTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearStubRoll
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearStubRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearTitle
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearVenueRow
 import com.fugaif.imaslivedb.ui.share.ShareCardActionPane
 import com.fugaif.imaslivedb.ui.share.ShareCardCanvas
 import com.fugaif.imaslivedb.ui.share.ShareCardCapture
@@ -97,6 +104,9 @@ private val BACK_ZONE = 120.dp
 private val HERO_WIDTH = 300.dp
 private val TILE_WIDTH = 112.dp
 
+/** 会場のページの地図の幅。 */
+private val MAP_WIDTH = 228.dp
+
 /**
  * 今年の P 活動報告。1 年の記録を 1 枚ずつめくって見せる物語 (全画面)。iOS `YearReportView` の移植。
  *
@@ -118,7 +128,7 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
     var index by remember { mutableStateOf(0) }
     var progress by remember { mutableFloatStateOf(0f) }
     var held by remember { mutableStateOf(false) }
-    // 公演の一覧をスクロールしている間・回収した曲を読み始めた後 (読んでいる間はページを進めない)。
+    // 公演の一覧をスクロールしている間・曲や会場の一覧を読み始めた後 (読んでいる間はページを進めない)。
     var scrolling by remember { mutableStateOf(false) }
     val paused = held || scrolling
     // シェアのページで選んだ画像 (コアの並び順で投稿する)。
@@ -332,12 +342,41 @@ private fun Page(
         YearReportPage.TRAVEL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             ImasYearTitle(r.travelTitle)
             val ink = ImasMeishiInk.screen(loaded.accentSeed, loaded.accentBrand)
-            ImasJapanTileMap(
-                lit = r.prefectures.map { it.code.toInt() },
-                accent = ink.nightAccent ?: DS.boardInk,
-                animate = true
+            ImasYearPageScroll(Modifier.weight(1f), onTouch = { onScrolling(true) }) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(vertical = DS.Space.gapLoose), contentAlignment = Alignment.Center) {
+                        ImasJapanTileMap(
+                            lit = r.prefectures.map { it.code.toInt() },
+                            accent = ink.nightAccent ?: DS.boardInk,
+                            animate = true,
+                            modifier = Modifier.widthIn(max = MAP_WIDTH)
+                        )
+                    }
+                }
+                items(r.venues) {
+                    ImasYearVenueRow(
+                        prefecture = it.prefectureLabel, name = it.name, showsLabel = it.showsLabel, countLabel = it.countLabel
+                    )
+                }
+            }
+        }
+        YearReportPage.DEBUTS -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            ImasYearHeadline(title = r.overview.debutTitle, value = r.debutCount.toInt(), unit = r.overview.songUnit)
+            ImasYearNameGroups(
+                groups = r.debutGroups.map { nameGroup(it, assets) },
+                modifier = Modifier.weight(1f), onTouch = { onScrolling(true) }
             )
-            r.travelNote?.let { ImasYearNote(it) }
+        }
+        YearReportPage.COMEBACKS -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            ImasYearHeadline(title = r.overview.comebackTitle)
+            ImasYearPageScroll(Modifier.weight(1f), onTouch = { onScrolling(true) }) {
+                items(r.comebacks, key = { it.songId }) {
+                    ImasYearComebackRow(
+                        title = it.title, showLabel = it.showLabel, sinceLabel = it.sinceLabel,
+                        previousLabel = it.previousLabel, bar = assets.brandColor(it.brandId)
+                    )
+                }
+            }
         }
         YearReportPage.COLLECTED -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             ImasYearHeadline(
@@ -370,6 +409,11 @@ private fun songGroup(group: YearReportCollectedGroup, assets: YearReportShareAs
     albums = group.jackets.map { jacket ->
         ImasYearAlbum(jacket.artworkUrl, jacket.songs.map { i -> group.songs[i.toInt()].let { ImasYearSong(it.title, it.note) } })
     }
+)
+
+private fun nameGroup(group: YearReportCollectedGroup, assets: YearReportShareAssets) = ImasYearNameGroup(
+    id = group.eventId, dateLabel = group.dateLabel, title = group.title, countLabel = group.countLabel,
+    songs = group.songs.map { ImasYearName(it.title, assets.brandColor(it.brandId)) }
 )
 
 // MARK: - シェア

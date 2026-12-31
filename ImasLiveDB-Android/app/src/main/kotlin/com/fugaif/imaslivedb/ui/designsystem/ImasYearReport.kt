@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -89,11 +90,15 @@ import kotlin.math.roundToInt
 // ImasYearCountUp          数え上がる大きな数
 // ImasYearStubRow          ① 参加した公演の半券の行 (同じライブの DAY はまとめた 1 行)
 // ImasYearStubRoll         ① 半券の行が下から流れてくる束 (入りきらなければその中だけスクロール)
-// ImasYearHeadline         題と、右に大きな数 (回収した曲・シェアのページ)
-// ImasYearSongGroups       ③ はじめて回収した曲を公演ごとに (同じ盤の曲はジャケット 1 枚にまとめる)
+// ImasYearHeadline         題と、右に大きな数 (回収した曲・初披露・シェアのページ)
+// ImasYearSongGroups       ② はじめて回収した曲を公演ごとに (同じ盤の曲はジャケット 1 枚にまとめる)
+// ImasYearNameGroups       ③ 初披露を見た曲を公演ごとに (曲名だけ)
+// ImasYearComebackRow      ④ 久しぶりに歌われた曲の 1 行 (何年ぶりか・前はいつか)
+// ImasYearVenueRow         ⑤ 行った会場の 1 行 (公演の数・見たライブ)
+// ImasYearPageScroll       ③〜⑤ の縦に送る入れ物 (読み始めたら知らせる)
 // ImasYearBoardRow         暗い板の上の名前と数の 1 行 (使った金額の費目)
-// ImasJapanTileMap         ② 都道府県の升の地図 (行った県が順に灯る)
-// ImasYearShareTile        ⑤ シェアする画像の 1 枚 (画像そのものは ui/share/YearReportShareCard)
+// ImasJapanTileMap         ⑤ 都道府県の升の地図 (行った県が順に灯る)
+// ImasYearShareTile        ⑦ シェアする画像の 1 枚 (画像そのものは ui/share/YearReportShareCard)
 // ImasYearLedgerSheet      「〈年〉 年のぜんぶ」の明るい紙 (+ ImasYearLedgerHeading / ImasYearLedgerRow)
 // ImasYearReportBoard      物語のページの地 (暗い板)
 // ImasYearImprint / ImasYearTitle / ImasYearNote  暗い板の上の刻印・題・添え書き
@@ -305,7 +310,7 @@ data class ImasYearSongGroup(
 )
 
 /**
- * ③ 回収した曲を公演ごとに並べる。
+ * ② 回収した曲を公演ごとに並べる。
  *
  * 公演の頭 (ブランドの色の棒・日付・ライブ名・曲の数) の下に、同じ盤の曲はジャケット 1 枚と曲名を全部、
  * 1 曲だけの盤は小さなジャケットと曲名を 2 列で。曲名は必ず出す (ジャケットだけでは何の曲か読めない)。
@@ -344,24 +349,31 @@ fun ImasYearSongGroups(
 @Composable
 private fun SongGroupHeading(group: ImasYearSongGroup) {
     val bar = group.bar
-    Row(
+    GroupHeadingText(
+        group.dateLabel, group.title, group.countLabel,
         Modifier
-            .fillMaxWidth()
             .drawBehind { drawRect(bar, size = Size(3.5.dp.toPx(), size.height)) }
             .padding(start = 10.dp)
-            .semantics(mergeDescendants = true) { heading() },
+    )
+}
+
+/** 公演の頭 (日付・ライブ名・曲の数)。 */
+@Composable
+private fun GroupHeadingText(dateLabel: String, title: String, countLabel: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)
     ) {
         Text(
-            group.dateLabel, style = ImasType.numeral(14.sp, FontWeight.SemiBold), color = DS.boardInk,
+            dateLabel, style = ImasType.numeral(14.sp, FontWeight.SemiBold), color = DS.boardInk,
             maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline()
         )
         Text(
-            group.title, style = ImasType.text(13.sp, FontWeight.ExtraBold), color = DS.boardInk,
+            title, style = ImasType.text(13.sp, FontWeight.ExtraBold), color = DS.boardInk,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).alignByBaseline()
         )
         Text(
-            group.countLabel, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardDim,
+            countLabel, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardDim,
             maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline()
         )
     }
@@ -410,6 +422,154 @@ private fun SingleSong(album: ImasYearAlbum, seed: String?, modifier: Modifier) 
     }
 }
 
+/** 物語のページの縦に送る入れ物。指で送り始めたら [onTouch] を呼ぶ (読み始めたので、もう自動でめくらない)。 */
+@Composable
+fun ImasYearPageScroll(modifier: Modifier = Modifier, onTouch: () -> Unit = {}, content: LazyListScope.() -> Unit) {
+    val state = rememberLazyListState()
+    LaunchedEffect(state.isScrollInProgress) { if (state.isScrollInProgress) onTouch() }
+    LazyColumn(
+        modifier.fillMaxWidth(), state = state, contentPadding = PaddingValues(bottom = DS.Space.section), content = content
+    )
+}
+
+/** [ImasYearNameGroups] の曲 1 つ。[mark] はブランドの色。 */
+data class ImasYearName(val title: String, val mark: Color)
+
+/** 公演 1 つ分の曲名。[countLabel] は「11 曲」。 */
+data class ImasYearNameGroup(
+    val id: String,
+    val dateLabel: String,
+    val title: String,
+    val countLabel: String,
+    val songs: List<ImasYearName>
+)
+
+/**
+ * ③ 曲名を公演ごとに並べる (初披露を見た曲)。公演の頭 (日付・ライブ名・曲の数) の下に、
+ * 曲名をブランドの色の印つきで流し込む。公演の間は細い線で区切る。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ImasYearNameGroups(groups: List<ImasYearNameGroup>, modifier: Modifier = Modifier, onTouch: () -> Unit = {}) {
+    ImasYearPageScroll(modifier, onTouch) {
+        items(groups, key = { it.id }) { group ->
+            Column(
+                Modifier.fillMaxWidth().boardLine(DS.boardLine).padding(vertical = DS.Space.gapLoose),
+                verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
+            ) {
+                GroupHeadingText(group.dateLabel, group.title, group.countLabel)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
+                ) {
+                    group.songs.forEach { song ->
+                        Text(
+                            song.title, style = ImasType.text(15.sp, FontWeight.Bold), color = DS.boardInk,
+                            modifier = Modifier
+                                .drawBehind {
+                                    val inset = 3.dp.toPx()
+                                    drawRect(song.mark, Offset(0f, inset), Size(3.dp.toPx(), size.height - inset * 2))
+                                }
+                                .padding(start = 8.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 行の下の細い線。 */
+private fun Modifier.boardLine(line: Color): Modifier = drawBehind {
+    drawLine(line, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
+}
+
+/** ④ 久しぶりに歌われた曲の 1 行。左に曲名と歌われた公演、右に何年ぶりかと前の年月。 */
+@Composable
+fun ImasYearComebackRow(
+    title: String,
+    showLabel: String,
+    /** 「16 年 1 か月ぶり」。 */
+    sinceLabel: String,
+    /** 「前は 2010 年 7 月」。 */
+    previousLabel: String,
+    bar: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .boardLine(DS.boardLine)
+            .padding(vertical = 14.dp)
+            .drawBehind { drawRect(bar, size = Size(4.dp.toPx(), size.height)) }
+            .padding(start = 14.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
+            Text(
+                title, style = ImasType.text(16.sp, FontWeight.Bold), color = DS.boardInk,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).alignByBaseline()
+            )
+            Text(
+                sinceLabel, style = ImasType.heading(19.sp, FontWeight.ExtraBold), color = DS.boardInk,
+                maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline()
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
+            Text(
+                showLabel, style = ImasType.text(12.sp, FontWeight.SemiBold), color = DS.boardDim,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).alignByBaseline()
+            )
+            Text(
+                previousLabel, style = ImasType.text(12.sp, FontWeight.SemiBold), color = DS.boardDim,
+                maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline()
+            )
+        }
+    }
+}
+
+/** ⑤ 行った会場の 1 行。左に都道府県、会場の名前の下に見たライブ、右に公演の数。 */
+@Composable
+fun ImasYearVenueRow(
+    /** 「神奈川」。都道府県の分からない会場は空けておく。 */
+    prefecture: String?,
+    name: String,
+    showsLabel: String,
+    /** 「6 公演」。 */
+    countLabel: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .boardLine(DS.boardLine)
+            .padding(vertical = DS.Space.gapTight + 2.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)
+    ) {
+        Text(
+            prefecture.orEmpty(), style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardDim,
+            maxLines = 1, modifier = Modifier.width(46.dp).alignByBaseline()
+        )
+        Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                Text(
+                    name, style = ImasType.text(13.sp, FontWeight.Bold), color = DS.boardInk,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).alignByBaseline()
+                )
+                Text(
+                    countLabel, style = ImasType.text(13.sp, FontWeight.ExtraBold), color = DS.boardInk,
+                    maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline()
+                )
+            }
+            Text(
+                showsLabel, style = ImasType.text(11.sp), color = DS.boardDim, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
 /** 暗い板の上の名前と数の 1 行 (使った金額の費目)。 */
 @Composable
 fun ImasYearBoardRow(title: String, trailing: String, modifier: Modifier = Modifier) {
@@ -426,7 +586,7 @@ fun ImasYearBoardRow(title: String, trailing: String, modifier: Modifier = Modif
     }
 }
 
-/** ② 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。 */
+/** ⑤ 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。 */
 object ImasJapanTileMap {
     /** JIS コード → (列, 行)。13 列 × 13 行の升に日本の形を寄せて置く。 */
     val tiles: Map<Int, Pair<Int, Int>> = mapOf(
@@ -442,7 +602,7 @@ object ImasJapanTileMap {
     )
 }
 
-/** ② 都道府県の升の地図。[lit] は初めて行った順の JIS コード。 */
+/** ⑤ 都道府県の升の地図。[lit] は初めて行った順の JIS コード。 */
 @Composable
 fun ImasJapanTileMap(lit: List<Int>, accent: Color, animate: Boolean, modifier: Modifier = Modifier) {
     val reduce = rememberReduceMotion()
