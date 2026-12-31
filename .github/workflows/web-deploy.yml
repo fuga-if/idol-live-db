@@ -108,10 +108,9 @@ jobs:
           path: db/community.sql
           retention-days: 7
 
-  build:
-    needs: community
-    # community が落ちても (D1 の不調・トークン切れ) デプロイは続ける。PR では community は skipped。
-    if: ${{ !cancelled() }}
+  # Rust のテストは、サイトのビルド (build) に何も渡さないので並べて走らせる。
+  # deploy は両方が通るまで動かない。
+  rust-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -120,16 +119,11 @@ jobs:
           persist-credentials: false
 
       - name: Install Rust
-        run: rustup toolchain install stable --profile minimal
+        id: rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          echo "version=$(rustc +stable -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
 
-      - name: Add wasm target
-        run: rustup target add wasm32-unknown-unknown
-
-      # `~/.cargo/registry` を丸ごとキャッシュすると展開済みの registry/src/ まで
-      # 入り容量・復元時間が膨らむので index/cache に絞る。restore-keys が無いと
-      # Cargo.lock が 1 バイト動いた瞬間に完全キャッシュミスして依存全体を
-      # コールドビルドし直すので、プレフィックス一致の復元先を足す
-      # (Simplifier 指摘 Eff-11)。
       - name: Cache cargo
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -137,31 +131,11 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git
-            ~/.cargo/bin
             imas-core/target
-            web/wasm/imas-fold-wasm/target
             web/wasm/imas-query-wasm/target
-          key: web-cargo-${{ runner.os }}-${{ hashFiles('imas-core/Cargo.lock', 'web/wasm/imas-fold-wasm/Cargo.lock', 'web/wasm/imas-query-wasm/Cargo.lock') }}
+          key: web-test-cargo-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('imas-core/Cargo.lock', 'web/wasm/imas-query-wasm/Cargo.lock') }}
           restore-keys: |
-            web-cargo-${{ runner.os }}-
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      # コールガイドの写し (tools/export_calls_dashboard.py) 用。runner の system python に
-      # 任せず、.python-version / uv.lock で版を固定する (依存は標準ライブラリだけ)。
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-        with:
-          enable-cache: true
-
-      # cargo export (npm run export) より前に上げる (Simplifier 指摘 Altitude-11)。
-      # 以降の cargo/wasm-pack 呼び出しは npm script 経由に統一する。
-      - name: npm ci
-        working-directory: web
-        run: npm ci
+            web-test-cargo-${{ runner.os }}-${{ steps.rust.outputs.version }}-
 
       # web-export の serde 構造体のテストは同梱 master.sqlite を読む
       # (imas-core の既存テスト流儀に合わせる。core-guard.yml と同じ手順)。
@@ -196,6 +170,61 @@ jobs:
         run: |
           git add -A -- web/src/lib/schema
           git diff --cached --exit-code -- web/src/lib/schema
+
+  build:
+    needs: community
+    # community が落ちても (D1 の不調・トークン切れ) デプロイは続ける。PR では community は skipped。
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        id: rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable wasm32-unknown-unknown
+          echo "version=$(rustc +stable -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      # `~/.cargo/registry` を丸ごとキャッシュすると展開済みの registry/src/ まで
+      # 入り容量・復元時間が膨らむので index/cache に絞る。restore-keys が無いと
+      # Cargo.lock が 1 バイト動いた瞬間に完全キャッシュミスして依存全体を
+      # コールドビルドし直すので、プレフィックス一致の復元先を足す
+      # (Simplifier 指摘 Eff-11)。鍵に rustc の版を入れる理由は core-guard.yml と同じ。
+      - name: Cache cargo
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git
+            imas-core/target
+            web/wasm/imas-fold-wasm/target
+            web/wasm/imas-query-wasm/target
+          key: web-build-cargo-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('imas-core/Cargo.lock', 'web/wasm/imas-fold-wasm/Cargo.lock', 'web/wasm/imas-query-wasm/Cargo.lock') }}
+          restore-keys: |
+            web-build-cargo-${{ runner.os }}-${{ steps.rust.outputs.version }}-
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # コールガイドの写し (tools/export_calls_dashboard.py) 用。runner の system python に
+      # 任せず、.python-version / uv.lock で版を固定する (依存は標準ライブラリだけ)。
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+
+      # cargo export (npm run export) より前に上げる (Simplifier 指摘 Altitude-11)。
+      # 以降の cargo/wasm-pack 呼び出しは npm script 経由に統一する。
+      - name: npm ci
+        working-directory: web
+        run: npm ci
 
       # コールガイドの進捗 (/calls/) はビルド時に写した JSON を焼く。閲覧時には Worker も
       # D1 も読まない (ランニングコスト 0)。写しは Worker の公開エンドポイントを 1 回 GET する
@@ -265,8 +294,9 @@ jobs:
   # (リポジトリ直下の secret はブランチを push できる人なら誰でもワークフローから読めるため)。
   # environment は main / develop に絞ってあるので、ここも PR では走らない。
   deploy:
-    needs: build
-    if: github.event_name != 'pull_request' && needs.build.result == 'success'
+    needs: [build, rust-tests]
+    # community が落ちた回も出すので、結果を名指しで見る (既定の success() は手前のジョブまで遡る)。
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.build.result == 'success' && needs.rust-tests.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: cloudflare
