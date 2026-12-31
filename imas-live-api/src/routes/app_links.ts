@@ -282,8 +282,9 @@ async function appLinkFallback(ctx: RouteContext, rawKind: string, rawId: string
           const evRes = await cloudKitLookup([eventId], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
           eventName = (evRes.records?.get(eventId)?.fields?.name?.value as string | undefined) ?? null;
         }
+        // 公演名が空ならイベント名だけ (`${eventName} ` と末尾に空白を残さない)。
         title = eventName && !showName.includes(eventName)
-          ? `${eventName} ${showName}`
+          ? (showName ? `${eventName} ${showName}` : eventName)
           : showName || null;
         subtitle = [date, venue].filter(Boolean).join(" ・ ") || null;
       }
