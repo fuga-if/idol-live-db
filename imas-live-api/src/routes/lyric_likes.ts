@@ -8,6 +8,7 @@
 //
 // ⚠️ 応答に歌詞本文を返さない (行 ID と人数だけ)。
 
+import { lyricsDocs } from "./lyrics_doc";
 import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { parseLines, parseLikeCounts, NO_STORE } from "./lyrics";
@@ -32,7 +33,7 @@ export function recountStatement(db: D1Database, songId: string, lineId: string)
 }
 
 export const lyricLikesRoutes: readonly Route[] = [
-  { method: ["PUT", "DELETE"], path: "/songs/:songId/lyric-likes/:lineId", handler: guarded(authUser)(handleLyricLikes) },
+  { method: ["PUT", "DELETE"], path: "/songs/:songId/lyric-likes/:lineId", handler: guarded(authUser)(handleLyricLikes), docs: { PUT: lyricsDocs.likeLine, DELETE: lyricsDocs.unlikeLine } },
 ];
 
 async function handleLyricLikes(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {

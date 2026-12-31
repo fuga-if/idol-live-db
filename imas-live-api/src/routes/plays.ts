@@ -7,6 +7,7 @@
 // 数の規則 (何秒で 1 回か・送る間隔・順位の出し方) は imas-core の play_counts.rs /
 // community_ranking.rs が正。ここは足すのと、素の数を返すだけ。
 
+import { communityDocs } from "./community_doc";
 import { checkRateLimit, commitIpRateLimit, type IpRateCheck } from "../rate_limit";
 import { validateOpaqueKey } from "../validation";
 import { guarded, type RawParams, type Route } from "../routing";
@@ -95,8 +96,8 @@ export async function fetchSongCounts(
 }
 
 export const playsRoutes: readonly Route[] = [
-  { method: "POST", path: "/plays/batch", handler: guarded(deviceWrite)(postPlaysBatch) },
-  { method: "GET", path: "/community/song-stats", handler: (ctx, p) => getSongStats(ctx, p) },
+  { method: "POST", path: "/plays/batch", handler: guarded(deviceWrite)(postPlaysBatch), doc: communityDocs.addPlays },
+  { method: "GET", path: "/community/song-stats", handler: (ctx, p) => getSongStats(ctx, p), doc: communityDocs.songStats },
 ];
 
 async function postPlaysBatch(ctx: RouteContext, { deviceId, ipQuota }: { deviceId: string; ipQuota: IpRateCheck }): Promise<Response | null> {

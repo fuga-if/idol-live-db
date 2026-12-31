@@ -24,6 +24,7 @@
 // 荒らしと転載の入口になるため)。読み方は Rust の imas-article が唯一の実体で、ここは wasm で
 // 確かめて決まった形にそろえるだけ (article_markdown.ts)。表示はアプリ (imas-core) と Web が同じ crate で読む。
 
+import { articlesDocs } from "./articles_doc";
 import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
@@ -270,17 +271,17 @@ async function saved(ctx: RouteContext, type: string, id: string, status: number
 }
 
 export const articlesRoutes: readonly Route[] = [
-  { method: "GET", path: "/articles", handler: (ctx) => getArticles(ctx) },
-  { method: "GET", path: "/articles/wanted", handler: (ctx) => getWantedArticles(ctx) },
-  { method: "PUT", path: "/admin/article-revisions/:rev{[0-9]+}", handler: (ctx, p) => putRevisionHidden(ctx, p) },
-  { method: "POST", path: "/admin/articles/seed", handler: (ctx) => postSeed(ctx) },
-  { method: "GET", path: "/me/article-drafts", handler: guarded(authUser)(getMyArticleDrafts) },
-  { method: "ALL", path: "/articles/:type/:id", handler: (ctx, p) => articleTarget(ctx, p) },
-  { method: "ALL", path: "/articles/:type/:id/history", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "history" }) },
-  { method: "ALL", path: "/articles/:type/:id/revert", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "revert" }) },
-  { method: "ALL", path: "/articles/:type/:id/draft", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "draft" }) },
-  { method: "ALL", path: "/articles/:type/:id/links", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "links" }) },
-  { method: "ALL", path: "/articles/:type/:id/revisions/:rev{[0-9]+}", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: `revisions/${p.rev}` }) },
+  { method: "GET", path: "/articles", handler: (ctx) => getArticles(ctx), doc: articlesDocs.list },
+  { method: "GET", path: "/articles/wanted", handler: (ctx) => getWantedArticles(ctx), doc: articlesDocs.wanted },
+  { method: "PUT", path: "/admin/article-revisions/:rev{[0-9]+}", handler: (ctx, p) => putRevisionHidden(ctx, p), doc: articlesDocs.hideRevision },
+  { method: "POST", path: "/admin/articles/seed", handler: (ctx) => postSeed(ctx), doc: articlesDocs.seed },
+  { method: "GET", path: "/me/article-drafts", handler: guarded(authUser)(getMyArticleDrafts), doc: articlesDocs.drafts },
+  { method: "ALL", path: "/articles/:type/:id", handler: (ctx, p) => articleTarget(ctx, p), docs: { GET: articlesDocs.get, PUT: articlesDocs.put } },
+  { method: "ALL", path: "/articles/:type/:id/history", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "history" }), docs: { GET: articlesDocs.history } },
+  { method: "ALL", path: "/articles/:type/:id/revert", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "revert" }), docs: { POST: articlesDocs.revert } },
+  { method: "ALL", path: "/articles/:type/:id/draft", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "draft" }), docs: { GET: articlesDocs.getDraft, PUT: articlesDocs.putDraft, DELETE: articlesDocs.deleteDraft } },
+  { method: "ALL", path: "/articles/:type/:id/links", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "links" }), docs: { GET: articlesDocs.links } },
+  { method: "ALL", path: "/articles/:type/:id/revisions/:rev{[0-9]+}", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: `revisions/${p.rev}` }), docs: { GET: articlesDocs.revision } },
 ];
 
 async function getArticles(ctx: RouteContext): Promise<Response | null> {

@@ -5,6 +5,7 @@
 //   GET  /admin/users/:id/edits — 対象ユーザーの編集の一覧 (revert.ts)
 // 歌詞の投入 (/admin/lyrics/*) は routes/lyrics.ts。
 
+import { editsDocs } from "./edits_doc";
 import type { AuthUser } from "../auth";
 import { handleGetAdminUserEdits, handlePostAdminRevertUser } from "../revert";
 import { checkIsAdmin } from "../users";
@@ -16,9 +17,9 @@ import { SUBMISSION_SOURCE } from "./lyric_submissions";
 
 /** /admin/ban・/admin/revert-user・/admin/users/:id/edits。 */
 export const adminRoutes: readonly Route[] = [
-  { method: "POST", path: "/admin/ban", handler: guarded(authUser)(postBan) },
-  { method: "POST", path: "/admin/revert-user", handler: (ctx) => postRevertUser(ctx) },
-  { method: "GET", path: "/admin/users/:userId/edits", handler: guarded(pathParam("userId", "user_id"))(getUserEdits) },
+  { method: "POST", path: "/admin/ban", handler: guarded(authUser)(postBan), doc: editsDocs.ban },
+  { method: "POST", path: "/admin/revert-user", handler: (ctx) => postRevertUser(ctx), doc: editsDocs.revertUser },
+  { method: "GET", path: "/admin/users/:userId/edits", handler: guarded(pathParam("userId", "user_id"))(getUserEdits), doc: editsDocs.userEdits },
 ];
 
 // ----------------------------------------------------------------
