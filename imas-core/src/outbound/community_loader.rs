@@ -24,7 +24,8 @@ pub fn load_community(sql_path: &str) -> Result<CommunitySnapshot, String> {
     let sql = std::fs::read_to_string(sql_path).map_err(|e| format!("{sql_path}: {e}"))?;
     // メモリ上の DB に流す (中間ファイルを残さない)。
     let conn = Connection::open_in_memory().map_err(|e| e.to_string())?;
-    conn.execute_batch(&sql).map_err(|e| format!("{sql_path} を読み込めない: {e}"))?;
+    // 末尾の NUL は、文ごとに残り全部を複製させないため (`web_export::restore` と同じ)。
+    conn.execute_batch(&format!("{sql}\0")).map_err(|e| format!("{sql_path} を読み込めない: {e}"))?;
     Ok(CommunitySnapshot::build(read_rows(&conn)?))
 }
 

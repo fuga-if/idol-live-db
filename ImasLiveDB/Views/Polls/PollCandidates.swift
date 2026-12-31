@@ -120,6 +120,54 @@ enum PollCandidateResolver {
         return c
     }
 
+    // MARK: 順位を伏せたお題の絵
+
+    /// 順位を伏せたお題の行に重ねる、選べる候補 3 つ。票の入った候補は見ない (順位の手がかりになるため)。
+    /// どの 3 つかはコア (`pollFaceIds`) がお題の id と候補の id だけで決めるので、開き直しても替わらない。
+    @MainActor
+    static func choiceFaces(for poll: Poll) async -> [PollCandidate] {
+        let target = poll.targetType
+        guard let faceTarget = target.choiceFaceTarget else { return [] }
+        let keys = await choicePool(for: poll)
+        let ids = pollFaceIds(pollId: poll.id, target: target.cardTarget, keys: keys)
+        let found = await resolve(ids: ids, target: faceTarget)
+        return ids.compactMap { found[$0] }
+    }
+
+    /// 選べる候補の id。指定候補ならその候補、ほかはマスタ (ブランド限定ならそのブランドだけ)。
+    @MainActor
+    private static func choicePool(for poll: Poll) async -> [String] {
+        if poll.scope == .manual { return poll.scopeEntityIds ?? [] }
+        let c = AppContainer.shared
+        let brandIds = poll.scope == .brand ? Set(poll.scopeBrandIds ?? []) : nil
+        // 一覧の行の数だけ引くことになるので、同じ範囲は 1 回だけ読む。
+        let kind = poll.targetType == .performance ? PollTargetType.song : poll.targetType == .pair ? .idol : poll.targetType
+        let cacheKey = "\(kind.rawValue):\(brandIds.map { $0.sorted().joined(separator: ",") } ?? "all")"
+        if let cached = choicePools[cacheKey] { return cached }
+        var ids: [String] = []
+        switch kind {
+        case .idol:
+            ids = ((try? await c.idolReading.idols(brandIds: brandIds ?? [])) ?? []).map(\.id)
+        case .unit:
+            ids = ((try? await c.unitReading.allUnits()) ?? [])
+                .filter { brandIds?.contains($0.brandId) ?? true }
+                .map(\.id)
+        case .song:
+            // カバーとリミックスは外す (Android と同じ口。両方で同じ 3 つになる)。
+            let all = ((try? await c.brandReading.brands()) ?? []).map(\.id)
+            for brandId in all where brandIds?.contains(brandId) ?? true {
+                ids += (try? await c.songReading.songIds(brandId: brandId, includeCovers: false, excludeRemixes: true)) ?? []
+            }
+        case .pair, .performance, .event, .show:
+            return []
+        }
+        // 読み込む前 (0 件) は覚えない。
+        if !ids.isEmpty { choicePools[cacheKey] = ids }
+        return ids
+    }
+
+    @MainActor private static var choicePools: [String: [String]] = [:]
+
     static func songCandidate(_ song: Song) -> PollCandidate {
         PollCandidate(id: song.id, title: song.title, subtitle: song.creditLine, brandId: song.brandId,
                       face: .song(song), destination: .song(song))
@@ -156,7 +204,35 @@ extension PollSubjectKind {
     }
 }
 
+private extension PollTargetType {
+    /// 順位を伏せたお題の絵に使う種類。ペアは人、披露は曲で見せる。ライブ・公演は顔が無いので出さない (記号のまま)。
+    var choiceFaceTarget: PollTargetType? {
+        switch self {
+        case .idol, .pair: return .idol
+        case .unit: return .unit
+        case .song, .performance: return .song
+        case .event, .show: return nil
+        }
+    }
+}
+
 // MARK: - 顔
+
+/// 順位を伏せたお題の行の絵: 選べる候補を 3 つ重ねる。
+struct PollChoiceFaces: View {
+    let candidates: [PollCandidate]
+
+    private var isSquare: Bool {
+        if case .song? = candidates.first?.face { return true }
+        return false
+    }
+
+    var body: some View {
+        ImasFaceStack(count: candidates.count, shape: isSquare ? .square : .round) { index, size in
+            PollCandidateFace(candidate: candidates[index], size: size)
+        }
+    }
+}
 
 /// 候補の顔 (行・表彰台・名札)。アイドルはいつも写真か判子、ペアは 2 人を重ね、ユニットは集合か縞、
 /// 曲・披露はジャケ、ライブ・公演は半券の日付の代わりに記号のタイル。

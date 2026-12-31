@@ -11,6 +11,7 @@
 //   PUT    /playlists/:id        中身を差し替える (作者だけ・playlist 枠)
 //   DELETE /playlists/:id        取り下げる (作者かモデレーター)
 
+import { communityDocs } from "./community_doc";
 import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
@@ -101,10 +102,10 @@ function purgeDetail(ctx: RouteContext, id: string) {
 }
 
 export const communityPlaylistsRoutes: readonly Route[] = [
-  { method: "GET", path: "/playlists", handler: (ctx) => getPlaylists(ctx) },
-  { method: "GET", path: "/me/playlists", handler: guarded(authUser)(getMyPlaylists) },
-  { method: "POST", path: "/playlists", handler: guarded(authUser)(postPlaylist) },
-  { method: "ALL", path: "/playlists/:id", handler: guarded(pathParam("id", "playlist_id"))(playlist) },
+  { method: "GET", path: "/playlists", handler: (ctx) => getPlaylists(ctx), doc: communityDocs.playlists },
+  { method: "GET", path: "/me/playlists", handler: guarded(authUser)(getMyPlaylists), doc: communityDocs.myPlaylists },
+  { method: "POST", path: "/playlists", handler: guarded(authUser)(postPlaylist), doc: communityDocs.createPlaylist },
+  { method: "ALL", path: "/playlists/:id", handler: guarded(pathParam("id", "playlist_id"))(playlist), docs: { GET: communityDocs.playlist, PUT: communityDocs.updatePlaylist, DELETE: communityDocs.removePlaylist } },
 ];
 
 async function getPlaylists(ctx: RouteContext): Promise<Response | null> {

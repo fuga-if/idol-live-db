@@ -910,12 +910,12 @@
       "note": "お題の一覧の並び",
       "zh-Hans": "按截止日期"
     },
-    "poll_sort.remaining": {
-      "en": "Days left",
-      "ja": "残り日数順",
-      "ko": "남은 일수순",
-      "note": "お題の一覧の並び",
-      "zh-Hans": "按剩余天数"
+    "poll_sort.hot": {
+      "en": "Trending",
+      "ja": "急上昇",
+      "ko": "급상승",
+      "note": "お題の一覧の並び。この 2 日で投票した人が多い順",
+      "zh-Hans": "热度飙升"
     },
     "poll_sort.votes": {
       "en": "Votes",

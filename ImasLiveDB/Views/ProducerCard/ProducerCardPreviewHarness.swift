@@ -602,7 +602,7 @@ private struct YearReportHarness: View {
     @Environment(AppDatabase.self) private var database
     @State private var ready = false
 
-    /// `YEAR_REPORT_PAGE=share` でシェアのページから、`YEAR_REPORT_DETAIL=1` で「ぜんぶ」を開く、
+    /// `YEAR_REPORT_PAGE` で始めのページ (`collected`・`share` など)、`YEAR_REPORT_DETAIL=1` で「ぜんぶ」を開く、
     /// `YEAR_REPORT_EXPORT=all` で画像を Documents/year_report_exports/ に書き出す (撮るため)。
     var body: some View {
         Group {

@@ -16,13 +16,18 @@ ja	en	note
 0本に戻す	Reset to 0	
 1 曲目	Opener	
 10代	Teens	
-10回引くとSR以上が1つ入る。	10 draws include at least one SR or higher.	
+10連で SR以上が1つ、持っていない称号が3つ入る	10 draws include 1 SR or higher and 3 new titles	称号ガチャ
+10連で SR以上が1つ、持っていない称号が3つ入る。	10 draws include 1 SR or higher and 3 new titles.	称号ガチャ
+10連で SR以上が1つ入る	10 draws include 1 SR or higher	称号ガチャ
+10連引く	Draw 10	称号ガチャ
 12月から	From December	
+1つあたり {rate}	{rate} each	称号ガチャ
 1つ戻す	Undo last	
 1曲ずつ見る	View one song at a time	
 1月から	From January	
 1本減らす	Remove one	
 20代	20s	
+2日で{n}人	{n} people in 2 days	
 30代	30s	
 3人から通報されたコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。	Comments reported by 3 people are hidden automatically, and our team reviews them. The other person isn't told who reported them.	
 3年以上歌われていない	Not performed in over 3 years	
@@ -30,6 +35,7 @@ ja	en	note
 50代以上	50s or older	
 @{handle} のアカウントが見つかりませんでした。写真から選んでください。	Couldn't find the account @{handle}. Pick from your photos.	
 @{handle} は鍵アカウントなので、アイコンを取れません。写真から選んでください。	@{handle} is a private account, so its icon isn't available. Pick from your photos.	
+ALLの10連は毎日1回無料。0時に戻る。	10 draws on ALL are free once a day. Resets at midnight (JST).	称号ガチャ
 App name と App description は何でもかまいません (例: アイドルライブDB)。Website は空のままで大丈夫です。	App name and App description can be anything (example: Idol Live DB). You can leave Website blank.	
 Bad が集まったため、一覧に出さず投票も止めています。運営が確認して、問題がなければ戻します。	This topic got many Bad ratings, so it's off the list and voting is paused. Our team will review it and restore it if there's no problem.	
 Bad が集まったため隠しています。立てた人と運営にだけ見えています。	Hidden because it got many Bad ratings. Only the person who made it and our team can see it.	
@@ -80,7 +86,7 @@ P歴の表	Producer history
 QR にする URL は http:// か https:// から始まるページの URL にしてください	The QR code URL must be a web page URL that starts with http:// or https://	
 QR を読んで受け取り	Received by scanning QR code	
 Redirect URI を貼って「Add」	Paste the Redirect URI and tap “Add”	
-SR以上が1つ入る	Includes one SR or higher	
+SSRを選べる	Choose an SSR	称号ガチャ
 Safari ならアドレス欄の「ぁあ」から「デスクトップ用 Web サイトを表示」を選ぶと出てきます (パソコンで作ってもかまいません)。	In Safari, tap “aA” in the address bar and pick “Request Desktop Website” to make it appear (you can also use a computer).	
 Spotify が混み合っています。少し待ってからもう一度試してください。	Spotify is busy. Wait a moment and try again.	
 Spotify で曲を選んで鳴らすには Spotify Premium が要ります。	You need Spotify Premium to pick and play songs on Spotify.	
@@ -93,6 +99,7 @@ Spotify の決まりで、アプリを作った人が Spotify Premium に入っ�
 Spotify アプリに繋がりませんでした。Spotify アプリでログインしているか、設定の「Spotify」の手順 4 の値が合っているかを確かめてください。	Couldn't connect to the Spotify app. Check that you're signed in to the Spotify app and that the value in step 4 under “Spotify” in Settings is correct.	
 UO代	UOs	
 URL を入れてください。	Enter a URL.	
+URなら、好きなSSRを1つ選べる	For a UR, choose any 1 SSR	称号ガチャ
 X に渡せるのは {limit} 枚まで、{over} 枚以上だと共有先に X が出ないので保存向け	You can send up to {limit} images to X. With {over} or more, X doesn't appear as a share option, so save them instead	
 X のアイコンを取れませんでした。時間をおいてもう一度試すか、写真から選んでください。	Couldn't get your X icon. Try again later or pick from your photos.	
 YouTube で開く	Open in YouTube	
@@ -240,6 +247,7 @@ iTunes Store で買う	Buy on iTunes Store
 {subject} {first}	{subject}: {first}	
 {subject} {min}〜{max} 回目	{subject}: #{min}–{max}	
 {subject} {ordinal} 回目	{subject}: #{ordinal}	
+{time} 締切	Ends {time}	
 {titles} ほか	{titles} and more	
 {unplaced} 件は場所が決まらず入れていません	Not added because their place was unclear: {unplaced}	
 {v} · まだ投票していません	{v} · You haven't voted yet	
@@ -300,8 +308,6 @@ iTunes Store で買う	Buy on iTunes Store
 あなたも投票しよう	Vote too	
 あなたも投票しよう ・ {date}まで	Vote too · Until {date}	
 あり	Has	
-いちばん会えたアイドル	Idol you saw most	
-いちばん聴いた曲	Song you heard most	
 いま {r}位	Now #{r}	
 いまの ID です	This is your current ID	
 いまはプロフィール画像を変えられません。時間をおいて試してください。	You can't change your profile image right now. Try again later.	
@@ -394,8 +400,9 @@ iTunes Store で買う	Buy on iTunes Store
 に投票した人として書きます	Posting as a voter for this pick	
 はじめての参加・最近の現場	First show and latest show	
 はじめての担当・知ったきっかけ・衝撃を受けた	First idol, how you got into it, what blew you away	
+はじめて回収	First-time songs	
 はじめて回収した曲	Songs heard live for the first time	
-はじめて生で聴いた曲 {n} 曲	Songs heard live for the first time: {n}	
+はじめて配信で聴いた曲	Songs heard on stream for the first time	
 ぱっつん	Blunt bangs	
 ひとこと	Message	
 ひとこと「{message}」	message “{message}”	
@@ -504,6 +511,7 @@ iTunes Store で買う	Buy on iTunes Store
 サブスクの配信	Streaming availability	
 サービス	Service	
 シャニ	SC	
+シャニマス	Shiny Colors	
 ショート	Short	
 シリーズ	Series	
 シリーズなし	No series	
@@ -640,6 +648,7 @@ iTunes Store で買う	Buy on iTunes Store
 リンク先が読めないリンクがあります。	There's a link whose destination can't be read.	
 リンク先の言葉が長すぎるか、使えない文字が入っています。	The linked term is too long or has characters you can't use.	
 レア	Rare	
+レア度が1つ上がる	Goes up one rarity	称号ガチャ
 レッド	Red	
 ログインが要ります。	You need to sign in.	
 ログインし直してください	Sign in again	
@@ -666,6 +675,7 @@ iTunes Store で買う	Buy on iTunes Store
 不明	Unknown	
 並び順	Sort order	
 中盤	Middle	
+久しぶりに歌われた曲	Songs back after years	
 乱数が足りません	Not enough random numbers	
 予定	Planned	
 予想	Predictions	
@@ -690,6 +700,7 @@ iTunes Store で買う	Buy on iTunes Store
 今日はこれ以上プロフィール画像を変えられません。明日また試してください。	You can't change your profile image any more today. Try again tomorrow.	
 今日はこれ以上書けません。明日また書いてください	You can't write any more today. Write again tomorrow	
 今日はもう保存できません。明日また試してください。	You can't save any more today. Try again tomorrow.	
+今日は無料	Free today	称号ガチャ
 今日まで	Ends today	
 今日作れるお題は使い切りました（1日{limit}件まで）。{time}からまた作れます。	You've created all the topics you can today (up to {limit} a day). You can create more from {time}.	
 他	Other	
@@ -697,7 +708,6 @@ iTunes Store で買う	Buy on iTunes Store
 付けられませんでした。通信を確かめて、少し待ってからもう一度お試しください	Couldn't add the tag. Check your connection, wait a moment, and try again	
 以上	End	
 件	Performances	
-会えたアイドル	Idols you saw	
 会場	Venues	
 会場で交換	Exchanged at the venue	
 会場で見た	Saw it at the venue	
@@ -776,6 +786,8 @@ iTunes Store で買う	Buy on iTunes Store
 初披露	First performance	
 初披露 {date} {event}	First performance {date} {event}	
 初披露の新しい順	Newest first performance	
+初披露を生で見た曲	Debuts you saw live	
+初披露を配信で見た曲	Debuts you saw on stream	
 初歌唱	First time singing	
 別のアプリ向けの結果が返ってきました ({client})	The result was for a different app ({client})	
 別のログインのものです	This is from a different sign-in	
@@ -797,6 +809,7 @@ iTunes Store で買う	Buy on iTunes Store
 原唱	Original singers	
 参加した {n} 公演をまとめて	{n} shows you attended in one post	
 参加した公演	Attended shows	
+参加した公演で歌われた曲	Songs sung at your shows	
 参加レポ	Concert reports	
 参加予定	Going	
 参加予定・あと{d}日	Going · Days left: {d}	
@@ -818,6 +831,7 @@ iTunes Store で買う	Buy on iTunes Store
 古い順	Oldest first	
 右	Right-handed	
 合同	Joint	
+合同曲	Joint song	
 合計 {total}本・{songs}曲	Total: {total} · Songs: {songs}	
 同じお題・同じ公演でつくのは1回だけ。1日{max}ptまで。	You earn points only once for the same topic or show. Up to {max} pt a day.	
 同じブランド	Same brand	
@@ -903,6 +917,7 @@ iTunes Store で買う	Buy on iTunes Store
 応答が途中で終わりました。文を短くして試してください	The response was cut off. Try a shorter message	
 思い出の公演	Memorable shows	
 思い出・きっかけ	Memories and how it started	
+急上昇	Trending	
 性別	Gender	
 性格	Personality	
 性格・〇〇っぽい・姉にしたい・一緒に行きたい	Personality, seems like…, want as a big sister, want to go with	
@@ -935,7 +950,6 @@ iTunes Store で買う	Buy on iTunes Store
 担当 ({names})	idols ({names})	
 担当/お気に入り等を {marks} 件、投票履歴を {votes} 件 追加しました。	My idols, favorites, and other marks added: {marks}. Votes added: {votes}.	
 担当が歌った曲	Songs your idol sang	
-担当の歌 {n} 回	Songs by your idol: {n}	
 担当の誕生日	My idol's birthday	
 担当は{max}人まで載せられます	You can add up to {max} idols	
 担当や好きなアイドルのこと	About your idol or other idols you like	
@@ -956,11 +970,14 @@ iTunes Store で買う	Buy on iTunes Store
 新しい順	Newest first	
 新しく入った曲	Newly added songs	
 新曲を {n} 曲登録しました	New songs added: {n}	
+新着	New	
 日付不明	Unknown date	
 日程未定	Dates not set	
 明るい所で、影や光の反射が入らないようにすると読み取りがよくなります。縦書きの歌詞カードは読み取りが苦手です。	Scanning works better in a bright place without shadows or glare. Lyrics cards with vertical text are harder to read.	
 明日	Tomorrow	
+明日 {time} 締切	Ends tomorrow {time}	
 明日まで	Ends tomorrow	
+明日締切	Ends tomorrow	
 明朝	Serif	
 昨日	Yesterday	
 普通表示	Standard view	
@@ -1051,6 +1068,8 @@ iTunes Store で買う	Buy on iTunes Store
 特別	Special	
 特技	Talents	
 現地	In person	
+現地の公演で歌ったアイドル	Idols who sang at your in-person shows	
+現地の公演で歌われた分だけ	Only songs sung at shows you attended in person	
 理由を選んでください。	Pick a reason.	
 生配信	Livestream	
 申込の記録を「{status}」にする	Set application record to “{status}”	
@@ -1121,7 +1140,6 @@ iTunes Store で買う	Buy on iTunes Store
 習熟度	Familiarity	
 習熟度を「{level}」にする (前の段階は置き換わります)	Set familiarity to “{level}” (replaces the previous level)	
 習熟度を未設定に戻す	Reset familiarity to not set	
-聴いた曲	Songs you heard	
 聴きたい場面	When to listen	
 聴きながら塗るには Apple Music か Spotify でのフル再生が必要です。一覧なら聴かずに塗れます。	To mark songs while listening, you need full playback on Apple Music or Spotify. In the list, you can mark them without listening.	
 聴き取って書き起こした歌詞	Lyrics transcribed by ear	

@@ -39,7 +39,7 @@ const ddl = mirror_ddl(JSON.stringify(steps.map(s => s.recordType)));   // CREAT
 ```
 
 - 表と列は**同梱マスタと同じ**。違いは **FOREIGN KEY と複合 UNIQUE を外している**こと (CloudKit にある通りに写す側なので、親が後から届いても、同じ位置のセトリが一時的に重なっても書き込みを失敗させない。親の無い行は読み出し側が孤児として読み飛ばす)。
-- アプリが取り込まない `IdolFacet` / `IdolHairstyle` (`idol_facets` / `idol_hairstyles`) も写せる。`brands.icon_url`・`idols.voice_actors` はマスタの DDL に無いがアプリの移行や旧データの都合で持つ列で、`mirror_ddl` が足す。
+- アプリが取り込まない `IdolFacet` / `IdolHairstyle` (`idol_facets` / `idol_hairstyles`) も写せる。曲の項目 `SongFacet` (`song_facets`) も同じ。`loadable_tables()` に入っているので、先に `mirror_ddl` で表を作ってから読む (項目の束の計算には使わない)。`brands.icon_url`・`idols.voice_actors` はマスタの DDL に無いがアプリの移行や旧データの都合で持つ列で、`mirror_ddl` が足す。
 - 索引は既定では付けない (D1 は書き込みの数で課金される)。読み方が決まっていれば `mirror_index_ddl(types)` (一意でない索引だけ)。
 - 実行の状態の表は呼ぶ側が持つ。孤児掃除のための **`mirror_seen`** (`MIRROR_SEEN_DDL`) は DDL が imas-core にある: `(record_type, run_id, id)`。
 
@@ -103,7 +103,7 @@ soft delete (`deletedAt`) は差分で伝わるが、**物理削除は通知が�
 
 ```ts
 const facts = new IdolFacts();
-for (const table of loadable_tables())                    // brands idols idol_facets idol_hairstyles units unit_members songs song_artists events shows show_cast setlist_items setlist_performers (+ idol_brands idol_voice_actors)
+for (const table of loadable_tables())                    // brands idols idol_facets idol_hairstyles units unit_members songs song_artists song_facets events shows show_cast setlist_items setlist_performers (+ idol_brands idol_voice_actors)
   for (let last = 0; ; ) {                                // rowid 順に 8000 行ずつ
     const rows = (await db.prepare(`SELECT rowid AS _rowid, * FROM ${table} WHERE rowid > ?1 ORDER BY rowid LIMIT 8000`).bind(last).all()).results;
     if (rows.length) facts.add_rows(table, JSON.stringify(rows));

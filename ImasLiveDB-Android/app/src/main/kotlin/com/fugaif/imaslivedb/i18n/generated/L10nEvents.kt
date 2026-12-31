@@ -440,8 +440,6 @@ object L10nEvents {
     val shareProfilePhotoSize: DisplayText get() = DisplayText.Res(R.string.events_share_profile_photo_size)
     /** 年 — P名刺の画像の表の頭 */
     val shareProfileYear: DisplayText get() = DisplayText.Res(R.string.events_share_profile_year)
-    /** 1 位 — 年まとめの札 */
-    val shareRankFirst: DisplayText get() = DisplayText.Res(R.string.events_share_rank_first)
     /** 縦長 — 画像の形 */
     val shareRatioPortrait: DisplayText get() = DisplayText.Res(R.string.events_share_ratio_portrait)
     /** 正方形 — 画像の形 */

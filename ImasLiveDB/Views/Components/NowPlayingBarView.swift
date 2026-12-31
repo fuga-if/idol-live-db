@@ -239,7 +239,8 @@ extension View {
     /// 同期バーは数秒で畳まれるが再生中バーは鳴っている間ずっと残るので、
     /// タブバー寄り (下) が再生中バー。
     func bottomBarsInset() -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar() }
+        safeAreaInset(edge: .bottom, spacing: 0) { GachaBandSlot() }
+            .safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar() }
             .safeAreaInset(edge: .bottom, spacing: 0) { NowPlayingInsetSlot() }
     }
 

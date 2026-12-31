@@ -3879,6 +3879,24 @@
         }
       }
     },
+    "songs.info.bpm" : {
+      "comment" : "曲のテンポ。値は 172 や 120〜180 (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BPM"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BPM"
+          }
+        }
+      }
+    },
     "songs.info.composer_arranger" : {
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",

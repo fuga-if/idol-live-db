@@ -114,7 +114,7 @@ final class DetailSheetViewModel {
             let performerArtists = try await songReading.songArtists(songId: song.id, role: "performer")
             var brand: Brand?
             if let brandId = song.brandId {
-                brand = try await brandReading.brands().first { $0.id == brandId }
+                brand = try await brandReading.songBrands().first { $0.id == brandId }
             }
             let songVideos = try await songReading.songVideos(songId: song.id)
             let collectedShows = try await songReading.collectedShows(for: song.id)
@@ -340,6 +340,9 @@ final class DetailSheetViewModel {
         }
         if let dur = durationValue(for: song) {
             rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoDuration), kind: .plain(value: dur, mono: true), field: .duration))
+        }
+        if let tempo = songTempoLabel(bpm: song.bpm) {
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoBpm), kind: .plain(value: tempo, mono: true)))
         }
         if let unitId = song.unitId, let unitName = song.unitName {
             rows.append(SongInfoRow(key: String(localized: L10n.Idols.listTabUnits), kind: .unit(value: unitName, unitId: unitId)))

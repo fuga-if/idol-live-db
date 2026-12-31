@@ -35,6 +35,12 @@ pub fn idol_short_name(
     snapshot::idol_short_name(&name, given_name.as_deref(), nickname.as_deref()).to_string()
 }
 
+/// 幅の狭い札 (ティアー表) に氏名を最後まで出すための行 (1 行か 2 行)。規則は `snapshot::idol_name_lines`。
+#[uniffi::export]
+pub fn idol_name_lines(name: String, given_name: Option<String>, nickname: Option<String>) -> Vec<String> {
+    snapshot::idol_name_lines(&name, given_name.as_deref(), nickname.as_deref())
+}
+
 #[uniffi::export]
 impl SnapshotStore {
     /// アイドル一覧 (外部ゲスト除外・sort_order 順)。brand_id 指定で idol_brands 絞り込み。
@@ -170,6 +176,12 @@ impl SnapshotStore {
     pub fn brand_records(&self) -> Result<Vec<BrandRecord>, SnapshotError> {
         let snap = self.current()?;
         Ok(queries::brand_records(&snap))
+    }
+
+    /// 曲の画面で使うブランド (全ブランド + 合同曲の「合同」)。
+    pub fn song_brand_records(&self) -> Result<Vec<BrandRecord>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(queries::song_brand_records(&snap))
     }
 }
 

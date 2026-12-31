@@ -147,7 +147,7 @@
 担当が歌う行は左の端に細い帯 (普通の行は曲順の差し色)。回数などの細かい情報は行に書かない。
 
 セットリストの頭に「一覧／歌唱表」の切り替え (`ImasSegmented`。シンプル表示では出さない)。**歌唱表** は `ImasQuietSingingMatrix`:
-行 = 曲 (曲順と曲名の列は左に貼り付け)、列 = 出演者 (縦書きの名前と色の帯、横に流れる)、歌った所にその曲での色の丸 (ユニット曲はユニットでの色)、
+行 = 曲 (曲順と曲名の列は左に貼り付け)、列 = 出演者 (縦書きの名前と色の帯、横に流れる。見出しは、いちばん長い名前が全部入る高さ)、歌った所にその曲での色の丸 (ユニット曲はユニットでの色)、
 最後の行に人ごとの曲数。名前を押すとその人の列と歌った曲だけ濃く残す。曲の行を押すと 1 曲ずつ振り返る画面。中身はコア (`setlistShareImage`。共有画像と同じ答え)。
 
 **セトリ画像** (`SetlistShareImageSheet`。共有ボタンの「セトリ画像」から): 横長 2 段組のセトリ (幅 1200px) と歌唱メンバー表の 2 枚から選び、
@@ -538,9 +538,10 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **構成** 上に切り取り線、面は `DS.surface`。[券 × 3 (残っている券は墨の線の紙、使った券は点線の空き枠)] [残り N 票 / 投票済み] …… [＋ 候補を足す (`ImasButton` secondary small)]。下に失敗の一言 (朱)。中身 (枚数・文言・足せるか) はコアの `pollVoteTray`。
 - **状態** `onAdd: nil` で「候補を足す」を出さない (指定候補のお題・残り 0)。`isBusy` で連打を止める。
 
-### 6.19 `ImasUnitFace` / `ImasPairAvatar` ユニットとペアの顔
+### 6.19 `ImasUnitFace` / `ImasPairAvatar` / `ImasFaceStack` ユニットとペアの顔・重ねた顔
 - **`ImasUnitFace`** みんなの投票のユニットの顔。端末の画像があれば `ImasUnitAvatar`、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる。7 人以上は先頭 5 人 +「+N」)、未満は「縞」(メンバー色の縦縞の円)。どちらか・並べ方・縞の色はコア (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。メンバーが読めないときは `ImasUnitAvatar`。ユニットの一覧・名札は今の `ImasUnitAvatar` のまま。
 - **`ImasPairAvatar`** ペア (アイドル 2 人) の顔。2 人の `ImasAvatar` (写真か判子) を左上と右下に重ね、後ろの人に紙の色の縁。アイコンは消さない。
+- **`ImasFaceStack`** 顔を 3 つまで 48pt の枠に重ねる。締切まで順位を伏せるお題の一覧の行で、投票する前に選べる候補を見せる。円い顔は上に 1 つ・下に 2 つ、ジャケは左上から右下へずらす。2 人の組そのものには `ImasPairAvatar` を使う。
 
 ### 6.20 `ImasSubjectPlate` 主役の名札
 - **用途** お題の詳細の頭 (題の上) で主役 (アイドル・ユニット・曲・ライブ・公演) を見せ、押すと主役の詳細を開く。
@@ -561,22 +562,33 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 
 **既存部品に足した種類 (みんなの投票 v2)**
 - `ImasRow(eyebrow:)` — 題の上の等幅の印字 (「SONG · 花海咲季のお題」)。
+- `ImasRow(rank:)` — 先頭の顔・ジャケの前に置く順位 (お題のランキング)。
 - `ImasForecastRow(measure: .hidden)` — 数も順位も出さない (締切まで順位を伏せるお題)。`customLeading:` で先頭の顔を差し替える (ペア・ユニットの顔)。
 - `ImasPodium(layout: .row)` — 2・1・3 位を横 1 列に、紙面のまま (みんなの投票の結果)。既定の `.stacked` はゲームの結果。
 - `IdolPickerView(exactCount:)` — ちょうどその人数を選ぶ (ペアは 2)。
 
 ### 6.23 `ImasGacha*` 称号ガチャ
-- **用途** Pポイントで引く称号ガチャ (曲・アイドル・ユニット・公演の称号)。見た目の正本はキャンバス「Pポイントと楽曲ガチャ」。
-  値段・演出の時間割・めくるときの昇格・称号の並べ方はコア (`domain/gacha.rs`)、引く・当たり・演出の色はサーバー (`routes/gacha.ts`)。
+- **用途** Pポイントで引く称号ガチャ (曲・アイドル・ユニット・公演の称号)。見た目の正本はキャンバス「称号ガチャの入口と画面」(演出と結果は「Pポイントと楽曲ガチャ」)。
+  値段・中身・コンプリートまでの残り・称号の並べ方はコア (`domain/gacha.rs`・`domain/gacha_collection.rs`)、引く・当たり・演出の色はサーバー (`routes/gacha.ts`)。
 - **箔** `ImasGachaFoil` は N 紙・R 銀・SR 金・SSR ホロ・UR 黒い紙に金。**縞で描く** (ぼかしたグラデーション・光は使わない、§1)。
   `ImasGachaRarityChip` (SSR の札)・`ImasGachaKindTag` (SONG / IDOL / UNIT / LIVE)・`ImasGachaNewBadge`。
-- **ガチャ画面** `ImasGachaPointPanel` (暗い欄に 持っている pt / 今日 x/100 / 称号)・`ImasGachaDrawButtons` (1回引く=枠・10回引く=墨の塗り。
-  ステージでは「もう1回」)・`ImasGachaRateRow` (値段と出る割合のレア度の行)。ブランドは `ImasBrandPicker(allowsMultiple: false)`、候補は `ImasCandidateCount`。
-- **結果** `ImasGachaResultTicket` (1 回: 箔の帯・札・判子・題・2 行目・試聴の帯 `ImasGachaPreviewBar`・切り取り線・「名刺に付ける」)、
-  `ImasGachaResultRow` (10 回の 1 行)、`ImasGachaStickRow` (札の上のペンライト)。称号の一覧は `ImasGachaTitleGroupCard` (レア度ごとの紙)。
-- **会場 (演出)** `ImasGachaVenue` は今の状態 (`GachaVenueState`: ペンライトの色・ステージの明かり・寄る回数・吊りモニター・幕・暗転・プチュンの線) を描くだけ。
-  吊りモニターは下に棒を描かない (上の 2 本の線で吊る)。光の柱 `ImasGachaPillars` は本数 = 引いた数、1 本でも 10 本のときと同じ幅。
-  合図の文字 `ImasGachaCueText` は合図の色 (虹は 1 字ずつ違う色)。UR の小ネタではだれが当たったかを出さない。
+- **ガチャ画面** ALL と各ブランドの券 `ImasGachaTicketCard` が横に並び、送るとそのガチャになる。券の上がブランドの色の面に絵 12 枚、
+  切り取り線の下が「コンプリートまで あと N」・持っている数・棒・種類ごとの数・「出る称号を見る」。集め終えたら「コンプリート」と「全部URまであと N」(棒は金)。
+  上の切り替えは `ImasGachaTabs` (下線)、右上は `ImasGachaBalance` (押すと ポイントがつくこと)、下に `ImasGachaLink` 2 つ (値段と出る割合・集めた称号)、
+  `ImasGachaDrawButtons` (1回引く=枠・10連引く=墨の塗り、無料の日は値段が金。ステージでは「もう1回」)。
+- **値段と出る割合** `ImasGachaRateRow` (レア度の行)・`ImasGachaKindRateRow` (種類と 1 つあたり・もう一度出たらの行)。
+- **出る称号・好きなSSRを選ぶ** `ImasGachaKindTabs` (種類と 84/459)、格子のセル `ImasGachaEntryCell` (持っていないものは破線の枠に名前。アイドルは丸)、
+  もう一度出た UR の `ImasGachaAgainPlate`。
+- **もう一度出たら** 同じ称号は 1 段上がる。1 枚ずつの場面で上がった瞬間に `ImasGachaRankUp` (「昇格」と前後のレア度)。説明の文は付けない。
+- **入口** Pデスクの上の `ImasGachaEntryCard` (絵の列・名前・「毎日10連無料！」・持っている pt)、横メニューの行、
+  開いたときタブバーの上に出す `ImasGachaBand` (無料が残っている日に 1 回だけ)。無料を使った後は「毎日10連無料！」を消す。
+- **札の絵** `ImasGachaArtView`: 曲=ジャケット (無ければブランドの色の面に曲名)・アイドル=写真か判子・ユニット=丸いアイコン・ライブ=初日の半券の日付。ほかの画面と同じ部品を使う。
+- **結果** `ImasGachaBoard` (吊りモニターに出す札。いちばんの当たりと 1 回の結果)、`ImasGachaResultRow` (10 回の 1 行)、
+  `ImasGachaResultBar` (1 回: 試聴の帯 `ImasGachaPreviewBar`・切り取り線・「名刺に付ける」)。札と行は押すと詳細が開く (印は右端の矢印だけ)。
+  1 枚ずつの場面の札は押せない (タップは「次へ」)。称号の一覧は `ImasGachaTitleGroupCard` (レア度ごとの紙)。
+- **会場 (演出)** 3D で描いた動画 (`Resources/GachaVenue`) に、コアが決めた色を掛けて描く (iOS `GachaVenueView` = Metal、Android `GachaVenueRenderer` = GLES)。
+  動画には色も札も焼き込まない。時間割・光・柱の色・鳴らす音・タップの受け方はコアの `GachaShowScript` (`domain/gacha_show.rs`)。作り方は `design/gacha3d/v2/README.md`。
+  人の影と説明文は出さない。合図の文字 `ImasGachaCueText` は合図の色 (虹は 1 字ずつ違う色)。
 - **P名刺** `ImasMeishiTitlePlate` は表の右上の称号の札 (どのデザインにも同じ位置)。称号を QR に載せるかはコアの `PRODUCER_CARD_EMBEDS_TITLE`。
 
 ## 7. 入力
@@ -603,7 +615,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 ### 8.1 `ImasTabs` と `ImasSegmented`
 - **`ImasTabs`** 1 つの画面の中で表示を切り替える (詳細のタブ、今後/開催済み、アイドル/ユニット、セットリスト/予想)。
   文字 16pt 太字を左から並べ、選んだものは墨 + 下線 2pt (実体の色、無ければ墨)、ほかは薄灰。下に細い線。
-- **`ImasSegmented`** フォーム・設定の中で値を 1 つ選ぶ (期間、月/週、文字の大きさ)。OS の segmented control。
+- **`ImasSegmented`** フォーム・設定の中で値を 1 つ選ぶ (期間、月/週、文字の大きさ)。OS の segmented control。一覧の並びをワンタッチで替えるときにも使う (お題の一覧の「ランキング / 急上昇 / 新着 / 本日締切」。2026-12-25 オーナー判断)。
 - **決まり** 2〜5 個。1 つの文言は全角 6 文字まで。例外: Pデスクの種類の切り替えは 6 個 (すべて・ニュース・動画・予定・ノート・アプリ。2026-12-06 オーナー判断)。入りきらない幅では横に流れる。
 - **使わない** 一覧を絞る → `ImasFilterChip` / 別の画面へ行く → `ImasNavRow`。
 
@@ -881,7 +893,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   - `ImasTierBoard` 段を縦に積む枠 (段の間は 2pt の隙間、外を角丸で切る)。
   - `ImasTierRow` 1 段。左に段の色の札、右に置いたものの面 (最小高 72)。
   - `ImasTierItems` 段の中 (`.flow` 回り込み) と未分類 (`.grid` 見えている分だけ描く格子)。空のときは 1 行の文。
-  - `ImasTierChip` 置く 1 枚 (ジャケかアイコン 52 + 名前 1 行)。ドラッグが上に来ている間は左の隙間 (6pt) の真ん中に墨の 3pt の縦線を出す (「この左に入る」)。
+  - `ImasTierChip` 置く 1 枚 (ジャケかアイコン 52 + 名前)。曲名は 1 行で入らない分は省略、アイドルの氏名は姓と名の 2 行まで使って最後まで見せる (割り方はコアの `idol_name_lines`、入らなければ 0.4 倍まで縮める)。ドラッグが上に来ている間は左の隙間 (6pt) の真ん中に墨の 3pt の縦線を出す (「この左に入る」)。
   - `ImasTierLabel` 段の色の札。`.row` (行の頭) / `.button` (移す先) / `.swatch` (編集の色見本)。2 文字以下は大きく、長い名前は小さく 2 行まで。
   - `ImasTierMoveBar` 選んでいる間だけ下に出す「〇〇をどこへ？」の帯 (段のボタンを 6 列で折り返し + 未分類へ)。
 - **状態** 何かを選んでいるときだけ、札と面が「ここへ移す」の押し先になる (`isTarget`)。選んだ 1 枚は段の色の地と枠で浮く。
@@ -974,6 +986,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | 一人称・P の呼び方を見せる | `ImasSpeechBoard` |
 | 投票の残りの票と「候補を足す」を下に固定する | `ImasVoteTray` |
 | ペア・ユニットの顔 (みんなの投票) | `ImasPairAvatar` / `ImasUnitFace` |
+| 順位を伏せたお題で、選べる候補を見せる | `ImasFaceStack` |
 | お題の主役を見せる | `ImasSubjectPlate` |
 | 区画の中身を見出しの右で絞る | `ImasHeaderMenu` |
 | 誰が誰をどう呼ぶかを並べる | `ImasCallPairRow` (列の題 `ImasCallPairHeader`) / ユニットの表は `ImasCallMatrix` + `ImasCallPairCard` |
@@ -1033,6 +1046,8 @@ iOS は環境変数 `LAYOUT_AUDIT=1` で、Android は `am start … --ez layout
 ---
 
 ## 16. 文言の決まり
+
+書き方の例と点検は [COPY.md](COPY.md)。文を足す・変えるときは先に読む。この節とぶつかるときは、この節を守る。
 
 **シートのボタン**
 | 場面 | 左 | 右 |

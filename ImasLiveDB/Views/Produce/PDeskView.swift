@@ -10,6 +10,8 @@ struct PDeskView: View {
     @Environment(\.openURL) private var openURL
 
     @State private var model = PDeskModel.shared
+    @State private var gacha = GachaStore.shared
+    @State private var gachaArts = GachaArtStore.shared
     /// いま画面に見えている行 (しばらく見えていたら既読にする)。
     @State private var visibleIds: Set<String> = []
 
@@ -26,6 +28,7 @@ struct PDeskView: View {
             VStack(spacing: 0) {
                 pinnedHeader
                 ImasPage {
+                    gachaEntry
                     feedSection
                 }
             }
@@ -72,6 +75,10 @@ struct PDeskView: View {
                 await model.load()
             }
             .task { await model.load() }
+            .task {
+                await gachaArts.loadEntry()
+                await gacha.refreshEntry()
+            }
             .onAppear { model.beginVisit() }
             // 設定の担当ブランドが変わったら、絞り込みの既定も変わる。
             .onReceive(NotificationCenter.default.publisher(for: .brandRolesChanged)) { _ in
@@ -98,6 +105,20 @@ struct PDeskView: View {
         .padding(.bottom, DS.Space.gapTight)
         .background(DS.bg)
         .overlay(alignment: .bottom) { ImasRowDivider() }
+    }
+
+    // MARK: - 称号ガチャ
+
+    /// いちばん上の称号ガチャの入口。種類を絞っているときは出さない。
+    @ViewBuilder
+    private var gachaEntry: some View {
+        if model.filter == .all {
+            ImasGachaEntryCard(art: gachaArts.entry.prefix(8).map(gachaArts.art), isFree: gacha.dailyFree,
+                               balance: gacha.points?.balance) {
+                AppAnalytics.tap("p_desk.gacha")
+                SideMenuState.shared.destination = .gacha
+            }
+        }
     }
 
     // MARK: - フィード

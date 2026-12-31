@@ -21,8 +21,8 @@ data class EventWithDateRange(
      */
     val dateRange: String? by lazy { dateRangeDisplay(firstDate, lastDate) }
 
-    // 「今後 / 開催済み」の判定は共有コアの groupEventIndicesByYear が持つ (firstDate 基準)。
-    // ここに lastDate 基準の isUpcoming があると二重実装になるので置かない。
+    // 「今後 / 開催済み」の判定は共有コアの groupEventIndicesByYear が持つ (lastDate 基準)。
+    // ここに isUpcoming があると二重実装になるので置かない。
 }
 
 data class EventStats(

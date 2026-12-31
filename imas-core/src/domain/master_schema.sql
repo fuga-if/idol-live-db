@@ -124,6 +124,18 @@ CREATE TABLE ticket_sales (
   FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
 );
 CREATE TABLE song_artists (song_id TEXT NOT NULL, idol_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'original', PRIMARY KEY (song_id, idol_id, role));
+CREATE TABLE song_facets (
+            id TEXT PRIMARY KEY NOT NULL,
+            song_id TEXT NOT NULL,
+            facet TEXT NOT NULL,
+            value TEXT NOT NULL,
+            date TEXT,
+            origin TEXT NOT NULL DEFAULT 'official',
+            source_url TEXT,
+            source_note TEXT,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+        );
 CREATE TABLE song_streams (
   song_id TEXT NOT NULL,
   service TEXT NOT NULL,
@@ -138,7 +150,7 @@ CREATE TABLE song_units (
   unit_id TEXT NOT NULL,
   PRIMARY KEY (song_id, unit_id)
 );
-CREATE TABLE songs (id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, title_kana TEXT, brand_id TEXT, song_type TEXT NOT NULL, release_date TEXT, duration_sec INTEGER, composer TEXT, lyricist TEXT, arranger TEXT, cd_series TEXT, cd_title TEXT, artwork_url TEXT, preview_url TEXT, apple_music_id TEXT, apple_music_album_id TEXT, isrc TEXT, lyrics_url TEXT, parent_song_id TEXT, singer_label TEXT, unit_name TEXT, unit_id TEXT, series_group TEXT, jasrac_code TEXT, unit_version_id TEXT, joint_brand_ids TEXT, is_collab INTEGER NOT NULL DEFAULT 0, has_kamisabi_card INTEGER NOT NULL DEFAULT 0, note TEXT, streaming_date TEXT, cd_release_date TEXT, first_appearance_note TEXT);
+CREATE TABLE songs (id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, title_kana TEXT, brand_id TEXT, song_type TEXT NOT NULL, release_date TEXT, duration_sec INTEGER, composer TEXT, lyricist TEXT, arranger TEXT, cd_series TEXT, cd_title TEXT, artwork_url TEXT, preview_url TEXT, apple_music_id TEXT, apple_music_album_id TEXT, isrc TEXT, lyrics_url TEXT, parent_song_id TEXT, singer_label TEXT, unit_name TEXT, unit_id TEXT, series_group TEXT, jasrac_code TEXT, unit_version_id TEXT, joint_brand_ids TEXT, is_collab INTEGER NOT NULL DEFAULT 0, has_kamisabi_card INTEGER NOT NULL DEFAULT 0, note TEXT, streaming_date TEXT, cd_release_date TEXT, first_appearance_note TEXT, bpm TEXT, bpm_source TEXT);
 CREATE TABLE staff (
     id TEXT PRIMARY KEY NOT NULL,
     brand_id TEXT NOT NULL REFERENCES brands(id),
@@ -193,6 +205,7 @@ CREATE INDEX idx_show_tickets_show ON show_tickets(show_id);
 CREATE INDEX idx_shows_date ON shows(date);
 CREATE INDEX idx_shows_event ON shows(event_id);
 CREATE INDEX idx_shows_venue_id ON shows(venue_id);
+CREATE INDEX idx_song_facets_song ON song_facets(song_id, facet);
 CREATE INDEX idx_song_units_song ON song_units(song_id);
 CREATE INDEX idx_song_units_unit ON song_units(unit_id);
 CREATE INDEX idx_songs_brand ON songs(brand_id);

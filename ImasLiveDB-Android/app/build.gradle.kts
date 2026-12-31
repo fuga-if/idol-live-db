@@ -53,8 +53,8 @@ android {
         applicationId = "site.fugaapp.imaslivedb"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 30
-        versionName = "2.13.0"
+        versionCode = 31
+        versionName = "2.14.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -119,6 +119,9 @@ android {
             assets.srcDir(rootProject.file("../fonts"))
             // 記事 (用語辞典) の見たまま編集。iOS と同じ HTML 1 枚をそのまま assets に足す (複製しない)。
             assets.srcDir(rootProject.file("../ImasLiveDB/Resources/ArticleEditor"))
+            // 称号ガチャの会場の動画と音 (iOS と同じファイル。複製しない)。
+            assets.srcDir(rootProject.file("../ImasLiveDB/Resources/GachaVenue"))
+            assets.srcDir(rootProject.file("../ImasLiveDB/Resources/GachaSounds"))
             // 表示文言のリソース (生成物: i18n/catalog → python3 tools/i18n/i18n.py generate。手で直さない)。
             // どの言語をどのディレクトリに置くかは i18n/config.json の channel が決める。
             // main は channel=release の言語 (ja は常にここ = 既定の values/)。

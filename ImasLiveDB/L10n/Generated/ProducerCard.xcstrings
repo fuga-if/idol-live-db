@@ -4225,24 +4225,6 @@
         }
       }
     },
-    "producer_card.report.collected_title" : {
-      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "はじめて回収した曲"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "처음 회수한 곡"
-          }
-        }
-      }
-    },
     "producer_card.report.detail_subtitle" : {
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
@@ -4293,114 +4275,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@년에 참가한 공연이 아직 없어요"
-          }
-        }
-      }
-    },
-    "producer_card.report.imprint_collected" : {
-      "comment" : "ページの上の小さな見出し (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 回収"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 회수"
-          }
-        }
-      }
-    },
-    "producer_card.report.imprint_money" : {
-      "comment" : "ページの上の小さな見出し (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 収支"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 가계부"
-          }
-        }
-      }
-    },
-    "producer_card.report.imprint_share" : {
-      "comment" : "ページの上の小さな見出し (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · シェア"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 공유"
-          }
-        }
-      }
-    },
-    "producer_card.report.imprint_shows" : {
-      "comment" : "ページの上の小さな見出し。imprint は西暦 (2026) (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 参加公演"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 참가 공연"
-          }
-        }
-      }
-    },
-    "producer_card.report.imprint_song" : {
-      "comment" : "ページの上の小さな見出し。ライブでいちばん聴いた曲 (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · いちばん聴いた曲"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 가장 많이 들은 곡"
-          }
-        }
-      }
-    },
-    "producer_card.report.imprint_travel" : {
-      "comment" : "ページの上の小さな見出し。imprint は西暦 (2026) (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 遠征"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 원정"
           }
         }
       }
@@ -4513,24 +4387,6 @@
         }
       }
     },
-    "producer_card.report.preparing" : {
-      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "画像を準備中…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미지 준비 중…"
-          }
-        }
-      }
-    },
     "producer_card.report.share_count" : {
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
@@ -4599,56 +4455,6 @@
         }
       }
     },
-    "producer_card.report.share_note" : {
-      "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg장까지 골라 한꺼번에 올릴 수 있어요. 이미지를 누르면 한 장씩 저장할 수 있어요."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "producer_card.report.share_title" : {
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
@@ -4656,63 +4462,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "投稿する画像を選ぶ"
+            "value" : "シェアする画像"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "올릴 이미지 고르기"
-          }
-        }
-      }
-    },
-    "producer_card.report.top_song" : {
-      "comment" : "title は曲名 (i18n/catalog/producer_card.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "「%1$@」 %arg 回"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "“%1$@” %arg회"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "공유할 이미지"
           }
         }
       }

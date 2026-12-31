@@ -89,7 +89,7 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
 
     LaunchedEffect(scope) {
         runCatching {
-            brands = module.statsRepository.fetchBrands()
+            brands = module.statsRepository.fetchSongBrands()
             val coreScope = when (scope) {
                 UncollectedListScope.All -> CollectionScope.All
                 is UncollectedListScope.Brand -> CollectionScope.Brand(scope.id)

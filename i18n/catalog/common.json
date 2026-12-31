@@ -201,7 +201,7 @@
         }
       ],
       "en": "Couldn't save: {reason}",
-      "ja": "保存に失敗しました: {reason}",
+      "ja": "保存できませんでした: {reason}",
       "ko": "저장하지 못했어요: {reason}",
       "note": "reason は OS のエラー文",
       "zh-Hans": "未能保存：{reason}"

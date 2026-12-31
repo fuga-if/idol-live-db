@@ -441,6 +441,7 @@ mod tests {
             song_streams: Vec::new(),
             idol_facets: vec![],
             idol_hairstyles: vec![],
+            song_facets: vec![],
             song_artists: vec![],
             setlist_performers: vec![],
             show_cast: vec![],
@@ -486,6 +487,7 @@ mod tests {
             streaming_date: None,
             cd_release_date: None,
             first_appearance_note: None,
+            bpm: None,
         }
     }
 

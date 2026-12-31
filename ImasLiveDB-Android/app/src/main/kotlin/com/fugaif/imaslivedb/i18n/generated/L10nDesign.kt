@@ -182,18 +182,10 @@ object L10nDesign {
     val forecastVoted: DisplayText get() = DisplayText.Res(R.string.design_forecast_voted)
     /** もう1回 — ガチャをもう 1 回引くボタン */
     val gachaAgain: DisplayText get() = DisplayText.Res(R.string.design_gacha_again)
-    /** もう{count}回 — ガチャをもう 10 回引くボタン — 引数: count (count) */
+    /** もう{count}連 — ガチャをもう 10 連引くボタン — 引数: count (count) */
     fun gachaAgainCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.design_gacha_again_count, count, listOf(count))
-    /** 持っている — ガチャのポイントの残り。下に「120pt」 */
-    val gachaBalance: DisplayText get() = DisplayText.Res(R.string.design_gacha_balance)
-    /** {number}枚目をめくる — 共通の部品 — 引数: number (int) */
-    fun gachaFlipA11y(number: Int): DisplayText = DisplayText.Res(R.string.design_gacha_flip_a11y, listOf(number))
     /** {title} {rarity} — 称号の一覧の行の読み上げ (名刺に付けていないとき) — 引数: title (string), rarity (string) */
     fun gachaRowA11y(title: String, rarity: String): DisplayText = DisplayText.Res(R.string.design_gacha_row_a11y, listOf(title, rarity))
-    /** 称号 — ガチャで当てた称号の数 */
-    val gachaTitles: DisplayText get() = DisplayText.Res(R.string.design_gacha_titles)
-    /** 今日 — 今日もらったポイント。下に「20/50」 */
-    val gachaToday: DisplayText get() = DisplayText.Res(R.string.design_gacha_today)
     /** 名刺に付ける — 称号を名刺に付けるボタン */
     val gachaWear: DisplayText get() = DisplayText.Res(R.string.design_gacha_wear)
     /** 名刺 — 名刺に付けている称号の札 */

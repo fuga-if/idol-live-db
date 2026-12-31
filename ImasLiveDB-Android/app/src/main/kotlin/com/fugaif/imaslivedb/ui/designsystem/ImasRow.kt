@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -271,6 +272,8 @@ fun ImasRow(
     leading: ImasRowLeading = ImasRowLeading.None,
     selection: ImasRowSelection? = null,
     leadBar: ImasRowLeadBar? = null,
+    /** 先頭の前に置く順位。先頭 (顔・ジャケ) と並べて出せる。 */
+    rank: Int? = null,
     trailing: ImasRowTrailing = ImasRowTrailing.None,
     density: ImasRowDensity = ImasRowDensity.REGULAR,
     emphasis: ImasRowEmphasis = ImasRowEmphasis.NORMAL,
@@ -289,7 +292,10 @@ fun ImasRow(
     val leadingWidth = leadingWidth(leading, density)
     val markWidth = if (selection == null) 0.dp else 24.dp + DS.Space.rowGap
     val barWidth = if (leadBar == null) 0.dp else DS.Size.leadBar + DS.Space.rowGap
-    val inset = DS.Space.rowH + markWidth + barWidth + leadingWidth + if (leadingWidth > 0.dp) DS.Space.rowGap else 0.dp
+    // 数字の左右の空きを詰めて、題の幅を残す。
+    val rankSlot = ImasRankNumberWidth - DS.Space.gapTight * 2
+    val rankWidth = if (rank == null) 0.dp else rankSlot + DS.Space.rowGap
+    val inset = DS.Space.rowH + markWidth + barWidth + rankWidth + leadingWidth + if (leadingWidth > 0.dp) DS.Space.rowGap else 0.dp
     val accessibilitySize = LocalDensity.current.fontScale >= AccessibilityFontScale
     val alignment = rowAlignment(leading)
 
@@ -314,6 +320,11 @@ fun ImasRow(
                     rainbow = leadBar.rainbow,
                     height = leadBarHeight(leading, density)
                 )
+            }
+            if (rank != null) {
+                Box(Modifier.width(rankSlot).wrapContentWidth(unbounded = true), contentAlignment = Alignment.Center) {
+                    ImasRankNumber(rank)
+                }
             }
             // 曲順・順位は数字のベースラインを題の 1 行目に揃える。
             ImasRowLeadingView(leading, density, if (alignment == null) Modifier.alignByBaseline() else Modifier)
@@ -741,6 +752,8 @@ fun ImasNavRow(
     seed: String? = null,
     brand: String? = null,
     value: String? = null,
+    /** 値の色。目を引きたいとき (今日の無料など) だけ替える。 */
+    valueColor: Color = DS.ink2,
     isLoading: Boolean = false,
     showsChevron: Boolean = true,
     subtitleLineLimit: Int = 1,
@@ -759,7 +772,7 @@ fun ImasNavRow(
                     Text(
                         value,
                         style = ImasTextRole.VALUE.style,
-                        color = DS.ink2,
+                        color = valueColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 180.dp)

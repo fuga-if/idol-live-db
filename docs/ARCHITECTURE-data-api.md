@@ -185,7 +185,7 @@ PR で入るまで古いので入力にしない。API の利用者は、この�
 | `imas-data-api/test` | 全クエリの実行計画にフルスキャンが無い、列に歌詞/試聴が無い、ルーティング・400・404・405・CORS・キーセット・キャッシュ当たり時に D1 を読まない・429・版でキャッシュ鍵が変わる |
 
 ```bash
-cd imas-core && cargo test --locked --lib --features web-export data_api && cargo test --locked --lib publish
+cd imas-core && cargo test --locked --lib --features web-export -- data_api publish
 cd imas-data-api && npm ci && npm run wasm && npm run check && npm test
 ```
 

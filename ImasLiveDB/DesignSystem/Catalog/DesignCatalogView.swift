@@ -1534,6 +1534,21 @@ private struct CommunityPage: View {
                     }
                 }
             }
+            ImasSection("重ねた顔", style: .small, footer: "締切まで順位を伏せるお題の行。選べる候補を 3 つ重ね、票とは関係なく決める。") {
+                HStack(spacing: DS.Space.gapLoose) {
+                    ImasFaceStack(count: 3) { index, size in
+                        ImasAvatar(label: ["咲季", "手毬", "ことね"][index], seed: ["#E8354B", "#3D7BD9", "#F2C230"][index],
+                                   size: size, reservesPickRing: false)
+                    }
+                    ImasFaceStack(count: 2) { index, size in
+                        ImasAvatar(label: ["咲季", "手毬"][index], seed: ["#E8354B", "#3D7BD9"][index],
+                                   size: size, reservesPickRing: false)
+                    }
+                    ImasFaceStack(count: 3, shape: .square) { index, size in
+                        ImasArtwork(title: "曲\(index + 1)", seed: ["#E8354B", "#3D7BD9", "#F2C230"][index], size: size)
+                    }
+                }
+            }
             ImasSection("見出しの右のメニュー", style: .small) {
                 HStack {
                     ImasSectionHeader("開催中のお題", style: .small)

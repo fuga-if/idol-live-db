@@ -6,46 +6,72 @@ import com.fugaif.imaslivedb.i18n.DisplayText
 
 /** i18n/catalog/gacha.json の文言。L10n.Gacha から引く (iOS の L10n.Gacha と同じ名前)。 */
 object L10nGacha {
+    /** 全部あります — 「まだ」に切り替えて 1 つも無いとき */
+    val contentsEmptyMissing: DisplayText get() = DisplayText.Res(R.string.gacha_contents_empty_missing)
+    /** まだありません — 「ある」に切り替えて 1 つも無いとき */
+    val contentsEmptyOwned: DisplayText get() = DisplayText.Res(R.string.gacha_contents_empty_owned)
+    /** すべて — 中身の一覧の切り替え */
+    val contentsFilterAll: DisplayText get() = DisplayText.Res(R.string.gacha_contents_filter_all)
+    /** まだ — 中身の一覧の切り替え。持っていないものだけ */
+    val contentsFilterMissing: DisplayText get() = DisplayText.Res(R.string.gacha_contents_filter_missing)
+    /** ある — 中身の一覧の切り替え。持っているものだけ */
+    val contentsFilterOwned: DisplayText get() = DisplayText.Res(R.string.gacha_contents_filter_owned)
+    /** {title} まだ — 持っていない称号の読み上げ — 引数: title (string) */
+    fun contentsMissingA11y(title: String): DisplayText = DisplayText.Res(R.string.gacha_contents_missing_a11y, listOf(title))
+    /** {title} {rarity} — 持っている称号の読み上げ — 引数: title (string), rarity (string) */
+    fun contentsOwnedA11y(title: String, rarity: String): DisplayText = DisplayText.Res(R.string.gacha_contents_owned_a11y, listOf(title, rarity))
+    /** 出る割合 — 中身の一覧から、値段と出る割合を開く */
+    val contentsRates: DisplayText get() = DisplayText.Res(R.string.gacha_contents_rates)
+    /** {name}で出る称号 — 中身の一覧の題。name は ALL やブランドの名前 — 引数: name (string) */
+    fun contentsTitle(name: String): DisplayText = DisplayText.Res(R.string.gacha_contents_title, listOf(name))
+    /** 引く — 開いたときの帯のボタン */
+    val entryDraw: DisplayText get() = DisplayText.Res(R.string.gacha_entry_draw)
+    /** 毎日10連無料！ — ガチャの入口 (Pデスク・横メニュー・開いたときの帯) */
+    val entryFree: DisplayText get() = DisplayText.Res(R.string.gacha_entry_free)
+    /** このガチャは全部URになりました — 中身が全部 UR になったガチャを引こうとしたとき */
+    val errorAllUr: DisplayText get() = DisplayText.Res(R.string.gacha_error_all_ur)
     /** 引けませんでした。通信を確かめてもう一度どうぞ — 称号ガチャ */
     val errorDraw: DisplayText get() = DisplayText.Res(R.string.gacha_error_draw)
-    /** 引けませんでした — ガチャを引けなかったときの見出し */
-    val errorDrawTitle: DisplayText get() = DisplayText.Res(R.string.gacha_error_draw_title)
+    /** もらえませんでした。通信を確かめてもう一度どうぞ — 好きなSSRを選んで、通信に失敗したとき */
+    val errorPick: DisplayText get() = DisplayText.Res(R.string.gacha_error_pick)
+    /** うまくいきませんでした — 称号ガチャ */
+    val errorTitle: DisplayText get() = DisplayText.Res(R.string.gacha_error_title)
     /** 名刺に付けられませんでした — 称号ガチャ */
     val errorWear: DisplayText get() = DisplayText.Res(R.string.gacha_error_wear)
     /** 付けられませんでした — 称号を名刺に付けられなかったときの見出し */
     val errorWearTitle: DisplayText get() = DisplayText.Res(R.string.gacha_error_wear_title)
+    /** {title} がもう一度出た — もう一度出た UR の名前 — 引数: title (string) */
+    fun pickAgain(title: String): DisplayText = DisplayText.Res(R.string.gacha_pick_again, listOf(title))
+    /** {title} をSSRでもらう — 選んだものをもらうボタン — 引数: title (string) */
+    fun pickGet(title: String): DisplayText = DisplayText.Res(R.string.gacha_pick_get, listOf(title))
+    /** {title} をURにする — 選んだものを UR にするボタン — 引数: title (string) */
+    fun pickGetUr(title: String): DisplayText = DisplayText.Res(R.string.gacha_pick_get_ur, listOf(title))
+    /** 好きなSSRを選ぶ — URがもう一度出たときに、好きなものを SSR でもらう画面の題 */
+    val pickTitle: DisplayText get() = DisplayText.Res(R.string.gacha_pick_title)
+    /** URにするSSRを選ぶ — SSR より下が残っていないときの題 */
+    val pickTitleUr: DisplayText get() = DisplayText.Res(R.string.gacha_pick_title_ur)
     /** ポイントがつくこと — 称号ガチャ */
     val pointsTitle: DisplayText get() = DisplayText.Res(R.string.gacha_points_title)
-    /** すべて — ブランドを絞らない */
-    val poolAll: DisplayText get() = DisplayText.Res(R.string.gacha_pool_all)
     /** ブランド — 見出し */
     val poolBrand: DisplayText get() = DisplayText.Res(R.string.gacha_pool_brand)
-    /** 当たる候補 — 数の見出し */
-    val poolCount: DisplayText get() = DisplayText.Res(R.string.gacha_pool_count)
-    /** 数えています… — 称号ガチャ */
-    val poolCounting: DisplayText get() = DisplayText.Res(R.string.gacha_pool_counting)
-    /** 件 — 当たる候補の数に付く単位 */
-    val poolUnit: DisplayText get() = DisplayText.Res(R.string.gacha_pool_unit)
-    /** ブランドを選ぶ — ブランドを絞って引くときの値段 */
-    val ratesByBrand: DisplayText get() = DisplayText.Res(R.string.gacha_rates_by_brand)
-    /** 1回の値段 — 称号ガチャ */
+    /** 値段 — 称号ガチャ */
     val ratesCost: DisplayText get() = DisplayText.Res(R.string.gacha_rates_cost)
-    /** {one}pt　10回 {ten}pt — 1 回と 10 回の値段 — 引数: one (int), ten (int) */
+    /** 1回 {one}pt　10連 {ten}pt — 1 回と 10 回の値段 — 引数: one (int), ten (int) */
     fun ratesCostValue(one: Int, ten: Int): DisplayText = DisplayText.Res(R.string.gacha_rates_cost_value, listOf(one, ten))
-    /** 出るもの — 称号ガチャ */
-    val ratesKinds: DisplayText get() = DisplayText.Res(R.string.gacha_rates_kinds)
+    /** {name}で出るもの — 値段と出る割合の見出し。name は ALL やブランドの名前 — 引数: name (string) */
+    fun ratesKinds(name: String): DisplayText = DisplayText.Res(R.string.gacha_rates_kinds, listOf(name))
     /** レア度 — 称号ガチャ */
     val ratesRarity: DisplayText get() = DisplayText.Res(R.string.gacha_rates_rarity)
+    /** もう一度出たら — 同じ称号がもう一度出たときの決まりの見出し */
+    val ratesRepeat: DisplayText get() = DisplayText.Res(R.string.gacha_rates_repeat)
     /** 値段と出る割合 — 称号ガチャ */
     val ratesTitle: DisplayText get() = DisplayText.Res(R.string.gacha_rates_title)
     /** あと{count}pt — 残りの P ポイント (10 回引いたとき) — 引数: count (count) */
     fun showBalanceMany(count: Int): DisplayText = DisplayText.Plural(R.plurals.gacha_show_balance_many, count, listOf(count))
     /** 残り {count}pt — 残りの P ポイント (1 回引いたとき) — 引数: count (count) */
     fun showBalanceOne(count: Int): DisplayText = DisplayText.Plural(R.plurals.gacha_show_balance_one, count, listOf(count))
-    /** めくる — 当たりを見せるボタン */
-    val showFlip: DisplayText get() = DisplayText.Res(R.string.gacha_show_flip)
-    /** {count}枚めくる — 当たりをまとめて見せるボタン — 引数: count (count) */
-    fun showFlipCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.gacha_show_flip_count, count, listOf(count))
+    /** 昇格 — 同じ称号がもう一度出て、レア度が上がったとき */
+    val showRankUp: DisplayText get() = DisplayText.Res(R.string.gacha_show_rank_up)
     /** 称号を見る — 称号ガチャ */
     val showSeeTitles: DisplayText get() = DisplayText.Res(R.string.gacha_show_see_titles)
     /** スキップ — 演出を飛ばすボタン */
@@ -58,6 +84,20 @@ object L10nGacha {
     val showWorn: DisplayText get() = DisplayText.Res(R.string.gacha_show_worn)
     /** ガチャを引くにはログインが必要です — 称号ガチャ */
     val signIn: DisplayText get() = DisplayText.Res(R.string.gacha_sign_in)
+    /** {name}のガチャ — 券の読み上げ — 引数: name (string) */
+    fun ticketA11y(name: String): DisplayText = DisplayText.Res(R.string.gacha_ticket_a11y, listOf(name))
+    /** 全部UR — 中身が全部 UR になったガチャ */
+    val ticketAllUr: DisplayText get() = DisplayText.Res(R.string.gacha_ticket_all_ur)
+    /** コンプリート — そのガチャの称号を全部集めたときの判子の文字 */
+    val ticketComplete: DisplayText get() = DisplayText.Res(R.string.gacha_ticket_complete)
+    /** 出る称号を見る — 券の下の行。押すと中身の一覧 */
+    val ticketContents: DisplayText get() = DisplayText.Res(R.string.gacha_ticket_contents)
+    /** あと — 残りの数の前に付く */
+    val ticketLeft: DisplayText get() = DisplayText.Res(R.string.gacha_ticket_left)
+    /** 全部URまであと — 全部集めたあと、全部を UR にするまでの残り。後ろに数が付く */
+    val ticketToAllUr: DisplayText get() = DisplayText.Res(R.string.gacha_ticket_to_all_ur)
+    /** コンプリートまで — 券の見出し。下に残りの数が大きく出る */
+    val ticketToComplete: DisplayText get() = DisplayText.Res(R.string.gacha_ticket_to_complete)
     /** 称号ガチャ — 機能名。ポイントで引いて称号を集める */
     val title: DisplayText get() = DisplayText.Res(R.string.gacha_title)
     /** やめる — 何もせず閉じる */

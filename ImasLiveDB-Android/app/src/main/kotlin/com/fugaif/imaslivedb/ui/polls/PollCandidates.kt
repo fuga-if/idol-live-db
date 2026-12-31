@@ -17,6 +17,8 @@ import com.fugaif.imaslivedb.ui.components.creditLine
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasFaceMember
+import com.fugaif.imaslivedb.ui.designsystem.ImasFaceStack
+import com.fugaif.imaslivedb.ui.designsystem.ImasFaceStackShape
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
@@ -24,8 +26,10 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasPairAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.designsystem.ImasUnitFace
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
+import java.util.concurrent.ConcurrentHashMap
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollSubjectKind
+import uniffi.imas_core.pollFaceIds
 import uniffi.imas_core.pollPairMembers
 import uniffi.imas_core.pollPerformanceParts
 
@@ -194,6 +198,44 @@ class PollCandidateResolver(private val module: AppModule) {
         return c
     }
 
+    // MARK: 順位を伏せたお題の絵
+
+    /**
+     * 順位を伏せたお題の行に重ねる、選べる候補 3 つ。票の入った候補は見ない (順位の手がかりになるため)。
+     * どの 3 つかはコア (`pollFaceIds`) がお題の id と候補の id だけで決めるので、開き直しても替わらない。
+     */
+    suspend fun choiceFaces(poll: CommunityApi.PollSummary): List<PollCandidate> {
+        val faceTarget = poll.target.choiceFaceTarget ?: return emptyList()
+        val ids = pollFaceIds(poll.id, poll.target, choicePool(poll, faceTarget))
+        val found = resolve(ids, faceTarget)
+        return ids.mapNotNull { found[it] }
+    }
+
+    /** 選べる候補の id。指定候補ならその候補、ほかはマスタ (ブランド限定ならそのブランドだけ)。 */
+    private suspend fun choicePool(poll: CommunityApi.PollSummary, kind: PollCardTarget): List<String> {
+        if (poll.candidateScope == CommunityApi.PollCandidateScope.MANUAL) return poll.scopeEntityIds
+        val brandIds = if (poll.candidateScope == CommunityApi.PollCandidateScope.BRAND) poll.scopeBrandIds.toSet() else null
+        // 一覧の行の数だけ引くことになるので、同じ範囲は 1 回だけ読む。
+        val cacheKey = "$kind:${brandIds?.sorted()?.joinToString(",") ?: "all"}"
+        choicePools[cacheKey]?.let { return it }
+        val ids = when (kind) {
+            PollCardTarget.IDOL -> module.idolRepository.fetchIdolsInBrands(brandIds.orEmpty()).map { it.id }
+            PollCardTarget.UNIT -> module.unitRepository.fetchAllUnitsForList()
+                .filter { brandIds == null || it.brandId in brandIds }.map { it.id }
+            PollCardTarget.SONG -> {
+                // カバーとリミックスは外す (iOS と同じ口。両方で同じ 3 つになる)。
+                val brands = module.statsRepository.fetchBrands().map { it.id }.filter { brandIds == null || it in brandIds }
+                module.snapshotStoreProvider.query { store ->
+                    brands.flatMap { store.dailyPickSongIds(it, includeCovers = false, excludeRemixes = true) }
+                }
+            }
+            else -> emptyList()
+        }
+        // 読み込む前 (0 件) は覚えない。
+        if (ids.isNotEmpty()) choicePools[cacheKey] = ids
+        return ids
+    }
+
     private fun songCandidate(song: Song) = PollCandidate(
         song.id, song.title, subtitle = song.creditLine, brandId = song.brandId,
         face = PollFace.SongFace(song), destination = PollDestination.Song(song.id)
@@ -202,6 +244,28 @@ class PollCandidateResolver(private val module: AppModule) {
     private suspend fun unitMembers(unitId: String): List<ImasFaceMember> =
         runCatching { module.unitRepository.fetchUnitMembers(unitId) }.getOrDefault(emptyList())
             .map { ImasFaceMember(label = it.shortName, color = it.color, entityId = it.id) }
+
+    private companion object {
+        val choicePools = ConcurrentHashMap<String, List<String>>()
+    }
+}
+
+/** 順位を伏せたお題の絵に使う種類。ペアは人、披露は曲で見せる。ライブ・公演は顔が無いので出さない (記号のまま)。 */
+private val PollCardTarget.choiceFaceTarget: PollCardTarget?
+    get() = when (this) {
+        PollCardTarget.IDOL, PollCardTarget.PAIR -> PollCardTarget.IDOL
+        PollCardTarget.UNIT -> PollCardTarget.UNIT
+        PollCardTarget.SONG, PollCardTarget.PERFORMANCE -> PollCardTarget.SONG
+        PollCardTarget.EVENT, PollCardTarget.SHOW -> null
+    }
+
+/** 順位を伏せたお題の行の絵: 選べる候補を 3 つ重ねる。 */
+@Composable
+fun PollChoiceFaces(candidates: List<PollCandidate>, modifier: Modifier = Modifier) {
+    val square = candidates.firstOrNull()?.face is PollFace.SongFace
+    ImasFaceStack(candidates.size, modifier, if (square) ImasFaceStackShape.SQUARE else ImasFaceStackShape.ROUND) { index, size ->
+        PollCandidateFace(candidates[index], size = size)
+    }
 }
 
 /**

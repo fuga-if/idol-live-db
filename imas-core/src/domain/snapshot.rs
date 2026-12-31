@@ -24,7 +24,8 @@
 //! - 列: events/shows の has_streaming・has_live_viewing、brands.icon_url → 無い DB では None。
 //! - 表: event_releases → 無い DB では空 Vec。
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use crate::domain::display_language::tr;
 use crate::domain::text_search_index::TextSearchIndex;
 
 // 生テーブルの行型には serde を付けてある。ブラウザ (wasm) が
@@ -103,6 +104,9 @@ pub struct Song {
     /// 初出が何だったか (「TVアニメ第14話 新OP」「ミリシタ実装」)。初出の行に添える。
     /// 公式の出典があるものだけ。無ければ `None` (ライブが初出の曲は公演名が自動で添わる)。
     pub first_appearance_note: Option<String>,
+    /// テンポ (BPM)。曲の頭から並べた JSON の配列 (`[{"bpm":120,"sec":0},{"bpm":180,"sec":75}]`)。
+    /// 書き方と読み方は [`crate::domain::song_tempo`]。分からなければ `None`。
+    pub bpm: Option<String>,
 }
 
 /// idols 全カラム (Bundle スキーマ基準)。
@@ -154,20 +158,51 @@ impl Idol {
     }
 }
 
+/// シリーズ全体の合同曲の `songs.brand_id` (VOY@GER・なんどでも笑おう・→→→SP など)。
+///
+/// どれか 1 ブランドを主にすると、色・ブランド名・集計がそのブランドの曲になってしまう
+/// (以前は全部 `765as` だった)。**`brands` 表に行は無い** — 行を作るとアイドル・ライブ・
+/// クイズなどのブランドの並びすべてに、中身の無い「合同」が出る。だから色は無し (ニュートラル) に
+/// 落ち、名前が要る曲の画面だけが [`joint_brand`] を使う。
+/// 参加ブランドは **765AS も含めて全部** `joint_brand_ids` に書く。
+///
+/// `is_collab` とは別物: 765AS の曲の Remix に他ブランドが参加したものは、合同曲の札が付いても
+/// 主ブランドは 765AS のまま。
+pub const JOINT_BRAND_ID: &str = "joint";
+
+/// 合同曲の区分を、ブランドと同じ形で (曲の画面の名前と、曲の集計の 1 行に使う)。
+pub fn joint_brand() -> Brand {
+    Brand {
+        id: JOINT_BRAND_ID.to_string(),
+        name: tr("合同曲").to_string(),
+        short_name: tr("合同").to_string(),
+        color: None,
+        sort_order: 100,
+        icon_url: None,
+    }
+}
+
 impl Song {
     /// 参加ブランドを順に (`brand_id` が先頭、続いて `joint_brand_ids`)。
+    /// 合同曲の [`JOINT_BRAND_ID`] は参加ブランドではないので含めない。
     pub fn brand_ids(&self) -> impl Iterator<Item = &str> {
         self.brand_id
             .as_deref()
             .into_iter()
             .chain(split_csv(self.joint_brand_ids.as_deref()))
-            .filter(|b| !b.is_empty())
+            .filter(|b| !b.is_empty() && *b != JOINT_BRAND_ID)
     }
 
     /// そのブランドの曲一覧に出るか。**合同曲は参加ブランド全部に出る**
     /// (VOY@GER は 765AS の一覧にもシンデレラの一覧にも出る)。
+    /// [`JOINT_BRAND_ID`] を渡すと合同曲だけに当たる。
     pub fn belongs_to_brand(&self, brand_id: &str) -> bool {
-        self.brand_ids().any(|b| b == brand_id)
+        self.brand_id.as_deref() == Some(brand_id) || self.brand_ids().any(|b| b == brand_id)
+    }
+
+    /// 選んだブランドのどれかの曲一覧に出るか ([`Self::belongs_to_brand`] の複数版)。
+    pub fn belongs_to_any_brand(&self, brand_ids: &HashSet<&str>) -> bool {
+        brand_ids.iter().any(|b| self.belongs_to_brand(b))
     }
 }
 
@@ -214,6 +249,49 @@ pub fn idol_short_name<'a>(
         .unwrap_or(name)
 }
 
+/// 1 行に収まるとみなす字数。ティアー表の札 (幅 60・11pt) に全角で入る数。
+const NAME_LINE_CHARS: usize = 5;
+/// 少し縮めれば 1 行に入るとみなす字数。
+const NAME_LINE_CHARS_SHRUNK: usize = 7;
+
+/// 幅の狭い札に氏名を最後まで出すための行の分け方 (1 行か 2 行)。つなげると元の氏名に戻る (空白で割った所を除く)。
+///
+/// - 空白があれば、最初の空白で姓と名に割る (韓国語・英語など)。
+/// - 無ければ 5 字まで 1 行。6 字からは、名 (given_name、無ければ nickname) の境目か「・」「=」の後ろで割る。
+/// - 割れない名前は 7 字まで 1 行のまま (出す側が少し縮める)。割っても片方が 7 字を超えるなら、真ん中で割る。
+///
+/// 端末ごとの折り返しに任せると、語の途中で切れたり 1 字だけ次の行に残ったりするので、行はここで決める。
+pub fn idol_name_lines(name: &str, given_name: Option<&str>, nickname: Option<&str>) -> Vec<String> {
+    let name = name.trim();
+    if let Some((family, given)) = name.split_once([' ', '\u{3000}']) {
+        return vec![family.to_string(), given.trim_start().to_string()];
+    }
+    let chars = |s: &str| s.chars().count();
+    if chars(name) <= NAME_LINE_CHARS {
+        return vec![name.to_string()];
+    }
+    let by_part = [given_name, nickname]
+        .into_iter()
+        .flatten()
+        .filter(|part| !part.is_empty() && *part != name)
+        .find_map(|part| {
+            let cut = if name.ends_with(part) { name.len() - part.len() } else { name.strip_prefix(part).map(|_| part.len())? };
+            // 「イヴ・サンタクロース」の「・」は、行の頭ではなく前の行の終わりに置く。
+            let mark = name[cut..].chars().next().filter(|c| matches!(c, '・' | '=' | '＝'));
+            Some(cut + mark.map_or(0, char::len_utf8))
+        });
+    let by_mark = || name.char_indices().find(|(_, c)| matches!(c, '・' | '=' | '＝')).map(|(i, c)| i + c.len_utf8());
+    let cut = by_part.or_else(by_mark).filter(|&cut| cut < name.len());
+    match cut.map(|cut| name.split_at(cut)) {
+        Some((a, b)) if chars(a).max(chars(b)) <= NAME_LINE_CHARS_SHRUNK => vec![a.to_string(), b.to_string()],
+        _ if chars(name) <= NAME_LINE_CHARS_SHRUNK => vec![name.to_string()],
+        _ => {
+            let half = name.char_indices().nth(chars(name).div_ceil(2)).map_or(name.len(), |(i, _)| i);
+            vec![name[..half].to_string(), name[half..].to_string()]
+        }
+    }
+}
+
 impl Idol {
     /// [`idol_short_name`] をこの行に当てたもの。
     pub fn short_name(&self) -> &str {
@@ -235,6 +313,18 @@ mod brand_ids_tests {
         };
         assert_eq!(song.brand_ids().collect::<Vec<_>>(), ["765as", "ml", "cg"]);
         assert!(song.belongs_to_brand("cg"));
+    }
+
+    #[test]
+    fn a_series_wide_song_belongs_to_every_participant_but_to_no_main_brand() {
+        let song = Song {
+            brand_id: Some(JOINT_BRAND_ID.into()),
+            joint_brand_ids: Some("765as,cg".into()),
+            ..Song::default()
+        };
+        assert_eq!(song.brand_ids().collect::<Vec<_>>(), ["765as", "cg"], "合同は参加ブランドではない");
+        assert!(song.belongs_to_brand("765as") && song.belongs_to_brand("cg") && song.belongs_to_brand(JOINT_BRAND_ID));
+        assert!(!song.belongs_to_brand("ml"));
     }
 }
 
@@ -263,6 +353,48 @@ mod idol_short_name_tests {
         // DB に '' が入っていても「無い」として次の候補へ落ちる (Swift の実装と同じ)。
         assert_eq!(idol("亜夜", Some(""), Some("")).short_name(), "亜夜");
         assert_eq!(idol("最上静香", Some("静香"), Some("")).short_name(), "静香");
+    }
+}
+
+#[cfg(test)]
+mod idol_name_lines_tests {
+    use super::*;
+
+    fn lines(name: &str, given_name: Option<&str>, nickname: Option<&str>) -> Vec<String> {
+        idol_name_lines(name, given_name, nickname)
+    }
+
+    #[test]
+    fn names_with_a_space_break_there() {
+        assert_eq!(lines("아마미 하루카", Some("하루카"), None), ["아마미", "하루카"]);
+        assert_eq!(lines("호시이 미키", Some("미키"), None), ["호시이", "미키"]);
+        assert_eq!(lines("아슬란=벨제뷔트 2세", None, None), ["아슬란=벨제뷔트", "2세"]);
+        assert_eq!(lines("Haruka Amami", Some("Haruka"), None), ["Haruka", "Amami"]);
+    }
+
+    #[test]
+    fn short_names_stay_on_one_line() {
+        for name in ["天海春香", "ロコ", "周防桃子", "아나스타샤", "シャルロッ"] {
+            assert_eq!(lines(name, None, None), [name]);
+        }
+    }
+
+    #[test]
+    fn long_japanese_names_break_between_family_and_given_names() {
+        assert_eq!(lines("宮本フレデリカ", Some("フレデリカ"), None), ["宮本", "フレデリカ"]);
+        assert_eq!(lines("エミリースチュアート", Some("エミリー"), None), ["エミリー", "スチュアート"]);
+        assert_eq!(lines("平安名すみれ", None, Some("すみれ")), ["平安名", "すみれ"]);
+        assert_eq!(lines("イヴ・サンタクロース", Some("イヴ"), None), ["イヴ・", "サンタクロース"]);
+        assert_eq!(lines("イム・ユジン", Some("ユジン"), None), ["イム・", "ユジン"]);
+        assert_eq!(lines("ウィーン・マルガレーテ", None, Some("メグ")), ["ウィーン・", "マルガレーテ"]);
+    }
+
+    #[test]
+    fn names_without_a_good_break_still_show_every_character() {
+        assert_eq!(lines("アナスタシア", None, None), ["アナスタシア"]);
+        assert_eq!(lines("アスラン=ベルゼビュートⅡ世", None, None), ["アスラン=ベル", "ゼビュートⅡ世"]);
+        assert_eq!(lines("アナスタシア", Some(""), Some("アナスタシア")), ["アナスタシア"]);
+        assert_eq!(lines("", None, None), [""]);
     }
 }
 
@@ -565,6 +697,38 @@ pub struct IdolHairstyleRow {
     pub sort_order: i64,
 }
 
+/// song_facets の 1 行 (曲の項目 1 値)。`song` は songs Vec の添字。定義は [`crate::domain::song_facets`]。
+///
+/// 1 曲の同じ項目に複数の値があり得る (収録ゲーム・タイアップなど)。並びは
+/// [`Snapshot::song_facets`]、曲ごとの引き方は [`crate::domain::song_facets::facets_of_song`]。
+///
+/// `facet` / `value` / `date` 以外は、ブラウザに配る生テーブルでは落とす
+/// (`web_export::emit::shippable_tables`)。落とした欄は行ごと書かれないよう、空なら省く。
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct SongFacetRow {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
+    pub song: u32,
+    pub facet: String,
+    pub value: String,
+    /// その事実の日 (`YYYY-MM-DD` / `YYYY-MM` / `YYYY`)。分からなければ None。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+    /// `official` (公式で確かめた) / `reference` (二次情報)。ブラウザでは空 (配らない)。
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub origin: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_note: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub sort_order: i64,
+}
+
+fn is_zero(v: &i64) -> bool {
+    *v == 0
+}
+
 /// ticket_sales 全カラム。event は events Vec の添字。
 ///
 /// `show_ids` は生の文字列 id のまま持つ (show 添字への解決はしない)。1 イベントの
@@ -761,6 +925,11 @@ pub struct Snapshot {
     pub idol_hairstyles: Vec<IdolHairstyleRow>,
     /// idols と同じ添字。そのアイドルの髪型 (idol_hairstyles 添字群)。
     pub idol_hairstyles_by_idol: Vec<Vec<u32>>,
+    /// 曲の項目 (song_facets)。並びは (曲の添字, facet, sort_order, id)。表が無い DB では空。
+    pub song_facets: Vec<SongFacetRow>,
+    /// songs と同じ添字。その曲の項目行 (song_facets 添字群。並びは song_facets と同じ)。
+    /// 行を直に読むなら [`crate::domain::song_facets::facets_of_song`]。
+    pub facets_by_song: Vec<Vec<u32>>,
     /// Documents 専用表。表が無い DB (Bundle) では空。
     pub event_releases: Vec<EventRelease>,
     /// meta 表 (key → value)。value が NULL の行は載せない
@@ -954,6 +1123,17 @@ impl Snapshot {
 
     pub fn brand(&self, id: &str) -> Option<&Brand> {
         self.brand_index_by_id.get(id).map(|&i| &self.brands[i as usize])
+    }
+
+    /// 曲を主ブランドごとに数えるときの並び。ブランドの表示順に、合同曲があれば最後に
+    /// [`joint_brand`] を足す (足さないと、内訳の合計が全体の曲数に合わなくなる)。
+    pub fn song_brands(&self) -> Vec<Brand> {
+        let has_joint = self.songs.iter().any(|s| s.brand_id.as_deref() == Some(JOINT_BRAND_ID));
+        self.brand_order
+            .iter()
+            .map(|&b| self.brands[b as usize].clone())
+            .chain(has_joint.then(joint_brand))
+            .collect()
     }
 
     pub fn venue(&self, id: &str) -> Option<&Venue> {

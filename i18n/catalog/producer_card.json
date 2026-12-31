@@ -1972,13 +1972,6 @@
       "note": "P名刺の画面",
       "zh-Hans": "不关联场次"
     },
-    "report.collected_title": {
-      "en": "Songs heard live for the first time",
-      "ja": "はじめて回収した曲",
-      "ko": "처음 회수한 곡",
-      "note": "P名刺の画面",
-      "zh-Hans": "首次回收的歌曲"
-    },
     "report.detail_subtitle": {
       "en": "Lists every show, song, idol, and venue",
       "ja": "公演・曲・アイドル・会場をすべて並べる",
@@ -2005,84 +1998,6 @@
       "ko": "{year}년에 참가한 공연이 아직 없어요",
       "note": "P名刺の画面",
       "zh-Hans": "还没有{year}年参加过的场次"
-    },
-    "report.imprint_collected": {
-      "args": [
-        {
-          "name": "imprint",
-          "type": "string"
-        }
-      ],
-      "en": "{imprint} · Heard live",
-      "ja": "{imprint} · 回収",
-      "ko": "{imprint} · 회수",
-      "note": "ページの上の小さな見出し",
-      "zh-Hans": "{imprint} · 回收"
-    },
-    "report.imprint_money": {
-      "args": [
-        {
-          "name": "imprint",
-          "type": "string"
-        }
-      ],
-      "en": "{imprint} · Expenses",
-      "ja": "{imprint} · 収支",
-      "ko": "{imprint} · 가계부",
-      "note": "ページの上の小さな見出し",
-      "zh-Hans": "{imprint} · 收支"
-    },
-    "report.imprint_share": {
-      "args": [
-        {
-          "name": "year",
-          "type": "string"
-        }
-      ],
-      "en": "{year} · Share",
-      "ja": "{year} · シェア",
-      "ko": "{year} · 공유",
-      "note": "ページの上の小さな見出し",
-      "zh-Hans": "{year} · 分享"
-    },
-    "report.imprint_shows": {
-      "args": [
-        {
-          "name": "imprint",
-          "type": "string"
-        }
-      ],
-      "en": "{imprint} · Shows attended",
-      "ja": "{imprint} · 参加公演",
-      "ko": "{imprint} · 참가 공연",
-      "note": "ページの上の小さな見出し。imprint は西暦 (2026)",
-      "zh-Hans": "{imprint} · 参加场次"
-    },
-    "report.imprint_song": {
-      "args": [
-        {
-          "name": "imprint",
-          "type": "string"
-        }
-      ],
-      "en": "{imprint} · Most-heard song",
-      "ja": "{imprint} · いちばん聴いた曲",
-      "ko": "{imprint} · 가장 많이 들은 곡",
-      "note": "ページの上の小さな見出し。ライブでいちばん聴いた曲",
-      "zh-Hans": "{imprint} · 听得最多的歌"
-    },
-    "report.imprint_travel": {
-      "args": [
-        {
-          "name": "imprint",
-          "type": "string"
-        }
-      ],
-      "en": "{imprint} · Travel",
-      "ja": "{imprint} · 遠征",
-      "ko": "{imprint} · 원정",
-      "note": "ページの上の小さな見出し。imprint は西暦 (2026)",
-      "zh-Hans": "{imprint} · 远征"
     },
     "report.link": {
       "en": "Producer activity report",
@@ -2132,13 +2047,6 @@
       "note": "P名刺の画面",
       "zh-Hans": "请选择图片"
     },
-    "report.preparing": {
-      "en": "Preparing image…",
-      "ja": "画像を準備中…",
-      "ko": "이미지 준비 중…",
-      "note": "P名刺の画面",
-      "zh-Hans": "正在准备图片…"
-    },
     "report.share_count": {
       "args": [
         {
@@ -2175,22 +2083,6 @@
       ],
       "zh-Hans": "未能生成图片。请重试，或重新启动应用。"
     },
-    "report.share_note": {
-      "args": [
-        {
-          "name": "count",
-          "type": "count"
-        }
-      ],
-      "en": {
-        "one": "Pick up to {count} image to post together. Tap an image to save it on its own.",
-        "other": "Pick up to {count} images to post together. Tap an image to save it on its own."
-      },
-      "ja": "{count} 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。",
-      "ko": "{count}장까지 골라 한꺼번에 올릴 수 있어요. 이미지를 누르면 한 장씩 저장할 수 있어요.",
-      "note": "P名刺の画面",
-      "zh-Hans": "最多可选{count}张一起发布。点图片可以逐张保存。"
-    },
     "report.share_open_failed": {
       "en": "Couldn't open sharing",
       "ja": "シェアを開けませんでした",
@@ -2202,31 +2094,11 @@
       "zh-Hans": "未能打开分享"
     },
     "report.share_title": {
-      "en": "Pick images to post",
-      "ja": "投稿する画像を選ぶ",
-      "ko": "올릴 이미지 고르기",
+      "en": "Images to share",
+      "ja": "シェアする画像",
+      "ko": "공유할 이미지",
       "note": "P名刺の画面",
-      "zh-Hans": "选择要发布的图片"
-    },
-    "report.top_song": {
-      "args": [
-        {
-          "name": "title",
-          "type": "string"
-        },
-        {
-          "name": "count",
-          "type": "count"
-        }
-      ],
-      "en": {
-        "one": "“{title}” {count} time",
-        "other": "“{title}” {count} times"
-      },
-      "ja": "「{title}」 {count} 回",
-      "ko": "“{title}” {count}회",
-      "note": "title は曲名",
-      "zh-Hans": "“{title}” {count}次"
+      "zh-Hans": "要分享的图片"
     },
     "report.year": {
       "args": [

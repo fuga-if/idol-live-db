@@ -388,7 +388,7 @@ pub fn live_memo_song_pool(snap: &Snapshot, show_id: &str) -> Vec<LiveMemoSong> 
     let mut songs: Vec<u32> = (0..snap.songs.len() as u32)
         .filter(|&i| {
             brands.is_empty()
-                || snap.songs[i as usize].brand_id.as_ref().is_some_and(|b| brands.contains(b))
+                || snap.songs[i as usize].brand_ids().any(|b| brands.contains(b))
         })
         .collect();
     songs.sort_by(|&a, &b| {
@@ -588,11 +588,9 @@ mod tests {
         let snap = bundle_snapshot();
         let pool = live_memo_song_pool(snap, DAY2);
         assert!(pool.iter().any(|s| s.title == "標"));
-        let gakumas = snap.events[snap.shows[snap.show_index_by_id[DAY2] as usize].event as usize].brand_id.clone();
-        assert!(pool.iter().all(|s| {
-            let i = snap.song_index_by_id[&s.song_id];
-            snap.songs[i as usize].brand_id == gakumas
-        }));
+        assert!(pool.iter().any(|s| s.title == "→→→SP"), "学マスも参加している合同曲は入る");
+        let gakumas = snap.events[snap.shows[snap.show_index_by_id[DAY2] as usize].event as usize].brand_id.clone().unwrap();
+        assert!(pool.iter().all(|s| snap.song(&s.song_id).unwrap().belongs_to_brand(&gakumas)));
         assert!(live_memo_song_pool(snap, "nope").is_empty());
     }
 

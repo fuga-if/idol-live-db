@@ -144,9 +144,9 @@ object L10nHelp {
     val ledgerLinkDetail: DisplayText get() = DisplayText.Res(R.string.help_ledger_link_detail)
     /** 公演に紐づける — できることの題 */
     val ledgerLinkLabel: DisplayText get() = DisplayText.Res(R.string.help_ledger_link_label)
-    /** 収支はサーバーに送らず、端末の中だけに保存します。 — 使い方の説明 */
+    /** 収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。 — 使い方の説明 */
     val ledgerLocalDetail: DisplayText get() = DisplayText.Res(R.string.help_ledger_local_detail)
-    /** 端末の中だけに保存 — できることの題 */
+    /** 端末の中に保存 — できることの題 */
     val ledgerLocalLabel: DisplayText get() = DisplayText.Res(R.string.help_ledger_local_label)
     /** 日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。 — 使い方の説明 */
     val ledgerOpenDetail: DisplayText get() = DisplayText.Res(R.string.help_ledger_open_detail)
@@ -188,7 +188,7 @@ object L10nHelp {
     val liveSummary: DisplayText get() = DisplayText.Res(R.string.help_live_summary)
     /** ライブを探す — 分類の題 */
     val liveTitle: DisplayText get() = DisplayText.Res(R.string.help_live_title)
-    /** 1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。 — 使い方の説明 */
+    /** 公演を年ごとに分け、新しい順に並べています。 — 使い方の説明 */
     val liveYearsDetail: DisplayText get() = DisplayText.Res(R.string.help_live_years_detail)
     /** 年別リストで時系列に追える — できることの題 */
     val liveYearsLabel: DisplayText get() = DisplayText.Res(R.string.help_live_years_label)
@@ -242,7 +242,7 @@ object L10nHelp {
     val penlightResultDetail: DisplayText get() = DisplayText.Res(R.string.help_penlight_result_detail)
     /** 集計結果を確認 — できることの題 */
     val penlightResultLabel: DisplayText get() = DisplayText.Res(R.string.help_penlight_result_label)
-    /** 曲ごとの「振る色」をみんなで投票して可視化。 — 分類の説明 */
+    /** その曲で振りたい色を、みんなの投票で見られます。 — 分類の説明 */
     val penlightSummary: DisplayText get() = DisplayText.Res(R.string.help_penlight_summary)
     /** ペンライト投票 — 分類の題 */
     val penlightTitle: DisplayText get() = DisplayText.Res(R.string.help_penlight_title)

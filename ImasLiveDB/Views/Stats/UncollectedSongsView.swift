@@ -166,7 +166,7 @@ struct UncollectedSongsView: View {
         case .myPick: coreScope = .myPick(idolIds: Array(UserMarkService.shared.allMarked(kind: .myPick, entity: .idol)))
         }
         do {
-            brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+            brands = (try? await AppContainer.shared.brandReading.songBrands()) ?? []
             list = try await AppContainer.shared.statsReading.uncollectedSongs(
                 collectedSongIds: UserMarkService.shared.autoCollectedSongIds(), scope: coreScope)
             failed = false

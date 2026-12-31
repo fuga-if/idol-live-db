@@ -732,6 +732,13 @@
       "note": "みんなの投票",
       "zh-Hans": "没有已结束的主题"
     },
+    "list.empty_today": {
+      "en": "No topics end today",
+      "ja": "今日締め切るお題はありません",
+      "ko": "오늘 마감되는 주제가 없어요",
+      "note": "お題の一覧の「本日締切」。今日 (次の朝 4 時まで) のぶんが無いとき。下に明日以降のお題が続く",
+      "zh-Hans": "今天没有截止的主题"
+    },
     "list.ended": {
       "en": "Ended topics",
       "ja": "終了したお題",
@@ -769,6 +776,13 @@
       "ko": "모든 종류",
       "note": "みんなの投票",
       "zh-Hans": "全部种类"
+    },
+    "list.later": {
+      "en": "Tomorrow or later",
+      "ja": "明日以降",
+      "ko": "내일 이후",
+      "note": "お題の一覧の「本日締切」の下に続く区画の見出し",
+      "zh-Hans": "明天及以后"
     },
     "list.month_count": {
       "args": [

@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { buildSpec } from "../openapi/spec";
+import { routeTable } from "../src/app";
 import type { Route } from "../src/routing";
 import { checkResponse } from "./support/openapi";
 
@@ -28,6 +29,17 @@ describe("OpenAPI の spec", () => {
     expect(list.security).toEqual([{}, { session: [] }]);
   });
 
+  it("どのルートにも説明がある", () => {
+    const missing = routeTable
+      .filter((r) => {
+        if (r.method === "ALL") return Object.keys(r.docs ?? {}).length === 0;
+        return [r.method].flat().some((m) => !r.docs?.[m] && !r.doc);
+      })
+      .map((r) => `${[r.method].flat().join("・")} ${r.path}`);
+    // 足りないときは、ルート表の行に doc (method が複数か "ALL" なら docs) を書く。
+    expect(missing).toEqual([]);
+  });
+
   it("説明の無いルートは spec に出ない", async () => {
     const routes: Route[] = [
       { method: "GET", path: "/a", handler: () => null, doc: { summary: "a", tags: [], responses: { 200: { description: "ok" } } } },
@@ -46,6 +58,17 @@ describe("OpenAPI の spec", () => {
     const { paths } = await buildSpec(routes);
     expect(Object.keys(paths)).toEqual(["/a/{id}"]);
     expect(Object.keys(paths["/a/{id}"] as object)).toEqual(["get"]);
+  });
+
+  it("ルート表の運営の操作 (タグが「運営」「歌詞の運営」) は、どれも spec に出ない", async () => {
+    const { paths } = await buildSpec();
+    const leaked = Object.entries(paths).flatMap(([path, item]) =>
+      Object.entries(item as Record<string, { tags?: string[] }>)
+        .filter(([, op]) => op.tags?.some((t) => t.endsWith("運営")))
+        .map(([method]) => `${method} ${path}`)
+    );
+    // 出てしまったら、説明に adminOnly: true を書く。
+    expect(leaked).toEqual([]);
   });
 
   it.each(["/tags/{id}", "/idol-tags/{id}", "/unit-tags/{id}"])("タグの削除 (運営だけ) は %s に出ない", async (path) => {
@@ -68,8 +91,8 @@ describe("応答と説明の突き合わせ (callJson が毎回呼ぶ)", () => {
     await expect(checkResponse("DELETE", "/tags/t1", 200, { id: 1, status: "removed" })).rejects.toThrow(/id/);
   });
 
-  it("説明の無いルートと、書いていないステータスは見ない", async () => {
-    await expect(checkResponse("GET", "/minimum-version", 200, { anything: 1 })).resolves.toBeUndefined();
+  it("ルート表に無いパスと、書いていないステータスは見ない", async () => {
+    await expect(checkResponse("GET", "/no-such-route", 200, { anything: 1 })).resolves.toBeUndefined();
     await expect(checkResponse("GET", "/me/predictions/count", 500, { anything: 1 })).resolves.toBeUndefined();
   });
 

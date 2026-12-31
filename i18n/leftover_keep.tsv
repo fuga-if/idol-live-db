@@ -125,6 +125,7 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/Setting
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	双海亜美	見本の名前
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/ShareCardRenderer.kt	アイドルライブDB	端末の画像フォルダの名前 (言語を変えても同じ場所に保存する)
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/ShareCardScaffold.kt	#アイドルライブDB	ハッシュタグ
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/YearReportListCards.kt	アイドルライブDB	画像に入れるアプリ名
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/share/YearReportShareCard.kt	♪ #アイドルライブDB	ハッシュタグ
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/sortmaker/SortMakerShareCard.kt	好きなアイドルソート	コアが日本語で組む共有文に渡す名前
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/sortmaker/SortMakerShareCard.kt	好きな曲ソート	コアが日本語で組む共有文に渡す名前
@@ -201,6 +202,7 @@ ImasLiveDB/Views/MyPage/MyPageViewModel.swift	不明	見本の名前
 ImasLiveDB/Views/Share/DailyPollImageRenderer.swift	*	X に出す日本語の画像
 ImasLiveDB/Views/Share/SetlistShareImages.swift	#アイドルライブDB	ハッシュタグ
 ImasLiveDB/Views/Share/ShareCardScaffold.swift	#アイドルライブDB	ハッシュタグ
+ImasLiveDB/Views/Share/YearReportListCards.swift	アイドルライブDB	画像に入れるアプリ名
 ImasLiveDB/Views/Share/YearReportShareCard.swift	♪ #アイドルライブDB	ハッシュタグ
 ImasLiveDB/Views/Songs/SongEditView.swift	曲を追加	編集の履歴に送る要約・セトリの区切りの保存値
 ImasLiveDB/Views/Songs/SongEditView.swift	曲編集	編集の履歴に送る要約・セトリの区切りの保存値

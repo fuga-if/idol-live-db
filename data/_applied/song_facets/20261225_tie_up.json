@@ -1,0 +1,25 @@
+{
+ "title": "曲の項目: コラボ・タイアップ",
+ "source": "行ごとの source_url",
+ "song_facets": [
+  {"song_id": "765as_今度いつきみに会えるのかな", "facet": "tie_up", "value": "マクドナルド 月見バーガー CMソング", "date": "2026-09-24", "origin": "reference", "source_url": "https://kai-you.net/article/96651", "source_note": "如月千早 歌唱"},
+  {"song_id": "765as_団結", "facet": "tie_up", "value": "ビューティフル塊魂 収録", "origin": "reference", "source_url": "https://ja.wikipedia.org/wiki/THE_IDOLM@STER%E3%81%AE%E6%A5%BD%E6%9B%B2%E4%B8%80%E8%A6%A7"},
+  {"song_id": "765as_異次元bigbang", "facet": "tie_up", "value": "ラブライブ！ コラボ", "date": "2023-11", "origin": "reference", "source_url": "https://realsound.jp/2023/12/post-1513699_2.html"},
+  {"song_id": "cg_fantasia_for_the_girls", "facet": "tie_up", "value": "デレステ 9周年CM CMソング", "date": "2024-08-30", "origin": "official", "source_url": "https://idolmaster-official.jp/news/01_12518"},
+  {"song_id": "cg_majoram_therapie", "facet": "tie_up", "value": "ももいろクローバーZ コラボ", "date": "2022-11-28", "origin": "reference", "source_url": "https://www.4gamer.net/games/307/G030796/20221128057/"},
+  {"song_id": "cg_お願いシンデレラ", "facet": "tie_up", "value": "シンデレラガールズ CMソング", "date": "2013-04-10", "origin": "reference", "source_url": "https://www.famitsu.com/images/000/029/079/5124933bd5786.html"},
+  {"song_id": "cg_ジュビリー", "facet": "tie_up", "value": "星街すいせい（ホロライブ） コラボ", "date": "2024-03-22", "origin": "reference", "source_url": "https://www.famitsu.com/news/202403/22337918.html"},
+  {"song_id": "cg_無重力シャトル", "facet": "tie_up", "value": "ゆず コラボ", "date": "2019-04-30", "origin": "official", "source_url": "https://columbia.jp/idolmaster/imasnews/190510.html", "source_note": "北川悠仁 作詞作曲"},
+  {"song_id": "cg_輝く世界の魔法", "facet": "tie_up", "value": "シンデレラガールズ CMソング", "date": "2013-08-14", "origin": "reference", "source_url": "https://www.famitsu.com/news/201308/13038328.html"},
+  {"song_id": "cg_青空エール", "facet": "tie_up", "value": "サガン鳥栖 コラボ", "date": "2015-09", "origin": "reference", "source_url": "https://gamebiz.jp/news/150078", "source_note": "J1サガン鳥栖"},
+  {"song_id": "gakuen_search_right", "facet": "tie_up", "value": "リアル脱出ゲーム「人狼の潜む文化祭からの脱出」 テーマソング", "date": "2026-02-08", "origin": "reference", "source_url": "https://www.famitsu.com/article/202602/67343"},
+  {"song_id": "gakuen_どんタスティック", "facet": "tie_up", "value": "太鼓の達人 コラボ", "date": "2026-10-05", "origin": "reference", "source_url": "https://www.famitsu.com/article/202610/90088"},
+  {"song_id": "gakuen_カタマリオンザドゥン", "facet": "tie_up", "value": "ワンス・アポン・ア・塊魂 コラボ", "date": "2025-10-03", "origin": "reference", "source_url": "https://news.denfaminicogamer.jp/news/2510032i"},
+  {"song_id": "gakuen_古今東西ちょちょいのちょい", "facet": "tie_up", "value": "アニメイト コラボ", "origin": "reference", "source_url": "https://ja.wikipedia.org/wiki/%E5%AD%A6%E5%9C%92%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC%E3%81%AE%E6%A5%BD%E6%9B%B2%E4%B8%80%E8%A6%A7"},
+  {"song_id": "ml_ハーモニクス", "facet": "tie_up", "value": "デレステ×ミリシタ コラボ", "date": "2021-02-18", "origin": "official", "source_url": "https://columbia.jp/idolmaster/imasnews/210212.html"},
+  {"song_id": "sc_乱舞る", "facet": "tie_up", "value": "『BLUE GALE XABUNGLE SIDE R』 テーマソング", "date": "2025-10", "origin": "reference", "source_url": "https://dengekionline.com/article/202510/56042", "source_note": "戦闘メカ ザブングル"},
+  {"song_id": "sc_放っておかないファイヴァーズ", "facet": "tie_up", "value": "デュエル・マスターズ プレイス コラボ", "date": "2026-02-19", "origin": "official", "source_url": "https://idolmaster-official.jp/news/01_18178"},
+  {"song_id": "sidem_amazing_moment", "facet": "tie_up", "value": "VΔLZ(にじさんじ) コラボ", "date": "2024-07", "origin": "reference", "source_url": "https://ja.wikipedia.org/wiki/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC_SideM%E3%81%AE%E6%A5%BD%E6%9B%B2%E4%B8%80%E8%A6%A7"},
+  {"song_id": "sidem_かざぐるま_windy_road", "facet": "tie_up", "value": "銚子電気鉄道 開業100周年記念 コラボテーマソング", "date": "2024-02-11", "origin": "official", "source_url": "https://idolmaster-official.jp/news/01_10741"}
+ ]
+}

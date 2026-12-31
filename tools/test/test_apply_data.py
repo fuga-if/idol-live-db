@@ -738,5 +738,16 @@ class AppliedPostsTest(unittest.TestCase):
                 apply_data.DATA_DIR = saved
 
 
+class JointSongTest(unittest.TestCase):
+    """シリーズ全体の合同曲 (brand_id = joint) の決まり。"""
+
+    def test_participants_must_be_written_in_full(self):
+        check = apply_data.joint_song_problems
+        self.assertEqual(check("t", "ml", None, 0), [], "ふつうの曲は見ない")
+        self.assertEqual(check("t", "joint", "765as,cg", 1), [])
+        self.assertEqual(len(check("t", "joint", None, 0)), 2)
+        self.assertEqual(len(check("t", "joint", "765as,joint", 1)), 1, "joint は参加ブランドではない")
+
+
 if __name__ == "__main__":
     unittest.main()

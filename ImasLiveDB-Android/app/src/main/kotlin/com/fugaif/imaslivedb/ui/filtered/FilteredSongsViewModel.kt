@@ -42,7 +42,7 @@ class FilteredSongsViewModel(
 ) : AndroidViewModel(app) {
 
     private val songs = AppModule.from(app).songRepository
-    private val idols = AppModule.from(app).idolRepository
+    private val stats = AppModule.from(app).statsRepository
 
     private val _uiState = MutableStateFlow(FilteredSongsUiState(title = fallbackTitle()))
     val uiState: StateFlow<FilteredSongsUiState> = _uiState.asStateFlow()
@@ -63,7 +63,7 @@ class FilteredSongsViewModel(
             }
             SongFilterKind.BRAND -> {
                 // 表示名が引けないブランド (同期前・未知 id) でも一覧そのものは出す。
-                val label = idols.fetchBrand(value)?.shortName ?: value
+                val label = stats.fetchSongBrands().firstOrNull { it.id == value }?.shortName ?: value
                 emit(title = L10n.Models.filterTitleSongs(label = label).text(), songs = songs.fetchSongs(brandCriterionFilter()))
             }
             SongFilterKind.SONG_TYPE -> {

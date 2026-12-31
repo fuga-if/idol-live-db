@@ -3,25 +3,33 @@
 
 import { Hono } from "hono";
 import * as v from "valibot";
-import { documented, methodsOf, type Documented } from "../../openapi/spec";
+import { docOf, methodsOf, type Documented } from "../../openapi/spec";
 import { routeTable } from "../../src/app";
 import { HONO_OPTIONS } from "../../src/routing";
 
 let matcher: Hono | null = null;
-const found = new Map<number, Documented>();
+const found = new Map<string, Documented>();
 
-/** method と path に当たる、説明のあるルート (本番と同じ照合)。無ければ null。 */
+/**
+ * method と path に当たる、説明のあるルート (本番と同じ照合)。無ければ null。
+ * 説明の無いルートも登録する (先に当たるルートに説明が無いとき、後ろのルートの説明で照らさないため)。
+ */
 export async function findDoc(method: string, path: string): Promise<Documented | null> {
   if (!matcher) {
     matcher = new Hono(HONO_OPTIONS);
-    documented(routeTable).forEach((route, i) => {
-      found.set(i, route);
-      matcher!.on(methodsOf(route), route.path, (c) => c.text(String(i)));
+    routeTable.forEach((route, i) => {
+      for (const m of methodsOf(route)) {
+        const doc = docOf(route, m);
+        // "ALL" の行は、説明の無い method では応答せずに次のルートへ回ることがある。
+        if (!doc && route.method === "ALL") continue;
+        if (doc) found.set(`${i} ${m}`, { route, method: m, doc });
+        matcher!.on(m, route.path, (c) => c.text(`${i} ${m}`));
+      }
     });
   }
   if (method === "HEAD") return null;
   const res = await matcher.request(new URL(path, "https://x").pathname, { method });
-  return res.status === 200 ? found.get(Number(await res.text())) ?? null : null;
+  return res.status === 200 ? found.get(await res.text()) ?? null : null;
 }
 
 /**
@@ -30,10 +38,10 @@ export async function findDoc(method: string, path: string): Promise<Documented 
  * 説明の無いルート・書いていないステータス・本文の形を書いていない応答は見ない。
  */
 export async function checkResponse(method: string, path: string, status: number, body: unknown): Promise<void> {
-  const route = await findDoc(method, path);
-  const schema = route?.doc.responses[status]?.schema;
-  if (!route || !schema) return;
-  const where = `${method} ${route.path} → ${status}`;
+  const hit = await findDoc(method, path);
+  const schema = hit?.doc.responses[status]?.schema;
+  if (!hit || !schema) return;
+  const where = `${method} ${hit.route.path} → ${status}`;
   const result = v.safeParse(schema, body);
   if (!result.success) {
     const issues = result.issues.map((i) => `${v.getDotPath(i) ?? "(root)"}: ${i.message}`).join("\n  ");

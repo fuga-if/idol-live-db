@@ -114,7 +114,7 @@ final class DailyPollImagesViewModel {
         var offset = 0
         while true {
             let page = try await voting.activePolls(
-                offset: offset, limit: Self.pageSize, sort: .standard(active: true), category: nil)
+                offset: offset, limit: Self.pageSize, sort: .endingSoonest, category: nil)
             for poll in page where pollListShows(reportedByMe: poll.reportedByMe == true) && seen.insert(poll.id).inserted {
                 out.append(DailyPollInput(
                     id: poll.id, title: poll.title, isSong: poll.targetType == .song, author: poll.createdBy,

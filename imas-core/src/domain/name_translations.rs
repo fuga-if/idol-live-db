@@ -148,12 +148,13 @@ impl Tables {
         self.venue.get(name).or_else(|| self.place.get(name)).copied()
     }
 
-    /// ユニット名の欄。複数のユニットをつないで書いた行 (「W＆神速一魂」) は、知っている名前だけを置き換える。
+    /// ユニット名の欄。複数のユニットをつないで書いた行 (「W＆神速一魂」「アンティーカ、シーズ」) は、
+    /// 知っている名前だけを置き換え、読点も表示言語の区切りにする (名前の中に読点があるユニットは、表に訳がある)。
     fn unit_label(&self, name: &str) -> Option<String> {
         if let Some(to) = self.unit.get(name) {
             return Some(to.to_string());
         }
-        let to = self.singers(name);
+        let to = localize_punctuation(self.language, self.singers(name));
         (to != name).then_some(to)
     }
 
@@ -429,10 +430,17 @@ pub fn display_credits(field: &str) -> String {
 
 /// 日本語の読点と全角の括弧を、表示言語の約物にする (中国語はそのまま使う)。
 pub fn display_punctuation(text: String) -> String {
-    if display_language::current().files().is_none_or(|l| l.cjk_punctuation) {
+    match display_language::current().files() {
+        Some(language) => localize_punctuation(language, text),
+        None => text,
+    }
+}
+
+fn localize_punctuation(language: &LanguageFiles, text: String) -> String {
+    if language.cjk_punctuation {
         return text;
     }
-    text.replace("、", ", ").replace('（', " (").replace('）', ")").replace("  ", " ")
+    text.replace(" 、", "、").replace("、", ", ").replace('（', " (").replace('）', ")").replace("  ", " ")
 }
 
 /// 歌唱者の表記 (`songs.singer_label`) を、表示言語の表記にする。
@@ -538,6 +546,30 @@ mod tests {
         let t = tables(DisplayLanguage::from_tag("ko")).unwrap();
         assert_eq!(t.singers("月岡恋鐘、だれか"), "츠키오카 코가네、だれか");
         assert_eq!(t.singers("アンティーカ（月岡恋鐘、田中摩美々）"), "안티카（츠키오카 코가네、타나카 마미미）");
+    }
+
+    /// 2 組で歌った行 (「アンティーカ、シーズ」) の読点が、韓国語のセトリに残っていた。
+    #[test]
+    fn 並べて書いたユニット名の読点は表示言語の区切りになる() {
+        let t = tables(DisplayLanguage::from_tag("ko")).unwrap();
+        let seas = t.unit_label("シーズ").unwrap();
+        assert_eq!(t.unit_label("アンティーカ、シーズ").unwrap(), format!("안티카, {seas}"));
+        // 綴りが変わらない名前だけの並びと、読点の前に空白がある行。
+        assert_eq!(t.unit_label("FRAME、F-LAGS").as_deref(), Some("FRAME, F-LAGS"));
+        assert_eq!(t.unit_label("FRAME 、F-LAGS").as_deref(), Some("FRAME, F-LAGS"));
+        assert_eq!(t.unit_label("FRAME"), None);
+    }
+
+    #[test]
+    fn 韓国語のセトリのユニット名に日本語の読点が残らない() {
+        let has_comma = |name: Option<&str>| name.is_some_and(|n| n.contains('、'));
+        // 日本語の行は読点で並べている。
+        let raw = load_raw_tables(bundle_path()).unwrap();
+        assert!(raw.setlist_items.iter().any(|i| has_comma(i.unit_name.as_deref())));
+        assert!(raw.songs.iter().any(|s| has_comma(s.unit_name.as_deref())));
+        let snap = korean();
+        assert!(!snap.setlist_items.iter().any(|i| has_comma(i.unit_name.as_deref())));
+        assert!(!snap.songs.iter().any(|s| has_comma(s.unit_name.as_deref())));
     }
 
     #[test]

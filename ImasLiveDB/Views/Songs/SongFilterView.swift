@@ -39,6 +39,8 @@ struct SongFilterView: View {
     @Binding var kamisabiOnly: Bool
 
     @State private var brands: [Brand] = []
+    /// 曲のブランド欄だけは「合同」も選べる (CD・ライブの画面は `brands`)。
+    @State private var songBrands: [Brand] = []
     @State private var idols: [Idol] = []
     @State private var venueDirectory: VenueDirectory = .empty
 
@@ -149,7 +151,7 @@ struct SongFilterView: View {
                     if !sortKey.isEmpty { sortDirectionRow }
                 }
 
-                BrandFilterSection(brands: brands, selectedBrandIds: $localBrandIds)
+                BrandFilterSection(brands: songBrands, selectedBrandIds: $localBrandIds)
 
                 ImasListSection {
                     ImasToggleRow(title: String(localized: L10n.Songs.filterHideLiveOnly),
@@ -395,6 +397,7 @@ struct SongFilterView: View {
     private func loadData() async {
         do {
             brands = try await AppContainer.shared.brandReading.brands()
+            songBrands = try await AppContainer.shared.brandReading.songBrands()
             idols = try await AppContainer.shared.idolReading.idols(brandId: nil)
             venueDirectory = try await AppContainer.shared.showReading.venueDirectory()
         } catch {

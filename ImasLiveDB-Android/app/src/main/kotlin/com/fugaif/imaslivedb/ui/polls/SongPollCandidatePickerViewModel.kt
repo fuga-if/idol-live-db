@@ -34,7 +34,7 @@ class SongPollCandidatePickerViewModel(app: Application) : AndroidViewModel(app)
 
     init {
         viewModelScope.launch {
-            val brands = runCatching { statsRepo.fetchBrands() }.getOrDefault(emptyList())
+            val brands = runCatching { statsRepo.fetchSongBrands() }.getOrDefault(emptyList())
             _uiState.value = _uiState.value.copy(brands = brands)
         }
         search()
@@ -43,7 +43,7 @@ class SongPollCandidatePickerViewModel(app: Application) : AndroidViewModel(app)
     fun search(
         title: String = "",
         songwriter: String = "",
-        brandId: String? = null,
+        brandIds: Set<String> = emptySet(),
         songType: String? = null,
         tagIds: List<String> = emptyList()
     ) {
@@ -63,8 +63,7 @@ class SongPollCandidatePickerViewModel(app: Application) : AndroidViewModel(app)
             }
 
             val filter = SongSearchFilter(
-                // このピッカーのブランド選択は単一。フィルタ側が集合を取るので 0/1 要素で渡す。
-                brandIds = setOfNotNull(brandId),
+                brandIds = brandIds,
                 title = title.ifEmpty { null },
                 songwriter = songwriter.ifEmpty { null },
                 songType = songType

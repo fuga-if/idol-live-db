@@ -111,6 +111,11 @@ def closing_note(at: dt.datetime) -> str:
     return "朝4時まで" if today_ends(at).date() == at.date() else "明日の朝4時まで"
 
 
+def shows_times(today: list[Poll], at: dt.datetime) -> bool:
+    """行ごとの締切の時刻を出すか。全部が朝 4 時なら、見出しの横の字で分かるので出さない。"""
+    return any(p.ends_at != today_ends(at) for p in today)
+
+
 def select(polls: list[Poll], at: dt.datetime) -> Selection:
     today_end = today_ends(at)
     next_post = at + dt.timedelta(days=1)

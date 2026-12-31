@@ -428,6 +428,8 @@ fun ShareCardActionPane(
     isPreparingCard: Boolean = false,
     shareText: String? = null,
     fileNamePrefix: String = "imaslivedb",
+    /** 焼く倍率 ([ShareCardCanvas])。 */
+    imageScale: Float = SHARE_CARD_SCALE,
     card: @Composable (ShareCardSize) -> Unit
 ) {
     val context = LocalContext.current
@@ -457,7 +459,7 @@ fun ShareCardActionPane(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(DS.rLG))
         ) {
-            ShareCardCanvas(size = ratio.size, capture = capture) { card(ratio.size) }
+            ShareCardCanvas(size = ratio.size, capture = capture, scale = imageScale) { card(ratio.size) }
         }
 
         if (ratios.size > 1) {

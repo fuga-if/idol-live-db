@@ -19,6 +19,8 @@ export interface ResponseDoc {
   description: string;
   /** JSON の本文。無ければ本文の形は書かない (照らさない)。 */
   schema?: Schema;
+  /** JSON でない本文の種類 (画像・HTML など)。 */
+  contentType?: string;
 }
 
 export interface RouteDoc {
@@ -31,10 +33,23 @@ export interface RouteDoc {
    * /admin/ のルートは、これを書かなくても出ない。
    */
   adminOnly?: true;
+  /**
+   * ログインの要否。前段 (steps.ts の authUser・optionalUser) で確かめるルートには書かない。
+   * operator は、ログインか運用者トークン (X-Push-Token) のどちらか。
+   */
+  auth?: "required" | "optional" | "operator";
+  /** パスの値の補足。書かなければ、ただの文字列として spec に出る。 */
+  params?: Readonly<Record<string, { description?: string; schema?: Schema }>>;
+  /** ヘッダ。前段 (steps.ts の deviceWrite) で確かめるものは書かない。 */
+  headers?: Readonly<Record<string, { description: string; required?: boolean }>>;
   /** クエリの値。値はどれも文字列で届くので、schema は文字列の形を書く。 */
   query?: Readonly<Record<string, { description: string; schema: Schema; required?: boolean }>>;
   /** JSON の本文。 */
   body?: Schema;
+  /** 本文を省いてよいか。 */
+  bodyOptional?: true;
+  /** JSON でない本文の種類 (画像のアップロード)。 */
+  bodyContentTypes?: readonly string[];
   responses: Readonly<Record<number, ResponseDoc>>;
 }
 
@@ -55,4 +70,7 @@ export const errors = {
   unauthorized: { description: "ログインしていない、または無効になったセッション", schema: ErrorBody },
   banned: { description: "BAN されたアカウント", schema: ErrorBody },
   rateLimited: { description: "日次の枠が尽きた", schema: RateLimitBody },
+  adminOnly: { description: "運営ではない", schema: ErrorBody },
+  ipLimited: { description: "IP の枠が尽きた", schema: ErrorBody },
+  limited: { description: "IP の枠か日次の枠が尽きた、または数の上限", schema: v.union([RateLimitBody, ErrorBody]) },
 } satisfies Record<string, ResponseDoc>;

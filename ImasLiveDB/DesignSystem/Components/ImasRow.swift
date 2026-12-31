@@ -132,6 +132,8 @@ struct ImasRow<Detail: View>: View {
     var selection: ImasRowSelection? = nil
     /// 先頭の前に立てる色の帯。
     var leadBar: ImasRowLeadBar? = nil
+    /// 先頭の前に置く順位。先頭 (顔・ジャケ) と並べて出せる。
+    var rank: Int? = nil
     var trailing: ImasRowTrailing = .none
     var density: ImasRowDensity = .regular
     var emphasis: ImasRowEmphasis = .normal
@@ -169,6 +171,10 @@ struct ImasRow<Detail: View>: View {
                     ImasLeadBar(seed: leadBar.seed, brand: leadBar.brand, rainbow: leadBar.rainbow)
                         .frame(height: leadBarHeight)
                 }
+                if let rank {
+                    // 数字の左右の空きを詰めて、題の幅を残す。
+                    ImasRankNumber(rank: rank).padding(.horizontal, -DS.Space.gapTight)
+                }
                 leadingView
                 textColumn
                     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
@@ -185,7 +191,8 @@ struct ImasRow<Detail: View>: View {
             if position == .following {
                 let markWidth: CGFloat = selection == nil ? 0 : 24 + DS.Space.rowGap
                 let barWidth: CGFloat = leadBar == nil ? 0 : DS.Size.leadBar + DS.Space.rowGap
-                ImasRowDivider(inset: DS.Space.rowH + markWidth + barWidth + leadingWidth
+                let rankWidth: CGFloat = rank == nil ? 0 : ImasRankNumber.width - DS.Space.gapTight * 2 + DS.Space.rowGap
+                ImasRowDivider(inset: DS.Space.rowH + markWidth + barWidth + rankWidth + leadingWidth
                                + (leadingWidth > 0 ? DS.Space.rowGap : 0))
             }
         }
@@ -430,6 +437,9 @@ struct ImasRankNumber: View {
         Text("\(rank)")
             .font(Font.imasScaled(20, weight: .heavy).width(.compressed).monospacedDigit())
             .foregroundStyle(rank <= 3 ? DS.ink : DS.ink3)
+            // 100 位からは 3 桁になるので、折り返さずに縮める。
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .frame(width: Self.width)
             .accessibilityLabel(String(localized: L10n.Design.rankA11y(rank: rank)))
     }
@@ -582,6 +592,8 @@ struct ImasNavRow: View {
     var seed: String? = nil
     var brand: String? = nil
     var value: String? = nil
+    /// 値の色。目を引きたいとき (今日の無料など) だけ替える。
+    var valueColor: Color = DS.ink2
     /// 押してから外へ飛ぶまでの待ち。矢印をくるくるに替える。
     var isLoading: Bool = false
     /// 矢印を描くか。`NavigationLink` の中など、OS 側が既に矢印を出す場所では `false` にする
@@ -600,7 +612,7 @@ struct ImasNavRow: View {
             trailing: .custom(AnyView(
                 HStack(spacing: DS.Space.gap) {
                     if let value {
-                        Text(value).imasText(.value, color: DS.ink2).lineLimit(1)
+                        Text(value).imasText(.value, color: valueColor).lineLimit(1)
                     }
                     if isLoading {
                         ProgressView().controlSize(.small)

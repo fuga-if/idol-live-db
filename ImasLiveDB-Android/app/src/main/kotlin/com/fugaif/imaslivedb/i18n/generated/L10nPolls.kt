@@ -148,6 +148,8 @@ object L10nPolls {
     val listEmptyActiveTitle: DisplayText get() = DisplayText.Res(R.string.polls_list_empty_active_title)
     /** 終了したお題がありません — みんなの投票 */
     val listEmptyEndedTitle: DisplayText get() = DisplayText.Res(R.string.polls_list_empty_ended_title)
+    /** 今日締め切るお題はありません — お題の一覧の「本日締切」。今日 (次の朝 4 時まで) のぶんが無いとき。下に明日以降のお題が続く */
+    val listEmptyToday: DisplayText get() = DisplayText.Res(R.string.polls_list_empty_today)
     /** 終了したお題 — みんなの投票 */
     val listEnded: DisplayText get() = DisplayText.Res(R.string.polls_list_ended)
     /** すべて — 絞り込みのボタン。何も絞っていないとき */
@@ -156,6 +158,8 @@ object L10nPolls {
     val listKind: DisplayText get() = DisplayText.Res(R.string.polls_list_kind)
     /** すべての種類 — みんなの投票 */
     val listKindAll: DisplayText get() = DisplayText.Res(R.string.polls_list_kind_all)
+    /** 明日以降 — お題の一覧の「本日締切」の下に続く区画の見出し */
+    val listLater: DisplayText get() = DisplayText.Res(R.string.polls_list_later)
     /** {count} 件 — みんなの投票 — 引数: count (count) */
     fun listMonthCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.polls_list_month_count, count, listOf(count))
     /** 担当のお題 — 担当アイドルが主役のお題 */

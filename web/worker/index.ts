@@ -18,7 +18,9 @@ import {
   cardKeys,
   createPage,
   fetchCards,
+  listApiPath as pollListApiPath,
   listPage as pollListPage,
+  listPath as pollListPath,
   matchPoll,
   matchPollImage,
   matchSegments,
@@ -442,8 +444,8 @@ async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionCo
   if (!route) return notFound(env, 404);
   if (route.kind === "jump") return Response.redirect(`${url.origin}/polls/${route.id}/`, 302);
   const cache = (caches as unknown as CacheStorage).default;
-  // 一覧は ?status=past だけを鍵に入れる (ほかのクエリで鍵を増やさない)。
-  const keyUrl = route.kind === "list" ? `${url.origin}/polls/${route.past ? "?status=past" : ""}` : `${url.origin}${url.pathname}`;
+  // 一覧は終了と 4 つの並びだけを鍵に入れる (ほかのクエリで鍵を増やさない)。
+  const keyUrl = route.kind === "list" ? `${url.origin}${pollListPath(route.past, route.feed)}` : `${url.origin}${url.pathname}`;
   const key = new Request(keyUrl, { method: "GET" });
   const hit = await cache.match(key);
   if (hit) return hit;
@@ -458,11 +460,11 @@ async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
   try {
     if (route.kind === "create") return shell(env, createPage(Date.now(), await createDays(env)), 200, "website", true, POLLS_FRAME);
     if (route.kind === "list") {
-      const r = await api<PollRow[]>(env, `/polls?kinds=v2&limit=100${route.past ? "&status=past" : ""}`);
+      const r = await api<PollRow[]>(env, pollListApiPath(route.past, route.feed));
       if (typeof r === "number") return pollsUnavailable(env);
       const keys = r.flatMap((p) => (p.top_entity_id ? cardKeys(p.target_type, p.top_entity_id) : []));
       const cards = await fetchCards(read, keys);
-      return shell(env, pollListPage(r, cards, route.past, Date.now()), 200, "website", true, POLLS_FRAME);
+      return shell(env, pollListPage(r, cards, route.past, Date.now(), route.feed), 200, "website", true, POLLS_FRAME);
     }
     const id = encodeURIComponent(route.id);
     const [r, comments, texts] = await Promise.all([
@@ -521,9 +523,10 @@ async function pollImage(id: string, kind: "card" | "post", url: URL, env: Env, 
   let png: Uint8Array;
   try {
     const read = (path: string) => env.API.fetch(`${API}${path}`);
-    const [cards, brands] = await Promise.all([fetchCards(read, shareCardKeys(r)), pollBrands(env)]);
+    const drawsStamps = ["idol", "pair"].includes(r.poll.target_type);
+    const [cards, brands, marks] = await Promise.all([fetchCards(read, shareCardKeys(r)), pollBrands(env), drawsStamps ? idolMarks(env) : {}]);
     const { renderPollImage } = await import("./og-render");
-    png = await renderPollImage(pollShare(r, cards, brands, Date.now()), kind, env.ASSETS, SITE_ORIGIN);
+    png = await renderPollImage(pollShare(r, cards, brands, Date.now(), marks), kind, env.ASSETS, SITE_ORIGIN);
   } catch {
     return fail();
   }
@@ -545,6 +548,17 @@ async function pollBrands(env: Env): Promise<PollBrand[]> {
     return res.ok ? (((await res.json()) as { brands?: PollBrand[] }).brands ?? []) : [];
   } catch {
     return [];
+  }
+}
+
+/** アイドルの判子の略称 (id → 「瑞希」。imas-core が出す /poll-pick/idol-marks.json)。読めなければ空 (名前をそのまま刷る)。 */
+async function idolMarks(env: Env): Promise<Record<string, string>> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/poll-pick/idol-marks.json`));
+    const { idols = [] } = res.ok ? ((await res.json()) as { idols?: { id: string; mark: string }[] }) : {};
+    return Object.fromEntries(idols.map((i) => [i.id, i.mark]));
+  } catch {
+    return {};
   }
 }
 

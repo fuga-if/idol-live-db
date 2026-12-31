@@ -21,7 +21,9 @@ use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::show_indexes_at_venue;
 use crate::domain::event_naming::event_short_name;
 use crate::domain::snapshot::{split_csv, Snapshot};
+use crate::domain::song_facet_search::{facet_chip, range_label, singer_count, FacetProbe, RangeUnit, SongFacetCondition};
 use crate::domain::song_profile;
+use crate::domain::song_tempo::tempo_overlaps;
 use crate::domain::song_list_queries::{
     collected_counts_by_song, family_performance_counts, is_hidden_variant, SongListSort, SongQuery,
 };
@@ -370,6 +372,15 @@ pub struct SongSearchQuery {
     /// ほかで選ばれた曲 (「ChatGPTに聞く」の答えを楽曲一覧に戻すとき)。無ければ絞らない。
     #[uniffi(default = None)]
     pub picked: Option<PickedSongs>,
+    /// 曲の項目 (周年・アニメ・収録ゲームなど)。当てかたは [`crate::domain::song_facet_search`]。
+    #[uniffi(default = [])]
+    pub facets: Vec<SongFacetCondition>,
+    /// テンポ (BPM)。途中で変わる曲は、どれか 1 つでも入れば当たる。
+    #[uniffi(default = None)]
+    pub bpm: Option<CountRange>,
+    /// もともと歌っている人数。
+    #[uniffi(default = None)]
+    pub singer_count: Option<CountRange>,
 }
 
 /// ほかで選ばれた曲の集まり。札には `label` を出す。
@@ -519,6 +530,9 @@ impl SongSearchQuery {
             hidden: self.hidden.clone(),
             sort: if add.sort.key.is_empty() { self.sort.clone() } else { add.sort.clone() },
             picked: add.picked.clone().or_else(|| self.picked.clone()),
+            facets: extend(&self.facets, &add.facets),
+            bpm: add.bpm.clone().or_else(|| self.bpm.clone()),
+            singer_count: add.singer_count.clone().or_else(|| self.singer_count.clone()),
         }
     }
 
@@ -805,6 +819,8 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
     let profile = if words.is_empty() { &[][..] } else { song_profile::profile_search(snap) };
     let mut word_hits: HashMap<u32, (bool, usize)> = HashMap::new();
 
+    let facets = FacetProbe::new(&q.facets);
+
     let picked: Option<HashMap<&str, usize>> =
         q.picked.as_ref().map(|p| p.song_ids.iter().enumerate().map(|(n, id)| (id.as_str(), n)).collect());
 
@@ -819,17 +835,32 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         }
         // 曲名で探しているときは別バージョンも出す。名前で探した人は
         // 「GO MY WAY!! (REM@STER-A)」も同じ曲として探している (一覧を眺めるときだけ隠す)。
-        if !q.hidden.include_remixes && words.is_empty() && is_hidden_variant(s) {
+        // 項目で探しているときも、その版だけの項目 (「M@STER VERSION がアニメで流れた」) があれば出す。
+        if !q.hidden.include_remixes && words.is_empty() && facets.is_empty() && is_hidden_variant(s) {
             continue;
         }
-        if !brands.is_empty() {
-            if !s.brand_ids().any(|b| brands.contains(b)) {
+        if !facets.accepts(snap, i as u32) {
+            continue;
+        }
+        if q.bpm.as_ref().is_some_and(|r| !tempo_overlaps(s.bpm.as_deref(), r.min, r.max)) {
+            continue;
+        }
+        if let Some(range) = &q.singer_count {
+            let n = singer_count(snap, i as u32);
+            if n == 0 || range.min.is_some_and(|m| n < m) || range.max.is_some_and(|m| n > m) {
                 continue;
             }
-        } else if !q.hidden.include_other_brand && s.brand_id.as_deref() == Some("other") {
+        }
+        if !brands.is_empty() {
+            if !s.belongs_to_any_brand(&brands) {
+                continue;
+            }
+        } else if !q.hidden.include_other_brand && facets.is_empty() && s.brand_id.as_deref() == Some("other") {
+            // 項目で当たったカバーは出す (「松田聖子のカバー」「デレステの曲」)。
             continue;
         }
-        if q.hidden.exclude_live_only {
+        // 項目で当たった曲は、カタログの情報が無くても出す (ライブで歌われたカバーの「原曲の歌手」など)。
+        if q.hidden.exclude_live_only && facets.is_empty() {
             let has_meta = [&s.apple_music_id, &s.release_date, &s.cd_title, &s.cd_series, &s.composer, &s.lyricist, &s.arranger]
                 .iter()
                 .any(|v| non_empty(v).is_some());
@@ -1151,6 +1182,16 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
     for t in &q.song_types {
         out.push(SearchChip::new(format!("type:{}", t.key()), "曲タイプ", t.label()));
     }
+    for c in &q.facets {
+        let (kind, name) = facet_chip(c);
+        out.push(SearchChip::new(format!("facet:{}:{}", c.facet, c.value), kind, name));
+    }
+    if let Some(r) = &q.singer_count {
+        out.push(SearchChip::new("singer_count", "歌唱人数", range_label(r, RangeUnit::People)));
+    }
+    if let Some(r) = &q.bpm {
+        out.push(SearchChip::new("bpm", "BPM", range_label(r, RangeUnit::Plain)));
+    }
     if q.streaming.state != StreamingState::Any {
         out.push(SearchChip::new("streaming", "サブスク", q.streaming.state.label()));
     }
@@ -1159,6 +1200,7 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
     }
     if let Some(r) = &q.performed_count {
         let label = match (r.min, r.max) {
+            (Some(0), Some(0)) => tr("なし").to_string(),
             (Some(a), Some(b)) if a == b => trf("{n} 回", &[("n", &a)]),
             (Some(a), Some(b)) => trf("{min}〜{max} 回", &[("min", &a), ("max", &b)]),
             (Some(a), None) => trf("{n} 回以上", &[("n", &a)]),
@@ -1250,6 +1292,9 @@ pub fn remove_chip(q: &SongSearchQuery, key: &str) -> SongSearchQuery {
         q.series_groups.retain(|c| *c != g);
     } else if let Some(t) = rest("type:") {
         q.song_types.retain(|c| c.key() != t);
+    } else if let Some(tail) = rest("facet:") {
+        let (facet, value) = tail.split_once(':').unwrap_or((tail.as_str(), ""));
+        q.facets.retain(|c| !(c.facet == facet && c.value == value));
     } else if let Some(s) = rest("service:") {
         q.streaming.services.retain(|c| c.key() != s);
     } else if let Some(t) = rest("tag:") {
@@ -1259,6 +1304,8 @@ pub fn remove_chip(q: &SongSearchQuery, key: &str) -> SongSearchQuery {
             "released" => q.released = None,
             "streaming" => q.streaming.state = StreamingState::Any,
             "performed_count" => q.performed_count = None,
+            "bpm" => q.bpm = None,
+            "singer_count" => q.singer_count = None,
             "lyrics" => q.lyrics = None,
             "mine:collected" => q.mine.collected = None,
             "mine:favorite" => q.mine.favorite = false,

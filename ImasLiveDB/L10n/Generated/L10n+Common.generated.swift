@@ -68,9 +68,9 @@ extension L10n {
         static var callMatrixUnregisteredA11y: LocalizedStringResource {
             LocalizedStringResource("common.call_matrix.unregistered.a11y", defaultValue: "未登録", table: "Common", bundle: L10n.bundle)
         }
-        /// 保存に失敗しました: {reason} — reason は OS のエラー文 — 引数: reason (string)
+        /// 保存できませんでした: {reason} — reason は OS のエラー文 — 引数: reason (string)
         static func errorSaveFailed(reason: String) -> LocalizedStringResource {
-            LocalizedStringResource("common.error.save_failed", defaultValue: "保存に失敗しました: \(reason)", table: "Common", bundle: L10n.bundle)
+            LocalizedStringResource("common.error.save_failed", defaultValue: "保存できませんでした: \(reason)", table: "Common", bundle: L10n.bundle)
         }
         /// 保存失敗: {reason} — reason は OS のエラー文 — 引数: reason (string)
         static func errorSaveFailedShort(reason: String) -> LocalizedStringResource {

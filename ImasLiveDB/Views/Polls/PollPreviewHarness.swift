@@ -135,20 +135,29 @@ final class SamplePollVoting: CommunityVoting {
     private func poll(_ id: String, _ title: String, _ target: PollTargetType, active: Bool = true,
                       subject: PollSubject? = nil, hide: Bool = false, top: String? = nil, total: Int = 0,
                       mine: Int = 0, scope: PollCandidateScope = .all, manual: [String]? = nil,
-                      category: String? = nil) -> Poll {
+                      category: String? = nil, endsIn: TimeInterval = 86_400 * 5, createdAgo: TimeInterval = 86_400 * 7,
+                      first: String? = nil, recent: Int? = nil) -> Poll {
         Poll(id: id, title: title, description: nil, targetType: target, createdBy: nil,
-             createdAt: Date().addingTimeInterval(-86_400 * 7),
-             endsAt: Date().addingTimeInterval(active ? 86_400 * 5 : -86_400 * 2), status: "active",
+             createdAt: Date().addingTimeInterval(-createdAgo),
+             endsAt: Date().addingTimeInterval(active ? endsIn : -86_400 * 2), status: "active",
              totalVotes: total, entryCount: 0, myVoteCount: mine, candidateScope: scope, scopeBrandIds: nil,
              scopeEntityIds: manual, topEntityId: top, topVoteCount: top == nil ? nil : 42,
-             subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hide, category: category)
+             subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hide, category: category,
+             myFirstEntityId: first, recentVoters: recent)
     }
 
     private var polls: [Poll] {
         [
             poll("active", "咲季に歌ってほしい曲は？", .song, subject: PollSubject(kind: .idol, id: "gakuen_花海咲季"),
-                 top: "gakuen_ハッピーミルフィーユ", total: 128, mine: 1, category: "favorite"),
-            poll("hidden", "学マスで一番好きなアイドル", .idol, hide: true, total: 77, category: "oshi"),
+                 top: "gakuen_ハッピーミルフィーユ", total: 128, mine: 1, category: "favorite",
+                 endsIn: 60 * 20, recent: 14),
+            poll("hidden", "学マスで一番好きなアイドル", .idol, hide: true, total: 77, category: "oshi", endsIn: 86_400,
+                 createdAgo: 3600 * 7, recent: 12),
+            // 順位を伏せたお題の絵: 投票した後 (自分の票)・曲・ペア。
+            poll("hiddenVoted", "一緒にごはんに行きたいのは？", .idol, hide: true, total: 40, mine: 1, category: "oshi",
+                 createdAgo: 3600 * 30, first: "gakuen_花海咲季", recent: 9),
+            poll("hiddenSong", "雨の日に聴きたい曲", .song, hide: true, total: 33, category: "mood", endsIn: 86_400 * 2, recent: 8),
+            poll("hiddenPair", "見てみたい2人", .pair, hide: true, total: 12, category: "relation", endsIn: 86_400 * 3, recent: 3),
             poll("pair", "最高のペアは？", .pair, top: pollPairKey(a: "gakuen_花海咲季", b: "gakuen_月村手毬"), total: 64,
                  category: "relation"),
             poll("live", "今年いちばんのライブは？", .event, total: 31, category: "live"),
@@ -191,7 +200,13 @@ final class SamplePollVoting: CommunityVoting {
 
     func polls(status: String) async throws -> [Poll] { polls.filter { $0.isActive == (status == "active") } }
     func activePolls(offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
-        polls.filter { $0.isActive && (category == nil || $0.category == category) }
+        let open = polls.filter { $0.isActive && (category == nil || $0.category == category) }
+        switch sort.key {
+        case .votes: return open.sorted { ($0.totalVotes ?? 0) > ($1.totalVotes ?? 0) }
+        case .hot: return open.sorted { ($0.recentVoters ?? 0) > ($1.recentVoters ?? 0) }
+        case .created: return open.sorted { $0.createdAt > $1.createdAt }
+        case .deadline: return open.sorted { $0.endsAt < $1.endsAt }
+        }
     }
     func pollMonths() async throws -> [PollMonth] { [PollMonth(month: "2026-11", label: "2026.11", count: 1)] }
     func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {

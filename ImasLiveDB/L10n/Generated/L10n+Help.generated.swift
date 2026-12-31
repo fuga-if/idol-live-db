@@ -32,9 +32,9 @@ extension L10n {
         static var aboutDonate: LocalizedStringResource {
             LocalizedStringResource("help.about.donate", defaultValue: "開発をサポートする", table: "Help", bundle: L10n.bundle)
         }
-        /// サーバー運用費等の足しにさせていただきます。任意のご支援です。 — 使い方の説明
+        /// サーバー代などに使います。寄付は任意です。 — 使い方の説明
         static var aboutDonateFooter: LocalizedStringResource {
-            LocalizedStringResource("help.about.donate_footer", defaultValue: "サーバー運用費等の足しにさせていただきます。任意のご支援です。", table: "Help", bundle: L10n.bundle)
+            LocalizedStringResource("help.about.donate_footer", defaultValue: "サーバー代などに使います。寄付は任意です。", table: "Help", bundle: L10n.bundle)
         }
         /// 担当・お気に入り・メモは iCloud に自動バックアップされ、再インストールや機種変更でも復元されます (同じ Apple ID でのサインインが必要)。\n\n本アプリはアイドルマスターシリーズの非公式ファンメイドアプリです。バンダイナムコエンターテインメント等の権利者とは一切関係ありません。 — アプリ情報の説明 (バックアップと、非公式であることの断り)
         static var aboutFooter: LocalizedStringResource {
@@ -344,13 +344,13 @@ extension L10n {
         static var ledgerLinkLabel: LocalizedStringResource {
             LocalizedStringResource("help.ledger.link.label", defaultValue: "公演に紐づける", table: "Help", bundle: L10n.bundle)
         }
-        /// 収支はサーバーに送らず、端末の中だけに保存します。 — 使い方の説明
+        /// 収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。 — 使い方の説明
         static var ledgerLocalDetail: LocalizedStringResource {
-            LocalizedStringResource("help.ledger.local.detail", defaultValue: "収支はサーバーに送らず、端末の中だけに保存します。", table: "Help", bundle: L10n.bundle)
+            LocalizedStringResource("help.ledger.local.detail", defaultValue: "収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。", table: "Help", bundle: L10n.bundle)
         }
-        /// 端末の中だけに保存 — できることの題
+        /// 端末の中に保存 — できることの題
         static var ledgerLocalLabel: LocalizedStringResource {
-            LocalizedStringResource("help.ledger.local.label", defaultValue: "端末の中だけに保存", table: "Help", bundle: L10n.bundle)
+            LocalizedStringResource("help.ledger.local.label", defaultValue: "端末の中に保存", table: "Help", bundle: L10n.bundle)
         }
         /// 日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。 — 使い方の説明
         static var ledgerOpenDetail: LocalizedStringResource {
@@ -432,9 +432,9 @@ extension L10n {
         static var liveTitle: LocalizedStringResource {
             LocalizedStringResource("help.live.title", defaultValue: "ライブを探す", table: "Help", bundle: L10n.bundle)
         }
-        /// 1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。 — 使い方の説明
+        /// 公演を年ごとに分け、新しい順に並べています。 — 使い方の説明
         static var liveYearsDetail: LocalizedStringResource {
-            LocalizedStringResource("help.live.years.detail", defaultValue: "1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。", table: "Help", bundle: L10n.bundle)
+            LocalizedStringResource("help.live.years.detail", defaultValue: "公演を年ごとに分け、新しい順に並べています。", table: "Help", bundle: L10n.bundle)
         }
         /// 年別リストで時系列に追える — できることの題
         static var liveYearsLabel: LocalizedStringResource {
@@ -564,9 +564,9 @@ extension L10n {
         static var penlightResultLabel: LocalizedStringResource {
             LocalizedStringResource("help.penlight.result.label", defaultValue: "集計結果を確認", table: "Help", bundle: L10n.bundle)
         }
-        /// 曲ごとの「振る色」をみんなで投票して可視化。 — 分類の説明
+        /// その曲で振りたい色を、みんなの投票で見られます。 — 分類の説明
         static var penlightSummary: LocalizedStringResource {
-            LocalizedStringResource("help.penlight.summary", defaultValue: "曲ごとの「振る色」をみんなで投票して可視化。", table: "Help", bundle: L10n.bundle)
+            LocalizedStringResource("help.penlight.summary", defaultValue: "その曲で振りたい色を、みんなの投票で見られます。", table: "Help", bundle: L10n.bundle)
         }
         /// ペンライト投票 — 分類の題
         static var penlightTitle: LocalizedStringResource {

@@ -1,6 +1,6 @@
 // お題のページ (docs/WEB-POLLS.md): Worker が組む一覧と 1 件、中継の口、島の判断。
 import { describe, expect, it } from "vitest";
-import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listPage, matchPoll, matchPollImage, matchSegments, parseCardsQuery, pollOgPath, pollPage, pollShare, rowHtml, scopeNote, shareCardKeys, type PollBrand, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
+import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listApiPath, listPage, listPath, matchPoll, matchPollImage, matchSegments, parseCardsQuery, pollOgPath, pollPage, pollShare, rowHtml, scopeNote, shareCardKeys, type PollBrand, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
 import { tabHtml } from "../src/lib/poll-segments";
 import { apiAllowed, safeNext } from "../worker/auth";
 import { buttonState, failureMessage, meLine, shareTarget } from "../src/lib/poll-vote";
@@ -8,7 +8,7 @@ import { filterRows, performancesOf, pickFiles, type PickRow } from "../src/lib/
 import type { Card } from "../src/lib/poll-view";
 import { blocker, createFailure, requestBody, setlistCandidates, switchTarget, type Draft } from "../src/lib/poll-create";
 import { rowHtml as commentRowHtml, toggleHide } from "../src/lib/poll-comments";
-import { pollCardHtml } from "../src/lib/poll-view";
+import { competitionRanks, pollCardHtml } from "../src/lib/poll-view";
 
 const NOW = Date.UTC(2026, 11, 16, 3, 0, 0);
 const LATER = Math.floor(NOW / 1000) + 86400;
@@ -43,8 +43,10 @@ function detail(over: Partial<PollDetail["poll"]> = {}, entries = [{ entity_id: 
 
 describe("道", () => {
   it("一覧・終了の一覧・1 件を見分け、末尾の / を寄せる", () => {
-    expect(matchPoll("/polls/", new URLSearchParams())).toEqual({ kind: "list", past: false });
-    expect(matchPoll("/polls/", new URLSearchParams("status=past"))).toEqual({ kind: "list", past: true });
+    expect(matchPoll("/polls/", new URLSearchParams())).toEqual({ kind: "list", past: false, feed: "hot" });
+    expect(matchPoll("/polls/", new URLSearchParams("feed=today"))).toEqual({ kind: "list", past: false, feed: "today" });
+    expect(matchPoll("/polls/", new URLSearchParams("feed=x"))).toEqual({ kind: "list", past: false, feed: "hot" });
+    expect(matchPoll("/polls/", new URLSearchParams("status=past"))).toEqual({ kind: "list", past: true, feed: "hot" });
     expect(matchPoll("/polls/abc-123/", new URLSearchParams())).toEqual({ kind: "poll", id: "abc-123" });
     expect(matchPoll("/polls", new URLSearchParams())).toBe("slash");
     expect(matchPoll("/polls/abc", new URLSearchParams())).toBe("slash");
@@ -56,8 +58,8 @@ describe("道", () => {
 
   it("アプリの共有 URL (/polls/?poll=<id>) はお題ごとのページへ回す。形の違う id は一覧", () => {
     expect(matchPoll("/polls/", new URLSearchParams("poll=27384517-a77f-4d30-b654-84d08b79e105"))).toEqual({ kind: "jump", id: "27384517-a77f-4d30-b654-84d08b79e105" });
-    expect(matchPoll("/polls/", new URLSearchParams("poll=a/b"))).toEqual({ kind: "list", past: false });
-    expect(matchPoll("/polls/", new URLSearchParams("poll="))).toEqual({ kind: "list", past: false });
+    expect(matchPoll("/polls/", new URLSearchParams("poll=a/b"))).toEqual({ kind: "list", past: false, feed: "hot" });
+    expect(matchPoll("/polls/", new URLSearchParams("poll="))).toEqual({ kind: "list", past: false, feed: "hot" });
   });
 });
 
@@ -199,14 +201,20 @@ describe("共有画像", () => {
     expect(pollPage(detail(), cards, NOW).head.ogImage).toBe(`/polls/p1/og.png?v=${v}`);
   });
 
-  it("ブランド限定はそのブランドの注釈と色、それ以外は注釈なしで全ブランドの帯", () => {
+  it("アイドルのお題は判子の略称を引き、無ければ名前。曲のお題には付けない", () => {
+    const idol = pollShare(detail({ target_type: "idol" }, [{ entity_id: "a", vote_count: 3 }, { entity_id: "b", vote_count: 1 }]), cards, brands, NOW, { a: "はるか" });
+    expect(idol.entries.map((e) => e.stamps?.map((m) => m.label))).toEqual([["はるか"], ["千早"]]);
+    const pair = pollShare(detail({ target_type: "pair" }, [{ entity_id: "a|b", vote_count: 3 }]), cards, brands, NOW);
+    expect(pair.entries[0]?.stamps).toHaveLength(2);
+    expect(pollShare(detail(), shareCards, brands, NOW).entries[0]?.stamps).toBeUndefined();
+  });
+
+  it("ブランド限定はそのブランドの注釈、それ以外は注釈なし", () => {
     const sc = pollShare(detail({ candidate_scope: "brand", scope_brand_ids: ["sc"] }), shareCards, brands, NOW);
     expect(sc.scopeNote).toBe("シャイニーカラーズ限定");
-    expect(sc.bandColors).toEqual(["#8dbbff"]);
     expect(sc.open).toBe(true);
     const two = pollShare(detail({ candidate_scope: "brand", scope_brand_ids: ["ml", "cg"] }), shareCards, brands, NOW);
     expect(two.scopeNote).toBe("ミリオン・シンデレラ限定");
-    expect(two.bandColors).toEqual(["#ffc30b", "#2681c8"]);
     const all = pollShare(detail(), shareCards, brands, NOW);
     expect(all.scopeNote).toBe("");
     // 大半を選んだお題は外したほうを言う。「その他」は数えない。
@@ -216,7 +224,6 @@ describe("共有画像", () => {
     expect(scopeNote("学マスで一番好きな曲", [brands[6]!], brands)).toBe("");
     expect(scopeNote("学マスで一番好きな曲", [brands[6]!, brands[5]!], brands)).toBe("学マス・シャイニーカラーズ限定");
     expect(scopeNote("夏の曲", brands, others)).toBe("");
-    expect(all.bandColors).toEqual(["#f34f6d", "#2681c8", "#ffc30b", "#0fbe94", "#8dbbff", "#f39800"]);
     // 候補指定のお題は scope_brand_ids があってもブランド限定ではない
     expect(pollShare(detail({ candidate_scope: "picked", scope_brand_ids: ["sc"] }), shareCards, brands, NOW).scopeNote).toBe("");
   });
@@ -300,6 +307,14 @@ describe("順位", () => {
     expect(main).toMatch(/ranking-row__rank[^>]*>2</);
     expect(main).not.toMatch(/ranking-row__rank[^>]*>1</);
   });
+
+  it("同票は同じ順位で、次は飛ぶ", () => {
+    expect(competitionRanks([9, 7, 7, 5])).toEqual([1, 2, 2, 4]);
+    expect(competitionRanks([3, 3, 1])).toEqual([1, 1, 3]);
+    expect(competitionRanks([])).toEqual([]);
+    const { main } = pollPage(detail({}, [{ entity_id: "s1", vote_count: 5 }, { entity_id: "s2", vote_count: 5 }]), { ...cards, "song:s2": { ...cards["song:s1"]!, id: "s2" } }, NOW);
+    expect(main.match(/ranking-row__rank[^>]*>1</g)).toHaveLength(2);
+  });
 });
 
 describe("札の中継 (/polls/cards.json)", () => {
@@ -375,6 +390,34 @@ describe("一覧", () => {
   it("伏せたお題は 1 位を出さない。終了の一覧は「結果を見る」", () => {
     expect(listPage([row({ hide_interim: 1 })], cards, false, NOW).main).not.toContain("曲&lt;1&gt;");
     expect(listPage([row({ ends_at: EARLIER })], cards, true, NOW).main).toContain("結果を見る");
+  });
+
+  it("開催中は 4 つの並びを切り替えられ、既定の急上昇は /polls/ のまま", () => {
+    const { main, head } = listPage([row({ recent_voters: 14 })], cards, false, NOW);
+    expect(main).toContain('<span aria-current="page">急上昇</span>');
+    expect(main).toContain('<a href="/polls/?feed=ranking">ランキング</a>');
+    expect(main).toContain("2日で14人");
+    expect(head.canonical).toBe("/polls/");
+    expect(listPath(false, "hot")).toBe("/polls/");
+    expect(listApiPath(false, "hot")).toBe("/polls?kinds=v2&limit=100&sort=hot&order=desc");
+    expect(listApiPath(true, "hot")).toBe("/polls?kinds=v2&limit=100&status=past");
+    const ranking = listPage([row(), row({ id: "p2" })], cards, false, NOW, "ranking");
+    expect(ranking.main).toContain("2位 · 曲");
+    expect(ranking.main).toContain('<a href="/polls/">急上昇</a>');
+    expect(ranking.head.canonical).toBe("/polls/");
+    expect(listPage([row({ ends_at: EARLIER })], cards, true, NOW).main).not.toContain("poll-feeds");
+  });
+
+  it("本日締切は朝 4 時で区切り、明日以降を下に続ける", () => {
+    // NOW は 12:00 JST。16 時間後の朝 4 時ちょうどまでが今日、17 時間後は明日。
+    const at = (h: number) => Math.floor(NOW / 1000) + h * 3600;
+    const { main } = listPage([row({ id: "today", ends_at: at(16) }), row({ id: "later", ends_at: at(17) })], cards, false, NOW, "today");
+    expect(main).toContain('<span class="num num--medium">1</span>');
+    const cut = main.indexOf("明日以降");
+    expect(main.indexOf("poll-today")).toBeLessThan(cut);
+    expect(main.indexOf("poll-later")).toBeGreaterThan(cut);
+    const none = listPage([row({ ends_at: at(17) })], cards, false, NOW, "today").main;
+    expect(none).toContain("今日締め切るお題はありません");
   });
 });
 
@@ -609,6 +652,9 @@ describe("作るページの見本とセトリ", () => {
     expect(main).toContain("&quot;7&quot;");
     expect(main).toContain("&quot;14&quot;");
     expect(main).not.toContain("&quot;30&quot;");
+    // 締切は N 日後の、次の朝 4 時 (12/16 12:00 に作るところ)。
+    expect(main).toContain("2026.12.24 04:00");
+    expect(main).toContain("2026.12.31 04:00");
   });
 
   it("公演で歌った曲を、曲順で披露の候補にする", () => {

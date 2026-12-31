@@ -4,9 +4,61 @@ import Foundation
 extension L10n {
     /// i18n/catalog/gacha.json の文言 (表 Gacha)
     enum Gacha {
+        /// 全部あります — 「まだ」に切り替えて 1 つも無いとき
+        static var contentsEmptyMissing: LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.empty_missing", defaultValue: "全部あります", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// まだありません — 「ある」に切り替えて 1 つも無いとき
+        static var contentsEmptyOwned: LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.empty_owned", defaultValue: "まだありません", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// すべて — 中身の一覧の切り替え
+        static var contentsFilterAll: LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.filter_all", defaultValue: "すべて", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// まだ — 中身の一覧の切り替え。持っていないものだけ
+        static var contentsFilterMissing: LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.filter_missing", defaultValue: "まだ", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// ある — 中身の一覧の切り替え。持っているものだけ
+        static var contentsFilterOwned: LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.filter_owned", defaultValue: "ある", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// {title} まだ — 持っていない称号の読み上げ — 引数: title (string)
+        static func contentsMissingA11y(title: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.missing.a11y", defaultValue: "\(title) まだ", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// {title} {rarity} — 持っている称号の読み上げ — 引数: title (string), rarity (string)
+        static func contentsOwnedA11y(title: String, rarity: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.owned.a11y", defaultValue: "\(title) \(rarity)", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// 出る割合 — 中身の一覧から、値段と出る割合を開く
+        static var contentsRates: LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.rates", defaultValue: "出る割合", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// {name}で出る称号 — 中身の一覧の題。name は ALL やブランドの名前 — 引数: name (string)
+        static func contentsTitle(name: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.contents.title", defaultValue: "\(name)で出る称号", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// 引く — 開いたときの帯のボタン
+        static var entryDraw: LocalizedStringResource {
+            LocalizedStringResource("gacha.entry.draw", defaultValue: "引く", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// 毎日10連無料！ — ガチャの入口 (Pデスク・横メニュー・開いたときの帯)
+        static var entryFree: LocalizedStringResource {
+            LocalizedStringResource("gacha.entry.free", defaultValue: "毎日10連無料！", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// このガチャは全部URになりました — 中身が全部 UR になったガチャを引こうとしたとき
+        static var errorAllUr: LocalizedStringResource {
+            LocalizedStringResource("gacha.error.all_ur", defaultValue: "このガチャは全部URになりました", table: "Gacha", bundle: L10n.bundle)
+        }
         /// 引けませんでした。通信を確かめてもう一度どうぞ — 称号ガチャ
         static var errorDraw: LocalizedStringResource {
             LocalizedStringResource("gacha.error.draw", defaultValue: "引けませんでした。通信を確かめてもう一度どうぞ", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// もらえませんでした。通信を確かめてもう一度どうぞ — 好きなSSRを選んで、通信に失敗したとき
+        static var errorPick: LocalizedStringResource {
+            LocalizedStringResource("gacha.error.pick", defaultValue: "もらえませんでした。通信を確かめてもう一度どうぞ", table: "Gacha", bundle: L10n.bundle)
         }
         /// うまくいきませんでした — 称号ガチャ
         static var errorTitle: LocalizedStringResource {
@@ -16,49 +68,53 @@ extension L10n {
         static var errorWear: LocalizedStringResource {
             LocalizedStringResource("gacha.error.wear", defaultValue: "名刺に付けられませんでした", table: "Gacha", bundle: L10n.bundle)
         }
+        /// {title} がもう一度出た — もう一度出た UR の名前 — 引数: title (string)
+        static func pickAgain(title: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.pick.again", defaultValue: "\(title) がもう一度出た", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// {title} をSSRでもらう — 選んだものをもらうボタン — 引数: title (string)
+        static func pickGet(title: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.pick.get", defaultValue: "\(title) をSSRでもらう", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// {title} をURにする — 選んだものを UR にするボタン — 引数: title (string)
+        static func pickGetUr(title: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.pick.get_ur", defaultValue: "\(title) をURにする", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// 好きなSSRを選ぶ — URがもう一度出たときに、好きなものを SSR でもらう画面の題
+        static var pickTitle: LocalizedStringResource {
+            LocalizedStringResource("gacha.pick.title", defaultValue: "好きなSSRを選ぶ", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// URにするSSRを選ぶ — SSR より下が残っていないときの題
+        static var pickTitleUr: LocalizedStringResource {
+            LocalizedStringResource("gacha.pick.title_ur", defaultValue: "URにするSSRを選ぶ", table: "Gacha", bundle: L10n.bundle)
+        }
         /// ポイントがつくこと — 称号ガチャ
         static var pointsTitle: LocalizedStringResource {
             LocalizedStringResource("gacha.points.title", defaultValue: "ポイントがつくこと", table: "Gacha", bundle: L10n.bundle)
-        }
-        /// すべて — ブランドを絞らない
-        static var poolAll: LocalizedStringResource {
-            LocalizedStringResource("gacha.pool.all", defaultValue: "すべて", table: "Gacha", bundle: L10n.bundle)
         }
         /// ブランド — 見出し
         static var poolBrand: LocalizedStringResource {
             LocalizedStringResource("gacha.pool.brand", defaultValue: "ブランド", table: "Gacha", bundle: L10n.bundle)
         }
-        /// 当たる候補 — 数の見出し
-        static var poolCount: LocalizedStringResource {
-            LocalizedStringResource("gacha.pool.count", defaultValue: "当たる候補", table: "Gacha", bundle: L10n.bundle)
-        }
-        /// 数えています… — 称号ガチャ
-        static var poolCounting: LocalizedStringResource {
-            LocalizedStringResource("gacha.pool.counting", defaultValue: "数えています…", table: "Gacha", bundle: L10n.bundle)
-        }
-        /// 件 — 当たる候補の数に付く単位
-        static var poolUnit: LocalizedStringResource {
-            LocalizedStringResource("gacha.pool.unit", defaultValue: "件", table: "Gacha", bundle: L10n.bundle)
-        }
-        /// ブランドを選ぶ — ブランドを絞って引くときの値段
-        static var ratesByBrand: LocalizedStringResource {
-            LocalizedStringResource("gacha.rates.by_brand", defaultValue: "ブランドを選ぶ", table: "Gacha", bundle: L10n.bundle)
-        }
-        /// 1回の値段 — 称号ガチャ
+        /// 値段 — 称号ガチャ
         static var ratesCost: LocalizedStringResource {
-            LocalizedStringResource("gacha.rates.cost", defaultValue: "1回の値段", table: "Gacha", bundle: L10n.bundle)
+            LocalizedStringResource("gacha.rates.cost", defaultValue: "値段", table: "Gacha", bundle: L10n.bundle)
         }
-        /// {one}pt　10回 {ten}pt — 1 回と 10 回の値段 — 引数: one (int), ten (int)
+        /// 1回 {one}pt　10連 {ten}pt — 1 回と 10 回の値段 — 引数: one (int), ten (int)
         static func ratesCostValue(one: Int, ten: Int) -> LocalizedStringResource {
-            LocalizedStringResource("gacha.rates.cost_value", defaultValue: "\(String(one))pt　10回 \(String(ten))pt", table: "Gacha", bundle: L10n.bundle)
+            LocalizedStringResource("gacha.rates.cost_value", defaultValue: "1回 \(String(one))pt　10連 \(String(ten))pt", table: "Gacha", bundle: L10n.bundle)
         }
-        /// 出るもの — 称号ガチャ
-        static var ratesKinds: LocalizedStringResource {
-            LocalizedStringResource("gacha.rates.kinds", defaultValue: "出るもの", table: "Gacha", bundle: L10n.bundle)
+        /// {name}で出るもの — 値段と出る割合の見出し。name は ALL やブランドの名前 — 引数: name (string)
+        static func ratesKinds(name: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.rates.kinds", defaultValue: "\(name)で出るもの", table: "Gacha", bundle: L10n.bundle)
         }
         /// レア度 — 称号ガチャ
         static var ratesRarity: LocalizedStringResource {
             LocalizedStringResource("gacha.rates.rarity", defaultValue: "レア度", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// もう一度出たら — 同じ称号がもう一度出たときの決まりの見出し
+        static var ratesRepeat: LocalizedStringResource {
+            LocalizedStringResource("gacha.rates.repeat", defaultValue: "もう一度出たら", table: "Gacha", bundle: L10n.bundle)
         }
         /// 値段と出る割合 — 称号ガチャ
         static var ratesTitle: LocalizedStringResource {
@@ -72,13 +128,9 @@ extension L10n {
         static func showBalanceOne(count: Int) -> LocalizedStringResource {
             LocalizedStringResource("gacha.show.balance_one", defaultValue: "残り \(count)pt", table: "Gacha", bundle: L10n.bundle)
         }
-        /// めくる — 当たりを見せるボタン
-        static var showFlip: LocalizedStringResource {
-            LocalizedStringResource("gacha.show.flip", defaultValue: "めくる", table: "Gacha", bundle: L10n.bundle)
-        }
-        /// {count}枚めくる — 当たりをまとめて見せるボタン — 引数: count (count)
-        static func showFlipCount(count: Int) -> LocalizedStringResource {
-            LocalizedStringResource("gacha.show.flip_count", defaultValue: "\(count)枚めくる", table: "Gacha", bundle: L10n.bundle)
+        /// 昇格 — 同じ称号がもう一度出て、レア度が上がったとき
+        static var showRankUp: LocalizedStringResource {
+            LocalizedStringResource("gacha.show.rank_up", defaultValue: "昇格", table: "Gacha", bundle: L10n.bundle)
         }
         /// 称号を見る — 称号ガチャ
         static var showSeeTitles: LocalizedStringResource {
@@ -99,6 +151,34 @@ extension L10n {
         /// ガチャを引くにはログインが必要です — 称号ガチャ
         static var signIn: LocalizedStringResource {
             LocalizedStringResource("gacha.sign_in", defaultValue: "ガチャを引くにはログインが必要です", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// {name}のガチャ — 券の読み上げ — 引数: name (string)
+        static func ticketA11y(name: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.ticket.a11y", defaultValue: "\(name)のガチャ", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// 全部UR — 中身が全部 UR になったガチャ
+        static var ticketAllUr: LocalizedStringResource {
+            LocalizedStringResource("gacha.ticket.all_ur", defaultValue: "全部UR", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// コンプリート — そのガチャの称号を全部集めたときの判子の文字
+        static var ticketComplete: LocalizedStringResource {
+            LocalizedStringResource("gacha.ticket.complete", defaultValue: "コンプリート", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// 出る称号を見る — 券の下の行。押すと中身の一覧
+        static var ticketContents: LocalizedStringResource {
+            LocalizedStringResource("gacha.ticket.contents", defaultValue: "出る称号を見る", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// あと — 残りの数の前に付く
+        static var ticketLeft: LocalizedStringResource {
+            LocalizedStringResource("gacha.ticket.left", defaultValue: "あと", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// 全部URまであと — 全部集めたあと、全部を UR にするまでの残り。後ろに数が付く
+        static var ticketToAllUr: LocalizedStringResource {
+            LocalizedStringResource("gacha.ticket.to_all_ur", defaultValue: "全部URまであと", table: "Gacha", bundle: L10n.bundle)
+        }
+        /// コンプリートまで — 券の見出し。下に残りの数が大きく出る
+        static var ticketToComplete: LocalizedStringResource {
+            LocalizedStringResource("gacha.ticket.to_complete", defaultValue: "コンプリートまで", table: "Gacha", bundle: L10n.bundle)
         }
         /// 称号ガチャ — 機能名。ポイントで引いて称号を集める
         static var title: LocalizedStringResource {

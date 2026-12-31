@@ -1053,6 +1053,7 @@ mod tests {
                 streaming_date: None,
                 cd_release_date: None,
                 first_appearance_note: None,
+                bpm: None,
             }
         }
 

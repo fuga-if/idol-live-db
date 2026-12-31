@@ -4,8 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -16,6 +14,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -53,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -84,11 +89,11 @@ import kotlin.math.roundToInt
 // ImasYearCountUp          数え上がる大きな数
 // ImasYearStubRow          ① 参加した公演の半券の行 (同じライブの DAY はまとめた 1 行)
 // ImasYearStubRoll         ① 半券の行が下から流れてくる束 (入りきらなければその中だけスクロール)
-// ImasYearJacketGrid       回収した曲のジャケットの格子
+// ImasYearHeadline         題と、右に大きな数 (回収した曲・シェアのページ)
+// ImasYearSongGroups       ③ はじめて回収した曲を公演ごとに (同じ盤の曲はジャケット 1 枚にまとめる)
 // ImasYearBoardRow         暗い板の上の名前と数の 1 行 (使った金額の費目)
-// ImasJapanTileMap         ③ 都道府県の升の地図 (行った県が順に灯る)
-// ImasJacketFlip           ④ ジャケットが裏返って出てくる
-// ImasYearShareTile        ⑤ シェアする画像を選ぶ格子のます (画像そのものは ui/share/YearReportShareCard)
+// ImasJapanTileMap         ② 都道府県の升の地図 (行った県が順に灯る)
+// ImasYearShareTile        ⑤ シェアする画像の 1 枚 (画像そのものは ui/share/YearReportShareCard)
 // ImasYearLedgerSheet      「〈年〉 年のぜんぶ」の明るい紙 (+ ImasYearLedgerHeading / ImasYearLedgerRow)
 // ImasYearReportBoard      物語のページの地 (暗い板)
 // ImasYearImprint / ImasYearTitle / ImasYearNote  暗い板の上の刻印・題・添え書き
@@ -257,46 +262,78 @@ fun ImasYearStubRoll(
     }
 }
 
-/** 回収した曲のジャケットを格子に並べる (5 列、順に出てくる)。 */
+/** 物語のページの題。数があれば右に大きく出す (「はじめて回収した曲 …… 228 曲」)。 */
 @Composable
-fun ImasYearJacketGrid(
-    items: List<ImasYearJacket>,
-    animate: Boolean,
+fun ImasYearHeadline(
+    title: String,
     modifier: Modifier = Modifier,
-    seed: String? = null
+    value: Int? = null,
+    unit: String = "",
+    /** 題の下の 1 行。 */
+    note: String? = null
 ) {
-    val reduce = rememberReduceMotion()
-    val shown = remember { Animatable(0f) }
-    LaunchedEffect(animate) {
-        if (!animate || reduce) {
-            shown.snapTo(items.size.toFloat())
-        } else {
-            shown.snapTo(0f)
-            shown.animateTo(items.size.toFloat(), tween(items.size * 60 + 400))
+    Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = ImasYearReportStyle.title, color = DS.boardInk, modifier = Modifier.weight(1f).alignByBaseline())
+            if (value != null) {
+                ImasYearCountUp(
+                    value = value, animate = true, modifier = Modifier.alignByBaseline(),
+                    style = ImasType.numeral(34.sp, FontWeight.Bold)
+                )
+                Text(unit, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardDim, modifier = Modifier.alignByBaseline())
+            }
         }
+        if (note != null) Text(note, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardDim)
     }
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = items.joinToString("、") { it.title } }
+}
+
+/** [ImasYearSongGroups] の曲 1 つ。[note] は「初披露」「16 年 1 か月ぶり」。 */
+data class ImasYearSong(val title: String, val note: String? = null)
+
+/** 同じ盤の曲のまとまり。 */
+data class ImasYearAlbum(val imageUrl: String?, val songs: List<ImasYearSong>)
+
+/** 公演 1 つ分の曲。[albums] は 2 曲以上の盤が先、1 曲ずつの盤が後。 */
+data class ImasYearSongGroup(
+    val id: String,
+    val dateLabel: String,
+    val title: String,
+    /** 「11 曲」。 */
+    val countLabel: String,
+    val bar: Color,
+    val albums: List<ImasYearAlbum>
+)
+
+/**
+ * ③ 回収した曲を公演ごとに並べる。
+ *
+ * 公演の頭 (ブランドの色の棒・日付・ライブ名・曲の数) の下に、同じ盤の曲はジャケット 1 枚と曲名を全部、
+ * 1 曲だけの盤は小さなジャケットと曲名を 2 列で。曲名は必ず出す (ジャケットだけでは何の曲か読めない)。
+ */
+@Composable
+fun ImasYearSongGroups(
+    groups: List<ImasYearSongGroup>,
+    modifier: Modifier = Modifier,
+    seed: String? = null,
+    /** 指で触った (読み始めたので、もう自動でめくらない)。 */
+    onTouch: () -> Unit = {}
+) {
+    val state = rememberLazyListState()
+    LaunchedEffect(state.isScrollInProgress) { if (state.isScrollInProgress) onTouch() }
+    LazyColumn(
+        modifier.fillMaxWidth(),
+        state = state,
+        contentPadding = PaddingValues(top = DS.Space.gap, bottom = DS.Space.section),
+        verticalArrangement = Arrangement.spacedBy(DS.Space.section)
     ) {
-        val columns = 5
-        val side = (maxWidth - DS.Space.gap * (columns - 1)) / columns
-        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            items.chunked(columns).forEachIndexed { r, rowItems ->
-                Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                    rowItems.forEachIndexed { c, item ->
-                        val i = r * columns + c
-                        Box(
-                            Modifier.graphicsLayer {
-                                val t = (shown.value - i).coerceIn(0f, 1f)
-                                alpha = t
-                                scaleX = 0.6f + 0.4f * t
-                                scaleY = 0.6f + 0.4f * t
-                            }
-                        ) {
-                            ImasArtwork(title = item.title, seed = seed, size = side, imageUrl = item.imageUrl)
-                        }
+        items(groups, key = { it.id }) { group ->
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
+                SongGroupHeading(group)
+                group.albums.filter { it.songs.size > 1 }.forEach { SharedAlbum(it, seed) }
+                group.albums.filter { it.songs.size == 1 }.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
+                        pair.forEach { SingleSong(it, seed, Modifier.weight(1f)) }
+                        if (pair.size == 1) Box(Modifier.weight(1f))
                     }
                 }
             }
@@ -304,8 +341,74 @@ fun ImasYearJacketGrid(
     }
 }
 
-/** [ImasYearJacketGrid] の 1 枚。 */
-data class ImasYearJacket(val id: String, val title: String, val imageUrl: String?)
+@Composable
+private fun SongGroupHeading(group: ImasYearSongGroup) {
+    val bar = group.bar
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind { drawRect(bar, size = Size(3.5.dp.toPx(), size.height)) }
+            .padding(start = 10.dp)
+            .semantics(mergeDescendants = true) { heading() },
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)
+    ) {
+        Text(
+            group.dateLabel, style = ImasType.numeral(14.sp, FontWeight.SemiBold), color = DS.boardInk,
+            maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline()
+        )
+        Text(
+            group.title, style = ImasType.text(13.sp, FontWeight.ExtraBold), color = DS.boardInk,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).alignByBaseline()
+        )
+        Text(
+            group.countLabel, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardDim,
+            maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline()
+        )
+    }
+}
+
+/** 同じ盤の曲: ジャケット 1 枚と、曲名を全部。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SharedAlbum(album: ImasYearAlbum, seed: String?) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), verticalAlignment = Alignment.CenterVertically) {
+        ImasArtwork(title = album.songs.first().title, seed = seed, size = 54.dp, imageUrl = album.imageUrl)
+        FlowRow(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            album.songs.forEach { Text(it.title, style = ImasType.text(13.sp, FontWeight.Bold), color = DS.boardInk) }
+        }
+    }
+}
+
+/** 1 曲だけの盤: 小さなジャケットと曲名。 */
+@Composable
+private fun SingleSong(album: ImasYearAlbum, seed: String?, modifier: Modifier) {
+    val song = album.songs.first()
+    Row(
+        modifier.semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ImasArtwork(title = song.title, seed = seed, size = 38.dp, imageUrl = album.imageUrl)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                song.title, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardInk,
+                maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            if (song.note != null) {
+                Text(
+                    song.note, style = ImasType.mono(9.sp), color = DS.lamp, maxLines = 1, softWrap = false,
+                    modifier = Modifier
+                        .border(1.dp, DS.lamp, RoundedCornerShape(3.dp))
+                        .padding(horizontal = 3.dp)
+                )
+            }
+        }
+    }
+}
 
 /** 暗い板の上の名前と数の 1 行 (使った金額の費目)。 */
 @Composable
@@ -323,7 +426,7 @@ fun ImasYearBoardRow(title: String, trailing: String, modifier: Modifier = Modif
     }
 }
 
-/** ③ 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。 */
+/** ② 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。 */
 object ImasJapanTileMap {
     /** JIS コード → (列, 行)。13 列 × 13 行の升に日本の形を寄せて置く。 */
     val tiles: Map<Int, Pair<Int, Int>> = mapOf(
@@ -339,7 +442,7 @@ object ImasJapanTileMap {
     )
 }
 
-/** ③ 都道府県の升の地図。[lit] は初めて行った順の JIS コード。 */
+/** ② 都道府県の升の地図。[lit] は初めて行った順の JIS コード。 */
 @Composable
 fun ImasJapanTileMap(lit: List<Int>, accent: Color, animate: Boolean, modifier: Modifier = Modifier) {
     val reduce = rememberReduceMotion()
@@ -376,54 +479,8 @@ fun ImasJapanTileMap(lit: List<Int>, accent: Color, animate: Boolean, modifier: 
     }
 }
 
-/** ④ ジャケットが裏返って出てくる。 */
-@Composable
-fun ImasJacketFlip(
-    title: String,
-    imageUrl: String?,
-    animate: Boolean,
-    modifier: Modifier = Modifier,
-    seed: String? = null,
-    side: Dp = 180.dp
-) {
-    val reduce = rememberReduceMotion()
-    val turn = remember { Animatable(180f) }
-    LaunchedEffect(animate) {
-        if (!animate || reduce) {
-            turn.snapTo(0f)
-        } else {
-            turn.snapTo(180f)
-            turn.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow))
-        }
-    }
-    Box(
-        modifier
-            .size(side)
-            .graphicsLayer {
-                rotationY = turn.value
-                cameraDistance = 12f * density
-            }
-            .semantics { contentDescription = title }
-    ) {
-        if (turn.value > 90f) {
-            // 裏 (? の札)。裏返っている間は鏡像なので打ち消す。
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { rotationY = 180f }
-                    .background(DS.boardLine, RoundedCornerShape(6.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("?", style = ImasType.mono(14.sp), color = DS.boardDim)
-            }
-        } else {
-            ImasArtwork(title = title, seed = seed, size = side, imageUrl = imageUrl)
-        }
-    }
-}
-
 /**
- * ⑤ シェアする画像の 1 枚 (選ぶ格子のます)。[card] に画像そのもの (縮めて見せる固定キャンバス) を渡す。
+ * ⑤ シェアする画像の 1 枚。[card] に画像そのもの (縮めて見せる固定キャンバス) を渡す。
  * 右下 (画像の地の暗い所) に選択の印。印を押すと選ぶ / 外す、画像を押すとその 1 枚を大きく開く (1 枚だけ保存・シェア)。
  */
 @Composable
@@ -435,6 +492,8 @@ fun ImasYearShareTile(
     modifier: Modifier = Modifier,
     /** 選べる数に達していて、まだ選んでいない (印を薄くする)。 */
     isSelectable: Boolean = true,
+    /** 印を画像の角に半分はみ出して置く (大きく見せる 1 枚で、右下の文字を隠さない)。 */
+    marksCorner: Boolean = false,
     card: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(DS.rSM)
@@ -449,7 +508,7 @@ fun ImasYearShareTile(
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(DS.Space.gapTight)
+                .then(if (marksCorner) Modifier.offset(12.dp, 12.dp) else Modifier.padding(DS.Space.gapTight))
                 .graphicsLayer { alpha = if (isSelectable || isSelected) 1f else 0.35f }
                 .size(DS.Size.touch)
                 .clearAndSetSemantics {

@@ -92,13 +92,9 @@
     <string name="design_forecast_voted">예상함</string>
     <string name="design_gacha_again">한 번 더</string>
     <plurals name="design_gacha_again_count">
-        <item quantity="other">%1$,d번 더</item>
+        <item quantity="other">%1$,d연차 더</item>
     </plurals>
-    <string name="design_gacha_balance">보유</string>
-    <string name="design_gacha_flip_a11y">%1$d번째 카드 뒤집기</string>
     <string name="design_gacha_row_a11y">%1$s %2$s</string>
-    <string name="design_gacha_titles">칭호</string>
-    <string name="design_gacha_today">오늘</string>
     <string name="design_gacha_wear">명함에 달기</string>
     <string name="design_gacha_worn">명함</string>
     <string name="design_gacha_worn_row_a11y">%1$s %2$s 명함에 달려 있음</string>
