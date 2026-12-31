@@ -5,6 +5,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CD series"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "曲のリリース年代 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Era"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,34 @@
       "comment" : "CD の枚数 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg CD"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg CDs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -109,6 +155,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try fewer filters."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +179,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching groups"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +203,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +227,12 @@
       "comment" : "ブランドで絞らない (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +251,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change all at once"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +275,34 @@
       "comment" : "メニューの見出し (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "This %arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "All %arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +353,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to not set"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +377,34 @@
       "comment" : "メニューの見出し (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Only the %arg song not set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Only the %arg songs not set"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -317,6 +455,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the level filter."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -335,6 +479,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +503,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to go up 1 level. Swipe left on the row to pick a level."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -371,6 +527,34 @@
       "comment" : "絞り込み中の曲数 / 全部の曲数 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -421,6 +605,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +629,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiarity for this group"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -457,6 +653,34 @@
       "comment" : "まとめて変えたあとの知らせ (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song set to “%2$@”"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs set to “%2$@”"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -507,6 +731,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By group"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +755,34 @@
       "comment" : "グループの数 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg group"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg groups"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -575,6 +833,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +857,12 @@
       "comment" : "現地で聴いた曲の数 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,6 +881,12 @@
       "comment" : "現地で聴いたのに段階を付けていない曲の数 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live, not set: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +905,34 @@
       "comment" : "level はいちばん上の段の名前 (利用者が決める) (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@: %arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@: %arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -679,6 +983,12 @@
       "comment" : "axis は CDシリーズ・ユニット・年代 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by name (%1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -697,6 +1007,34 @@
       "comment" : "左に付けた曲数が大きく出る (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "/ %arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "/ %arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -747,6 +1085,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -765,6 +1109,12 @@
       "comment" : "進み具合で絞らない (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +1133,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -801,6 +1157,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some not set"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +1181,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live, not set"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +1205,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not started"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -855,6 +1229,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add level"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -873,6 +1253,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set to this level"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -891,6 +1277,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number on the right is how many songs are at that level now. Only the top level can be deleted."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +1301,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levels can't be blank or share the same name."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -927,6 +1325,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1349,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Builds up from the bottom"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1373,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presets"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -981,6 +1397,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep labels short so they aren't cut off when you swipe in the list."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -999,6 +1421,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete top level"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1017,6 +1445,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1469,34 @@
       "comment" : "段を減らすときの注意 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song will move to “%2$@”. No records are deleted."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs will move to “%2$@”. No records are deleted."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1547,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiarity levels"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1103,6 +1571,12 @@
       "comment" : "段の名前が引けないときの代わり (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top level"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1121,6 +1595,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs with a level"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1139,6 +1619,34 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1189,6 +1697,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1207,6 +1721,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1225,6 +1745,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress: low to high"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1769,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress: high to low"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1261,6 +1793,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song count"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1279,6 +1817,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your familiarity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1841,12 @@
       "comment" : "習熟度の画面 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiarity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1315,6 +1865,12 @@
       "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording familiarity in bulk"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1333,6 +1889,12 @@
       "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving the familiarity levels"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1351,6 +1913,12 @@
       "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording familiarity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1369,6 +1937,12 @@
       "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/mastery.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undoing the familiarity change"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

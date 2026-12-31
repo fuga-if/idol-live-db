@@ -12,19 +12,19 @@ final class LanguageLeftoverUITests: XCTestCase {
 
     /// 行き先の名前。訳すと見出しが変わるので、日本語と韓国語のどちらでも見つける。
     private static let records: [[String]] = [
-        ["参加ライブ", "참가한 라이브"], ["予想", "예상"], ["お気に入り", "즐겨찾기"], ["投稿", "게시물"], ["投票", "투표"],
-        ["回収", "회수"], ["習熟度", "숙련도"], ["収支", "가계부"], ["名刺入れ", "명함첩"], ["プレイリスト", "플레이리스트"],
+        ["参加ライブ", "Concerts attended"], ["予想", "Predictions"], ["お気に入り", "Favorites"], ["投稿", "Posts"], ["投票", "Votes"],
+        ["回収", "Heard live"], ["習熟度", "Familiarity"], ["収支", "Expenses"], ["名刺入れ", "Card holder"], ["プレイリスト", "Playlists"],
     ]
     private static let research: [[String]] = [
-        ["用語辞典", "용어 사전"], ["統計", "통계"], ["年表", "연표"], ["タグ", "태그"], ["コールガイド", "콜 가이드"],
-        ["歌詞の投稿状況", "가사 등록 현황"],
+        ["用語辞典", "Glossary"], ["統計", "Stats"], ["年表", "Timeline"], ["タグ", "Tags"], ["コールガイド", "Call guide"],
+        ["歌詞の投稿状況", "Lyrics coverage"],
     ]
 
     override func setUp() async throws { continueAfterFailure = true }
 
     private func launch(_ env: [String: String] = [:]) {
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launchEnvironment = ["SCREENSHOT_MODE": "1", "FAKE_FEEDBACK": "1"].merging(env) { _, new in new }
         app.launch()
     }
@@ -43,7 +43,7 @@ final class LanguageLeftoverUITests: XCTestCase {
 
     func testUnitList() {
         guard launchToTabs(), openTab(3) != nil else { return }
-        let unit = app.buttons.matching(NSPredicate(format: "label IN %@", ["ユニット", "유닛"])).firstMatch
+        let unit = app.buttons.matching(NSPredicate(format: "label IN %@", ["ユニット", "Units"])).firstMatch
         if unit.waitForExistence(timeout: 5) { unit.tap() }
         sweep("ユニットの一覧", swipes: 2)
     }
@@ -60,24 +60,24 @@ final class LanguageLeftoverUITests: XCTestCase {
 
     func testUnitDetail() {
         launch(["PROFILE_PARTS_PREVIEW": "unit", "PREVIEW_UNIT": "アンティーカ"])
-        guard app.buttons["호칭표"].waitForExistence(timeout: 90) else { return XCTFail("ユニットの詳細が出ない") }
+        guard app.buttons["Names"].waitForExistence(timeout: 90) else { return XCTFail("ユニットの詳細が出ない") }
         Thread.sleep(forTimeInterval: 8)
-        for tab in ["호칭표", "멤버", "곡", "커뮤니티"] {
+        for tab in ["Names", "Members", "Songs", "Community"] {
             let button = app.buttons[tab].firstMatch
             guard button.exists else { XCTFail("\(tab) が無い"); continue }
             // 前のタブを下まで見たあとは見出しの下に隠れて押せないことがある
             for _ in 0..<4 where !button.isHittable { app.swipeDown() }
             guard button.isHittable else { continue }
             button.tap()
-            sweep("ユニットの詳細 \(tab)", swipes: tab == "곡" ? 1 : 3)
+            sweep("ユニットの詳細 \(tab)", swipes: tab == "Songs" ? 1 : 3)
         }
     }
 
-    func testRecords1() { tourHub(["記録", "기록"], Array(Self.records[0..<4])) }
-    func testRecords2() { tourHub(["記録", "기록"], Array(Self.records[4..<7])) }
-    func testRecords3() { tourHub(["記録", "기록"], Array(Self.records[7..<10])) }
-    func testResearch1() { tourHub(["しらべる", "찾아보기"], Array(Self.research[0..<3])) }
-    func testResearch2() { tourHub(["しらべる", "찾아보기"], Array(Self.research[3..<6])) }
+    func testRecords1() { tourHub(["記録", "Records"], Array(Self.records[0..<4])) }
+    func testRecords2() { tourHub(["記録", "Records"], Array(Self.records[4..<7])) }
+    func testRecords3() { tourHub(["記録", "Records"], Array(Self.records[7..<10])) }
+    func testResearch1() { tourHub(["しらべる", "Explore"], Array(Self.research[0..<3])) }
+    func testResearch2() { tourHub(["しらべる", "Explore"], Array(Self.research[3..<6])) }
 
     // MARK: - 道具
 
@@ -107,7 +107,7 @@ final class LanguageLeftoverUITests: XCTestCase {
         for (index, name) in names.enumerated() where launchToTabs() {
             guard openTab(4) != nil else { continue }
             let menu = app.buttons.matching(NSPredicate(
-                format: "label IN %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", ["メニュー", "메뉴"], "メニュー (", "메뉴 (")).firstMatch
+                format: "label IN %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", ["メニュー", "Menu"], "メニュー (", "Menu (")).firstMatch
             guard menu.waitForExistence(timeout: 5), menu.isHittable else { XCTFail("横メニューを開けない"); continue }
             menu.tap()
             Thread.sleep(forTimeInterval: 1)
@@ -142,7 +142,7 @@ final class LanguageLeftoverUITests: XCTestCase {
     private func collect(_ screen: String) {
         Thread.sleep(forTimeInterval: 1)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = "ko \(screen)"
+        shot.name = "en \(screen)"
         shot.lifetime = .keepAlways
         add(shot)
         guard let root = try? app.snapshot() else {

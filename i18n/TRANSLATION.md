@@ -23,7 +23,7 @@ UI の文言 (`i18n/catalog/<名前空間>.json`) を訳す人・訳を確かめ
 | 言語 | 名前 | channel | 入るビルド | 複数形の範疇 |
 |---|---|---|---|---|
 | `ja` | 日本語 — 原文 | release | すべて | other |
-| `en` | English (英語) | planned | どのビルドにも入らない (準備中) | one / other |
+| `en` | English (英語) | release | すべて | one / other |
 | `ko` | 한국어 (韓国語) | release | すべて | other |
 | `zh-Hans` | 简体中文 (中国語・簡体字) | planned | どのビルドにも入らない (準備中) | other |
 
@@ -89,7 +89,7 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 
 ### en — English (英語)
 
-- channel: **planned** — どのビルドにも入らない (準備中)
+- channel: **release** — すべて
 - 複数形: count を持つキーは one / other の形をそれぞれ書く (`{"one": "…", "other": "…"}`。足りない範疇は other で出る = 警告)
 
 **文体**

@@ -5,6 +5,12 @@
       "comment" : "記事の下のボタン (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit article"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "記事の下のボタン (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "記事の下の注意。版の数と書いた人の数 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisions: %1$@ · Writers: %2$@. Text copied from other sites isn't allowed."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "段落の種類を変えるボタン (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your text is still in your draft. If you reload the current revision, what you wrote will be deleted."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overwrite with my text"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload current revision"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your edit overlapped with someone else's. Close this and open it again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else edited this first"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't connect. Try again somewhere with a better signal."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't publish. Try again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't publish"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "段落の種類を変えるボタン (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subheading"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +317,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +341,12 @@
       "comment" : "段落の種類を変えるボタン (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulleted list"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +365,12 @@
       "comment" : "公開の処理をしている間 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publishing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuing from your unfinished draft."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +413,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't copy from other sites (encyclopedias, wikis, blogs) or quote lyrics. Your edit stays in the history under your name."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +437,12 @@
       "comment" : "編集の要約を書く欄 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you changed (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +461,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: Added the origin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +485,12 @@
       "comment" : "画面の題。name は曲・アイドル・タグなどの名前 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Article: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +509,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove link"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +533,12 @@
       "comment" : "記事が無いときのボタン。編集の画面を開く (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start writing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +557,12 @@
       "comment" : "記事が無いときの誘い (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to write the first sentence?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +581,12 @@
       "comment" : "記事が無いときのカードの下の注意 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need to sign up to write."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +605,12 @@
       "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No article for this concert yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +629,12 @@
       "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No article for this idol yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +653,12 @@
       "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No article for this song yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +677,12 @@
       "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No article for this tag yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +701,12 @@
       "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No article for this term yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +725,12 @@
       "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No article for this unit yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +749,12 @@
       "comment" : "言葉・タグの数と、そのうち記事があるもの (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total: %1$@ · With articles: %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +773,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing here yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +797,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write [[term]] in an article, and it appears here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +821,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No term pages yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +845,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +869,12 @@
       "comment" : "切り替え (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +893,12 @@
       "comment" : "切り替え (曲 / アイドル / ユニット / 言葉) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +917,12 @@
       "comment" : "切り替え (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +941,12 @@
       "comment" : "切り替え (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +965,12 @@
       "comment" : "画面の題・開くボタンの読み上げ (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glossary"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +989,12 @@
       "comment" : "タグが付いたアイドルの数のすぐ後ろに付く単位 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +1013,12 @@
       "comment" : "タグが付いた曲の数のすぐ後ろに付く単位 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +1037,12 @@
       "comment" : "タグが付いたユニットの数のすぐ後ろに付く単位 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "units"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -797,6 +1061,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No revisions yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +1085,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revision hidden by the app team"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +1109,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +1133,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older revisions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +1157,12 @@
       "comment" : "id は版の番号 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restored revision %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -887,6 +1181,12 @@
       "comment" : "記事の版 (リビジョン) の一覧の見出し (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1205,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -923,6 +1229,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idol tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1253,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search terms and tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -959,6 +1277,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1301,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can link to it even if there's no article yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -995,6 +1325,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1349,12 @@
       "comment" : "見出し (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Term pages"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1031,6 +1373,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a link"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1397,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1067,6 +1421,12 @@
       "comment" : "記事の下の節 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Articles that link here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1445,12 @@
       "comment" : "記事の下の節 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Articles linking to the same terms"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1103,6 +1469,12 @@
       "comment" : "読み込みに失敗したときのボタン (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1121,6 +1493,12 @@
       "comment" : "記事の読み込みに失敗したとき (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the article"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1139,6 +1517,12 @@
       "comment" : "曲・アイドル・ユニット・ライブの詳細の節の見出し。その対象の記事 (みんなで書く) が入る (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1541,12 @@
       "comment" : "切り替え (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This revision"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1175,6 +1565,12 @@
       "comment" : "切り替え (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1589,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else edited this first. Close the history and open it again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1211,6 +1613,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't restore. Try again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1229,6 +1637,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't restore"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1247,6 +1661,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore this revision"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1685,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This revision's text is added as a new revision. Earlier revisions stay in the history."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1709,12 @@
       "comment" : "記事の画面 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1733,12 @@
       "comment" : "editor は書いた人の名前 (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revision by %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1319,6 +1757,12 @@
       "comment" : "タグ詳細の切り替え (記事 / 付いた曲) (i18n/catalog/articles.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Article"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

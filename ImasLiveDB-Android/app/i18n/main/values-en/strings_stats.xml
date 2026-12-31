@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/stats.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="stats_activity_cast">Activity · Appearances</string>
+    <string name="stats_activity_songs">Activity · Times performed</string>
+    <string name="stats_by_brand">Heard live by brand</string>
+    <string name="stats_by_brand_footer">Other versions are counted with the original song. Tap a bar to see the songs you haven\'t heard live.</string>
+    <string name="stats_chance">You might hear these at this show</string>
+    <string name="stats_chance_prefix">Performed before:</string>
+    <string name="stats_collection">Songs you\'ve heard live</string>
+    <string name="stats_collection_heard">Heard in person</string>
+    <string name="stats_collection_performed">Performed live so far</string>
+    <string name="stats_collection_performed_note">You\'ve heard %1$d%% of the songs performed so far</string>
+    <string name="stats_collection_share">Share as a card</string>
+    <string name="stats_db_events">Events</string>
+    <string name="stats_db_shows_by_year">Shows by year</string>
+    <string name="stats_heat">Community buzz</string>
+    <string name="stats_latest">Latest updates</string>
+    <string name="stats_latest_badge">Latest show</string>
+    <string name="stats_latest_open_setlist">View setlist</string>
+    <plurals name="stats_latest_setlist_count">
+        <item quantity="one">Setlist: %1$,d song</item>
+        <item quantity="other">Setlist: %1$,d songs</item>
+    </plurals>
+    <string name="stats_ranking_empty">No data yet</string>
+    <string name="stats_ranking_empty_message_short">Rankings appear here as songs get more favorites and plays.</string>
+    <string name="stats_ranking_failed_combined">Couldn\'t load the ranking. Check your connection and open this page again.</string>
+    <string name="stats_ranking_favorites">Favorites</string>
+    <string name="stats_ranking_full">Full plays</string>
+    <string name="stats_ranking_popular">Popular</string>
+    <string name="stats_ranking_preview">Previews</string>
+    <string name="stats_ranking_section">Song rankings</string>
+    <string name="stats_ranking_since">Since %1$s/%2$d/%3$d</string>
+    <string name="stats_ranking_this_week">This week</string>
+    <string name="stats_ranking_title">Community song rankings</string>
+    <string name="stats_ranking_trending">Trending</string>
+    <string name="stats_scale_brand_songs">Songs by brand</string>
+    <string name="stats_scope_all">All</string>
+    <string name="stats_scope_all_brands">All brands</string>
+    <string name="stats_scope_my_pick">My idol\'s original songs</string>
+    <string name="stats_see_all">See all</string>
+    <string name="stats_song_count">Songs: %1$d</string>
+    <string name="stats_title">Heard live</string>
+    <string name="stats_uncollected">Songs you haven\'t heard live yet</string>
+    <string name="stats_uncollected_all_percent">All songs (%1$d%%)</string>
+    <string name="stats_uncollected_complete">Complete</string>
+    <string name="stats_uncollected_complete_message">You\'ve heard every song here live.</string>
+    <string name="stats_uncollected_complete_my_pick">Your idol\'s songs are complete</string>
+    <string name="stats_uncollected_failed">Couldn\'t load songs you haven\'t heard live</string>
+    <string name="stats_uncollected_failed_message">Open this page again.</string>
+    <string name="stats_uncollected_hint_all">Record the concerts you attend to see the songs you haven\'t heard live here.</string>
+    <string name="stats_uncollected_hint_my_pick">Record the concerts you attend to see how many of your idol\'s original songs you\'ve heard live.</string>
+    <string name="stats_uncollected_my_pick_count">My idol %1$d/%2$d</string>
+    <string name="stats_uncollected_my_pick_note">Counts songs whose original version your idol sings. Songs your idol sings only in another version, such as a solo version, aren\'t included.</string>
+    <string name="stats_uncollected_none">No songs left to hear live</string>
+    <string name="stats_uncollected_performed">Songs you can hear live</string>
+    <string name="stats_uncollected_performed_footer">Songs that have been performed at concerts, most performed first.</string>
+    <string name="stats_uncollected_performed_percent">Performed (%1$d%%)</string>
+    <string name="stats_uncollected_title">Not heard live: %1$s</string>
+    <string name="stats_uncollected_title_count">Not heard live: %1$s (%2$d)</string>
+    <string name="stats_uncollected_unperformed">Songs not performed yet</string>
+    <string name="stats_uncollected_unperformed_footer">Songs that have never been performed at an in-person concert.</string>
+    <string name="stats_uncollected_variants_note">Unit versions, Game Size, and other versions are counted together with the original song. Hearing any one of them live counts as heard live.</string>
+    <string name="stats_unit_glowsticks">glow sticks</string>
+    <string name="stats_unit_performed">performances</string>
+    <string name="stats_unit_shows">shows</string>
+    <string name="stats_unit_songs">songs</string>
+    <string name="stats_unit_times">times</string>
+    <string name="stats_unperformed">Not performed yet</string>
+    <string name="stats_variants">Other versions</string>
+    <string name="stats_variants_count">Other versions: %1$d</string>
+    <plurals name="stats_variants_uncollected">
+        <item quantity="one">%1$,d song · Not heard live</item>
+        <item quantity="other">%1$,d songs · None heard live</item>
+    </plurals>
+</resources>

@@ -2,7 +2,30 @@
 
 use super::display_language::{LanguageFiles, NameFiles};
 
-pub(super) static LANGUAGES: [LanguageFiles; 1] = [
+pub(super) static LANGUAGES: [LanguageFiles; 2] = [
+    LanguageFiles {
+        tag: "en",
+        given_first: true,
+        joined_names: false,
+        cjk_punctuation: false,
+        core: include_str!("../../../i18n/core/en.tsv"),
+        names: NameFiles {
+            idol: include_str!("../../../i18n/names/en/idol.tsv"),
+            cast: include_str!("../../../i18n/names/en/cast.tsv"),
+            brand: include_str!("../../../i18n/names/en/brand.tsv"),
+            unit: include_str!("../../../i18n/names/en/unit.tsv"),
+            song: include_str!("../../../i18n/names/en/song.tsv"),
+            event: include_str!("../../../i18n/names/en/event.tsv"),
+            show: include_str!("../../../i18n/names/en/show.tsv"),
+            venue: include_str!("../../../i18n/names/en/venue.tsv"),
+            place: include_str!("../../../i18n/names/en/place.tsv"),
+            creator: include_str!("../../../i18n/names/en/creator.tsv"),
+            costume: include_str!("../../../i18n/names/en/costume.tsv"),
+            ticket: include_str!("../../../i18n/names/en/ticket.tsv"),
+            call: include_str!("../../../i18n/names/en/call.tsv"),
+            profile: include_str!("../../../i18n/names/en/profile.tsv"),
+        },
+    },
     LanguageFiles {
         tag: "ko",
         given_first: false,

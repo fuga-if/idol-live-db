@@ -5,6 +5,12 @@
       "comment" : "ウィジェットを選ぶ画面に出る、ウィジェットのまとまりの名前 (system.widget.name, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idol widget"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

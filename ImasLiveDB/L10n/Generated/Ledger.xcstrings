@@ -5,6 +5,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import ticket costs from past attendance"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,34 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg show has no ticket cost recorded"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg shows have no ticket cost recorded"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +107,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For shows with more than one ticket type, only the one you pick is recorded. You can change the amount later in the details."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -91,6 +131,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -109,6 +155,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a ticket type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +179,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +203,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import ticket costs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +227,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +251,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +275,12 @@
       "comment" : "支出の分類 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -217,6 +299,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +323,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an amount"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +347,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a date"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +371,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many digits (must be under 100 million yen)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +395,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link it to see how much you spent on this trip. You don't need to link in-game purchases or online merch."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -307,6 +419,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +443,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +467,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit expense"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +491,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add expense"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +515,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink from show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +539,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap + at the top right to add ticket and travel costs. For ASOBI STORE merch, you can import your purchase history all at once from “Enter ASOBI STORE purchases”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +563,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No records yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +587,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +611,12 @@
       "comment" : "公演に紐づけた支出だけ (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +635,12 @@
       "comment" : "公演に紐づけていない支出だけ (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -487,6 +659,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +683,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter expense"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +707,12 @@
       "comment" : "アソビストア = 公式の通販サイト (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter ASOBI STORE purchases"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -541,6 +731,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All time"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -559,6 +755,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By month"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -577,6 +779,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By year"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +803,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -613,6 +827,34 @@
       "comment" : "記録するボタン (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Record %arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Record %arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +905,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark concerts as “Attended” to see them here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +929,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No attended shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +953,12 @@
       "comment" : "名前が引けないときの代わり (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -717,6 +977,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't link to a show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +1001,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -753,6 +1025,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -771,6 +1049,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points and discounts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -789,6 +1073,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shipping and fees"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +1097,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded under the largest category"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +1121,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other items, shipping, etc."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -843,6 +1145,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This order is already recorded"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -861,6 +1169,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records the amount you actually paid, including shipping and point discounts. Ticket costs are recorded from the shows you attended, so tickets start out excluded."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -879,6 +1193,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +1217,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@/%3$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1241,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclude from record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -933,6 +1265,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to import"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1289,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include in record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1313,12 @@
       "comment" : "購入完了のご連絡 はメールの件名 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also paste the body of the “購入完了のご連絡” (purchase complete) email. Emails include item names too."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -987,6 +1337,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open purchase history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1361,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order number %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1023,6 +1385,12 @@
       "comment" : "【…】はアソビストアのメールの文字 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the order. For purchase history, paste from the table's header row. For emails, paste everything from “【注文番号】” to “【お買上金額】”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1041,6 +1409,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1059,6 +1433,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or paste directly here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1077,6 +1457,12 @@
       "comment" : "数量と小計 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qty %1$@ · %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1481,12 @@
       "comment" : "商品の個数の単位 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pcs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1113,6 +1505,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantity to record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1131,6 +1529,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste different order details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1149,6 +1553,12 @@
       "comment" : "購入履歴一覧 はアソビストアの画面の文字 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select and copy the “購入履歴一覧” (purchase history) table, from the header to the last row"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1167,6 +1577,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your ASOBI STORE purchase history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1601,12 @@
       "comment" : "ペースト は iOS の標準のボタン (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap “Paste” below"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1625,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASOBI STORE order details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1649,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount to record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1239,6 +1673,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some items couldn't be read. Their amounts are included in the total."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1257,6 +1697,34 @@
       "comment" : "記録の件数 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg record"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg records"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1307,6 +1775,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1325,6 +1799,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1343,6 +1823,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount spent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1361,6 +1847,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel costs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1379,6 +1871,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount to record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1397,6 +1895,12 @@
       "comment" : "kind は 現地・配信 など (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attended: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1415,6 +1919,12 @@
       "comment" : "チケット代の推定額の印 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1433,6 +1943,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To include fees or presale price differences, change the amount here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1451,6 +1967,12 @@
       "comment" : "公演の名前が引けないときの代わり (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1469,6 +1991,12 @@
       "comment" : "家計簿の画面 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record ticket cost"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1487,6 +2015,12 @@
       "comment" : "家計簿の画面の題 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +2039,12 @@
       "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting the expense entry"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1523,6 +2063,12 @@
       "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving the expense entry"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1541,6 +2087,12 @@
       "comment" : "失敗の知らせに入る操作の名前 (i18n/catalog/ledger.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording the ticket cost"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
