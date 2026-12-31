@@ -133,11 +133,12 @@ impl TopicProbe {
         self.known
     }
 
-    /// 行かタグで当たるか (引けていないときは偽)。
+    /// 行・タグ・曲名のどれかで当たるか (引けていないときは偽)。
     pub fn matches(&self, snap: &Snapshot, song: u32, tagged: Option<&TaggedSongs>) -> bool {
         let c = &self.condition;
         facets_of_song(snap, song).any(|r| Self::row_matches(c, r))
             || tagged.is_some_and(|t| t.contains(&c.facet, &c.value, &snap.songs[song as usize].id))
+            || song_topics::title_says(&c.facet, &c.value, &snap.songs[song as usize].title)
     }
 }
 
@@ -699,7 +700,14 @@ fn read_topic(chars: &Chars, i: usize) -> Option<(Phrase, usize)> {
     let single = letters.next().filter(|_| letters.next().is_none());
     if single.is_some() {
         let is_kanji = |c: char| ('\u{4E00}'..='\u{9FFF}').contains(&c);
-        let about_songs = tail > end || chars.eat_any(end, &["の曲", "の楽曲", "曲", "楽曲"]).is_some();
+        // 「冬のバラード」の「冬」。
+        let next_topic = || {
+            let at = chars.eat(end, "の")?;
+            song_topics::topic_words().find_map(|(w, _, _)| chars.eat(at, w).filter(|e| *e > at + 1))
+        };
+        let about_songs = tail > end
+            || chars.eat_any(end, &["の曲", "の楽曲", "曲", "楽曲"]).is_some()
+            || next_topic().is_some();
         if !about_songs || i > 0 && chars.at(i - 1).is_some_and(is_kanji) {
             return None;
         }
@@ -817,9 +825,11 @@ fn is_active(snap: &Snapshot, phrase: &Phrase) -> bool {
         Phrase::Facet(c) if c.facet == GAME => {
             snap.song_facets.iter().any(|r| r.facet == GAME && is_game(&r.value, &c.value))
         }
-        // タグで当てる値は、端末の DB に行が無くても当たる曲がある。
+        // タグや曲名で当てる値は、端末の DB に行が無くても当たる曲がある。
         Phrase::Facet(c) if song_topics::is_topic(&c.facet) => {
-            song_topics::has_tag(&c.facet, &c.value) || snap.song_facets.iter().any(|r| TopicProbe::row_matches(c, r))
+            c.facet == song_topics::SUBJECT
+                || song_topics::has_tag(&c.facet, &c.value)
+                || snap.song_facets.iter().any(|r| TopicProbe::row_matches(c, r))
         }
         Phrase::Facet(c) => {
             let probe = FacetProbe::new(std::slice::from_ref(c));
