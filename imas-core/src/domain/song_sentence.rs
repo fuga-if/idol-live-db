@@ -2005,14 +2005,11 @@ mod tests {
 
     #[test]
     fn moods_genres_and_subjects_are_read_from_a_sentence() {
-        let cases: [(&str, &[&str], &[&str]); 8] = [
+        let cases: [(&str, &[&str], &[&str]); 5] = [
             ("ロックな曲", &["ジャンル ロック"], &["cg_star", "ml_union"]),
             ("ミリオンのロックナンバー", &["ブランド ミリオン", "ジャンル ロック"], &["ml_union"]),
             ("ミリシタのロック", &["ゲーム ミリシタ", "ジャンル ロック"], &["ml_union"]),
             ("ダンス曲", &["ジャンル ダンス"], &["cg_tulip"]),
-            ("夏の曲", &["季節・題材 夏"], &["765as_夏のbang"]),
-            ("夏っぽい歌", &["季節・題材 夏"], &["765as_夏のbang"]),
-            ("青春の曲", &["季節・題材 青春"], &["ml_flyers"]),
             ("青春ソングのロック", &["季節・題材 青春", "ジャンル ロック"], &[]),
         ];
         for (text, want_chips, want) in cases {
@@ -2020,6 +2017,21 @@ mod tests {
             assert_eq!(got_chips, want_chips, "{text}");
             assert_eq!(got, want, "{text}");
         }
+        // 季節・題材は、行のある曲と、曲名にその言葉がある曲の両方。
+        let snap = with_facets(FACETS);
+        for (text, chip, row, word) in [
+            ("青春の曲", "季節・題材 青春", "ml_flyers", "青春"),
+            ("青春っぽい歌", "季節・題材 青春", "ml_flyers", "青春"),
+            ("桜の曲", "季節・題材 桜", "", "桜"),
+        ] {
+            let (got_chips, got) = find(text);
+            assert_eq!(got_chips, [chip], "{text}");
+            let titled = |id: &String| snap.song(id).is_some_and(|s| s.title.contains(word));
+            assert!(got.iter().any(titled), "{text}: {got:?}");
+            assert!(got.iter().all(|id| titled(id) || id == row), "{text}: {got:?}");
+            assert!(row.is_empty() || got.iter().any(|id| id == row), "{text}: {got:?}");
+        }
+        assert_eq!(find("冬のロック").0, ["季節・題材 冬", "ジャンル ロック"]);
     }
 
     #[test]

@@ -6,7 +6,7 @@
 //! |---|---|---|
 //! | `mood` 雰囲気 | 持たない (感じ方なので、事実の表に入れない) | [`MIN_TAG_VOTES`] 人以上が付けた曲 |
 //! | `genre` ジャンル | ある | 同じ意味のタグがあれば、同じく |
-//! | `subject` 季節・題材 | ある | 同じ意味のタグがあれば、同じく |
+//! | `subject` 季節・題材 | ある | 同じ意味のタグがあれば、同じく。曲名に言葉がある曲も出す ([`title_says`]) |
 //!
 //! タグの付いた曲は端末の DB に無い。要るタグを [`needed_tag_ids`] で聞き、OS がサーバから引いて
 //! `SongSearchContext::tag_votes` で渡す。ブラウザには、人数の足りた曲を項目の行の形で配る ([`rows_from_tags`])。
@@ -167,9 +167,15 @@ pub(crate) fn topic_label(facet: &str, value: &str) -> Option<&'static str> {
     find(facet, value).map(|t| tr(t.value))
 }
 
-/// タグが無くても値を当てられるか (行だけで足りるか)。雰囲気はタグだけが頼り。
+/// 値がタグでも決まるか。
 pub(crate) fn has_tag(facet: &str, value: &str) -> bool {
     find(facet, value).is_some_and(|t| !t.tag.is_empty())
+}
+
+/// 曲名にその題材の言葉があるか (「桜の曲」で「桜の頃」、「星の曲」で「星をめざして」)。
+/// 季節・題材だけ。ジャンルは曲名に偶然入る (「オーバークロック!」の「ロック」)。
+pub(crate) fn title_says(facet: &str, value: &str, title: &str) -> bool {
+    facet == SUBJECT && find(facet, value).is_some_and(|t| t.words.iter().any(|w| title.contains(w)))
 }
 
 /// クエリを引くのに要るタグの id。OS はこの id のタグが付いた曲を引いて
