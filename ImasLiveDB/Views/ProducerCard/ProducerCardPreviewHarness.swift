@@ -606,7 +606,7 @@ private struct YearReportHarness: View {
     /// `YEAR_REPORT_EXPORT=all` で画像を Documents/year_report_exports/ に書き出す (撮るため)。
     var body: some View {
         Group {
-            if ready { YearReportView(initialYear: 2025) } else { ImasLoadingState() }
+            if ready { YearReportView(initialYear: 2026) } else { ImasLoadingState() }
         }
         .task {
             let now = "2026-10-06T00:00:00Z"
@@ -614,16 +614,17 @@ private struct YearReportHarness: View {
                 var attended: [String] = []
                 let ids = try String.fetchAll(d, sql: """
                     SELECT sh.id FROM shows sh JOIN events e ON e.id = sh.event_id
-                    WHERE sh.date LIKE '2025-%' AND e.kind IN ('live', 'festival')
+                    WHERE sh.date LIKE '2026-%' AND sh.date < '2026-12-28' AND e.kind IN ('live', 'festival')
                       AND EXISTS (SELECT 1 FROM setlist_items si WHERE si.show_id = sh.id)
-                    ORDER BY sh.date LIMIT 24
+                    ORDER BY (sh.rowid * 7919) % 101 LIMIT \(ProcessInfo.processInfo.environment["YR_LIMIT"] ?? "24")
                     """)
+                try d.execute(sql: "DELETE FROM user_marks WHERE kind = 'attended'")
                 for (i, id) in ids.enumerated() {
                     attended.append(id)
                     try d.execute(sql: """
                         INSERT OR REPLACE INTO user_marks (entity_type, entity_id, kind, bool_value, text_value, updated_at)
                         VALUES ('show', ?, 'attended', 1, ?, ?)
-                        """, arguments: [id, i % 5 == 4 ? "stream" : "live", now])
+                        """, arguments: [id, (ProcessInfo.processInfo.environment["YR_STREAM"] == "1" || i % 5 == 4) ? "stream" : "live", now])
                 }
                 // 使った金額 (全費目)。
                 let expenses: [(String, Int)] = [("ticket", 187_400), ("transport", 96_320), ("lodging", 71_500),
@@ -631,7 +632,7 @@ private struct YearReportHarness: View {
                 for (i, (category, amount)) in expenses.enumerated() {
                     try d.execute(sql: """
                         INSERT OR REPLACE INTO expenses (id, date, category, amount, show_id, event_id, note, ticket_kind, updated_at)
-                        VALUES (?, '2025-06-01', ?, ?, NULL, NULL, NULL, NULL, ?)
+                        VALUES (?, '2026-06-01', ?, ?, NULL, NULL, NULL, NULL, ?)
                         """, arguments: ["harness-\(i)", category, amount, now])
                 }
                 // 交換した P名刺 (受け取った名刺を参加した公演に割り振る)。
