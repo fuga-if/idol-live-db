@@ -13,14 +13,14 @@
       "zh-Hans": "行的人 → 列的人"
     },
     "detail.calls.header": {
-      "en": "Who calls whom what",
+      "en": "What they call each other",
       "ja": "誰が誰をどう呼ぶか",
       "ko": "누가 누구를 어떻게 부르는지",
       "note": "呼称表タブの見出し",
       "zh-Hans": "谁怎么称呼谁"
     },
     "detail.calls.source": {
-      "en": "Names come from sources such as the Nico Nico Pedia name chart and im@sparql (MIT License).",
+      "en": "From sources such as the name chart on Niconico Pedia and im@sparql (MIT License).",
       "ja": "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。",
       "ko": "호칭 출처: 니코니코 대백과의 호칭표, im@sparql (MIT License) 등",
       "note": "呼称表の下の出典。im@sparql と MIT License はそのまま残す",
@@ -119,14 +119,14 @@
       "zh-Hans": "未找到该组合。"
     },
     "detail.personal_tags.action.remove": {
-      "en": "Delete My tag",
+      "en": "Delete tag",
       "ja": "マイタグを削除",
       "ko": "마이 태그 삭제",
       "note": "マイタグの長押しメニュー",
       "zh-Hans": "删除我的标签"
     },
     "detail.personal_tags.add.a11y": {
-      "en": "Add to My tags",
+      "en": "Add personal tag",
       "ja": "マイタグを追加",
       "ko": "마이 태그 추가",
       "note": "マイタグの入力欄の右の ＋ ボタンの読み上げ",
@@ -140,7 +140,7 @@
       "zh-Hans": "仅自己可见（不会公开到社区）"
     },
     "detail.personal_tags.empty": {
-      "en": "No My tags yet",
+      "en": "No personal tags yet",
       "ja": "マイタグはまだありません",
       "ko": "아직 마이 태그가 없어요",
       "note": "マイタグが 1 つも無いとき",
@@ -157,7 +157,7 @@
       "zh-Hans": "我的标签"
     },
     "detail.personal_tags.placeholder": {
-      "en": "Add to My tags (example: Listened)",
+      "en": "Add a tag only you can see",
       "ja": "マイタグを追加 (例: 聞いた)",
       "ko": "마이 태그 추가 (예: 들었음)",
       "note": "マイタグの入力欄のプレースホルダ。例の語も訳す",
@@ -306,7 +306,7 @@
       "zh-Hans": "标签"
     },
     "detail.tags.empty.message": {
-      "en": "Add a tag that sums up this unit?",
+      "en": "What tag sums up this unit?",
       "ja": "このユニットを一言で表すタグを付けてみませんか？",
       "ko": "이 유닛을 한마디로 표현하는 태그를 달아 볼까요?",
       "note": "タグが 1 つも無いときの誘い文句",

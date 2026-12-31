@@ -13,14 +13,14 @@
       "zh-Hans": "双向"
     },
     "calls.copy": {
-      "en": "Copy names used",
+      "en": "Copy",
       "ja": "呼び方をコピー",
       "ko": "호칭 복사",
       "note": "アイドルの画面",
       "zh-Hans": "复制称呼"
     },
     "calls.credit": {
-      "en": "Names used come from the name chart on Niconico Pedia, im@sparql (MIT License), and others. Names that change by scene or time are separated with “/”.",
+      "en": "From sources such as the name chart on Niconico Pedia and im@sparql (MIT License). Names that change by scene or time are separated with “/”.",
       "ja": "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。",
       "ko": "호칭은 니코니코 대백과의 호칭표·im@sparql (MIT License) 등을 참고했어요. 장면이나 시기에 따라 바뀌는 호칭은 ‘／’로 나열했어요.",
       "note": "アイドルの画面",
@@ -34,7 +34,7 @@
       "zh-Hans": "尚未登记这个方向的称呼。"
     },
     "calls.empty.title": {
-      "en": "No names used",
+      "en": "Nothing here yet",
       "ja": "呼び方がありません",
       "ko": "호칭이 없어요",
       "note": "アイドルの画面",
@@ -112,14 +112,14 @@
           "type": "string"
         }
       ],
-      "en": "Names used by {name}",
+      "en": "What {name} calls others",
       "ja": "{name}の呼び方",
       "ko": "{name}의 호칭",
       "note": "アイドルの画面",
       "zh-Hans": "{name}的称呼"
     },
     "calls.search_empty.message": {
-      "en": "Try a different name, reading, or name used.",
+      "en": "Try a different name or reading.",
       "ja": "名前・読み・呼び方を変えてみてください。",
       "ko": "이름·읽는 법·호칭을 바꿔 보세요.",
       "note": "アイドルの画面",
@@ -133,7 +133,7 @@
       "zh-Hans": "未找到"
     },
     "calls.search_prompt": {
-      "en": "Search by name or name used",
+      "en": "Search names",
       "ja": "名前・呼び方で探す",
       "ko": "이름·호칭으로 찾기",
       "note": "アイドルの画面",
@@ -147,7 +147,7 @@
       "zh-Hans": "全员"
     },
     "calls.title": {
-      "en": "Names used",
+      "en": "What they call each other",
       "ja": "呼び方",
       "ko": "호칭",
       "note": "アイドルの画面",
@@ -662,7 +662,7 @@
       "zh-Hans": "按{target}搜索未找到"
     },
     "live_empty.message": {
-      "en": "This idol's concert appearances and songs sung haven't been added yet.",
+      "en": "No concert appearances have been added for this idol yet.",
       "ja": "このアイドルのライブ出演・歌唱記録はまだ登録されていません。",
       "ko": "이 아이돌의 라이브 출연·가창 기록이 아직 등록되지 않았어요.",
       "note": "アイドルの画面",
@@ -689,7 +689,7 @@
       "zh-Hans": "还没有演唱会记录"
     },
     "live_songs": {
-      "en": "Songs sung at concerts",
+      "en": "Songs sung live",
       "ja": "ライブ歌唱曲",
       "ko": "라이브 가창곡",
       "note": "アイドルの画面",
@@ -833,7 +833,7 @@
       "zh-Hans": "演出记录"
     },
     "songs_empty.message": {
-      "en": "Original song info hasn't been added yet.",
+      "en": "No original songs have been added yet.",
       "ja": "原曲の情報はまだ登録されていません。",
       "ko": "원곡 정보가 아직 등록되지 않았어요.",
       "note": "アイドルの画面",
@@ -843,7 +843,7 @@
       "zh-Hans": "尚未登记原唱歌曲的信息。"
     },
     "songs_empty.message_units": {
-      "en": "Original song and unit info hasn't been added yet.",
+      "en": "No original songs or units have been added yet.",
       "ja": "原曲・所属ユニットの情報はまだ登録されていません。",
       "ko": "원곡·소속 유닛 정보가 아직 등록되지 않았어요.",
       "note": "アイドルの詳細の楽曲・ユニットのタブが空のとき",
@@ -913,7 +913,7 @@
       "zh-Hans": "身高"
     },
     "sort.kana": {
-      "en": "Japanese kana order",
+      "en": "Kana order",
       "ja": "五十音順",
       "ko": "50음순",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -943,14 +943,14 @@
       "zh-Hans": "体重"
     },
     "speech.producer": {
-      "en": "Name for Producer",
+      "en": "Calls Producer",
       "ja": "Pの呼び方",
       "ko": "P 호칭",
       "note": "アイドルの画面",
       "zh-Hans": "对P的称呼"
     },
     "speech.title": {
-      "en": "Way of speaking",
+      "en": "Speech style",
       "ja": "話し方",
       "ko": "말투",
       "note": "アイドルの画面",
@@ -995,7 +995,7 @@
       "zh-Hans": "添加标签"
     },
     "tags.empty.message": {
-      "en": "Want to add a tag that sums up this idol?",
+      "en": "What tag sums up this idol?",
       "ja": "このアイドルを一言で表すタグを付けてみませんか？",
       "ko": "이 아이돌을 한마디로 나타내는 태그를 달아 볼까요?",
       "note": "アイドルの画面",

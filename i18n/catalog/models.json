@@ -1024,7 +1024,7 @@
       "zh-Hans": "按现场回收次数"
     },
     "song_sort.collected_rate": {
-      "en": "Heard-live rate",
+      "en": "% heard live",
       "ja": "回収率順",
       "ko": "회수율순",
       "note": "曲の並び",

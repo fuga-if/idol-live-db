@@ -94,7 +94,7 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 
 **文体**
 
-ボタン・見出し・タブ・メニューは Sentence case の短い形 (Save, Try again, Pick your idol)。命令形は動詞で始める。文の終わりのピリオドは、2 文以上の説明と案内文だけに付ける。短縮形 (Couldn't, You're) を使い、くだけすぎない。「〜に失敗しました」は Couldn't …、「〜がありません」は No … yet か No …。確認の問いは動詞で聞く (Delete this record?)。Please・successfully・seamless などの飾りの語と、感嘆符は使わない (原文にある掛け声は除く)。ライブ = concert、公演 = show、セットリスト = setlist、担当 = my idol (文脈で your idol)、プロデューサー (利用者) = Producer。日付は {month}/{day} の順のまま数字で書くか、穴の並びを変えずに書く。「あと{n}日」→ {n} days left、「N分前」→ N min ago。「」→ “ ”、・(並列) → カンマか ·、（）→ 半角の ( ) と前に空白、〜 (範囲) → –。
+ボタン・見出し・タブ・メニューは Sentence case の短い形 (Save, Try again, Pick your idol)。命令形は動詞で始める。文の終わりのピリオドは、2 文以上の説明と案内文だけに付ける。短縮形 (Couldn't, You're) を使い、くだけすぎない。「〜に失敗しました」は Couldn't …、「〜がありません」は No … yet か No …。確認の問いは動詞で聞く (Delete this record?)。Please・successfully・seamless などの飾りの語と、感嘆符は使わない (原文にある掛け声は除く)。ライブ = concert、公演 = show、セットリスト = setlist、担当 = my idol (文脈で your idol)、プロデューサー (利用者) = Producer。日付は Dec 31 / Thu, Dec 31, 2026 の形 (コアの表では {m:month}、数で形が変わる語は {n:song|songs})。「あと{n}日」→ {n} days left、「N分前」→ N min ago。「」→ “ ”、・(並列) → カンマか ·、（）→ 半角の ( ) と前に空白、〜 (範囲) → –。
 
 **用語** (191 語)
 
@@ -114,12 +114,12 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | 公演 | show |  |
 | お気に入り | favorite | アプリのお気に入り機能。「好きな」の意味の「お気に入りの」は機能名ではないので、機能名の語にしない。ko: お気に入り済 → 즐겨찾기됨 (「お気に入りの」を 즐겨찾기 にしない)。en: お気に入り済 → Favorited。zh-Hans: お気に入り済 → 已收藏 |
 | イントロドン | Intro Quiz | イントロ当てゲームの名前。表記 (音訳・意訳) はオーナー確定待ち |
-| 回収 | heard live / heard-live | ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → Heard-live rate。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語) |
+| 回収 | heard live / heard-live | ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → % heard live・Songs heard live。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語) |
 | 披露 | perform / performance | 曲をライブで歌うこと。ko: 披露回数 → 공연 횟수、初披露 → 첫 공연、披露履歴 → 공연 기록。en: 披露回数 → Times performed、初披露 → First performance、披露履歴 → Performance history。zh-Hans: 演出次数・初披露・演出记录 |
 | 投票 | vote / poll |  |
-| お題 | topic | 投票のお題 |
+| お題 | poll | 投票のお題。en は topic でなく poll (投票の 1 件を指す普通の語) |
 | タグ | tag |  |
-| マイタグ | My tags |  |
+| マイタグ | My tags / personal tag |  |
 | マイマーク | My marks |  |
 | ブランド | brand | アイマスのシリーズ (765AS・シンデレラ…)。en は brand (英語圏のファンも five brands と言う)。zh-Hans は中国のファンの 企划 |
 | 事務所 | agency |  |
@@ -217,7 +217,7 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | 収支 | expenses / expense tracker | 家計簿の画面名。ko: 直訳の 수지 は使わない (가계부 にする) |
 | 通販 | online merch / mail order | 通信販売のグッズ。zh-Hans の 通贩 は日本の通信販売を指す中国のファンの用語 |
 | 推定 | estimate | チケット代の推定額 |
-| 五十音順 | Japanese kana order / kana order | かなの読みで並べる順。その言語の字母順・A–Z 順・拼音順ではない (かなの読み順) と分かる語にする。ko: 가나다순 は使わない |
+| 五十音順 | kana order | かなの読みで並べる順。その言語の字母順・A–Z 順・拼音順ではない (かなの読み順) と分かる語にする。ko: 가나다순 は使わない |
 | よみ | reading | 曲名・名前のかなの読み。ko: よみをコピー → 읽는 법 복사。en: よみをコピー → Copy reading。zh-Hans: よみをコピー → 复制读音 |
 | 読み仮名 | reading |  |
 | 歌唱 | sing | ko: 歌唱者 → 가창자、歌唱アイドル → 가창 아이돌。en: 歌唱者 → Singers、歌唱アイドル → Idols who sing it。zh-Hans: 演唱者・演唱偶像 |
@@ -236,7 +236,7 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | コール曲 | call song | サーバのタグ名。本文でタグそのものを指すときは ja の名前を残し、訳を添える (ko: “コール曲”(콜 곡)) |
 | 推し | oshi | ファンの用語。担当 とは別の語 (担当は機能名。ko: 担当 → 담당、推し → 최애)。en は oshi (アニメ・アイドルのファンに通じる) か fave。zh-Hans は 本命 |
 | CV名 | CV name | 声優名。CV は訳さない |
-| イメージカラー | image color | アイドルのテーマ色。en は米国の綴り color |
+| イメージカラー | signature color | アイドルのテーマ色。en の image color は和製英語なので signature color |
 | メンバーカラー | member color |  |
 | 実装日 | date added | アイドルがゲームに追加された日。zh-Hans の 实装 はゲーム利用者の用語 |
 | 事務員 | office staff | アイドルではない事務所のスタッフ (音無小鳥・千川ちひろ など) |
@@ -319,10 +319,10 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | 公演 | 공연 |  |
 | お気に入り | 즐겨찾기 | アプリのお気に入り機能。「好きな」の意味の「お気に入りの」は機能名ではないので、機能名の語にしない。ko: お気に入り済 → 즐겨찾기됨 (「お気に入りの」を 즐겨찾기 にしない)。en: お気に入り済 → Favorited。zh-Hans: お気に入り済 → 已收藏 |
 | イントロドン | 인트로돈 | イントロ当てゲームの名前。表記 (音訳・意訳) はオーナー確定待ち |
-| 回収 | 회수 | ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → Heard-live rate。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語) |
+| 回収 | 회수 | ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → % heard live・Songs heard live。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語) |
 | 披露 | 공연 | 曲をライブで歌うこと。ko: 披露回数 → 공연 횟수、初披露 → 첫 공연、披露履歴 → 공연 기록。en: 披露回数 → Times performed、初披露 → First performance、披露履歴 → Performance history。zh-Hans: 演出次数・初披露・演出记录 |
 | 投票 | 투표 |  |
-| お題 | 주제 | 投票のお題 |
+| お題 | 주제 | 投票のお題。en は topic でなく poll (投票の 1 件を指す普通の語) |
 | タグ | 태그 |  |
 | マイタグ | 마이 태그 |  |
 | マイマーク | 마이 마크 |  |
@@ -441,7 +441,7 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | コール曲 | 콜 곡 | サーバのタグ名。本文でタグそのものを指すときは ja の名前を残し、訳を添える (ko: “コール曲”(콜 곡)) |
 | 推し | 최애 | ファンの用語。担当 とは別の語 (担当は機能名。ko: 担当 → 담당、推し → 최애)。en は oshi (アニメ・アイドルのファンに通じる) か fave。zh-Hans は 本命 |
 | CV名 | CV 이름 | 声優名。CV は訳さない |
-| イメージカラー | 이미지 컬러 | アイドルのテーマ色。en は米国の綴り color |
+| イメージカラー | 이미지 컬러 | アイドルのテーマ色。en の image color は和製英語なので signature color |
 | メンバーカラー | 멤버 컬러 |  |
 | 実装日 | 실장일 | アイドルがゲームに追加された日。zh-Hans の 实装 はゲーム利用者の用語 |
 | 事務員 | 사무원 | アイドルではない事務所のスタッフ (音無小鳥・千川ちひろ など) |
@@ -524,10 +524,10 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | 公演 | 场次 |  |
 | お気に入り | 收藏 | アプリのお気に入り機能。「好きな」の意味の「お気に入りの」は機能名ではないので、機能名の語にしない。ko: お気に入り済 → 즐겨찾기됨 (「お気に入りの」を 즐겨찾기 にしない)。en: お気に入り済 → Favorited。zh-Hans: お気に入り済 → 已收藏 |
 | イントロドン | 听前奏猜歌 | イントロ当てゲームの名前。表記 (音訳・意訳) はオーナー確定待ち |
-| 回収 | 回收 | ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → Heard-live rate。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語) |
+| 回収 | 回收 | ライブでその曲を生で聴くこと (現地回収)。表記はオーナー確定待ち。ko: 回収済み → 회수함、未回収 → 미회수、回収率 → 회수율。en: 回収済み → Heard live、未回収 → Not heard live、回収率 → % heard live・Songs heard live。zh-Hans: 已回收・未回收・回收率 (中国のファンにも通じる語) |
 | 披露 | 演出 / 披露 | 曲をライブで歌うこと。ko: 披露回数 → 공연 횟수、初披露 → 첫 공연、披露履歴 → 공연 기록。en: 披露回数 → Times performed、初披露 → First performance、披露履歴 → Performance history。zh-Hans: 演出次数・初披露・演出记录 |
 | 投票 | 投票 |  |
-| お題 | 主题 | 投票のお題 |
+| お題 | 主题 | 投票のお題。en は topic でなく poll (投票の 1 件を指す普通の語) |
 | タグ | 标签 |  |
 | マイタグ | 我的标签 |  |
 | マイマーク | 我的标记 |  |
@@ -646,7 +646,7 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | コール曲 | Call曲 | サーバのタグ名。本文でタグそのものを指すときは ja の名前を残し、訳を添える (ko: “コール曲”(콜 곡)) |
 | 推し | 本命 | ファンの用語。担当 とは別の語 (担当は機能名。ko: 担当 → 담당、推し → 최애)。en は oshi (アニメ・アイドルのファンに通じる) か fave。zh-Hans は 本命 |
 | CV名 | CV名 | 声優名。CV は訳さない |
-| イメージカラー | 印象色 | アイドルのテーマ色。en は米国の綴り color |
+| イメージカラー | 印象色 | アイドルのテーマ色。en の image color は和製英語なので signature color |
 | メンバーカラー | 成员色 |  |
 | 実装日 | 实装日 | アイドルがゲームに追加された日。zh-Hans の 实装 はゲーム利用者の用語 |
 | 事務員 | 事务员 | アイドルではない事務所のスタッフ (音無小鳥・千川ちひろ など) |

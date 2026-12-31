@@ -182,7 +182,7 @@
           "type": "string"
         }
       ],
-      "en": "Raise {title} to UR",
+      "en": "Upgrade {title} to UR",
       "ja": "{title} をURにする",
       "ko": "{title}, UR로 올리기",
       "note": "選んだものを UR にするボタン",
@@ -196,7 +196,7 @@
       "zh-Hans": "选择喜欢的SSR"
     },
     "pick.title_ur": {
-      "en": "Choose an SSR to raise to UR",
+      "en": "Choose an SSR to upgrade to UR",
       "ja": "URにするSSRを選ぶ",
       "ko": "UR로 올릴 SSR 고르기",
       "note": "SSR より下が残っていないときの題",
