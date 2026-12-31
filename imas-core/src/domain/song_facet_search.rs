@@ -13,6 +13,9 @@
 //! ゲームの名前は、周年・テーマソング・イベント・タイプの条件があれば**その行のゲーム**のこと
 //! (「ミリシタ 周年曲」= `ミリシタ N周年` の行がある曲)。無ければ、そのゲームに入っている曲。
 //!
+//! 雰囲気・ジャンル・季節や題材は、行のほかに、みんなのタグでも当てる ([`crate::domain::song_topics`])。
+//! こちらは同じ項目でも条件ごとに別々に見る (「明るくて爽やかな曲」は両方に当たる曲)。
+//!
 //! ## 言葉は、当たる行があるときだけ拾う
 //!
 //! 項目の行がまだ無い DB (古い同梱 DB) では何も拾わず、今までどおり語で探す。
@@ -21,6 +24,7 @@ use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Snapshot, SongFacetRow};
 use crate::domain::song_facets::facets_of_song;
 use crate::domain::song_search::CountRange;
+use crate::domain::song_topics::{self, TaggedSongs};
 
 /// 曲の項目の条件 1 つ。`facet` が空ならどの項目でも、`value` が空ならその項目があればよい。
 #[derive(uniffi::Record, serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq, Eq, Default)]
@@ -106,17 +110,54 @@ impl FacetGroup {
     }
 }
 
+/// 雰囲気・ジャンル・季節や題材の条件 1 つ。
+pub(crate) struct TopicProbe {
+    condition: SongFacetCondition,
+    /// 行かタグで、当たる曲を言えるか。偽 (雰囲気なのにタグを引けていない) なら絞らない。
+    known: bool,
+}
+
+impl TopicProbe {
+    pub fn new(snap: &Snapshot, condition: &SongFacetCondition, tagged: Option<&TaggedSongs>) -> Self {
+        let known = tagged.is_some()
+            || !song_topics::has_tag(&condition.facet, &condition.value)
+            || snap.song_facets.iter().any(|r| Self::row_matches(condition, r));
+        Self { condition: condition.clone(), known }
+    }
+
+    fn row_matches(c: &SongFacetCondition, row: &SongFacetRow) -> bool {
+        row.facet == c.facet && has_word(&row.value, &c.value)
+    }
+
+    pub fn is_known(&self) -> bool {
+        self.known
+    }
+
+    /// 行かタグで当たるか (引けていないときは偽)。
+    pub fn matches(&self, snap: &Snapshot, song: u32, tagged: Option<&TaggedSongs>) -> bool {
+        let c = &self.condition;
+        facets_of_song(snap, song).any(|r| Self::row_matches(c, r))
+            || tagged.is_some_and(|t| t.contains(&c.facet, &c.value, &snap.songs[song as usize].id))
+    }
+}
+
 /// 条件の束。1 曲ずつ [`FacetProbe::accepts`] に掛ける。
 pub(crate) struct FacetProbe {
     groups: Vec<FacetGroup>,
     games: Vec<String>,
+    topics: Vec<SongFacetCondition>,
 }
 
 impl FacetProbe {
     pub fn new(conditions: &[SongFacetCondition]) -> Self {
         let mut groups: Vec<FacetGroup> = Vec::new();
         let mut games = Vec::new();
+        let mut topics = Vec::new();
         for c in conditions {
+            if song_topics::is_topic(&c.facet) {
+                topics.push(c.clone());
+                continue;
+            }
             if c.facet == GAME && !c.value.is_empty() {
                 games.push(c.value.clone());
                 continue;
@@ -136,9 +177,16 @@ impl FacetProbe {
                 None => groups[at].slots.push((kind, words.collect())),
             }
         }
-        Self { groups, games }
+        Self { groups, games, topics }
     }
 
+    /// 雰囲気・ジャンル・季節や題材の条件 (タグも見るので、行だけの条件とは別に当てる)。
+    pub fn topics(&self, snap: &Snapshot, tagged: Option<&TaggedSongs>) -> Vec<TopicProbe> {
+        self.topics.iter().map(|c| TopicProbe::new(snap, c, tagged)).collect()
+    }
+
+    /// 行だけで当てる条件が無いか。雰囲気などは数えない (その条件だけなら、一覧で隠している
+    /// 別バージョンやカバーは隠したままにする)。
     pub fn is_empty(&self) -> bool {
         self.groups.is_empty() && self.games.is_empty()
     }
@@ -223,6 +271,14 @@ fn value_label(value: &str) -> String {
 
 /// 札の (種類の小さな字, 名前)。種類は原文で返す (`SearchChip::new` が表示言語にする)。
 pub(crate) fn facet_chip(c: &SongFacetCondition) -> (&'static str, String) {
+    if let Some(name) = song_topics::topic_label(&c.facet, &c.value) {
+        let kind = match c.facet.as_str() {
+            song_topics::MOOD => "雰囲気",
+            song_topics::GENRE => "ジャンル",
+            _ => "季節・題材",
+        };
+        return (kind, name.to_string());
+    }
     let (kind, name) = match (c.facet.as_str(), c.value.as_str()) {
         ("anniversary", "" | "周年") => ("", tr("周年曲")),
         ("anniversary", v) => return ("記念", value_label(v)),
@@ -621,6 +677,36 @@ fn read_count_word(chars: &Chars, i: usize) -> Option<(Phrase, usize)> {
     Some((Phrase::Performed(CountRange { min: Some(0), max: Some(0) }), end))
 }
 
+/// 値の言い方の後ろに続く、条件の一部の語 (「しっとり**した**曲」「夏**っぽい**曲」)。
+const TOPIC_TAILS: [&str; 13] = [
+    "感のある", "っぽい", "らしい", "みたいな", "がテーマ", "をテーマにした", "した", "調", "系", "て", "ナンバー",
+    "チューン", "サウンド",
+];
+
+/// 「〜の歌」「〜ソング」。曲名の語として残さない。
+const TOPIC_SONGS: [&str; 5] = ["の歌", "な歌", "歌", "ソング", "の唄"];
+
+/// 雰囲気・ジャンル・季節や題材の言い方 (「爽やか」「ロック」「夏の曲」)。
+fn read_topic(chars: &Chars, i: usize) -> Option<(Phrase, usize)> {
+    let (end, word, facet, value) = song_topics::topic_words()
+        .filter_map(|(w, f, v)| chars.eat(i, w).map(|end| (end, w, f, v)))
+        .max_by_key(|(end, _, _, _)| *end)?;
+    let tail = chars.eat_any(end, &TOPIC_TAILS).unwrap_or(end);
+    let tail = chars.eat_any(tail, &TOPIC_SONGS).unwrap_or(tail);
+    // 漢字 1 文字は「春香」「夏葉」「恋のLesson初級編」に当たる。曲のことだと分かる続きがあり、
+    // 前が別の漢字でないときだけ。
+    let mut letters = word.chars();
+    let single = letters.next().filter(|_| letters.next().is_none());
+    if single.is_some() {
+        let is_kanji = |c: char| ('\u{4E00}'..='\u{9FFF}').contains(&c);
+        let about_songs = tail > end || chars.eat_any(end, &["の曲", "の楽曲", "曲", "楽曲"]).is_some();
+        if !about_songs || i > 0 && chars.at(i - 1).is_some_and(is_kanji) {
+            return None;
+        }
+    }
+    Some((Phrase::Facet(SongFacetCondition::new(facet, value)), tail))
+}
+
 /// 文の `limit` (バイト位置) までから、条件になる言葉を拾う。
 ///
 /// `is_name(a, b)` は、その言葉を含むもっと長い名前 (シリーズ・CD・曲名) がそこに書かれているか。
@@ -673,6 +759,8 @@ pub(crate) fn find_phrases(
                     .max_by_key(|(end, _, _)| *end)
                     .map(|(end, facet, value)| (Phrase::Facet(SongFacetCondition::new(facet, value)), end))
             })
+            // 「ミュージカル風」は「ミュージカル」(舞台の曲) より先に読む。
+            .or_else(|| read_topic(&chars, i))
             .or_else(|| {
                 PHRASES
                     .iter()
@@ -709,9 +797,9 @@ pub(crate) fn find_phrases(
             continue;
         };
         let (a, b) = (chars.byte(i), chars.byte(end));
-        // 「10周年ライブ」はライブのこと。
-        let live = matches!(&phrase, Phrase::Facet(c) if c.facet == "anniversary")
-            && chars.eat_any(end, &["ライブ", "live", "公演", "ツアー"]).is_some();
+        // 「10周年ライブ」「クリスマスのライブ」はライブのこと。
+        let live = matches!(&phrase, Phrase::Facet(c) if c.facet == "anniversary" || song_topics::is_topic(&c.facet))
+            && chars.eat_any(chars.eat(end, "の").unwrap_or(end), &["ライブ", "live", "公演", "ツアー"]).is_some();
         if b > limit || live || !chars.whole_word(i, end, &taken) || !is_active(snap, &phrase) || is_name(a, b) {
             i += 1;
             continue;
@@ -728,6 +816,10 @@ fn is_active(snap: &Snapshot, phrase: &Phrase) -> bool {
     match phrase {
         Phrase::Facet(c) if c.facet == GAME => {
             snap.song_facets.iter().any(|r| r.facet == GAME && is_game(&r.value, &c.value))
+        }
+        // タグで当てる値は、端末の DB に行が無くても当たる曲がある。
+        Phrase::Facet(c) if song_topics::is_topic(&c.facet) => {
+            song_topics::has_tag(&c.facet, &c.value) || snap.song_facets.iter().any(|r| TopicProbe::row_matches(c, r))
         }
         Phrase::Facet(c) => {
             let probe = FacetProbe::new(std::slice::from_ref(c));
@@ -775,6 +867,8 @@ mod tests {
             assert_eq!(chip("anniversary", "7周年"), "7주년");
             assert_eq!(chip("anime", "挿入歌"), "삽입곡");
             assert_eq!(chip("game", "ミリシタ"), "ミリシタ");
+            assert_eq!(chip("mood", "爽やか"), "상쾌함");
+            assert_eq!(chip("subject", "夏"), "여름");
             assert_eq!(range_label(&CountRange { min: Some(180), max: None }, RangeUnit::Plain), "180 이상");
         });
     }

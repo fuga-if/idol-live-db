@@ -284,6 +284,8 @@ fn search_songs(snap: &Snapshot, args: &Value, today_key: &str) -> Result<Value,
     }
     if read.query.uses_user_marks() {
         out.put("note", "回収・お気に入りなど利用者の記録の条件はここでは見ない (アプリの画面で絞る)");
+    } else if !crate::domain::song_topics::needed_tag_ids(&read.query).is_empty() {
+        out.put("note", "雰囲気・ジャンル・季節や題材のうち、みんなのタグで決まる分はここでは見ない (アプリの画面で絞る)");
     }
     out.put("near", hits.first().is_some_and(|h| h.near));
     out.capped(

@@ -8,6 +8,7 @@ use crate::domain::live_picker::{self, LivePickerSection};
 use crate::domain::song_search::{
     self, effective_sort, SongSearchContext, SongSearchQuery, SongSearchSortOption,
 };
+use crate::domain::song_topics;
 use crate::domain::song_sentence::{self, SongSearchAiShape, SongSearchView};
 
 /// 一覧の 1 行。
@@ -179,6 +180,12 @@ pub fn song_search_sort_options(with_user_marks: bool) -> Vec<SongSearchSortOpti
 #[uniffi::export]
 pub fn song_search_query_to_json(query: SongSearchQuery) -> String {
     serde_json::to_string(&query).unwrap_or_else(|_| "{}".to_string())
+}
+
+/// クエリを引くのに要るタグの id。空でなければ、そのタグが付いた曲を引いて `SongSearchContext::tag_votes` に入れる。
+#[uniffi::export]
+pub fn song_search_needed_tags(query: SongSearchQuery) -> Vec<String> {
+    song_topics::needed_tag_ids(&query)
 }
 
 /// 端末の記録 (マーク) を見る条件があるか。あれば一覧を開くたびに読み直す。
