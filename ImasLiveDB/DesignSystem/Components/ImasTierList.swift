@@ -11,7 +11,8 @@ import SwiftUI
 //                  種類: 行の頭 (row)・移す先のボタン (button)・編集の色見本 (swatch)。
 // ImasTierItems    段の中・未分類の並び。段の中は回り込み (flow)、未分類は数千件になりうるので
 //                  見えている分だけ描く格子 (grid)。空のときは 1 行の文。
-// ImasTierChip     表に置く 1 枚 (ジャケかアイコン + 名前 1 行)。選ぶと色の地と枠で浮く。
+// ImasTierChip     表に置く 1 枚 (ジャケかアイコン + 名前)。選ぶと色の地と枠で浮く。
+//                  曲名は 1 行、アイドルの氏名は `titleLines` で 2 行まで使って最後まで見せる。
 //                  ドラッグで上に来ている間は左の隙間に墨の縦線 (「この左に入る」の印) を出す。
 // ImasTierMoveBar  選んでいる間だけ下に出す「〇〇をどこへ？」の帯。段のボタンを 6 列で折り返し、
 //                  最後に未分類へ戻すボタン。
@@ -168,7 +169,7 @@ struct ImasTierItems<ID: Hashable, Cell: View>: View {
                 }
                 .padding(6)
             case .grid:
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 66), spacing: 6)], alignment: .leading, spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 66), spacing: 6, alignment: .topLeading)], alignment: .leading, spacing: 6) {
                     ForEach(ids, id: \.self) { cell($0) }
                 }
                 .padding(6)
@@ -180,6 +181,8 @@ struct ImasTierItems<ID: Hashable, Cell: View>: View {
 /// 表に置く 1 枚。`media` は渡された大きさのジャケかアイコン。
 struct ImasTierChip<Media: View>: View {
     let title: String
+    /// 題名を最後まで見せるときの行 (アイドルの氏名)。nil なら `title` を 1 行で出し、入らない分は省略する。
+    var titleLines: [String]? = nil
     var seed: String?
     var brand: String?
     let isSelected: Bool
@@ -196,9 +199,12 @@ struct ImasTierChip<Media: View>: View {
         let shape = RoundedRectangle(cornerRadius: DS.rSM, style: .continuous)
         VStack(spacing: 3) {
             media(52)
-            Text(title)
+            Text(titleLines?.joined(separator: "\n") ?? title)
                 .font(.imasCaption2).foregroundStyle(DS.ink2)
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .lineLimit(titleLines?.count ?? 1)
+                // 端末の文字を大きくしていても、いちばん長い氏名が切れない倍率まで縮める。
+                .minimumScaleFactor(titleLines == nil ? 1 : 0.4)
                 .frame(width: 60)
         }
         .padding(3)

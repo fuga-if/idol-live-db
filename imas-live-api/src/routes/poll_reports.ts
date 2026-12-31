@@ -17,6 +17,7 @@
 //   PUT  /admin/polls/:id { status }                        運営が戻す (active)・隠す (hidden)・消す (removed)
 //   PUT  /admin/polls/:id/x-posted { posted: boolean }      運営が「結果を X に投稿した」印を付ける・外す
 
+import { communityDocs } from "./community_doc";
 import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
 import { checkRateLimit } from "../rate_limit";
@@ -76,10 +77,10 @@ function notifyMods(ctx: RouteContext, text: string) {
 const quote = (s: string) => `> ${s.replace(/\n/g, "\n> ")}`;
 
 export const pollReportsRoutes: readonly Route[] = [
-  { method: "POST", path: "/polls/:id/report", handler: (ctx, p) => reportPoll(ctx, p.id) },
-  { method: "PUT", path: "/polls/:id/rating", handler: (ctx, p) => ratePoll(ctx, p.id) },
-  { method: "PUT", path: "/admin/polls/:id", handler: (ctx, p) => moderate(ctx, p.id) },
-  { method: "PUT", path: "/admin/polls/:id/x-posted", handler: (ctx, p) => markXPosted(ctx, p.id) },
+  { method: "POST", path: "/polls/:id/report", handler: (ctx, p) => reportPoll(ctx, p.id), doc: communityDocs.reportPoll },
+  { method: "PUT", path: "/polls/:id/rating", handler: (ctx, p) => ratePoll(ctx, p.id), doc: communityDocs.ratePoll },
+  { method: "PUT", path: "/admin/polls/:id", handler: (ctx, p) => moderate(ctx, p.id), doc: communityDocs.moderatePoll },
+  { method: "PUT", path: "/admin/polls/:id/x-posted", handler: (ctx, p) => markXPosted(ctx, p.id), doc: communityDocs.markPollXPosted },
 ];
 
 /** POST /polls/:id/report { reason, detail? } */

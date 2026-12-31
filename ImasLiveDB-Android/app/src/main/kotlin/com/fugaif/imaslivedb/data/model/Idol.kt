@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.fugaif.imaslivedb.data.core.VoiceActorDirectory
+import uniffi.imas_core.idolNameLines
 import uniffi.imas_core.idolShortName
 
 @Entity(tableName = "idols")
@@ -116,6 +117,10 @@ data class Idol(
      */
     val shortName: String
         get() = idolShortName(name, givenName, nickname)
+
+    /** 幅の狭い札に氏名を最後まで出すための行 (1 行か 2 行)。割り方の規則はコア (`idol_name_lines`)。 */
+    val nameLines: List<String>
+        get() = idolNameLines(name, givenName, nickname)
 
     /**
      * 現任の声優名。居なければ・まだ読めなければ null。

@@ -9,6 +9,7 @@
 // 見せる条件と消すときの決まりは migrations/0061_note_images.sql。
 // 他人の著作物の無断転載は規約で禁止し、通報 (権利侵害) が集まったノートは伏せる = 画像も出なくなる。
 
+import { notesDocs } from "./notes_doc";
 import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser } from "../users";
@@ -223,9 +224,9 @@ export async function sweepUnusedImages(db: D1Database, bucket: R2Bucket | undef
 }
 
 export const noteImagesRoutes: readonly Route[] = [
-  { method: "POST", path: "/notes/images", handler: guarded(authUser)(postNoteImage) },
-  { method: "DELETE", path: "/me/note-images/:id{[a-z0-9]{8,32}}", handler: guarded(authUser)(deleteNoteImage) },
-  { method: "GET", path: "/note-images/:file{[a-z0-9]{8,32}\\.(?:jpg|png|webp|gif)}", handler: (ctx, p) => getNoteImageFile(ctx, p) },
+  { method: "POST", path: "/notes/images", handler: guarded(authUser)(postNoteImage), doc: notesDocs.uploadImage },
+  { method: "DELETE", path: "/me/note-images/:id{[a-z0-9]{8,32}}", handler: guarded(authUser)(deleteNoteImage), doc: notesDocs.removeImage },
+  { method: "GET", path: "/note-images/:file{[a-z0-9]{8,32}\\.(?:jpg|png|webp|gif)}", handler: (ctx, p) => getNoteImageFile(ctx, p), doc: notesDocs.imageFile },
 ];
 
 async function postNoteImage(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {

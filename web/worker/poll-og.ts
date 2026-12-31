@@ -1,13 +1,12 @@
 // poll-og.ts — お題 1 件の共有画像を SVG で組む。PNG にするのは og-render.ts。
 //
-// 2 枚ある (2026-12-23 に fuga さんが見本で決めた形、docs/WEB-POLLS.md「共有画像」):
-//   - リンクのカード (pollCardSvg、1200×600 = X の summary_large_image の 2:1)。アプリのシェア画像と同じ黒地に、
-//     左に題と説明、右に 1〜3 位の表彰台 (2026-12-28 に fuga さんが見本で決めた形)。
+// 2 枚ある (docs/WEB-POLLS.md「共有画像」)。どちらもアプリのシェア画像と同じ黒地:
+//   - リンクのカード (pollCardSvg、1200×600 = X の summary_large_image の 2:1)。左に題と説明、右に 1〜3 位の表彰台。
 //   - 投稿に付ける縦長 (pollPostSvg、幅 900・高さは中身に合わせて最大 1200 = 3:4)。アプリのシェアが付ける。
-// 縦長は 1 位を大きく (「1位」の印字・名前と票数・太い棒)、2 位以下は小さく。票の差は棒の長さで見せる。
+//     題と説明の下に表彰台、その下に 4〜6 位の行。
 // 締切まで順位を伏せるお題は候補を並べず、ページと同じ一行を出す。
 // 書体は LINE Seed JP (SIL OFL 1.1)。ジャケ・キャラクターの画像・公式ロゴは入れない (版権物ゼロ)。
-// カードのアイドルは、アプリで画像を登録していないときと同じ判子 (メンバーカラーの丸に略称)、曲・ユニット・ライブは名前の札で見せる。
+// アイドルは、アプリで画像を登録していないときと同じ判子 (メンバーカラーの丸に略称)、曲・ユニット・ライブは名前の札で見せる。
 // グラデーション・光・影は使わない (DESIGN_SYSTEM)。
 //
 // SVG の中では字の幅を測れないので、幅は LINE Seed JP の字幅を多めに見積もって決める (はみ出さない側)。
@@ -20,15 +19,6 @@ export const CARD_W = 1200;
 export const CARD_H = 600;
 export const POST_W = 900;
 export const POST_MAX_H = 1200;
-
-const C = {
-  paper: "#fffdf8",
-  ink: "#1b1822",
-  sub: "#5f586b",
-  line: "#e6dfd2",
-  track: "#efe9dd",
-  stamp: "#b42335",
-};
 
 /** 書体の太さ (LINE Seed JP の Regular / Bold / ExtraBold)。 */
 const W = { r: 400, b: 700, k: 800 } as const;
@@ -50,8 +40,6 @@ export type PollShare = {
   description: string | null;
   /** ブランド限定のお題の注釈 (「シャイニーカラーズ限定」「学マス以外」)。題の下に小さく出す。付けないお題は空。 */
   scopeNote: string;
-  /** 上の帯の色 (左から)。ブランド限定ならそのブランド、それ以外は全ブランド。 */
-  bandColors: string[];
   /** 締切 (UNIX 秒)。 */
   endsAt: number;
   /** まだ受け付けているか。締め切ったお題は「締切」を「終了」にする。 */
@@ -71,12 +59,29 @@ export type PollShare = {
 // 字の幅と折り返し
 // ---------------------------------------------------------------------------
 
+/** 書体に無い絵文字などを落とす (そのまま刷ると四角になる)。❤ は書体にある ♥ に替える。 */
+export function printable(s: string): string {
+  return s
+    .replace(/❤/g, "♥")
+    .replace(/[\u{1F000}-\u{1FAFF}\u2614-\u261B\u2620-\u263F\u2648-\u265F\u2672-\u26FF\u2701-\u2775\u2795-\u27A0\u27A2-\u27BF\uFE0E\uFE0F\u200D\u20E3\u{E0020}-\u{E007F}]/gu, "")
+    .trim();
+}
+function printableShare(p: PollShare): PollShare {
+  return {
+    ...p,
+    title: printable(p.title) || "お題",
+    description: (p.description && printable(p.description)) || null,
+    entries: p.entries.map((e) => ({ ...e, name: printable(e.name) || e.name })),
+  };
+}
+
 /** 1 字の幅 (em)。LINE Seed JP の英数は広めなので多めに見積もる。和字は全角。 */
 export function seedWidth(ch: string, weight: Weight): number {
   const cp = ch.codePointAt(0)!;
   const wide = weight === "k" ? 1.06 : 1;
   if (cp === 0x20) return 0.35;
-  if (cp < 0x7f) return (/[A-Z0-9@#%&MW]/.test(ch) ? 0.82 : /[ilj.,:;'!|]/.test(ch) ? 0.36 : 0.66) * wide;
+  // 実測 (ExtraBold) に少し足した値。W と @ は広く、I と E・L・S・T などは大文字でも狭い。
+  if (cp < 0x7f) return (/[W@]/.test(ch) ? 1.2 : /[Mm%w]/.test(ch) ? 1.03 : /[EFJLST1-9]/.test(ch) ? 0.73 : /[ABCDGHKNOPQRUVXYZ0#&]/.test(ch) ? 0.86 : /[Iilj.,:;'!|]/.test(ch) ? 0.36 : 0.69) * wide;
   if (cp >= 0xff61 && cp <= 0xff9f) return 0.5;
   return 1;
 }
@@ -87,12 +92,12 @@ function widthOf(s: string, size: number, weight: Weight): number {
   return w * size;
 }
 
-/** 行頭に置かない字 (句読点・閉じ括弧・小書きの仮名・長音)。 */
-const NO_LINE_START = new Set([..."、。，．・：；？！ー―‐～…‥）〕］｝〉》」』】〙〗〟’”ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ)]},.!?:;%"]);
+/** 行頭に置かない字 (句読点・閉じ括弧・小書きの仮名・長音・名前の終わりに付く ☆ や ♪)。 */
+const NO_LINE_START = new Set([..."☆★♪♡♥、。，．・：；？！ー―‐～…‥）〕］｝〉》」』】〙〗〟’”ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ)]},.!?:;%"]);
 
 type Script = "latin" | "kata" | "kanji" | "hira" | null;
 function script(ch: string): Script {
-  if (/[A-Za-z0-9@#&'’._\-!?+]/.test(ch)) return "latin";
+  if (/[A-Za-z0-9０-９Ａ-Ｚａ-ｚ@#&'’._\-!?+]/.test(ch)) return "latin";
   if (/[\u30A0-\u30FF\u31F0-\u31FF\u30FC・]/.test(ch)) return "kata";
   if (/[\u3040-\u309F]/.test(ch)) return "hira";
   if (/[\u4E00-\u9FFF\u3400-\u4DBF々〆]/.test(ch)) return "kanji";
@@ -111,16 +116,55 @@ export function chunks(text: string): string[] {
     const lastHead = last ? script([...last][0]!) : null;
     const lastTail = last ? script([...last].at(-1)!) : null;
     if (last && sc && sc !== "hira" && lastTail === sc && lastHead === sc) out[out.length - 1] = last + ch;
-    // 数字に続く漢字 (「2026年」「3つ」の助数詞) は離さない。
-    else if (last && sc === "kanji" && /^[0-9]+$/.test(last)) out[out.length - 1] = last + ch;
+    // 数字に続く漢字 (「2026年」「1ヶ月」の助数詞) は離さない。
+    else if (last && (/^[0-9０-９]+$/.test(last) ? sc === "kanji" || /[ヶヵ]/.test(ch) : sc === "kanji" && /^[0-9０-９]+[ヶヵ]?[一-龠々]*$/.test(last))) out[out.length - 1] = last + ch;
     else if (last && sc === "hira" && lastHead && lastHead !== "hira") out[out.length - 1] = last + ch;
     else out.push(ch);
   }
   return out;
 }
 
+/** 長い英数・カタカナのつながりを、中の記号の後ろ・大文字の前 (「HappyTwin」)・決まった終わり (「ガールズ」など) の前で分ける。 */
+function atMarks(chunk: string): string[] {
+  const parts = chunk.match(/[\-&._+・!?]*[^\-&._+・!?]+[\-&._+・!?]*/g) ?? [chunk];
+  return parts.flatMap((c) => c.split(/(?<=[ァ-ヶー]{3})(?=(?:ガールズ|ボーイズ|カラーズ|スターズ))|(?<=[a-z0-9])(?=[A-Z][a-z]{2})/));
+}
+
+/** 行末に置かない字 (始めの括弧)。 */
+const OPENING = /[（(「『【〈《［[｛{“‘｢〔]+$/;
+
+/** 行の終わりから、次の行の頭に送る分を分ける。英数・カタカナの言葉は丸ごと、ほかは 1 字 (行頭に置けない字なら置ける字まで)。 */
+function carryOver(line: string): [string, string] {
+  const cs = [...line.trimEnd()];
+  const kind = script(cs.at(-1) ?? "");
+  let n = cs.length - 1;
+  if (kind === "latin" || kind === "kata") while (n > 0 && script(cs[n - 1]!) === kind) n--;
+  // 行がその言葉だけのときは、言葉の中で分けるしかない。
+  if (n <= 0) n = cs.length - 1;
+  while (n > 0 && NO_LINE_START.has(cs[n]!)) n--;
+  return [cs.slice(0, n).join("").trimEnd(), cs.slice(n).join("")];
+}
+
+/**
+ * 折り返した行のつなぎ目が、分けたくない言葉の途中にあるか。英数はどこでも、カタカナは 8 字までの言葉と、
+ * 1〜2 字だけ離れるところ (長いカタカナは 3 字以上ずつなら分けてよい)。
+ */
+function splitsWord(lines: string[], whole: string): boolean {
+  const flat = whole.replace(/\s+/g, " ");
+  return lines.slice(1).some((l, i) => {
+    const [a] = lines[i]!.match(/(?:[ァ-ヶー]+|[A-Za-z0-9@#&'’._\-!?+]+)$/) ?? [];
+    const [b] = l.match(/^(?:[ァ-ヶー]+|[A-Za-z0-9@#&'’._\-!?+]+)/) ?? [];
+    if (!a || !b || script([...a][0]!) !== script([...b][0]!) || !flat.includes(a + b)) return false;
+    let at = 0;
+    const parts = atMarks(a + b);
+    if (parts.some((c) => (at += c.length) === a.length)) return false;
+    if (parts.length > 1) return true;
+    return script([...a][0]!) === "latin" || a.length + b.length <= 8 || Math.min(a.length, b.length) <= 2;
+  });
+}
+
 /** 決まった幅に折り返す。maxLines を越えたら最後の行を「…」で終える。 */
-export function wrapSeed(text: string, widthPx: number, size: number, weight: Weight, maxLines: number): string[] {
+export function wrapSeed(text: string, widthPx: number, size: number, weight: Weight, maxLines: number, hang = 0): string[] {
   const lines: string[] = [];
   let line = "";
   const fits = (s: string) => widthOf(s, size, weight) <= widthPx;
@@ -133,12 +177,28 @@ export function wrapSeed(text: string, widthPx: number, size: number, weight: We
       continue;
     }
     if (line && NO_LINE_START.has([...t][0]!)) {
-      // 行頭禁則: 句読点などは前の行にぶら下げる。
-      lines.push(line + t);
-      line = "";
-      continue;
+      // 句点・読点は字の右半分が空きなので、hang の余白があれば行末にぶら下げる。
+      if (hang && /^[。、]$/.test(t) && widthOf(line + t, size, weight) - size / 2 <= widthPx + hang) {
+        lines.push(line + t);
+        line = "";
+        continue;
+      }
+      // 行頭禁則: 句読点などが行頭に来るときは、手前の 1 字を連れて次の行へ送る (幅からはみ出させない)。
+      const [head, carry] = carryOver(line);
+      if (head) {
+        lines.push(head);
+        line = "";
+        queue.unshift(...chunks(carry + t));
+        continue;
+      }
     }
     if (!fits(t)) {
+      // 長いつながりは、記号の後ろで分ける (「GRAND-」「NEW」、「U149&」「TIntMe!&」、「メアリー・」「コクラン」)。
+      const parts = atMarks(t);
+      if (parts.length > 1) {
+        queue.unshift(...parts);
+        continue;
+      }
       // 1 行に収まらないかたまりは、まず送り仮名の手前で分ける (「2026年」と「いちばん」)。
       const cut = [...t].findIndex((c, i) => i > 0 && script(c) === "hira");
       if (cut > 0) {
@@ -146,18 +206,33 @@ export function wrapSeed(text: string, widthPx: number, size: number, weight: We
         queue.unshift(cs.slice(0, cut).join(""), cs.slice(cut).join(""));
         continue;
       }
-      // それでも収まらない長いかたまりは字で切る。
+      // それでも収まらない長いかたまりは字で切る。英数・カタカナの言葉は行の頭から始める。
+      if (line.trim() && ["latin", "kata"].includes(script([...t][0]!) ?? "")) {
+        lines.push(line.trimEnd());
+        line = "";
+      }
       for (const c of t) {
         if (!fits(line + c) && line) {
-          lines.push(line);
-          line = "";
+          const [head, carry] = NO_LINE_START.has(c) ? carryOver(line) : [line, ""];
+          lines.push(head || line);
+          line = head ? carry : "";
         }
         line += c;
       }
       continue;
     }
-    if (line.trim()) lines.push(line.trimEnd());
-    line = t === " " ? "" : t;
+    // 始めの括弧は行末に残さず、次の行へ送る。
+    const open = line.trimEnd().match(OPENING)?.[0] ?? "";
+    const rest = line.trimEnd().slice(0, line.trimEnd().length - open.length).trimEnd();
+    if (rest) lines.push(rest);
+    line = rest ? open : line.trimEnd();
+    if (t !== " ") {
+      if (fits(line + t)) line += t;
+      else {
+        if (line) lines.push(line);
+        line = t;
+      }
+    }
   }
   if (line.trim()) lines.push(line);
   if (lines.length <= maxLines) return lines;
@@ -172,17 +247,6 @@ export function ellipsize(s: string, widthPx: number, size: number, weight: Weig
   let chars = [...s];
   while (chars.length && widthOf(chars.join("") + "…", size, weight) > widthPx) chars = chars.slice(0, -1);
   return chars.join("") + "…";
-}
-
-/** 題の大きさ。大きい順に試し、行数に収まり、最後の行に 1〜2 字だけ取り残されない最大。 */
-export function titleFit(title: string, widthPx: number, sizes: number[], maxLines: number): { size: number; lines: string[] } {
-  let last = { size: sizes[sizes.length - 1]!, lines: [] as string[] };
-  for (const size of sizes) {
-    const lines = wrapSeed(title, widthPx, size, "k", maxLines);
-    last = { size, lines };
-    if (!lines[lines.length - 1]!.endsWith("…") && (lines.length === 1 || [...lines[lines.length - 1]!].length > 2)) return last;
-  }
-  return last;
 }
 
 // ---------------------------------------------------------------------------
@@ -202,12 +266,6 @@ function hm(d: Date): string {
 export function cardDeadline(endsAt: number, open: boolean): string {
   const d = jst(endsAt);
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEKDAY_JA[d.getUTCDay()]}）${hm(d)} ${open ? "締切" : "終了"}`;
-}
-
-/** 縦長の締切の日付 (「1月12日（火）23:59」)。頭の「締切」「終了」は別に刷る。 */
-export function postDeadline(endsAt: number): string {
-  const d = jst(endsAt);
-  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${WEEKDAY_JA[d.getUTCDay()]}）${hm(d)}`;
 }
 
 /** 「12/22 13:05 時点」。 */
@@ -238,14 +296,6 @@ function x(s: string): string {
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
-/** 棒の色: 候補の色を少し落とす (紙の地で淡い色が消えないように)。無ければ墨の薄い色。 */
-export function barColor(hex: string | null): string {
-  if (!hex || !HEX.test(hex)) return "#8a8494";
-  const n = parseInt(hex.slice(1), 16);
-  const f = (v: number) => Math.round(v * 0.85).toString(16).padStart(2, "0");
-  return `#${f((n >> 16) & 255)}${f((n >> 8) & 255)}${f(n & 255)}`;
-}
-
 type Anchor = "start" | "end" | "middle";
 function text(px: number, py: number, s: string, size: number, weight: Weight, fill: string, anchor: Anchor = "start"): string {
   return `<text x="${r(px)}" y="${r(py)}" font-size="${size}" font-weight="${W[weight]}" fill="${fill}"${anchor === "start" ? "" : ` text-anchor="${anchor}"`}>${x(s)}</text>`;
@@ -257,75 +307,8 @@ function r(n: number): string {
   return String(Math.round(n * 10) / 10);
 }
 
-/** 上の帯 (ブランドの色を左から同じ幅で並べる)。 */
-function band(width: number, h: number, colors: string[]): string {
-  const cs = colors.filter((c) => HEX.test(c));
-  const list = cs.length ? cs : [C.stamp];
-  return list.map((c, i) => rect((width * i) / list.length, 0, width / list.length + 0.5, h, c)).join("");
-}
-
-/** 「みんなの投票」。y は字の下の線。 */
-function kicker(px: number, py: number, size: number): string {
-  return text(px, py, "みんなの投票", size, "b", C.stamp);
-}
-
-/** 票数 (数は太く、「票」は小さく)。右端 xr に揃える。返り値は使った幅。 */
-function votes(xr: number, base: number, n: number, size: number): { svg: string; width: number } {
-  const unit = Math.round(size * 0.6);
-  const num = n.toLocaleString("ja-JP");
-  const uw = widthOf("票", unit, "b");
-  return {
-    svg: text(xr, base, "票", unit, "b", C.sub, "end") + text(xr - uw - 6, base, num, size, "k", C.ink, "end"),
-    width: uw + 6 + widthOf(num, size, "k"),
-  };
-}
-
-/** 1 位: 「1位」の印字、大きな名前と票数、太い棒。返り値は高さ。 */
-function leader(px: number, py: number, w: number, e: PollShareEntry, size: number): { svg: string; h: number } {
-  const base = py + 30 + size + 8;
-  const v = votes(px + w, base, e.votes, size);
-  const name = ellipsize(e.name, w - v.width - 24, size, "k");
-  const by = py + 30 + size + 26;
-  return {
-    svg:
-      text(px, py + 30, "1位", 28, "k", C.stamp) +
-      v.svg +
-      text(px, base, name, size, "k", C.ink) +
-      rect(px, by, w, 20, C.track, 10) +
-      rect(px, by, w, 20, barColor(e.color), 10),
-    h: 30 + size + 26 + 20,
-  };
-}
-
-/** 2 つ目から count 個: 順位 (同票は同じ)・名前・票数と細い棒。返り値は次の y。 */
-function others(px: number, py: number, w: number, entries: PollShareEntry[], count: number, size: number, rowH: number): { svg: string; y: number } {
-  const ranks = competitionRanks(entries.map((e) => e.votes));
-  const max = entries[0]!.votes;
-  let svg = "";
-  let y = py;
-  entries.slice(1, 1 + count).forEach((e, i) => {
-    const base = y + size;
-    const v = votes(px + w, base, e.votes, size);
-    const name = ellipsize(e.name, w - 46 - v.width - 20, size, "b");
-    const by = base + 12;
-    const bw = Math.max(10, ((w - 46) * e.votes) / Math.max(1, max));
-    svg +=
-      text(px + 30, base, String(ranks[i + 1]), size, "b", C.sub, "end") +
-      v.svg +
-      text(px + 46, base, name, size, "b", C.ink) +
-      rect(px + 46, by, w - 46, 10, C.track, 5) +
-      rect(px + 46, by, bw, 10, barColor(e.color), 5);
-    y += rowH;
-  });
-  return { svg, y };
-}
-
-function noteBox(px: number, py: number, w: number, h: number, s: string, size: number): string {
-  return rect(px, py, w, h, C.track, 16) + text(px + w / 2, py + h / 2 + size * 0.36, s, size, "b", C.sub, "middle");
-}
-
 function svgOpen(w: number, h: number): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${POLL_FONT}">` + rect(0, 0, w, h, C.paper);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${POLL_FONT}">` + rect(0, 0, w, h, NIGHT);
 }
 
 // ---------------------------------------------------------------------------
@@ -363,40 +346,75 @@ export function nightPalette(hex: string | null): { accent: string; deep: string
   };
 }
 
-/** カードの題。短い題は大きく、長い題は字を小さくして 6 行まで。最後の行に 1〜2 字だけ残る大きさは避ける。 */
-function cardTitle(title: string, widthPx: number): { size: number; lines: string[] } {
-  const steps = [[60, 3], [54, 4], [48, 4], [42, 5], [38, 6]] as const;
-  const fits = steps.map(([size, n]) => ({ size, lines: wrapSeed(title, widthPx, size, "k", n) })).filter((t) => !t.lines.at(-1)!.endsWith("…") || title.endsWith("…"));
-  return fits.find((t) => t.lines.length === 1 || [...t.lines.at(-1)!].length > 2) ?? fits[0] ?? { size: 38, lines: wrapSeed(title, widthPx, 38, "k", 6) };
+/** 入りきらず「…」で切ったか (元の名前が「…」で終わるときは数えない)。 */
+const cut = (lines: string[], whole: string) => lines.at(-1)!.endsWith("…") && !whole.endsWith("…");
+
+/** 題の字の大きさと、その大きさで許す行数。 */
+const CARD_TITLE = [[60, 3], [54, 4], [48, 4], [42, 5], [38, 6], [34, 7]] as const;
+const POST_TITLE = [[72, 2], [64, 3], [56, 4], [48, 5], [42, 5]] as const;
+
+/**
+ * 黒地の題。短い題は大きく、長い題は字を小さくして行を増やす。最後の行に 1〜2 字だけ残る大きさと、
+ * 1 行に入らない言葉を途中で折る大きさは避ける。
+ */
+function nightTitle(title: string, widthPx: number, steps: readonly (readonly [number, number])[], hang: number): { size: number; lines: string[] } {
+  const all = steps.map(([size, n]) => ({ size, lines: wrapSeed(title, widthPx, size, "k", n, hang) }));
+  const fits = all.filter((t) => !cut(t.lines, title));
+  const words = chunks(title).flatMap(atMarks);
+  const whole = (t: { size: number }) => words.every((c) => widthOf(c, t.size, "k") <= widthPx);
+  const tail = (t: { lines: string[] }) => t.lines.length === 1 || [...t.lines.at(-1)!].length > 2;
+  return fits.find((t) => whole(t) && tail(t)) ?? fits.find(tail) ?? fits[0] ?? all.at(-1)!;
 }
 
 /** 判子 1 つ (メンバーカラーの丸に略称)。 */
 function stamp(px: number, py: number, side: number, s: PollStamp): string {
   const c = nightPalette(s.color);
   let size = side * ([...s.label].length >= 3 ? 0.26 : 0.34);
-  while (size > 8 && widthOf(s.label, size, "k") > side * 0.8) size -= 1;
+  while (size > side * 0.13 && widthOf(s.label, size, "k") > side * 0.8) size -= 1;
+  // 1 行では読めない大きさになる長い名前 (「アスラン=ベルゼビュートⅡ世」) は、言葉の切れ目で折る。
+  let lines = [s.label];
+  if (widthOf(s.label, size, "k") > side * 0.8) {
+    size = side * 0.16;
+    const whole = (z: number) => chunks(s.label).every((c) => widthOf(c, z, "k") <= side * 0.8);
+    while (size > side * 0.09 && (!whole(size) || wrapSeed(s.label, side * 0.8, size, "k", 4).length > 3)) size -= 0.5;
+    lines = wrapSeed(s.label, side * 0.8, size, "k", 3);
+  }
   const cx = px + side / 2;
   const cy = py + side / 2;
   return (
     `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(side * 0.48)}" fill="${c.deep}" stroke="${c.accent}" stroke-width="${r(side * 0.035)}"/>` +
-    text(cx, cy + size * 0.36, s.label, size, "k", c.accent, "middle")
+    lines.map((l, i) => text(cx, cy + size * (0.36 + (i - (lines.length - 1) / 2) * 1.2), l, size, "k", c.accent, "middle")).join("")
   );
+}
+
+/** 長いライブ名は、どれにも付く「THE IDOLM@STER」を省いて、見分けの付く後ろまで入れる。 */
+const shortName = (name: string) => (name.length > 30 ? name.replace(/^THE IDOLM@STER /, "") : name);
+
+/** 4〜6 位の 1 行の名前。入らなければ字を下げ、それでも長ければ真ん中を省いて、公演を見分ける後ろの字を残す。 */
+function fitRow(name: string, widthPx: number): { text: string; size: number } {
+  let size = 30;
+  while (size > 22 && widthOf(name, size, "b") > widthPx) size -= 1;
+  if (widthOf(name, size, "b") <= widthPx) return { text: name, size };
+  const cs = [...name];
+  for (let n = cs.length - 1; n > 8; n--) {
+    const head = Math.ceil(n * 0.55);
+    const t = `${cs.slice(0, head).join("").trimEnd()}…${cs.slice(cs.length - (n - head)).join("").trimStart()}`;
+    if (widthOf(t, size, "b") <= widthPx) return { text: t, size };
+  }
+  return { text: ellipsize(name, widthPx, size, "b"), size };
 }
 
 /** 名前の札 (上の辺にブランドの色)。言葉が 1 行に収まる大きさまで字を下げ、長すぎる言葉だけ途中で折る。 */
 function namePlate(px: number, py: number, w: number, h: number, e: PollShareEntry, base: number): string {
   const c = nightPalette(e.color);
   const inner = w - 28;
-  // 長いライブ名は、どれにも付く「THE IDOLM@STER」を省いて、見分けの付く後ろまで入れる。
-  const name = e.name.length > 30 ? e.name.replace(/^THE IDOLM@STER /, "") : e.name;
-  const wrap = (z: number) => wrapSeed(name, inner, z, "k", 6);
-  const words = name.match(/[ァ-ヶー]+|[一-龠々]+|[A-Za-z0-9]+/g) ?? [];
-  const whole = Math.floor(Math.min(base, ...words.map((s) => (base * inner) / widthOf(s, base, "k"))));
-  let size = whole >= base * 0.55 ? whole : base;
-  let lines = wrap(size);
-  // 札からはみ出す・「…」で切れる・「ー」や小さい仮名が行頭に来るあいだは下げる。
-  const bad = () => lines.length * size * 1.24 > h - 28 || lines.at(-1)!.endsWith("…") || lines.some((l) => /^[ーァィゥェォッャュョぁぃぅぇぉっゃゅょ、。！？]/.test(l));
-  while (size > base * 0.55 && bad()) lines = wrap(--size);
+  const name = shortName(e.name);
+  const wrap = (z: number) => wrapSeed(name, inner, z, "k", Math.max(1, Math.floor((h - 28) / (z * 1.24))));
+  // 言葉が途中で折れず、札に収まる大きさまで下げる。半分まで下げても折れる長い言葉は、折ってでも大きいほうを取る。
+  const bad = (ls: string[], z: number) => ls.length * z * 1.24 > h - 28 || cut(ls, name) || ls.some((l) => NO_LINE_START.has([...l][0]!));
+  const sizes = Array.from({ length: Math.floor(base * 0.5) + 1 }, (_, i) => base - i);
+  const size = sizes.find((z) => !bad(wrap(z), z) && !splitsWord(wrap(z), name)) ?? sizes.find((z) => !bad(wrap(z), z)) ?? sizes.at(-1)!;
+  const lines = wrap(size);
   const top = py + (h + 8 - lines.length * size * 1.24) / 2;
   return (
     rect(px, py, w, h, c.deep) +
@@ -415,9 +433,19 @@ function podium(px: number, bottom: number, w: number, e: PollShareEntry, rank: 
     const side = first ? 204 : 150;
     // 名前は 1 行に収まるまで下げ、それでも入らなければ 2 行にする。
     let size = first ? 36 : 28;
-    const min = first ? 27 : 21;
+    const min = first ? 24 : 19;
     while (size > min && widthOf(e.name, size, "b") > w + 10) size -= 1;
-    const lines = widthOf(e.name, size, "b") > w + 10 ? wrapSeed(e.name, w, size, "b", 2) : [e.name];
+    // ペアは「×」で分けて 1 人 1 行にする。
+    const [one, other] = e.stamps[1] ? e.name.split(" × ") : [];
+    const split = one && other ? [`${one} ×`, other] : null;
+    const two = () => split ?? wrapSeed(e.name, w, size, "b", 2);
+    const over = (ls: string[]) => cut(ls, e.name) || ls.some((l) => widthOf(l, size, "b") > w + 10);
+    let lines = widthOf(e.name, size, "b") > w + 10 ? two() : [e.name];
+    while (size > min * 0.8 && over(lines)) {
+      size -= 1;
+      lines = two();
+    }
+    lines = lines.map((l) => ellipsize(l, w + 10, size, "b"));
     const nameTop = bottom - vs - 8 - lines.length * size * 1.22;
     top = nameTop - side - 10;
     const [a, b] = e.stamps;
@@ -443,21 +471,21 @@ function podium(px: number, bottom: number, w: number, e: PollShareEntry, rank: 
  * X などのリンクのカード (1200×600)。アプリのシェア画像と同じ黒地で、左に題・注釈・説明、右上に締切、
  * 右に 1〜3 位の表彰台 (2 位・1 位・3 位の順)。左下は X がページ名の札を重ねるので空け、下の行は右に寄せる。
  */
-export function pollCardSvg(p: PollShare): string {
+export function pollCardSvg(share: PollShare): string {
+  const p = printableShare(share);
   const L = 56;
   const R = CARD_W - 56;
   const colW = 452;
   const { accent } = nightPalette(p.hidden ? null : p.entries[0]?.color ?? null);
   const ring = (radius: number, alpha: number) => `<circle cx="1010" cy="70" r="${radius}" fill="none" stroke="${white(alpha)}" stroke-width="3"/>`;
   let svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" font-family="${POLL_FONT}">` +
-    rect(0, 0, CARD_W, CARD_H, NIGHT) +
+    svgOpen(CARD_W, CARD_H) +
     ring(330, 0.06) +
     ring(220, 0.1) +
     rect(L, 62, 30, 6, accent) +
     text(L + 44, 75, "みんなの投票", 26, "b", white(0.82)) +
     text(R, 75, cardDeadline(p.endsAt, p.open), 28, "b", white(0.82), "end");
-  const t = cardTitle(p.title, colW);
+  const t = nightTitle(p.title, colW, CARD_TITLE, 10);
   let y = 100;
   for (const l of t.lines) {
     y += Math.round(t.size * 1.22);
@@ -501,61 +529,92 @@ export function pollCardSvg(p: PollShare): string {
 // ---------------------------------------------------------------------------
 
 /**
- * アプリのシェアが投稿に付ける縦長の画像。題 (3 行まで)・説明 (3 行まで)・締切・1 位と 2〜6 位・下の行。
- * 候補が少ない・伏せたお題は高さを縮める (下を空けない)。logo はアプリのマーク (PNG の data URL)。
+ * アプリのシェアが投稿に付ける縦長の画像。カードと同じ黒地に、題 (5 行まで)・注釈・説明 (3 行まで)・
+ * 1〜3 位の表彰台・4〜6 位の行・下の行。候補が少ない・伏せたお題は高さを縮める (下を空けない)。
+ * logo はアプリのマーク (PNG の data URL)。
  */
-export function pollPostSvg(p: PollShare, logo?: string): { svg: string; height: number } {
+export function pollPostSvg(share: PollShare, logo?: string): { svg: string; height: number } {
+  const p = printableShare(share);
   const L = 60;
   const R = POST_W - 60;
   const w = R - L;
-  let body = band(POST_W, 12, p.bandColors) + kicker(L, 92, 28);
-  const t = titleFit(p.title, w, [72, 64, 56], 3);
-  let y = 110;
+  const { accent } = nightPalette(p.hidden ? null : p.entries[0]?.color ?? null);
+  const ring = (radius: number, alpha: number) => `<circle cx="800" cy="90" r="${radius}" fill="none" stroke="${white(alpha)}" stroke-width="3"/>`;
+  let body =
+    ring(330, 0.06) +
+    ring(220, 0.1) +
+    rect(L, 78, 32, 7, accent) +
+    text(L + 48, 92, "みんなの投票", 28, "b", white(0.82)) +
+    text(R, 92, cardDeadline(p.endsAt, p.open), 28, "b", white(0.82), "end");
+  const t = nightTitle(p.title, w, POST_TITLE, 30);
+  let y = 116;
   for (const l of t.lines) {
     y += Math.round(t.size * 1.22);
-    body += text(L, y, l, t.size, "k", C.ink);
+    body += text(L, y, l, t.size, "k", "#ffffff");
   }
   if (p.scopeNote) {
     y += 54;
-    body += text(L, y, ellipsize(p.scopeNote, w, 28, "b"), 28, "b", C.sub);
+    body += text(L, y, ellipsize(p.scopeNote, w, 28, "b"), 28, "b", white(0.62));
   }
   if (p.description) {
     y += 16;
     for (const l of wrapSeed(p.description, w, 30, "r", 3)) {
       y += 46;
-      body += text(L, y, l, 30, "r", C.sub);
+      body += text(L, y, l, 30, "r", white(0.7));
     }
   }
-  y += 34;
-  const head = p.open ? "締切" : "終了";
-  body += text(L, y + 32, head, 28, "b", C.stamp) + text(L + widthOf(head, 28, "b") + 14, y + 32, postDeadline(p.endsAt), 32, "k", C.ink);
-  y += 62;
-  body += `<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${C.line}" stroke-width="2"/>`;
-  y += 28;
+  y += 44;
   let shown = 0;
-  if (p.hidden) {
-    body += noteBox(L, y, w, 140, HIDDEN_NOTE, 30);
-    y += 140;
-  } else if (!p.entries.length) {
-    body += text(L, y + 40, EMPTY_NOTE, 32, "b", C.sub);
-    y += 60;
+  if (p.hidden || !p.entries.length) {
+    body += rect(L, y, w, 180, white(0.07), 18) + text(POST_W / 2, y + 102, p.hidden ? HIDDEN_NOTE : EMPTY_NOTE, 32, "b", white(0.82), "middle");
+    y += 180;
   } else {
-    const first = leader(L, y - 8, w, p.entries[0]!, 52);
-    body += first.svg;
-    y += first.h + 26;
-    const k = Math.max(0, Math.min(p.entries.length - 1, 5, Math.floor((1100 - y) / 78)));
-    const o = others(L, y, w, p.entries, k, 32, 78);
-    body += o.svg;
-    y = o.y;
-    shown = 1 + k;
+    // 表彰台はカードと同じ部品を幅いっぱいまで広げる。題と説明が長いお題は、下に収まる大きさまで縮める。
+    const ranks = competitionRanks(p.entries.map((e) => e.votes));
+    const [w1, w2, gap, tall] = [226, 176, 14, 398];
+    const top3 = Math.min(3, p.entries.length);
+    const end = POST_MAX_H - 112;
+    const more = Math.max(0, Math.min(p.entries.length - 3, 3));
+    const full = Math.min(w / (w1 + 2 * (w2 + gap)), (end - y) / tall);
+    // 少し縮めれば 4〜6 位が全部入るなら縮める。
+    const snug = (end - y - 24 - more * 64) / tall;
+    const k = more && snug >= 1 ? Math.min(full, snug) : full;
+    let px = (POST_W / k - w1 - (top3 - 1) * (w2 + gap)) / 2;
+    let stage = "";
+    for (const i of [1, 0, 2].filter((n) => n < top3)) {
+      const pw = i === 0 ? w1 : w2;
+      stage += podium(px, tall, pw, p.entries[i]!, ranks[i]!, i === 0, accent);
+      px += pw + gap;
+    }
+    body += `<g transform="translate(0 ${r(y)}) scale(${k.toFixed(3)})">${stage}</g>`;
+    y += tall * k;
+    const rows = Math.max(0, Math.min(more, Math.floor((end - y - 24) / 64 + 0.01)));
+    if (rows) y += 24;
+    for (let i = 3; i < 3 + rows; i++) {
+      const e = p.entries[i]!;
+      const n = e.votes.toLocaleString("ja-JP");
+      const vw = n.length * 32 * 0.62 + 30;
+      const row = fitRow(shortName(e.name), w - 84 - vw - 20);
+      body +=
+        `<line x1="${L}" y1="${r(y)}" x2="${R}" y2="${r(y)}" stroke="${white(0.14)}" stroke-width="2"/>` +
+        text(L + 24, y + 43, String(ranks[i]!), 30, "k", white(0.62), "middle") +
+        rect(L + 62, y + 18, 6, 30, nightPalette(e.color).accent) +
+        text(L + 84, y + 43, row.text, row.size, "b", "#ffffff") +
+        text(R - 24, y + 43, n, 32, "k", "#ffffff", "end") +
+        text(R, y + 43, "票", 18, "b", white(0.62), "end");
+      y += 64;
+    }
+    shown = top3 + rows;
   }
-  y += 40;
   // X が切らずに出すのは 2:1 から 3:4 まで。中身が少なくても 2:1 より平たくしない。
-  const height = Math.max(POST_W / 2, Math.min(POST_MAX_H, Math.round(y + 50)));
-  body += text(L, height - 40, footLabel(p, shown), 24, "b", C.sub);
+  const height = Math.max(POST_W / 2, Math.min(POST_MAX_H, Math.round(y + 112)));
   const name = "アイドルライブDB";
   const nameW = widthOf(name, 24, "b");
+  const foot = footLabel(p, shown);
+  let footSize = 24;
+  while (footSize > 16 && widthOf(foot, footSize, "b") > w - nameW - 62) footSize -= 1;
+  body += text(L, height - 40, foot, footSize, "b", white(0.55));
   if (logo) body += `<image href="${logo}" x="${r(R - nameW - 42)}" y="${height - 66}" width="32" height="32"/>`;
-  body += text(R, height - 37, name, 24, "b", C.sub, "end");
+  body += text(R, height - 40, name, 24, "b", white(0.82), "end");
   return { svg: svgOpen(POST_W, height) + body + "</svg>", height };
 }

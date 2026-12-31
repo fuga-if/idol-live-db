@@ -40,7 +40,7 @@ object L10nCommon {
     fun callMatrixToProducerA11y(from: String, value: String): DisplayText = DisplayText.Res(R.string.common_call_matrix_to_producer_a11y, listOf(from, value))
     /** 未登録 — 呼び方が登録されていないマスの読み上げ */
     val callMatrixUnregisteredA11y: DisplayText get() = DisplayText.Res(R.string.common_call_matrix_unregistered_a11y)
-    /** 保存に失敗しました: {reason} — reason は OS のエラー文 — 引数: reason (string) */
+    /** 保存できませんでした: {reason} — reason は OS のエラー文 — 引数: reason (string) */
     fun errorSaveFailed(reason: String): DisplayText = DisplayText.Res(R.string.common_error_save_failed, listOf(reason))
     /** 保存失敗: {reason} — reason は OS のエラー文 — 引数: reason (string) */
     fun errorSaveFailedShort(reason: String): DisplayText = DisplayText.Res(R.string.common_error_save_failed_short, listOf(reason))

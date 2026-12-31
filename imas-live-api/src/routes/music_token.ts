@@ -4,6 +4,7 @@
 // 守るのは「取られたものが短命 (6 時間) で、鍵を回せば即座に止められる」ことの方。
 // 濫用は IP 単位の枠で抑える。全員に同じトークンを返すので、エッジに短く載せる。
 
+import { communityDocs } from "./community_doc";
 import { AppleMusicNotConfigured, signedAppleMusicToken } from "../apple_music_token";
 import { commitIpRateLimit, type IpRateCheck } from "../rate_limit";
 import { guarded, type Route } from "../routing";
@@ -13,7 +14,7 @@ import { ipQuota } from "./steps";
 export const MUSIC_TOKEN_IP_LIMITS = { perMinute: 20, perDay: 200 } as const;
 
 export const musicTokenRoutes: readonly Route[] = [
-  { method: "GET", path: "/music-token", handler: guarded(ipQuota("music_token", MUSIC_TOKEN_IP_LIMITS))(handleMusicToken) },
+  { method: "GET", path: "/music-token", handler: guarded(ipQuota("music_token", MUSIC_TOKEN_IP_LIMITS))(handleMusicToken), doc: communityDocs.musicToken },
 ];
 
 async function handleMusicToken(ctx: RouteContext, { ipQuota: quota }: { ipQuota: IpRateCheck }): Promise<Response> {

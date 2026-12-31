@@ -5,6 +5,8 @@ name: Missing songs
 # (edit-request + missing-song) にする。毎日の収集 (0:05 JST の daily-data-crawl) が
 # edit-request の issue を読んで取り込むので、その前 (20:07 JST) に走らせる。
 #
+# 曲一覧が読めない日 (アクセス拒否など) は警告だけ出し、Apple Music の候補は issue にする。
+#
 # ミリシタのイベント曲・シャニソンの実装曲などは公式ニュースに出ず、収集から漏れていた
 # (2026-11 のハピピス♡ など)。
 on:

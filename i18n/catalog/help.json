@@ -73,14 +73,14 @@
       "zh-Hans": "支持开发"
     },
     "about.donate_footer": {
-      "en": "Goes toward server costs and more. Support is optional.",
-      "ja": "サーバー運用費等の足しにさせていただきます。任意のご支援です。",
-      "ko": "서버 운영비 등에 보태요. 후원은 선택이에요.",
+      "en": "Used for server costs and more. Donations are optional.",
+      "ja": "サーバー代などに使います。寄付は任意です。",
+      "ko": "서버 비용 등에 써요. 후원은 선택이에요.",
       "note": "使い方の説明",
       "platforms": [
         "ios"
       ],
-      "zh-Hans": "将用于补贴服务器运营等费用。支持与否完全自愿。"
+      "zh-Hans": "用于服务器等费用。支持与否完全自愿。"
     },
     "about.footer": {
       "en": "Your idols, favorites, and notes are automatically backed up to iCloud and restored when you reinstall or switch devices (you need to sign in with the same Apple ID).\n\nThis is an unofficial fan-made app for THE IDOLM@STER series. It has no affiliation with Bandai Namco Entertainment or any other rights holder.",
@@ -800,18 +800,18 @@
       "zh-Hans": "关联到场次"
     },
     "ledger.local.detail": {
-      "en": "Your expenses are never sent to a server. They're saved only on your device.",
-      "ja": "収支はサーバーに送らず、端末の中だけに保存します。",
-      "ko": "가계부는 서버로 보내지 않고 기기에만 저장해요.",
+      "en": "Your expenses are saved on your device. They leave it only when you issue a transfer code or ask ChatGPT about them.",
+      "ja": "収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。",
+      "ko": "가계부는 기기에 저장해요. 이전 코드를 발급하거나 ChatGPT에 가계부를 물어볼 때만 기기 밖으로 보내요.",
       "note": "使い方の説明",
-      "zh-Hans": "收支不会发送到服务器，仅保存在设备上。"
+      "zh-Hans": "收支保存在设备上。仅在生成引继码或向ChatGPT询问收支时，才会发送到设备之外。"
     },
     "ledger.local.label": {
-      "en": "Saved only on your device",
-      "ja": "端末の中だけに保存",
-      "ko": "기기에만 저장",
+      "en": "Saved on your device",
+      "ja": "端末の中に保存",
+      "ko": "기기에 저장",
       "note": "できることの題",
-      "zh-Hans": "仅保存在设备上"
+      "zh-Hans": "保存在设备上"
     },
     "ledger.open.detail": {
       "en": "Record the date, amount, and category (tickets, transport, lodging, merch, in-game purchases, etc.). You can see monthly and yearly totals and a breakdown by category.",
@@ -967,11 +967,11 @@
       "zh-Hans": "搜索演唱会"
     },
     "live.years.detail": {
-      "en": "Shows 1,000+ shows by year, newest first, so you can look back from the latest concerts to the earliest.",
-      "ja": "1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。",
-      "ko": "1000회가 넘는 공연을 연도별로 나눠서 보여 줘요. 최신순이라 최근 라이브부터 과거까지 한 번에 훑어볼 수 있어요.",
+      "en": "Shows are grouped by year, newest first.",
+      "ja": "公演を年ごとに分け、新しい順に並べています。",
+      "ko": "공연을 연도별로 나눠서 최신순으로 보여 줘요.",
       "note": "使い方の説明",
-      "zh-Hans": "按年份显示1000多个场次。由新到旧排列，从最新的演唱会到过去的都能一览无余。"
+      "zh-Hans": "场次按年份分组，由新到旧排列。"
     },
     "live.years.label": {
       "en": "Follow the timeline by year",
@@ -1320,11 +1320,11 @@
       "zh-Hans": "查看统计结果"
     },
     "penlight.summary": {
-      "en": "Vote on which colors to wave for each song and see the results.",
-      "ja": "曲ごとの「振る色」をみんなで投票して可視化。",
-      "ko": "곡마다 ‘흔드는 색’을 함께 투표해서 볼 수 있어요.",
+      "en": "See which colors people voted to wave for each song.",
+      "ja": "その曲で振りたい色を、みんなの投票で見られます。",
+      "ko": "그 곡에서 흔들고 싶은 색을 모두의 투표로 볼 수 있어요.",
       "note": "分類の説明",
-      "zh-Hans": "由大家投票，展示每首歌“挥什么颜色”。"
+      "zh-Hans": "可以看到大家投票选出的、这首歌想挥的颜色。"
     },
     "penlight.title": {
       "en": "Penlight vote",

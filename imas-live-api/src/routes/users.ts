@@ -5,6 +5,7 @@
 //   GET    /users/me/badges       — 自分の貢献バッジ (マイ投稿の件数と内訳。uid を持たない Android も引ける)
 //   GET    /users/:user_id/badges — 貢献バッジ
 
+import { accountDocs } from "./account_doc";
 import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
 import { pollCommentsAccountDeletionStatements } from "./poll_comments";
 import { pollReportsAccountDeletionStatements } from "./poll_reports";
@@ -41,10 +42,10 @@ const USER_REFERENCE_COLUMNS: ReadonlyArray<readonly [string, string]> = [
 
 /** /users/me (POST・DELETE)・/users/me/badges・/users/:user_id/badges。 */
 export const usersRoutes: readonly Route[] = [
-  { method: "POST", path: "/users/me", handler: guarded(authUser)(postMe) },
-  { method: "DELETE", path: "/users/me", handler: guarded(authUser)(deleteMe) },
-  { method: "GET", path: "/users/me/badges", handler: guarded(authUser)(getMyBadges) },
-  { method: "GET", path: "/users/:userId/badges", handler: guarded(pathParam("userId", "user_id"))(getUserBadges) },
+  { method: "POST", path: "/users/me", handler: guarded(authUser)(postMe), doc: accountDocs.rename },
+  { method: "DELETE", path: "/users/me", handler: guarded(authUser)(deleteMe), doc: accountDocs.leave },
+  { method: "GET", path: "/users/me/badges", handler: guarded(authUser)(getMyBadges), doc: accountDocs.myBadges },
+  { method: "GET", path: "/users/:userId/badges", handler: guarded(pathParam("userId", "user_id"))(getUserBadges), doc: accountDocs.userBadges },
 ];
 
 // ----------------------------------------------------------------

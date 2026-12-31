@@ -9,6 +9,7 @@
 // ⚠️ 応答に歌詞本文を返さない (行 ID と startMs だけ)。本文を返すと歌詞の読み取りとして
 //    数える必要が出るうえ、クライアントは手元に本文を持っているので要らない。
 
+import { lyricsDocs } from "./lyrics_doc";
 import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { validateTimingsBody } from "../lyrics_timings";
@@ -20,7 +21,7 @@ import { authUser } from "./steps";
 import { decodePathParam, requireActiveUser } from "./guards";
 
 export const lyricsTimingsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/songs/:songId/timings", handler: guarded(authUser)(handleLyricsTimings) },
+  { method: "PUT", path: "/songs/:songId/timings", handler: guarded(authUser)(handleLyricsTimings), doc: lyricsDocs.putTimings },
 ];
 
 async function handleLyricsTimings(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
