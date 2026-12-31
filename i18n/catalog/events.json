@@ -187,8 +187,8 @@
         }
       ],
       "en": {
-        "one": "{count} item",
-        "other": "{count} items"
+        "one": "{count}",
+        "other": "{count}"
       },
       "ja": "{count}件",
       "ko": "{count}건",
@@ -955,7 +955,7 @@
       "zh-Hans": "其他回放"
     },
     "list.more_sales": {
-      "en": "More applications",
+      "en": "More tickets",
       "ja": "ほかの受付",
       "ko": "다른 접수",
       "note": "隠れている受付を広げる行",
@@ -972,7 +972,7 @@
       "zh-Hans": "按演唱会名筛选"
     },
     "list.open_sales": {
-      "en": "Tickets with open applications",
+      "en": "Tickets open now",
       "ja": "受付中のチケット",
       "ko": "접수 중인 티켓",
       "note": "見出し",

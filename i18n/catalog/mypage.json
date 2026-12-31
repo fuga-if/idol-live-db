@@ -2751,7 +2751,7 @@
       "zh-Hans": "操作过于频繁，请稍后再试。"
     },
     "unit.items": {
-      "en": "items",
+      "en": "total",
       "ja": "件",
       "ko": "건",
       "note": "前に数が付く",

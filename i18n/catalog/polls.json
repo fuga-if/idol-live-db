@@ -801,7 +801,7 @@
       "zh-Hans": "{count}个"
     },
     "list.my_pick": {
-      "en": "My idols' polls",
+      "en": "Polls for my idols",
       "ja": "担当のお題",
       "ko": "담당 관련 주제",
       "note": "担当アイドルが主役のお題",
@@ -839,8 +839,8 @@
         }
       ],
       "en": {
-        "one": "{count} vote total",
-        "other": "{count} votes total"
+        "one": "{count} vote",
+        "other": "{count} votes"
       },
       "ja": "計{count}票",
       "ko": "총 {count}표",
@@ -857,7 +857,7 @@
           "type": "int"
         }
       ],
-      "en": "{n} votes total",
+      "en": "{n} votes",
       "ja": "計{n}票",
       "ko": "총 {n}표",
       "note": "みんなの投票。Android は桁区切りを付けずに出す",
@@ -1322,7 +1322,7 @@
       "zh-Hans": "字"
     },
     "unit.items": {
-      "en": "items",
+      "en": "total",
       "ja": "件",
       "ko": "건",
       "note": "件数の数字のすぐ後ろに付く単位",

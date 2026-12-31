@@ -1032,7 +1032,7 @@
       "zh-Hans": "在 Spotify 上没有找到这首歌。"
     },
     "detail.tab_info": {
-      "en": "Info & singers",
+      "en": "Info",
       "ja": "情報・歌唱",
       "ko": "정보·가창",
       "note": "曲詳細のタブ",
@@ -1260,7 +1260,7 @@
       "zh-Hans": "演唱署名（例：春香、千早）"
     },
     "edit.singers": {
-      "en": "Idols who sing it",
+      "en": "Sung by",
       "ja": "歌唱アイドル",
       "ko": "가창 아이돌",
       "note": "楽曲の画面",
@@ -2006,14 +2006,14 @@
       "zh-Hans": "还没有演出记录"
     },
     "history.first": {
-      "en": "First performance",
+      "en": "Live debut",
       "ja": "初披露",
       "ko": "첫 공연",
       "note": "曲の詳細",
       "zh-Hans": "初披露"
     },
     "history.last": {
-      "en": "Latest performance",
+      "en": "Last performed",
       "ja": "最終披露",
       "ko": "마지막 공연",
       "note": "曲の詳細",
@@ -2117,7 +2117,7 @@
       "zh-Hans": "两首歌都出现的场次数（同一场唱了2次也算1场）。下次演唱会不一定还会一起出现。"
     },
     "history.total": {
-      "en": "Total performances",
+      "en": "Performances",
       "ja": "総披露",
       "ko": "총 공연",
       "note": "ライブで歌われた回数の合計",
@@ -3839,7 +3839,7 @@
       "zh-Hans": "{count}位"
     },
     "song": {
-      "en": "Songs",
+      "en": "songs",
       "ja": "曲",
       "ko": "곡",
       "note": "見出し・数の単位",

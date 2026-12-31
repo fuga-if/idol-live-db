@@ -552,7 +552,7 @@ iTunes Store で買う	Buy on iTunes Store
 センター分け	Center part	
 ソロ	Solo	
 ソロの代表曲	Signature solo song	
-ソロ曲	Solo songs	
+ソロ曲	Solo	
 タイアップ	Tie-in	
 タイプ	Type	曲の検索の札 (曲の項目)
 タイプのある曲	Has a type	曲の検索の札 (曲の項目)
@@ -641,7 +641,7 @@ iTunes Store で買う	Buy on iTunes Store
 ユニットのバージョン	Unit versions	
 ユニットの定番	Unit staple	
 ユニットメンバー	Unit members	
-ユニット曲	Unit songs	
+ユニット曲	Unit	
 ライブ	Concerts	
 ライブの前	Before concerts	
 ライブの書き下ろし	Written for a concert	曲の検索の札 (曲の項目)
@@ -767,7 +767,7 @@ iTunes Store で買う	Buy on iTunes Store
 全体	Overall	
 全体では {overall} 位	#{overall} overall	
 全体では {r} 位	#{r} overall	
-全体曲	All-member songs	
+全体曲	All members	
 全体曲の定番	All-member song staple	
 全公演	All shows	
 全員	Everyone	
@@ -800,7 +800,7 @@ iTunes Store で買う	Buy on iTunes Store
 写真	photo	
 写真 (X のアイコン)	photo (X icon)	
 出典URL	Source URL	
-出演	Performing	
+出演	Performers	
 出演 {n}公演	Performed in {n} {n:show|shows}	
 出演者未発表のため精度が低い	Lower accuracy because the performers haven't been announced	
 出身	Birthplace	
@@ -808,7 +808,7 @@ iTunes Store で買う	Buy on iTunes Store
 初出	First appearance	
 初参加　{title}	First show: {title}	
 初回収	First time heard live	
-初披露	First performance	
+初披露	Live debut	
 初披露 {date} {event}	First performance {date} {event}	
 初披露の新しい順	Newest first performance	
 初披露を生で見た曲	Debuts you saw live	
@@ -839,7 +839,7 @@ iTunes Store で買う	Buy on iTunes Store
 参加した {n} 公演をまとめて	{n} {n:show|shows} you attended in one post	
 参加した公演	Attended shows	
 参加した公演で歌われた曲	Songs sung at your shows	
-参加レポ	Concert reports	
+参加レポ	Reports	
 参加予定	Going	
 参加予定・あと{d}日	Going · {d} {d:day|days} left	
 参加予定・今日	Going · Today	
