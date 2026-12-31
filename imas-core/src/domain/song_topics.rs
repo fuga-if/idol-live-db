@@ -174,8 +174,27 @@ pub(crate) fn has_tag(facet: &str, value: &str) -> bool {
 
 /// 曲名にその題材の言葉があるか (「桜の曲」で「桜の頃」、「星の曲」で「星をめざして」)。
 /// 季節・題材だけ。ジャンルは曲名に偶然入る (「オーバークロック!」の「ロック」)。
+/// 歌唱者を並べた丸括弧 (「(…紫雲清夏… ver.)」) と、別の言葉の一部 (「青春」の「春」、「初星」の「星」) は見ない。
 pub(crate) fn title_says(facet: &str, value: &str, title: &str) -> bool {
-    facet == SUBJECT && find(facet, value).is_some_and(|t| t.words.iter().any(|w| title.contains(w)))
+    if facet != SUBJECT {
+        return false;
+    }
+    let Some(topic) = find(facet, value) else { return false };
+    let mut depth = 0;
+    let bare: String = title
+        .chars()
+        .filter(|c| {
+            depth += i32::from(matches!(c, '(' | '（'));
+            let outside = depth <= 0;
+            depth -= i32::from(matches!(c, ')' | '）'));
+            outside
+        })
+        .collect();
+    topic.words.iter().any(|w| {
+        let others = TOPICS.iter().filter(|t| t.facet == SUBJECT && t.value != value).flat_map(|t| t.words.iter().copied());
+        let longer = others.chain(["初星"]).filter(|o| o.len() > w.len() && o.contains(w));
+        longer.fold(bare.clone(), |s, o| s.replace(o, " ")).contains(w)
+    })
 }
 
 /// クエリを引くのに要るタグの id。OS はこの id のタグが付いた曲を引いて
@@ -242,6 +261,23 @@ mod tests {
     use crate::domain::community::{CommunityRows, TagRow, TaggedRow};
     use crate::domain::song_facet_search::SongFacetCondition;
     use crate::test_support::bundle_snapshot;
+
+    #[test]
+    fn titles_count_only_when_the_word_is_the_subject() {
+        for (value, title, want) in [
+            ("夏", "夏のBang!!", true),
+            ("夏", "修楽旅行 (倉本千奈・紫雲清夏・秦谷美鈴・十王星南 ver.)", false),
+            ("春", "春と光", true),
+            ("春", "青春コンプレックス", false),
+            ("青春", "青春コンプレックス", true),
+            ("星空", "星をめざして", true),
+            ("星空", "初星体操第一", false),
+            ("桜", "初恋 〜一章 片想いの桜〜", true),
+        ] {
+            assert_eq!(title_says(SUBJECT, value, title), want, "{value} / {title}");
+        }
+        assert!(!title_says(GENRE, "ロック", "オーバークロック!"));
+    }
 
     #[test]
     fn 値と言い方は重ならない() {

@@ -126,7 +126,8 @@ impl TopicProbe {
     }
 
     fn row_matches(c: &SongFacetCondition, row: &SongFacetRow) -> bool {
-        row.facet == c.facet && has_word(&row.value, &c.value)
+        // 季節・題材は値そのものだけ (「春」で「青春」の曲を出さない)。ほかは「アシッドジャズ」を「ジャズ」でも出す。
+        row.facet == c.facet && if c.facet == song_topics::SUBJECT { row.value == c.value } else { has_word(&row.value, &c.value) }
     }
 
     pub fn is_known(&self) -> bool {
