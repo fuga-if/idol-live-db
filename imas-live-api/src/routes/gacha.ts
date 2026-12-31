@@ -38,6 +38,7 @@
 //   新しく出たものは 2 割で 1 つ下。
 //   もう持っている UR が出た回は、演出では SSR として扱う (集めきる頃に毎回 UR の演出になるのを防ぐ)。
 
+import { communityDocs } from "./community_doc";
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { DAILY_CAP, POINT_RULES, jstDay, pointBalance, pointsToday, refillAdminPoints } from "../points";
@@ -317,11 +318,11 @@ function brandIdOf(kind: ItemKind, id: string, card: Card): string | null {
 // ---------------------------------------------------------------------------
 
 export const gachaRoutes: readonly Route[] = [
-  { method: "GET", path: "/me/points", handler: (ctx) => getPoints(ctx) },
-  { method: "POST", path: "/gacha/draw", handler: (ctx) => draw(ctx) },
-  { method: "POST", path: "/gacha/pick", handler: (ctx) => pick(ctx) },
-  { method: "GET", path: "/me/titles", handler: (ctx) => getTitles(ctx) },
-  { method: "PUT", path: "/me/title", handler: (ctx) => putTitle(ctx) },
+  { method: "GET", path: "/me/points", handler: (ctx) => getPoints(ctx), doc: communityDocs.points },
+  { method: "POST", path: "/gacha/draw", handler: (ctx) => draw(ctx), doc: communityDocs.draw },
+  { method: "POST", path: "/gacha/pick", handler: (ctx) => pick(ctx), doc: communityDocs.pick },
+  { method: "GET", path: "/me/titles", handler: (ctx) => getTitles(ctx), doc: communityDocs.titles },
+  { method: "PUT", path: "/me/title", handler: (ctx) => putTitle(ctx), doc: communityDocs.wearTitle },
 ];
 
 /** 日本時間の今日の 0 時 (created_at と比べる形)。 */

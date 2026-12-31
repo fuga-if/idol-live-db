@@ -12,6 +12,7 @@
 // 出す順は 自前の画像 → Google ログインの写真 (users.avatar_url、lh3.googleusercontent.com だけ) → 頭文字 (null)。
 // Google の写真は avatar_google_hidden = 1 で隠す (migrations/0063)。
 
+import { accountDocs } from "./account_doc";
 import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin } from "../users";
@@ -83,10 +84,10 @@ export async function deleteUserAvatar(ctx: Pick<RouteContext, "env" | "url" | "
 }
 
 export const avatarsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/me/avatar", handler: guarded(authUser)(putMyAvatar) },
-  { method: "DELETE", path: "/me/avatar", handler: guarded(authUser)(deleteMyAvatar) },
-  { method: "DELETE", path: "/admin/users/:userId/avatar", handler: guarded(authUser)(deleteUserAvatarByAdmin) },
-  { method: "GET", path: "/avatars/:file{[a-z0-9]{16}\\.(?:jpg|png|webp)}", handler: (ctx, p) => getAvatarFile(ctx, p) },
+  { method: "PUT", path: "/me/avatar", handler: guarded(authUser)(putMyAvatar), doc: accountDocs.setAvatar },
+  { method: "DELETE", path: "/me/avatar", handler: guarded(authUser)(deleteMyAvatar), doc: accountDocs.removeAvatar },
+  { method: "DELETE", path: "/admin/users/:userId/avatar", handler: guarded(authUser)(deleteUserAvatarByAdmin), doc: accountDocs.removeUserAvatar },
+  { method: "GET", path: "/avatars/:file{[a-z0-9]{16}\\.(?:jpg|png|webp)}", handler: (ctx, p) => getAvatarFile(ctx, p), doc: accountDocs.avatarFile },
 ];
 
 async function putMyAvatar(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {

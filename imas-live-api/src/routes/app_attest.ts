@@ -7,6 +7,7 @@
 // ゲート (gateCommunityRead) は、集計の読み取りにアプリ実体トークンかログインを求める。
 // APP_ATTEST_MODE が monitor の間はログだけで通し、enforce で 401 にする。
 
+import { startupDocs } from "./startup_doc";
 import { getAuthUser } from "../auth";
 import {
   verifyAttestation, verifyAssertion,
@@ -25,9 +26,11 @@ type AppAttestPath = "/app/challenge" | "/app/attest" | "/app/assert";
  * アプリ証明 (App Attest) の口。IP 単位の日次上限 (app_attest) を掛ける。
  * 枠は method を見る前に数える (method 違いも数えてから 404) ので、method を問わないルートにする。
  */
-export const appAttestRoutes: readonly Route[] = (["/app/challenge", "/app/attest", "/app/assert"] as const).map(
-  (path): Route => ({ method: "ALL", path, handler: (ctx) => handleAppAttest(ctx, path) })
-);
+export const appAttestRoutes: readonly Route[] = [
+  { method: "ALL", path: "/app/challenge", handler: (ctx) => handleAppAttest(ctx, "/app/challenge"), docs: { GET: startupDocs.challenge } },
+  { method: "ALL", path: "/app/attest", handler: (ctx) => handleAppAttest(ctx, "/app/attest"), docs: { POST: startupDocs.attest } },
+  { method: "ALL", path: "/app/assert", handler: (ctx) => handleAppAttest(ctx, "/app/assert"), docs: { POST: startupDocs.assert } },
+];
 
 async function handleAppAttest(ctx: RouteContext, endpoint: AppAttestPath): Promise<Response | null> {
   const { request, env, json, error } = ctx;

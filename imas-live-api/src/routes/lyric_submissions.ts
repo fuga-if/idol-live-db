@@ -15,6 +15,7 @@
 //    (弾かない。2026-10-11 オーナー判断)、それ以外の字は変えない。
 // ⚠️ 応答に本文を返さない (預かった id と状態だけ)。
 
+import { lyricsDocs } from "./lyrics_doc";
 import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
 import { md } from "../discord_digest";
@@ -177,9 +178,9 @@ async function notifyModerators(env: RouteContext["env"], songId: string, reason
 }
 
 export const lyricSubmissionsRoutes: readonly Route[] = [
-  { method: "POST", path: "/songs/:songId/lyrics-report", handler: (ctx, p) => handleLyricsReport(ctx, p.songId) },
-  { method: "PUT", path: "/songs/:songId/lyric-lines/:lineId", handler: (ctx, p) => handleLineEdit(ctx, p.songId, p.lineId) },
-  { method: "POST", path: "/songs/:songId/lyric-submissions", handler: (ctx, p) => handleLyricSubmission(ctx, p.songId) },
+  { method: "POST", path: "/songs/:songId/lyrics-report", handler: (ctx, p) => handleLyricsReport(ctx, p.songId), doc: lyricsDocs.report },
+  { method: "PUT", path: "/songs/:songId/lyric-lines/:lineId", handler: (ctx, p) => handleLineEdit(ctx, p.songId, p.lineId), doc: lyricsDocs.editLine },
+  { method: "POST", path: "/songs/:songId/lyric-submissions", handler: (ctx, p) => handleLyricSubmission(ctx, p.songId), doc: lyricsDocs.submit },
 ];
 
 async function handleLyricSubmission(ctx: RouteContext, rawSongId: string): Promise<Response | null> {

@@ -13,6 +13,7 @@
 // 始めた端末の ID と一致したときだけ一度だけ渡す。置いておくのは 10 分まで。
 // イントロドンの intro-server/src/routes/music_auth.ts と同じ作り。
 
+import { communityDocs } from "./community_doc";
 import { commitIpRateLimit } from "../rate_limit";
 import type { Route } from "../routing";
 import type { RouteContext } from "./context";
@@ -32,10 +33,10 @@ const isDevice = (v: unknown): v is string => typeof v === "string" && v.length 
 type MusicAuthRoute = "POST /music-auth/start" | "POST /music-auth/deposit" | "GET /music-auth/take";
 
 export const musicAuthRoutes: readonly Route[] = [
-  { method: "GET", path: "/music-auth", handler: (ctx) => musicAuthPage(ctx) },
-  { method: "POST", path: "/music-auth/start", handler: (ctx) => handleMusicAuth(ctx, "POST /music-auth/start") },
-  { method: "POST", path: "/music-auth/deposit", handler: (ctx) => handleMusicAuth(ctx, "POST /music-auth/deposit") },
-  { method: "GET", path: "/music-auth/take", handler: (ctx) => handleMusicAuth(ctx, "GET /music-auth/take") },
+  { method: "GET", path: "/music-auth", handler: (ctx) => musicAuthPage(ctx), doc: communityDocs.musicAuthPage },
+  { method: "POST", path: "/music-auth/start", handler: (ctx) => handleMusicAuth(ctx, "POST /music-auth/start"), doc: communityDocs.musicAuthStart },
+  { method: "POST", path: "/music-auth/deposit", handler: (ctx) => handleMusicAuth(ctx, "POST /music-auth/deposit"), doc: communityDocs.musicAuthDeposit },
+  { method: "GET", path: "/music-auth/take", handler: (ctx) => handleMusicAuth(ctx, "GET /music-auth/take"), doc: communityDocs.musicAuthTake },
 ];
 
 function musicAuthPage(ctx: RouteContext): Response {

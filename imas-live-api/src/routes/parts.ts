@@ -7,6 +7,7 @@
 //    コール・タイミングと同じく、ログインしていれば誰でも書ける (edit 枠)。
 // ⚠️ PUT は曲全体の全置換。ボディに無い行のパートは消える。
 
+import { lyricsDocs } from "./lyrics_doc";
 import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { parseLines, NO_STORE } from "./lyrics";
@@ -82,7 +83,7 @@ export function validatePartsBody(body: unknown, lengths: ReadonlyMap<string, nu
 }
 
 export const lyricPartsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/songs/:songId/parts", handler: guarded(authUser)(handleLyricParts) },
+  { method: "PUT", path: "/songs/:songId/parts", handler: guarded(authUser)(handleLyricParts), doc: lyricsDocs.putParts },
 ];
 
 async function handleLyricParts(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {

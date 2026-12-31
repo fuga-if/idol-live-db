@@ -25,6 +25,7 @@
 //
 // 検証・正規化の実装は src/lyrics_calls.ts が唯一の正。ここは HTTP と D1 の面倒だけ見る。
 
+import { lyricsDocs } from "./lyrics_doc";
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { penlightsById, validateCallsBody } from "../lyrics_calls";
@@ -59,7 +60,7 @@ export function callsDashboardCacheKey(origin: string): Request {
 }
 
 export const lyricsCallsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/songs/:songId/calls", handler: (ctx, p) => handleLyricsCalls(ctx, p) },
+  { method: "PUT", path: "/songs/:songId/calls", handler: (ctx, p) => handleLyricsCalls(ctx, p), doc: lyricsDocs.putCalls },
 ];
 
 async function handleLyricsCalls(ctx: RouteContext, p: RawParams): Promise<Response | null> {
@@ -274,7 +275,7 @@ interface TaggedRow {
 }
 
 export const callsDashboardRoutes: readonly Route[] = [
-  { method: "GET", path: "/calls/dashboard", handler: (ctx) => handleCallsDashboard(ctx) },
+  { method: "GET", path: "/calls/dashboard", handler: (ctx) => handleCallsDashboard(ctx), doc: lyricsDocs.callsDashboard },
 ];
 
 async function handleCallsDashboard(ctx: RouteContext): Promise<Response | null> {

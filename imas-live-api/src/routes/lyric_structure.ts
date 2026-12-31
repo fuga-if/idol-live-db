@@ -6,6 +6,7 @@
 // 検索用の body / body_norm と gram 索引は本文の改行・空白が変わるので一緒に直す
 // (PUT /admin/lyrics と同じ作法)。
 
+import { lyricsDocs } from "./lyrics_doc";
 import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { updateGramIndex } from "../lyrics_index";
@@ -24,7 +25,7 @@ function searchBody(lines: LyricLineRow[]): string {
 }
 
 export const lyricStructureRoutes: readonly Route[] = [
-  { method: "POST", path: "/songs/:songId/lyric-structure", handler: guarded(authUser)(handleLyricStructure) },
+  { method: "POST", path: "/songs/:songId/lyric-structure", handler: guarded(authUser)(handleLyricStructure), doc: lyricsDocs.structure },
 ];
 
 async function handleLyricStructure(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
