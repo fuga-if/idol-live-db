@@ -1605,6 +1605,9 @@
                       "hide_interim": {
                         "type": "boolean"
                       },
+                      "reveal_on_vote": {
+                        "type": "boolean"
+                      },
                       "category": {
                         "anyOf": [
                           {
@@ -1691,6 +1694,7 @@
                       "subject_type",
                       "subject_id",
                       "hide_interim",
+                      "reveal_on_vote",
                       "category",
                       "total_votes",
                       "entry_count",
@@ -1832,6 +1836,16 @@
                       }
                     ]
                   },
+                  "reveal_on_vote": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "category": {
                     "anyOf": [
                       {
@@ -1959,6 +1973,9 @@
                     "hide_interim": {
                       "type": "boolean"
                     },
+                    "reveal_on_vote": {
+                      "type": "boolean"
+                    },
                     "category": {
                       "anyOf": [
                         {
@@ -1992,6 +2009,7 @@
                     "subject_type",
                     "subject_id",
                     "hide_interim",
+                    "reveal_on_vote",
                     "category",
                     "total_votes",
                     "entry_count"
@@ -2240,6 +2258,9 @@
                       "hide_interim": {
                         "type": "boolean"
                       },
+                      "reveal_on_vote": {
+                        "type": "boolean"
+                      },
                       "category": {
                         "anyOf": [
                           {
@@ -2326,6 +2347,7 @@
                       "subject_type",
                       "subject_id",
                       "hide_interim",
+                      "reveal_on_vote",
                       "category",
                       "total_votes",
                       "entry_count",
@@ -2537,7 +2559,7 @@
       "get": {
         "operationId": "getPollsById",
         "summary": "お題の詳細と候補",
-        "description": "順位を伏せた開催中のお題は、票数を 0 にして候補を entity_id の順に返す (votes_hidden: true)。",
+        "description": "順位を伏せた開催中のお題は、票数を 0 にして候補を entity_id の順に返す (votes_hidden: true)。reveal_on_vote のお題は、reveal=voted を付けた、もう投票した人の呼び出しにだけ票数と順位を返す。",
         "tags": [
           "お題"
         ],
@@ -2557,6 +2579,15 @@
             "description": "v2 なら新しい種類 (pair など) と順位を伏せたお題も返す。無ければ song・idol・unit だけ",
             "schema": {
               "const": "v2"
+            }
+          },
+          {
+            "name": "reveal",
+            "in": "query",
+            "required": false,
+            "description": "voted なら、投票したら見えるお題 (reveal_on_vote) の票数を投票した人に返す",
+            "schema": {
+              "const": "voted"
             }
           }
         ],
@@ -2680,6 +2711,9 @@
                         "hide_interim": {
                           "type": "boolean"
                         },
+                        "reveal_on_vote": {
+                          "type": "boolean"
+                        },
                         "category": {
                           "anyOf": [
                             {
@@ -2740,6 +2774,7 @@
                         "subject_type",
                         "subject_id",
                         "hide_interim",
+                        "reveal_on_vote",
                         "category",
                         "total_votes",
                         "entry_count",

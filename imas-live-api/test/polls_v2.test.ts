@@ -106,6 +106,72 @@ describe("順位を伏せる (hide_interim)", () => {
   });
 });
 
+describe("投票したら順位が見える (reveal_on_vote)", () => {
+  const OTHER = "001094.v2-other";
+  const read = async (query: string, uid?: string) =>
+    callJson("GET", `/polls/r?${query}`, uid ? { headers: await bearer(uid) } : {});
+
+  async function seed() {
+    await insertPoll("r", { hide: true });
+    await exec("UPDATE polls SET reveal_on_vote = 1 WHERE id = 'r'");
+    for (const uid of [VOTER, OTHER, OWNER]) await insertUser(uid);
+    await vote("r", "s2", OTHER);
+    await vote("r", "s1", OTHER);
+  }
+
+  it("投票した人の reveal=voted にだけ票数と順位を返し、全部取り消すとまた伏せる", async () => {
+    await seed();
+    const before = await read("kinds=v2&reveal=voted", VOTER);
+    expect(before.body.votes_hidden).toBe(true);
+    expect(before.body.poll).toMatchObject({ hide_interim: true, reveal_on_vote: true, entry_count: null });
+    expect(before.body.entries.map((e: any) => e.vote_count)).toEqual([0, 0]);
+
+    // 票の応答は 0 のまま (票数は詳細を読み直して受け取る)。
+    expect((await vote("r", "s2")).body).toMatchObject({ vote_count: 0, my_vote_count: 1 });
+    const after = await read("kinds=v2&reveal=voted", VOTER);
+    expect(after.body.votes_hidden).toBeUndefined();
+    expect(after.body.poll.entry_count).toBe(2);
+    expect(after.body.entries).toEqual([
+      { entity_id: "s2", vote_count: 2, has_user_voted: true },
+      { entity_id: "s1", vote_count: 1, has_user_voted: false },
+    ]);
+
+    await callJson("DELETE", "/polls/r/votes/s2", { headers: await bearer(VOTER) });
+    const undone = await read("kinds=v2&reveal=voted", VOTER);
+    expect(undone.body.votes_hidden).toBe(true);
+    expect(undone.body.entries.map((e: any) => e.vote_count)).toEqual([0, 0]);
+  });
+
+  it("未ログイン・立てた本人・reveal の無い古いアプリ・一覧には漏らさない", async () => {
+    await seed();
+    for (const res of [
+      await read("kinds=v2&reveal=voted"),
+      await read("kinds=v2&reveal=voted", OWNER),
+      await read("kinds=v2", OTHER),
+    ]) {
+      expect(res.body.votes_hidden).toBe(true);
+      expect(res.body.entries.map((e: any) => e.vote_count)).toEqual([0, 0]);
+    }
+    expect((await read("reveal=voted", OTHER)).status).toBe(404);
+    const list = await callJson("GET", "/polls?kinds=v2", { headers: await bearer(OTHER) });
+    expect(list.body[0]).toMatchObject({ reveal_on_vote: true, top_entity_id: null, top_vote_count: null, entry_count: null });
+  });
+
+  it("締切まで伏せるお題は、投票した人が reveal=voted を付けても伏せたまま", async () => {
+    await seed();
+    await exec("UPDATE polls SET reveal_on_vote = 0 WHERE id = 'r'");
+    expect((await read("kinds=v2&reveal=voted", OTHER)).body.votes_hidden).toBe(true);
+  });
+
+  it("締切後は誰にでも見える", async () => {
+    await seed();
+    await exec("UPDATE polls SET ends_at = datetime('now', '-1 minute') WHERE id = 'r'");
+    const ended = await read("kinds=v2");
+    expect(ended.body.votes_hidden).toBeUndefined();
+    expect(ended.body.entries.map((e: any) => e.vote_count)).toEqual([1, 1]);
+  });
+});
+
 describe("POST /polls (v2)", () => {
   const create = async (body: unknown) => {
     await exec("DELETE FROM rate_limits");
@@ -119,7 +185,15 @@ describe("POST /polls (v2)", () => {
     expect(res.body).toMatchObject({ target_type: "pair", subject_type: "unit", subject_id: "u1", hide_interim: true });
     for (const t of ["event", "show", "performance"]) expect((await create({ title: "t", target_type: t })).status).toBe(201);
     const plain = await create({ title: "t", target_type: "song" });
-    expect(plain.body).toMatchObject({ subject_type: null, subject_id: null, hide_interim: false });
+    expect(plain.body).toMatchObject({ subject_type: null, subject_id: null, hide_interim: false, reveal_on_vote: false });
+  });
+
+  it("reveal_on_vote のお題は hide_interim も立てる (この形を知らない読み手には伏せるお題)", async () => {
+    await insertUser(OWNER);
+    const res = await create({ title: "t", target_type: "song", hide_interim: false, reveal_on_vote: true });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ hide_interim: true, reveal_on_vote: true });
+    expect(await row("SELECT hide_interim, reveal_on_vote FROM polls WHERE id = ?", res.body.id)).toEqual({ hide_interim: 1, reveal_on_vote: 1 });
   });
 
   it("主役は両方か両方なし。種類・id・hide_interim の型を検証する", async () => {
@@ -131,6 +205,7 @@ describe("POST /polls (v2)", () => {
       { title: "t", target_type: "song", subject_type: "idol", subject_id: "" },
       { title: "t", target_type: "song", subject_type: "idol", subject_id: "x".repeat(201) },
       { title: "t", target_type: "song", hide_interim: "yes" },
+      { title: "t", target_type: "song", reveal_on_vote: 1 },
     ];
     for (const b of bad) expect((await create(b)).status, JSON.stringify(b)).toBe(400);
   });
