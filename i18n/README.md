@@ -211,6 +211,21 @@ python3 tools/i18n/translate.py status en                      # 種類ごとの
 - 生成物は `.gitattributes` の `linguist-generated` で PR の diff では畳まれる (`i18n/TRANSLATION.md` だけは畳まない)。
 - マージで生成物がぶつかったら、カタログだけ解決して `generate` し直す (生成物を手でマージしない)。
 
+## アプリの中で言語を切り替える
+
+設定のいちばん上の「言語」で、端末の設定と別の言語を選べる。起動し直さずに切り替わる。既定は「端末の設定に合わせる」。
+選択肢はビルドに入っている言語なので、`config.json` の channel を `release` に上げると行が増える。
+
+- iOS: 選んだ言語は App Group に置き (`AppLanguageChoice`)、生成アクセサが `locale: L10n.locale` で引く。ウィジェットも同じ値を読む。
+  `AppleLanguages` は書き換えない (公開 API ではない)。
+- Android 13 以上: OS の「アプリの言語」そのもの。12 以下: 自分で保存し、`LocalizedActivity` と `ImasLiveDBApplication` が
+  構成の言語だけを上書きする (`AppLanguage`)。新しい Activity を足すときは `LocalizedActivity` を継ぐ。
+- 切り替えると、コアの言語・スナップショットの名前・予約済みの通知・ウィジェットも作り直す。
+
+**文言を 1 度だけ作って覚えない。** `static let` / `by lazy` に `String(localized:)`・`L10n.….text()`・コアの文言を置くと、
+切り替えても前の言語で残る。引くたびに作るか、`PerLanguage { … }` で包む。
+日付は iOS では `formatted(_:)` ではなく `displayFormatted(_:)` で書く (`formatted` は端末の言語になる)。
+
 ## CI
 
 `.github/workflows/i18n-guard.yml` が 1) `check` 2) 生成物が commit されているか 3) 作り直して差分が出ないか を見る。
@@ -228,7 +243,7 @@ python3 tools/i18n/translate.py status en                      # 種類ごとの
 
 ## 手で確かめる
 
-ko は Debug ビルドにだけ入る。端末の言語は変えずに、アプリだけ ko で起動する。
+設定の「言語」で切り替える。起動の引数で変えるときは次のとおり (端末の言語は変わらない)。
 
 ```sh
 # iOS シミュレータ
