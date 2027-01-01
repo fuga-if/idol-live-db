@@ -74,7 +74,7 @@ final class LanguageSwitchUITests: XCTestCase {
             }
             Thread.sleep(forTimeInterval: 2)
         }
-        XCTAssertTrue(isOnScreen(settings), "横メニューが開かない: \(visible())")
+        XCTAssertTrue(isOnScreen(settings), "横メニューが開かない: \(visible()) / \(menus.allElementsBoundByIndex.map { "\($0.label) \($0.frame) \($0.isHittable)" })")
         settings.tap()
         let row = app.buttons["language.row"]
         let bar = app.navigationBars.matching(NSPredicate(format: "identifier IN %@", ["設定", "설정"])).firstMatch
