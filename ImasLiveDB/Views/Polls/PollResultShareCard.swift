@@ -14,6 +14,23 @@ struct PollResultShareItem {
     var partners: [PollResultShareItem] = []
     /// ライブ・公演の半券の日付 (「11」「07」→ 月・日)。ライブ・公演でなければ nil。
     var stubDate: (month: String, day: String)? = nil
+    /// ペアの 1 人のブランド (ブランド別でどちらを先に出すかに使う)。
+    var brandId: String? = nil
+
+    /// ペアの 2 人から作る。
+    static func pair(_ a: PollResultShareItem, _ b: PollResultShareItem) -> PollResultShareItem {
+        var item = PollResultShareItem(name: "\(a.name) × \(b.name)", seed: a.seed)
+        item.partners = [a, b]
+        return item
+    }
+
+    /// ブランド別の画像に載せるときの形。ペアはそのブランドの子を先にする (規則はコア)。
+    func led(by brandId: String?) -> PollResultShareItem {
+        guard let brandId, partners.count == 2,
+              pollPairFlipsForBrand(firstBrandId: partners[0].brandId ?? "", secondBrandId: partners[1].brandId ?? "",
+                                    brandId: brandId) else { return self }
+        return .pair(partners[1], partners[0])
+    }
 }
 
 /// お題のシェア。全体とブランド別の結果画像を並べ、✓ を付けた画像と本文をまとめて OS の共有シートに渡す。
@@ -208,7 +225,7 @@ struct PollShareImageCard: View {
         } else if let digest = image.digest {
             PollBrandDigestShareCard(card: image.card, brands: digest, items: items, size: size)
         } else {
-            PollResultShareCard(card: image.card, items: items, size: size)
+            PollResultShareCard(card: image.card, items: items.mapValues { $0.led(by: image.brandId) }, size: size)
         }
     }
 }
@@ -291,21 +308,26 @@ struct PollBrandTopsShareCard: View {
     private func nameLines(_ row: [PollBrandTop], width: CGFloat, metrics: Metrics) -> Int {
         let font = UIFont.systemFont(ofSize: metrics.nameSize * 0.9, weight: .bold)
         let needsTwo = row.contains { top in
-            top.entityIds.count > 1 || (name(top.entityIds.first) as NSString).size(withAttributes: [.font: font]).width > width
+            top.entityIds.count > 1 || ((item(top.entityIds.first, top)?.name ?? "") as NSString).size(withAttributes: [.font: font]).width > width
         }
         return needsTwo ? 2 : 1
     }
 
-    private func name(_ id: String?) -> String { id.flatMap { items[$0]?.name } ?? "" }
+    private func item(_ id: String?, _ top: PollBrandTop) -> PollResultShareItem? { id.flatMap { items[$0]?.led(by: top.brandId) } }
 
     /// 名前の行。同票の 2 つは 1 行ずつ、3 つ以上は 1 つ目と残りの数。
-    private func nameTexts(_ top: PollBrandTop) -> [String] {
-        guard top.entityIds.count > 1 else { return [name(top.entityIds.first)] }
-        return [name(top.entityIds[0]), top.moreLabel ?? name(top.entityIds[1])]
+    /// ペアの名前が 1 行に収まらない段は「×」で折る (名前の途中で折れないように)。
+    private func nameTexts(_ top: PollBrandTop, lines: Int) -> [String] {
+        let found = top.entityIds.map { item($0, top) }
+        guard found.count > 1 else {
+            if lines > 1, let pair = found.first??.partners, pair.count == 2 { return ["\(pair[0].name) ×", pair[1].name] }
+            return [found.first??.name ?? ""]
+        }
+        return [found[0]?.name ?? "", top.moreLabel ?? found[1]?.name ?? ""]
     }
 
     private func visual(_ top: PollBrandTop) -> PollResultShareItem? {
-        let found = top.entityIds.map { items[$0] ?? PollResultShareItem(name: "", seed: nil) }
+        let found = top.entityIds.map { item($0, top) ?? PollResultShareItem(name: "", seed: nil) }
         guard found.count == 2 else { return found.first }
         var pair = PollResultShareItem(name: "", seed: nil)
         pair.partners = found
@@ -313,7 +335,7 @@ struct PollBrandTopsShareCard: View {
     }
 
     private func slot(_ top: PollBrandTop, width: CGFloat, side: CGFloat, lines: Int, metrics: Metrics) -> some View {
-        let names = nameTexts(top)
+        let names = nameTexts(top, lines: lines)
         return VStack(spacing: 0) {
             HStack(spacing: 5) {
                 Rectangle()
@@ -399,7 +421,7 @@ struct PollBrandDigestShareCard: View {
                         .font(.system(size: roomy ? 20 : 15, weight: .heavy).width(.compressed).monospacedDigit())
                         .foregroundStyle(row.rank == 1 ? .white : .white.opacity(0.5))
                         .frame(width: roomy ? 18 : 14, alignment: .trailing)
-                    Text(items[row.entityId]?.name ?? "")
+                    Text(items[row.entityId]?.led(by: brand.brandId).name ?? "")
                         .font(.system(size: roomy ? 15 : 12, weight: row.rank == 1 ? .bold : .semibold))
                         .foregroundStyle(.white.opacity(row.rank == 1 ? 1 : 0.85))
                         .lineLimit(1)
@@ -473,9 +495,7 @@ enum PollShareItems {
                     image: wantsImage ? await localImage(unit.id, kind: .unit) : nil)
             case let .pair(a, b):
                 // ペアは 2 人を重ねる (表彰台の顔)。
-                var item = PollResultShareItem(name: c.title, seed: a.color, image: nil)
-                item.partners = [await idolItem(a, wantsImage: wantsImage), await idolItem(b, wantsImage: wantsImage)]
-                out[id] = item
+                out[id] = .pair(await idolItem(a, wantsImage: wantsImage), await idolItem(b, wantsImage: wantsImage))
             case let .event(_, date):
                 var item = PollResultShareItem(name: c.title, seed: c.seed, image: nil)
                 item.stubDate = date.flatMap(stub)
@@ -492,7 +512,7 @@ enum PollShareItems {
     private static func idolItem(_ idol: Idol, wantsImage: Bool) async -> PollResultShareItem {
         PollResultShareItem(name: idol.name, seed: idol.color,
                             image: wantsImage ? await localImage(idol.id, kind: .idol) : nil,
-                            monogram: idol.shortName)
+                            monogram: idol.shortName, brandId: idol.brandId)
     }
 
     /// `yyyy-MM-dd` の月と日 (半券の日付)。

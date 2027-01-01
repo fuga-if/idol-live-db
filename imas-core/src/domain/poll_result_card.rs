@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 use chrono::{DateTime, Datelike, FixedOffset};
 
 use crate::domain::display_language::{tr, trf};
-use crate::domain::poll_v2::{brand_overlap_note, counted_brands};
+use crate::domain::poll_v2::{brand_groups_are_same, brand_overlap_note, counted_brands};
 use crate::domain::share_text::{poll_scope, PollScope};
 
 /// 表彰台に上げる数 (1〜3 位の 3 つ)。
@@ -314,7 +314,7 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         brand_tops: None,
         selected_by_default: true,
     }];
-    if groups.len() < 2 {
+    if groups.len() < 2 || brand_groups_are_same(groups.values()) {
         return PollShareSet { images };
     }
 
@@ -796,6 +796,13 @@ mod tests {
         assert_eq!(set.images[4].card.subtitle, "ミリオンが入る2組に14票 ・ 2026.10.06 締切");
         let tops = set.images[1].brand_tops.as_ref().unwrap().concat();
         assert_eq!(tops.iter().map(|t| t.entity_ids[0].as_str()).collect::<Vec<_>>(), vec!["a", "a", "c"]);
+    }
+
+    /// 全部のペアが同じ 2 ブランドをまたぐお題は、ブランド別が全体と同じになるので全体だけ。
+    #[test]
+    fn share_set_skips_brands_when_every_brand_is_the_same() {
+        let set = poll_share_set(&share_input(&[("a", 9, "ml|cg"), ("b", 7, "cg|ml")]));
+        assert_eq!(set.images.len(), 1);
     }
 
     #[test]

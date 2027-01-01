@@ -34,6 +34,7 @@ import uniffi.imas_core.PollShareCommentPick
 import uniffi.imas_core.PollCardComment
 import uniffi.imas_core.pollShareButtonLabel
 import uniffi.imas_core.pollShareNote
+import uniffi.imas_core.pollPairFlipsForBrand
 import uniffi.imas_core.pollShareSet
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -51,6 +52,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -118,8 +120,24 @@ data class PollResultShareItem(
     /** ペアの 2 人 (重ねて描く)。ペアでなければ空。 */
     val partners: List<PollResultShareItem> = emptyList(),
     /** ライブ・公演の半券の日付 (月・日)。ライブ・公演でなければ null。 */
-    val stubDate: Pair<String, String>? = null
-)
+    val stubDate: Pair<String, String>? = null,
+    /** ペアの 1 人のブランド (ブランド別でどちらを先に出すかに使う)。 */
+    val brandId: String? = null
+) {
+    /** ブランド別の画像に載せるときの形。ペアはそのブランドの子を先にする (規則はコア)。 */
+    fun ledBy(brandId: String?): PollResultShareItem {
+        if (brandId == null || partners.size != 2 ||
+            !pollPairFlipsForBrand(partners[0].brandId.orEmpty(), partners[1].brandId.orEmpty(), brandId)
+        ) return this
+        return pair(partners[1], partners[0])
+    }
+
+    companion object {
+        /** ペアの 2 人から作る。 */
+        fun pair(a: PollResultShareItem, b: PollResultShareItem) =
+            PollResultShareItem("${a.name} × ${b.name}", a.seed, partners = listOf(a, b))
+    }
+}
 
 /**
  * お題のシェア。全体とブランド別の結果画像を並べ、✓ を付けた画像と本文をまとめて OS の共有シートに渡す。
@@ -166,7 +184,7 @@ fun PollShareSheet(
         val input = PollShareSetInput(
             card = card,
             entryBrands = detail.entries.mapNotNull { e ->
-                candidates[e.entityId]?.brandId?.let { PollEntryBrand(e.entityId, it) }
+                candidates[e.entityId]?.let { PollEntryBrand(e.entityId, it.countedBrandIds) }
             },
             brandOrder = brands.sortedBy { it.sortOrder }.map { it.id },
             brandNames = brands.map { BrandShortName(it.id, it.shortName) },
@@ -325,7 +343,7 @@ internal suspend fun resolvePollShareItems(
         store.primaryImageFile(id, kind)?.let { ProducerCardFiles.decodeBounded(it, maxPixels = 600) }?.asImageBitmap()
     }
     suspend fun idolItem(idol: Idol, withImage: Boolean) =
-        PollResultShareItem(idol.name, idol.color, if (withImage) localImage(idol.id, GalleryKind.IDOL) else null, idol.shortName)
+        PollResultShareItem(idol.name, idol.color, if (withImage) localImage(idol.id, GalleryKind.IDOL) else null, idol.shortName, brandId = idol.brandId)
     val resolved = mutableMapOf<String, PollResultShareItem>()
     for (id in ids) {
         val c = candidates[id] ?: continue
@@ -342,10 +360,7 @@ internal suspend fun resolvePollShareItems(
                 c.title, BrandColors.hex(face.song.brandId), if (withImage) ShareCardArtwork.load(context, face.song.artworkUrl) else null
             )
             // ペアは 2 人を重ねる (表彰台の顔)。
-            is PollFace.PairFace -> PollResultShareItem(
-                c.title, face.a.color, null,
-                partners = listOf(idolItem(face.a, withImage), idolItem(face.b, withImage))
-            )
+            is PollFace.PairFace -> PollResultShareItem.pair(idolItem(face.a, withImage), idolItem(face.b, withImage))
             is PollFace.EventFace -> PollResultShareItem(c.title, BrandColors.hex(c.brandId), null, stubDate = face.date?.let(::stubParts))
             is PollFace.ShowFace -> PollResultShareItem(c.title, BrandColors.hex(c.brandId), null, stubDate = stubParts(face.show.date))
         }
@@ -370,7 +385,7 @@ private fun PollShareImageCard(image: PollShareImage, items: Map<String, PollRes
     val tops = image.brandTops
     if (tops != null) PollBrandTopsShareCard(image.card, tops, items, size)
     else if (digest != null) PollBrandDigestShareCard(image.card, digest, items, size)
-    else PollResultShareCard(image.card, items, size)
+    else PollResultShareCard(image.card, items.mapValues { it.value.ledBy(image.brandId) }, size)
 }
 
 /** ブランド別 1 位の字の大きさ。1 段に並ぶ数 (いちばん多い段) で決める。iOS と同じ値。 */
@@ -439,7 +454,7 @@ private fun PollBrandTopsShareCard(
             val lines = rows.map { row ->
                 val needsTwo = row.any { top ->
                     top.entityIds.size > 1 || measurer.measure(
-                        items[top.entityIds.firstOrNull()]?.name.orEmpty(),
+                        items[top.entityIds.firstOrNull()]?.ledBy(top.brandId)?.name.orEmpty(),
                         style = TextStyle(fontSize = (metrics.nameSize * 0.9f).sp, fontWeight = FontWeight.Bold),
                         maxLines = 1, softWrap = false, density = density
                     ).size.width > with(density) { slotWidth.toPx() }
@@ -470,11 +485,17 @@ private fun BrandTopSlot(
     metrics: BrandTopMetrics
 ) {
     val empty = PollResultShareItem("", null)
-    val found = top.entityIds.map { items[it] ?: empty }
+    val found = top.entityIds.map { items[it]?.ledBy(top.brandId) ?: empty }
     // 同票の 2 つはペアと同じ重ね方で描く。
     val visual = if (found.size == 2) empty.copy(partners = found) else found.firstOrNull()
     // 名前の行。同票の 2 つは 1 行ずつ、3 つ以上は 1 つ目と残りの数。
-    val names = if (found.size > 1) listOf(found[0].name, top.moreLabel ?: found[1].name) else listOf(found.firstOrNull()?.name.orEmpty())
+    // ペアの名前が 1 行に収まらない段は「×」で折る (名前の途中で折れないように)。
+    val pair = found.singleOrNull()?.partners.orEmpty()
+    val names = when {
+        found.size > 1 -> listOf(found[0].name, top.moreLabel ?: found[1].name)
+        lines > 1 && pair.size == 2 -> listOf("${pair[0].name} ×", pair[1].name)
+        else -> listOf(found.firstOrNull()?.name.orEmpty())
+    }
     Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(
             Modifier.height(metrics.labelHeight),
@@ -486,7 +507,9 @@ private fun BrandTopSlot(
             )
             ImasFitText(
                 top.label, style = TextStyle(fontSize = metrics.labelSize.sp, fontWeight = FontWeight.ExtraBold),
-                color = Color.White, maxLines = 1, minScale = 0.7f
+                color = Color.White, maxLines = 1, minScale = 0.7f,
+                // 行の高さが枠より少し高い書体でも、縮めるのは幅に入らないときだけ。
+                modifier = Modifier.wrapContentHeight(unbounded = true)
             )
         }
         Box(Modifier.padding(vertical = 8.dp)) { PollShareVisual(visual, side) }
@@ -502,7 +525,9 @@ private fun BrandTopSlot(
                         fontWeight = FontWeight.Bold
                     ),
                     color = Color.White, maxLines = if (names.size > 1) 1 else lines, minScale = 0.75f,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    // 2 行に分けた名前は 1 行ずつ同じ高さを取る (1 行目が高さを使い、2 行目だけ縮むのを防ぐ)。
+                    modifier = if (names.size > 1) Modifier.height(metrics.namesHeight(1)).wrapContentHeight(unbounded = true) else Modifier
                 )
             }
         }
@@ -573,7 +598,7 @@ private fun DigestBlock(brand: PollDigestBrand, items: Map<String, PollResultSha
                     modifier = Modifier.width(if (roomy) 18.dp else 14.dp)
                 )
                 Text(
-                    items[row.entityId]?.name.orEmpty(), fontSize = if (roomy) 15.sp else 12.sp,
+                    items[row.entityId]?.ledBy(brand.brandId)?.name.orEmpty(), fontSize = if (roomy) 15.sp else 12.sp,
                     fontWeight = if (first) FontWeight.Bold else FontWeight.SemiBold,
                     color = Color.White.copy(alpha = if (first) 1f else 0.85f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
@@ -722,9 +747,10 @@ internal fun PollShareVisual(item: PollResultShareItem?, side: Dp) {
                 Modifier.size(side).clip(CircleShape).background(palette.accentDeep).border(side * 0.03f, palette.accent, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    monogram, fontSize = (side.value * (if (monogram.length >= 3) 0.24f else 0.32f)).sp,
-                    fontWeight = FontWeight.Black, color = palette.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                ImasFitText(
+                    monogram,
+                    style = TextStyle(fontSize = (side.value * (if (monogram.length >= 3) 0.24f else 0.32f)).sp, fontWeight = FontWeight.Black),
+                    color = palette.accent, maxLines = 1, minScale = 0.5f,
                     modifier = Modifier.padding(side * 0.12f)
                 )
             }

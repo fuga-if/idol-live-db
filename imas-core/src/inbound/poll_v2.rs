@@ -162,6 +162,12 @@ pub fn poll_brand_breakdown(entries: Vec<PollBrandEntryInput>, brand_order: Vec<
     poll_v2::poll_brand_breakdown(&entries, &brand_order)
 }
 
+/// ブランド別に見せるとき、ペアの 2 人を入れ替えるか (そのブランドの子を先に出す)。
+#[uniffi::export]
+pub fn poll_pair_flips_for_brand(first_brand_id: String, second_brand_id: String, brand_id: String) -> bool {
+    poll_v2::poll_pair_flips_for_brand(&first_brand_id, &second_brand_id, &brand_id)
+}
+
 /// ブランド別タブの頭の断り書き (またぐペアがあるときだけ)。
 #[uniffi::export]
 pub fn poll_brand_overlap_note(entries: Vec<PollBrandEntryInput>) -> Option<String> {

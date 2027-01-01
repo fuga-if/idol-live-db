@@ -635,7 +635,7 @@ struct PollDetailView: View {
         ForEach(brandSections, id: \.brandId) { section in
             Section {
                 ForEach(section.rows, id: \.entityId) { row in
-                    resultRow(row)
+                    resultRow(row, brandId: section.brandId)
                 }
             } header: {
                 ImasSectionHeader(brandsById[section.brandId]?.shortName ?? section.brandId, style: .small).textCase(nil)
@@ -644,8 +644,8 @@ struct PollDetailView: View {
     }
 
     /// 区分・ブランド別の 1 行 (投票はしない。全体と順位が違えば「全体では N 位」)。
-    private func resultRow(_ row: PollSegmentRow) -> some View {
-        let candidate = candidates[row.entityId]
+    private func resultRow(_ row: PollSegmentRow, brandId: String? = nil) -> some View {
+        let candidate = candidates[row.entityId]?.led(by: brandId)
         let song: Song? = {
             switch candidate?.face {
             case let .song(s), let .performance(s, _): return s

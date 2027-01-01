@@ -648,6 +648,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_poll_segment_view,
     uniffi_imas_core_checksum_func_poll_brand_breakdown,
     uniffi_imas_core_checksum_func_poll_brand_overlap_note,
+    uniffi_imas_core_checksum_func_poll_pair_flips_for_brand,
     uniffi_imas_core_checksum_func_unit_emblem_style,
     uniffi_imas_core_checksum_func_unit_gather_layout,
     uniffi_imas_core_checksum_func_unit_stripe_colors,

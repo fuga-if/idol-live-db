@@ -103,4 +103,57 @@ class PollV2Test {
         assertNull(sharedUnitName(listOf(unit("u1", "A")), listOf(unit("u3", "C"))))
         assertEquals("2026.03.01 初星音楽祭 DAY2 · M18", performanceSubtitle("2026-03-01", "初星音楽祭", "DAY2", 18))
     }
+
+    private fun idol(id: String, brandId: String) = com.fugaif.imaslivedb.data.model.Idol(
+        id = id,
+        brandId = brandId,
+        name = id,
+        nameKana = null,
+        nameRomaji = null,
+        color = "#$id",
+        sortOrder = 0,
+        birthday = null,
+        bloodType = null,
+        height = null,
+        weight = null,
+        birthPlace = null,
+        age = null,
+        bust = null,
+        waist = null,
+        hip = null,
+        constellation = null,
+        hobbies = null,
+        talents = null,
+        description = null,
+        gender = null,
+        handedness = null,
+        familyName = null,
+        givenName = null,
+        nickname = null,
+        debutDate = null,
+        attribute = null,
+        isExternal = false,
+        aliases = null,
+        voiceActors = null
+    )
+
+    /** ブランドをまたぐペアは 2 人のブランドを渡し、ブランド別ではそのブランドの子が先に出る。 */
+    @Test
+    fun pairPassesBothBrandsAndLeadsWithTheBrandMember() {
+        val pair = PollCandidate.pair("a|b", idol("a", "gakuen"), idol("b", "sc"), subtitle = null)
+        assertNull(pair.brandId)
+        assertEquals(listOf("gakuen", "sc"), pair.countedBrandIds)
+        assertEquals("a × b", pair.ledBy("gakuen").title)
+        assertEquals("b × a", pair.ledBy("sc").title)
+        assertEquals("a|b", pair.ledBy("sc").id)
+        assertEquals("a × b", pair.ledBy(null).title)
+
+        val item = PollResultShareItem.pair(
+            PollResultShareItem("a", "#a", brandId = "gakuen"), PollResultShareItem("b", "#b", brandId = "sc")
+        )
+        assertEquals("a × b", item.ledBy("gakuen").name)
+        assertEquals("b × a", item.ledBy("sc").name)
+        assertEquals("#b", item.ledBy("sc").seed)
+        assertEquals(listOf("b", "a"), item.ledBy("sc").partners.map { it.name })
+    }
 }

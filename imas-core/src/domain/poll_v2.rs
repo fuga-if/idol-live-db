@@ -707,6 +707,19 @@ pub(crate) fn counted_brands(brand_ids: &[String]) -> Vec<&str> {
     out
 }
 
+/// ブランド別に見せるとき、ペアの 2 人を入れ替えるか。そのブランドの子を先に出す
+/// (またぐペアは両方のブランドに出るので、どちらの子で入ったのかが分かるように)。
+pub fn poll_pair_flips_for_brand(first_brand_id: &str, second_brand_id: &str, brand_id: &str) -> bool {
+    !brand_id.is_empty() && first_brand_id != brand_id && second_brand_id == brand_id
+}
+
+/// どのブランドも同じ並びか (全部のペアが同じ 2 ブランドをまたぐお題)。分けても全体と同じなので、ブランド別を出さない。
+pub(crate) fn brand_groups_are_same<T: PartialEq>(mut groups: impl Iterator<Item = T>) -> bool {
+    let Some(first) = groups.next() else { return false };
+    let mut rest = groups.peekable();
+    rest.peek().is_some() && rest.all(|g| g == first)
+}
+
 /// ブランド別に同じ候補が 2 度出るときの断り書き。
 pub(crate) fn brand_overlap_note() -> String {
     tr("ブランドをまたぐペアは両方に入ります").to_string()
@@ -725,6 +738,7 @@ pub struct PollBrandSection {
 
 /// 候補をブランドごとに分けて並べる (ブランドの並びは `brand_order`、そこに無いブランドは後ろ)。
 /// 票の無い候補・ブランドの分からない候補は除く。各ブランドは 1 位から 10 件まで。
+/// どのブランドも同じ並びになるときは分けない (空)。
 pub fn poll_brand_breakdown(entries: &[PollBrandEntryInput], brand_order: &[String]) -> Vec<PollBrandSection> {
     let order: HashMap<&str, usize> = brand_order.iter().enumerate().map(|(i, b)| (b.as_str(), i)).collect();
     let overall_votes: Vec<u32> = entries.iter().map(|e| e.vote_count).collect();
@@ -738,6 +752,9 @@ pub fn poll_brand_breakdown(entries: &[PollBrandEntryInput], brand_order: &[Stri
             let pos = order.get(brand).copied().unwrap_or(usize::MAX);
             groups.entry((pos, brand.to_string())).or_default().push((e, overall));
         }
+    }
+    if brand_groups_are_same(groups.values()) {
+        return vec![];
     }
     groups
         .into_iter()
@@ -1203,6 +1220,19 @@ mod tests {
         assert_eq!(poll_brand_overlap_note(&entries).as_deref(), Some("ブランドをまたぐペアは両方に入ります"));
         assert_eq!(poll_brand_overlap_note(&entries[1..]), None);
         assert_eq!(poll_brand_overlap_note(&[e("x", 0, &["gakuen", "sc"])]), None);
+        // 全部が同じ 2 ブランドをまたぐなら、分けても同じ並びなので出さない。
+        assert!(poll_brand_breakdown(&[e("x", 9, &["gakuen", "sc"]), e("y", 7, &["sc", "gakuen"])], &[]).is_empty());
+        // ブランドが 1 つだけのときは今までどおり 1 区画。
+        assert_eq!(poll_brand_breakdown(&[e("y", 7, &["sc", "sc"])], &[]).len(), 1);
+    }
+
+    #[test]
+    fn pair_puts_the_member_of_the_brand_first() {
+        assert!(poll_pair_flips_for_brand("gakuen", "sc", "sc"));
+        assert!(!poll_pair_flips_for_brand("gakuen", "sc", "gakuen"));
+        assert!(!poll_pair_flips_for_brand("sc", "sc", "sc"));
+        assert!(!poll_pair_flips_for_brand("gakuen", "sc", "ml"));
+        assert!(!poll_pair_flips_for_brand("gakuen", "", ""));
     }
 
     #[test]

@@ -28,6 +28,19 @@ struct PollCandidate: Identifiable {
     let face: Face
     var destination: DetailDestination?
 
+    /// ブランド別に見せるときの候補。ペアはそのブランドの子を先にする (規則はコア)。
+    func led(by brandId: String?) -> PollCandidate {
+        guard let brandId, case let .pair(a, b) = face,
+              pollPairFlipsForBrand(firstBrandId: a.brandId, secondBrandId: b.brandId, brandId: brandId) else { return self }
+        return .pair(id: id, b, a, subtitle: subtitle)
+    }
+
+    static func pair(id: String, _ a: Idol, _ b: Idol, subtitle: String?) -> PollCandidate {
+        PollCandidate(id: id, title: "\(a.name) × \(b.name)", subtitle: subtitle,
+                      brandId: a.brandId == b.brandId ? a.brandId : nil,
+                      face: .pair(a, b), destination: .idol(a))
+    }
+
     /// 色の手がかり (アイドルはメンバーカラー、ほかはブランド色)。
     var seed: String? {
         switch face {
@@ -76,9 +89,7 @@ enum PollCandidateResolver {
                 // 2 人が同じユニットにいればユニット名を副題に (いくつもあれば先頭)。
                 let bUnits = Set((unitsByIdol[b.id] ?? []).map(\.id))
                 let shared = (unitsByIdol[a.id] ?? []).first { bUnits.contains($0.id) }
-                out[key] = PollCandidate(id: key, title: "\(a.name) × \(b.name)", subtitle: shared?.displayName,
-                                         brandId: a.brandId == b.brandId ? a.brandId : nil,
-                                         face: .pair(a, b), destination: .idol(a))
+                out[key] = .pair(id: key, a, b, subtitle: shared?.displayName)
             }
         case .event:
             for row in (try? await c.eventReading.eventsByIds(unique)) ?? [] {
