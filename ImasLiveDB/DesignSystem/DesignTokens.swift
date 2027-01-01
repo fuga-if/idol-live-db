@@ -25,7 +25,7 @@ enum DS {
     static let sep       = solid(light: 0xE4DBCB, dark: 0x2F2A3A)
     static let ink       = solid(light: 0x1B1822, dark: 0xF6F1E7)
     static let ink2      = solid(light: 0x6B6478, dark: 0xA7A1B5)
-    static let ink3      = solid(light: 0xA49B8C, dark: 0x7E7890)
+    static let ink3      = solid(light: 0x756D60, dark: 0x8E889F)
 
     // MARK: - 紙面 (docs/DESIGN_SYSTEM.md §4)
     /// 一覧・詳細・ハブの地。`bg` と同じ (地は 1 種類)。

@@ -41,7 +41,7 @@ settings:
     # スライスを作らないので (imas-core/build.sh)、Release をシミュレータで作るとき
     # (ONLY_ACTIVE_ARCH=NO) に x86_64 を探してリンクで落ちないようにする。
     EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
-    MARKETING_VERSION: "2.14.0"
+    MARKETING_VERSION: "2.15.0"
     CURRENT_PROJECT_VERSION: "80"
 
 settingGroups:

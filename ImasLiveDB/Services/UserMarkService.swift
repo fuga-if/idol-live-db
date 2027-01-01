@@ -64,6 +64,9 @@ final class UserMarkService {
             &+ collectedVersion &+ setlistItemVersion
     }
 
+    /// ライブの一覧の行 (見た印・参加予定・申込済み) が変わったときだけ増える番号。
+    var liveListToken: Int { showVersion &+ ticketSaleVersion }
+
     /// bool 系マーク (collected/favorite/myPick/attended) のインメモリ集合。
     /// キーは "entity|kind|id"。一覧の各行トグルが body 評価のたびに同期 SQLite を引いて
     /// メインスレッドをブロックしていたのを、O(1) のメモリ参照に置き換えるためのキャッシュ。
@@ -345,6 +348,20 @@ final class UserMarkService {
         refreshRow(.ticketSale, .application, saleId)
         bump(.ticketSale)
         scheduleBackup()
+    }
+
+    /// ライブの一覧に渡す印 (参加・視聴済みの公演と、受付への申込)。
+    func liveMarks() -> LiveMarks {
+        LiveMarks(
+            attended: allMarked(kind: .attended, entity: .show).map {
+                LiveAttendanceMark(showId: $0, text: attendanceText(entity: .show, id: $0))
+            },
+            watched: allMarked(kind: .watched, entity: .show),
+            applications: allMarked(kind: .application, entity: .ticketSale).compactMap { id in
+                ticketApplication(saleId: id).map {
+                    LiveApplicationMark(saleId: id, raw: ticketApplicationRaw(application: $0))
+                }
+            })
     }
 
     // MARK: - 折ったサイリウムの本数 (セトリ 1 行)

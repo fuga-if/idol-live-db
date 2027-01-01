@@ -59,9 +59,8 @@ struct FilteredShowsView: View {
     // List の行にしか効かず、ScrollView + LazyVStack に付けても無言で消える
     // (習熟度画面のスワイプが同じ理由で一度死んでいる)。
     //
-    // 行を半券 (`ImasShowRow`) にしてからは、行どうしがカードへ入れ子にならず
-    // それぞれ自分の形を持つので、グループの先頭/末尾で角丸を描き分ける計算は要らない
-    // (イベント一覧 `EventListView` で突き当たった実機スクロールの不具合もこれで避けられる)。
+    // 行は 1 本の並びのまま、先頭と末尾だけ角を丸めて 1 つの面に見せる (`imasStubListRow`)。
+    // 面の中に `ForEach` を入れ子にしない (イベント一覧 `EventListView` で突き当たった実機スクロールの不具合)。
     private var content: some View {
         List {
             ForEach(groupedByYear, id: \.year) { group in
@@ -71,12 +70,10 @@ struct FilteredShowsView: View {
                     .listRowBackground(DS.bg)
                     .listRowSeparator(.hidden)
 
-                ForEach(group.shows) { show in
+                ForEach(Array(group.shows.enumerated()), id: \.element.id) { index, show in
                     Button { navigate(.show(show)) } label: { showRow(show) }
                         .buttonStyle(.plain)
-                        .listRowInsets(EdgeInsets(top: 4, leading: DS.Space.screen, bottom: 4, trailing: DS.Space.screen))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                        .imasStubListRow(index: index, count: group.shows.count)
                         .attendanceSwipe(show: show, event: events[show.eventId])
                 }
             }
@@ -102,7 +99,7 @@ struct FilteredShowsView: View {
         )
     }
 
-    /// 「DAY2 · メインアリーナ」。 年は見出し、月日は半券の日付欄にあるので、ここは公演名と会場だけ。
+    /// 「DAY2 · メインアリーナ」。 年は見出し、月日は行の日付欄にあるので、ここは公演名と会場だけ。
     private func subtitle(_ show: Show) -> String? {
         var parts: [String] = []
         if !show.name.isEmpty { parts.append(show.name) }

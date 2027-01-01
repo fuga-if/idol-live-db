@@ -156,6 +156,7 @@ struct CardCaseView: View {
             title: show?.label ?? String(localized: L10n.ProducerCard.caseNoShow),
             subtitle: [show?.venue, count].compactMap { $0 }.joined(separator: " · ")
         )
+        .imasStubListRow(index: 0, count: 1)
         .padding(.top, DS.Space.gapLoose)
         .accessibilityAddTraits(.isHeader)
     }

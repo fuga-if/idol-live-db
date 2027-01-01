@@ -5275,6 +5275,30 @@
         }
       }
     },
+    "design.queue_remove.a11y" : {
+      "comment" : "再生画面の「次の曲」の行の、外すボタン (i18n/catalog/design.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from queue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並びから外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기열에서 빼기"
+          }
+        }
+      }
+    },
     "design.quiz_setup.candidates" : {
       "comment" : "クイズの設定で、条件に合う曲の数の見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",
@@ -5391,6 +5415,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모두 보기"
+          }
+        }
+      }
+    },
+    "design.seen_shows.a11y" : {
+      "comment" : "会場の履歴の行の読み上げ (i18n/catalog/design.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows seen: %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見た公演 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본 공연 %1$@"
           }
         }
       }
@@ -6645,6 +6693,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 영상은 앱 안에서 재생할 수 없어요. YouTube에서 열기"
+          }
+        }
+      }
+    },
+    "design.year_strip.a11y" : {
+      "comment" : "ライブ一覧の右の年の帯の読み上げ (i18n/catalog/design.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump to year"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年へ移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연도로 이동"
           }
         }
       }

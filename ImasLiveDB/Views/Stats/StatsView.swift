@@ -261,7 +261,7 @@ struct StatsView: View {
                 NavigationLink {
                     SetlistView(show: show)
                 } label: {
-                    latestCard(show)
+                    ImasStubGroup([show], id: \.id) { latestCard($0) }
                 }
                 .buttonStyle(.plain)
             }

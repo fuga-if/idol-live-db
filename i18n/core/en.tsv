@@ -117,6 +117,8 @@ iTunes Store で買う	Buy on iTunes Store
 {already} 件はもう付いていました	Already there: {already}	
 {at} まで	Until {at}	
 {at} 締切	Deadline {at}	
+{at}から	From {at}	ライブ一覧・本日開催
+{at}まで	Until {at}	ライブ一覧・本日開催
 {at}曲目 / {total}曲	Song {at} of {total}	
 {brand} {n}人 担当	{brand} · {n} {n:idol|idols}	
 {brand}　{n}枚	{brand} · {n} {n:CD|CDs}	
@@ -134,6 +136,7 @@ iTunes Store で買う	Buy on iTunes Store
 {days} 日ぶり	First in {days}d	
 {day} {time}〜	{day} from {time}	
 {detail} · {y}年	{detail} · {y}	
+{d}日	{d}	ライブ一覧・本日開催
 {d}日({w})	{d} ({w})	
 {event} ({shows} アーカイブ)	{event} ({shows} archive)	
 {event} (アーカイブ)	{event} (archive)	
@@ -190,6 +193,7 @@ iTunes Store で買う	Buy on iTunes Store
 {name} まであと1週間！準備はOK？	1 week until {name}. Ready?	
 {name} 他{n}	{name} +{n}	
 {name}、お誕生日おめでとう！	Happy birthday, {name}!	
+{name}が出るライブ	Shows with {name}	見出し
 {name}が歌っているCD	CDs featuring {name}	
 {name}で{first}	{first} by {name}	
 {name}のP名刺.{ext}	{name} Producer card.{ext}	
@@ -232,6 +236,7 @@ iTunes Store で買う	Buy on iTunes Store
 {n}人	{n} {n:singer|singers}	曲の検索の札 (曲の項目)
 {n}人 担当	{n} {n:idol|idols}	
 {n}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。	Blog posts reported by {n} people are hidden automatically, and our team reviews them. The writer isn't told who reported them.	
+{n}人そろって出るライブ	Shows with all {n} singers	見出し。元の歌唱者が全員出る
 {n}人は違う	{n} ruled out	
 {n}人以上	{n}+ singers	曲の検索の札 (曲の項目)
 {n}人以下	Up to {n} singers	曲の検索の札 (曲の項目)
@@ -263,11 +268,18 @@ iTunes Store で買う	Buy on iTunes Store
 {show} の予習	Prep for {show}	
 {show} の復習	Recap of {show}	
 {show} はこのライブの公演ではありません	{show} isn't one of this concert's shows	
+{show}で入れ替わった曲	Songs that changed at {show}	ライブ一覧・本日開催
+{show}に参加予定なので、曲名を隠しています。	You're going to {show}, so song titles are hidden.	ライブ一覧・本日開催
+{show}のセトリ	{show} setlist	ライブ一覧・本日開催
+{show}のセトリを予想する	Predict the {show} setlist	ライブ一覧・本日開催
+{show}の開演までに	Before {show} starts	ライブ一覧・本日開催
+{show}をどこで見ましたか	Where did you see {show}?	ライブ一覧・本日開催
 {subject} {first}	{subject}: {first}	
 {subject} {min}〜{max} 回目	{subject}: #{min}–{max}	
 {subject} {ordinal} 回目	{subject}: #{ordinal}	
 {time} 締切	Ends {time}	
 {titles} ほか	{titles} and more	
+{t} 開演	Starts at {t}	ライブ一覧・本日開催
 {unplaced} 件は場所が決まらず入れていません	{unplaced} left out because their place was unclear	
 {v} · まだ投票していません	{v} · You haven't voted yet	
 {v} 人	{v} {v:voter|voters}	
@@ -314,6 +326,7 @@ iTunes Store で買う	Buy on iTunes Store
 〜{to}	Until {to}	
 あ→ん	Kana order	
 あそぶ	Play	
+あと	In	ライブ一覧・本日開催
 あと {d} 日	{d} {d:day|days} left	
 あと {n} 字	{n} more {n:character|characters} needed	
 あと {n} 日	{n} {n:day|days} left	
@@ -422,6 +435,7 @@ iTunes Store で買う	Buy on iTunes Store
 ときどき	Sometimes	
 どぅいどぅいどぅ〜	Dui dui du~	
 どこが問題か選んでください	Pick what the problem is	
+どこで見ましたか	Where did you see it?	ライブ一覧・本日開催
 どの投票先について書くか	Which pick to write about	
 どの部分か、なにが問題かなど	Which part it is, what the problem is, and so on	
 どれにも当てはまらないお題	Polls that don't fit anywhere else	
@@ -492,6 +506,7 @@ iTunes Store で買う	Buy on iTunes Store
 アプリを作る画面にならず Dashboard が出たときは、「Create app」を押します。スマホでは画面が狭いとこのボタンが出ません。{hint}	If you see the Dashboard instead of the app creation page, tap “Create app”. On a phone, this button doesn't appear when the screen is too narrow. {hint}	
 アプリを作る画面を開く	Open the app creation page	
 アンコール	Encore	
+アーカイブ	Archive	ライブ一覧・本日開催
 アーカイブ {from}〜{to}	Archive {from}–{to}	
 イエロー	Yellow	
 イベント	Events	
@@ -583,6 +598,7 @@ iTunes Store で買う	Buy on iTunes Store
 セトリはまだありません	No setlist yet	
 セトリをメモ	Setlist notes	
 セトリをメモする	Take setlist notes	
+セトリを予想する	Predict the setlist	ライブ一覧・本日開催
 セトリ予想	Setlist prediction	
 セトリ予想に 1 票入れる	Cast 1 vote in the setlist prediction	
 セトリ予想の票を取り消す	Undo vote in the setlist prediction	
@@ -605,6 +621,7 @@ iTunes Store で買う	Buy on iTunes Store
 チェキ	Instant photo	
 チケット	Ticket	
 チケット · {when}	Tickets · {when}	
+チケットと配信	Tickets and streaming	ライブ一覧・本日開催
 チケットの受付	Ticket applications	
 チケット代	Ticket cost	
 チケット価格	Ticket prices	
@@ -857,10 +874,12 @@ iTunes Store で買う	Buy on iTunes Store
 公演 · すべて現地	Shows · All in person	
 公演 · すべて配信	Shows · All streamed	
 公演 · 現地 {local} · 配信 {stream}	Shows · In person {local} · Streamed {stream}	
+公演が終わって登録されると、ここに出ます。	Appears here once the show is over and the setlist is added.	ライブ一覧・本日開催
 公演が読めません。選び直してください。	Couldn't read the show. Pick it again.	
 公演に合わせる	Match the show	
 公演の外で受け取った名刺	Cards received outside a show	
 公演は 8 つまで選べます。	You can pick up to 8 shows.	
+公演は{days}	Shows: {days}	ライブ一覧・本日開催
 公演キャスト	Show cast	
 公演情報	Show info	
 公開できませんでした。もう一度試してください。	Couldn't publish. Try again.	
@@ -880,6 +899,7 @@ iTunes Store で買う	Buy on iTunes Store
 出演者未発表のため精度が低い	Lower accuracy because the performers haven't been announced	
 出身	Birthplace	
 出身 / 利き手	Birthplace / Handedness	
+分	min	ライブ一覧・本日開催
 初出	First appearance	
 初参加　{title}	First show: {title}	
 初回収	First time heard live	
@@ -896,6 +916,7 @@ iTunes Store で買う	Buy on iTunes Store
 別れ	Farewell	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 刷る色 ({label})	ink color ({label})	
 前の ID のページは {days} 日のあいだ新しい ID のページへつながり、そのあいだは誰も使えません。変えたあと {days} 日は、次の変更ができません。	Your old ID's page redirects to your new ID's page for {days} days, and no one can use the old ID during that time. You can't change your ID again for {days} days after a change.	
+前の公演で歌っていない曲	Songs not sung at earlier shows	ライブ一覧・本日開催
 前の曲	Previous song	
 前は {year} 年 {month} 月	Last: {month:month} {year}	
 前回から{since}	{since}	
@@ -1094,6 +1115,7 @@ iTunes Store で買う	Buy on iTunes Store
 新曲を {n} 曲登録しました	Added {n} new {n:song|songs}	
 新着	New	
 旅	Travel	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+日	days	ライブ一覧・本日開催
 日付不明	Unknown date	
 日程未定	Dates not set	
 明るい	Bright	曲の検索の札 (雰囲気・ジャンル・季節や題材)
@@ -1106,6 +1128,7 @@ iTunes Store で買う	Buy on iTunes Store
 星空	Starry sky	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 春	Spring	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 昨日	Yesterday	
+時間	hr	ライブ一覧・本日開催
 普通表示	Standard view	
 曲	Songs	
 曲のつくり	How the song is made	
@@ -1324,6 +1347,7 @@ iTunes Store で買う	Buy on iTunes Store
 衣装替え	Outfit change	
 表示	Show	
 補足 (例: Piano ver.・サプライズ)	Note (example: Piano ver., surprise)	
+見た	Seen	ライブ一覧・本日開催
 見つからない	Not found	
 見ながら曲をメモしておくと、	If you note down songs as you watch,	
 見出しが長すぎます（60 字まで）。	The heading is too long (up to 60 characters).	
@@ -1389,6 +1413,7 @@ iTunes Store で買う	Buy on iTunes Store
 配信	Streamed	
 配信のみ (会場の舞台なし)	Stream only (no stage at a venue)	
 配信のシングル	Digital singles	
+配信チケット	Streaming ticket	ライブ一覧・本日開催
 配信・LVで見た	Watched a stream or live viewing	
 配信・LVで見る	Watching a stream or live viewing	
 配信中	Streaming	
@@ -1400,6 +1425,9 @@ iTunes Store で買う	Buy on iTunes Store
 長さ	Length	
 開く	Open	
 開幕	Opening	
+開演まで	Starts in	ライブ一覧・本日開催
+開演までに	Before the show	ライブ一覧・本日開催
+開演中	On now	ライブ一覧・本日開催
 隠されています（運営が確認します）	Hidden (our team will review it)	
 隠れた名曲・ハマったきっかけ・新規におすすめ	Hidden gems, how you got hooked, good for newcomers	
 雰囲気	Atmosphere	

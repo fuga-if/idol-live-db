@@ -554,8 +554,13 @@ struct PollDetailView: View {
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                 let composes = entry.entityId == composeTarget
                 let item = composes ? nil : inline?[entry.entityId]
-                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail)
-                    .listRowSeparator(item == nil && !composes ? .automatic : .hidden, edges: .bottom)
+                let hasComment = composes || item != nil
+                let previousId = index > 0 ? entries[index - 1].entityId : nil
+                let followsComment = previousId.map { $0 == composeTarget || inline?[$0] != nil } ?? false
+                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail,
+                             joinsAbove: index > 0 && !followsComment,
+                             joinsBelow: index < entries.count - 1 && !hasComment,
+                             hasComment: hasComment)
                 if composes {
                     PollInlineCompose(vm: comments, entityId: entry.entityId)
                 } else if let item {
@@ -576,8 +581,12 @@ struct PollDetailView: View {
         }
     }
 
+    /// 続くライブの行は 1 つの面に見せる。間にコメントが入る所では面を切る (`joinsAbove` / `joinsBelow`)。
     @ViewBuilder
-    private func candidateRow(entry: PollEntry, rank: Int, detail: PollDetail) -> some View {
+    private func candidateRow(entry: PollEntry, rank: Int, detail: PollDetail,
+                              joinsAbove: Bool, joinsBelow: Bool, hasComment: Bool) -> some View {
+        let index = joinsAbove ? 1 : 0
+        let count = index + (joinsBelow ? 2 : 1)
         let candidate = candidates[entry.entityId]
         let canVote = isSignedIn && detail.poll.isActive
         let voteDisabled = (!entry.hasUserVoted && vm.remaining <= 0) || vm.isVoting
@@ -593,15 +602,18 @@ struct PollDetailView: View {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }
+                .imasStubListRow(index: index, count: count)
             case let .show(show):
                 ImasShowRow(date: show.date, title: show.name, subtitle: candidate?.subtitle,
                             brandHex: BrandColors.hex(for: candidate?.brandId)) {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }
+                .imasStubListRow(index: index, count: count)
             default:
                 forecastRow(entry: entry, rank: rank, candidate: candidate, hidden: detail.isVotesHidden,
                             canVote: canVote, voteDisabled: voteDisabled, toggle: toggle)
+                    .listRowSeparator(hasComment ? .hidden : .automatic, edges: .bottom)
             }
         }
         .contentShape(Rectangle())
