@@ -17,7 +17,8 @@ struct PollCommentEntityInfo {
     var brand: String?
 }
 
-private let commentTexts = pollCommentTexts()
+private var commentTexts: PollCommentTexts { commentTextsByLanguage.value }
+private let commentTextsByLanguage = PerLanguage { pollCommentTexts() }
 
 // MARK: - 1 行
 
@@ -144,7 +145,8 @@ struct PollCommentsListView: View {
         self.onSignIn = onSignIn
     }
 
-    private static let sortOptions = pollCommentSortOptions()
+    private static var sortOptions: [PollCommentSortOption] { sortOptionsByLanguage.value }
+    private static let sortOptionsByLanguage = PerLanguage { pollCommentSortOptions() }
 
     var body: some View {
         let view = vm.section(limit: nil, signedIn: signedIn, votedNames: votedNames)
@@ -273,7 +275,8 @@ struct PollCommentReportSheet: View {
     @State private var reason = Self.reasons.first?.wire ?? "other"
     @State private var isSending = false
 
-    private static let reasons = pollCommentReportReasons()
+    private static var reasons: [PollCommentReportReason] { reasonsByLanguage.value }
+    private static let reasonsByLanguage = PerLanguage { pollCommentReportReasons() }
 
     var body: some View {
         NavigationStack {

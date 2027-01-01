@@ -3079,6 +3079,174 @@
         }
       }
     },
+    "mypage.language.back" : {
+      "comment" : "切り替えた直後の帯のボタン。切り替える前の言語で書く (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@로 되돌리기"
+          }
+        }
+      }
+    },
+    "mypage.language.changed" : {
+      "comment" : "切り替えた直後の帯。language は画面の言語で書いた言語名 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switched to %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@にしました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@로 바꿨어요"
+          }
+        }
+      }
+    },
+    "mypage.language.device" : {
+      "comment" : "表示言語の選択肢 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match device settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末の設定に合わせる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기 설정에 맞추기"
+          }
+        }
+      }
+    },
+    "mypage.language.device_now" : {
+      "comment" : "端末の設定に合わせたときの言語。language は画面の言語で書いた言語名 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いまは%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 %1$@"
+          }
+        }
+      }
+    },
+    "mypage.language.device_short" : {
+      "comment" : "設定の行の右に出す値 (端末の設定に合わせているとき) (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末の設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기 설정"
+          }
+        }
+      }
+    },
+    "mypage.language.note" : {
+      "comment" : "言語の選択肢の下の注記 (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text shown by your device, such as permission requests, stays in your device language."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可を求める確認など、端末が出す文は、端末の言語のままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권한 요청처럼 기기가 표시하는 문구는 기기 언어로 나와요."
+          }
+        }
+      }
+    },
+    "mypage.language.title" : {
+      "comment" : "設定の行と画面の見出し。行では右に英語で Language と添える (i18n/catalog/mypage.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어"
+          }
+        }
+      }
+    },
     "mypage.load_failed" : {
       "comment" : "reason は OS のエラー文 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",

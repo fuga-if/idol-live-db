@@ -51,7 +51,8 @@ struct SongListView: View {
     @State private var searchMode = false
     /// 検索欄のプレースホルダに出している例の文 (数秒ごとに入れ替える)。
     @State private var exampleIndex = 0
-    private static let examples = songSearchExamples()
+    private static var examples: [String] { examplesByLanguage.value }
+    private static let examplesByLanguage = PerLanguage { songSearchExamples() }
     @State private var lyricsSearching = false
     /// 新規曲作成 sheet。
     @State private var showSongCreate = false
@@ -879,7 +880,8 @@ struct SongListView: View {
         )
     }
 
-    private static let sortOptions = songSearchSortOptions(withUserMarks: true)
+    private static var sortOptions: [SongSearchSortOption] { sortOptionsByLanguage.value }
+    private static let sortOptionsByLanguage = PerLanguage { songSearchSortOptions(withUserMarks: true) }
 
     /// 軸を変えたら方向はその軸の既定に戻す。前の軸で選んだ向きを持ち越すと、
     /// 「披露回数順」が少ない順から始まるような、選んだ直後に意図と逆の並びになる。

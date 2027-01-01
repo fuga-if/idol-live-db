@@ -11,6 +11,7 @@
 //! 一括して返す。
 
 use crate::domain::display_language::{tr, trf};
+use crate::domain::search_slang;
 use crate::domain::text_search_index::FoldedNeedle;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -275,7 +276,7 @@ pub fn filter_idol_list(entries: &[IdolListEntry], criteria: &IdolListFilterCrit
     let axes = NonTextAxes::new(criteria);
     // 検索語は 1 回だけ畳んで全行で使い回す (行ごとに畳み込まない)。
     // iOS 原本は query を trim しない (空白込みで一致を見る) のでここでも trim しない。
-    let name = needle_of(&criteria.search_text);
+    let name = NameNeedle::new(&criteria.search_text);
     let voice_actor = needle_of(&criteria.voice_actor_text);
     entries
         .iter()
@@ -310,13 +311,13 @@ pub fn idol_search_target_counts(
     text: &str,
 ) -> IdolSearchTargetCounts {
     let axes = NonTextAxes::new(criteria);
-    let Some(needle) = needle_of(text) else {
+    let (Some(needle), Some(name_needle)) = (needle_of(text), NameNeedle::new(text)) else {
         let all = entries.iter().filter(|e| axes.passes(e)).count() as u32;
         return IdolSearchTargetCounts { name: all, voice_actor: all };
     };
     let (mut name, mut voice_actor) = (0, 0);
     for e in entries.iter().filter(|e| axes.passes(e)) {
-        name += matches_name(e, &needle) as u32;
+        name += matches_name(e, &name_needle) as u32;
         voice_actor += matches_voice_actor(e, &criteria.cast_names, &needle) as u32;
     }
     IdolSearchTargetCounts { name, voice_actor }
@@ -367,15 +368,30 @@ fn birthday_in_month(entry: &IdolListEntry, month: u32) -> bool {
     entry.birthday.as_deref().is_some_and(|b| b.starts_with(&format!("--{month:02}-")))
 }
 
-/// 検索語が名前/かな/別名/愛称のどれかに部分一致するか。
+/// 名前で探す検索語。敬称を付けて打っても (「楓さん」) 名前で当たるように、落とした綴りも持つ。
+struct NameNeedle {
+    typed: FoldedNeedle,
+    bare: Option<FoldedNeedle>,
+}
+
+impl NameNeedle {
+    fn new(text: &str) -> Option<Self> {
+        Some(Self { typed: needle_of(text)?, bare: search_slang::without_honorific(text).map(FoldedNeedle::new) })
+    }
+}
+
+/// 検索語が名前/かな/別名/愛称・呼び方 ([`search_slang`]) のどれかに部分一致するか。
 ///
 /// 当たり方は横断検索・一覧の索引と同じ `FoldedNeedle` (大文字小文字と ひらがな↔カタカナを
 /// 畳む。Q-06)。以前の `str::to_lowercase` の部分一致の上位集合なので、当たる件数は増えうる。
-fn matches_name(entry: &IdolListEntry, needle: &FoldedNeedle) -> bool {
-    needle.matches(&entry.name)
-        || needle.matches_opt(entry.name_kana.as_deref())
-        || alias_list(entry.aliases.as_deref()).any(|alias| needle.matches(alias))
-        || needle.matches_opt(entry.nickname.as_deref())
+fn matches_name(entry: &IdolListEntry, name: &NameNeedle) -> bool {
+    std::iter::once(&name.typed).chain(&name.bare).any(|needle| {
+        needle.matches(&entry.name)
+            || needle.matches_opt(entry.name_kana.as_deref())
+            || alias_list(entry.aliases.as_deref()).any(|alias| needle.matches(alias))
+            || needle.matches_opt(entry.nickname.as_deref())
+            || search_slang::idol_slang(&entry.name).iter().any(|slang| needle.matches(slang))
+    })
 }
 
 /// 検索語が現任 CV 名に部分一致するか。当たり方は [`matches_name`] と同じ。
@@ -757,6 +773,21 @@ mod tests {
             vec_of(&["retla"]),
             "表示名でも従来どおり引けること"
         );
+    }
+
+    /// 人が呼ぶときの通称と、敬称を付けた打ち方でも引ける。
+    #[test]
+    fn search_matches_slang_and_honorifics() {
+        let mut rin = entry("rin");
+        rin.name = "渋谷凛".to_string();
+        let mut kaede = entry("kaede");
+        kaede.name = "高垣楓".to_string();
+        let idols = [rin, kaede];
+        let mut ctx = IdolListFilterCriteria::default();
+        for (text, id) in [("しぶりん", "rin"), ("楓さん", "kaede"), ("凛ちゃん", "rin")] {
+            ctx.search_text = text.to_string();
+            assert_eq!(picked_ids(&idols, &filter_idol_list(&idols, &ctx)), vec_of(&[id]), "{text}");
+        }
     }
 
     /// 別名分割は前後空白 trim・空要素除外 (iOS `Idol.aliasList` と同じ規則)。

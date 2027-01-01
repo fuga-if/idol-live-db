@@ -311,7 +311,8 @@ struct SongFilterView: View {
         (.amazonMusic, "Amazon Music"), (.lineMusic, "LINE MUSIC"),
     ]
 
-    private static let sortOptions = songSearchSortOptions(withUserMarks: true)
+    private static var sortOptions: [SongSearchSortOption] { sortOptionsByLanguage.value }
+    private static let sortOptionsByLanguage = PerLanguage { songSearchSortOptions(withUserMarks: true) }
 
     // MARK: - 名前で選ぶの値
 

@@ -66,7 +66,7 @@ struct MonthCalendarView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(date.formatted(.dateTime.month(.wide).day().weekday(.wide)))
+        .accessibilityLabel(date.displayFormatted(.dateTime.month(.wide).day().weekday(.wide)))
         .accessibilityValue(spoken(count: count, hasDeadline: mark?.hasDeadline == true))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

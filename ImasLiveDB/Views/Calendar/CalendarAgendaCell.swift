@@ -109,7 +109,7 @@ struct CalendarAgendaCell: View {
                 title: event.title,
                 detail: event.calendarTitle,
                 due: event.isAllDay ? String(localized: L10n.Calendar.allDay)
-                    : event.start.formatted(date: .omitted, time: .shortened)
+                    : event.start.displayFormatted(date: .omitted, time: .shortened)
             )
         }
         .buttonStyle(.imasRow)
