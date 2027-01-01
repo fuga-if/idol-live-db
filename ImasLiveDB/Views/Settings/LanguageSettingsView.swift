@@ -14,7 +14,7 @@ struct LanguageSettingsRow: View {
             titleLineLimit: 1,
             attributedTitle: shown == "en" ? nil : title,
             titleRole: .rowLabel
-        )
+        ) { EmptyView() }
     }
 
     private var title: AttributedString {
