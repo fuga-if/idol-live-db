@@ -47,7 +47,6 @@ ImasLiveDB/App/ContentView.swift	1
 ImasLiveDB/Views/About/JASRACLicenseNotice.swift	6
 ImasLiveDB/Views/Admin/PlayabilityCheckView.swift	2
 ImasLiveDB/Views/Calendar/CalendarEntry+Display.swift	2
-ImasLiveDB/Views/Calendar/MonthCalendarView.swift	2
 ImasLiveDB/Views/Calendar/WeekTimeGridView.swift	2
 ImasLiveDB/Views/Community/PenlightVoteSheet.swift	2
 ImasLiveDB/Views/Components/CallGuide/CallEditorSheet.swift	1

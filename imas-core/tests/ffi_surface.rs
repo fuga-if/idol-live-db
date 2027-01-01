@@ -915,6 +915,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_brand_records,
     uniffi_imas_core_checksum_method_snapshotstore_brand_song_counts,
     uniffi_imas_core_checksum_method_snapshotstore_branded_song_ids,
+    uniffi_imas_core_checksum_method_snapshotstore_calendar_agenda,
+    uniffi_imas_core_checksum_method_snapshotstore_calendar_day_marks,
     uniffi_imas_core_checksum_method_snapshotstore_calendar_entries,
     uniffi_imas_core_checksum_method_snapshotstore_cast_show_count_ranking,
     uniffi_imas_core_checksum_method_snapshotstore_cd_series_list,

@@ -53,7 +53,7 @@ struct LiveBoardGroup: View {
 extension SongLiveRow: Identifiable {}
 
 /// 1 行にまとめた公演から、開く公演を選ぶ小さなシート。
-private struct ShowPickSheet: View {
+struct ShowPickSheet: View {
     let title: String
     let shows: [SongLiveShow]
     let onPick: (String) -> Void

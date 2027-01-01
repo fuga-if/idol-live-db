@@ -22,6 +22,7 @@ pub mod name_translations;
 pub mod phonetic;
 pub mod brand_role;
 pub mod brand_theme;
+pub mod calendar_agenda;
 pub mod calendar_queries;
 pub mod call_guide_import;
 pub mod call_sheet;
