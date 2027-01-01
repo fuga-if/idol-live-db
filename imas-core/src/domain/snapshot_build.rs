@@ -9,6 +9,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use crate::domain::search_slang;
 use crate::domain::snapshot::{
     Anniversary, Brand, BrandMemberLink, Costume, CostumeWear, Creator, Event, EventRelease, Idol,
     IdolBrandLink, IdolSongLink,
@@ -595,7 +596,11 @@ pub fn build(raw: RawTables) -> Snapshot {
     // 1 文字ごとに char::to_lowercase が走り、曲名検索が 7.4ms かかっていた。
     let song_search = songs
         .iter()
-        .map(|s| TextSearchIndex::new([Some(s.title.as_str()), s.title_kana.as_deref()].into_iter().flatten()))
+        .map(|s| {
+            // 文字に戻した綴りも入れる (「idolmaster」で `THE IDOLM@STER` が当たるように)。
+            let letters = crate::domain::name_spellings::letter_spelling(&s.title);
+            TextSearchIndex::new([Some(s.title.as_str()), s.title_kana.as_deref(), letters.as_deref()].into_iter().flatten())
+        })
         .collect();
     // 横断検索は名前と読みだけ (元 SQL がそう)。広げると当たり方が変わる。
     let idol_search = idols
@@ -621,12 +626,20 @@ pub fn build(raw: RawTables) -> Snapshot {
                     .iter()
                     .map(|&a| idol_voice_actors[a as usize].name.as_str()),
             );
+            v.extend(search_slang::idol_slang(&d.name));
             TextSearchIndex::new(v)
         })
         .collect();
     let event_search = events
         .iter()
-        .map(|e| TextSearchIndex::new([Some(e.name.as_str()), e.name_kana.as_deref()].into_iter().flatten()))
+        .map(|e| {
+            // 文字に戻した綴り (`IDOLMASTER`) と、何回も開かれるライブの呼び方 (`MOIW`) も入れる。
+            let letters = crate::domain::name_spellings::letter_spelling(&e.name);
+            let mut v: Vec<&str> =
+                [Some(e.name.as_str()), e.name_kana.as_deref(), letters.as_deref()].into_iter().flatten().collect();
+            v.extend(search_slang::event_slang(&e.name));
+            TextSearchIndex::new(v)
+        })
         .collect();
     let show_venue_search = shows
         .iter()
@@ -641,6 +654,7 @@ pub fn build(raw: RawTables) -> Snapshot {
             if let Some(a) = &v.aliases {
                 spellings.extend(a.lines().map(str::trim).filter(|l| !l.is_empty()));
             }
+            spellings.extend(search_slang::venue_slang(&v.name));
             TextSearchIndex::new(spellings)
         })
         .collect();
@@ -656,7 +670,8 @@ pub fn build(raw: RawTables) -> Snapshot {
             TextSearchIndex::new(
                 [Some(u.name.as_str()), u.name_kana.as_deref(), u.name_alt.as_deref(), letters.as_deref()]
                     .into_iter()
-                    .flatten(),
+                    .flatten()
+                    .chain(search_slang::unit_slang(&u.name)),
             )
         })
         .collect();

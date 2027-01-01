@@ -164,7 +164,9 @@ jobs:
         run: |
           v=$(grep -m1 -E '^robolectric *=' ImasLiveDB-Android/gradle/libs.versions.toml | cut -d'"' -f2)
           sdk=$(grep -m1 -E '^targetSdk *=' ImasLiveDB-Android/gradle/libs.versions.toml | cut -d'"' -f2)
-          echo "key=${v}-sdk${sdk}" >> "$GITHUB_OUTPUT"
+          # テストが @Config(sdk = [31]) のように別の SDK を名指ししていれば、その jar も要る。
+          extra=$(grep -rhoE 'sdk *= *\[[0-9, ]+\]' ImasLiveDB-Android/app/src/test --include='*.kt' | grep -oE '[0-9]+' | sort -un | tr '\n' '-' || true)
+          echo "key=${v}-sdk${sdk}${extra:+-${extra%-}}" >> "$GITHUB_OUTPUT"
 
       - name: Cache Robolectric android-all
         if: matrix.variant == 'debug'

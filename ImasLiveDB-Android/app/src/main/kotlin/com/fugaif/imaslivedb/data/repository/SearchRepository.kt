@@ -38,6 +38,7 @@ class SearchRepository(private val snapshots: SnapshotStoreProvider) {
     suspend fun eventSearchSides(query: String, todayKey: String): Pair<Int, Int> =
         snapshots.query { store ->
             val s = store.eventSearchSides(query, todayKey)
-            s.upcoming.toInt() to s.past.toInt()
+            // Android にはまだ「本日開催」のタブが無く、今日のライブは「今後の予定」に並ぶ。
+            (s.today + s.upcoming).toInt() to s.past.toInt()
         }
 }

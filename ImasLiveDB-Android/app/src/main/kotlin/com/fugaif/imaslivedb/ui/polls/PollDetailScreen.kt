@@ -94,6 +94,7 @@ import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
+import com.fugaif.imaslivedb.i18n.PerLanguage
 import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollBrandEntryInput
 import uniffi.imas_core.PollCardTarget
@@ -586,6 +587,9 @@ fun PollDetailScreen(
             // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
             shareText = sharePollResultText(detail.title, detail.description, state.scopeNote),
             loadComment = { comments.shareComment() },
+            // 投稿したかを付けるのは運営だけ、終わったお題だけ。
+            setXPosted = if (authState.isAdmin && !detail.isActive) viewModel::setXPosted else null,
+            isMarkingXPosted = state.isMarkingXPosted,
             onDismiss = { showResultShare = false }
         )
     }
@@ -891,7 +895,8 @@ private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onO
     }
 }
 
-private val ratingTexts = pollRatingTexts()
+private val ratingTexts get() = ratingTextsByLanguage.value
+private val ratingTextsByLanguage = PerLanguage { pollRatingTexts() }
 
 /** 頭の下の Good / Bad (数は出さない)。運営にだけ件数の一行 (iOS `PollDetailView.ratingRow`)。 */
 @Composable

@@ -2265,6 +2265,13 @@ object L10nCatalogKeys {
         L10nCatalogSample("mypage.inbox.open_widget_how_to", "mypage_inbox_open_widget_how_to", listOf("ja", "en", "ko"), "", { L10n.Mypage.inboxOpenWidgetHowTo }, mapOf("ja" to "ウィジェットの使い方を見る", "en" to "See how to use widgets", "ko" to "위젯 사용법 보기")),
         L10nCatalogSample("mypage.inbox.title", "mypage_inbox_title", listOf("ja", "en", "ko"), "", { L10n.Mypage.inboxTitle }, mapOf("ja" to "お知らせ", "en" to "News", "ko" to "공지")),
         L10nCatalogSample("mypage.item_count", "mypage_item_count", listOf("ja", "en", "ko"), "count=2026", { L10n.Mypage.itemCount(count = 2026) }, mapOf("ja" to "2026件", "en" to "2026 total", "ko" to "2026건")),
+        L10nCatalogSample("mypage.language.back", "mypage_language_back", listOf("ja", "en", "ko"), "language=かな カナ1", { L10n.Mypage.languageBack(language = "かな カナ1") }, mapOf("ja" to "かな カナ1に戻す", "en" to "Back to かな カナ1", "ko" to "かな カナ1로 되돌리기")),
+        L10nCatalogSample("mypage.language.changed", "mypage_language_changed", listOf("ja", "en", "ko"), "language=かな カナ1", { L10n.Mypage.languageChanged(language = "かな カナ1") }, mapOf("ja" to "かな カナ1にしました", "en" to "Switched to かな カナ1", "ko" to "かな カナ1로 바꿨어요")),
+        L10nCatalogSample("mypage.language.device", "mypage_language_device", listOf("ja", "en", "ko"), "", { L10n.Mypage.languageDevice }, mapOf("ja" to "端末の設定に合わせる", "en" to "Match device settings", "ko" to "기기 설정에 맞추기")),
+        L10nCatalogSample("mypage.language.device_now", "mypage_language_device_now", listOf("ja", "en", "ko"), "language=かな カナ1", { L10n.Mypage.languageDeviceNow(language = "かな カナ1") }, mapOf("ja" to "いまはかな カナ1", "en" to "Currently かな カナ1", "ko" to "현재 かな カナ1")),
+        L10nCatalogSample("mypage.language.device_short", "mypage_language_device_short", listOf("ja", "en", "ko"), "", { L10n.Mypage.languageDeviceShort }, mapOf("ja" to "端末の設定", "en" to "Device settings", "ko" to "기기 설정")),
+        L10nCatalogSample("mypage.language.note", "mypage_language_note", listOf("ja", "en", "ko"), "", { L10n.Mypage.languageNote }, mapOf("ja" to "許可を求める確認など、端末が出す文は、端末の言語のままです。", "en" to "Text shown by your device, such as permission requests, stays in your device language.", "ko" to "권한 요청처럼 기기가 표시하는 문구는 기기 언어로 나와요.")),
+        L10nCatalogSample("mypage.language.title", "mypage_language_title", listOf("ja", "en", "ko"), "", { L10n.Mypage.languageTitle }, mapOf("ja" to "言語", "en" to "Language", "ko" to "언어")),
         L10nCatalogSample("mypage.loading", "mypage_loading", listOf("ja", "en", "ko"), "", { L10n.Mypage.loading }, mapOf("ja" to "読み込み中...", "en" to "Loading…", "ko" to "불러오는 중...")),
         L10nCatalogSample("mypage.mastery.note_labels", "mypage_mastery_note_labels", listOf("ja", "en", "ko"), "", { L10n.Mypage.masteryNoteLabels }, mapOf("ja" to "下から順に積み上がります。段を減らすと、その段の曲は 1 つ下に移ります (記録は消えません)。どのラベルも 4 文字以内にしておくと一覧で切れません。", "en" to "Levels build up from the bottom. If you remove a level, its songs move down 1 level (no records are deleted). Keep labels short so they aren't cut off in the list.", "ko" to "아래부터 차례로 쌓여요. 단계를 줄이면 그 단계의 곡은 한 단계 아래로 옮겨져요 (기록은 지워지지 않아요). 이름은 4자 이내로 하면 목록에서 잘리지 않아요.")),
         L10nCatalogSample("mypage.mastery.shrink_title", "mypage_mastery_shrink_title", listOf("ja", "en", "ko"), "", { L10n.Mypage.masteryShrinkTitle }, mapOf("ja" to "段階を減らしますか？", "en" to "Remove levels?", "ko" to "단계를 줄일까요?")),
@@ -2331,6 +2338,9 @@ object L10nCatalogKeys {
         L10nCatalogSample("mypage.spotify.connected", "mypage_spotify_connected", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyConnected }, mapOf("ja" to "連携中", "en" to "Connected", "ko" to "연결됨")),
         L10nCatalogSample("mypage.spotify.connected_note", "mypage_spotify_connected_note", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyConnectedNote }, mapOf("ja" to "Spotify でフル尺で鳴らし、書き出せます", "en" to "Play full songs and export with Spotify", "ko" to "Spotify로 전체 재생하고 내보낼 수 있어요")),
         L10nCatalogSample("mypage.spotify.create_app", "mypage_spotify_create_app", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyCreateApp }, mapOf("ja" to "Spotify のアプリを作る", "en" to "Create a Spotify app", "ko" to "Spotify 앱 만들기")),
+    )
+
+    private fun mypage2(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("mypage.spotify.disconnect", "mypage_spotify_disconnect", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyDisconnect }, mapOf("ja" to "連携を解除", "en" to "Disconnect", "ko" to "연결 해제")),
         L10nCatalogSample("mypage.spotify.disconnect_confirm", "mypage_spotify_disconnect_confirm", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyDisconnectConfirm }, mapOf("ja" to "解除する", "en" to "Disconnect", "ko" to "해제")),
         L10nCatalogSample("mypage.spotify.disconnect_forget", "mypage_spotify_disconnect_forget", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyDisconnectForget }, mapOf("ja" to "Client ID も消して解除する", "en" to "Disconnect and delete Client ID", "ko" to "Client ID도 지우고 해제하기")),
@@ -2338,9 +2348,6 @@ object L10nCatalogKeys {
         L10nCatalogSample("mypage.spotify.disconnect_title", "mypage_spotify_disconnect_title", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyDisconnectTitle }, mapOf("ja" to "Spotify との連携を解除しますか？", "en" to "Disconnect from Spotify?", "ko" to "Spotify 연결을 해제할까요?")),
         L10nCatalogSample("mypage.spotify.feature_export", "mypage_spotify_feature_export", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyFeatureExport }, mapOf("ja" to "自分のプレイリストを Spotify に書き出せます。", "en" to "Export your playlists to Spotify.", "ko" to "내 플레이리스트를 Spotify로 내보낼 수 있어요.")),
         L10nCatalogSample("mypage.spotify.feature_open_menu", "mypage_spotify_feature_open_menu", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyFeatureOpenMenu }, mapOf("ja" to "曲の画面のメニューから、その曲を Spotify で開けます。", "en" to "Open a song in Spotify from the menu on the song screen.", "ko" to "곡 화면의 메뉴에서 그 곡을 Spotify로 열 수 있어요.")),
-    )
-
-    private fun mypage2(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("mypage.spotify.feature_play", "mypage_spotify_feature_play", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyFeaturePlay }, mapOf("ja" to "曲を Spotify でフル尺で鳴らし、歌詞を追いかけられます (Spotify Premium が要ります)。", "en" to "Play full songs on Spotify with lyrics that follow along (requires Spotify Premium).", "ko" to "곡을 Spotify로 전체 재생하면서 가사를 따라갈 수 있어요 (Spotify Premium 필요).")),
         L10nCatalogSample("mypage.spotify.feature_setlist_menu", "mypage_spotify_feature_setlist_menu", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyFeatureSetlistMenu }, mapOf("ja" to "公演のメニューから、セトリを Spotify のプレイリストにできます。", "en" to "Turn a setlist into a Spotify playlist from the show's menu.", "ko" to "공연 메뉴에서 세트리스트를 Spotify 플레이리스트로 만들 수 있어요.")),
         L10nCatalogSample("mypage.spotify.features", "mypage_spotify_features", listOf("ja", "en", "ko"), "", { L10n.Mypage.spotifyFeatures }, mapOf("ja" to "できること", "en" to "What you can do", "ko" to "할 수 있는 일")),
@@ -2637,6 +2644,9 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "en", "ko"), "count=1", { L10n.Polls.listMonthCount(count = 1) }, mapOf("ja" to "1 件", "en" to "1 poll", "ko" to "1건")),
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "en", "ko"), "count=3", { L10n.Polls.listMonthCount(count = 3) }, mapOf("ja" to "3 件", "en" to "3 polls", "ko" to "3건")),
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "en", "ko"), "count=1234", { L10n.Polls.listMonthCount(count = 1234) }, mapOf("ja" to "1,234 件", "en" to "1,234 polls", "ko" to "1,234건")),
+        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "en", "ko"), "count=1", { L10n.Polls.listMonthCountOrMore(count = 1) }, mapOf("ja" to "1 件以上", "en" to "1+ topic", "ko" to "1건 이상")),
+        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "en", "ko"), "count=3", { L10n.Polls.listMonthCountOrMore(count = 3) }, mapOf("ja" to "3 件以上", "en" to "3+ topics", "ko" to "3건 이상")),
+        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "en", "ko"), "count=1234", { L10n.Polls.listMonthCountOrMore(count = 1234) }, mapOf("ja" to "1,234 件以上", "en" to "1,234+ topics", "ko" to "1,234건 이상")),
         L10nCatalogSample("polls.list.my_pick", "polls_list_my_pick", listOf("ja", "en", "ko"), "", { L10n.Polls.listMyPick }, mapOf("ja" to "担当のお題", "en" to "Polls for my idols", "ko" to "담당 관련 주제")),
         L10nCatalogSample("polls.list.screen_title", "polls_list_screen_title", listOf("ja", "en", "ko"), "", { L10n.Polls.listScreenTitle }, mapOf("ja" to "投票・予想", "en" to "Polls and predictions", "ko" to "투표·예상")),
         L10nCatalogSample("polls.list.tab_active", "polls_list_tab_active", listOf("ja", "en", "ko"), "", { L10n.Polls.listTabActive }, mapOf("ja" to "開催中", "en" to "Open", "ko" to "진행 중")),
@@ -2644,18 +2654,21 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.list.total_votes_plain", "polls_list_total_votes_plain", listOf("ja", "en", "ko"), "n=2026", { L10n.Polls.listTotalVotesPlain(n = 2026) }, mapOf("ja" to "計2026票", "en" to "2026 votes", "ko" to "총 2026표")),
         L10nCatalogSample("polls.list.winner", "polls_list_winner", listOf("ja", "en", "ko"), "name=かな カナ1", { L10n.Polls.listWinner(name = "かな カナ1") }, mapOf("ja" to "1位 かな カナ1", "en" to "#1 かな カナ1", "ko" to "1위 かな カナ1")),
         L10nCatalogSample("polls.list.winner_votes", "polls_list_winner_votes", listOf("ja", "en", "ko"), "name=かな カナ1, votes=2026", { L10n.Polls.listWinnerVotes(name = "かな カナ1", votes = 2026) }, mapOf("ja" to "1位 かな カナ1 · 2026票", "en" to "#1 かな カナ1 · 2026 votes", "ko" to "1위 かな カナ1 · 2026표")),
+        L10nCatalogSample("polls.list.x_post", "polls_list_x_post", listOf("ja", "en", "ko"), "", { L10n.Polls.listXPost }, mapOf("ja" to "結果のX投稿", "en" to "Results on X", "ko" to "결과 X 게시")),
+        L10nCatalogSample("polls.list.x_post_done", "polls_list_x_post_done", listOf("ja", "en", "ko"), "", { L10n.Polls.listXPostDone }, mapOf("ja" to "投稿済み", "en" to "Posted", "ko" to "게시함")),
+        L10nCatalogSample("polls.list.x_post_none", "polls_list_x_post_none", listOf("ja", "en", "ko"), "", { L10n.Polls.listXPostNone }, mapOf("ja" to "まだ投稿していない", "en" to "Not posted yet", "ko" to "아직 게시 안 함")),
         L10nCatalogSample("polls.live.all_events", "polls_live_all_events", listOf("ja", "en", "ko"), "", { L10n.Polls.liveAllEvents }, mapOf("ja" to "すべてのライブ", "en" to "All concerts", "ko" to "모든 라이브")),
         L10nCatalogSample("polls.live.all_shows", "polls_live_all_shows", listOf("ja", "en", "ko"), "", { L10n.Polls.liveAllShows }, mapOf("ja" to "すべての公演", "en" to "All shows", "ko" to "모든 공연")),
         L10nCatalogSample("polls.live.attended_events", "polls_live_attended_events", listOf("ja", "en", "ko"), "", { L10n.Polls.liveAttendedEvents }, mapOf("ja" to "参加したライブ", "en" to "Concerts attended", "ko" to "참가한 라이브")),
+    )
+
+    private fun polls1(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("polls.live.attended_shows", "polls_live_attended_shows", listOf("ja", "en", "ko"), "", { L10n.Polls.liveAttendedShows }, mapOf("ja" to "参加した公演", "en" to "Shows attended", "ko" to "참가한 공연")),
         L10nCatalogSample("polls.live.events", "polls_live_events", listOf("ja", "en", "ko"), "", { L10n.Polls.liveEvents }, mapOf("ja" to "ライブ", "en" to "Concerts", "ko" to "라이브")),
         L10nCatalogSample("polls.live.no_results", "polls_live_no_results", listOf("ja", "en", "ko"), "", { L10n.Polls.liveNoResults }, mapOf("ja" to "見つかりません", "en" to "No results", "ko" to "찾을 수 없어요")),
         L10nCatalogSample("polls.live.search_events", "polls_live_search_events", listOf("ja", "en", "ko"), "", { L10n.Polls.liveSearchEvents }, mapOf("ja" to "ライブ名・会場で検索", "en" to "Search by concert or venue", "ko" to "라이브명·공연장으로 검색")),
         L10nCatalogSample("polls.live.search_shows", "polls_live_search_shows", listOf("ja", "en", "ko"), "", { L10n.Polls.liveSearchShows }, mapOf("ja" to "公演名・ライブ名・会場で検索", "en" to "Search by show, concert, or venue", "ko" to "공연명·라이브명·공연장으로 검색")),
         L10nCatalogSample("polls.live.shows", "polls_live_shows", listOf("ja", "en", "ko"), "", { L10n.Polls.liveShows }, mapOf("ja" to "公演", "en" to "Shows", "ko" to "공연")),
-    )
-
-    private fun polls1(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("polls.my_votes.empty.message", "polls_my_votes_empty_message", listOf("ja", "en", "ko"), "", { L10n.Polls.myVotesEmptyMessage }, mapOf("ja" to "みんなの投票でお題に投票すると、ここに履歴が残ります", "en" to "Vote in Community polls and your history appears here", "ko" to "모두의 투표에서 주제에 투표하면 여기에 기록이 남아요")),
         L10nCatalogSample("polls.my_votes.empty.title", "polls_my_votes_empty_title", listOf("ja", "en", "ko"), "", { L10n.Polls.myVotesEmptyTitle }, mapOf("ja" to "まだ投票していません", "en" to "You haven't voted yet", "ko" to "아직 투표하지 않았어요")),
         L10nCatalogSample("polls.my_votes.title", "polls_my_votes_title", listOf("ja", "en", "ko"), "", { L10n.Polls.myVotesTitle }, mapOf("ja" to "マイ投票", "en" to "My votes", "ko" to "내 투표")),
@@ -2675,6 +2688,9 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.result_share.image.a11y", "polls_result_share_image_a11y", listOf("ja", "en", "ko"), "label=かな カナ1", { L10n.Polls.resultShareImageA11y(label = "かな カナ1") }, mapOf("ja" to "かな カナ1 の画像", "en" to "かな カナ1 image", "ko" to "かな カナ1 이미지")),
         L10nCatalogSample("polls.result_share.preparing", "polls_result_share_preparing", listOf("ja", "en", "ko"), "", { L10n.Polls.resultSharePreparing }, mapOf("ja" to "画像を準備中…", "en" to "Preparing image…", "ko" to "이미지 준비 중…")),
         L10nCatalogSample("polls.result_share.voted_for", "polls_result_share_voted_for", listOf("ja", "en", "ko"), "name=かな カナ1", { L10n.Polls.resultShareVotedFor(name = "かな カナ1") }, mapOf("ja" to "・ かな カナ1に投票", "en" to "· Voted for かな カナ1", "ko" to "· かな カナ1 투표")),
+        L10nCatalogSample("polls.result_share.x_mark", "polls_result_share_x_mark", listOf("ja", "en", "ko"), "", { L10n.Polls.resultShareXMark }, mapOf("ja" to "Xに投稿済みにする", "en" to "Mark as posted to X", "ko" to "X에 게시함으로 표시")),
+        L10nCatalogSample("polls.result_share.x_mark_failed", "polls_result_share_x_mark_failed", listOf("ja", "en", "ko"), "", { L10n.Polls.resultShareXMarkFailed }, mapOf("ja" to "投稿済みのチェックを変えられませんでした", "en" to "Couldn't update the posted check", "ko" to "게시 표시를 바꾸지 못했어요")),
+        L10nCatalogSample("polls.result_share.x_marked", "polls_result_share_x_marked", listOf("ja", "en", "ko"), "", { L10n.Polls.resultShareXMarked }, mapOf("ja" to "Xに投稿済み", "en" to "Posted to X", "ko" to "X에 게시함")),
         L10nCatalogSample("polls.scope.brand", "polls_scope_brand", listOf("ja", "en", "ko"), "", { L10n.Polls.scopeBrand }, mapOf("ja" to "ブランド限定", "en" to "Brand only", "ko" to "브랜드 한정")),
         L10nCatalogSample("polls.scope.brands", "polls_scope_brands", listOf("ja", "en", "ko"), "count=1", { L10n.Polls.scopeBrands(count = 1) }, mapOf("ja" to "ブランド限定×1", "en" to "1 brand only", "ko" to "브랜드 한정×1")),
         L10nCatalogSample("polls.scope.brands", "polls_scope_brands", listOf("ja", "en", "ko"), "count=3", { L10n.Polls.scopeBrands(count = 3) }, mapOf("ja" to "ブランド限定×3", "en" to "3 brands only", "ko" to "브랜드 한정×3")),

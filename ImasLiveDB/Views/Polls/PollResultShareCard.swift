@@ -26,6 +26,8 @@ struct PollShareSheet: View {
     let brands: [Brand]
     /// 全体の画像に載せられるコメント (♥ の多い上位 1 件) を引く。nil ならコメントの行を出さない。
     var loadComment: (() async -> PollShareCommentPick?)? = nil
+    /// 「Xに投稿済み」の付け外し (運営だけ)。変えられなければ false。nil ならチェックを出さない。
+    var setXPosted: ((Bool) async -> Bool)? = nil
 
     @State private var set: PollShareSet?
     @State private var cardInput: PollShareSetInput?
@@ -34,6 +36,8 @@ struct PollShareSheet: View {
     @State private var items: [String: PollResultShareItem] = [:]
     @State private var selected: Set<String> = []
     @State private var showRenderError = false
+    @State private var isMarkingXPosted = false
+    @State private var showXPostedError = false
 
     private var cardSize: ShareCard.Size { ShareCard.portrait }
 
@@ -72,9 +76,18 @@ struct PollShareSheet: View {
                     role: .primary, size: .large
                 ) { share() }
                 .disabled(set == nil)
+                if setXPosted != nil {
+                    PollShareXPostedToggle(postedAt: poll.xPostedAt) { toggleXPosted() }
+                        .disabled(isMarkingXPosted)
+                }
             }
         }
         .task { await load() }
+        .alert(String(localized: L10n.Polls.resultShareXMarkFailed), isPresented: $showXPostedError) {
+            Button("OK") {}
+        } message: {
+            Text(String(localized: L10n.Polls.errorNetwork))
+        }
         .alert(String(localized: L10n.Polls.resultShareFailedTitle), isPresented: $showRenderError) {
             Button("OK") {}
         } message: {
@@ -84,6 +97,16 @@ struct PollShareSheet: View {
 
     private func toggle(_ key: String) {
         if selected.contains(key) { selected.remove(key) } else { selected.insert(key) }
+    }
+
+    private func toggleXPosted() {
+        guard let setXPosted, !isMarkingXPosted else { return }
+        let posted = poll.xPostedAt == nil
+        isMarkingXPosted = true
+        Task {
+            if await !setXPosted(posted) { showXPostedError = true }
+            isMarkingXPosted = false
+        }
     }
 
     private func share() {
@@ -192,6 +215,47 @@ private struct PollShareCommentToggle: View {
         .buttonStyle(.plain)
         .accessibilityLabel(pick.label)
         .accessibilityValue(isOn ? String(localized: L10n.Polls.selected) : String(localized: L10n.Polls.unselected))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// シェアのシートの「Xに投稿済みにする」(運営だけ)。付けると日時が添い、もう一度押すと外れる。
+private struct PollShareXPostedToggle: View {
+    let postedAt: Date?
+    let onToggle: () -> Void
+
+    private var isOn: Bool { postedAt != nil }
+    private var label: String {
+        String(localized: isOn ? L10n.Polls.resultShareXMarked : L10n.Polls.resultShareXMark)
+    }
+    private var time: String? { postedAt.map { pollXPostedTime(postedAtMs: Poll.epochMs($0)) } }
+
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(alignment: .top, spacing: DS.sp2) {
+                ImasSelectionMark(isSelected: isOn, color: DS.ink, size: 20)
+                VStack(alignment: .leading, spacing: DS.sp1) {
+                    Text(label)
+                        .font(.imasScaled(13, weight: .semibold))
+                        .foregroundStyle(isOn ? DS.ink : DS.ink2)
+                        // 丸 (20) と 1 行目の中心を揃える。日時が付いても動かない。
+                        .frame(minHeight: 20)
+                    if let time {
+                        Text(time)
+                            .font(.imasScaled(12))
+                            .monospacedDigit()
+                            .foregroundStyle(DS.ink2)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 44, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isOn)
+        .accessibilityLabel(label)
+        .accessibilityValue(time ?? String(localized: L10n.Polls.unselected))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

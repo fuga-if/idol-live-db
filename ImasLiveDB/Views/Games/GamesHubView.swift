@@ -24,7 +24,7 @@ struct GamesHubView: View {
     /// 歌詞クイズは歌詞タブと同じ根拠 (`LyricsFeature`) で出し分ける。
     private let entries: [GameEntry] = Self.allEntries.filter { $0.kind != .lyricsQuiz || LyricsFeature.isAvailable }
 
-    private static let allEntries: [GameEntry] = [
+    private static var allEntries: [GameEntry] { [
         .init(kind: .idolQuiz, systemImage: "person.fill.questionmark", title: String(localized: L10n.Games.idolShortTitle),
               blurb: String(localized: L10n.Games.idolBlurb)),
         .init(kind: .songSingerQuiz, systemImage: "music.microphone", title: String(localized: L10n.Games.soloTitle),
@@ -39,7 +39,7 @@ struct GamesHubView: View {
               blurb: String(localized: L10n.Games.introBlurb)),
         .init(kind: .colorMatch, systemImage: "paintpalette.fill", title: String(localized: L10n.Games.colorTitle),
               blurb: String(localized: L10n.Games.colorBlurb)),
-    ]
+    ] }
 
     var body: some View {
         ScrollView {

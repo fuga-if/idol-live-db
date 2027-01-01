@@ -43,6 +43,14 @@ struct LyricPartCast {
         line.partBreaks.isEmpty ? [names(line.singers)] : line.partSegments.map { names($0.singers) }
     }
 
+    /// 行ごとの名前の出し方 (替わったところと区切りの直後だけ)。決まりはコア。
+    func nameCues(_ lines: [LyricLine]) -> [LyricPartNameCue] {
+        guard !artists.isEmpty else { return lines.map { _ in .hidden } }
+        return lyricPartNameCues(
+            rows: lines.map { LyricPartRow(kind: $0.kind.rawValue, singers: $0.singers, hasBreaks: !$0.partBreaks.isEmpty) },
+            originalIds: artists.map(\.id))
+    }
+
     /// 原唱者の並びに揃える (付け外しの後に呼ぶ)。
     func ordered(_ ids: [String]) -> [String] {
         let order = artists.map(\.id)

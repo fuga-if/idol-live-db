@@ -91,18 +91,18 @@ struct PersonalEventDetailView: View {
             // EKEvent の終日予定は end が翌日 0:00 になることがあるため 1 秒戻して最終日を求める
             let lastDay = max(event.start, event.end.addingTimeInterval(-1))
             if cal.isDate(event.start, inSameDayAs: lastDay) {
-                return String(localized: L10n.Calendar.personalAllDay(date: event.start.formatted(.dateTime.year().month().day().weekday(.short))))
+                return String(localized: L10n.Calendar.personalAllDay(date: event.start.displayFormatted(.dateTime.year().month().day().weekday(.short))))
             }
-            return String(localized: L10n.Calendar.personalAllDayRange(from: event.start.formatted(.dateTime.month().day()), to: lastDay.formatted(.dateTime.month().day())))
+            return String(localized: L10n.Calendar.personalAllDayRange(from: event.start.displayFormatted(.dateTime.month().day()), to: lastDay.displayFormatted(.dateTime.month().day())))
         }
         if cal.isDate(event.start, inSameDayAs: event.end) {
-            let day = event.start.formatted(.dateTime.year().month().day().weekday(.short))
-            let startTime = event.start.formatted(date: .omitted, time: .shortened)
-            let endTime = event.end.formatted(date: .omitted, time: .shortened)
+            let day = event.start.displayFormatted(.dateTime.year().month().day().weekday(.short))
+            let startTime = event.start.displayFormatted(date: .omitted, time: .shortened)
+            let endTime = event.end.displayFormatted(date: .omitted, time: .shortened)
             return "\(day) \(startTime) 〜 \(endTime)"
         }
-        let startText = event.start.formatted(.dateTime.month().day().hour().minute())
-        let endText = event.end.formatted(.dateTime.month().day().hour().minute())
+        let startText = event.start.displayFormatted(.dateTime.month().day().hour().minute())
+        let endText = event.end.displayFormatted(.dateTime.month().day().hour().minute())
         return "\(startText) 〜 \(endText)"
     }
 }

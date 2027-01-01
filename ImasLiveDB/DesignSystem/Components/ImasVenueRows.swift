@@ -3,43 +3,36 @@ import SwiftUI
 // =============================================================================
 // 会場の行と札 (docs/DESIGN_SYSTEM.md §5.4・§5.5・§6.7〜§6.10)
 //
-// ImasStubRow      半券の行。左の半券に日付 (月・日・曜日)、切り取り線、右に題と会場。
-//                  ライブ・公演・記録の一覧の 1 行。
+// ImasStubRow      ライブの行。日付・ブランド色の縦線・題・会場・状態・見た印、右端に小さいバナー。
+//                  ライブ・公演・記録の一覧の 1 行 (docs/design/screen-polish §1)。
 // ImasTicketRow    半券の形の短い行 (チケットの受付・取り込みの誘い)。左に記号、右に〆切。
 // ImasPass         入場証 (担当・アカウント)。上の帯が実体の色、ストラップの穴、名前を大きく。
 // ImasTicketStack  参加予定のチケットの束。いちばん上を大きく、後ろの 2 枚は端だけ見せる。
 //                  横に払って次のチケットへ。
-// ImasIdolHeader   アイドル詳細の頭。名札 (色の帯・名前・担当) と電光掲示板を 1 枚につなげる。
 // ImasIdolCell     アイドルの名札 (格子の 1 つ)。上の帯が担当色。担当は帯と枠が点く。
 // ImasBrandCell    ブランドの判子 48 (読み込んだロゴ、無ければ紙の白 + ブランド色の輪と略称) + 名前。
 // ImasBrandPicker  ブランドを選ぶ。判子の格子 (ゲームの設定・絞り込み) か、ピッカーの頭のチップ 1 段。
 // =============================================================================
 
-// MARK: - 半券の日付
+// MARK: - 行の日付
 
-/// 半券の日付欄の中身。月の略号と曜日はコア (`ticketStubDate`) が決める。
+/// ライブの行の日付欄 (`12/26` の下に `土` か `〜27`)。組み方はコア (`rowDate`)。
 struct ImasStubDate: Hashable {
     enum Kind: Hashable { case weekday, saturday, sunday, unknown }
 
-    var top: String
-    var big: String
-    var bottom: String
+    var main: String
+    var sub: String
     var kind: Kind
 
-    init(top: String, big: String, bottom: String, kind: Kind = .unknown) {
-        self.top = top
-        self.big = big
-        self.bottom = bottom
-        self.kind = kind
+    /// `yyyy-MM-dd` (年月だけ・年だけ・無しも可) から。続く日があれば `last` に終わりの日。
+    init(_ first: String?, last: String? = nil) {
+        self.init(rowDate(first: first, last: last))
     }
 
-    /// `yyyy-MM-dd` (年月だけ・年だけも可) から。
-    init(_ date: String) {
-        let stub = ticketStubDate(date: date)
-        self.top = stub.top
-        self.big = stub.big
-        self.bottom = stub.bottom
-        switch stub.weekdayKind {
+    init(_ date: RowDate) {
+        main = date.main
+        sub = date.sub
+        switch date.weekdayKind {
         case .weekday: kind = .weekday
         case .saturday: kind = .saturday
         case .sunday: kind = .sunday
@@ -56,27 +49,39 @@ struct ImasStubDate: Hashable {
     }
 }
 
-// MARK: - 半券の行
+// MARK: - ライブの行
 
-/// 半券の行。ライブ・公演・記録 (支出) の一覧の 1 行。
+/// 行の下の状態の 1 行 (`参加予定` / `一般発売2次　26日 23:00まで`)。
+struct ImasStubStatus: Hashable {
+    let text: String
+    /// 締切が近い (朱で出す)。ほかは差し色。
+    var isUrgent: Bool = false
+}
+
+/// ライブ・公演・会った記録の一覧の 1 行 (静かな行)。
 ///
-/// List の中に置くと、行の間を空けて地を透かす (行の区切り線は出さない)。行を引く操作は
-/// 呼び出し側で `.imasSwipe` を付ける (右に引く = 参加・参加予定)。
+/// 日付 → ブランド色の縦線 → 題 (2 行まで) → 会場 → 状態の 1 行 → 見た印。右端に小さいバナー (あるときだけ)。
+/// 面は自分で持たない。`List` では `imasStubListRow`、面の中では `ImasQuietGroup` / `ImasStubGroup` に続けて並べる。
 struct ImasStubRow<Detail: View>: View {
     let date: ImasStubDate
     let title: String
-    /// 会場・開演など。前にペンライト (ブランド) が付く。
+    /// 会場・開演など。
     var subtitle: String? = nil
     var seed: String? = nil
     var brand: String? = nil
+    var status: ImasStubStatus? = nil
+    /// 見た公演 (`DAY1・2`)。前に ✓ が付く。
+    var seen: String? = nil
+    /// 取り込んだバナー。無いライブでは渡さない (題がその幅まで広がる)。
+    var banner: URL? = nil
+    var bannerWidth: CGFloat = 76
     var badges: [ImasBadgeSpec] = []
     var emphasis: ImasRowEmphasis = .normal
-    /// 合同ライブ等、単色で表せないとき、ペンライトを虹色にする。
+    /// 合同ライブ等、単色で表せないとき、縦線を虹色にする。
     var rainbow: Bool = false
     /// 読み上げの日付 (「2026年11月7日 土曜日」)。無ければ日付欄をそのまま読む。
     var spokenDate: String? = nil
-    /// 別画面へ進む矢印。`NavigationLink` に包んで OS が矢印を出す一覧では不要 (既定 false)。
-    /// `Button` に包んで自前で矢印が要る一覧 (絞り込み結果など) だけ true にする。
+    /// 別画面へ進む矢印。一覧の行では出さない (既定 false)。
     var showsChevron: Bool = false
     /// `detail` に free-form な見た目 (チップのボタンなど) を渡したとき、読み上げにも足したい文言。
     /// 題・副題・札だけでは伝わらない操作 (「セトリを見る」) をここで補う。
@@ -85,81 +90,144 @@ struct ImasStubRow<Detail: View>: View {
     var subtitleLineLimit: Int = 1
     @ViewBuilder var detail: Detail
 
-    @Environment(\.colorScheme) private var scheme
-    @ScaledMetric(relativeTo: .body) private var stubWidth: CGFloat = 62
+    @Environment(\.imasTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var dateWidth: CGFloat = 46
+
+    private var ink: Color { emphasis == .dimmed ? DS.ink3 : DS.ink }
 
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: 3) {
-                if !date.top.isEmpty {
-                    Text(date.top).font(.imasMono(9.5, weight: .medium)).tracking(0.8).foregroundStyle(DS.ink2)
-                        .lineLimit(1)
-                }
-                Text(date.big)
-                    .font(date.big.count > 3 ? ImasNumeralSize.medium.font : ImasNumeralSize.date.font)
-                    .foregroundStyle(emphasis == .dimmed ? DS.ink3 : DS.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if !date.bottom.isEmpty {
-                    Text(date.bottom).font(.imasMono(9.5, weight: .medium)).tracking(0.8).foregroundStyle(date.weekdayColor)
-                        .lineLimit(1)
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(date.main).imasQuiet(16, .semibold, lineHeight: 21, color: ink)
+                    .monospacedDigit()
+                if !date.sub.isEmpty {
+                    Text(date.sub).imasQuiet(11, lineHeight: 15, color: date.weekdayColor)
+                        .monospacedDigit()
                 }
             }
-            .frame(width: stubWidth)
-            .padding(.vertical, 10)
-            ImasPerforation(axis: .vertical, color: DS.perforation, lineWidth: 2)
-                .padding(.vertical, 8)
-            // 実体 (ブランド) の色は行頭の帯で示す (点は幅を取るだけなので使わない)。
-            if seed != nil || brand != nil {
-                ImasLeadBar(seed: seed, brand: brand, rainbow: rainbow)
-                    .padding(.vertical, 12)
-                    .padding(.leading, 10)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.imasHeading(14.5, weight: .heavy))
-                    .foregroundStyle(emphasis == .dimmed ? DS.ink3 : DS.ink)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let subtitle {
-                    Text(subtitle).font(.imasCaption).foregroundStyle(DS.ink2).lineLimit(subtitleLineLimit)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: dateWidth, alignment: .leading)
+            // 題から作品名を落としているので、どのブランドかはこの縦線で示す。
+            ImasLeadBar(seed: seed, brand: brand, rainbow: rainbow)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .top, spacing: 10) {
+                    Text(title)
+                        .imasQuiet(15, .semibold, lineHeight: 21, color: ink)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let banner {
+                        ImasEventBannerThumb(url: banner, width: bannerWidth)
+                            .padding(.top, 2)
+                    }
+                }
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle).imasQuiet(13, lineHeight: 18, color: DS.ink2)
+                        .lineLimit(subtitleLineLimit)
+                        .multilineTextAlignment(.leading)
+                }
+                if let status {
+                    Text(status.text)
+                        .imasQuiet(12, .medium, lineHeight: 18, color: status.isUrgent ? DS.stamp : theme.accent)
+                        .multilineTextAlignment(.leading)
+                }
+                if let seen {
+                    HStack(spacing: 3) {
+                        Image(systemName: "checkmark").font(.imasScaled(10, weight: .bold))
+                        Text(seen).monospacedDigit()
+                    }
+                    .imasQuiet(12, .semibold, lineHeight: 18, color: theme.accent)
                 }
                 if !badges.isEmpty {
                     HStack(spacing: 6) {
                         ForEach(badges) { b in ImasBadge(text: b.text, kind: b.kind, seed: b.seed) }
                     }
+                    .padding(.top, 2)
                 }
                 detail
             }
-            .padding(.leading, 12)
-            .padding(.trailing, 14)
-            .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             if showsChevron {
-                ImasRowChevron()
-                    .padding(.trailing, 14)
+                ImasRowChevron().frame(maxHeight: .infinity)
             }
         }
-        .background(DS.surface, in: ImasTicketShape(cornerRadius: 12, cut: .verticalFromLeading(stubWidth + 1), notchRadius: 6))
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, ImasQuiet.cellInset)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([spokenDate ?? [date.top, date.big, date.bottom].joined(separator: " "),
-                             title, subtitle,
-                             badges.isEmpty ? nil : badges.map(\.text).joined(separator: "、"),
-                             detailAccessibilityLabel].compactMap { $0 }.joined(separator: "、"))
-        .listRowInsets(EdgeInsets(top: 4, leading: DS.Space.screen, bottom: 4, trailing: DS.Space.screen))
-        .listRowSeparator(.hidden)
-        .listRowBackground(Color.clear)
+        .accessibilityLabel(spokenLabel)
+    }
+
+    /// 読み上げは行にまとめる (バナーだけを読ませない)。
+    private var spokenLabel: String {
+        var parts: [String?] = [spokenDate ?? [date.main, date.sub].filter { !$0.isEmpty }.joined(separator: " "), title, subtitle]
+        parts.append(status?.text)
+        parts.append(seen.map { String(localized: L10n.Design.seenShowsA11y(shows: $0)) })
+        parts.append(contentsOf: badges.map(\.text))
+        parts.append(detailAccessibilityLabel)
+        return parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "、")
     }
 }
 
 extension ImasStubRow where Detail == EmptyView {
     init(date: ImasStubDate, title: String, subtitle: String? = nil, seed: String? = nil, brand: String? = nil,
+         status: ImasStubStatus? = nil, seen: String? = nil, banner: URL? = nil, bannerWidth: CGFloat = 76,
          badges: [ImasBadgeSpec] = [], emphasis: ImasRowEmphasis = .normal,
-         rainbow: Bool = false, spokenDate: String? = nil, showsChevron: Bool = false) {
-        self.init(date: date, title: title, subtitle: subtitle, seed: seed, brand: brand,
-                  badges: badges, emphasis: emphasis, rainbow: rainbow, spokenDate: spokenDate,
-                  showsChevron: showsChevron) { EmptyView() }
+         rainbow: Bool = false, spokenDate: String? = nil, showsChevron: Bool = false, subtitleLineLimit: Int = 1) {
+        self.init(date: date, title: title, subtitle: subtitle, seed: seed, brand: brand, status: status, seen: seen,
+                  banner: banner, bannerWidth: bannerWidth, badges: badges, emphasis: emphasis, rainbow: rainbow,
+                  spokenDate: spokenDate, showsChevron: showsChevron,
+                  subtitleLineLimit: subtitleLineLimit) { EmptyView() }
+    }
+}
+
+extension View {
+    /// ライブの行を `List` の 1 行に置く。続く行と 1 つの面に見せる (先頭と末尾だけ角を丸める)。
+    /// 面の中に `ForEach` を入れ子にしない (実機のスクロールで固まる)。
+    func imasStubListRow(index: Int, count: Int) -> some View {
+        imasQuietDivider(index > 0, leading: ImasQuiet.cellInset)
+            .imasQuietSegment(isFirst: index == 0, isLast: index == count - 1)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+}
+
+extension View {
+    /// 行全体を `NavigationLink` にする。`List` が行の外に足す矢印は出さない (面の外にはみ出すため)。
+    func imasRowLink<Value: Hashable>(value: Value) -> some View {
+        background { NavigationLink(value: value) { EmptyView() }.opacity(0) }
+    }
+}
+
+/// `List` の外 (`ScrollView` の節の中) でライブの行を続けて並べる面。
+struct ImasStubGroup<Item, ID: Hashable, Row: View>: View {
+    let items: [Item]
+    let id: KeyPath<Item, ID>
+    @ViewBuilder let row: (Item) -> Row
+
+    init(_ items: [Item], id: KeyPath<Item, ID>, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.items = items
+        self.id = id
+        self.row = row
+    }
+
+    private struct Entry: Identifiable {
+        let id: ID
+        let index: Int
+        let item: Item
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()).map { Entry(id: $0.element[keyPath: id], index: $0.offset, item: $0.element) }) { entry in
+                row(entry.item).imasQuietDivider(entry.index > 0, leading: ImasQuiet.cellInset)
+            }
+        }
+        .background(DS.surface, in: RoundedRectangle(cornerRadius: ImasQuiet.groupRadius, style: .continuous))
     }
 }
 
@@ -377,121 +445,6 @@ struct ImasTicketStack: View {
     }
 }
 
-// MARK: - アイドル詳細の頭
-
-/// アイドル詳細の頭。名札 (色の帯・アイコン・名前・よみと CV・担当の印) と、その下につなげた電光掲示板。
-/// アイコンはいつも出す (写真があれば写真、無ければ判子)。右下には写真を選ぶ口 (`ImasIconBadge`) などを重ねる。
-struct ImasIdolHeader<IconAccessory: View>: View {
-    /// 名札の上の印字 (ブランド名)。
-    var imprint: String
-    /// 印字を押したとき (ブランドで絞ったアイドル一覧へ)。nil なら押せない。
-    var onImprintTap: (() -> Void)? = nil
-    let name: String
-    var subtitle: String? = nil
-    var seed: String? = nil
-    var brand: String? = nil
-    /// 判子に入れる短い名前。nil なら `name`。
-    var iconLabel: String? = nil
-    var imageURL: URL? = nil
-    let isPick: Bool
-    var onTogglePick: (() -> Void)? = nil
-    /// 名前を長押ししたときのコピー (名前・よみ・CV)。
-    var copyItems: [CopyItem] = []
-    var stats: [ImasBoard.Cell] = []
-    /// アイコンの右下に重ねるもの (写真を選ぶ口)。
-    @ViewBuilder var iconAccessory: IconAccessory
-
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let t = ImasTheme.derive(seed: seed, brand: brand, scheme: scheme)
-        let color = t.isNeutral ? DS.ink : t.penlight
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Rectangle().fill(t.isNeutral ? DS.sys : t.accent).frame(width: 8)
-                HStack(spacing: DS.Space.gapLoose) {
-                    ImasAvatar(label: iconLabel ?? name, seed: seed, brand: brand, size: 72, isPick: isPick,
-                               imageURL: imageURL)
-                        .overlay(alignment: .bottomTrailing) { iconAccessory }
-                    VStack(alignment: .leading, spacing: 4) {
-                        imprintView
-                        Text(name).font(.imasHeading(28, weight: .heavy)).foregroundStyle(DS.ink)
-                            .lineLimit(2).minimumScaleFactor(0.7)
-                            .imasCopyable(copyItems)
-                        if let subtitle {
-                            // 1 行に入らないときは「 · 」の区切りで行を分ける (日付の途中で折り返さない)。
-                            ViewThatFits(in: .horizontal) {
-                                Text(subtitle).lineLimit(1)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    ForEach(Array(subtitle.components(separatedBy: " · ").enumerated()), id: \.offset) { _, part in
-                                        Text(part).lineLimit(1).minimumScaleFactor(0.8)
-                                    }
-                                }
-                            }
-                            .font(.imasCaption).foregroundStyle(DS.ink2)
-                        }
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 14)
-                Spacer(minLength: 0)
-                if let onTogglePick {
-                    ImasPerforation(axis: .vertical, color: DS.perforation).padding(.vertical, 12)
-                    Button(action: onTogglePick) {
-                        VStack(spacing: 4) {
-                            Image(systemName: isPick ? "heart.fill" : "heart")
-                                .font(.imasScaled(20, weight: isPick ? .semibold : .regular))
-                                .symbolEffect(.bounce, value: isPick)
-                            Text(String(localized: L10n.Common.myPick)).font(.imasCaption2.weight(.heavy))
-                        }
-                        .foregroundStyle(isPick ? color : DS.ink3)
-                        .frame(width: 64)
-                        .frame(maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.imasPress)
-                    .sensoryFeedback(.impact(weight: .medium), trigger: isPick)
-                    .accessibilityLabel(isPick ? String(localized: L10n.Design.markPickOffA11y) : String(localized: L10n.Design.markPickOnA11y))
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .background(DS.surface)
-            if !stats.isEmpty {
-                // 電光掲示板は角の丸い板なので、名札と接する上の角は板の色で埋めて四角くつなげる。
-                ImasBoard(cells: stats)
-                    .background(DS.board)
-                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: DS.rCard, bottomTrailingRadius: DS.rCard,
-                                                      style: .continuous))
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
-        .imasSurfaceEdge(cornerRadius: DS.rCard)
-    }
-
-    @ViewBuilder private var imprintView: some View {
-        if let onImprintTap {
-            Button(action: onImprintTap) {
-                Text(imprint).imasText(.imprint, color: DS.ink2).lineLimit(1)
-            }
-            .buttonStyle(.imasPress)
-            .accessibilityHint(String(localized: L10n.Design.brandOpenIdolsA11y))
-        } else {
-            Text(imprint).imasText(.imprint, color: DS.ink3).lineLimit(1)
-        }
-    }
-}
-
-extension ImasIdolHeader where IconAccessory == EmptyView {
-    init(imprint: String, onImprintTap: (() -> Void)? = nil, name: String, subtitle: String? = nil,
-         seed: String? = nil, brand: String? = nil, iconLabel: String? = nil, imageURL: URL? = nil,
-         isPick: Bool, onTogglePick: (() -> Void)? = nil, copyItems: [CopyItem] = [],
-         stats: [ImasBoard.Cell] = []) {
-        self.init(imprint: imprint, onImprintTap: onImprintTap, name: name, subtitle: subtitle, seed: seed,
-                  brand: brand, iconLabel: iconLabel, imageURL: imageURL, isPick: isPick,
-                  onTogglePick: onTogglePick, copyItems: copyItems, stats: stats) { EmptyView() }
-    }
-}
-
 // MARK: - アイドルの名札 (格子)
 
 /// アイドルの名札。格子に並べる (iPhone は 4 列)。上の帯が担当色、その下にアイコン (写真か判子)・名前・並べ替えの値。
@@ -668,6 +621,8 @@ struct ImasBrandPicker: View {
     var allLabel: String = String(localized: L10n.Design.all)
     var allowsMultiple: Bool = true
     var layout: Layout = .grid
+    /// `.row` の両端の余白。
+    var inset: CGFloat = DS.Space.screen
 
     var body: some View {
         switch layout {
@@ -688,7 +643,7 @@ struct ImasBrandPicker: View {
                 }
             }
         case .row:
-            ImasChipRow {
+            ImasChipRow(inset: inset) {
                 if includesAll {
                     ImasFilterChip(text: allLabel, isSelected: selection.isEmpty) { selection = [] }
                 }

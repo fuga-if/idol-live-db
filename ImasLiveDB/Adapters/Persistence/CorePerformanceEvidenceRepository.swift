@@ -32,6 +32,12 @@ struct CorePerformanceEvidenceRepository: PerformanceEvidenceReading {
         }
     }
 
+    func songLiveBoard(songId: String, marks: LiveMarks, nowEpochSeconds: Int64) async throws -> SongLiveBoard {
+        try await snapshot.withStore { store in
+            try store.songLiveBoard(songId: songId, marks: marks, nowEpochSeconds: nowEpochSeconds)
+        }
+    }
+
     // MARK: - id → エンティティの解決 (どちらも集合で 1 回だけ引く)
 
     /// 共起曲を 1 回の `songRecordsByIds` で実体化する。

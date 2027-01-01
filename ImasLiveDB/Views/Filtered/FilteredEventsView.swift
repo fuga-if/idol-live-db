@@ -25,22 +25,26 @@ struct FilteredEventsView: View {
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(DS.bg)
                         .listRowSeparator(.hidden)
-                    ForEach(eventsWithDate) { ew in
+                    ForEach(Array(eventsWithDate.enumerated()), id: \.element.id) { index, ew in
                         Button { navigate(.event(ew.event)) } label: {
                             // 種別は生の内部値ではなくラベルで出す。未分類なら日付だけ。
-                            // 半券の日付欄 (`date:`) は年を持たないので、副題には年の分かる
+                            // 行の日付欄 (`date:`) は年を持たないので、副題には年の分かる
                             // 日付 (コアの開催期間表示、無ければ初日) を添えて重ねる。
                             ImasEventRow(
                                 event: ew.event,
                                 date: ew.firstDate,
+                                lastDate: ew.lastDate,
                                 subtitle: [
                                     EventType(rawValue: ew.event.eventType)?.displayLabel,
                                     ew.dateRange ?? ew.firstDate,
                                 ].compactMap { $0 }.joined(separator: "  "),
+                                banner: EventBannerService.shared.bannerURL(for: ew.event.id),
+                                rainbow: !ew.event.jointBrandIdList.isEmpty,
                                 showsChevron: true
                             )
                         }
                         .buttonStyle(.plain)
+                        .imasStubListRow(index: index, count: eventsWithDate.count)
                     }
                 }
                 .imasList()

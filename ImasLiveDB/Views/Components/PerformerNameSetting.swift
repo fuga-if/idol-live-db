@@ -14,7 +14,8 @@ enum PerformerNamePref {
     static let storageKey = "performer_name_mode"
 
     /// 設定画面に並べる選択肢 (順・保存値・文言)。
-    static let options: [PerformerNameOption] = performerNameOptions()
+    static var options: [PerformerNameOption] { optionsByLanguage.value }
+    private static let optionsByLanguage = PerLanguage { performerNameOptions() }
 
     /// 未設定のときの保存値。コアの既定モードに対応する `raw`。
     static let defaultRaw: String = {

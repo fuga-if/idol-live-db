@@ -23,7 +23,8 @@ final class LiveMemoModel {
         didSet { if query != oldValue { updateSearch() } }
     }
 
-    static let texts = liveMemoTexts()
+    static var texts: LiveMemoTexts { textsByLanguage.value }
+    private static let textsByLanguage = PerLanguage { liveMemoTexts() }
     /// 探した曲を何曲まで出すか (下の面に収まる数)。
     private static let searchLimit = 4
 

@@ -8,6 +8,9 @@ actor ArticleNameBook {
     static let shared = ArticleNameBook()
     private var pools: [String: [String: String]] = [:]
 
+    /// 覚えた語彙を捨てる (表示言語が変わったとき)。
+    func forget() { pools = [:] }
+
     func name(kind: String, id: String) async -> String? {
         switch kind {
         case "term": return id

@@ -88,6 +88,10 @@
         <item quantity="one">%1$,d poll</item>
         <item quantity="other">%1$,d polls</item>
     </plurals>
+    <plurals name="polls_list_month_count_or_more">
+        <item quantity="one">%1$,d+ topic</item>
+        <item quantity="other">%1$,d+ topics</item>
+    </plurals>
     <string name="polls_list_my_pick">Polls for my idols</string>
     <string name="polls_list_screen_title">Polls and predictions</string>
     <string name="polls_list_tab_active">Open</string>
@@ -95,6 +99,9 @@
     <string name="polls_list_total_votes_plain">%1$d votes</string>
     <string name="polls_list_winner">#1 %1$s</string>
     <string name="polls_list_winner_votes">#1 %1$s · %2$d votes</string>
+    <string name="polls_list_x_post">Results on X</string>
+    <string name="polls_list_x_post_done">Posted</string>
+    <string name="polls_list_x_post_none">Not posted yet</string>
     <string name="polls_live_all_events">All concerts</string>
     <string name="polls_live_all_shows">All shows</string>
     <string name="polls_live_attended_events">Concerts attended</string>
@@ -123,6 +130,9 @@
     <string name="polls_result_share_image_a11y">%1$s image</string>
     <string name="polls_result_share_preparing">Preparing image…</string>
     <string name="polls_result_share_voted_for">· Voted for %1$s</string>
+    <string name="polls_result_share_x_mark">Mark as posted to X</string>
+    <string name="polls_result_share_x_mark_failed">Couldn\'t update the posted check</string>
+    <string name="polls_result_share_x_marked">Posted to X</string>
     <string name="polls_scope_brand">Brand only</string>
     <plurals name="polls_scope_brands">
         <item quantity="one">%1$,d brand only</item>

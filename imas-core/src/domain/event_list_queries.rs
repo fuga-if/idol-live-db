@@ -286,11 +286,52 @@ pub fn event_ids_matching_search(snap: &Snapshot, text: &str) -> Vec<String> {
 }
 
 /// [`event_ids_matching_search`] の添字版。
+///
+/// 空白を入れずに打った語 (「ミリ10th」「MOIW2023」「10thライブ」) は、そのままでどのライブにも
+/// 当たらなければ、数字の前後で分けた語として見る ([`split_at_numbers`])。
 pub fn event_indexes_matching_search(snap: &Snapshot, text: &str) -> Vec<u32> {
-    let terms: Vec<SearchTerm> = text.split_whitespace().map(SearchTerm::new).collect();
-    (0..snap.events.len() as u32)
-        .filter(|&e| terms.iter().all(|t| t.hits_event(snap, e)))
-        .collect()
+    let all = || 0..snap.events.len() as u32;
+    let mut words: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        let term = SearchTerm::new(word);
+        match split_at_numbers(word).filter(|_| !all().any(|e| term.hits_event(snap, e))) {
+            Some(parts) => words.extend(parts),
+            None => words.push(word.to_string()),
+        }
+    }
+    // ほかに語があれば「ライブ」「公演」は絞り込みにしない (名前に入っていないライブも多い)。
+    if words.iter().any(|w| !is_live_word(w)) {
+        words.retain(|w| !is_live_word(w));
+    }
+    let terms: Vec<SearchTerm> = words.iter().map(|w| SearchTerm::new(w)).collect();
+    all().filter(|&e| terms.iter().all(|t| t.hits_event(snap, e))).collect()
+}
+
+/// ライブであることを言っているだけの語か。
+fn is_live_word(word: &str) -> bool {
+    ["ライブ", "公演"].iter().any(|w| imas_text_fold::fold(w) == imas_text_fold::fold(word))
+}
+
+/// 「ミリ10th」→「ミリ」「10th」、「MOIW2023」→「MOIW」「2023」、「10thライブ」→「10th」「ライブ」。
+/// 何回目かの数 (`10th`) か 4 桁の年が無い語・分けても 1 つの語は `None`。
+fn split_at_numbers(word: &str) -> Option<Vec<String>> {
+    let b = word.as_bytes();
+    let start = b.iter().position(u8::is_ascii_digit)?;
+    let digits = b[start..].iter().take_while(|c| c.is_ascii_digit()).count();
+    let mut end = start + digits;
+    let suffix = b.get(end..end + 2).map(<[u8]>::to_ascii_lowercase);
+    if suffix.is_some_and(|s| [b"st", b"nd", b"rd", b"th"].iter().any(|o| s == o.as_slice())) {
+        end += 2;
+    } else if digits == 4 {
+        if word[end..].starts_with('年') {
+            end += '年'.len_utf8();
+        }
+    } else {
+        return None;
+    }
+    let parts: Vec<String> =
+        [&word[..start], &word[start..end], &word[end..]].into_iter().filter(|p| !p.is_empty()).map(str::to_string).collect();
+    (parts.len() > 1).then_some(parts)
 }
 
 /// ライブ検索の 1 語。
@@ -571,6 +612,37 @@ pub fn event_names(snap: &Snapshot) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    /// 空白を入れない打ち方・通称でも、分けて打ったときと同じライブが当たる。
+    #[test]
+    fn live_search_reads_words_run_together_and_slang() {
+        let hits = |q: &str| event_ids_matching_search(bundle_snapshot(), q);
+        for (together, apart) in [
+            ("ミリ10th", "ミリ 10th"),
+            ("シャニ7th", "シャニ 7th"),
+            ("デレ7th", "デレ 7th"),
+            ("10thライブ", "10th"),
+            ("ミリ10thライブ", "ミリ 10th"),
+            ("MOIW2023", "MOIW 2023"),
+            ("さいアリ", "さいたまスーパーアリーナ"),
+        ] {
+            assert!(!hits(together).is_empty(), "{together}");
+            assert_eq!(hits(together), hits(apart), "{together}");
+        }
+        for q in ["SSA", "MOIW", "アニサマ", "バンナムフェス", "オケコン", "idolmaster", "サイドエム"] {
+            assert!(hits(q).len() > 1, "{q}");
+        }
+        assert_eq!(hits("MOIW2023").len(), 1);
+    }
+
+    #[test]
+    fn words_are_split_only_around_an_ordinal_or_a_year() {
+        assert_eq!(split_at_numbers("ミリ10th").unwrap(), ["ミリ", "10th"]);
+        assert_eq!(split_at_numbers("MOIW2023年").unwrap(), ["MOIW", "2023年"]);
+        assert_eq!(split_at_numbers("10thライブ").unwrap(), ["10th", "ライブ"]);
+        for whole in ["10th", "2023", "765PRO", "武道館", "315プロ"] {
+            assert_eq!(split_at_numbers(whole), None, "{whole}");
+        }
+    }
 
     /// 回帰 (2026-08-28): 会場の読みでライブを引けなかった。
     ///

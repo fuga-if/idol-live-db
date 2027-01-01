@@ -61,7 +61,7 @@
 1. ナビバー。タブ直下は大きいタイトル、push 先は標準。左=設定 (`SettingsToolbarButton`、タブ直下のみ)。右=`standardListToolbar` (絞り込み・追加・その他)。名前で絞る欄はナビバーの中の `ImasSearchField`。記号のボタンは `ImasToolbarButton` (数の札は朱)。
 2. `ImasFilterBar` — 効いている絞り込みを `ImasRemovableChip` で横に 1 段。何も効いていなければ出さない。
 3. `ImasListSummary` — 「2,051 件」と並び順メニュー。
-4. 本体 — `List(.plain)` + `ImasListSection` (見出しは年・ブランド・五十音などの区切り。年・月は `ImasDateHeader`)。行は実体ごとの行 (§5)。ライブ・公演は半券の行 (`ImasEventRow` / `ImasShowRow`)。
+4. 本体 — `List(.plain)` + `ImasListSection` (見出しは年・ブランド・五十音などの区切り。年・月は `ImasDateHeader`)。行は実体ごとの行 (§5)。
 5. 状態 — `ImasStateContainer` が出し分ける。初回=スケルトン、0 件=空状態、絞り込み 0 件=「見つかりません」+解除ボタン、失敗=再試行。
 
 **器** `List`。参加・習熟度のスワイプは List でしか動かない。
@@ -73,7 +73,7 @@
 
 **上から順に**
 1. ナビバー。タイトルはインラインで中央 (実体の名前)。右=共有とその他 (`ImasToolbarButton`)。シートのときは閉じる (`.imasSheetToolbar(.read)`、× の記号)。
-2. 頭 — そのものの顔。曲はジャケを左に置き、右に種類・題・歌唱者・配信日 (情報を先に読ませる)、アイドルは `ImasIdolHeader` (アイコン・名札と電光掲示板)、
+2. 頭 — そのものの顔。曲はジャケを左に置き、右に種類・題・歌唱者・配信日 (情報を先に読ませる)、アイドルは `ImasIdolHead` (§2.15)、
    ライブ・公演は頭の印字 (`ImasMasthead`) + 題 + 会場と日付。地は紙面のまま。色の地 (`heroSurface`) は使わない。主操作は 1 つ。
 3. `ImasMarkBar` — 担当・お気に入り・参加・メモ・座席のうち、その実体に付けられるものだけ (丸いパンチ)。主操作 (出演ライブ・試聴・セトリ予想) は `isAction` の墨の丸で同じ帯に置ける。数は `ImasBoard`。
 4. `ImasTabs` — 中身の切り替え 2〜4 個。ヒーローを越えると上に貼り付く。
@@ -129,8 +129,8 @@
 
 ### 2.11 公演の画面 `ShowPage` (静かな一覧)
 ライブ (公演) とセトリを 1 つにまとめた画面 (`ShowPageView`。2026-12-18 に確定した見本どおり)。読む時間が長い画面なので、
-飾りを置かず文字の大きさ・太さ・行間・余白だけで組む。**この画面だけ**部品は `ImasQuiet*`
-(`DesignSystem/Components/Events/ImasQuietShow.swift`) を使い、寸法は見本の値をそのまま持つ。色はアプリの配色 (`DS.*` とテーマの差し色)。
+飾りを置かず文字の大きさ・太さ・行間・余白だけで組む。部品は `ImasQuiet*`
+(`DesignSystem/Components/Events/ImasQuietShow.swift`。**詳細と一覧の画面で使う**) を使い、寸法は見本の値をそのまま持つ。色はアプリの配色 (`DS.*` とテーマの差し色)。
 
 **組み方** (上から。全部 `List` の行で、行ごとに `quietRow` で OS の余白と線を消す)
 1. 頭: パンくず `ImasQuietBreadcrumb` (ブランド › ツアー。押すと上の階層へ) → 公演名とお気に入りの星 `ImasQuietTitle` → 会場の行 `ImasQuietMeta`。
@@ -174,6 +174,52 @@
 参加と視聴済みを 1 つの見た記録として読む規則・言葉はコア (`seenKind` / `seenTexts`)。
 
 **出演・公演情報** は今までの部品 (`EventCastPanel`・`ImasCardList`・`ImasStatGrid` ほか) をそのまま 1 行に置く。
+
+### 2.12 ライブの一覧 `EventListView` (本日開催・今後の予定・開催済み)
+見本と仕様は `docs/design/screen-polish/`。タブは `ImasQuietTabs`、行は `ImasStubRow` (§5.4)。1 行は**レグ** (会場ごとに離れた日程) で、
+分け方・3 つのタブの境目 (日本時間の朝 5 時)・状態の 1 行・本日開催の中身は全部コア (`liveLists`)。画面で日付を比べない。
+
+- **本日開催** (今日の公演がある日だけ出るタブ): `ImasTodayBanner` → `ImasQuietBreadcrumb` + `ImasQuietHeadline` → 公演ごとの `ImasDayTicket` (終わったら右の半券が切れた形) →
+  `ImasQuietChoice` (DAY1をどこで見ましたか) → 状態ごとの中身 (`ImasQuietVeil` 曲名を隠す・`ImasQuietSongRow`・`ImasQuietCastGrid`・`ImasQuietInfoCell`) → 配信。
+- **今後の予定**: 紙のチケット `ImasTicket` (次の参加予定 1 枚。`banner` を渡すと上に継ぐ) → 受付中 (`ImasQuietInfoCell` 3 件 + `ImasDisclosureRow`) → 年ごとの行 → 見られるアーカイブ。
+- **開催済み**: `ImasSegmented` (すべて / 見た公演) → 年の帯 `ImasYearStrip` (一覧の中の帯が流れたら上に貼り付ける) → 行。見た公演は 2 列のます `ImasSeenTile` (`ImasSeenTileRow`)。
+- 紙のチケットは「参加予定」「次の出演」「本日開催」だけ。
+
+**バナー** (利用者が取り込んだ画像だけ。無いライブを基準に組み、空の枠は出さない): `ImasEventBanner` (大きく 1 枚)、`ImasEventBannerThumb` (行の右端に 76・スケジュールは 68)、
+`ImasEventBannerCard` (設定「ライブ一覧をバナーで並べる」。離したカードで、下はブランド色の縦線・題・期間。バナーの無いライブも同じ形で、バナーの部分だけが無い)。1200:630 のまま切らない。
+
+### 2.13 曲の詳細 `SongSheetContent` (頭と歌詞)
+見本と仕様は `docs/design/screen-polish/` §4。
+
+- 頭は `ImasSongHead` (ジャケ 112・種類とブランド・曲名 22・歌った人) → `ImasButton(size: .bar)` の `再生` と `ImasActionTile` (記号だけ、高さ 46) → `ImasFactLine` (披露・回収・最後を文字の 1 行で。0 のものは出さない)。掲示板やますは使わない。
+- タブは上に貼り付く。頭が流れたら、ナビバーに `ImasCompactTitle` (ジャケ 28 と曲名) と再生・一時停止を出す。
+- 歌詞の上は 1 段だけ: 左に `ImasFillButton` (再生画面で見る・カラオケ)、右端に `ImasMenuGlyph` の鉛筆。読む歌詞はカードに入れず地に置く (字 18・行の高さ 30)。いまの行は `.imasLyricPlayingRow`。
+- 歌う人の名前は、替わったところと区切りの直後だけ (`lyricPartNameCues`)。編集中は全部の行。
+
+### 2.14 再生画面 `PlayerView` (全画面)
+歌詞がある曲もない曲も試聴も 1 つの画面。頭と下の操作は共通で、真ん中だけを 歌詞 / ジャケット / 次の曲 で替える (選び方はコアの `playerPageForSong`・`playerPageAfterTap`)。
+
+- **頭** `ImasPlayerHead`: ジャケ 44・曲名 16・歌手名・お気に入り・閉じる。ほかのボタンを足さない。ジャケットの表示では閉じるだけ。
+- **歌詞**: `ImasPlayerLyricLine` などに `look: .player` を渡す (24 太字・行の高さ 35)。今の行は**濃さだけ**で示す。大きさを変えると折り返しと見た目の幅がずれる。28 と縮尺はカラオケ (`.karaoke`) だけ。
+- **ジャケット** `ImasPlayerJacket`: 326 まで。下に今の行とコールを 1 つだけ。歌詞が無いと分かった曲だけ「歌詞はまだありません」(読み込み中・取れなかったときは何も言わない)。
+- **次の曲** `ImasPlayerTrack`: どの行を押してもその曲へ。外す・動かすは Apple Music だけ。読み上げには「上へ」「下へ」「外す」。
+- **下**: 区切りの段 `ImasPlayerSection` (歌詞のときだけ) → `ImasLikeHeatSeekBar` (`loop` でくり返しの範囲を差し色に) → `ImasPlayerTimes` → 前・10 秒戻す・再生 (`ImasIconButton(size: .hero)` 64)・10 秒進める・次 → `ImasPlayerSwitch` 5 つ。押せない切り替えは薄くし、場所は動かさない。
+- 再生中の欄の下の端に `ImasPositionLine` (高さ 2)。
+
+### 2.15 アイドルの詳細 `IdolDetailView` (頭とライブのタブ)
+見本と仕様は `docs/design/screen-polish/` §5。
+
+- 頭は `ImasIdolHead` (顔 84・ブランド › ユニット・名前 26・よみ・CV と誕生日) → `UserMarkBar` (担当・お気に入り・メモ) → タブ。名札の飾りと掲示板は付けず、数は見出しの横に灰色で出す。ユニットは 1 つに決まる人だけ (`idol_home_unit`)。
+- ライブのタブ: 次の出演 (`ImasTicket`) → そのあとの出演 3 行 + `ImasDisclosureRow` (ほかの出演) → ライブで歌った曲 (見出しの右に すべて / 未回収、最初は 6 曲、回収済みは右端の `ImasCheckSlot`) → 出演したライブ (年ごと)。
+- ライブの行は曲の披露履歴と同じ `LiveBoardGroup`。同じ会場の続きの日は 1 行で、2 公演以上なら押したあとに選ぶ。
+
+### 2.16 スケジュールの月表示 `CalendarMonthPane`
+見本と仕様は `docs/design/screen-polish/` §3。部品は `ImasSchedule.swift`。
+
+- 上から、月の名前 (`ImasMonthHead`、右に 月/週)・月のます (`ImasMonthCell`、その月が収まる週だけ)・「これからの予定」。予定の種類の切り替えは絞り込みのシート (`CalendarFilterSheet`) にあり、最初の値から変えると絞り込みの記号に数が付く。
+- ますの印は 3 つだけ。公演 = ブランドの色の線 (連日はつなげる、合同は虹色、2 本まで)、受付の締切 = 「締切」の文字、どちらも無い日の予定 = 灰色の点。受付開始はますに出さない。何を出すかはコア (`calendar_agenda.rs`)。
+- 予定は今日から先を日ごとに続け、予定の無い日は作らない。日付は左の列に置き、その日の最初の行だけに出す (`ImasAgendaRow`)。1 日の中の順とまとめ方 (昼と夜は 1 行、誕生日は 1 行、同じ時刻の受付は 1 行) もコアが決める。
+- 1 行に 2 つ以上あるもの (誕生日・リリース・昼夜の公演のセトリ) は、押したあとに選ぶ (`AgendaPickerSheet`)。
 
 ---
 
@@ -280,16 +326,18 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **構成** 先頭=ユニットのアバター 40。題=ユニット名。副題=メンバー (3 人まで + 「ほか N 人」)。
 - **置き換えるもの** `UnitRowView`、`UnitNameRow`。
 
-### 5.4 `ImasEventRow` ライブ (半券の行)
-- **構成** 半券の形 (`ImasStubRow`)。左の半券=初日 (`NOV` / `07` / `SAT`、土日は色)、切り取り線、右=ライブ名 (3 行まで)・会場と期間・札 (参加予定は墨の塗り `.planned`、配信は線)。ブランドの色は行頭の帯 (`ImasLeadBar`)。
-  行の間は空けて地を透かし、区切り線は出さない。右に引くと参加の登録 (`.imasSwipe`)。前に矢印があった所 (詳細へ進む一覧) は矢印を出す。
-- **日付** `ImasStubDate("2026-11-07")` (月の略号と曜日はコアの `ticketStubDate`)。年月だけ・年だけの日付も作らずに出す。
-- **状態** 合同ライブ (複数ブランド名義で単色に出せない) は `rainbow: true` で行頭の帯を虹色の縞にする。詳細へ進む一覧 (絞り込み結果など `NavigationLink` に包まない行) だけ `showsChevron: true` で矢印を足す。
+### 5.4 `ImasEventRow` ライブ
+- **構成** 静かな行 (`ImasStubRow`)。日付 46 (`12/26` 16 中太、下に `土` か `〜27` 11) → ブランド色の縦線 3 (`ImasLeadBar`) → 題 15 中太・2 行まで → 会場 13 → 状態の 1 行 12 (差し色、締切が近ければ朱) → 見た印 `✓ DAY1・2` 12。
+  バナーがあれば題の右に小さく (`banner`)。会場から下はバナーの下まで広がる。
+- **面** 行は面を持たない。`List` では `imasStubListRow(index:count:)` (先頭と末尾だけ角を丸める)、`List` の外では `ImasStubGroup`。**面の中に `ForEach` を入れ子にしない** (実機のスクロールで固まる)。
+  `NavigationLink` の一覧では `imasRowLink(value:)` (OS の矢印を面の外に出さない)。
+- **日付** `ImasStubDate("2026-11-07", last: "2026-11-08")` (組み方はコアの `rowDate`)。年月だけ・年だけの日付も作らずに出す。
+- **状態** 合同ライブ (複数ブランド名義で単色に出せない) は `rainbow: true` で縦線を虹色の縞にする。
 - **置き換えるもの** `ImasLeadRow` のイベント用途、`EventNameRow`、`FilteredShowsView` の行。
 
-### 5.5 `ImasShowRow` 公演 (半券の行)
-- **構成** `ImasEventRow` と同じ半券。題=公演名 (DAY1 など)。副題=開演・会場・日付 (年が読めるように)・出演者数。
-- **状態** `ImasEventRow` と同じ `rainbow` (合同公演) / `showsChevron` (別画面へ進む一覧だけ) を持つ。
+### 5.5 `ImasShowRow` 公演
+- **構成** `ImasEventRow` と同じ行。題=公演名 (DAY1 など)。副題=開演・会場・日付 (年が読めるように)・出演者数。
+- **状態** `ImasEventRow` と同じ `rainbow` (合同公演) / `showsChevron` を持つ。
 - **置き換えるもの** イベント詳細の公演行、`DayEntryRow` の公演、曲の披露履歴の行。
 - **半券の形の短い行** `ImasTicketRow` — 記号・切り取り線・題と補足・右に〆切 (朱の〆と等幅の日時、迫っていれば朱)。チケットの受付・未記録のチケット代の取り込みなど「紙で持つもの」。
 
@@ -405,8 +453,6 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **`ImasTicketStack`** 参加予定のチケットの束。いちばん上を大きく、後ろの 2 枚は端だけ。横に払うと次のチケットが上に来る。
 - **`ImasBoard`** 電光掲示板。記録の数を 2〜4 個、暗い板に細長い数字で。上の行は印字 (`STATS` / `2005 — 2026`)。ライトでもダークでも板は暗い。
 - **`ImasPass`** 入場証。上の帯が実体の色でストラップの穴、名前を大きく。右に `ImasPassStats` (回収・参加の数) など。担当・アカウント。
-- **`ImasIdolHeader`** アイドル詳細の頭。名札 (色の帯・アイコン 72・ブランドの印字・名前・よみと CV・担当の ♥) と、下につなげた電光掲示板。
-  アイコンはいつも出し (写真、無ければ判子)、右下に写真を選ぶ口 (`ImasIconBadge` を `PhotosPicker` で包む) を重ねる。印字は押すとブランドで絞った一覧へ、名前は長押しでコピー。
 - **`ImasMasthead`** 画面の頭の印字の行 (`PRODUCE · 2026.10.01 THU`)。大きな題の上。日付は `mastheadDate(date:)`。
 - **`ImasDateHeader`** 年・月の区切り (細長い大きな数字 + 印字)。終わった区切りは薄く。
 - **`ImasPerforation`** 切り取り線。チケットの半券の境目、申込書の欄の間、セトリの紙の行の間 (`ImasCardList(style: .sheet)`)。
@@ -452,7 +498,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 ### 6.13 `ImasProducerCard` P名刺 / `ImasMeishiFront` / `ImasMeishiBack` / `ImasProducerCardDetails` / `ImasCardFace` / `ImasQRCode` / `ImasCameraFrame` / `ImasCardPortrait` / `ImasCardDesignPicker`
 - **用途** P名刺 (会場での名刺交換)。自分の名刺・受け取った名刺・受け取りの確認で同じ部品と同じ組み (名刺 → 名刺の下の詳細)。
   **名刺 = 交換するもの** (誰で、どうつながれるか)、**SNS に貼る画像 = 見せるもの** (どんな P か)。2026-10 にプロフィール帳を P名刺に一本化した。
-- **使わない** アイドル 1 人の顔 → `ImasIdolHeader` / 担当の入口 → `ImasPass`。
+- **使わない** アイドル 1 人の顔 → `ImasIdolHead` / 担当の入口 → `ImasPass`。
 - **名刺は 91:55 の横長の紙 1 枚** (日本の名刺の比。「縦長で名刺に見えない」と指摘されて作り替えた、2026-10)。
   紙に刷る画像 (§13) の表・裏と**同じ部品** (`ImasMeishiFront` / `ImasMeishiBack`) で描く。寸法は紙の上の寸法 (`ImasMeishi.canvas` 364×220pt) で決め、
   画面は幅に合わせた倍率 (`scale`、幅の上限 480pt)、紙に刷る画像は 1 倍の紙を 4.5 倍で焼く (1638×990px)。文字も紙の上の大きさで固定 (名刺は物。大きな文字・読み上げは下の詳細が受け持つ)。
@@ -504,7 +550,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   担当ブランドの丸は設定、ほかはアプリの記録)。開くとすぐ見本 (`ShareCardPreview` を `.imasPinnedPreview` で上に固定、押すと原寸) が見え、
   選ぶのは大きさ (`ImasSegmented` 4:5 / 9:16) と載せる項目 (`ImasToggleRow`、副題に出どころと今の値。記録の無い欄は並べない) だけ (Form の型、選んだらその場で保存)。
   右上と画面の下に「画像を書き出す」。担当ブランドをまだ決めていない人には、はじめて開いたときに 1 度だけ担当ブランドのシート (§8.10) を出す。画像は §13。
-- **名刺入れ** 受け取った公演の半券 (`ImasStubRow`) の下に `ImasRow` (行頭の帯 = 相手の担当の色、`.avatar`、末尾に「担当被り」) を並べ、右に引くとメモ・左に引くと削除 (`.imasSwipe`)。
+- **名刺入れ** 受け取った公演の行 (`ImasStubRow`) の下に `ImasRow` (行頭の帯 = 相手の担当の色、`.avatar`、末尾に「担当被り」) を並べ、右に引くとメモ・左に引くと削除 (`.imasSwipe`)。
   名刺の写真がある名刺は行頭を `.portrait` (名刺の写真の正方形の枠 (X のアイコンは丸) の右下に担当のアイコンを重ねる。担当のアイコンは消さない) にする。
   自作の画像の名刺 (画像が届いたもの) は行頭を `.cardFace` (91:55 の小さな見本の右下に担当のアイコンを重ねる) にする。
 

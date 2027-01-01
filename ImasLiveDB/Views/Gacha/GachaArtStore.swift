@@ -46,7 +46,7 @@ final class GachaArtStore {
         case .song: .song(title: e.title, brand: BrandColors.hex(for: e.brandId), url: e.artworkUrl.flatMap(URL.init(string:)))
         case .idol: .idol(idols[e.id], label: String(e.title.prefix(2)), color: e.color)
         case .unit: .unit(units[e.id])
-        case .event: .event(e.date.map { ImasStubDate($0) })
+        case .event: .event(e.date.map { ImasGachaDate($0) })
         }
     }
 }

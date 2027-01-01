@@ -10,14 +10,14 @@ import SwiftUI
 
 enum DesignCatalogPage: String, CaseIterable, Identifiable {
     case venue, venueRows, application, buttons, chips, rows, rows2, sections, heroSong, heroIdol, heroIdolColor, idolProfile, hub, hubColor,
-         feedback, setlist, list, form, setup, community, stage, karaoke, lyricShare
+         feedback, setlist, list, form, setup, community, stage, player, karaoke, lyricShare
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .venue: return "会場の部品 (チケット・掲示板・印)"
-        case .venueRows: return "半券の行・入場証・名札"
+        case .venueRows: return "ライブの行・入場証・名札"
         case .application: return "申込書 (編集シートの欄)"
         case .buttons: return "ボタン"
         case .chips: return "チップ・札・数字"
@@ -37,6 +37,7 @@ enum DesignCatalogPage: String, CaseIterable, Identifiable {
         case .setup: return "ゲームの設定・読みもの"
         case .community: return "コミュニティ (タグ・記録)"
         case .stage: return "あそぶ (ステージ)"
+        case .player: return "曲の頭と再生画面"
         case .karaoke: return "カラオケモード"
         case .lyricShare: return "歌詞の共有 (選んだ行・帯)"
         }
@@ -80,6 +81,7 @@ struct DesignCatalogPageView: View {
             case .setup: SetupPage()
             case .community: CommunityPage()
             case .stage: StagePage()
+            case .player: PlayerPartsPage()
             case .karaoke: KaraokePage()
             case .lyricShare: LyricSharePage()
             }
@@ -102,6 +104,26 @@ struct DesignCatalogPageView: View {
 // MARK: - 見本の色
 
 private enum Sample {
+    struct LiveRow {
+        let first: String
+        var last: String? = nil
+        let title: String
+        let venue: String
+        var brand: String? = nil
+        var status: ImasStubStatus? = nil
+        var seen: String? = nil
+    }
+
+    static let liveRows: [LiveRow] = [
+        .init(first: "2026-12-26", last: "2026-12-27", title: "F＠NTASTIC BATTLE FES 長野公演", venue: "ホクト文化ホール",
+              brand: "#0fbe94", status: .init(text: "一般発売2次　26日 23:00まで", isUrgent: true)),
+        .init(first: "2027-03-22", title: "ORCHESTRA CONCERT -Radiant Chord-", venue: "パシフィコ横浜",
+              brand: "#8dbbff", status: .init(text: "参加予定")),
+        .init(first: "2026-11-07", last: "2026-11-08", title: "LIVE TOUR -標- Kアリーナ横浜公演 (FINAL)", venue: "Kアリーナ横浜",
+              brand: gakuen, seen: "DAY1・2"),
+        .init(first: "2025-12", title: "765PRO ALLSTARS × CINDERELLA GIRLS 合同ライブ", venue: "京セラドーム大阪"),
+    ]
+
     /// 切り抜きの見本の絵 (縦長)。
     static let cropperImage: CGImage? = {
         let size = CGSize(width: 600, height: 800)
@@ -218,7 +240,7 @@ private struct VenuePage: View {
     }
 }
 
-// MARK: - 半券の行・入場証・名札
+// MARK: - ライブの行・入場証・名札
 
 private struct VenueRowsPage: View {
     @State private var pick = true
@@ -235,23 +257,35 @@ private struct VenueRowsPage: View {
 
     var body: some View {
         ImasPage {
-            ImasSection("半券の行", style: .small, footer: "ライブ・公演・記録の一覧。参加・参加予定は事実の札で出す。右に引くと参加予定にできる。") {
+            ImasSection("ライブの行", style: .small, footer: "日付・ブランド色の縦線・題・会場・状態・見た印。面の中に続けて並べる。") {
+                ImasStubGroup(Sample.liveRows, id: \.title) { row in
+                    ImasStubRow(date: ImasStubDate(row.first, last: row.last), title: row.title, subtitle: row.venue,
+                                brand: row.brand, status: row.status, seen: row.seen, rainbow: row.brand == nil)
+                }
+            }
+            ImasSection("当日のチケット", style: .small, footer: "開演前・開演中・終わった公演 (右の半券が切れる)。") {
                 VStack(spacing: DS.Space.gap) {
-                    ImasStubRow(date: ImasStubDate("2026-11-07"),
-                                title: "学園アイドルマスター LIVE TOUR -標- Kアリーナ横浜公演 (FINAL) DAY1",
-                                subtitle: "Kアリーナ横浜 · 17:00", brand: Sample.gakuen,
-                                badges: [.init(text: "参加予定", kind: .planned)])
-                    ImasStubRow(date: ImasStubDate("2026-10-28"), title: "灯里愛夏 BIRTHDAY ONLINE LIVE 2026",
-                                subtitle: "配信 · ASOBI STAGE", brand: "#656a75",
-                                badges: [.init(text: "配信", kind: .neutral)])
-                    ImasStubRow(date: ImasStubDate("2026-09-23"), title: "学園アイドルマスター LIVE TOUR -標- 岩手公演 DAY2",
-                                subtitle: "トーサイクラシックホール岩手", brand: Sample.gakuen,
-                                badges: [.init(text: "参加", kind: .positive)])
-                    ImasStubRow(date: ImasStubDate("2024-08"), title: "日付が月までの公演", subtitle: "会場未定")
-                    ImasStubRow(date: ImasStubDate("2025-12-13"), title: "765PRO ALLSTARS × CINDERELLA GIRLS 合同ライブ",
-                                subtitle: "京セラドーム大阪", badges: [.init(text: "合同", kind: .unit)], rainbow: true)
-                    ImasStubRow(date: ImasStubDate("2026-11-28"), title: "絞り込み結果から開いた公演",
-                                subtitle: "Kアリーナ横浜", brand: Sample.cg, showsChevron: true)
+                    ImasDayTicket(title: "DAY1", line: "11月7日（土）　会場で見た", isUsed: true)
+                    ImasDayTicket(title: "DAY1", line: "11月7日（土）　17:00 開演", stub: .init(value: "開演中"))
+                    ImasDayTicket(title: "DAY2", line: "11月8日（日）　17:00 開演",
+                                  stub: .init(prefix: "開演まで", value: "19", unit: "時間"))
+                }
+            }
+            ImasSection("本日開催・開催済みの部品", style: .small) {
+                VStack(alignment: .leading, spacing: DS.Space.section) {
+                    ImasQuietChoice(question: "DAY1をどこで見ましたか",
+                                    options: [.init(id: "venue", title: "会場"), .init(id: "remote", title: "配信・LV"),
+                                              .init(id: "none", title: "見ていない")],
+                                    selection: "venue") { _ in }
+                    ImasQuietVeil(message: "DAY2に参加予定なので、曲名を隠しています。", actionTitle: "曲名を見る") {}
+                    ImasQuietInfoCell(title: "F＠NTASTIC BATTLE FES", lines: ["一般発売2次", "公演は12月26日・27日"],
+                                      due: "あと 2 日", isUrgent: true)
+                    ImasYearStrip(years: ["2026", "2025", "2024", "2023"], current: "2025") { _ in }
+                    ImasSeenTileRow {
+                        ImasSeenTile(title: "Kアリーナ横浜公演", caption: "11/7〜8　DAY1・2", brand: Sample.gakuen)
+                    } right: {
+                        ImasSeenTile(title: "合同ライブ", caption: "12/13", rainbow: true)
+                    }
                 }
             }
             ImasSection("半券の形の短い行", style: .small) {
@@ -390,12 +424,9 @@ private struct VenueRowsPage: View {
                 ])
             }
             ImasSection("アイドル詳細の頭", style: .small) {
-                ImasIdolHeader(imprint: "765PRO ALLSTARS", onImprintTap: {}, name: "天海春香",
-                               subtitle: "あまみ はるか · CV 中村繪里子", seed: Sample.haruka, iconLabel: "春香", isPick: pick,
-                               onTogglePick: { pick.toggle() },
-                               stats: [.init(value: "189", unit: "公演", label: "出演"),
-                                       .init(value: "42", unit: "曲", label: "歌唱した曲"),
-                                       .init(value: "12", unit: "公演", label: "一緒に参加")]) {
+                ImasIdolHead(crumbs: [.init(id: "brand", label: "765AS", action: {}), .init(id: "unit", label: "見本ユニット", action: {})],
+                             name: "天海春香", kana: "あまみはるか", facts: "CV 中村繪里子 ・ 4月3日",
+                             seed: Sample.haruka, iconLabel: "春香", isPick: pick) {
                     ImasIconBadge(systemImage: "camera.fill", label: "写真を選ぶ", seed: Sample.haruka)
                 }
             }
@@ -1184,6 +1215,67 @@ private struct LyricSharePage: View {
                 }
             }
         }
+    }
+}
+
+private struct PlayerPartsPage: View {
+    @State private var isLooping = false
+    @State private var isLiked = false
+    @State private var isFavorite = true
+
+    var body: some View {
+        ImasPage {
+            ImasSection("曲の詳細の頭", style: .small, footer: "ImasSongHead・ImasActionTile・ImasFactLine。") {
+                VStack(alignment: .leading, spacing: DS.sp4) {
+                    ImasSongHead(eyebrow: "オリジナル ・ 765", title: "見本の曲") {
+                        ImasArtwork(title: "見本の曲", seed: Sample.haruka, size: 112)
+                    } facts: {
+                        Text("春香、千早").imasQuiet(14, color: DS.ink2)
+                    }
+                    HStack(spacing: DS.sp3) {
+                        ImasButton(title: "再生", systemImage: "play.fill", size: .bar, fillsWidth: true) {}
+                        ImasActionTile(systemImage: isFavorite ? "star.fill" : "star", label: "お気に入り",
+                                       isOn: isFavorite, onColor: DS.favorite, count: 12) { isFavorite.toggle() }
+                        ImasActionTile(systemImage: "text.badge.plus", label: "プレイリストに追加") {}
+                    }
+                    ImasFactLine(facts: [.init(label: "披露", value: "29回"), .init(label: "回収", value: "7回")])
+                }
+            }
+            ImasSection("再生画面の頭", style: .small, footer: "ImasPlayerHead。ほかのボタンを足さない。") {
+                ImasPlayerHead(title: "見本の曲", subtitle: "春香、千早") {
+                    ImasArtwork(title: "見本の曲", seed: Sample.haruka, size: 44)
+                } trailing: {
+                    ImasMarkButton(kind: .favorite, isOn: true) {}
+                    ImasIconButton(systemImage: "chevron.down", label: "閉じる", style: .plain) {}
+                }
+            }
+            ImasSection("流れる歌詞", style: .small, footer: "look: .player。今の行は濃さだけで示す。") {
+                VStack(alignment: .leading, spacing: DS.sp5) {
+                    ImasPlayerLyricLine(text: "見本の行です 1", isCurrent: true, look: .player, seed: Sample.haruka)
+                    ImasPlayerCallLine(marker: "↳", text: "Hi! Hi!", color: DS.ink, isActive: true, look: .player)
+                    ImasPlayerLyricLine(text: "見本の行です 2", isCurrent: false, look: .player, seed: Sample.haruka)
+                }
+            }
+            ImasSection("下の操作", style: .small, footer: "ImasPlayerSection・ImasLikeHeatSeekBar・ImasPlayerTimes・ImasPlayerSwitch。") {
+                VStack(spacing: DS.sp3) {
+                    ImasPlayerSection(name: "サビ", isLooping: isLooping, loopTitle: isLooping ? "くり返し中" : "くり返す",
+                                      isLiked: isLiked, likeLabel: "ここ好き", canLike: true,
+                                      onLoop: { isLooping.toggle() }, onLike: { isLiked.toggle() })
+                    ImasLikeHeatSeekBar(levels: (0..<60).map { Float(($0 * 7) % 10) / 10 }, progress: 0.42, peak: 0.5,
+                                        seed: Sample.haruka, loop: isLooping ? 0.38...0.55 : nil) { _ in }
+                    ImasPlayerTimes(positionMs: 102_000, durationMs: 243_000)
+                    HStack(alignment: .top, spacing: 0) {
+                        ImasPlayerSwitch(systemImage: "quote.bubble", title: "歌詞", isOn: true)
+                        ImasPlayerSwitch(systemImage: "list.bullet", title: "次の曲")
+                        ImasPlayerSwitch(systemImage: "music.mic", title: "カラオケ").disabled(true)
+                    }
+                }
+            }
+            ImasSection("次の曲", style: .small, footer: "ImasPlayerTrack。") {
+                ImasPlayerTrack(title: "見本の曲 2", subtitle: "美希", seed: Sample.miki, onRemove: {})
+            }
+        }
+        .imasTheme(seed: Sample.haruka)
     }
 }
 

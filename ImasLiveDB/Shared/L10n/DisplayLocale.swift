@@ -14,13 +14,25 @@ struct DisplayLocale: Sendable, Equatable {
     /// 呼ぶたびに表を引く (キャッシュしない。LocalizedStringResource と同じく作った時点の言語で固まるため)。
     static var current: DisplayLocale {
         let tag = String(localized: L10n.I18n.languageTag)
-        let language = Locale.Language.Components(identifier: tag)
-        var components = Locale.Components(locale: .current)
-        // languageComponents ごと差し替えると地域 (region) まで消える。言語と文字体系だけ差し替える
-        // (端末の文字体系は残さない。"sr-Latn" の端末で ja にしたとき "ja-Latn" にならないように)
-        components.languageComponents.languageCode = language.languageCode
-        components.languageComponents.script = language.script
-        return DisplayLocale(languageTag: tag, formattingLocale: Locale(components: components))
+        return DisplayLocale(languageTag: tag, formattingLocale: AppLanguageChoice.locale(for: tag))
+    }
+
+    /// `choice` を選んだときに出る言語。nil は端末の設定のまま (アプリが対応しない言語の端末では基準言語)。
+    static func languageTag(choosing choice: String?) -> String {
+        var resource = L10n.I18n.languageTag
+        resource.locale = choice.map { AppLanguageChoice.locale(for: $0) } ?? .current
+        return String(localized: resource)
+    }
+}
+
+extension Date {
+    /// 画面の言語で日付・時刻を書く。`formatted(_:)` は端末の言語で書くので、画面に出す日付には使わない。
+    func displayFormatted(_ style: Date.FormatStyle) -> String {
+        formatted(style.locale(DisplayLocale.current.formattingLocale))
+    }
+
+    func displayFormatted(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
+        displayFormatted(Date.FormatStyle(date: date, time: time))
     }
 }
 
@@ -30,5 +42,12 @@ extension DisplayLocale {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = formattingLocale
         return calendar.veryShortStandaloneWeekdaySymbols
+    }
+
+    /// 日曜始まりの曜日の短い形 (「日」「일」「Sun」)。
+    var shortWeekdaySymbols: [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = formattingLocale
+        return calendar.shortStandaloneWeekdaySymbols
     }
 }

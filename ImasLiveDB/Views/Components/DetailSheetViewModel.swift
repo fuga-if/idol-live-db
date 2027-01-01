@@ -38,6 +38,9 @@ final class DetailSheetViewModel {
     /// 節を出さない。単位が 2 つある点は `SongPerformanceEvidence` の注記を参照。
     private(set) var performanceEvidence: SongPerformanceEvidence = .empty
 
+    /// 「披露履歴」のライブの並び (歌唱者が全員出るこれからの公演と、披露した公演)。組み方はコア。
+    private(set) var liveBoard: SongLiveBoard?
+
     // MARK: - コミュニティ (CommunityAPI + SongReading ミラー)
     private(set) var songVideos: [SongVideo] = []
     private(set) var penlightVotes: PenlightVoteResult?
@@ -73,6 +76,8 @@ final class DetailSheetViewModel {
     private let performanceEvidenceReading: any PerformanceEvidenceReading
     /// 今この曲にお気に入りが付いているか (端末の印)。数を読んだ時点の印を覚えるのに使う。
     private let isFavoriteNow: @MainActor @Sendable (String) -> Bool
+    /// 参加・視聴・申込の印 (端末)。披露履歴の「見た公演」と「参加予定」に使う。
+    private let liveMarksNow: @MainActor @Sendable () -> LiveMarks
 
     nonisolated init(
         songReading: any SongReading = AppContainer.shared.songReading,
@@ -83,7 +88,8 @@ final class DetailSheetViewModel {
         performanceEvidenceReading: any PerformanceEvidenceReading = AppContainer.shared.performanceEvidenceReading,
         isFavoriteNow: @escaping @MainActor @Sendable (String) -> Bool = {
             UserMarkService.shared.bool(.favorite, entity: .song, id: $0)
-        }
+        },
+        liveMarksNow: @escaping @MainActor @Sendable () -> LiveMarks = { UserMarkService.shared.liveMarks() }
     ) {
         self.songReading = songReading
         self.brandReading = brandReading
@@ -92,6 +98,7 @@ final class DetailSheetViewModel {
         self.songDetailReading = songDetailReading
         self.performanceEvidenceReading = performanceEvidenceReading
         self.isFavoriteNow = isFavoriteNow
+        self.liveMarksNow = liveMarksNow
     }
 
     /// 披露実績から出す共起曲の表示件数。関連楽曲 (8 件) と同じ長さに揃える。
@@ -142,8 +149,19 @@ final class DetailSheetViewModel {
             coLimit: Self.coOccurringDisplayCount,
             singerLimit: Self.singerDisplayCount
         )) ?? .empty
+        await loadLiveBoard(songId: song.id)
         artworkInfo = await MusicKitService.shared.fetchSongInfo(appleMusicId: song.appleMusicId)
         await loadServerData(song: song)
+    }
+
+    /// 披露履歴のライブの並びを組み直す (公演の画面で参加を付けて戻ってきたときにも呼ぶ)。
+    func loadLiveBoard(songId: String) async {
+        do {
+            liveBoard = try await performanceEvidenceReading.songLiveBoard(
+                songId: songId, marks: liveMarksNow(), nowEpochSeconds: JSTDay.nowEpochSeconds())
+        } catch {
+            Logger.database.error("load_failed song_live_board: \(error.localizedDescription)")
+        }
     }
 
     /// 曲詳細で要るサーバ側データを **1 リクエスト**で取る (`GET /songs/{id}/detail`)。

@@ -42,12 +42,14 @@ struct ShowPageView: View {
         _selectedTab = State(initialValue: .setlist)
     }
 
-    init(show: Show, navigate: ((DetailDestination) -> Void)? = nil, opensPrediction: Bool = false) {
+    /// `opensTab` は最初に開くタブ。その公演に無いタブなら先頭のタブになる。
+    init(show: Show, navigate: ((DetailDestination) -> Void)? = nil, opensPrediction: Bool = false,
+         opensTab: ShowPageTab = .setlist) {
         self.entryEvent = nil
         self.entryShow = show
         self.navigate = navigate
         _selectedShowId = State(initialValue: show.id)
-        _selectedTab = State(initialValue: opensPrediction ? .prediction : .setlist)
+        _selectedTab = State(initialValue: opensPrediction ? .prediction : opensTab)
     }
 
     // MARK: - 状態
@@ -625,7 +627,8 @@ struct ShowPageView: View {
         }
     }
 
-    private static let pagerTexts = songPagerTexts()
+    private static var pagerTexts: SongPagerTexts { pagerTextsByLanguage.value }
+    private static let pagerTextsByLanguage = PerLanguage { songPagerTexts() }
 
     private static func rowScrollId(_ item: SetlistRow) -> String { "song_\(item.id)" }
 

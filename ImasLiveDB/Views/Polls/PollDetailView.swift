@@ -100,7 +100,9 @@ struct PollDetailView: View {
                                    candidates[e.entityId]?.brandId.map { PollEntryBrand(entityId: e.entityId, brandId: $0) }
                                },
                                brands: brands,
-                               loadComment: { [comments] in await comments.shareComment() })
+                               loadComment: { [comments] in await comments.shareComment() },
+                               // 投稿したかを付けるのは運営だけ、終わったお題だけ。
+                               setXPosted: PollAdmin.isAdmin && !detail.poll.isActive ? { [vm] in await vm.setXPosted($0) } : nil)
             }
         }
         .sheet(isPresented: $showVoteShare) {
@@ -445,7 +447,7 @@ struct PollDetailView: View {
                     .pollBlockRow()
             }
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail)
+                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail, index: index, count: entries.count)
             }
             if hidden {
                 ImasNote(String(localized: L10n.Polls.detailHiddenNote)).pollBlockRow()
@@ -462,7 +464,7 @@ struct PollDetailView: View {
     }
 
     @ViewBuilder
-    private func candidateRow(entry: PollEntry, rank: Int, detail: PollDetail) -> some View {
+    private func candidateRow(entry: PollEntry, rank: Int, detail: PollDetail, index: Int, count: Int) -> some View {
         let candidate = candidates[entry.entityId]
         let canVote = isSignedIn && detail.poll.isActive
         let voteDisabled = (!entry.hasUserVoted && vm.remaining <= 0) || vm.isVoting
@@ -478,12 +480,14 @@ struct PollDetailView: View {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }
+                .imasStubListRow(index: index, count: count)
             case let .show(show):
                 ImasShowRow(date: show.date, title: show.name, subtitle: candidate?.subtitle,
                             brandHex: BrandColors.hex(for: candidate?.brandId)) {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }
+                .imasStubListRow(index: index, count: count)
             default:
                 forecastRow(entry: entry, rank: rank, candidate: candidate, hidden: detail.isVotesHidden,
                             canVote: canVote, voteDisabled: voteDisabled, toggle: toggle)

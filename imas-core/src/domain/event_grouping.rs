@@ -2,7 +2,7 @@
 //!
 //! フィルタ済みイベント列を「今後 / 開催済み」で時系列分割し、年度ごとに束ねて並べる。
 //! DB にも UI にも依存しない純粋ロジックなので単体テスト可能。
-//! iOS `groupEventsByYear` (EventGrouping.swift) の一次実装。
+//! Android の一覧が使う。iOS の一覧はレグの単位で並べるので [`crate::domain::live_list`] を使う。
 //!
 //! FFI 境界はエンティティ全体を渡さず、判定に要る初回公演日 (`first_dates`) と
 //! 最終公演日 (`last_dates`) の射影を渡して「年ラベル + index 列」を返す形にしている

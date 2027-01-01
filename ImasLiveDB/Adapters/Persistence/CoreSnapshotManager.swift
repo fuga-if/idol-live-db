@@ -35,6 +35,8 @@ final class CoreSnapshotManager: Sendable {
         var pending = false
         /// ロードを待っている読み取り。ロードが 1 回終わるたびに、成否を渡してまとめて起こす。
         var waiters: [CheckedContinuation<SnapshotStore, any Error>] = []
+        /// 読み直しの完了を待っている呼び出し ([reload])。追走の分まで全部終わったら起こす。
+        var reloadWaiters: [CheckedContinuation<Void, Never>] = []
     }
     private let loadState = OSAllocatedUnfairLock(initialState: LoadState())
 
@@ -85,6 +87,23 @@ final class CoreSnapshotManager: Sendable {
         if shouldStart { startLoading() }
     }
 
+    /// 読み直しを要求し、この呼び出しより後に始まったロードが終わるまで待つ。
+    /// 表示言語を切り替えたとき、名前が新しい言語になってから画面を作り直すために使う。
+    func reload() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let shouldStart = loadState.withLock { state -> Bool in
+                state.reloadWaiters.append(continuation)
+                if state.running {
+                    state.pending = true
+                    return false
+                }
+                state.running = true
+                return true
+            }
+            if shouldStart { startLoading() }
+        }
+    }
+
     // MARK: - Private
 
     /// ロードを回す (呼ぶ前に running を立てておくこと)。
@@ -98,17 +117,20 @@ final class CoreSnapshotManager: Sendable {
         Task.detached(priority: .userInitiated) { [self] in
             while true {
                 let outcome = loadOnce()
-                let (waiters, again) = loadState.withLock { state in
+                let (waiters, finished, again) = loadState.withLock { state in
                     let waiters = state.waiters
                     state.waiters = []
                     if state.pending {
                         state.pending = false
-                        return (waiters, true)
+                        return (waiters, [CheckedContinuation<Void, Never>](), true)
                     }
                     state.running = false
-                    return (waiters, false)
+                    let finished = state.reloadWaiters
+                    state.reloadWaiters = []
+                    return (waiters, finished, false)
                 }
                 for waiter in waiters { waiter.resume(with: outcome) }
+                for waiter in finished { waiter.resume() }
                 if !again { return }
             }
         }
