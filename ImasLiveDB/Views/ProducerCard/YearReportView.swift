@@ -19,7 +19,7 @@ struct YearReportView: View {
     @State private var progress = 0.0
     /// 長押しの間だけ真 (指を離すと必ず戻る)。
     @GestureState private var holding = false
-    /// 公演の一覧をスクロールしている間・回収した曲を読み始めた後 (読んでいる間はページを進めない)。
+    /// 公演の一覧をスクロールしている間・曲や会場の一覧を読み始めた後 (読んでいる間はページを進めない)。
     @State private var scrolling = false
     private var paused: Bool { holding || scrolling }
     @State private var shareError: String?
@@ -140,10 +140,33 @@ struct YearReportView: View {
         case .travel:
             VStack(alignment: .leading, spacing: DS.Space.gap) {
                 Text(r.travelTitle).imasYearTitle()
-                ImasJapanTileMap(lit: r.prefectures.map { Int($0.code) }, accent: accent(loaded, onBoard: true),
-                                 animate: true)
-                if let note = r.travelNote {
-                    Text(note).imasYearNote()
+                ImasYearPageScroll(onTouch: { scrolling = true }) {
+                    ImasJapanTileMap(lit: r.prefectures.map { Int($0.code) }, accent: accent(loaded, onBoard: true),
+                                     animate: true)
+                        .frame(maxWidth: 228)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, DS.Space.gapLoose)
+                    ForEach(r.venues, id: \.rank) { venue in
+                        ImasYearVenueRow(prefecture: venue.prefectureLabel, name: venue.name,
+                                         showsLabel: venue.showsLabel, countLabel: venue.countLabel)
+                    }
+                }
+            }
+        case .debuts:
+            VStack(alignment: .leading, spacing: DS.Space.gap) {
+                ImasYearHeadline(title: r.overview.debutTitle, value: Int(r.debutCount), unit: r.overview.songUnit)
+                ImasYearNameGroups(groups: r.debutGroups.map { nameGroup($0, assets: loaded.assets) },
+                                   onTouch: { scrolling = true })
+            }
+        case .comebacks:
+            VStack(alignment: .leading, spacing: DS.Space.gap) {
+                ImasYearHeadline(title: r.overview.comebackTitle)
+                ImasYearPageScroll(onTouch: { scrolling = true }) {
+                    ForEach(r.comebacks, id: \.songId) { song in
+                        ImasYearComebackRow(title: song.title, showLabel: song.showLabel, sinceLabel: song.sinceLabel,
+                                            previousLabel: song.previousLabel,
+                                            bar: loaded.assets.brandColor(song.brandId))
+                    }
                 }
             }
         case .collected:
@@ -187,6 +210,11 @@ struct YearReportView: View {
                             return .init(id: song.songId, title: song.title, note: song.note)
                         })
               })
+    }
+
+    private func nameGroup(_ group: YearReportCollectedGroup, assets: YearReportShareAssets) -> ImasYearNameGroups.Group {
+        .init(id: group.eventId, dateLabel: group.dateLabel, title: group.title, countLabel: group.countLabel,
+              songs: group.songs.map { .init(id: $0.songId, title: $0.title, mark: assets.brandColor($0.brandId)) })
     }
 
     private func accent(_ loaded: YearReportSource.Loaded, onBoard: Bool) -> Color {

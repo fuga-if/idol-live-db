@@ -1,10 +1,11 @@
 import SwiftUI
 
 // =============================================================================
-// P 活動報告の画像のうち、公演と曲名を紙いっぱいに並べる 2 枚 (4:5 = 1080×1350px)。
+// P 活動報告の画像のうち、公演と曲名を紙いっぱいに並べる物 (4:5 = 1080×1350px)。
 //
 // YearOverviewCard   「〈年〉 年のぜんぶ」: 参加した公演・初披露を見た曲・久しぶりに歌われた曲
-// YearCollectedCard  「はじめて回収した曲」: 公演ごとの曲名
+// YearSongNamesCard  「はじめて回収した曲」「初披露を生で見た曲」: 公演ごとの曲名
+// YearComebackCard   「久しぶりに歌われた曲」: 何年ぶりか・前はいつか
 //
 // 中身はコア (`yearReport`)、どの曲を何行目に置くかもコア (`yearOverviewSections` / `yearCollectedLayout`)。
 // ここは曲名の幅を測って渡し、返ってきた基線に書くだけ。座標は 540×675 の画布の pt。
@@ -63,7 +64,7 @@ private struct YearCardPen {
     }
 }
 
-/// 2 枚に共通の寸法と、上の帯・下の帯。
+/// 共通の寸法と、上の帯・題・下の帯。
 private enum YearCardFrame {
     static let left: CGFloat = 28
     static let right: CGFloat = 512
@@ -73,6 +74,19 @@ private enum YearCardFrame {
         let colors = report.brandIds.isEmpty ? [YearShareInk.ink] : report.brandIds.map { assets.brandColor($0) }
         let each = ShareCard.portrait.width / CGFloat(colors.count)
         for (i, color) in colors.enumerated() { pen.fill(CGFloat(i) * each, 0, each + 1, 10, color) }
+    }
+
+    /// 題と、右に大きな数。下に墨の線。
+    static func head(_ pen: YearCardPen, card: YearShareCard) {
+        let unit = pen.text(card.unit, x: right, y: 53, size: 13, color: YearShareInk.sub, align: .trailing)
+        let count = pen.text(card.value, x: right - unit - 4, y: 54, size: 36, weight: .heavy, align: .trailing)
+        pen.text(card.title, x: left, y: 54, size: 30, weight: .heavy, maxWidth: width - unit - count - 18, minScale: 0.5)
+        pen.fill(left, 68, width, 2, YearShareInk.ink)
+    }
+
+    /// 名前とハッシュタグ (題に名前の無い画像の下の帯)。
+    static func signature(_ report: YearReport) -> String {
+        [report.name, report.hashtag].compactMap { $0 }.joined(separator: "  ")
     }
 
     static func footer(_ pen: YearCardPen, trailing: String) {
@@ -240,32 +254,28 @@ struct YearOverviewCard: View {
     }
 }
 
-// MARK: - 「はじめて回収した曲」
+// MARK: - 「はじめて回収した曲」「初披露を生で見た曲」
 
-/// 回収した曲の名前を、回収した公演ごとに全部並べた画像。曲が多い年は文字を小さくして入れる。
-struct YearCollectedCard: View {
+/// 曲の名前を公演ごとに全部並べた画像。曲が多い年は文字を小さくして入れる。
+struct YearSongNamesCard: View {
     let report: YearReport
+    let card: YearShareCard
+    let groups: [YearReportCollectedGroup]
     let assets: YearReportShareAssets
 
     /// 曲名の幅を測る文字の大きさ (大きさに比べた幅にして渡す)。
     private static let measuringSize: CGFloat = 10
 
     var body: some View {
-        YearCardCanvas(label: report.collectedTitle) { pen in
+        YearCardCanvas(label: card.title) { pen in
             YearCardFrame.band(pen, report: report, assets: assets)
-            let left = YearCardFrame.left, right = YearCardFrame.right
-            let unit = pen.text(report.overview.songUnit, x: right, y: 53, size: 13, color: YearShareInk.sub, align: .trailing)
-            let count = pen.text("\(report.collectedSongCount)", x: right - unit - 4, y: 54, size: 36, weight: .heavy, align: .trailing)
-            pen.text(report.collectedTitle, x: left, y: 54, size: 30, weight: .heavy,
-                     maxWidth: YearCardFrame.width - unit - count - 18, minScale: 0.5)
-            pen.fill(left, 68, YearCardFrame.width, 2, YearShareInk.ink)
+            YearCardFrame.head(pen, card: card)
             songs(pen)
-            YearCardFrame.footer(pen, trailing: [report.name, report.hashtag].compactMap { $0 }.joined(separator: "  "))
+            YearCardFrame.footer(pen, trailing: YearCardFrame.signature(report))
         }
     }
 
     private func songs(_ pen: YearCardPen) {
-        let groups = report.collectedGroups
         func place(measuredAt size: CGFloat) -> YearCollectedLayout {
             yearCollectedLayout(
                 songCounts: groups.map { UInt32($0.songs.count) },
@@ -293,5 +303,40 @@ struct YearCollectedCard: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - 「久しぶりに歌われた曲」
+
+/// 間隔の長い順に並べた画像 (載せる曲はコアの `comebackCardSongs`)。
+struct YearComebackCard: View {
+    let report: YearReport
+    let card: YearShareCard
+    let assets: YearReportShareAssets
+
+    /// 1 曲の行の高さ (9 曲で下の帯の上まで埋まる)。
+    private static let rowHeight: CGFloat = 61.7
+
+    var body: some View {
+        YearCardCanvas(label: card.title) { pen in
+            YearCardFrame.band(pen, report: report, assets: assets)
+            YearCardFrame.head(pen, card: card)
+            for (i, song) in report.comebackCardSongs.enumerated() {
+                row(pen, song, y: 74 + CGFloat(i) * Self.rowHeight, isLast: i == report.comebackCardSongs.count - 1)
+            }
+            YearCardFrame.footer(pen, trailing: YearCardFrame.signature(report))
+        }
+    }
+
+    private func row(_ pen: YearCardPen, _ song: YearReportComeback, y: CGFloat, isLast: Bool) {
+        let left = YearCardFrame.left, right = YearCardFrame.right, width = YearCardFrame.width
+        let base = y + 29, textX = left + 13
+        pen.fill(left, y + 11, 4, Self.rowHeight - 20, assets.brandColor(song.brandId))
+        let since = pen.text(song.sinceLabel, x: right, y: base, size: 20, weight: .heavy, align: .trailing)
+        pen.text(song.title, x: textX, y: base, size: 18, maxWidth: width - 13 - since - 14)
+        let previous = pen.text(song.previousLabel, x: textX, y: base + 18, size: 12.5, color: YearShareInk.sub)
+        pen.text(song.showLabel, x: right, y: base + 18, size: 12.5, color: YearShareInk.sub, align: .trailing,
+                 maxWidth: width - 13 - previous - 14)
+        if !isLast { pen.fill(left, y + Self.rowHeight - 0.5, width, 0.6, YearShareInk.rule) }
     }
 }

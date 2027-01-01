@@ -1,8 +1,8 @@
 //! 今年の P 活動報告 (1 年の参加の記録を、年末にめくって見せる物語と、SNS に貼る画像) の集計。
 //!
 //! 2026-11 ユーザー「全部すすめて」(P名刺の続き、見本 = P 活動報告のモック)。
-//! めくるページは ① 参加した公演 ② 遠征 ③ はじめて回収した曲 ④ 使った金額、最後に ⑤ シェアする画像を選ぶ
-//! ページ。1 年の記録を省かず全部並べる「〈年〉 年のぜんぶ」([`YearDetailSection`]) は別の画面。
+//! めくるページは ① 参加した公演 ② はじめて回収した曲 ③ 初披露を生で見た曲 ④ 久しぶりに歌われた曲
+//! ⑤ 行った会場 ⑥ 使った金額、最後に ⑦ シェアする画像を選ぶページ。1 年の記録を省かず全部並べる「〈年〉 年のぜんぶ」([`YearDetailSection`]) は別の画面。
 //! 2026-12: 数だけのページと画像をやめ、曲名と公演を出す形にした (ユーザー「中身が書かれないとわからない」)。
 //! 投稿する画像の先頭は、1 年を 1 枚にまとめた「〈年〉 年のぜんぶ」([`YearOverview`])。
 //! 「いちばん会えたアイドル」「いちばん聴いた曲」はやめた (公演が少ない人は同じ回数の人や曲が何十も並ぶ)。
@@ -40,22 +40,29 @@ use crate::domain::glowsticks::{glowstick_counts, GlowstickMark};
 use crate::domain::idol_facets::PREFECTURES;
 use crate::domain::jst_day::jst;
 use crate::domain::ledger::{expense_categories, format_yen, ExpenseCategory, ExpenseEntry};
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::share_text::{HASHTAG, WEB_ORIGIN};
 use crate::domain::show_naming::{day_token, show_title, shows_group_title};
 use crate::domain::snapshot::{idol_short_name, Snapshot};
 use crate::domain::song_family::SongFamilies;
 use crate::domain::year_report_image::{overview_layout, pick_order, YearOverviewLayout};
 use crate::domain::year_report_songs::{
-    collected_groups, collected_rows, year_songs, YearReportCollectedGroup, YearReportCollectedSong,
+    collected_rows, comeback_rows, debut_rows, song_groups, year_songs, YearReportCollectedGroup,
+    YearReportCollectedSong, YearReportComeback,
 };
 
 /// 画像の「折った UO」の行の数。
 pub const YEAR_CARD_ROWS: usize = 5;
+/// 画像「久しぶりに歌われた曲」の行の数。
+pub const YEAR_COMEBACK_ROWS: usize = 9;
 /// 一度に投稿できる画像の数 (X の 1 ポストの上限)。
 pub const YEAR_SHARE_MAX_CARDS: u32 = 4;
 
 /// 公演に紐づかない名刺の受け取りの行の名前。
 const CARDS_WITHOUT_SHOW: &str = "公演の外で受け取った名刺";
+
+/// 会場の行に並べるライブ名の間 (名前の中の空白と見分けられる幅)。
+const VENUE_SHOW_GAP: &str = "\u{3000}";
 
 /// 折った UO の色のキー ([`crate::domain::glowsticks`] のウルトラオレンジ)。
 const UO_KEY: &str = "orange";
@@ -164,7 +171,13 @@ pub struct YearReportVenue {
     pub rank: u32,
     pub name: String,
     pub prefecture: Option<String>,
+    /// 行の頭に出す短い都道府県名 (「神奈川」)。会場に都道府県が無ければ無し。
+    pub prefecture_label: Option<String>,
     pub count: u32,
+    /// 「6公演」。
+    pub count_label: String,
+    /// その会場で見たライブの短い名前 (見た順、重複なし。1 行に並べた形)。
+    pub shows_label: String,
 }
 
 /// UO を折った曲の 1 行。
@@ -192,9 +205,14 @@ pub struct YearReportCardShow {
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum YearReportPage {
     Shows,
-    Travel,
     /// はじめて回収した曲 (公演ごとの曲名)。1 曲も無い年は無し。
     Collected,
+    /// 初披露を生で見た曲 (公演ごとの曲名)。1 曲も無い年は無し。
+    Debuts,
+    /// 久しぶりに歌われた曲。1 曲も無い年は無し。
+    Comebacks,
+    /// 行った会場 (都道府県の地図と会場の一覧)。
+    Travel,
     /// 使った金額 (合計と費目別)。収支を付けていない人・0 円の年は無し。
     Money,
     /// 最後のページ: シェアする画像を選ぶ。
@@ -207,6 +225,9 @@ pub enum YearShareCardKind {
     /// 「〈年〉 年のぜんぶ」。1 年を 1 枚にまとめる ([`YearOverview`])。
     Overview,
     Collected,
+    Debuts,
+    /// 間隔の長い順に [`YEAR_COMEBACK_ROWS`] 曲。
+    Comebacks,
     Travel,
     Glowsticks,
     /// 使った金額。人に見せたくない人もいるので最後に置く。
@@ -324,13 +345,11 @@ pub struct YearReport {
     pub shows_title: String,
     /// ① の数の横 (「公演 · 現地 17 · 配信 6」)。
     pub shows_caption: String,
-    /// ③ 初めて行った順。
+    /// ⑤ 初めて行った順。
     pub prefectures: Vec<YearReportPrefecture>,
     pub venue_count: u32,
-    /// ③ の題 (「7 都道府県、12 会場へ」)。
+    /// ⑤ の題 (「5 都府県、14 会場へ」)。
     pub travel_title: String,
-    /// ③ の下の 1 行 (「最多 さいたまスーパーアリーナ 3 回」)。2 回以上通った会場が無ければ無し。
-    pub travel_note: Option<String>,
     /// 行った会場 (多い順、同数は初めて行った順)。
     pub venues: Vec<YearReportVenue>,
 
@@ -348,6 +367,14 @@ pub struct YearReport {
     pub collected_song_count: u32,
     /// 同じ曲を、回収したライブごとに (古い順)。
     pub collected_groups: Vec<YearReportCollectedGroup>,
+
+    /// 初披露を見た曲を、見たライブごとに (古い順)。題は [`YearOverview::debut_title`]。
+    pub debut_groups: Vec<YearReportCollectedGroup>,
+    pub debut_count: u32,
+    /// 久しぶりに歌われた曲 (間隔の長い順、全部)。題は [`YearOverview::comeback_title`]。
+    pub comebacks: Vec<YearReportComeback>,
+    /// 画像の行 ([`YEAR_COMEBACK_ROWS`] まで)。
+    pub comeback_card_songs: Vec<YearReportComeback>,
 
     /// 使った金額 (円)。収支を付けていなければ無し。
     pub expense_total: Option<i64>,
@@ -528,20 +555,35 @@ fn day_label(snap: &Snapshot, shows: &[u32]) -> Option<String> {
     (shows.len() > 1).then(|| trf("{n} 公演", &[("n", &shows.len())]))
 }
 
-/// 「東京都」「大阪府」「埼玉県」「北海道」→ JIS コード。
-fn prefecture_code(name: &str) -> Option<u8> {
+/// 会場の行を作る材料。
+struct VenueRow {
+    name: String,
+    prefecture: Option<String>,
+    count: u32,
+    /// その会場で見たライブ (見た順、重複なし)。
+    events: Vec<u32>,
+}
+
+/// 「東京都」「大阪府」「埼玉県」→「東京」「大阪」「埼玉」。「北海道」「京都」のように、そのままで
+/// 都道府県の名前になっている物は削らない。
+fn prefecture_stem(name: &str) -> &str {
     let t = name.trim();
-    let stem = if t == "北海道" {
-        t
-    } else {
-        t.strip_suffix('都')
-            .or_else(|| t.strip_suffix('府'))
-            .or_else(|| t.strip_suffix('県'))
-            .unwrap_or(t)
-    };
+    if PREFECTURES.iter().any(|(p, _)| *p == t) {
+        return t;
+    }
+    t.strip_suffix('都')
+        .or_else(|| t.strip_suffix('府'))
+        .or_else(|| t.strip_suffix('県'))
+        .unwrap_or(t)
+}
+
+/// 「東京都」「大阪府」「埼玉県」「北海道」→ JIS コード。スナップショットの会場は表示言語に
+/// 置き換わっているので (「도쿄」「Tokyo」)、その表記でも引く。
+fn prefecture_code(name: &str) -> Option<u8> {
+    let stem = prefecture_stem(name);
     PREFECTURES
         .iter()
-        .position(|(p, _)| *p == stem)
+        .position(|(p, _)| *p == stem || display_name(NameKind::Venue, p) == stem)
         .map(|i| (i + 1) as u8)
 }
 
@@ -647,10 +689,10 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         brands.into_iter().map(|b| b.id.clone()).collect()
     };
 
-    // ③ 遠征 (現地だけ)
+    // ⑤ 行った会場 (現地だけ)
     let mut prefectures: Vec<YearReportPrefecture> = Vec::new();
-    // (会場のキー, 名前, 都道府県, 回数) 初めて行った順。
-    let mut venue_rows: Vec<(String, String, Option<String>, u32)> = Vec::new();
+    // 会場のキーと行。初めて行った順。
+    let mut venue_rows: Vec<(String, VenueRow)> = Vec::new();
     for &show in year_shows.iter().filter(|&&s| is_local(s)) {
         let s = &snap.shows[show as usize];
         let venue = s
@@ -660,19 +702,25 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             .map(|&v| &snap.venues[v as usize]);
         let key = venue.map(|v| v.id.clone()).or_else(|| s.venue.clone());
         if let Some(key) = key {
-            match venue_rows.iter_mut().find(|(k, ..)| *k == key) {
-                Some((.., n)) => *n += 1,
-                None => venue_rows.push((
-                    key,
-                    venue
+            let at = venue_rows.iter().position(|(k, _)| *k == key).unwrap_or_else(|| {
+                let row = VenueRow {
+                    name: venue
                         .map(|v| v.name.clone())
                         .or_else(|| s.venue.clone())
                         .unwrap_or_default(),
-                    venue
+                    prefecture: venue
                         .and_then(|v| v.prefecture.as_deref())
                         .map(|p| p.trim().to_string()),
-                    1,
-                )),
+                    count: 0,
+                    events: Vec::new(),
+                };
+                venue_rows.push((key, row));
+                venue_rows.len() - 1
+            });
+            let row = &mut venue_rows[at].1;
+            row.count += 1;
+            if !row.events.contains(&s.event) {
+                row.events.push(s.event);
             }
         }
         if let Some(name) = venue.and_then(|v| v.prefecture.as_deref()) {
@@ -689,32 +737,34 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         }
     }
     let venue_count = venue_rows.len() as u32;
+    let visited_hokkaido = prefectures.iter().any(|p| p.code == 1);
     let travel_title = match prefectures.len() {
         0 if venue_count == 0 => String::new(),
         0 => trf("{n} 会場へ", &[("n", &venue_count)]),
         1 => trf("{pref}の {n} 会場へ", &[("pref", &prefectures[0].name), ("n", &venue_count)]),
-        n => trf("{n} 都道府県、{venues} 会場へ", &[("n", &n), ("venues", &venue_count)]),
+        n if visited_hokkaido => {
+            trf("{n} 都道府県、{venues} 会場へ", &[("n", &n), ("venues", &venue_count)])
+        }
+        n => trf("{n} 都府県、{venues} 会場へ", &[("n", &n), ("venues", &venue_count)]),
     };
-    let travel_note = venue_rows
-        .iter()
-        .enumerate()
-        .filter(|(_, (.., n))| *n >= 2)
-        .max_by(|(ia, (.., a)), (ib, (.., b))| a.cmp(b).then(ib.cmp(ia)))
-        .map(|(_, (_, name, _, n))| trf("最多 {name} {n} 回", &[("name", &name), ("n", &n)]));
     // sort_by は安定なので、同数は初めて行った順のまま。
-    let mut venues: Vec<(String, Option<String>, u32)> = venue_rows
-        .into_iter()
-        .map(|(_, name, pref, n)| (name, pref, n))
-        .collect();
-    venues.sort_by_key(|v| std::cmp::Reverse(v.2));
-    let venues: Vec<YearReportVenue> = venues
+    venue_rows.sort_by_key(|(_, v)| std::cmp::Reverse(v.count));
+    let venues: Vec<YearReportVenue> = venue_rows
         .into_iter()
         .enumerate()
-        .map(|(i, (name, prefecture, count))| YearReportVenue {
+        .map(|(i, (_, v))| YearReportVenue {
             rank: i as u32 + 1,
-            name,
-            prefecture,
-            count,
+            name: v.name,
+            prefecture_label: v.prefecture.as_deref().map(|p| prefecture_stem(p).to_string()),
+            prefecture: v.prefecture,
+            count: v.count,
+            count_label: trf("{n}公演", &[("n", &v.count)]),
+            shows_label: v
+                .events
+                .iter()
+                .map(|&e| overview_title(snap, e))
+                .collect::<Vec<_>>()
+                .join(VENUE_SHOW_GAP),
         })
         .collect();
 
@@ -842,7 +892,25 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             )
         })
         .collect();
-    let collected_groups = collected_groups(&year_songs, &collected_songs, &row_of_show, &heads);
+    let collected_groups = song_groups(
+        year_songs.collected.iter().map(|c| c.show),
+        &collected_songs,
+        &row_of_show,
+        &heads,
+    );
+    let debut_groups = song_groups(
+        year_songs.debuts.iter().map(|d| d.show),
+        &debut_rows(snap, &year_songs),
+        &row_of_show,
+        &heads,
+    );
+    let debut_count = year_songs.debuts.len() as u32;
+    let comebacks = comeback_rows(snap, &year_songs, &|show| {
+        let s = &snap.shows[show as usize];
+        format!("{} {}", date_range_label(&s.date, &s.date), overview_title(snap, s.event))
+    });
+    let comeback_card_songs: Vec<YearReportComeback> =
+        comebacks.iter().take(YEAR_COMEBACK_ROWS).cloned().collect();
     let collected_title = if in_person {
         tr("はじめて回収した曲")
     } else {
@@ -1080,7 +1148,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
 
     // 画像と「ぜんぶ」の見出し
     let is_empty = show_count == 0;
-    let region_unit = if prefectures.iter().any(|p| p.code == 1) {
+    let region_unit = if visited_hokkaido {
         tr("都道府県")
     } else {
         tr("都府県")
@@ -1107,6 +1175,22 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
                 YearShareCardKind::Collected,
                 collected_title,
                 collected_song_count.to_string(),
+                tr("曲"),
+            ));
+        }
+        if debut_count > 0 {
+            share_cards.push(card(
+                YearShareCardKind::Debuts,
+                &overview.debut_title,
+                debut_count.to_string(),
+                tr("曲"),
+            ));
+        }
+        if !comebacks.is_empty() {
+            share_cards.push(card(
+                YearShareCardKind::Comebacks,
+                &overview.comeback_title,
+                comebacks.len().to_string(),
                 tr("曲"),
             ));
         }
@@ -1210,11 +1294,17 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     let mut pages = Vec::new();
     if !is_empty {
         pages.push(YearReportPage::Shows);
-        if venue_count > 0 {
-            pages.push(YearReportPage::Travel);
-        }
         if collected_song_count > 0 {
             pages.push(YearReportPage::Collected);
+        }
+        if debut_count > 0 {
+            pages.push(YearReportPage::Debuts);
+        }
+        if !comebacks.is_empty() {
+            pages.push(YearReportPage::Comebacks);
+        }
+        if venue_count > 0 {
+            pages.push(YearReportPage::Travel);
         }
         if money_total.is_some() {
             pages.push(YearReportPage::Money);
@@ -1240,7 +1330,6 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         prefectures,
         venue_count,
         travel_title,
-        travel_note,
         venues,
         songs,
         idols,
@@ -1249,6 +1338,10 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         collected_songs,
         collected_song_count,
         collected_groups,
+        debut_groups,
+        debut_count,
+        comebacks,
+        comeback_card_songs,
         expense_total,
         expense_total_label: money_total.map(yen),
         expenses,
@@ -1584,6 +1677,60 @@ mod tests {
             assert_eq!(listed, (0..g.songs.len() as u32).collect::<Vec<_>>());
             assert_eq!(g.count_label, format!("{} 曲", g.songs.len()));
         }
+    }
+
+    /// 初披露・久しぶり・会場のページは、画像「ぜんぶ」と同じ曲と、同じ公演の数を出す。
+    #[test]
+    fn debut_comeback_and_venue_pages_hold_everything() {
+        let snap = bundle_snapshot();
+        let (year, ids) = shows_in_a_year(12);
+        let r = year_report(&snap, &input(year, ids.iter().map(|id| mark(id, None)).collect()));
+        let titles: Vec<&str> =
+            r.debut_groups.iter().flat_map(|g| &g.songs).map(|s| s.title.as_str()).collect();
+        assert_eq!(titles.len() as u32, r.debut_count);
+        assert_eq!(titles.len(), r.overview.debuts.len());
+        assert!(r.overview.debuts.iter().all(|d| titles.contains(&d.title.as_str())));
+
+        assert!(r.comeback_card_songs.len() <= YEAR_COMEBACK_ROWS);
+        assert_eq!(r.comeback_card_songs[..], r.comebacks[..r.comeback_card_songs.len()]);
+        for (c, o) in r.comebacks.iter().zip(&r.overview.comebacks) {
+            assert_eq!((c.title.as_str(), Some(c.since_label.as_str())), (o.title.as_str(), o.note.as_deref()));
+        }
+        for c in &r.comebacks {
+            assert!(c.previous_label.starts_with("前は ") && !c.previous_label.contains(" 0 "), "{c:?}");
+            assert!(c.show_label.contains('/'), "{c:?}");
+        }
+        assert_eq!(r.pages.contains(&YearReportPage::Debuts), r.debut_count > 0);
+        assert_eq!(r.pages.contains(&YearReportPage::Comebacks), !r.comebacks.is_empty());
+
+        assert_eq!(r.venues.len() as u32, r.venue_count);
+        assert!(r.venues.iter().map(|v| v.count).sum::<u32>() <= r.local_count);
+        for v in &r.venues {
+            assert!(!v.shows_label.is_empty(), "{v:?}");
+            assert_eq!(v.count_label, format!("{}公演", v.count));
+            assert!(!v.prefecture_label.as_deref().unwrap_or("").ends_with('県'), "{v:?}");
+        }
+    }
+
+    #[test]
+    fn prefecture_names_lose_only_the_suffix() {
+        for (full, short) in
+            [("東京都", "東京"), ("大阪府", "大阪"), ("埼玉県", "埼玉"), ("北海道", "北海道"), ("京都府", "京都"), ("京都", "京都")]
+        {
+            assert_eq!(prefecture_stem(full), short);
+        }
+    }
+
+    /// 会場の都道府県は表示言語に置き換わっている。地図の升はどの言語でも灯る。
+    #[test]
+    fn prefectures_are_found_in_every_display_language() {
+        assert_eq!(prefecture_code("京都"), Some(26));
+        assert_eq!(prefecture_code("大阪府"), Some(27));
+        assert_eq!(prefecture_code("ソウル"), None);
+        crate::domain::display_language::tests::in_korean(|| {
+            assert_eq!(prefecture_code("도쿄"), Some(13));
+            assert_eq!(prefecture_code("홋카이도"), Some(1));
+        });
     }
 
     /// 画像の公演の行: 作品名を落とし、数字だけで始まる名前にはブランドを添える。
@@ -1970,6 +2117,8 @@ mod tests {
         let order = [
             YearShareCardKind::Overview,
             YearShareCardKind::Collected,
+            YearShareCardKind::Debuts,
+            YearShareCardKind::Comebacks,
             YearShareCardKind::Travel,
             YearShareCardKind::Glowsticks,
             YearShareCardKind::Money,

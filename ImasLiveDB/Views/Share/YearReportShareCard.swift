@@ -4,7 +4,7 @@ import UIKit
 // =============================================================================
 // P 活動報告の SNS に貼る画像 (4:5 = 1080×1350px)。
 //
-// 先頭の「〈年〉 年のぜんぶ」と「はじめて回収した曲」は、紙いっぱいに公演と曲名を並べる
+// 「〈年〉 年のぜんぶ」と曲の 3 枚 (回収・初披露・久しぶり) は、紙いっぱいに公演と曲名を並べる
 // (YearReportListCards.swift)。ここにあるのは遠征・折った UO・使った金額の 1 枚: 暗い地に紙のチケット、
 // 上にその年に参加したブランドの色の帯、見出しと大きな数の下に切り欠きと点線、その下に短い一覧。
 // 見出し・数・行はコア (`yearReport` の `shareCards` と各一覧)。ここは並べるだけ。
@@ -24,7 +24,7 @@ struct YearReportShareAssets {
         ids.formUnion(report.cardShows.compactMap(\.brandId))
         ids.formUnion(report.collectedSongs.compactMap(\.brandId))
         ids.formUnion(report.overview.debuts.compactMap(\.brandId))
-        ids.formUnion(report.overview.comebacks.compactMap(\.brandId))
+        ids.formUnion(report.comebacks.compactMap(\.brandId))
         for id in ids {
             if let hex = BrandColors.hex(for: id) { brandColors[id] = Color(hexString: hex) }
         }
@@ -63,7 +63,11 @@ struct YearReportShareCard: View {
     var body: some View {
         switch card.kind {
         case .overview: YearOverviewCard(report: report, assets: assets)
-        case .collected: YearCollectedCard(report: report, assets: assets)
+        case .collected:
+            YearSongNamesCard(report: report, card: card, groups: report.collectedGroups, assets: assets)
+        case .debuts:
+            YearSongNamesCard(report: report, card: card, groups: report.debutGroups, assets: assets)
+        case .comebacks: YearComebackCard(report: report, card: card, assets: assets)
         case .travel, .glowsticks, .money:
             YearNumberCard(report: report, card: card, assets: assets, size: size)
         }
@@ -157,7 +161,7 @@ private struct YearNumberCard: View {
                  height: lines.count > 5 ? 300 / CGFloat(lines.count) : 53)
         case .travel:
             tileMap
-        case .overview, .collected:
+        case .overview, .collected, .debuts, .comebacks:
             EmptyView()
         }
     }
@@ -280,6 +284,6 @@ struct YearShareTicket<Content: View>: View {
 }
 
 extension YearShareCardKind {
-    /// 焼く倍率。曲名を小さい字で全部並べる「はじめて回収した曲」だけ、広げて読めるよう 4 倍 (2160×2700px)。
-    var imageScale: CGFloat { self == .collected ? 4 : 2 }
+    /// 焼く倍率。曲名を小さい字で全部並べる 2 枚 (回収・初披露) だけ、広げて読めるよう 4 倍 (2160×2700px)。
+    var imageScale: CGFloat { self == .collected || self == .debuts ? 4 : 2 }
 }

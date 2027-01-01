@@ -26,16 +26,20 @@ import androidx.compose.ui.unit.sp
 import uniffi.imas_core.YearOverviewRow
 import uniffi.imas_core.YearOverviewSong
 import uniffi.imas_core.YearReport
+import uniffi.imas_core.YearReportCollectedGroup
+import uniffi.imas_core.YearReportComeback
+import uniffi.imas_core.YearShareCard
 import uniffi.imas_core.YearSongLine
 import uniffi.imas_core.yearCollectedLayout
 import uniffi.imas_core.yearOverviewSections
 
 // =============================================================================
-// P 活動報告の画像のうち、公演と曲名を紙いっぱいに並べる 2 枚 (4:5 = 1080×1350px)。
+// P 活動報告の画像のうち、公演と曲名を紙いっぱいに並べる物 (4:5 = 1080×1350px)。
 // iOS `YearReportListCards.swift` の移植。
 //
 // YearOverviewCard   「〈年〉 年のぜんぶ」: 参加した公演・初披露を見た曲・久しぶりに歌われた曲
-// YearCollectedCard  「はじめて回収した曲」: 公演ごとの曲名
+// YearSongNamesCard  「はじめて回収した曲」「初披露を生で見た曲」: 公演ごとの曲名
+// YearComebackCard   「久しぶりに歌われた曲」: 何年ぶりか・前はいつか
 //
 // 中身はコア (`yearReport`)、どの曲を何行目に置くかもコア (`yearOverviewSections` / `yearCollectedLayout`)。
 // ここは曲名の幅を測って渡し、返ってきた基線に書くだけ。座標は 540×675 の画布の単位。
@@ -110,6 +114,14 @@ private class YearCardPen(private val measurer: TextMeasurer, private val densit
         val colors = report.brandIds.map { assets.brandColor(it) }.ifEmpty { listOf(YearShareInk.ink) }
         val each = CANVAS_WIDTH / colors.size
         colors.forEachIndexed { i, color -> fill(i * each, 0f, each + 1f, 10f, color) }
+    }
+
+    /** 題と、右に大きな数。下に墨の線。 */
+    fun head(card: YearShareCard) {
+        val unit = text(card.unit, RIGHT, 53f, 13f, color = YearShareInk.sub, trailing = true)
+        val count = text(card.value, RIGHT - unit - 4f, 54f, 36f, FontWeight.ExtraBold, trailing = true)
+        text(card.title, LEFT, 54f, 30f, FontWeight.ExtraBold, maxWidth = WIDTH - unit - count - 18f, minScale = 0.5f)
+        fill(LEFT, 68f, WIDTH, 2f, YearShareInk.ink)
     }
 
     /** 下の帯 (アプリ名とハッシュタグ)。 */
@@ -274,27 +286,32 @@ private fun YearCardPen.overviewFlow(
     }
 }
 
-// MARK: - 「はじめて回収した曲」
+/** 名前とハッシュタグ (題に名前の無い画像の下の帯)。 */
+private fun signature(report: YearReport) = listOfNotNull(report.name, report.hashtag).joinToString("  ")
+
+// MARK: - 「はじめて回収した曲」「初披露を生で見た曲」
 
 /** 曲名の幅を測る文字の大きさ (大きさに比べた幅にして渡す)。 */
 private const val MEASURING_SIZE = 10f
 
-/** 回収した曲の名前を、回収した公演ごとに全部並べた画像。曲が多い年は文字を小さくして入れる。 */
+/** 曲の名前を公演ごとに全部並べた画像。曲が多い年は文字を小さくして入れる。 */
 @Composable
-fun YearCollectedCard(report: YearReport, assets: YearReportShareAssets, modifier: Modifier = Modifier) {
-    YearCardCanvas(report.collectedTitle, report, modifier) {
+fun YearSongNamesCard(
+    report: YearReport,
+    card: YearShareCard,
+    groups: List<YearReportCollectedGroup>,
+    assets: YearReportShareAssets,
+    modifier: Modifier = Modifier
+) {
+    YearCardCanvas(card.title, report, modifier) {
         band(report, assets)
-        val unit = text(report.overview.songUnit, RIGHT, 53f, 13f, color = YearShareInk.sub, trailing = true)
-        val count = text("${report.collectedSongCount}", RIGHT - unit - 4f, 54f, 36f, FontWeight.ExtraBold, trailing = true)
-        text(report.collectedTitle, LEFT, 54f, 30f, FontWeight.ExtraBold, maxWidth = WIDTH - unit - count - 18f, minScale = 0.5f)
-        fill(LEFT, 68f, WIDTH, 2f, YearShareInk.ink)
-        collectedSongs(report, assets)
-        footer(listOfNotNull(report.name, report.hashtag).joinToString("  "))
+        head(card)
+        songNames(groups, assets)
+        footer(signature(report))
     }
 }
 
-private fun YearCardPen.collectedSongs(report: YearReport, assets: YearReportShareAssets) {
-    val groups = report.collectedGroups
+private fun YearCardPen.songNames(groups: List<YearReportCollectedGroup>, assets: YearReportShareAssets) {
     fun place(size: Float) = yearCollectedLayout(
         songCounts = groups.map { it.songs.size.toUInt() },
         unitWidths = groups.flatMap { it.songs }.map { (width(it.title, size) / size).toDouble() }
@@ -319,4 +336,35 @@ private fun YearCardPen.collectedSongs(report: YearReport, assets: YearReportSha
             }
         }
     }
+}
+
+// MARK: - 「久しぶりに歌われた曲」
+
+/** 1 曲の行の高さ (9 曲で下の帯の上まで埋まる)。 */
+private const val COMEBACK_ROW = 61.7f
+
+/** 間隔の長い順に並べた画像 (載せる曲はコアの `comebackCardSongs`)。 */
+@Composable
+fun YearComebackCard(report: YearReport, card: YearShareCard, assets: YearReportShareAssets, modifier: Modifier = Modifier) {
+    YearCardCanvas(card.title, report, modifier) {
+        band(report, assets)
+        head(card)
+        val songs = report.comebackCardSongs
+        songs.forEachIndexed { i, song -> comebackRow(song, 74f + i * COMEBACK_ROW, isLast = i == songs.lastIndex, assets) }
+        footer(signature(report))
+    }
+}
+
+private fun YearCardPen.comebackRow(song: YearReportComeback, y: Float, isLast: Boolean, assets: YearReportShareAssets) {
+    val base = y + 29f
+    val textX = LEFT + 13f
+    fill(LEFT, y + 11f, 4f, COMEBACK_ROW - 20f, assets.brandColor(song.brandId))
+    val since = text(song.sinceLabel, RIGHT, base, 20f, FontWeight.ExtraBold, trailing = true)
+    text(song.title, textX, base, 18f, maxWidth = WIDTH - 13f - since - 14f)
+    val previous = text(song.previousLabel, textX, base + 18f, 12.5f, color = YearShareInk.sub)
+    text(
+        song.showLabel, RIGHT, base + 18f, 12.5f, color = YearShareInk.sub, trailing = true,
+        maxWidth = WIDTH - 13f - previous - 14f
+    )
+    if (!isLast) fill(LEFT, y + COMEBACK_ROW - 0.5f, WIDTH, 0.6f, YearShareInk.rule)
 }
