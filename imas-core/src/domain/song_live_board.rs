@@ -12,7 +12,7 @@ use crate::domain::display_language::{tr, trf};
 use crate::domain::event_grouping::{event_is_upcoming, year_key};
 use crate::domain::jst_day::live_day_key;
 use crate::domain::live_list::{
-    event_legs, event_row_status, long_day, seen_label, show_label, venue_label, EventLeg, LiveMarks, LiveRowStatus,
+    event_legs, event_row_status, long_day, place_label, seen_label, show_label, EventLeg, LiveMarks, LiveRowStatus,
     MarkIndex,
 };
 use crate::domain::snapshot::Snapshot;
@@ -152,7 +152,7 @@ pub(crate) fn live_row(snap: &Snapshot, leg: &EventLeg, shows: &[u32]) -> SongLi
     let date = |s: u32| snap.shows[s as usize].date.as_str();
     let labels: Vec<Option<String>> = shows.iter().map(|&s| show_label(snap, leg, s)).collect();
     let mut place: Vec<String> = labels.iter().flatten().cloned().collect();
-    place.extend(venue_label(snap, shows));
+    place.extend(place_label(snap, leg, shows));
     SongLiveRow {
         id: format!("{}#{}", event.id, leg.index),
         event_id: event.id.clone(),
