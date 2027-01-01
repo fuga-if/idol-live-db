@@ -357,7 +357,8 @@ struct PollDetailView: View {
                 Text(desc).imasText(.body, color: DS.ink2)
             }
 
-            HStack(spacing: DS.sp2) {
+            // 幅の狭い iPhone や大きな文字では、3 つの札が 1 行に収まらないので折り返す。
+            FlowLayout(spacing: DS.sp2) {
                 ImasChip(text: poll.targetType.label)
                 // 開催中は分まで数える (1 分ごとに書き換える)。
                 TimelineView(.everyMinute) { context in
