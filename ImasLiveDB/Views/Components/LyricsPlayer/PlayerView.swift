@@ -172,7 +172,7 @@ struct PlayerView: View {
         switch page {
         case .lyrics:
             if let lyrics = item.lyrics {
-                PlayerLyricsPage(item: item, lyrics: lyrics, playback: playback, clock: clock, likeCounts: counts,
+                PlayerLyricsPage(item: item, lyrics: lyrics, playback: playback, clock: clock,
                                  startFailed: startFailed,
                                  onLike: { like($0, song: item.song) },
                                  onEditTimings: { onEditTimings(item.song) },
