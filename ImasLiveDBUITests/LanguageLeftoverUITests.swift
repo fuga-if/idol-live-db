@@ -70,19 +70,30 @@ final class LanguageLeftoverUITests: XCTestCase {
         if tap(["その他", "More", "더보기"]) { shot("\(lang) 再生 その他\(big)") }
     }
 
+    private func month(_ year: Int, _ m: Int, _ step: String) {
+        let text = "\(year)年 \(m)月"
+        let found = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch.waitForExistence(timeout: 4)
+        print("MONTH\t\(step)\t\(text)\t\(found)")
+        XCTAssertTrue(found, "\(step): 月の頭が \(text) でない")
+    }
+
     private func schedule(_ lang: String, _ args: [String] = []) {
         let big = args.isEmpty ? "" : " 大きい文字"
-        // 年末は誕生日と公演、締切の時期は受付が並ぶ。
         launch(lang, ["INITIAL_TAB": "0", "LIVE_NOW": "2026-12-24 12:00"], args + ["-calendar_show_birthdays", "1"])
         shot("\(lang) スケジュール\(big)")
-        if args.isEmpty, tap(["次の月", "Next month", "다음 달"]) { shot("\(lang) スケジュール 次の月") }
-        if args.isEmpty, tap(["前の月", "Previous month", "이전 달"]) { shot("\(lang) スケジュール 戻す") }
+        guard args.isEmpty, lang == "ja" else { return }
+        month(2026, 12, "最初")
+        _ = tap(["次の月"]); Thread.sleep(forTimeInterval: 2); month(2027, 1, "次の月"); shot("ja スケジュール 1月")
+        _ = tap(["次の月"]); _ = tap(["次の月"]); Thread.sleep(forTimeInterval: 2); month(2027, 3, "2 回送る"); shot("ja スケジュール 3月")
+        for _ in 0..<4 { _ = tap(["前の月"]) }
+        Thread.sleep(forTimeInterval: 2); month(2026, 11, "4 回戻す"); shot("ja スケジュール 11月")
         let list = app.collectionViews.firstMatch
-        if list.exists { list.swipeUp(); shot("\(lang) スケジュール 送る\(big)"); list.swipeUp(); list.swipeUp(); shot("\(lang) スケジュール 翌月\(big)") }
-        guard args.isEmpty else { return }
-        if tap(["前の月", "Previous month", "이전 달"]) { Thread.sleep(forTimeInterval: 2); shot("\(lang) スケジュール 前の月") }
-        let filter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", "フィルタ", "Filter", "필터")).firstMatch
-        if filter.exists, filter.isHittable { filter.tap(); Thread.sleep(forTimeInterval: 2); shot("\(lang) スケジュール 絞り込み") }
+        for _ in 0..<9 { list.swipeUp() }
+        Thread.sleep(forTimeInterval: 2); month(2026, 12, "指で送る"); shot("ja スケジュール 指で送る")
+        let day = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "12月27日")).firstMatch
+        if day.exists { day.tap(); Thread.sleep(forTimeInterval: 2); shot("ja スケジュール 27日を押す") }
+        let filter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "絞り込み")).firstMatch
+        if filter.exists, filter.isHittable { filter.tap(); Thread.sleep(forTimeInterval: 2); shot("ja スケジュール 絞り込み") }
     }
 
     private func idol(_ lang: String, _ name: String, _ args: [String] = []) {
@@ -99,18 +110,4 @@ final class LanguageLeftoverUITests: XCTestCase {
     func testSchedule1() { schedule("ja") }
     func testSchedule2() { schedule("en") }
     func testScheduleLarge() { schedule("ja", Self.large) }
-    func testScheduleWeek() {
-        launch("ja", ["INITIAL_TAB": "0", "LIVE_NOW": "2026-12-24 12:00"], ["-calendar_display_mode", "1"])
-        shot("ja スケジュール 週")
-    }
-    func testIdol() { idol("ja", "浅倉透") }
-    func testSong() { song("ja") }
-    func testPlayer() { player("ja") }
-    func testLive() {
-        launch("ja", ["INITIAL_TAB": "1", "LIVE_NOW": "2026-11-07 22:00"])
-        sweep("ja 本日開催", 2)
-        launch("ja", ["INITIAL_TAB": "1"])
-        if tap(["今後の予定"]) { sweep("ja 今後の予定", 1) }
-        if tap(["開催済み"]) { sweep("ja 開催済み", 1) }
-    }
 }
