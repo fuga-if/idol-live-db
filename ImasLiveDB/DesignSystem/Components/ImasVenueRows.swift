@@ -668,6 +668,8 @@ struct ImasBrandPicker: View {
     var allLabel: String = String(localized: L10n.Design.all)
     var allowsMultiple: Bool = true
     var layout: Layout = .grid
+    /// `.row` の両端の余白。
+    var inset: CGFloat = DS.Space.screen
 
     var body: some View {
         switch layout {
@@ -688,7 +690,7 @@ struct ImasBrandPicker: View {
                 }
             }
         case .row:
-            ImasChipRow {
+            ImasChipRow(inset: inset) {
                 if includesAll {
                     ImasFilterChip(text: allLabel, isSelected: selection.isEmpty) { selection = [] }
                 }
