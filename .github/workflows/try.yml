@@ -1,0 +1,27 @@
+name: search-try
+on:
+  push:
+    branches: ['ci/search-try']
+permissions:
+  contents: read
+jobs:
+  web-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: bash tools/build_db.sh
+      - working-directory: imas-core
+        run: cargo test --locked --features web-export --test web_export
+      - run: git add -A -- web/src/lib/schema; git diff --cached --exit-code -- web/src/lib/schema
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: bash tools/build_db.sh
+      - run: cargo test --locked --no-fail-fast --manifest-path web/wasm/imas-query-wasm/Cargo.toml
