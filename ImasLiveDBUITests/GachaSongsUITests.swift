@@ -1,0 +1,89 @@
+import XCTest
+
+/// 楽曲の券・毎日の無料・集めた称号を実際に触って、写真を残す。
+@MainActor
+final class GachaSongsUITests: XCTestCase {
+    private var app: XCUIApplication!
+    override func setUp() async throws { continueAfterFailure = true }
+
+    private func shot(_ name: String, wait: Double = 2) {
+        Thread.sleep(forTimeInterval: wait)
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name; a.lifetime = .keepAlways
+        add(a)
+    }
+
+    private func all(_ label: String, prefix: Bool) -> [XCUIElement] {
+        app.descendants(matching: .any).matching(NSPredicate(format: prefix ? "label BEGINSWITH %@" : "label == %@", label)).allElementsBoundByIndex
+    }
+    private func hit(_ label: String, prefix: Bool = true) -> XCUIElement? { all(label, prefix: prefix).first { $0.isHittable } }
+    private func tap(_ label: String, prefix: Bool = true) {
+        guard let e = hit(label, prefix: prefix) else { XCTFail("\(label) が無い"); return }
+        e.tap()
+    }
+
+    private func launch(dark: Bool = false) {
+        XCUIDevice.shared.appearance = dark ? .dark : .light
+        app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launchEnvironment = ["SCREENSHOT_MODE": "1", "ME_PREVIEW": "photo", "GACHA_FILL": "free"]
+        app.launch()
+        _ = app.tabBars.firstMatch.waitForExistence(timeout: 60)
+        Thread.sleep(forTimeInterval: 8)
+        app.tabBars.firstMatch.buttons.element(boundBy: 4).tap()
+        Thread.sleep(forTimeInterval: 3)
+        tap("称号ガチャ")
+        Thread.sleep(forTimeInterval: 6)
+    }
+
+    private func label(of prefix: String) -> String {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex.first { $0.isHittable }?.label ?? "無し"
+    }
+
+    func testSongs() {
+        launch()
+        shot("1 all", wait: 4)
+        XCTAssertTrue(label(of: "10連引く").contains("今日は無料"), "ALL の10連: \(label(of: "10連引く"))")
+        XCTAssertTrue(label(of: "1回引く").contains("20pt"), "ALL の1回: \(label(of: "1回引く"))")
+        tap("楽曲", prefix: false)
+        shot("2 songs", wait: 4)
+        XCTAssertTrue(label(of: "10連引く").contains("300pt"), "楽曲の10連: \(label(of: "10連引く"))")
+        XCTAssertTrue(label(of: "1回引く").contains("30pt"), "楽曲の1回: \(label(of: "1回引く"))")
+        XCTAssertNotNil(hit("10連で SR以上が1つ、持っていない曲が3つ入る"), "楽曲の一言が無い")
+        tap("値段と出る割合")
+        shot("3 rates", wait: 3)
+        XCTAssertTrue(all("1回 30pt", prefix: true).count >= 1 || hit("楽曲", prefix: false) != nil, "値段の表に楽曲が無い")
+        app.swipeUp()
+        shot("3b rates")
+        if let close = hit("閉じる") { close.tap() } else { app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast) }
+        Thread.sleep(forTimeInterval: 2)
+        if hit("出る称号を見る") == nil { app.swipeUp() }
+        tap("出る称号を見る")
+        shot("4 contents", wait: 5)
+        XCTAssertNotNil(hit("全ブランド"), "ブランドの札が無い")
+        tap("ミリオン")
+        shot("5 contents ml", wait: 4)
+        app.navigationBars.buttons.firstMatch.tap()
+        Thread.sleep(forTimeInterval: 2)
+        tap("ミリオン", prefix: false)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertTrue(label(of: "10連引く").contains("300pt"), "ミリオンの10連: \(label(of: "10連引く"))")
+    }
+
+    func testTitles() {
+        launch()
+        if hit("集めた称号") == nil { app.swipeUp() }
+        tap("集めた称号")
+        XCTAssertTrue(app.textFields["曲名・アイドル名"].waitForExistence(timeout: 20), "検索欄が出ない")
+        shot("6 titles", wait: 5)
+        tap("アイドル")
+        shot("7 titles idols", wait: 4)
+    }
+
+    func testDark() {
+        launch(dark: true)
+        tap("楽曲", prefix: false)
+        shot("8 songs dark", wait: 4)
+        XCUIDevice.shared.appearance = .light
+    }
+}

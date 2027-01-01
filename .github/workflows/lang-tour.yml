@@ -126,7 +126,12 @@ jobs:
         id: sim
         run: |
           xcrun simctl list devices available --json > /tmp/sims.json
-          uv run --frozen python tools/pick_simulator.py /tmp/sims.json >> "$GITHUB_OUTPUT"
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json,re
+          d=json.load(open('/tmp/sims.json'))['devices']
+          c=sorted((r,x['name'],x['udid']) for r,v in d.items() for x in v if x.get('isAvailable',True) and re.fullmatch(r'iPhone 1[5-7]( Pro)?',x['name']))
+          print('udid='+c[-1][2])
+          PY
           cat "$GITHUB_OUTPUT"
 
       # Swift と C のコンパイル結果をコミットをまたいで使い回す (Xcode 26 の compilation cache)。
@@ -190,16 +195,22 @@ jobs:
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
+            -only-testing:ImasLiveDBUITests/GachaSongsUITests \
             -resultBundlePath Tour.xcresult \
             CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
             > tour.log 2>&1 || true
-          grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40 || true
-          grep -E "error:" tour.log | sort -u | head -8 | sed 's/^/::warning::/' || true
-          python3 tools/i18n/leftover_screens.py tour.log | tee -a "$GITHUB_STEP_SUMMARY"
-          mkdir -p shots
+          echo "::notice::$(grep -E "Test Case .* (passed|failed)|TEST .*(SUCCEEDED|FAILED)" tour.log | cut -c1-160 | tr '\n' '|')"
+          echo "::warning::$(grep -E "error:" tour.log | sed 's/^.*swift:/L/' | cut -c1-420 | sort -u | head -40 | awk '{printf "%s%%0A",$0}')"
+          mkdir -p shots small
           xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots || true
           cp tour.log shots/
+          python3 .github/shots.py make
+      - name: Pictures 1
+        run: python3 .github/shots.py put 0
+      - name: Pictures 2
+        run: python3 .github/shots.py put 1
+      - name: Pictures 3
+        run: python3 .github/shots.py put 2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tour
