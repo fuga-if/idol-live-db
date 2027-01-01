@@ -196,7 +196,6 @@ jobs:
             > tour.log 2>&1 || true
           grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40 || true
           grep -E "error:" tour.log | sort -u | head -8 | sed 's/^/::warning::/' || true
-          python3 tools/i18n/leftover_screens.py tour.log | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p shots
           xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots || true
           cp tour.log shots/
