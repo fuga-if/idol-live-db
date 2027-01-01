@@ -29,7 +29,7 @@ struct ProfilePartsPreviewHarness: View {
         NavigationStack {
             switch mode {
             case .profile:
-                if let idol { IdolDetailView(idol: idol, initialSegment: 2) } else { ImasLoadingState() }
+                if let idol { IdolDetailView(idol: idol, initialSegment: Int(ProcessInfo.processInfo.environment["IDOL_SEGMENT"] ?? "") ?? 2) } else { ImasLoadingState() }
             case .calls:
                 if let idol { IdolCallListView(idol: idol) } else { ImasLoadingState() }
             case .unit:
