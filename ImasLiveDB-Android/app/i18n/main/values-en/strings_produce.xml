@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/produce.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="produce_collected_empty_message">Mark a concert as “Attended” and the songs from its setlist collect here.</string>
+    <string name="produce_collected_empty_title">No songs heard live yet</string>
+    <string name="produce_collected_songs">Songs heard live</string>
+    <string name="produce_desk_brand_filter_a11y">Filter by brand: %1$s</string>
+    <string name="produce_disc_empty_message">Record them from “Disc” on the concert screen.</string>
+    <string name="produce_disc_empty_title">No Blu-ray/DVD records yet</string>
+    <string name="produce_disc_subtitle">Concerts you own on Blu-ray or DVD</string>
+    <string name="produce_disc_title">Concerts owned on Blu-ray/DVD</string>
+    <string name="produce_discord_link">Get a Discord role</string>
+    <string name="produce_discord_link_detail">Role for edit contributors</string>
+    <string name="produce_discord_link_failed">Couldn\'t connect to Discord</string>
+    <string name="produce_discord_linking">Opening Discord…</string>
+    <string name="produce_explore">Explore</string>
+    <string name="produce_explore_call_guide">Call guide</string>
+    <string name="produce_explore_glossary">Glossary</string>
+    <string name="produce_explore_lyric_coverage">Lyrics coverage</string>
+    <string name="produce_explore_stats">Stats</string>
+    <string name="produce_explore_tags">Tags</string>
+    <string name="produce_explore_timeline">Timeline</string>
+    <plurals name="produce_feedback_goods">
+        <item quantity="one">Your edits received %1$,d Good</item>
+        <item quantity="other">Your edits received %1$,d Goods</item>
+    </plurals>
+    <string name="produce_feedback_lyric_likes">Lyric likes: %1$d</string>
+    <plurals name="produce_feedback_lyrics_published">
+        <item quantity="one">Lyrics you posted for %1$,d song were published</item>
+        <item quantity="other">Lyrics you posted for %1$,d songs were published</item>
+    </plurals>
+    <plurals name="produce_feedback_setlist_shows">
+        <item quantity="one">Setlist for %1$,d show</item>
+        <item quantity="other">Setlists for %1$,d shows</item>
+    </plurals>
+    <string name="produce_feedback_setlist_viewers_plain">Last week, setlists you added got %1$d views</string>
+    <string name="produce_filter_all_a11y">All</string>
+    <string name="produce_filter_all_brands">All brands</string>
+    <string name="produce_filter_my_brands">Match my brands</string>
+    <string name="produce_load_more">See earlier</string>
+    <string name="produce_loading">Loading…</string>
+    <string name="produce_menu_a11y">P Desk menu</string>
+    <string name="produce_playlists">Playlists</string>
+    <string name="produce_playlists_subtitle">Line up songs and play them back to back on Apple Music</string>
+    <string name="produce_poll_all_voted_subtitle">See results and closed polls in the list</string>
+    <string name="produce_poll_all_voted_title">You\'ve voted on all open polls</string>
+    <string name="produce_poll_failed_subtitle">Reopen this screen to reload</string>
+    <string name="produce_poll_failed_title">Couldn\'t load polls</string>
+    <string name="produce_poll_loading_subtitle">— votes · — candidates</string>
+    <string name="produce_poll_loading_title">Loading polls…</string>
+    <string name="produce_poll_none_subtitle">See closed poll results or create a new poll from the list</string>
+    <string name="produce_poll_none_title">No open polls right now</string>
+    <string name="produce_read_all">Mark all as read</string>
+    <string name="produce_records">Your records</string>
+    <string name="produce_records_attended">Concerts attended</string>
+    <string name="produce_records_card_case">Card holder</string>
+    <string name="produce_records_collected">Heard live</string>
+    <string name="produce_records_contributions">Posts</string>
+    <string name="produce_records_favorites">Favorites</string>
+    <string name="produce_records_ledger">Expenses</string>
+    <string name="produce_records_mastery">Familiarity</string>
+    <string name="produce_records_votes">Votes</string>
+    <string name="produce_shortcut_edits">Activity</string>
+    <string name="produce_shortcut_tags">Tag list</string>
+    <string name="produce_title">P Desk</string>
+    <string name="produce_watched_empty_message">Record them from “Watched” on the show screen. Archive, disc, or rental, any way you watched counts.</string>
+    <string name="produce_watched_empty_title">No concerts watched yet</string>
+    <string name="produce_watched_subtitle">Concerts you watched by archive, disc, or rental</string>
+    <string name="produce_watched_title">Concerts watched</string>
+</resources>

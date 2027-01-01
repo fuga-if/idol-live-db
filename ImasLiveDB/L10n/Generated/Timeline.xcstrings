@@ -5,6 +5,12 @@
       "comment" : "絞らない札 (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All brands"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "年表 (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No concert or song dates have been added for this brand yet."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "年表 (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data to draw a timeline"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "今日の位置へ動かす (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74,9 +98,15 @@
       }
     },
     "timeline.month.a11y" : {
-      "comment" : "帯の始まりと終わり。読み上げ (i18n/catalog/timeline.json)",
+      "comment" : "帯の始まりと終わり。読み上げ。month は月の数か名前 (monthLabel) (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "帯の期間。読み上げ (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "画面の題 (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ timeline"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "年表 (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "読み上げ (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom level"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "倍率のメニュー (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "倍率のメニュー (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "倍率のメニュー (i18n/catalog/timeline.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

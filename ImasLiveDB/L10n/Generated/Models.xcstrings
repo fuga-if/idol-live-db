@@ -5,6 +5,12 @@
       "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bronze"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platinum"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silver"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ total"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ total (%2$@ new)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ total (%2$@ new) · %3$@ not imported"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ total · %2$@ not imported"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "ライブのバナーの取り込みの状態 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -182,9 +242,15 @@
       }
     },
     "models.birthday" : {
-      "comment" : "アイドルの誕生日 (i18n/catalog/models.json)",
+      "comment" : "アイドルの誕生日。month は月の数か名前 (monthLabel) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "端末のカレンダーの、題の無い予定 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(No title)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "端末のカレンダーに書く予定のメモ (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "City: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +317,12 @@
       "comment" : "端末のカレンダーに書く予定のメモ (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +341,12 @@
       "comment" : "コールの強さ (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +365,12 @@
       "comment" : "コールの強さ (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to you"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,12 @@
       "comment" : "コールの強さ (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performer request"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +413,12 @@
       "comment" : "コール表の画像を読んでいる間 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the text in the image…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +437,12 @@
       "comment" : "コール表の画像を読んでいる間 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT is transcribing…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +461,12 @@
       "comment" : "コールのタイミング (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +485,12 @@
       "comment" : "コールのタイミングの説明 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respond after hearing the phrase. This is the main style for iM@S."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +509,12 @@
       "comment" : "コールのタイミング (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the vocals"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +533,12 @@
       "comment" : "コールのタイミングの説明 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shout over the vocals. Same timing as the lyrics."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +557,12 @@
       "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List of shows attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +581,12 @@
       "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand names"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +605,12 @@
       "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +629,12 @@
       "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +653,12 @@
       "comment" : "P名刺に載せる項目 (次に行く公演) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +677,12 @@
       "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +701,12 @@
       "comment" : "P名刺に載せる項目 (プロデューサー歴) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producer since"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +725,12 @@
       "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +749,12 @@
       "comment" : "コールガイドの手拍子 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offbeat"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +773,12 @@
       "comment" : "コールガイドの手拍子 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Four-on-the-floor"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +797,12 @@
       "comment" : "コールガイドの手拍子 (声を出さない所) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No call"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +821,12 @@
       "comment" : "楽曲の絞り込みの「現地回収」 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live only"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +845,12 @@
       "comment" : "楽曲の絞り込みの「現地回収」 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not heard live only"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +869,12 @@
       "comment" : "ライブで披露された曲のうち回収した数 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performed songs heard live: %1$@/%2$@ (%3$@%%)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +893,12 @@
       "comment" : "編集した人の表示名が無いとき (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anonymous Producer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +917,12 @@
       "comment" : "編集履歴の値 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Empty)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +941,34 @@
       "comment" : "編集履歴の値 (並びの数) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -757,6 +1019,12 @@
       "comment" : "編集履歴の値 (真偽) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +1043,12 @@
       "comment" : "編集履歴の値 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(None)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +1067,12 @@
       "comment" : "編集履歴の値 (真偽) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -811,6 +1091,12 @@
       "comment" : "絞り込んだ一覧の題。label はブランド (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -829,6 +1115,12 @@
       "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -847,6 +1139,12 @@
       "comment" : "絞り込んだ一覧の題。label はブランド・星座・属性・髪型 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -865,6 +1163,12 @@
       "comment" : "絞り込んだ一覧の題 (血液型) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols with blood type %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -880,9 +1184,15 @@
       }
     },
     "models.filter_title.idols_month" : {
-      "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
+      "comment" : "絞り込んだ一覧の題。month は月の数か名前 (monthLabel) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birthdays in %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +1211,12 @@
       "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols from %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -919,6 +1235,12 @@
       "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows on %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -937,6 +1259,12 @@
       "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows at %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1283,12 @@
       "comment" : "絞り込んだ一覧の題。label はブランド・曲の種類 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -973,6 +1307,12 @@
       "comment" : "絞り込んだ一覧の題。name は作詞・作曲・編曲した人 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs credited to %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -991,6 +1331,12 @@
       "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs released in %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1009,6 +1355,12 @@
       "comment" : "画像の一括取り込みの対象の種類 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1379,12 @@
       "comment" : "画像の一括取り込みの状態 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All custom images deleted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1045,6 +1403,12 @@
       "comment" : "画像の一括取り込みの状態 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting data…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1063,6 +1427,12 @@
       "comment" : "画像の一括取り込みの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done: %1$@ imported, %2$@ failed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1081,6 +1451,12 @@
       "comment" : "画像の一括取り込みの対象の種類 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1099,6 +1475,12 @@
       "comment" : "画像の一括取り込みの状態 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading %1$@/%2$@…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1117,6 +1499,12 @@
       "comment" : "画像の一括取り込みの対象の種類 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1135,6 +1523,12 @@
       "comment" : "入力欄の下の文字数 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ characters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1153,6 +1547,12 @@
       "comment" : "歌詞の 2 行をつなぐときのメニュー (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with a full-width space"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1171,6 +1571,12 @@
       "comment" : "歌詞の 2 行をつなぐときのメニュー (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with a half-width space"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1189,6 +1595,12 @@
       "comment" : "歌詞の 2 行をつなぐときのメニュー (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join without a space"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1207,6 +1619,12 @@
       "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied from a lyrics site or other service"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1225,6 +1643,12 @@
       "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1667,12 @@
       "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removal request from the rights holder"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1261,6 +1691,12 @@
       "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errors in the lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1279,6 +1715,12 @@
       "comment" : "チケットの申込の記録 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1739,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1315,6 +1763,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1333,6 +1787,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1351,6 +1811,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glow sticks cracked"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1369,6 +1835,12 @@
       "comment" : "歌詞の好きな行に付ける印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyric likes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1387,6 +1859,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiarity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1405,6 +1883,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1423,6 +1907,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1441,6 +1931,12 @@
       "comment" : "自分の記録の印 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seat"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1459,6 +1955,12 @@
       "comment" : "自分の記録の印 (アーカイブ・円盤などであとから見た) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watched"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1477,6 +1979,12 @@
       "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1495,6 +2003,12 @@
       "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1513,6 +2027,12 @@
       "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostly"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1531,6 +2051,12 @@
       "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfect"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1549,6 +2075,12 @@
       "comment" : "習熟度の段数を選ぶボタン (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ levels"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1567,6 +2099,12 @@
       "comment" : "習熟度の段が付いていない (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1585,6 +2123,12 @@
       "comment" : "お題の順位 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1603,6 +2147,12 @@
       "comment" : "お題の順位 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winner"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1621,6 +2171,12 @@
       "comment" : "お題の一覧の並び (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date created"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1639,6 +2195,12 @@
       "comment" : "お題の一覧の並び (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadline"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1657,6 +2219,12 @@
       "comment" : "お題の一覧の並び。この 2 日で投票した人が多い順 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trending"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1675,6 +2243,12 @@
       "comment" : "お題の一覧の並び (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1693,6 +2267,12 @@
       "comment" : "マイページの診断の「reseed 結果」 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1711,6 +2291,12 @@
       "comment" : "マイページの診断の「reseed 結果」 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not run"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1729,6 +2315,12 @@
       "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped (already reverted)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1747,6 +2339,12 @@
       "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped (edited later)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1765,6 +2363,12 @@
       "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1783,6 +2387,12 @@
       "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permission"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1801,6 +2411,12 @@
       "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not applied"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1819,6 +2435,12 @@
       "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1837,6 +2459,12 @@
       "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1855,6 +2483,12 @@
       "comment" : "CD シリーズの枚数と曲数 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ CDs / %2$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1873,6 +2507,12 @@
       "comment" : "曲の並び (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Times heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1891,6 +2531,12 @@
       "comment" : "曲の並び (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "% heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1909,6 +2555,12 @@
       "comment" : "曲を選ぶ画面の並び (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Times performed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1927,6 +2579,12 @@
       "comment" : "曲を選ぶ画面の並び (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release date"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1945,6 +2603,12 @@
       "comment" : "データの同期の状態 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full resync needed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1963,6 +2627,12 @@
       "comment" : "データの同期の状態 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1981,6 +2651,12 @@
       "comment" : "データの同期の状態 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last sync: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1999,6 +2675,12 @@
       "comment" : "データの同期の状態。name はコアが返す種類の名前 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing %1$@…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2017,6 +2699,12 @@
       "comment" : "配信アーカイブを見られる最後の日 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive ends"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2035,6 +2723,12 @@
       "comment" : "年表の段の名前 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2053,6 +2747,12 @@
       "comment" : "年表の段の名前 (サービス開始・アニメ放送など) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milestones"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2071,6 +2771,12 @@
       "comment" : "年表の段の名前 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2089,6 +2795,12 @@
       "comment" : "年表の段の名前 (リリイベ・ラジオ・配信番組など) (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2107,6 +2819,12 @@
       "comment" : "書き込みに失敗した操作の名前 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding to My tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2125,6 +2843,12 @@
       "comment" : "書き込みに失敗した操作の名前 (i18n/catalog/models.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting from My tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

@@ -55,8 +55,8 @@
     <string name="stats_ranking_preview">試聴</string>
     <!-- stats.ranking.section: みんなの曲ランキングの画面の見出し -->
     <string name="stats_ranking_section">曲のランキング</string>
-    <!-- stats.ranking.since: 統計 (回収) の画面 -->
-    <string name="stats_ranking_since">%1$s年%2$d月%3$d日から集計</string>
+    <!-- stats.ranking.since: 統計 (回収) の画面。month は月の数か名前 (monthLabel) -->
+    <string name="stats_ranking_since">%1$s年%2$s月%3$d日から集計</string>
     <!-- stats.ranking.this_week: 急上昇の行の下の段 -->
     <string name="stats_ranking_this_week">今週</string>
     <!-- stats.ranking.title: 統計 (回収) の画面 -->

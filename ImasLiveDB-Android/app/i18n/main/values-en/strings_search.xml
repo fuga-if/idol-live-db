@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/search.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="search_ask_chat">Ask in chat</string>
+    <string name="search_cross_tab_count">%2$d in %1$s</string>
+    <string name="search_cross_tab_title">Other tabs</string>
+</resources>

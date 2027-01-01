@@ -5,6 +5,12 @@
       "comment" : "操作の状態 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions from a reply that read the web or X start with nothing selected. Select only what you asked for."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "操作の状態 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "操作の状態 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not run"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "履歴から開いた会話の操作の見出し (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you asked for"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't run actions here from a reopened chat. To run them, ask again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "操作がどこに効くか (この端末の中だけ) (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "操作がどこに効くか (画面を開くだけ) (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "操作がどこに効くか (サーバに送る) (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,34 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg action was removed because it couldn't be checked against the database."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg actions were removed because they couldn't be checked against the database."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -217,6 +299,34 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Run %arg selected action"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Run %arg selected actions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +377,12 @@
       "comment" : "「サーバ」は assistant.actions.reach.server (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions marked “Server” are sent, and other people can see the counts too. Select only the ones you want to run."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,6 +401,12 @@
       "comment" : "ChatGPT に頼んだ操作の一覧の見出し (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happens next"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +425,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions that remove, delete, or replace something, or that may already be done, start out unselected."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +449,12 @@
       "comment" : "読み上げ (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach an image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +473,12 @@
       "comment" : "メニュー (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -357,6 +497,12 @@
       "comment" : "メニュー (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -375,6 +521,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can add the calls from “Add calls” after the lyrics are published (they're kept until you close the app)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -393,6 +545,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The images you choose are sent to your ChatGPT account."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -411,6 +569,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the lyrics against the lyric sheet and fix them before you post (the posting guidelines still apply)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -429,6 +593,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose only call sheets you made yourself, or ones whose creator allows others to use them."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +617,12 @@
       "comment" : "見出し (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was read"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +641,12 @@
       "comment" : "読み上げ (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unconfirmed line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +665,34 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The device's text recognition couldn't confirm the text in %arg marked line. It may include text that isn't in the image."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The device's text recognition couldn't confirm the text in %arg marked lines. They may include text that isn't in the image."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +743,34 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The device's text recognition couldn't confirm the text in %arg marked line. It won't be added to the lyrics draft."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "The device's text recognition couldn't confirm the text in %arg marked lines. They won't be added to the lyrics draft."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +821,12 @@
       "comment" : "失敗の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -601,6 +845,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT transcribes your call sheet image and makes a draft of the calls. It only makes a draft, and you check it before sending."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -619,6 +869,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT transcribes your call sheet image and makes a draft of the lyrics and calls. It only makes a draft, and you check it before sending."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -637,6 +893,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To use this, connect to ChatGPT in My Page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -655,6 +917,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lines could be confirmed, so a lyrics draft can't be made. Try an image where the text is clear."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -673,6 +941,12 @@
       "comment" : "失敗の文 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open the image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -691,6 +965,12 @@
       "comment" : "待つ間の表示 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening image…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -709,6 +989,34 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Only the %arg confirmed line is added. Add the rest from the lyric sheet."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Only the %arg confirmed lines are added. Add the rest from the lyric sheet."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -759,6 +1067,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -777,6 +1091,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyric lines read: %1$@ · Calls read: %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -795,6 +1115,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read a different image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +1139,12 @@
       "comment" : "画面の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft from a call sheet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -831,6 +1163,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device's text recognition couldn't pick up any text, so what was read hasn't been confirmed."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -849,6 +1187,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device's text recognition couldn't pick up any text, so what was read hasn't been confirmed. Compare it with the image."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -867,6 +1211,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to call editor"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -885,6 +1235,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to lyrics post"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +1259,12 @@
       "comment" : "失敗の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't answer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -921,6 +1283,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answers your questions by looking things up in the database. You can also ask for things you can do yourself in the app, such as attendance records, favorites, playlists, and expenses. You check the requested actions in a list before they run. For things people write, such as lyrics and calls, it only opens the screen. Your records (attendance, favorites, your idols, expenses, and so on) are sent to ChatGPT only when they're needed to answer your question."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -939,6 +1307,34 @@
       "comment" : "履歴から開いた会話 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg image was attached (the image isn't kept)."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg images were attached (the images aren't kept)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1385,12 @@
       "comment" : "ボタンの読み上げ (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chat"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1007,6 +1409,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answers are based on the database. Requested actions don't run until you check them in the list and tap to run them."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1433,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open chat"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1043,6 +1457,12 @@
       "comment" : "入力欄の案内 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a question or request something"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1061,6 +1481,12 @@
       "comment" : "返事を待つ間 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1505,12 @@
       "comment" : "メールアドレスが取れないときの名前 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1529,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow use of your ChatGPT plan"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1115,6 +1553,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel sign-in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1577,12 @@
       "comment" : "状態 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1151,6 +1601,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1169,6 +1625,12 @@
       "comment" : "確かめのボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1187,6 +1649,12 @@
       "comment" : "確かめの題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect from ChatGPT?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1673,12 @@
       "comment" : "失敗の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't connect to ChatGPT"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +1697,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to ChatGPT to search with sentences like “SHINY COLORS idols who performed at last year's joint concert”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1721,12 @@
       "comment" : "ChatGPT のモデルを選ぶ行 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1259,6 +1745,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open ChatGPT settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1769,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with another account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1295,6 +1793,12 @@
       "comment" : "状態 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan use isn't allowed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1817,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Prep DJ” lines up songs the way you ask before a concert, and adds DJ talk."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1331,6 +1841,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need a ChatGPT Plus or Pro account."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +1865,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cost is covered by your ChatGPT plan. This app doesn't charge you."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1367,6 +1889,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sign-in information is saved only on this device."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +1913,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't confirm that ChatGPT was disconnected on its side. You can remove the connection in ChatGPT settings."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1403,6 +1937,12 @@
       "comment" : "設定の行の説明 (つなぐ前) (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets you search by sentence"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1421,6 +1961,12 @@
       "comment" : "設定の行の説明 (つないだあと) (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can search by sentence"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1439,6 +1985,12 @@
       "comment" : "見出し (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +2009,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to ChatGPT in your browser and allow access, and you return to the app automatically."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +2033,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with ChatGPT"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1493,6 +2057,12 @@
       "comment" : "設定の行。ほかの文でもこの名前で呼ぶ (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to ChatGPT"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1511,6 +2081,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each search and chat uses your ChatGPT plan's usage. This app doesn't charge you."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1529,6 +2105,34 @@
       "comment" : "件数 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1579,6 +2183,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add DJ talk"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1597,6 +2207,12 @@
       "comment" : "見出し (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the DJ"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1615,6 +2231,12 @@
       "comment" : "失敗の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1633,6 +2255,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT writes the DJ talk. It may not be accurate."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1651,6 +2279,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to ChatGPT in My Page to have the songs rearranged the way you ask, with DJ talk for each one."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1669,6 +2303,12 @@
       "comment" : "入力欄 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1687,6 +2327,12 @@
       "comment" : "入力欄の案内 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1705,6 +2351,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1723,6 +2375,12 @@
       "comment" : "曲の状態 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now playing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1741,6 +2399,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rearrange"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +2423,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1777,6 +2447,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save. %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1795,6 +2471,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to the playlist “%1$@”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1813,6 +2495,34 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Skips %arg song that isn't available on Apple Music."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Skips %arg songs that aren't available on Apple Music."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1863,6 +2573,12 @@
       "comment" : "返事を待つ間 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planning the song order…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1881,6 +2597,12 @@
       "comment" : "画面の題。ライブ前に公演の曲を並べて流す機能 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prep DJ"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1899,6 +2621,12 @@
       "comment" : "空の画面の説明 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This show has no setlist, and its setlist can't be predicted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1917,6 +2645,12 @@
       "comment" : "空の画面の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't plan songs for this show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1935,6 +2669,12 @@
       "comment" : "曲の状態 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1953,6 +2693,12 @@
       "comment" : "例の見出し (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1971,6 +2717,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1989,6 +2741,12 @@
       "comment" : "確かめの題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all past chats?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2007,6 +2765,12 @@
       "comment" : "空の画面の説明 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats you send are kept on this device"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2025,6 +2789,12 @@
       "comment" : "空の画面の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No chats yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2043,6 +2813,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats are kept only on this device (they aren't included in backups). Attached images aren't kept. Swipe left on a row to delete it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2061,6 +2837,12 @@
       "comment" : "見出し (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past chats"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2079,6 +2861,12 @@
       "comment" : "会話の日時とやり取りの回数 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Exchanges: %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2097,6 +2885,12 @@
       "comment" : "画面の題・ボタンの読み上げ (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2115,6 +2909,12 @@
       "comment" : "空の画面の説明。「ChatGPT とつなぐ」は assistant.connect.title (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with a ChatGPT Plus or Pro account from “Connect to ChatGPT” in My Page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2133,6 +2933,12 @@
       "comment" : "空の画面の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to ChatGPT to use this"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2151,6 +2957,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2169,6 +2981,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To keep playing, you need an Apple Music subscription or a linked Spotify account."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2187,6 +3005,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2205,6 +3029,12 @@
       "comment" : "一覧で絞っていた条件の札 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your list filters were included, along with words that couldn't be made into filters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2223,6 +3053,12 @@
       "comment" : "失敗の題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't search"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2241,6 +3077,12 @@
       "comment" : "入力欄の案内 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a follow-up"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2259,6 +3101,12 @@
       "comment" : "入力欄の案内 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a follow-up (example: %1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2277,6 +3125,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a sentence in the search field of the song, idol, or concert list, and “Search by sentence” appears. Results include only what's in the database. “Prep DJ”, in the ♪ menu on a concert's setlist screen, takes your request, lines up songs, and adds DJ talk for each one."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2295,6 +3149,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try different wording or a shorter sentence"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2313,6 +3173,34 @@
       "comment" : "アイドルの数 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idol"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idols"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2363,6 +3251,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches found."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2381,6 +3275,12 @@
       "comment" : "探している間の表示 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2399,6 +3299,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View in list"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2417,6 +3323,12 @@
       "comment" : "ボタンの説明 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View in list: go back to the song list with these conditions as filters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2435,6 +3347,12 @@
       "comment" : "機能の名前 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by sentence"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2453,6 +3371,12 @@
       "comment" : "ChatGPT とつなぐ機能の画面 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't search for that."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2471,6 +3395,12 @@
       "comment" : "途中の操作をやめるボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2489,6 +3419,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add chat to the tab bar"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2507,6 +3443,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to the empty slot"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2525,6 +3467,12 @@
       "comment" : "確かめの説明 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tab bar holds up to 5 items. You can open the screen you replace from “Other” in Produce. You can change this later in “Tab bar” in settings."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2543,6 +3491,12 @@
       "comment" : "確かめの題 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add chat to the tab bar?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2561,6 +3515,12 @@
       "comment" : "ボタン。tab は今タブバーにある画面の名前 (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2579,6 +3539,12 @@
       "comment" : "ボタン (i18n/catalog/assistant.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't add"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

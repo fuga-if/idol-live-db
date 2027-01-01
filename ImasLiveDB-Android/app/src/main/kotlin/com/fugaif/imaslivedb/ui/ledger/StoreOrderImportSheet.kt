@@ -74,6 +74,7 @@ import uniffi.imas_core.asobiOrderHistoryUrl
 import uniffi.imas_core.expenseCategories
 import uniffi.imas_core.expenseCategoryLabel
 import uniffi.imas_core.formatYen
+import uniffi.imas_core.monthLabel
 import uniffi.imas_core.parseStoreOrders
 import uniffi.imas_core.storeOrderExpenses
 import uniffi.imas_core.storeOrderItemAmount
@@ -445,5 +446,5 @@ private fun ShowRow(showLabel: String?, onPickShow: () -> Unit) {
 
 private fun longDate(date: String): String {
     val parts = date.split("-").mapNotNull { it.toIntOrNull() }
-    return if (parts.size == 3) L10n.Ledger.storeDate(year = parts[0].toString(), month = parts[1], day = parts[2]).text() else date
+    return if (parts.size == 3) L10n.Ledger.storeDate(year = parts[0].toString(), month = monthLabel(parts[1]), day = parts[2]).text() else date
 }

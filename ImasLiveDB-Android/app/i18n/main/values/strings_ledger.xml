@@ -91,8 +91,8 @@
     <string name="ledger_store_amount_note">送料やポイントの値引きも含めて、実際に払った額で記録します。チケット代は公演の参加から記録するので、チケットは最初から外してあります。</string>
     <!-- ledger.store.category.a11y: 家計簿の画面 -->
     <string name="ledger_store_category_a11y">費目: %1$s</string>
-    <!-- ledger.store.date: 家計簿の画面 -->
-    <string name="ledger_store_date">%1$s年%2$d月%3$d日</string>
+    <!-- ledger.store.date: 家計簿の画面。month は月の数か名前 (monthLabel) -->
+    <string name="ledger_store_date">%1$s年%2$s月%3$d日</string>
     <!-- ledger.store.exclude.a11y: 家計簿の画面 -->
     <string name="ledger_store_exclude_a11y">記録から外す</string>
     <!-- ledger.store.guide: 家計簿の画面 -->

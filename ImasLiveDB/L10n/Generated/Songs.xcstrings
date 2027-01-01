@@ -5,6 +5,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arranger"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add call"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add call at end of line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "コールを付ける歌詞の範囲 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anchor"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set claps"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "ペンライトの色 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this call"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit call"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish editing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "ファンが作ったコール表の画像を読む (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft from a call sheet image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "パレットの群の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claps"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "パレットの群の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +317,12 @@
       "comment" : "パレットの群の名前。「オー…ハイ!」と長く伸ばすコール (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long “Oh” / Siren"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +341,12 @@
       "comment" : "パレットの群の名前。前奏・間奏など (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sections"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +365,12 @@
       "comment" : "パレットの群の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chants"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a word in the lyrics to add a call over the vocals. The + at the end of a line adds an echo, and the symbol at the start of a line is for claps. To select across words, touch and hold, then drag."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +413,12 @@
       "comment" : "summary は読み取りの結果 (コアの文) (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Check the position and wording before you save."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +437,12 @@
       "comment" : "預かっているコールを歌詞に入れる (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +461,34 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Holding %arg call read from a call sheet."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Holding %arg calls read from a call sheet."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +539,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +563,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A basic call everyone does together."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +587,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to you (green). A call you can do or skip."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +611,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performer request (red). Clearly asked for by the performers."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +635,12 @@
       "comment" : "place は同時・追っかけ・行末、kind はコールの種類。読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call (%1$@): %2$@. %3$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -487,6 +659,12 @@
       "comment" : "行の終わりに付いたコールの札 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End of line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +683,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End of line (echo) – a call given after this line, not over the vocals"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +707,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a word to add a call over the vocals. Touch and hold, then drag, to select across words."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -541,6 +731,12 @@
       "comment" : "ペンライトを自分の担当の色にする (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idol's color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -559,6 +755,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(None)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -577,6 +779,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original anchor: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +803,12 @@
       "comment" : "凡例。「同時」のコールの説明 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over the vocals"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -613,6 +827,12 @@
       "comment" : "よく使うコールの一覧 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palette (tap to add at the end)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -631,6 +851,12 @@
       "comment" : "選んだ歌詞をそのまま叫ぶコール (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyric call"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +875,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penlight"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -667,6 +899,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add penlight"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +923,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this penlight"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +947,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit penlight"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +971,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold two, all together at the start of the chorus, etc."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +995,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add it to selected words to set it for that phrase. Add it from the + at the end of a line to set it for after the line is sung."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -757,6 +1019,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +1043,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picking a new range for “%1$@”. Tap a word, or touch and hold, then drag."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +1067,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -811,6 +1091,34 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Call with a shifted anchor (%arg)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Calls with a shifted anchor (%arg)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -861,6 +1169,12 @@
       "comment" : "歌詞が変わって掛かる場所がずれたコールの札 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -879,6 +1193,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add calls"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +1217,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call text"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1241,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Hi!), etc."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -933,6 +1265,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write repeats directly in the text, like “× 26”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1289,12 @@
       "comment" : "同時か追っかけか (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1313,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calls"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -987,6 +1337,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calls with no position found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1361,12 @@
       "comment" : "手拍子・ペンライトの色を指定しない (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1023,6 +1385,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%% of %2$@ performances"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1041,6 +1409,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics copied from lyrics sites or other services will be deleted, even after they're published."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1059,6 +1433,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1077,6 +1457,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report these lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1481,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Our team will review them and unpublish them if needed."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1113,6 +1505,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the previous version"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1131,6 +1529,12 @@
       "comment" : "失敗の見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't send"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1149,6 +1553,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report sent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1167,6 +1577,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you. Our team will review it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1601,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpublish"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1625,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to use tags, videos, and votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1649,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs with similar tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1239,6 +1673,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You might also like"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1257,6 +1697,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the tag's article"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1275,6 +1721,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the article for “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1293,6 +1745,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What tag sums up this song?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1311,6 +1769,12 @@
       "comment" : "タグに入れた自分の票を消す (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove vote"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1329,6 +1793,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove your vote for “%1$@”?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1347,6 +1817,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to remove your vote"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1365,6 +1841,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to vote for this tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +1865,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Composer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1889,34 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1451,6 +1967,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coverage by brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1469,6 +1991,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs with lyrics / Songs open for posts. Tap a brand to open its list of songs with lyrics."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1487,6 +2015,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs open for posts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +2039,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get the lyrics coverage."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1523,6 +2063,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can post lyrics for original songs from THE IDOLM@STER series (covers and other versions aren't counted). Published lyrics can take about 30 minutes to show up here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1541,6 +2087,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics grow through everyone's posts. Use the CD's lyrics card or similar to post from the Lyrics tab of a song."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1559,6 +2111,12 @@
       "comment" : "投稿できる曲のうち歌詞のある曲の割合 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coverage"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1577,6 +2135,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakdown of published lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1595,6 +2159,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each brand's share of the %1$@ songs with lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1613,6 +2183,12 @@
       "comment" : "一覧の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs with lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1631,6 +2207,12 @@
       "comment" : "一覧の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs with lyrics (%1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2231,12 @@
       "comment" : "画面の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics coverage"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1667,6 +2255,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2279,12 @@
       "comment" : "KAMISABI のカードを持っている印。幅が狭い (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1703,6 +2303,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record card as owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2327,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1739,6 +2351,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1757,6 +2375,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1775,6 +2399,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit this song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,6 +2423,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Apple Music"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1811,6 +2447,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2471,12 @@
       "comment" : "再生された回数。数は書式済み (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previews: %1$@ · Full plays: %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +2495,34 @@
       "comment" : "artist は歌唱者の表記。読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@, view %arg idol who sings it"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@, view %arg idols who sing it"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1897,6 +2573,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open in Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1915,6 +2597,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't find this song on Spotify."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1933,6 +2621,12 @@
       "comment" : "曲詳細のタブ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1951,6 +2645,12 @@
       "comment" : "label は項目の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter %1$@ as YYYY-MM-DD"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1969,6 +2669,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the duration in seconds (whole number)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1987,6 +2693,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basic info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2005,6 +2717,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CD release date"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2023,6 +2741,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CD / Other"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2041,6 +2765,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear all Apple Music fields"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2059,6 +2789,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this when the wrong song plays because of a bad link. Clear these for songs that aren't on streaming."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2077,6 +2813,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credits"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +2837,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration (seconds)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2861,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First appearance"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2131,6 +2885,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: TV anime episode 14, new OP"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2149,6 +2909,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First appearance note"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2167,6 +2933,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics URL"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2185,6 +2957,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you set an Apple Music ID, the artwork URL is also required (used to show cover art in lists)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2203,6 +2981,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select at least 1 idol who sings it"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2221,6 +3005,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2239,6 +3029,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2257,6 +3053,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: Haruka, Chihaya"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2275,6 +3077,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singer credit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2293,6 +3101,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sung by"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2311,6 +3125,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needed to show icons in lists. Select 1 idol for a solo song, or everyone for a unit song."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2329,6 +3149,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streaming date"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2347,6 +3173,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2365,6 +3197,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title (kana)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2383,6 +3221,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2401,6 +3245,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +3269,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2437,6 +3293,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2455,6 +3317,12 @@
       "comment" : "絞らない (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2473,6 +3341,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2491,6 +3365,12 @@
       "comment" : "2 つ以上選んでいるとき (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and more"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2509,6 +3389,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascending"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2527,6 +3413,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streaming"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2545,6 +3437,12 @@
       "comment" : "画面の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by CD series"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2563,6 +3461,12 @@
       "comment" : "画面の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by concert"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2581,6 +3485,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick by name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2599,6 +3509,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2617,6 +3533,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only songs with a call guide"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,6 +3557,12 @@
       "comment" : "検索欄の薄い文字 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CD or series name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2653,6 +3581,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CD series"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2671,6 +3605,12 @@
       "comment" : "現地で聴いた曲 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2689,6 +3629,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also search by reading or other names"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2707,6 +3653,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyricist, composer, arranger"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2725,6 +3677,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descending"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2743,6 +3701,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direction"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2761,6 +3725,12 @@
       "comment" : "「歌詞 あり」のような札の種類 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2779,6 +3749,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites only"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2797,6 +3773,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide concert-only songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2815,6 +3797,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides songs that appear only in setlists (covers, etc.) from the list. On by default"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2833,6 +3821,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In KAMISABI"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2851,6 +3845,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows only songs with a card in the music card game “KAMISABI”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2869,6 +3869,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only songs in KAMISABI"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2887,6 +3893,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display format"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2905,6 +3917,12 @@
       "comment" : "検索欄の薄い文字 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concert, venue, or year"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2923,6 +3941,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows only songs with lyrics, or songs whose lyrics have calls and claps, timing to follow along with playback, or who sings each line (requires a connection)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2941,6 +3965,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only songs with lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2959,6 +3989,12 @@
       "comment" : "自分で付けた印 (担当・お気に入り・メモ) (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My marks"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2977,6 +4013,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows songs that match every item you check"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2995,6 +4037,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only my idols' songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3013,6 +4061,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3031,6 +4085,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3049,6 +4109,12 @@
       "comment" : "絞らない (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3067,6 +4133,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only songs with a note"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3085,6 +4157,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3103,6 +4181,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only songs with parts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3121,6 +4205,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3139,6 +4229,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3157,6 +4253,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3175,6 +4277,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show “Other”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3193,6 +4301,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covers sung only on singing streams, etc. Hidden by default"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3211,6 +4325,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3229,6 +4349,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort order"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3247,6 +4373,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3265,6 +4397,12 @@
       "comment" : "Apple Music などで聴けるか (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streaming"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3283,6 +4421,34 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@: %arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@: %arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3333,6 +4499,34 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Tags: %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Tags: %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3383,6 +4577,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics timing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3401,6 +4601,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only songs with lyrics timing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3419,6 +4625,12 @@
       "comment" : "画面の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3437,6 +4649,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3455,6 +4673,12 @@
       "comment" : "まだ現地で聴いていない曲 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3473,6 +4697,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unreleased"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3491,6 +4721,12 @@
       "comment" : "現地で聴いた公演の数の見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3509,6 +4745,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3527,6 +4769,34 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg time"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg times"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3577,6 +4847,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this song is performed at a concert, it's recorded here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3595,6 +4871,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No performance history yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3613,6 +4895,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live debut"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3631,6 +4919,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last performed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3649,6 +4943,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concert performance history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3667,6 +4967,12 @@
       "comment" : "ライブで歌われた回数の見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3685,6 +4991,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add concerts you attended to track songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3703,6 +5015,12 @@
       "comment" : "回収した公演の数の後ろに付く単位 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3721,6 +5039,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ times"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3739,6 +5063,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who sang this song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3757,6 +5087,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted from the performances in setlists. The total is the same as “Total performances” above."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3775,6 +5111,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Times performed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3793,6 +5135,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs performed at the same shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3811,6 +5159,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Together at %1$@ of %2$@ shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3829,6 +5183,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number of shows that included both songs (a song sung twice at a show still counts as 1 show). It doesn't mean they'll appear together at the next concert."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3847,6 +5207,12 @@
       "comment" : "ライブで歌われた回数の合計 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performances"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3865,6 +5231,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3883,6 +5255,12 @@
       "comment" : "曲のテンポ。値は 172 や 120〜180 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BPM"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3901,6 +5279,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Composer / Arranger"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3919,6 +5303,12 @@
       "comment" : "曲の長さ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3937,6 +5327,12 @@
       "comment" : "曲名の読み (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3955,6 +5351,12 @@
       "comment" : "ライブでこの曲を歌ったアイドル (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sung live by"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3973,6 +5375,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra info about this song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3991,6 +5399,12 @@
       "comment" : "補足を直すボタン (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4009,6 +5423,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where this song comes from in one sentence, such as “◯th anniversary song” or “Insert song for anime episode ◯”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4027,6 +5447,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Related songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4045,6 +5471,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4063,6 +5495,12 @@
       "comment" : "ソロ・ユニットなどの曲の種類 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4081,6 +5519,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other versions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4099,6 +5543,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close karaoke mode"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4117,6 +5567,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a line: this line is now / Swipe left or right: shift 0.1 sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4135,6 +5591,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mic isn't available, so sync by tapping"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4153,6 +5615,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced by listening"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4171,6 +5639,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't hear the song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4189,6 +5663,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening and adjusting"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4207,6 +5687,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't hear the song yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4225,6 +5711,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hearing a different song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4243,6 +5735,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't sync by listening. Sync by tapping instead."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4261,6 +5759,12 @@
       "comment" : "マイクで曲を聞いて位置を合わせる (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing by listening"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4279,6 +5783,12 @@
       "comment" : "offset は「+0.1秒」など (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifted %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4297,6 +5807,34 @@
       "comment" : "その人が歌う行の数 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg line"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg lines"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4347,6 +5885,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines for the idols you pick are marked “You”, with a countdown in seconds before each one starts."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4365,6 +5909,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whose part will you sing?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4383,6 +5933,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4401,6 +5957,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4419,6 +5981,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a part to sing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4437,6 +6005,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync to this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4455,6 +6029,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resync from the start"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4473,6 +6053,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4491,6 +6077,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resync with this as the current line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4509,6 +6101,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced to this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4527,6 +6125,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced to this line and adjusted the speed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4545,6 +6149,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The moment the selected line starts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4563,6 +6173,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap when the singing starts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4581,6 +6197,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karaoke mode"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4599,6 +6221,12 @@
       "comment" : "自分が歌うパートのアイドル (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4617,6 +6245,12 @@
       "comment" : "歌詞の好きな行に付ける印 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4635,6 +6269,12 @@
       "comment" : "行ごとの「ここ好き」の多さを表す帯の見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone's lyric likes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4653,6 +6293,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap a line to like it. Touch and hold to share a link to that part"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4671,6 +6317,12 @@
       "comment" : "歌詞の行に付けた「ここ好き」を外す (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlike this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4689,6 +6341,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask ChatGPT"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4707,6 +6365,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get call guide info. The list shown doesn't reflect the call guide filter."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4725,6 +6389,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get info on songs with lyrics. The list shown doesn't reflect the lyrics filter."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4743,6 +6413,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get parts info. The list shown doesn't reflect the parts filter."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4761,6 +6437,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get the tag filter. The list shown doesn't reflect the tag filter."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4779,6 +6461,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get lyrics timing info. The list shown doesn't reflect the timing filter."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4797,6 +6485,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No songs match your filters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4815,6 +6509,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Intro Quiz shortcut"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4833,6 +6533,34 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song · At least 4 needed"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs · At least 4 needed"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4883,6 +6611,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this range for questions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4901,6 +6635,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intro Quiz with these filters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4919,6 +6659,12 @@
       "comment" : "イントロドンの出題範囲の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song list filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4937,6 +6683,12 @@
       "comment" : "rest は「(외すと N 曲)」か空 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 songs with %1$@%2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4955,6 +6707,12 @@
       "comment" : "語の一部だけが当たった曲 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Similar songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4973,6 +6731,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No albums found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4991,6 +6755,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No series found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5009,6 +6779,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove filters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5027,6 +6803,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No songs match “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5045,6 +6827,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title, singer, venue, etc."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5063,6 +6851,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” search"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5081,6 +6875,12 @@
       "comment" : "検索欄の頭の札 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5099,6 +6899,12 @@
       "comment" : "検索欄の頭の札 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5117,6 +6923,12 @@
       "comment" : "検索欄の頭の札 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5135,6 +6947,34 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : ", %arg song without filters"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : ", %arg songs without filters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5185,6 +7025,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", still 0 songs without filters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5203,6 +7049,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics can be posted only for original songs from THE IDOLM@STER series."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5221,6 +7073,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song isn't open for lyrics posts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5239,6 +7097,12 @@
       "comment" : "見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5257,6 +7121,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I've read the posting guidelines and followed them"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5275,6 +7145,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posting guidelines"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5293,6 +7169,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can and can't post"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5311,6 +7193,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter this song's lyrics from the CD's lyrics card or similar. Lyrics are published right away, and our team reviews them later."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5329,6 +7217,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics wanted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5347,6 +7241,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edited lines are published right away, and our team reviews them later. This line's timing, parts, and calls stay as they are."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5365,6 +7265,12 @@
       "comment" : "画面の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5383,6 +7289,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter one line at a time, with line breaks"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5401,6 +7313,12 @@
       "comment" : "入力した歌詞の見え方 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5419,6 +7337,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song already has lyrics, so our team will review yours as a suggested edit. Thank you."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5437,6 +7361,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics published. Our team will review them later. Thank you."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5455,6 +7385,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5473,6 +7409,12 @@
       "comment" : "歌詞の漢字に付ける読み (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5491,6 +7433,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a reading"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5509,6 +7457,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a reading to the selected text"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5527,6 +7481,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5545,6 +7505,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add only the readings printed on the lyrics card."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5563,6 +7529,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found in the lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5581,6 +7553,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading printed on the lyrics card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5599,6 +7577,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the reading for %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5617,6 +7601,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select text in the lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5635,6 +7625,12 @@
       "comment" : "本文の上の小さな読み (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruby"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5653,6 +7649,12 @@
       "comment" : "カメラで読む (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan lyrics card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5671,6 +7673,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text read from photos may contain similar-looking wrong characters (such as 嵐→風). Check it line by line before you send it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5689,6 +7697,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the text"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5707,6 +7721,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a bright photo where the lyrics card fills the screen."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5725,6 +7745,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read from a photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5743,6 +7769,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text is read only on your device, and video and photos are never sent anywhere."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5761,6 +7793,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines read"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5779,6 +7817,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5797,6 +7841,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics sent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5815,6 +7865,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lines · %2$@ / %3$@ characters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5833,6 +7889,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lyrics you send are published right away, and our team reviews them later. Lyrics copied from lyrics sites or other services may be deleted even after they're published, and the account that posted them may be suspended. Lyrics transcribed by ear can't be posted either."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5851,6 +7913,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5869,6 +7937,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ places · %2$@ lines"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5887,6 +7961,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added in the order you tap the lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5905,6 +7985,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the lyrics in order from the top"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5923,6 +8009,12 @@
       "comment" : "直す歌詞の行の見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5941,6 +8033,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo last"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5959,6 +8057,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyricist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5977,6 +8081,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5995,6 +8105,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft (unpublished). Only admins see this"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6013,6 +8129,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lyrics have been registered for this song yet."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6031,6 +8153,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lyrics yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6049,6 +8177,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extend selection to here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6067,6 +8201,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't show the lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6085,6 +8225,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line used in a quiz question"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6103,6 +8249,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part used in a quiz question"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6121,6 +8273,12 @@
       "comment" : "name は「サビ」など。読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6139,6 +8297,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share a link to this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6157,6 +8321,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to this part"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6175,6 +8345,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap another line to extend the selection"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6193,6 +8369,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to view lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6211,6 +8393,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to view lyrics for songs that have them."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6229,6 +8417,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6247,6 +8441,12 @@
       "comment" : "見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6265,6 +8465,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: MLTD 1st anniversary song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6283,6 +8489,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit extra info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6301,6 +8513,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe where it comes from or its place in the series in one sentence. It appears under the title on the song page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6319,6 +8537,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add extra info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6337,6 +8561,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to vote for the penlight color you think fits this song?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6355,6 +8585,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No votes yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6373,6 +8609,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6391,6 +8633,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penlight vote"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6409,6 +8657,34 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Penlight color for this song · %arg vote"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Penlight color for this song · %arg votes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6459,6 +8735,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vote"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6477,6 +8759,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vote for a penlight color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6495,6 +8783,12 @@
       "comment" : "数の後ろに付く単位 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6513,6 +8807,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6531,6 +8831,12 @@
       "comment" : "検索欄の薄い文字 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by song title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6549,6 +8855,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6567,6 +8879,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6585,6 +8903,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back 10 seconds"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6603,6 +8927,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back 5 seconds"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6621,6 +8951,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens song details. Swipe down to close"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6639,6 +8975,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the lyrics player. Swipe down to close"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6657,6 +8999,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward 10 seconds"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6675,6 +9023,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward 5 seconds"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6693,6 +9047,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrate on calls: Off"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6711,6 +9071,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrate on calls: On"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6729,6 +9095,12 @@
       "comment" : "歌詞を曲に合わせて出す画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics player"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6747,6 +9119,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6765,6 +9143,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lyrics for this song yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6783,6 +9167,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line timing hasn't been recorded for this song yet, so the lyrics can't follow along."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6801,6 +9191,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6819,6 +9215,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show lyrics in Picture in Picture"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6837,6 +9239,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Picture in Picture"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6855,6 +9263,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6873,6 +9287,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6891,6 +9311,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6909,6 +9335,12 @@
       "comment" : "歌詞をそのまま一緒に歌うコール。小さい窓に出る (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sing along"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6927,6 +9359,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoplay"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6945,6 +9383,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoplay: Off"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6963,6 +9407,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends after the queued songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6981,6 +9431,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoplay: On"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6999,6 +9455,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps playing similar songs afterward"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7017,6 +9479,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip to this song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7035,6 +9503,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up next"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7053,6 +9527,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7071,6 +9551,12 @@
       "comment" : "失敗の見出し (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7089,6 +9575,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other ways to search"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7107,6 +9599,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7125,6 +9623,34 @@
       "comment" : "歌唱者の人数 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg singer"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg singers"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7175,6 +9701,12 @@
       "comment" : "見出し・数の単位 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7193,6 +9725,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7211,6 +9749,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter something that can be checked, such as an official announcement or the CD credits. It's used as a guide when reviewing."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7229,6 +9773,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Official site URL, etc."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7247,6 +9797,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish editing lines"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7265,6 +9821,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a word to split the line before it. The chain button at the bottom right of a line joins it with the next line. The text of the lyrics doesn't change."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7283,6 +9845,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with next line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7301,6 +9869,12 @@
       "comment" : "読み仮名を付ける字の候補 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7319,6 +9893,12 @@
       "comment" : "いま読み仮名が付いている字 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” (current)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7337,6 +9917,12 @@
       "comment" : "読み仮名を付ける漢字を選ぶ窓の題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text to read as “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7355,6 +9941,12 @@
       "comment" : "読み仮名を普通の文字に戻す (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't show “%1$@” as ruby"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7373,6 +9965,12 @@
       "comment" : "括弧の中の読みを漢字の上に出す (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show “%1$@” as ruby"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7391,6 +9989,12 @@
       "comment" : "読み仮名を付ける漢字を選ぶ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the text to read as “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7409,6 +10013,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit and split lyrics lines"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7427,6 +10037,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7445,6 +10061,12 @@
       "comment" : "披露の回数の単位 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "times"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7463,6 +10085,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select everyone"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7481,6 +10109,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paint with %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7499,6 +10133,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded to the end. Tap a line to redo it from there."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7517,6 +10157,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No timing yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7535,6 +10181,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to next line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7553,6 +10205,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded · Tap to overwrite"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7571,6 +10229,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to previous line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7589,6 +10253,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next line to record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7607,6 +10277,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close without saving"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7625,6 +10301,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close without saving?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7643,6 +10325,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded to the end"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7661,6 +10349,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "-0.1 sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7679,6 +10373,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erase “%1$@” in parentheses"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7697,6 +10397,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erase the part with the call “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7715,6 +10421,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erase whole line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7733,6 +10445,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eraser"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7751,6 +10469,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a band to select it, then move it earlier or later. Drag the background to go back and redo from there."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7769,6 +10493,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a call to select it, then move it earlier or later."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7787,6 +10517,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a line to record from there. Each tap moves to the next line."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7805,6 +10541,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a line to select it, then paint by tapping or dragging over words, or with the parenthesis and call marks or the brush. Do it again to remove."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7823,6 +10565,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paint the line being sung now. Tap a past line to go back and listen again. Paint by tapping or dragging over words, or with the parenthesis and call marks or the brush."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7841,6 +10589,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7859,6 +10613,12 @@
       "comment" : "誰が歌うかを塗る段 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7877,6 +10637,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+0.1 sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7895,6 +10661,12 @@
       "comment" : "再生に合わせて塗る見方 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real time"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7913,6 +10685,12 @@
       "comment" : "被せの行を主の行に戻す (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set back to main"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7931,6 +10709,12 @@
       "comment" : "次に時刻を記録する行の印 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record next"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7949,6 +10733,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to 1 singer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7967,6 +10757,12 @@
       "comment" : "主の歌に重なって歌う行にする (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set as over the vocals"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7985,6 +10781,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paint “%1$@” in parentheses"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8003,6 +10805,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paint the part with the call “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8021,6 +10829,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paint whole line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8039,6 +10853,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap at the start of the call"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8057,6 +10877,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap again at the start of the call"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8075,6 +10901,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap when the singing starts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8093,6 +10925,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap again when the singing starts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8111,6 +10949,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record timing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8129,6 +10973,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records from this line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8147,6 +10997,12 @@
       "comment" : "戻した操作をもう一度行う (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8165,6 +11021,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play from this line and redo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8183,6 +11045,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same singer as previous line"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8201,6 +11069,12 @@
       "comment" : "2 人以上で歌う所を塗る (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sing together"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8219,6 +11093,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit timing and parts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8237,6 +11117,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit timing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8255,6 +11141,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match playback position"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8273,6 +11165,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add or remove from singing together"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8291,6 +11189,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't record timing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8309,6 +11213,12 @@
       "comment" : "直前の操作を 1 つ戻す (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8327,6 +11237,12 @@
       "comment" : "全員で歌う曲 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-member songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8345,6 +11261,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8363,6 +11285,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8381,6 +11309,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tie-in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8399,6 +11333,12 @@
       "comment" : "編集の記録に残る題 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add reference video"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8417,6 +11357,12 @@
       "comment" : "参考動画を足すボタン。幅が狭い (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8435,6 +11381,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posted by %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8453,6 +11405,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy link"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8471,6 +11429,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit reference video"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8489,6 +11453,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to post the first one?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8507,6 +11477,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reference videos yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8525,6 +11501,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a YouTube URL"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8543,6 +11525,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8561,6 +11549,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra details, such as which show it's from. Note: %1$@/%2$@ characters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8579,6 +11573,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the note within %1$@ characters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8597,6 +11597,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play %1$@ in a small window"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8615,6 +11621,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post reference video"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8633,6 +11645,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post video"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8651,6 +11669,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8669,6 +11693,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the title within %1$@ characters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8687,6 +11717,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video URL"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8705,6 +11741,12 @@
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supports YouTube watch / youtu.be / shorts / embed URLs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8723,6 +11765,12 @@
       "comment" : "保存できなかった操作の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording the card as owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8741,6 +11789,12 @@
       "comment" : "保存できなかった操作の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing the favorite"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8759,6 +11813,12 @@
       "comment" : "保存できなかった操作の名前 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording the lyric like"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8777,6 +11837,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blog"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8795,6 +11861,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writer ID, %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8813,6 +11885,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't set the ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8831,6 +11909,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writer ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8849,6 +11933,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you write a blog post, you get your own page. This ID is the address of that page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8867,6 +11957,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you publish a blog post, you get your own page. Pick an ID to be the address of that page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8885,6 +11981,12 @@
       "comment" : "読み上げ (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No writer ID yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8903,6 +12005,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After you pick, you can change it once right away. After that, you can change it once every 30 days."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8921,6 +12029,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can pick it later. You'll be asked again when you first publish a blog post."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8939,6 +12053,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becomes the address (URL) of your writer page and also appears under the name on the page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8957,6 +12077,12 @@
       "comment" : "ブログを書く人の ID (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a writer ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8975,6 +12101,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change writer ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8993,6 +12125,12 @@
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick an ID before publishing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

@@ -48,7 +48,7 @@
     <string name="ledger_store_already_recorded">이미 기록한 주문이에요</string>
     <string name="ledger_store_amount_note">배송비와 포인트 할인을 포함해 실제로 낸 금액으로 기록해요. 티켓값은 공연 참가에서 기록하므로 티켓은 처음부터 빼 두었어요.</string>
     <string name="ledger_store_category_a11y">항목: %1$s</string>
-    <string name="ledger_store_date">%1$s년 %2$d월 %3$d일</string>
+    <string name="ledger_store_date">%1$s년 %2$s월 %3$d일</string>
     <string name="ledger_store_exclude_a11y">기록에서 빼기</string>
     <string name="ledger_store_guide">가져오는 방법</string>
     <string name="ledger_store_include_a11y">기록에 넣기</string>

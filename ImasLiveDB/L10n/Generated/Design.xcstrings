@@ -5,6 +5,12 @@
       "comment" : "その公演に出ていない人 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, absent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "絞り込みなし (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "ブランドの絞り込みの行 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All brands"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,34 @@
       "comment" : "ボタンの右上の札の数の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -109,6 +155,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See idols from this brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +179,12 @@
       "comment" : "パンくずの読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parent levels"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +203,12 @@
       "comment" : "ボタンの処理が終わるのを待つ間の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +227,12 @@
       "comment" : "歌詞のコールの読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +251,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over the vocals: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +275,12 @@
       "comment" : "2 人の呼び方 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ calls %2$@ “%3$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -217,6 +299,12 @@
       "comment" : "2 人の呼び方 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What %1$@ calls %2$@ hasn't been added"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +323,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +347,12 @@
       "comment" : "名刺の裏 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +371,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back of %1$@'s card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +395,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card design"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -307,6 +419,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image of %1$@'s card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +443,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image of the back of %1$@'s card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +467,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to show the back"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +491,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to show the front"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +515,12 @@
       "comment" : "名刺の表 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +539,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +563,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +587,12 @@
       "comment" : "名刺の SNS などのリンクの見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +611,12 @@
       "comment" : "名刺の自己紹介の見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +635,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo of my idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -487,6 +659,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@'s card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +683,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idol: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +707,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code for the card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -541,6 +731,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -559,6 +755,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo of %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -577,6 +779,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card photo position"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +803,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to move, pinch to zoom"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -613,6 +827,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -631,6 +851,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code for exchanging cards"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +875,12 @@
       "comment" : "P名刺の裏の QR の説明 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan to add this card to your card holder in the app. If you don't have the app, it opens on the web."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -667,6 +899,12 @@
       "comment" : "名刺の相手と担当アイドルが同じ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +923,12 @@
       "comment" : "P名刺の裏の数字の見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +947,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows attended: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +971,12 @@
       "comment" : "P名刺の縦書きのデザインに刷る、プロデューサーになった年。ja は漢数字、ほかの言語は算用数字 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producer since %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +995,12 @@
       "comment" : "P名刺の裏の数字の見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -757,6 +1019,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +1043,12 @@
       "comment" : "P名刺に付けた称号。rarity は SR など (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title: %1$@, %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +1067,12 @@
       "comment" : "counter は「12/200」 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Character count: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -811,6 +1091,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attached image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -829,6 +1115,12 @@
       "comment" : "チャットで描いてもらった画像の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generated image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -847,6 +1139,12 @@
       "comment" : "共有シートに出る画像の名前 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -865,6 +1163,12 @@
       "comment" : "送る前に添えた画像を外す (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -883,6 +1187,12 @@
       "comment" : "画像の下のボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save/share"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +1211,12 @@
       "comment" : "チャットを送るボタンの読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -919,6 +1235,12 @@
       "comment" : "返事を作るのを止めるボタンの読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -937,6 +1259,12 @@
       "comment" : "選んだ条件の札を外す (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1283,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear input"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -973,6 +1307,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -991,6 +1331,12 @@
       "comment" : "色の見本の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1009,6 +1355,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a custom color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1379,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1045,6 +1403,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1063,6 +1427,12 @@
       "comment" : "検索の条件の札を外す (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@: %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1081,6 +1451,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1099,6 +1475,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1117,6 +1499,12 @@
       "comment" : "item は行の見出し (作詞 など) (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1135,6 +1523,12 @@
       "comment" : "corner は「左上」など (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ corner"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1153,6 +1547,12 @@
       "comment" : "紙の名刺の写真の角 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom left"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1171,6 +1571,12 @@
       "comment" : "紙の名刺の写真の角 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom right"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1189,6 +1595,12 @@
       "comment" : "紙の名刺の写真の角 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top left"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1207,6 +1619,12 @@
       "comment" : "紙の名刺の写真の角 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top right"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1225,6 +1643,12 @@
       "comment" : "チケットの半券。下に日数と「DAYS」が付く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1667,12 @@
       "comment" : "消す確認のボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1261,6 +1691,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1279,6 +1715,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1739,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1315,6 +1763,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concert banner"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1333,6 +1787,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1351,6 +1811,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1369,6 +1835,12 @@
       "comment" : "絞り込みの欄の × の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1387,6 +1859,12 @@
       "comment" : "効いている条件を全部外す (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1405,6 +1883,12 @@
       "comment" : "絞り込みの条件を全部外すボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1423,6 +1907,12 @@
       "comment" : "絞り込みシートの題 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1441,6 +1931,12 @@
       "comment" : "この曲をセトリの予想に入れるボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predict"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1459,6 +1955,12 @@
       "comment" : "自分が予想に入れた曲 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predicted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1477,6 +1979,12 @@
       "comment" : "ガチャをもう 1 回引くボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1495,6 +2003,34 @@
       "comment" : "ガチャをもう 10 連引くボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Draw %arg more"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Draw %arg more"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1545,6 +2081,12 @@
       "comment" : "称号を名刺に付けるボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put on card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1563,6 +2105,12 @@
       "comment" : "名刺に付けている称号の札 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1581,6 +2129,12 @@
       "comment" : "称号の行の読み上げ。rarity は SR など (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, on your card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1599,6 +2153,12 @@
       "comment" : "公演の曲に付けた Good (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Good"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1617,6 +2177,12 @@
       "comment" : "公演の曲に Good を付ける (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark this song as Good"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1635,6 +2201,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer is…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1653,6 +2225,34 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song guessed"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs guessed"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1703,6 +2303,12 @@
       "comment" : "曲当ての手がかり (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2327,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide breakdown"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1739,6 +2351,12 @@
       "comment" : "曲当ての手がかり (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Composer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1757,6 +2375,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1775,6 +2399,12 @@
       "comment" : "曲当ての回答の行の読み上げ。title は答えた曲 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, correct"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,6 +2423,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counting candidates"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1811,6 +2447,12 @@
       "comment" : "正解の曲の初出年は、答えた曲より前 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer is older"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2471,12 @@
       "comment" : "正解の曲の初出年は、答えた曲より後 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer is newer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +2495,12 @@
       "comment" : "曲当ての手がかり (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyricist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2519,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1883,6 +2543,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No match"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1901,6 +2567,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No limit on guesses"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1919,6 +2591,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show breakdown"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1937,6 +2615,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial match"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1955,6 +2639,12 @@
       "comment" : "条件に合う曲の残り。下に「123 曲」 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +2663,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ candidates left"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1991,6 +2687,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share results"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2009,6 +2711,12 @@
       "comment" : "曲当ての手がかり (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2027,6 +2735,34 @@
       "comment" : "答えられる残りの回数 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg guess left"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg guesses left"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2077,6 +2813,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +2837,12 @@
       "comment" : "曲当ての手がかり (その曲が最初に出た年) (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release year"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2861,12 @@
       "comment" : "使い方の図で、押す所や入れる所に付ける札 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2131,6 +2885,12 @@
       "comment" : "使い方の図で、使わない欄に付ける札 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2149,6 +2909,12 @@
       "comment" : "この先に歌う人の帯の目盛り (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%1$@ sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2167,6 +2933,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your part in %1$@ sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2185,6 +2957,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who sings in the next %1$@ sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2203,6 +2981,12 @@
       "comment" : "この先に歌う人の帯の左端 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2221,6 +3005,12 @@
       "comment" : "歌詞の時刻を手でずらした量 (+0.3秒) (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@ sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2239,6 +3029,12 @@
       "comment" : "offset は「+0.3秒」 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offset: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2257,6 +3053,12 @@
       "comment" : "前に大きな数字 (3.2) が付く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sec until you"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2275,6 +3077,12 @@
       "comment" : "自分が歌うパートの印 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2293,6 +3101,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add ♥"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2311,6 +3125,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove ♥"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2329,6 +3149,12 @@
       "comment" : "number は ♥ の数 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove ♥, %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2347,6 +3173,12 @@
       "comment" : "読み込みをやり直すボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2365,6 +3197,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection and try again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2383,6 +3221,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2401,6 +3245,12 @@
       "comment" : "value は髪型など見た目の特徴 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols with %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +3269,12 @@
       "comment" : "歌詞の行の歌い出しの時刻 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2437,6 +3293,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No time set"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2455,6 +3317,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share selected lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2473,6 +3341,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear selection"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2491,6 +3365,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link copied"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2509,6 +3389,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy link to this part"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2527,6 +3413,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to this part"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2545,6 +3437,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share link to this part"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2563,6 +3461,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2581,6 +3485,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2599,6 +3509,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2617,6 +3533,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,6 +3557,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from my idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2653,6 +3581,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make my idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2671,6 +3605,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close menu"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2689,6 +3629,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crop area"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2707,6 +3653,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your screen"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2725,6 +3677,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not signed in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2743,6 +3701,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2761,6 +3725,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2779,6 +3749,12 @@
       "comment" : "入力した文字を消す (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2797,6 +3773,12 @@
       "comment" : "セトリのメモの区切り (MC など) (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2815,6 +3797,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Song not found)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2833,6 +3821,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2851,6 +3845,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Align left"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2869,6 +3869,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Align right"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2887,6 +3893,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2905,6 +3917,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bold"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2923,6 +3941,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move down"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2941,6 +3965,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatting"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2959,6 +3989,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns to the keyboard"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2977,6 +4013,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the formatting panel in place of the keyboard"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2995,6 +4037,12 @@
       "comment" : "記事に載せるセトリの範囲の始まり (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3013,6 +4061,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From song %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3031,6 +4085,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heading"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3049,6 +4109,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subheading"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3067,6 +4133,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulleted list"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3085,6 +4157,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quote"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3103,6 +4181,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divider"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3121,6 +4205,12 @@
       "comment" : "記事に載せるセトリの範囲の終わり (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3139,6 +4229,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To song %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3157,6 +4253,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move up"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3175,6 +4277,12 @@
       "comment" : "行や節を開く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3193,6 +4301,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens in your browser"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3211,6 +4325,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open image of %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3229,6 +4349,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %2$@ of %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3247,6 +4373,12 @@
       "comment" : "2 人組の顔 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3265,6 +4397,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singers change here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3283,6 +4421,12 @@
       "comment" : "行を歌う人の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sung by %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3301,6 +4445,12 @@
       "comment" : "行の途中で歌う人が変わるとき、名前と名前の間に入る (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", then "
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3319,6 +4469,12 @@
       "comment" : "ペンライトの本数を足すボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add one %1$@ penlight"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3337,6 +4493,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to add one"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3355,6 +4517,34 @@
       "comment" : "ペンライトの本数 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg penlight"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg penlights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3405,6 +4595,12 @@
       "comment" : "ペンライトの色ごとの本数を直す (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit by color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3423,6 +4619,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove one %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3441,6 +4643,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add one %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3459,6 +4667,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ people"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3477,6 +4691,34 @@
       "comment" : "並んだ顔の人数の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@, %arg person"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@, %arg people"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3527,6 +4769,12 @@
       "comment" : "進み具合の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ percent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3545,6 +4793,34 @@
       "comment" : "歌った人数 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg person"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg people"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3595,6 +4871,12 @@
       "comment" : "選ぶ行にまだ何も入っていないとき (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3613,6 +4895,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3631,6 +4919,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$@, %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3649,6 +4943,12 @@
       "comment" : "お題に候補を足すボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add candidate"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3667,6 +4967,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens details for the featured entry"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3685,6 +4991,12 @@
       "comment" : "title はお題、rank は「優勝」か「第N位」 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ in %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3703,6 +5015,12 @@
       "comment" : "お題での順位 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3721,6 +5039,12 @@
       "comment" : "お題で 1 位だったとき (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winner"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3739,6 +5063,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map of prefectures visited, %1$@ prefectures"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3757,6 +5087,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3775,6 +5111,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a full-size sample"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3793,6 +5135,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3811,6 +5159,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3829,6 +5183,12 @@
       "comment" : "title は「試聴」など (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3847,6 +5207,12 @@
       "comment" : "できあがりの見え方 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3865,6 +5231,12 @@
       "comment" : "「ここ好き」が集まった所の山のグラフ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most-liked parts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3883,6 +5255,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play from recommended spot"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3901,6 +5279,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended at %1$@%%"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3919,6 +5303,12 @@
       "comment" : "クイズの設定で、条件に合う曲の数の見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question pool"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3937,6 +5327,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3955,6 +5351,12 @@
       "comment" : "未読と既読の境の線の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read from here on"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3973,6 +5375,12 @@
       "comment" : "エラーの見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3991,6 +5399,12 @@
       "comment" : "見出しの右のリンク (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4009,6 +5423,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4027,6 +5447,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4045,6 +5471,12 @@
       "comment" : "歌唱者の一覧を開くリンク (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4063,6 +5495,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open list of singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4081,6 +5519,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4099,6 +5543,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4117,6 +5567,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4135,6 +5591,12 @@
       "comment" : "投稿の見え方を確かめる (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4153,6 +5615,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4171,6 +5639,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4189,6 +5663,12 @@
       "comment" : "確認の画面から入力に戻る (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rewrite"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4207,6 +5687,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4225,6 +5711,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4243,6 +5735,34 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4293,6 +5813,12 @@
       "comment" : "order は並びの名前 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort by: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4311,6 +5837,12 @@
       "comment" : "base は「並び替え: 〇〇順」、direction は「昇順」「降順」 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4329,6 +5861,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascending"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4347,6 +5885,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descending"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4365,6 +5909,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direction"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4383,6 +5933,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort order"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4401,6 +5957,12 @@
       "comment" : "色当ての色の見本。後ろに記号と色番号が付く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4419,6 +5981,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold for more"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4437,6 +6005,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to play a little more. Touch and hold to keep playing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4455,6 +6029,12 @@
       "comment" : "イントロ当てで、続きを流すボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4473,6 +6053,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idol for %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4491,6 +6077,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %2$@ of %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4509,6 +6101,12 @@
       "comment" : "名刺に貼った画像 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sticker"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4527,6 +6125,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4545,6 +6149,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss suggestion"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4563,6 +6173,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4581,6 +6197,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag color: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4599,6 +6221,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No description"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4617,6 +6245,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next ticket"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4635,6 +6269,12 @@
       "comment" : "ティア表で、選んだものを移すのをやめる (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4653,6 +6293,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move selected here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4671,6 +6317,12 @@
       "comment" : "ティア表の段から外す (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to unsorted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4689,6 +6341,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timing timeline"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4707,6 +6365,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocal start handle"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4725,6 +6389,12 @@
       "comment" : "直前の操作を取り消すボタン (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4743,6 +6413,12 @@
       "comment" : "一覧の件数の単位。前に数が付く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "total"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4761,6 +6437,12 @@
       "comment" : "前に残り秒数が付く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4779,6 +6461,12 @@
       "comment" : "前に曲数が付く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4797,6 +6485,12 @@
       "comment" : "順位の行の数の単位 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "times"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4815,6 +6509,12 @@
       "comment" : "前に票数が付く (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4833,6 +6533,12 @@
       "comment" : "お知らせの行の状態の読み上げ (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4851,6 +6557,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not selected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4869,6 +6581,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in YouTube"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4887,6 +6605,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video player"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4905,6 +6629,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This video can't be played in the app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4923,6 +6653,12 @@
       "comment" : "共通の部品 (i18n/catalog/design.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This video can't be played in the app. Open in YouTube"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

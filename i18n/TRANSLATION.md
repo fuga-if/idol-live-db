@@ -23,7 +23,7 @@ UI の文言 (`i18n/catalog/<名前空間>.json`) を訳す人・訳を確かめ
 | 言語 | 名前 | channel | 入るビルド | 複数形の範疇 |
 |---|---|---|---|---|
 | `ja` | 日本語 — 原文 | release | すべて | other |
-| `en` | English (英語) | planned | どのビルドにも入らない (準備中) | one / other |
+| `en` | English (英語) | release | すべて | one / other |
 | `ko` | 한국어 (韓国語) | release | すべて | other |
 | `zh-Hans` | 简体中文 (中国語・簡体字) | planned | どのビルドにも入らない (準備中) | other |
 
@@ -83,18 +83,18 @@ python3 tools/i18n/i18n.py stats      # 言語ごとの 訳あり / 欠落 / 網
 | planned | 用語集に語と文体 (style) の草案を書いた。カタログに訳を書き始めてよい (ビルドには入らない) |
 | dev | 主な画面の訳がそろい、Debug ビルドで見て確かめたい。`config.json` の channel を変える PR をオーナーが受ける |
 | beta | ui / system の名前空間に訳の欠落が 0 件 (check の出荷ゲートが止める)。その言語が分かる人が主な画面の訳を確かめた。その言語の用語と文体をオーナーが確定した (glossary.json の status にその言語の確定者と日付を書く。全部の言語が確定したら status を消す)。データ (アイドル名・曲名など) の漢字が、その言語の字形に化けずに出ることを確かめた。Beta 構成を作る |
-| release | 訳の欠落が 0 件で、主な画面を見て崩れが無い。オーナーが決める。ko は beta を経ずに 2026-12-25 に上げた (先に公開して、韓国語の利用者の声で直していく、とオーナーが決めた) |
+| release | 訳の欠落が 0 件で、主な画面を見て崩れが無い。オーナーが決める。ko は beta を経ずに 2026-12-25 に上げた (先に公開して、韓国語の利用者の声で直していく、とオーナーが決めた)。en も同じ進め方で 2027-01-01 に上げた |
 
 ## 言語別の決まり
 
 ### en — English (英語)
 
-- channel: **planned** — どのビルドにも入らない (準備中)
+- channel: **release** — すべて
 - 複数形: count を持つキーは one / other の形をそれぞれ書く (`{"one": "…", "other": "…"}`。足りない範疇は other で出る = 警告)
 
 **文体**
 
-ボタン・見出し・タブ・メニューは Sentence case の短い形 (Save, Try again, Pick your idol)。命令形は動詞で始める。文の終わりのピリオドは、2 文以上の説明と案内文だけに付ける。短縮形 (Couldn't, You're) を使い、くだけすぎない。「〜に失敗しました」は Couldn't …、「〜がありません」は No … yet か No …。確認の問いは動詞で聞く (Delete this record?)。Please・successfully・seamless などの飾りの語と、感嘆符は使わない (原文にある掛け声は除く)。ライブ = concert、公演 = show、セットリスト = setlist、担当 = my idol (文脈で your idol)、プロデューサー (利用者) = Producer。日付は Dec 31 / Thu, Dec 31, 2026 の形 (コアの表では {m:month}、数で形が変わる語は {n:song|songs})。「あと{n}日」→ {n} days left、「N分前」→ N min ago。「」→ “ ”、・(並列) → カンマか ·、（）→ 半角の ( ) と前に空白、〜 (範囲) → –。
+ボタン・見出し・タブ・メニューは Sentence case の短い形 (Save, Try again, Pick your idol)。命令形は動詞で始める。文の終わりのピリオドは、2 文以上の説明と案内文だけに付ける。短縮形 (Couldn't, You're) を使い、くだけすぎない。「〜に失敗しました」は Couldn't …、「〜がありません」は No … yet か No …。確認の問いは動詞で聞く (Delete this record?)。Please・successfully・seamless などの飾りの語と、感嘆符は使わない (原文にある掛け声は除く)。ライブ = concert、公演 = show、セットリスト = setlist、担当 = my idol (文脈で your idol)、プロデューサー (利用者) = Producer。日付は Dec 31 / Thu, Dec 31, 2026 の形 (コアの表では {m:month}、数で形が変わる語は {n:song|songs})。「あと{n}日」→ {n} days left、「N分前」→ N min ago。「」→ “ ”、・(並列) → カンマか ·、（）→ 半角の ( ) と前に空白、〜 (範囲) → –。曲名 (i18n/names/en/song.tsv) は、公式の英語名があればその表記のまま使い、状態を official! にして出どころをメモに書く。無ければローマ字にし、意味の訳は付けない (オーナーが 2027-01-01 に決定)。
 
 **用語** (191 語)
 

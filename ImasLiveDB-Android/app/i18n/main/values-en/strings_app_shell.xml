@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/app_shell.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="app_shell_app_name">Idol Live DB</string>
+    <string name="app_shell_boot_failed_detail">Details: %1$s</string>
+    <string name="app_shell_boot_failed_message">Something went wrong while opening the data saved on your device. Your data hasn\'t been deleted. If it still won\'t open after you try again, update the app to the latest version.</string>
+    <string name="app_shell_boot_failed_retry">Try again</string>
+    <string name="app_shell_boot_failed_title">Couldn\'t open your data</string>
+    <string name="app_shell_boot_load_failed">%1$s\n(Details: %2$s)</string>
+    <string name="app_shell_boot_unknown">Unknown</string>
+    <string name="app_shell_card_file_message">This isn\'t a Producer card file, or it\'s damaged. Ask the sender to send it again.</string>
+    <string name="app_shell_card_file_title">Couldn\'t open the card file</string>
+    <string name="app_shell_force_update_message_play">This version is no longer supported. Update to the latest version on Google Play. The data saved on your device stays when you update.</string>
+    <string name="app_shell_force_update_open_play">Open Google Play</string>
+    <string name="app_shell_force_update_title">App update required</string>
+    <string name="app_shell_link_failed_title">Couldn\'t load</string>
+    <string name="app_shell_sync_failed_title">Couldn\'t get data</string>
+    <string name="app_shell_sync_preparing">Preparing data…</string>
+    <string name="app_shell_sync_progress">Getting %1$s… (%2$d/%3$d)</string>
+    <string name="app_shell_tab_bar_add_a11y">Add %1$s to the tab bar</string>
+    <string name="app_shell_tab_bar_addable">Screens you can add</string>
+    <string name="app_shell_tab_bar_footer_produce">You can\'t remove Produce, because it\'s how you get to settings and to screens that aren\'t in the tab bar. Open those screens from “More” in Produce.</string>
+    <string name="app_shell_tab_bar_full">The tab bar holds up to %1$d items. To add one, remove another first.</string>
+    <string name="app_shell_tab_bar_move_left_a11y">Move %1$s left</string>
+    <string name="app_shell_tab_bar_move_right_a11y">Move %1$s right</string>
+    <string name="app_shell_tab_bar_remove_a11y">Remove %1$s from the tab bar</string>
+    <string name="app_shell_tab_bar_reset">Reset to default order</string>
+    <string name="app_shell_tab_bar_title">Tab bar</string>
+    <string name="app_shell_update_action">Update</string>
+    <string name="app_shell_update_later">Later</string>
+    <string name="app_shell_update_message_play">A new version is available on Google Play.</string>
+    <string name="app_shell_update_title">New version available</string>
+</resources>

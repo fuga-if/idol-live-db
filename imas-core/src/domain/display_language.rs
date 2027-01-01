@@ -19,6 +19,8 @@ pub(super) struct LanguageFiles {
     pub given_first: bool,
     /// 人の名前を詰めて書く (表には姓と名の間に空白がある)。
     pub joined_names: bool,
+    /// 日付の月を数でなく名前で書く。
+    pub month_names: bool,
     /// 読点と全角の括弧をそのまま使う。
     pub cjk_punctuation: bool,
     pub core: &'static str,
@@ -148,6 +150,16 @@ fn fill(value: &str, form: Option<&str>) -> String {
     }
 }
 
+/// アプリのカタログの `{month}` に入れる月。月を名前で書く言語では `Dec`、ほかは数のまま `12`。
+pub fn month_label(month: i32) -> String {
+    month_label_in(current().files(), month)
+}
+
+fn month_label_in(files: Option<&LanguageFiles>, month: i32) -> String {
+    let number = month.to_string();
+    if files.is_some_and(|f| f.month_names) { month_name(&number).to_string() } else { number }
+}
+
 fn month_name(month: &str) -> &str {
     const NAMES: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let index = month.parse::<usize>().ok().and_then(|m| m.checked_sub(1));
@@ -207,6 +219,16 @@ pub(crate) mod tests {
         // en がビルドに入っていない間は、日本語のまま出る。
         let expected = if english { ["1 song", "12 songs", "Thu, Dec 31, 2026"] } else { ["1曲", "12曲", "2026年12月31日(Thu)"] };
         assert_eq!([one.as_str(), many.as_str(), date.as_str()], expected);
+    }
+
+    #[test]
+    fn month_label_follows_the_language() {
+        assert_eq!(month_label(12), "12");
+        in_korean(|| assert_eq!(month_label(12), "12"));
+        for files in &LANGUAGES {
+            let expected = if files.tag == "en" { "Dec" } else { "12" };
+            assert_eq!(month_label_in(Some(files), 12), expected, "{}", files.tag);
+        }
     }
 
     #[test]

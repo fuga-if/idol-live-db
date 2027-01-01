@@ -5,6 +5,12 @@
       "comment" : "名刺を消す (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "名刺から外す (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "名刺を受け取るボタン (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan QR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "+ ボタンの読み上げ (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete the card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan someone's Producer card QR at a venue, or take a photo of a paper card to import it, and it's kept here under the show where you received it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cards yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "メニューの項目 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import a paper card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "公演ごとの節の見出し (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards not linked to a show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "summary は担当の名前や参加公演の数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper card · %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't add to the card holder"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "自分と同じ担当がいる名刺の札 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "受け取った名刺を入れておく画面の名前 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card holder"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +317,12 @@
       "comment" : "名刺の数の単位 (12枚) (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cards"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +341,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unreadable card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +365,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First time at the same venue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +413,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +437,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the same show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +461,34 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg time"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg times"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +539,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you have in common"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +563,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line up the round handles with the card's four corners to flatten and crop it as if it were taken from directly above."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +587,12 @@
       "comment" : "撮った名刺の四隅を直す (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust corners"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +611,34 @@
       "comment" : "名刺の枚数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg card"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg cards"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +689,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the show where you received it"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +713,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +737,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this card?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -555,6 +761,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It'll be removed from your card holder. Its photos and received images will be deleted too."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -573,6 +785,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This card may have been made with a newer version of the app. Updating the app may let you read it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -591,6 +809,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +833,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a note of where you met and what you talked about."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -627,6 +857,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +881,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not linked to a show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +905,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo of the paper card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +929,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos are stored only on your device."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +953,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -717,6 +977,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore this version of the card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +1001,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore this version of the card?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -753,6 +1025,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name, links, and other details will go back to the card received on %1$@. Photos and idol images stay as they are."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -771,6 +1049,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't edit the card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -789,6 +1073,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +1097,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List of shows attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +1121,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to find what you have in common"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -843,6 +1145,12 @@
       "comment" : "names はブランドの名前。いちばん推しているブランド (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -861,6 +1169,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -879,6 +1193,12 @@
       "comment" : "names はブランドの名前 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My brands: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +1217,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick my brands"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1241,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My brands · App-wide setting"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -933,6 +1265,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card design"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1289,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1313,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -987,6 +1337,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick an image for the front"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1361,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own card image becomes the face of your card as is (91:55 is standard, but other ratios aren't cropped). For a photo of a paper card, the corners are found and the card is flattened. A QR in the image is added to Your QR."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1023,6 +1385,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1041,6 +1409,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1059,6 +1433,12 @@
       "comment" : "side は「表」「裏 (なくてもよい)」 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own card: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1077,6 +1457,12 @@
       "comment" : "名刺に載せない (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1481,12 @@
       "comment" : "称号ガチャで当てた肩書き (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1113,6 +1505,12 @@
       "comment" : "rarity は SSR など (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Title won in Title gacha"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1131,6 +1529,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a title you won in Title gacha to your card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1149,6 +1553,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1167,6 +1577,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the image."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1601,12 @@
       "comment" : "名刺を刷る 1 色 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1625,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black only"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1649,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@'s color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1239,6 +1673,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1257,6 +1697,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a link"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1275,6 +1721,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the format of the link"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1293,6 +1745,12 @@
       "comment" : "label は X・リンク など、リンクの種類 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1311,6 +1769,12 @@
       "comment" : "自己紹介の短い文 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1329,6 +1793,12 @@
       "comment" : "ひとことの入力例 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In-person fan aiming for perfect attendance"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1347,6 +1817,12 @@
       "comment" : "名前の入力例 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FugaP"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1365,6 +1841,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No upcoming shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +1865,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards include a card ID that shows they're from the same person, so older versions of the app can't read them (the other person can read yours after updating the app)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1889,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards with a design or your own QR can't be read by older versions of the app (the other person can read yours after updating the app)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1419,6 +1913,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything on your card fits in the QR. Nothing is stored on a server, so you can exchange cards even at venues with no signal. If you edit your card later, exchange again to update it in the other person's card holder."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1437,6 +1937,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto (1 per brand)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1455,6 +1961,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark an idol as “My idol” on their page and they'll appear here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1473,6 +1985,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1491,6 +2009,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a different image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1509,6 +2033,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card image for %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1527,6 +2057,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the image icon to pick an idol image just for your card (the idol image in the app stays the same)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1545,6 +2081,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to the app's idol image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1563,6 +2105,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick idols for your card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1581,6 +2129,34 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idol selected (shown in this order)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idols selected (shown in this order)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1631,6 +2207,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols · From the app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2231,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1667,6 +2255,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2279,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to move, and spread two fingers to zoom, to fit the card's photo frame. The photo stays on your device and goes only to people you give your card to by card file or nearby iPhone (it isn't in the QR)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1703,6 +2303,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo position"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2327,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown as a square next to your name (X icons are round). It's separate from your idol's image."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1739,6 +2351,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1757,6 +2375,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust position"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1775,6 +2399,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,6 +2423,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting your X icon…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1811,6 +2447,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use X icon (@%1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2471,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the photo."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +2495,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2519,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing the image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1883,6 +2543,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added the QR in the image (%1$@) to Your QR."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1901,6 +2567,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick from card links"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1919,6 +2591,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read QR from a photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1937,6 +2615,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a Producer card QR from the app. Your card already includes a QR for exchanging cards."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1955,6 +2639,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No QR found in the photo."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +2663,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This QR isn't a URL."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1991,6 +2687,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove your QR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2009,6 +2711,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The URL in this QR can't be used as your QR."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2027,6 +2735,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset card ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2045,6 +2759,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2063,6 +2783,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset card ID?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2081,6 +2807,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card ID reset (tap ✓ to save)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2099,6 +2831,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you reset it, your card will count as a different person's card in other people's card holders (it won't connect to your past meeting history)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2117,6 +2855,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save. %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2135,6 +2879,12 @@
       "comment" : "判子 = 担当の名前の丸い印 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print the brand name under the seal"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2153,6 +2903,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2171,6 +2927,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show links"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2189,6 +2951,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show my idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2207,6 +2975,12 @@
       "comment" : "プロデューサー歴の始まりの年 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producer since"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2225,6 +2999,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2243,6 +3023,12 @@
       "comment" : "titles は「曲名」の並び (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto (newest favorites first)  %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2261,6 +3047,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite songs and my brands aren't in the card's QR. They appear on the image for social media."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2279,6 +3071,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite songs · From your favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2297,6 +3095,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Producer card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2315,6 +3119,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Producer card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2333,6 +3143,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2351,6 +3167,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't put together the card details."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2369,6 +3191,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the card file"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2387,6 +3215,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can't scan with the camera"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2405,6 +3239,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the other person to use “Send as card file”, or scan the QR with your camera app, and a screen to confirm receiving it opens."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2423,6 +3263,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create one from “Producer card” in Produce to show your QR here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2441,6 +3287,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't a Producer card QR."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2459,6 +3311,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't a Producer card QR. To read a QR printed on a paper card, use “Import a paper card” in your card holder."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2477,6 +3335,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When someone scans this with the app, nearby iPhones also send idol images in their original quality, and you receive their card too. If someone without the app scans it with a camera, a web page for the card opens."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2495,6 +3359,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2513,6 +3383,12 @@
       "comment" : "相手の QR を読むタブ (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2531,6 +3407,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received %1$@'s card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2549,6 +3431,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to your card holder."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2567,6 +3455,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added %1$@'s card to your card holder"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2585,6 +3479,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit the other person's Producer card QR in the frame."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2603,6 +3503,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send as card file"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2621,6 +3527,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send it with photos and idol images by AirDrop or Quick Share"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2639,6 +3551,12 @@
       "comment" : "自分の QR を見せるタブ (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2657,6 +3575,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange cards"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2675,6 +3599,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Producer card, and an image is made from your name, photo, favorite songs, and attendance."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2693,6 +3623,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2711,6 +3647,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't export the image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2729,6 +3671,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items with no records aren't shown. Edit your name, Producer since, photo, message, links, and Your QR in your Producer card, and my brands in Settings."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2747,6 +3695,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Producer card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2765,6 +3719,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From My brands in Settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2783,6 +3743,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick shows to include"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2801,6 +3767,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick units to include (up to %1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2819,6 +3791,12 @@
       "comment" : "title は画像の様式の名前 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2837,6 +3815,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again or restart the app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2855,6 +3839,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2873,6 +3863,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2891,6 +3887,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image for social media"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2909,6 +3911,12 @@
       "comment" : "名刺に残す自分用のメモ (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2927,6 +3935,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes are stored only on your device. The other person can't see them."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2945,6 +3959,12 @@
       "comment" : "メモの入力例。蒼い鳥 は曲名なので訳さない (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next to me in the merch line. We had a great chat about Aoi Tori"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2963,6 +3983,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the note"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2981,6 +4007,12 @@
       "comment" : "見出し (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange and store"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2999,6 +4031,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards you received, by show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3017,6 +4055,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3035,6 +4079,12 @@
       "comment" : "入場証は名刺のデザインの名前 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own image reaches people you give your card to by card file or nearby iPhone. People who only scan the QR, and the web, see it as an Event pass."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3053,6 +4103,34 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "To fit in the QR, %arg older attended show is left off your card."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "To fit in the QR, %arg older attended shows are left off your card."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3103,6 +4181,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3121,6 +4205,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your name and a message, and your idols and attendance are filled in from the app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3139,6 +4229,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Producer card yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3157,6 +4253,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3175,6 +4277,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or scan a QR, or send a card file"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3193,6 +4301,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your idols, favorite songs, and records on one résumé-style page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3211,6 +4325,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import a card you have"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3229,6 +4349,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a card image you made, or a photo of a paper card, as your Producer card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3247,6 +4373,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export the front and back of a 91×55mm card as images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3265,6 +4397,12 @@
       "comment" : "プロデューサー名。名前が空のときの見本にも出る (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3283,6 +4421,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %1$@ characters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3301,6 +4445,12 @@
       "comment" : "アイドルの担当。欄の見出し (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3319,6 +4469,12 @@
       "comment" : "担当が 2 人以上いる名刺の要約 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@ more"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3337,6 +4493,34 @@
       "comment" : "アプリの担当の人数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idol"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idols"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3387,6 +4571,12 @@
       "comment" : "アプリで担当にしているアイドル (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols in the app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3405,6 +4595,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark an idol as “My idol” on their page, then pick which ones to show on your card here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3423,6 +4619,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't picked your idol yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3441,6 +4643,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't picked yet, so 1 idol per brand is shown. Once you pick, only those idols appear, in that order."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3459,6 +4667,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A card can show up to %1$@ idols. Remove one before adding another."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3477,6 +4691,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown in this order. Drag to reorder, or swipe left to remove (at least 1 stays)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3495,6 +4715,34 @@
       "comment" : "名刺に載せる担当の人数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idol"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg idols"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3545,6 +4793,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols on your card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3563,6 +4817,12 @@
       "comment" : "選んだ担当をやめて、アプリに任せる (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to Auto"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3581,6 +4841,12 @@
       "comment" : "アプリの P名刺ではない、紙でもらった名刺 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3599,6 +4865,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add their idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3617,6 +4889,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo of the back"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3635,6 +4913,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change their idol"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3653,6 +4937,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3671,6 +4961,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producer card QR: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3689,6 +4985,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo of the front"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3707,6 +5009,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where you met, what you talked about"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3725,6 +5033,12 @@
       "comment" : "名前の入力例 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KarutaP"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3743,6 +5057,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't find the card's corners, so the photo is used as is"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3761,6 +5081,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No QR found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3779,6 +5105,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos are stored only on your device. Text isn't read, so enter the name yourself."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3797,6 +5129,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick from photos"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3815,6 +5153,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for a QR…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3833,6 +5177,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retake"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3851,6 +5201,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3869,6 +5225,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front and back"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3887,6 +5249,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown in this order. Drag to reorder, or swipe left to remove."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3905,6 +5273,12 @@
       "comment" : "紙の名刺の QR の下に刷る文 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan to add this card to your card holder in the app. If you don't have the app, it opens on the web."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3923,6 +5297,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own back"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3941,6 +5321,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date is printed because the record counts are as of that day. You can use the exported images as is to print cards (1638×990px)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3959,6 +5345,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print on paper"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3977,6 +5369,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR for exchanging cards"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3995,6 +5393,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan with the app to add it to the card holder"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4013,6 +5417,12 @@
       "comment" : "url は短くした URL (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan to open %1$@."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4031,6 +5441,12 @@
       "comment" : "lit.link など自分で決めた URL の QR (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your QR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4049,6 +5465,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your QR code"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4067,6 +5489,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4085,6 +5513,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This card may have been made with a newer version of the app. Update the app and scan it again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4103,6 +5537,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't find the other person's iPhone nearby. You can save the card with just what's in the QR. To get photos and idol images, ask them to use “Send as card file”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4121,6 +5561,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received photos and images."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4139,6 +5585,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received their card (no photo or idol images set)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4157,6 +5609,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receiving photos and idol images from the other person's iPhone nearby… Once connected, your card also goes to their card holder (tap × to stop, and it won't be sent)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4175,6 +5633,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receive a card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4193,6 +5657,12 @@
       "comment" : "名刺を受け取った公演 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show where you received it"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4211,6 +5681,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't link to a show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4229,6 +5705,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists every show, song, idol, and venue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4247,6 +5729,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark shows as attended and your year comes together here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4265,6 +5753,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shows attended in %1$@ yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4283,6 +5777,12 @@
       "comment" : "年の振り返りを開く行 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producer activity report"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4301,6 +5801,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flip through your year of shows, one page at a time"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4319,6 +5825,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flip through a past year of shows, one page at a time"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4337,6 +5849,12 @@
       "comment" : "年の振り返りを開く行 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Producer activity report"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4355,6 +5873,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount spent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4373,6 +5897,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4391,6 +5921,34 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Share %arg image"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Share %arg images"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4441,6 +5999,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4459,6 +6023,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images to share"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4477,6 +6047,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4495,6 +6071,12 @@
       "comment" : "年を選ぶメニューのボタン (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ▾"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4513,6 +6095,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open another year"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4531,6 +6119,12 @@
       "comment" : "金額の単位 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yen"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4549,6 +6143,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4567,6 +6167,34 @@
       "comment" : "参加した公演の数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg show"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg shows"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4617,6 +6245,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't picked yet, so shows from your favorite concerts are listed, newest first. Once you pick, your order is used."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4635,6 +6269,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can include up to %1$@ shows. Remove one before adding another."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4653,6 +6293,12 @@
       "comment" : "画面の題 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorable shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4671,6 +6317,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick from the shows attended below."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4689,6 +6341,12 @@
       "comment" : "SNS に貼る画像に載せる公演 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows to include"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4707,6 +6365,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by show or venue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4725,6 +6389,12 @@
       "comment" : "名刺の裏 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4743,6 +6413,12 @@
       "comment" : "名刺の表 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4761,6 +6437,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick from songs you marked as favorites in the song list or on song pages."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4779,6 +6461,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorite songs yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4797,6 +6485,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4815,6 +6509,34 @@
       "comment" : "お気に入りの曲の数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4865,6 +6587,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't picked yet, so your favorites are listed, newest first. Once you pick, your order is used."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4883,6 +6611,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can include up to %1$@ songs. Remove one before adding another."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4901,6 +6635,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick songs to include"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4919,6 +6659,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick from your favorite songs below."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4937,6 +6683,12 @@
       "comment" : "SNS に貼る画像に載せる曲 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs to include"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4955,6 +6707,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by song title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4973,6 +6731,12 @@
       "comment" : "次に参加する公演 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4991,6 +6755,12 @@
       "comment" : "数のラベル (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5009,6 +6779,12 @@
       "comment" : "参加した公演の数の単位 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5027,6 +6803,12 @@
       "comment" : "shows は桁区切り済みの公演の数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5045,6 +6827,12 @@
       "comment" : "ライブで生で聴いた曲の数のラベル (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5063,6 +6851,12 @@
       "comment" : "曲の数の単位 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5081,6 +6875,12 @@
       "comment" : "songs は桁区切り済みの曲の数 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5099,6 +6899,12 @@
       "comment" : "名刺の上に置く小さな画像 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stickers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5117,6 +6923,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a sticker"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5135,6 +6947,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also pick a photo and cut out the background"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5153,6 +6971,12 @@
       "comment" : "写っている人や物だけを残す切り替え (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut out background"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5171,6 +6995,12 @@
       "comment" : "背景を切り抜いた画像の読み上げ (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sticker with the background cut out"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5189,6 +7019,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps only the people or objects and makes the rest transparent"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5207,6 +7043,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutting out…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5225,6 +7067,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stickers reach people you give your card to by card file or nearby device. They don't appear on the web or for people who only scan the QR."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5243,6 +7091,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a sticker to select it, then drag to move it. Pinch to resize and twist to rotate."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5261,6 +7115,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch to resize and twist to rotate. Tap an empty area to finish selecting."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5279,6 +7139,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can add up to %1$@ stickers."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5297,6 +7163,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't find a person or object to cut out. Try an image with a clear subject."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5315,6 +7187,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place stickers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5333,6 +7211,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move, resize, rotate, and layer them on your card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5351,6 +7235,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish placing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5369,6 +7259,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't prepare the image."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5387,6 +7283,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images with transparent areas (PNG) can be used as is. Cutting out happens only on your device, and images are never sent anywhere."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5405,6 +7307,12 @@
       "comment" : "重なりのいちばん上に出す (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring to front"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5423,6 +7331,12 @@
       "comment" : "P名刺の画面 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't cut it out on this device."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5441,6 +7355,12 @@
       "comment" : "プロデューサーの名刺の機能の名前 (i18n/catalog/producer_card.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producer card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
