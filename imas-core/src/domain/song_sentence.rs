@@ -773,6 +773,15 @@ fn live_phrases(snap: &Snapshot, text: &str) -> Vec<Found> {
     let live_words = fold_all(vec!["ライブ", "LIVE", "公演", "ツアー", "TOUR", "STAGE"]);
     let digit = |i: usize| folded.get(i).is_some_and(u8::is_ascii_digit);
     let letter = |i: usize| folded.get(i).is_some_and(u8::is_ascii_alphabetic);
+    // 空白などを挟まずに英字が続くか (「3rdLIFE」)。
+    let glued = |i: usize| letter(i) && starts[i] == ends[i - 1];
+    // `i` から始まる何回目か (「10th」) の終わり。
+    let ordinal = |i: usize| {
+        let n = (i..).take_while(|&j| digit(j)).count();
+        let suffix = [&b"st"[..], b"nd", b"rd", b"th"].iter().any(|o| folded[i + n..].starts_with(o));
+        ((1..=2).contains(&n) && suffix).then_some(i + n + 2)
+    };
+    let katakana = |c: char| ('\u{30A1}'..='\u{30FC}').contains(&c);
     let mut out: Vec<Found> = Vec::new();
     let mut at = 0;
     while at < limit {
@@ -781,36 +790,43 @@ fn live_phrases(snap: &Snapshot, text: &str) -> Vec<Found> {
             .iter()
             .find(|w| folded[at..].starts_with(w.as_bytes()))
             .filter(|w| {
-                let end = at + w.len();
-                !inside_ascii_word(text, starts[at]) && !letter(end) && !inside_katakana_word(text, starts[at], ends[end - 1])
+                // カタカナ・英字のもっと長い語の途中ではない (後ろの数字は年か何回目か)。
+                let (from, to) = (starts[at], ends[at + w.len() - 1]);
+                let said_in_katakana = text[from..to].chars().all(katakana);
+                !inside_ascii_word(text, from)
+                    && !glued(at + w.len())
+                    && !(said_in_katakana
+                        && (text[..from].chars().next_back().is_some_and(katakana)
+                            || text[to..].chars().next().is_some_and(katakana)))
             })
             .map(|w| {
+                // 後ろに続く年 (「MOIW2023」) か何回目か (「バンナムフェス2nd」)。
                 let end = at + w.len();
-                // 後ろに続く年 (「MOIW2023」)。
                 let year = (end..end + 4).all(digit) && !digit(end + 4) && folded[end..].starts_with(b"20");
-                if year {
-                    (at, end + 4, format!("{} {}", w, &text[starts[end]..ends[end + 3]]))
-                } else {
-                    (at, end, w.clone())
+                match year.then_some(end + 4).or_else(|| ordinal(end)) {
+                    Some(tail) => (at, tail, format!("{w} {}", &text[starts[end]..ends[tail - 1]])),
+                    None => (at, end, w.clone()),
                 }
             })
             .or_else(|| {
                 if !digit(at) || at > 0 && (digit(at - 1) || letter(at - 1)) && !brands.iter().any(|b| folded[..at].ends_with(b.as_bytes())) {
                     return None;
                 }
-                let n = (at..).take_while(|&i| digit(i)).count();
-                let mut end = at + n;
-                let ordinal = [&b"st"[..], b"nd", b"rd", b"th"].iter().any(|o| folded[end..].starts_with(o));
-                if n > 2 || !ordinal {
+                let mut end = ordinal(at)?;
+                let mut number = text[starts[at]..ends[end - 1]].to_string();
+                // 「3rd ANNIVERSARY」「2nd Single」はシリーズ・CD の名前。
+                if [&b"anniv"[..], b"single", b"album"].iter().any(|w| folded[end..].starts_with(w)) {
                     return None;
                 }
-                end += 2;
-                let number = text[starts[at]..ends[end - 1]].to_string();
                 while let Some(w) = live_words.iter().find(|w| folded[end..].starts_with(w.as_bytes())) {
                     end += w.len();
                 }
-                // 「3rd ANNIVERSARY」「2nd Single」はシリーズ・CD の名前。
-                if letter(end) {
+                // 「Act-4」まで言っていれば、そのライブだけ。
+                if folded[end..].starts_with(b"act") && digit(end + 3) {
+                    number = format!("{number} {}", &text[starts[end]..ends[end + 3]]);
+                    end += 4;
+                }
+                if glued(end) {
                     return None;
                 }
                 let lead = folded[..at].strip_suffix("の".as_bytes()).map_or(at, <[u8]>::len);
@@ -2048,6 +2064,17 @@ mod tests {
         assert_eq!(chips(&s), ["ライブ MOIW2023"]);
         assert_eq!(s.query.performed[0].lives.len(), 1);
         assert!(count(&s.query) > 20);
+        for (text, chip, lives) in [
+            ("アニサマ2024で歌った曲", "ライブ アニサマ2024", 1),
+            ("バンナムフェス2ndの曲", "ライブ バンナムフェス2nd", 1),
+            ("ミリ 10th Act-4で歌った曲", "ライブ ミリ 10th Act-4", 1),
+            ("シャニの7thライブで歌われた曲", "ライブ シャニの7thライブ", 5),
+        ] {
+            let s = read(text);
+            assert_eq!(chips(&s), [chip], "{text}: {:?}", s.query.words);
+            assert_eq!(s.query.performed[0].lives.len(), lives, "{text}");
+            assert!(s.query.words.is_empty(), "{text}: {:?}", s.query.words);
+        }
         // 曲名・シリーズの「10th」「3rd ANNIVERSARY」はそのまま。
         assert!(read("3rd ANNIVERSARY").query.performed.is_empty());
         assert!(read("GO MY WAY！！").query.performed.is_empty());
