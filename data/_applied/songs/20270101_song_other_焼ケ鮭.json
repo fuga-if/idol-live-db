@@ -1,0 +1,14 @@
+{
+ "title": "カバー曲「焼ケ鮭」(電音部) の追加",
+ "author": "daily-data-crawl",
+ "source": "https://idolmaster-official.jp/news/01_12831 (公式セットリスト画像 Daytime/昼公演) / https://www.famitsu.com/article/202409/19397 (『電音部』の曲と明記) / 読みは Apple Music の英語題 Yakezake (1666798486)",
+ "songs": [
+  {
+   "id": "other_焼ケ鮭",
+   "title": "焼ケ鮭",
+   "title_kana": "やけざけ",
+   "brand_id": "other",
+   "song_type": "cover"
+  }
+ ]
+}
