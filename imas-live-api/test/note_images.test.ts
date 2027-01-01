@@ -130,3 +130,17 @@ describe("上げて、ノートで使う", () => {
     expect(await env.NOTE_IMAGES!.head(`notes/${up.body.id}.jpg`)).toBeNull();
   });
 });
+
+describe("Web の Worker が読む口 (refs の id の長さ)", () => {
+  it("日本語の長い id も通す。200 文字を超える id は API が 400 にする", async () => {
+    const read = async (id: string) => {
+      const ctx = createExecutionContext();
+      const res = await webRead(new Request(`https://api.internal/notes/refs/event/${encodeURIComponent(id)}?limit=5`), makeEnv(), ctx);
+      await waitOnExecutionContext(ctx);
+      return res.status;
+    };
+    expect(await read(`ev_${"あ".repeat(60)}`)).toBe(200);
+    expect(await read("あ".repeat(200))).toBe(200);
+    expect(await read("a".repeat(201))).toBe(400);
+  });
+});
