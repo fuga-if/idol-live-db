@@ -487,7 +487,7 @@ struct SongListView: View {
     /// 空にせず本フラグだけ立てる。ここでその状態をユーザーに明示する。
     @ViewBuilder
     private var tagFilterErrorBanner: some View {
-        if vm.tagFilterError {
+        if vm.tagFilterError || vm.topicTagError {
             ImasNotice(kind: .warning, message: String(localized: L10n.Songs.listFailedTag))
                 .padding(.horizontal, DS.Space.screen)
                 .padding(.vertical, DS.Space.gapTight)

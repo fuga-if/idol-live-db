@@ -15,6 +15,8 @@ protocol SongSearchReading: Sendable {
     func countTextOnly(text: String, dismissed: [String], context: SongSearchContext) async throws -> Int
     /// 条件 1 つから一覧を引く (並びもコア)。
     func search(query: SongSearchQuery, context: SongSearchContext) async throws -> SongSearchListing
+    /// 条件を引くのに要るみんなのタグの id (雰囲気・ジャンル・季節や題材の条件があるとき)。
+    func neededTags(query: SongSearchQuery) -> [String]
     /// 「CDシリーズで絞る」の一覧。
     func cdPicker(brandIds: [String], query: String) async throws -> [CdPickerSection]
     /// 「CDシリーズで絞る」のシリーズの中。

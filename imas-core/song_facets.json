@@ -48,6 +48,14 @@
     {
       "key": "media",
       "label": "舞台・ドラマ・漫画"
+    },
+    {
+      "key": "genre",
+      "label": "ジャンル"
+    },
+    {
+      "key": "subject",
+      "label": "季節・題材"
     }
   ],
   "origins": [

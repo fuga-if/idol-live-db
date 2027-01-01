@@ -65,7 +65,7 @@ export function addRequestId(response: Response, requestId: string): Response {
  * 個々の handler 内の大量の return json(...) 呼び出し側は一切変更しない。
  * HTML はインライン <style> のみで外部リソース・script を持たないため、
  * default-src 'none' + style-src 'unsafe-inline' で十分 (<a href> のトップレベル遷移は
- * default-src の対象外)。
+ * default-src の対象外)。スクリプトの要る画面 (docs.ts) は自分で CSP を付け、それを優先する。
  */
 export function applySecurityHeaders(response: Response): Response {
   const contentType = response.headers.get("Content-Type") || "";
@@ -77,10 +77,12 @@ export function applySecurityHeaders(response: Response): Response {
   if (contentType.includes("text/html")) {
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
-    headers.set(
-      "Content-Security-Policy",
-      "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-    );
+    if (!headers.has("Content-Security-Policy")) {
+      headers.set(
+        "Content-Security-Policy",
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      );
+    }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   }
   return response;

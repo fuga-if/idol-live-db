@@ -29,10 +29,12 @@ import uniffi.imas_core.SongSearchAiShape
 import uniffi.imas_core.SongSearchContext
 import uniffi.imas_core.SongSearchQuery
 import uniffi.imas_core.SongSearchSuggestion
+import uniffi.imas_core.SongTagVotes
 import uniffi.imas_core.PickedSongs
 import uniffi.imas_core.SongSearchView
 import uniffi.imas_core.SortCondition
 import uniffi.imas_core.songSearchDefaultQuery
+import uniffi.imas_core.songSearchNeededTags
 import uniffi.imas_core.songSearchRemoveChip
 
 /** 曲一覧の表示形式。iOS `SongListMode` の移植。 */
@@ -383,6 +385,15 @@ class SongListViewModel : ViewModel() {
             emptyMap()
         }
 
+        // 文の「爽やかな曲」「ロックな曲」に要るタグ。1 つでも引けなければ null (コアは引けた分だけで当てる)。
+        val topicTags = songSearchNeededTags(query).map { id -> id to tagDetail(module, id) }
+        val topicTagError = topicTags.any { it.second == null }
+        val topicTagVotes = if (topicTags.isEmpty() || topicTagError) {
+            null
+        } else {
+            topicTags.flatMap { (id, d) -> d!!.songs.map { SongTagVotes(id, it.songId, it.voteCount.toLong()) } }
+        }
+
         val marks = module.userMarkRepository
         val favoriteIds = marks.favoriteSongIds()
         val notedIds = marks.notedIds(UserMark.SONG)
@@ -410,7 +421,8 @@ class SongListViewModel : ViewModel() {
             lyricsHitIds = lyricsHitIds(module, query.lyrics),
             // 並びに要る参加マークはリポジトリが足す。
             attendedShowIds = emptyList(),
-            attendedEventIds = emptyList()
+            attendedEventIds = emptyList(),
+            tagVotes = topicTagVotes
         )
         val page = module.songRepository.searchSongs(query, context)
 
@@ -443,7 +455,7 @@ class SongListViewModel : ViewModel() {
             masteryLevels = masteryLevels,
             masteryScale = AppPreferences.masteryScale,
             tagVoteCounts = tagVoteCounts,
-            tagFilterError = tagFilterError,
+            tagFilterError = tagFilterError || topicTagError,
             lyricsFilterError = lyricsFilterError
         )
     }
