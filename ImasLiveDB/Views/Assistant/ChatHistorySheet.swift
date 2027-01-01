@@ -75,6 +75,6 @@ struct ChatHistorySheet: View {
 
     private func subtitle(_ summary: ChatSessionSummary) -> String {
         let date = Date(timeIntervalSince1970: TimeInterval(summary.updatedAt))
-        return String(localized: L10n.Assistant.historySubtitle(date: date.formatted(date: .abbreviated, time: .shortened), turns: Int(summary.turnCount)))
+        return String(localized: L10n.Assistant.historySubtitle(date: date.displayFormatted(date: .abbreviated, time: .shortened), turns: Int(summary.turnCount)))
     }
 }

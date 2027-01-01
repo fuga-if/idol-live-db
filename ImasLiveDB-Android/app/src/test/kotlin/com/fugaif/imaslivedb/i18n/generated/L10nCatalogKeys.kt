@@ -2256,6 +2256,13 @@ object L10nCatalogKeys {
         L10nCatalogSample("mypage.inbox.open_widget_how_to", "mypage_inbox_open_widget_how_to", listOf("ja", "ko"), "", { L10n.Mypage.inboxOpenWidgetHowTo }, mapOf("ja" to "ウィジェットの使い方を見る", "ko" to "위젯 사용법 보기")),
         L10nCatalogSample("mypage.inbox.title", "mypage_inbox_title", listOf("ja", "ko"), "", { L10n.Mypage.inboxTitle }, mapOf("ja" to "お知らせ", "ko" to "공지")),
         L10nCatalogSample("mypage.item_count", "mypage_item_count", listOf("ja", "ko"), "count=2026", { L10n.Mypage.itemCount(count = 2026) }, mapOf("ja" to "2026件", "ko" to "2026건")),
+        L10nCatalogSample("mypage.language.back", "mypage_language_back", listOf("ja", "ko"), "language=かな カナ1", { L10n.Mypage.languageBack(language = "かな カナ1") }, mapOf("ja" to "かな カナ1に戻す", "ko" to "かな カナ1로 되돌리기")),
+        L10nCatalogSample("mypage.language.changed", "mypage_language_changed", listOf("ja", "ko"), "language=かな カナ1", { L10n.Mypage.languageChanged(language = "かな カナ1") }, mapOf("ja" to "かな カナ1にしました", "ko" to "かな カナ1로 바꿨어요")),
+        L10nCatalogSample("mypage.language.device", "mypage_language_device", listOf("ja", "ko"), "", { L10n.Mypage.languageDevice }, mapOf("ja" to "端末の設定に合わせる", "ko" to "기기 설정에 맞추기")),
+        L10nCatalogSample("mypage.language.device_now", "mypage_language_device_now", listOf("ja", "ko"), "language=かな カナ1", { L10n.Mypage.languageDeviceNow(language = "かな カナ1") }, mapOf("ja" to "いまはかな カナ1", "ko" to "현재 かな カナ1")),
+        L10nCatalogSample("mypage.language.device_short", "mypage_language_device_short", listOf("ja", "ko"), "", { L10n.Mypage.languageDeviceShort }, mapOf("ja" to "端末の設定", "ko" to "기기 설정")),
+        L10nCatalogSample("mypage.language.note", "mypage_language_note", listOf("ja", "ko"), "", { L10n.Mypage.languageNote }, mapOf("ja" to "許可を求める確認など、端末が出す文は、端末の言語のままです。", "ko" to "권한 요청처럼 기기가 표시하는 문구는 기기 언어로 나와요.")),
+        L10nCatalogSample("mypage.language.title", "mypage_language_title", listOf("ja", "ko"), "", { L10n.Mypage.languageTitle }, mapOf("ja" to "言語", "ko" to "언어")),
         L10nCatalogSample("mypage.loading", "mypage_loading", listOf("ja", "ko"), "", { L10n.Mypage.loading }, mapOf("ja" to "読み込み中...", "ko" to "불러오는 중...")),
         L10nCatalogSample("mypage.mastery.note_labels", "mypage_mastery_note_labels", listOf("ja", "ko"), "", { L10n.Mypage.masteryNoteLabels }, mapOf("ja" to "下から順に積み上がります。段を減らすと、その段の曲は 1 つ下に移ります (記録は消えません)。どのラベルも 4 文字以内にしておくと一覧で切れません。", "ko" to "아래부터 차례로 쌓여요. 단계를 줄이면 그 단계의 곡은 한 단계 아래로 옮겨져요 (기록은 지워지지 않아요). 이름은 4자 이내로 하면 목록에서 잘리지 않아요.")),
         L10nCatalogSample("mypage.mastery.shrink_title", "mypage_mastery_shrink_title", listOf("ja", "ko"), "", { L10n.Mypage.masteryShrinkTitle }, mapOf("ja" to "段階を減らしますか？", "ko" to "단계를 줄일까요?")),
@@ -2322,6 +2329,9 @@ object L10nCatalogKeys {
         L10nCatalogSample("mypage.spotify.connected", "mypage_spotify_connected", listOf("ja", "ko"), "", { L10n.Mypage.spotifyConnected }, mapOf("ja" to "連携中", "ko" to "연결됨")),
         L10nCatalogSample("mypage.spotify.connected_note", "mypage_spotify_connected_note", listOf("ja", "ko"), "", { L10n.Mypage.spotifyConnectedNote }, mapOf("ja" to "Spotify でフル尺で鳴らし、書き出せます", "ko" to "Spotify로 전체 재생하고 내보낼 수 있어요")),
         L10nCatalogSample("mypage.spotify.create_app", "mypage_spotify_create_app", listOf("ja", "ko"), "", { L10n.Mypage.spotifyCreateApp }, mapOf("ja" to "Spotify のアプリを作る", "ko" to "Spotify 앱 만들기")),
+    )
+
+    private fun mypage2(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("mypage.spotify.disconnect", "mypage_spotify_disconnect", listOf("ja", "ko"), "", { L10n.Mypage.spotifyDisconnect }, mapOf("ja" to "連携を解除", "ko" to "연결 해제")),
         L10nCatalogSample("mypage.spotify.disconnect_confirm", "mypage_spotify_disconnect_confirm", listOf("ja", "ko"), "", { L10n.Mypage.spotifyDisconnectConfirm }, mapOf("ja" to "解除する", "ko" to "해제")),
         L10nCatalogSample("mypage.spotify.disconnect_forget", "mypage_spotify_disconnect_forget", listOf("ja", "ko"), "", { L10n.Mypage.spotifyDisconnectForget }, mapOf("ja" to "Client ID も消して解除する", "ko" to "Client ID도 지우고 해제하기")),
@@ -2329,9 +2339,6 @@ object L10nCatalogKeys {
         L10nCatalogSample("mypage.spotify.disconnect_title", "mypage_spotify_disconnect_title", listOf("ja", "ko"), "", { L10n.Mypage.spotifyDisconnectTitle }, mapOf("ja" to "Spotify との連携を解除しますか？", "ko" to "Spotify 연결을 해제할까요?")),
         L10nCatalogSample("mypage.spotify.feature_export", "mypage_spotify_feature_export", listOf("ja", "ko"), "", { L10n.Mypage.spotifyFeatureExport }, mapOf("ja" to "自分のプレイリストを Spotify に書き出せます。", "ko" to "내 플레이리스트를 Spotify로 내보낼 수 있어요.")),
         L10nCatalogSample("mypage.spotify.feature_open_menu", "mypage_spotify_feature_open_menu", listOf("ja", "ko"), "", { L10n.Mypage.spotifyFeatureOpenMenu }, mapOf("ja" to "曲の画面のメニューから、その曲を Spotify で開けます。", "ko" to "곡 화면의 메뉴에서 그 곡을 Spotify로 열 수 있어요.")),
-    )
-
-    private fun mypage2(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("mypage.spotify.feature_play", "mypage_spotify_feature_play", listOf("ja", "ko"), "", { L10n.Mypage.spotifyFeaturePlay }, mapOf("ja" to "曲を Spotify でフル尺で鳴らし、歌詞を追いかけられます (Spotify Premium が要ります)。", "ko" to "곡을 Spotify로 전체 재생하면서 가사를 따라갈 수 있어요 (Spotify Premium 필요).")),
         L10nCatalogSample("mypage.spotify.feature_setlist_menu", "mypage_spotify_feature_setlist_menu", listOf("ja", "ko"), "", { L10n.Mypage.spotifyFeatureSetlistMenu }, mapOf("ja" to "公演のメニューから、セトリを Spotify のプレイリストにできます。", "ko" to "공연 메뉴에서 세트리스트를 Spotify 플레이리스트로 만들 수 있어요.")),
         L10nCatalogSample("mypage.spotify.features", "mypage_spotify_features", listOf("ja", "ko"), "", { L10n.Mypage.spotifyFeatures }, mapOf("ja" to "できること", "ko" to "할 수 있는 일")),

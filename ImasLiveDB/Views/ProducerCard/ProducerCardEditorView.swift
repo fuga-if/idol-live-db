@@ -715,7 +715,7 @@ struct ProducerCardEditorView: View {
 
     // MARK: - 名刺 id
 
-    private static let renewCardIdNote = String(localized: L10n.ProducerCard.editRenewIdNote)
+    private static var renewCardIdNote: String { String(localized: L10n.ProducerCard.editRenewIdNote) }
 
     /// 名刺 id を作り直す (名刺 id を名刺に載せている間だけ出す。コアの `producerCardEmbedsCardId`)。
     private var cardIdCard: some View {

@@ -1657,6 +1657,73 @@
       "note": "一覧の件数",
       "zh-Hans": "{count}条"
     },
+    "language.back": {
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ],
+      "en": "Back to {language}",
+      "ja": "{language}に戻す",
+      "ko": "{language}로 되돌리기",
+      "note": "切り替えた直後の帯のボタン。切り替える前の言語で書く",
+      "zh-Hans": "恢复为{language}"
+    },
+    "language.changed": {
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ],
+      "en": "Switched to {language}",
+      "ja": "{language}にしました",
+      "ko": "{language}로 바꿨어요",
+      "note": "切り替えた直後の帯。language は画面の言語で書いた言語名",
+      "zh-Hans": "已切换为{language}"
+    },
+    "language.device": {
+      "en": "Match device settings",
+      "ja": "端末の設定に合わせる",
+      "ko": "기기 설정에 맞추기",
+      "note": "表示言語の選択肢",
+      "zh-Hans": "跟随设备设置"
+    },
+    "language.device_now": {
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ],
+      "en": "Currently {language}",
+      "ja": "いまは{language}",
+      "ko": "현재 {language}",
+      "note": "端末の設定に合わせたときの言語。language は画面の言語で書いた言語名",
+      "zh-Hans": "当前为{language}"
+    },
+    "language.device_short": {
+      "en": "Device settings",
+      "ja": "端末の設定",
+      "ko": "기기 설정",
+      "note": "設定の行の右に出す値 (端末の設定に合わせているとき)",
+      "zh-Hans": "设备设置"
+    },
+    "language.note": {
+      "en": "Text shown by your device, such as permission requests, stays in your device language.",
+      "ja": "許可を求める確認など、端末が出す文は、端末の言語のままです。",
+      "ko": "권한 요청처럼 기기가 표시하는 문구는 기기 언어로 나와요.",
+      "note": "言語の選択肢の下の注記",
+      "zh-Hans": "权限请求等由设备显示的文字会保持设备的语言。"
+    },
+    "language.title": {
+      "en": "Language",
+      "ja": "言語",
+      "ko": "언어",
+      "note": "設定の行と画面の見出し。行では右に英語で Language と添える",
+      "zh-Hans": "语言"
+    },
     "load_failed": {
       "args": [
         {

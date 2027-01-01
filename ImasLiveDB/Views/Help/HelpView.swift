@@ -36,7 +36,9 @@ struct HelpItem: Identifiable {
 // MARK: - Data
 
 enum HelpCatalog {
-    static let sections: [HelpSection] = [
+    static var sections: [HelpSection] { sectionsByLanguage.value }
+
+    private static let sectionsByLanguage = PerLanguage<[HelpSection]> { [
         HelpSection(
             icon: "music.mic",
             tint: "#FF2D55",
@@ -311,7 +313,7 @@ enum HelpCatalog {
                          detail: L10n.Help.accountDeleteDetail),
             ]
         ),
-    ]
+    ] }
 }
 
 // MARK: - Top View

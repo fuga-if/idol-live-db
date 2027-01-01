@@ -160,7 +160,7 @@ struct SortMakerSetupView: View {
                     } label: {
                         ImasRow(
                             title: b.displayTitle,
-                            subtitle: String(localized: L10n.Sortmaker.boardsSummary(placed: b.placedCount, total: b.itemIds.count, date: b.savedAt.formatted(date: .abbreviated, time: .shortened))),
+                            subtitle: String(localized: L10n.Sortmaker.boardsSummary(placed: b.placedCount, total: b.itemIds.count, date: b.savedAt.displayFormatted(date: .abbreviated, time: .shortened))),
                             trailing: .chevron
                         )
                     }

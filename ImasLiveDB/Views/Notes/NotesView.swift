@@ -7,7 +7,8 @@ import SwiftUI
 /// 見た目はブログの紙 (`NotePaper`) に揃え、アプリのほかの画面より静かにする。
 /// 公開したブログは横に払うか長押しで消せる。みんなのブログは長押しで通報できる (自分のものには出さない)。
 struct NotesView: View {
-    private static let moderation = noteModerationTexts()
+    private static var moderation: NoteModerationTexts { moderationByLanguage.value }
+    private static let moderationByLanguage = PerLanguage { noteModerationTexts() }
 
     @State private var tab: Int
     @State private var latest: [NoteService.Item] = []
@@ -290,8 +291,10 @@ struct NoteReportSheet: View {
     let noteId: String
     let onReported: () -> Void
 
-    private static let reasons = noteReportReasons()
-    private static let texts = noteModerationTexts()
+    private static var reasons: [NoteReportReason] { reasonsByLanguage.value }
+    private static let reasonsByLanguage = PerLanguage { noteReportReasons() }
+    private static var texts: NoteModerationTexts { textsByLanguage.value }
+    private static let textsByLanguage = PerLanguage { noteModerationTexts() }
 
     @Environment(\.dismiss) private var dismiss
     @State private var reason = Self.reasons.first?.wire ?? "other"

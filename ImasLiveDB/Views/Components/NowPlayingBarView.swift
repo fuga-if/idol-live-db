@@ -16,6 +16,12 @@ final class NowPlayingModel {
 
     private init() {}
 
+    /// 表示言語が変わったときに、曲名と名義を引き直す。
+    func reload() async {
+        song = nil
+        await refresh()
+    }
+
     /// 再生状態が変わったときに呼ぶ。`MusicKitService.playbackKey` を鍵にする。
     func refresh() async {
         let service = MusicKitService.shared

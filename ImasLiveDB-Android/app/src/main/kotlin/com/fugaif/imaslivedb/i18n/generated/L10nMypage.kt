@@ -256,6 +256,20 @@ object L10nMypage {
     val inboxTitle: DisplayText get() = DisplayText.Res(R.string.mypage_inbox_title)
     /** {count}件 — 一覧の件数 — 引数: count (int) */
     fun itemCount(count: Int): DisplayText = DisplayText.Res(R.string.mypage_item_count, listOf(count))
+    /** {language}に戻す — 切り替えた直後の帯のボタン。切り替える前の言語で書く — 引数: language (string) */
+    fun languageBack(language: String): DisplayText = DisplayText.Res(R.string.mypage_language_back, listOf(language))
+    /** {language}にしました — 切り替えた直後の帯。language は画面の言語で書いた言語名 — 引数: language (string) */
+    fun languageChanged(language: String): DisplayText = DisplayText.Res(R.string.mypage_language_changed, listOf(language))
+    /** 端末の設定に合わせる — 表示言語の選択肢 */
+    val languageDevice: DisplayText get() = DisplayText.Res(R.string.mypage_language_device)
+    /** いまは{language} — 端末の設定に合わせたときの言語。language は画面の言語で書いた言語名 — 引数: language (string) */
+    fun languageDeviceNow(language: String): DisplayText = DisplayText.Res(R.string.mypage_language_device_now, listOf(language))
+    /** 端末の設定 — 設定の行の右に出す値 (端末の設定に合わせているとき) */
+    val languageDeviceShort: DisplayText get() = DisplayText.Res(R.string.mypage_language_device_short)
+    /** 許可を求める確認など、端末が出す文は、端末の言語のままです。 — 言語の選択肢の下の注記 */
+    val languageNote: DisplayText get() = DisplayText.Res(R.string.mypage_language_note)
+    /** 言語 — 設定の行と画面の見出し。行では右に英語で Language と添える */
+    val languageTitle: DisplayText get() = DisplayText.Res(R.string.mypage_language_title)
     /** 読み込み中... — マイページ */
     val loading: DisplayText get() = DisplayText.Res(R.string.mypage_loading)
     /** 下から順に積み上がります。段を減らすと、その段の曲は 1 つ下に移ります (記録は消えません)。どのラベルも 4 文字以内にしておくと一覧で切れません。 — 設定の習熟度の説明 */
