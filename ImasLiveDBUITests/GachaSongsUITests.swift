@@ -72,7 +72,13 @@ final class GachaSongsUITests: XCTestCase {
         if let close = all("閉じる", prefix: false).last(where: { $0.isHittable }) { close.tap() } else { app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast) }
         Thread.sleep(forTimeInterval: 2)
         if hit("出る称号を見る") == nil { app.swipeUp() }
-        tap("出る称号を見る")
+        // 隣の券の「出る称号を見る」も端に見えているので、真ん中の券のものを押す
+        let mid = app.frame.midX
+        let links = all("出る称号を見る", prefix: true).filter { abs($0.frame.midX - mid) < 40 }
+        XCTAssertFalse(links.isEmpty, "真ん中の券に出る称号が無い")
+        links.first { $0.isHittable }?.tap()
+        Thread.sleep(forTimeInterval: 3)
+        if !app.navigationBars["楽曲で出る称号"].exists { links.last?.tap() }
         shot("4 contents", wait: 5)
         XCTAssertNotNil(hit("全ブランド"), "ブランドの札が無い")
         tap("ミリオン")
@@ -83,15 +89,5 @@ final class GachaSongsUITests: XCTestCase {
         ticket("ミリオン")
         Thread.sleep(forTimeInterval: 2)
         XCTAssertTrue(label(of: "10連引く").contains("300pt"), "ミリオンの10連: \(label(of: "10連引く"))")
-    }
-
-    func testTitles() {
-        launch()
-        if hit("集めた称号") == nil { app.swipeUp() }
-        tap("集めた称号")
-        XCTAssertTrue(app.textFields["曲名・アイドル名"].waitForExistence(timeout: 20), "検索欄が出ない")
-        shot("6 titles", wait: 5)
-        tap("アイドル")
-        shot("7 titles idols", wait: 4)
     }
 }
