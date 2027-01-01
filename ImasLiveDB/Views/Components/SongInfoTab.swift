@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 楽曲詳細の「情報・歌唱」タブ。披露/回収の統計、楽曲情報、歌唱アイドル、関連楽曲。
+/// 楽曲詳細の「情報・歌唱」タブ。現地回収の登録と一覧、楽曲情報、歌唱アイドル、関連楽曲。
 ///
 /// 親の状態は触らない。画面遷移は `navigate`、タブ切り替えを伴う操作 (参加ライブ登録)
 /// だけ `onRequestAttendPicker` で親へ返す。
@@ -23,11 +23,14 @@ struct SongInfoTab: View {
 
     var body: some View {
         VStack(spacing: DS.sp5) {
-            performanceStats
+            collectedSection
             songInfoSection
             if !vm.originalArtists.isEmpty {
-                IdolGridSection(title: String(localized: L10n.Songs.editSingers), idols: vm.originalArtists, navigate: navigate)
-                    .id(Self.singersAnchor)
+                VStack(spacing: 0) {
+                    // 送り先の印。高さ 0 にして、貼り付いたタブの下に隠れない所へ寄せられるようにする。
+                    Color.clear.frame(height: 0).id(Self.singersAnchor)
+                    IdolGridSection(title: String(localized: L10n.Songs.editSingers), idols: vm.originalArtists, navigate: navigate)
+                }
             }
             if !vm.performerArtists.isEmpty {
                 IdolGridSection(title: String(localized: L10n.Songs.infoLiveSingers), idols: vm.performerArtists, navigate: navigate)
@@ -39,14 +42,11 @@ struct SongInfoTab: View {
         .padding(.horizontal, DS.sp5)
     }
 
-    // MARK: - 披露 / 現地回収
+    // MARK: - 現地回収
 
-    private var performanceStats: some View {
+    /// 参加ライブの登録と、回収したライブの一覧。数は頭に出ているのでここには置かない。
+    private var collectedSection: some View {
         VStack(spacing: DS.sp4) {
-            HStack(spacing: DS.sp3) {
-                ImasStatTile(systemImage: "mic.fill", value: "\(vm.history.count)", unit: String(localized: L10n.Songs.timesUnit), label: String(localized: L10n.Songs.historyTimes), seed: seed)
-                ImasStatTile(systemImage: "checkmark.seal.fill", value: "\(vm.collectedShows.count)", unit: String(localized: L10n.Songs.historyShowsUnit), label: String(localized: L10n.Songs.historyCollectedLive), seed: seed)
-            }
             ImasButton(title: String(localized: L10n.Songs.historyRegister), systemImage: "plus", role: .secondary, size: .medium,
                       fillsWidth: true) {
                 AppAnalytics.tap("song_detail.register_attendance")
@@ -84,6 +84,11 @@ struct SongInfoTab: View {
             ImasSectionHeader(title: String(localized: L10n.Songs.infoTitle), tight: true)
             ImasCardList {
                 infoRows
+            }
+            if let counts = vm.counts {
+                // みんながこのアプリで聴いた回数。お気に入りの数は頭の ★ の横に出す。
+                Text(String(localized: L10n.Songs.detailPlayCounts(preview: counts.preview.formatted(), full: counts.full.formatted())))
+                    .imasText(.meta)
             }
             noteEntry
         }

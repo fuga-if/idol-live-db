@@ -66,8 +66,8 @@ struct NowPlayingBarView: View {
     /// 枠が畳まれてタブバーの中に入ったとき (`.inline`) は、曲名と再生だけにする。
     @Environment(\.nowPlayingIsInline) private var isInline
     @State private var destination: DetailDestination?
-    @State private var showsLyricsPlayer = false
-    /// 鳴っている曲の歌詞 (歌詞タブが預けたとき)。あれば今の行を出し、タップで歌詞プレイヤーを開く。
+    @State private var showsPlayer = false
+    /// 鳴っている曲の歌詞 (歌詞タブが預けたとき)。あれば今の行を出す。
     private var lyricsEntry: LyricsSession.Entry? {
         LyricsSession.shared.entry(forSongId: model.bar?.songId)
     }
@@ -84,12 +84,17 @@ struct NowPlayingBarView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: model.bar?.songId)
         .sheet(item: $destination) { DetailSheetView(destination: $0) }
-        .fullScreenCover(isPresented: $showsLyricsPlayer) {
-            NowPlayingLyricsPlayerView { song in
-                // 編集は曲の詳細の歌詞タブから (記録の画面はそちらが持つ)。
-                showsLyricsPlayer = false
-                destination = .song(song)
-            }
+        .fullScreenCover(isPresented: $showsPlayer) {
+            PlayerView(
+                onEditTimings: { song in
+                    // 編集は曲の詳細の歌詞タブから (記録の画面はそちらが持つ)。
+                    showsPlayer = false
+                    destination = .songLyrics(song)
+                },
+                onOpenSong: { song in
+                    showsPlayer = false
+                    destination = .song(song)
+                })
         }
     }
 
@@ -125,11 +130,7 @@ struct NowPlayingBarView: View {
 
                 Spacer(minLength: 0)
 
-                if MusicKitService.shared.hasQueue && !isInline {
-                    ImasIconButton(systemImage: "backward.fill", label: String(localized: L10n.Songs.playerPrevious), size: .regular, style: .plain) {
-                        MusicKitService.shared.skipToPrevious()
-                    }
-                }
+                // 前の曲は再生画面に置く (曲名の幅を広く取る)。
                 ImasIconButton(
                     systemImage: bar.isPlaying ? "pause.fill" : "play.fill",
                     label: bar.isPlaying ? String(localized: L10n.Songs.playerPause) : String(localized: L10n.Songs.playerPlay),
@@ -153,15 +154,15 @@ struct NowPlayingBarView: View {
             .padding(.horizontal, placement == .accessory ? DS.sp3 : DS.sp4)
             .padding(.vertical, placement == .accessory ? DS.sp1 : DS.sp3)
         }
+        // 下の端に細い再生位置の線。畳んだ形では場所が無いので出さない。
+        .overlay(alignment: .bottom) {
+            if !isInline { NowPlayingPositionLine() }
+        }
         .background(placement == .inset ? AnyShapeStyle(.bar) : AnyShapeStyle(.clear))
         .contentShape(Rectangle())
         .onTapGesture {
-            if lyricsEntry != nil || MusicKitService.shared.hasQueue {
-                AppAnalytics.tap("now_playing.open_lyrics_player")
-                showsLyricsPlayer = true
-            } else {
-                destination = model.song.map(DetailDestination.song)
-            }
+            AppAnalytics.tap("now_playing.open_player")
+            showsPlayer = true
         }
         // 下に払うと曲を手放してバーごと消す。一時停止では消えないので、
         // 「もう聴かない」を伝える手段がこれしかない (Apple Music と同じ)。
@@ -170,7 +171,7 @@ struct NowPlayingBarView: View {
                 .onEnded { if $0.translation.height > 24 { MusicKitService.shared.stop() } }
         )
         .accessibilityElement(children: .combine)
-        .accessibilityHint(lyricsEntry != nil ? String(localized: L10n.Songs.playerBarLyricsA11y) : String(localized: L10n.Songs.playerBarDetailA11y))
+        .accessibilityHint(String(localized: L10n.Songs.playerBarOpenA11y))
         .accessibilityAction(named: String(localized: L10n.Common.actionClose)) { MusicKitService.shared.stop() }
     }
 
@@ -193,6 +194,18 @@ struct NowPlayingBarView: View {
             }
             .font(.imasCaption)
             .foregroundStyle(DS.ink3)
+        }
+    }
+}
+
+/// 再生中バーの下の端の、再生位置の線。位置はプレイヤーからその場で引く (観測対象ではないので周期で読む)。
+private struct NowPlayingPositionLine: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+            let player = MusicKitService.shared
+            let duration = player.playbackDurationMs ?? 0
+            let position = player.playbackPositionMs ?? 0
+            ImasPositionLine(fraction: duration > 0 ? Double(position) / Double(duration) : 0)
         }
     }
 }
@@ -223,7 +236,7 @@ private struct NowPlayingLyricLine<Fallback: View>: View {
                     if !line.allSingers.isEmpty {
                         ImasPartStripe(colors: entry.cast.colors(line.allSingers)).frame(height: 14)
                     }
-                    Text(split.main.isEmpty ? line.text : split.main)
+                    Text(ImasRubyText.plain(split.main.isEmpty ? line.text : split.main))
                         .imasText(.meta, color: DS.ink2)
                         .lineLimit(1)
                 }

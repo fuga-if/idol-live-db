@@ -309,6 +309,8 @@ struct SongSheetContent: View {
 
     private static let tabsAnchor = "song_detail_tabs"
     private static let scrollSpace = "song_detail_scroll"
+    /// 貼り付いたタブの下に隠れない位置 (高さ 0 の印を、画面の上から 1 割の所へ寄せる)。
+    private static let underTabs = UnitPoint(x: 0.5, y: 0.1)
     @State private var tabsScrolledPast = false
     /// 歌唱者行を押した回数。増えるたびに「歌唱アイドル」まで流す。
     @State private var singersScrollRequest = 0
@@ -318,29 +320,35 @@ struct SongSheetContent: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 0) {
+                // 頭は一緒に流れ、タブだけが上に貼り付く (アイドルの詳細と同じ組み方)。
+                LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                     hero
                     actionRow
-                        .padding(.horizontal, DS.sp5)
-                        .padding(.top, DS.sp4)
-                    statsBoard
-                        .padding(.horizontal, DS.sp5)
-                        .padding(.top, DS.sp4)
-                    segmentBar
-                        .padding(.horizontal, DS.sp5)
-                        .padding(.top, DS.sp4)
-                        .padding(.bottom, DS.sp1)
+                        .padding(.horizontal, DS.sp6)
+                        .padding(.top, DS.sp6)
+                    ImasFactLine(facts: factLine)
+                        .padding(.horizontal, DS.sp6)
+                        .padding(.top, DS.sp5)
+                        .padding(.bottom, DS.sp5)
+                    // タブの直前の印 (タブは上に貼り付くので、流れたかはこの印で見る)。
+                    Color.clear.frame(height: 0)
                         .id(Self.tabsAnchor)
                         .imasTracksScrolledPast(in: Self.scrollSpace, $tabsScrolledPast)
-
-                    switch tab.resolved {
-                    case .info: infoTab
-                    case .lyrics: lyricsTab
-                    case .history: historyTab
-                    case .community: communityTab
+                    Section {
+                        VStack(spacing: 0) {
+                            switch tab.resolved {
+                            case .info: infoTab
+                            case .lyrics: lyricsTab
+                            case .history: historyTab
+                            case .community: communityTab
+                            }
+                            Color.clear.frame(height: DS.sp9)
+                        }
+                    } header: {
+                        segmentBar
+                            .padding(.horizontal, DS.sp6)
+                            .background(DS.bg)
                     }
-
-                    Color.clear.frame(height: DS.sp9)
                 }
             }
             .coordinateSpace(name: Self.scrollSpace)
@@ -363,7 +371,7 @@ struct SongSheetContent: View {
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(120))
                     withAnimation(.easeInOut(duration: 0.35)) {
-                        proxy.scrollTo(SongInfoTab.singersAnchor, anchor: .top)
+                        proxy.scrollTo(SongInfoTab.singersAnchor, anchor: Self.underTabs)
                     }
                 }
             }
@@ -372,6 +380,20 @@ struct SongSheetContent: View {
         .navigationTitle(song.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // 頭が流れて見えなくなったら、ナビバーが小さい頭になる (ジャケ・曲名・再生)。
+            ToolbarItem(placement: .principal) {
+                ImasCompactTitle(title: song.title, seed: songSeed, imageURL: vm.artworkInfo?.artworkURL,
+                                 isShown: tabsScrolledPast)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if tabsScrolledPast, canPlay {
+                    ImasToolbarButton(systemImage: isPreviewing ? "pause.fill" : "play.fill",
+                                      label: isPreviewing ? String(localized: L10n.Songs.playerPause) : String(localized: L10n.Songs.playerPlay)) {
+                        AppAnalytics.tap("song_detail.play_compact")
+                        togglePlayback()
+                    }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if EditPermission.showEditAffordance {
@@ -469,7 +491,7 @@ struct SongSheetContent: View {
         }
     }
 
-    // MARK: - Hero (ジャケを左 + 題・歌唱者・配信日 / 試聴と印 / 数)
+    // MARK: - 頭 (ジャケを左 + 題・歌唱者・再生時間 / 再生と印 / 数)
 
     /// 「タイプを出すかどうか」の条件は `vm.infoRows` 側 1 箇所だけに持たせ、ここでは
     /// その行があれば値を拾うだけにする (同じ条件 (`songType` が空/unknown でない) を
@@ -491,10 +513,10 @@ struct SongSheetContent: View {
 
     @ViewBuilder
     private var hero: some View {
-        ImasHero(layout: .leading, eyebrow: heroEyebrow, title: song.title) {
+        ImasSongHead(eyebrow: heroEyebrow, title: song.title) {
             ArtworkImageView(
                 url: vm.artworkInfo?.artworkURL,
-                size: 116,
+                size: 112,
                 previewURL: vm.artworkInfo?.previewURL,
                 songTitle: song.title, songId: song.id,
                 seed: songSeed,
@@ -558,8 +580,13 @@ struct SongSheetContent: View {
         }
     }
 
-    /// 再生 (主ボタン 1 つ) + 印のボタン (お気に入り・KAMISABI 所持)。今ある操作だけ残す
-    /// (コール・メモの導線はこのヒーローには元から無いので足さない)。
+    /// 鳴らせるか。Spotify は曲名で探して鳴らすので、Apple Music の情報が無くても押せる。
+    private var canPlay: Bool {
+        vm.artworkInfo?.previewURL != nil || vm.artworkInfo?.musicKitId != nil
+            || MusicKitService.shared.fullPlaybackService == .spotify
+    }
+
+    /// 再生 (主ボタン 1 つ) + 記号のボタン (お気に入り・プレイリスト・KAMISABI 所持)。
     private var actionRow: some View {
         HStack(spacing: DS.Space.gap) {
             ImasButton(
@@ -567,23 +594,23 @@ struct SongSheetContent: View {
                 title: isPreviewing ? String(localized: L10n.Songs.playerStop) : String(localized: L10n.Songs.playerPlay),
                 systemImage: isPreviewing ? "stop.fill" : "play.fill",
                 role: .primary,
-                size: .large
+                size: .bar
             ) {
                 AppAnalytics.tap("song_detail.play")
                 Task { await playFull() }
             }
-            // Spotify は曲名で探して鳴らすので、Apple Music の情報が無くても押せる。
-            .disabled(vm.artworkInfo?.previewURL == nil && vm.artworkInfo?.musicKitId == nil
-                      && MusicKitService.shared.fullPlaybackService != .spotify)
+            .disabled(!canPlay)
 
-            ImasMarkButton(kind: .favorite, isOn: isFavorite, seed: songSeed,
+            ImasActionTile(systemImage: ImasMarkKind.favorite.systemImage(isOn: isFavorite),
+                           label: ImasMarkKind.favorite.accessibilityLabel(isOn: isFavorite),
+                           isOn: isFavorite, onColor: DS.favorite,
                            count: vm.favoriteCount(isFavorite: isFavorite)) {
                 AppAnalytics.tap("song_detail.toggle_favorite")
                 toggleFavorite()
             }
             .id(markVersion)
 
-            ImasIconButton(systemImage: "text.badge.plus", label: String(localized: L10n.Songs.playerAddToPlaylist), style: .plain) {
+            ImasActionTile(systemImage: "text.badge.plus", label: String(localized: L10n.Songs.playerAddToPlaylist)) {
                 AppAnalytics.tap("song_detail.add_to_playlist")
                 showsAddToPlaylist = true
             }
@@ -591,15 +618,12 @@ struct SongSheetContent: View {
             // KAMISABI (音楽カードゲーム) 収録曲のときだけ、カード所持のトグルを出す。
             // 未収録曲にトグルを出すと「持っていない」のか「そもそも対象外」なのか
             // 読み取れなくなるので、収録曲以外には出さない。
-            // `.owned` は円盤所有と記号を共有するため、見える名前と読み上げを
-            // 「カード所持」に明示する (ImasMarkButton の既定「所有」のままでは何を
-            // 記録するボタンか伝わらない)。
+            // `.owned` は円盤所有と記号を共有するため、読み上げを「カード所持」に明示する。
             if song.hasKamisabiCard {
-                ImasMarkTile(
+                ImasActionTile(
                     systemImage: isKamisabiOwned ? UserMarkKind.owned.activeIcon : UserMarkKind.owned.icon,
-                    label: String(localized: L10n.Songs.detailCard),
-                    isOn: isKamisabiOwned,
-                    accessibilityText: isKamisabiOwned ? String(localized: L10n.Songs.detailCardOwnedA11y) : String(localized: L10n.Songs.detailCardAddA11y)
+                    label: isKamisabiOwned ? String(localized: L10n.Songs.detailCardOwnedA11y) : String(localized: L10n.Songs.detailCardAddA11y),
+                    isOn: isKamisabiOwned
                 ) {
                     AppAnalytics.tap("song_detail.toggle_kamisabi_owned")
                     toggleKamisabiOwned()
@@ -609,29 +633,20 @@ struct SongSheetContent: View {
         }
     }
 
-    /// 披露・回収・最終披露 (今ある数をそのまま電光掲示板で)。
-    private var statsBoard: some View {
-        VStack(alignment: .leading, spacing: DS.Space.gap) {
-            ImasBoard(cells: boardCells)
-            if let counts = vm.counts {
-                // お気に入りの数は ★ ボタンの横に出す (押す所と数を同じ所に)。
-                Text(String(localized: L10n.Songs.detailPlayCounts(preview: counts.preview.formatted(), full: counts.full.formatted())))
-                    .imasText(.meta)
-            }
-        }
-    }
-
-    private var boardCells: [ImasBoard.Cell] {
-        var cells: [ImasBoard.Cell] = [
-            .init(value: "\(vm.history.count)", unit: String(localized: L10n.Songs.timesUnit), label: String(localized: L10n.Songs.historyPerformed)),
+    /// 披露・回収・最後に歌われた月。回収が 0 なら出さない。試聴とフルの回数は「情報・歌唱」に置く。
+    private var factLine: [ImasFactLine.Fact] {
+        var facts: [ImasFactLine.Fact] = [
+            .init(label: String(localized: L10n.Songs.historyPerformed),
+                  value: String(localized: L10n.Songs.historyCount(count: vm.history.count))),
         ]
         if !vm.collectedShows.isEmpty {
-            cells.append(.init(value: "\(vm.collectedShows.count)", unit: String(localized: L10n.Songs.historyShowsUnit), label: String(localized: L10n.Songs.historyCollected)))
+            facts.append(.init(label: String(localized: L10n.Songs.historyCollected),
+                               value: String(localized: L10n.Songs.historyCount(count: vm.collectedShows.count))))
         }
         if let last = vm.history.first?.date {
-            cells.append(.init(value: ShortYearMonth.format(last), label: String(localized: L10n.Songs.historyLast)))
+            facts.append(.init(label: String(localized: L10n.Songs.historyLastShort), value: ShortYearMonth.format(last)))
         }
-        return cells
+        return facts
     }
 
     private var isPreviewing: Bool {
@@ -652,6 +667,16 @@ struct SongSheetContent: View {
         // Spotify で鳴らすつもりで鳴らせなかったときは、理由 (ContentView が出す) だけにして試聴には落とさない。
         guard player.spotifyFailure == nil, let previewURL = vm.artworkInfo?.previewURL else { return }
         player.togglePreview(url: previewURL, songId: song.id)
+    }
+
+    /// ナビバーの小さい再生。鳴っていれば止めずに一時停止し、もう一度押すと続きから鳴らす。
+    private func togglePlayback() {
+        let player = MusicKitService.shared
+        guard player.nowPlayingSongId == song.id else {
+            Task { await playFull() }
+            return
+        }
+        if player.isPlaying { player.pause() } else { player.resume() }
     }
 
     private func toggleFavorite() {

@@ -23,6 +23,9 @@ final class LyricsSession {
     }
 
     private(set) var entry: Entry?
+    /// 歌詞が用意されていないと分かった曲。取れなかっただけ (圏外・未ログイン) の曲は入れない
+    /// (「まだありません」と言い切らないため)。
+    private(set) var absentSongId: String?
 
     private init() {}
 
@@ -56,9 +59,13 @@ final class LyricsSession {
         loadingSongId = songId
         defer { if loadingSongId == songId { loadingSongId = nil } }
         let container = AppContainer.shared
-        guard let song = try? await container.songReading.song(id: songId),
-              let lyrics = try? await LyricsAPI.shared.lyrics(songId: songId)
-        else { return }
+        guard let song = try? await container.songReading.song(id: songId) else { return }
+        let found: Lyrics?
+        do { found = try await LyricsAPI.shared.lyrics(songId: songId) } catch { return }
+        guard let lyrics = found else {
+            absentSongId = songId
+            return
+        }
         let artists = (try? await container.songReading.songArtists(songId: songId, role: "original")) ?? []
         let singerColors = (try? await container.songReading.songSingerColors(songId: songId)) ?? [:]
         // 曲詳細と同じ差し色: 原唱者が 1 人ならその人の色、他はブランドの色。

@@ -365,6 +365,7 @@ ImasLiveDB/DesignSystem/Components/Community/ImasTagHeaderCard.swift
 ImasLiveDB/DesignSystem/Components/Events/ImasDisclosureRow.swift
 ImasLiveDB/DesignSystem/Components/Events/ImasLikeButton.swift
 ImasLiveDB/DesignSystem/Components/Events/ImasLiveMemo.swift
+ImasLiveDB/DesignSystem/Components/Events/ImasQuietLive.swift
 ImasLiveDB/DesignSystem/Components/Events/ImasQuietShow.swift
 ImasLiveDB/DesignSystem/Components/Events/ImasQuietSingingMatrix.swift
 ImasLiveDB/DesignSystem/Components/Events/ImasQuietSong.swift
@@ -536,6 +537,7 @@ ImasLiveDB/Views/Events/LiveMemo/LiveMemoItemEditor.swift
 ImasLiveDB/Views/Events/LiveMemo/LiveMemoModel.swift
 ImasLiveDB/Views/Events/LiveMemo/LiveMemoReviewView.swift
 ImasLiveDB/Views/Events/LiveMemo/LiveMemoView.swift
+ImasLiveDB/Views/Events/LiveTodayRows.swift
 ImasLiveDB/Views/Events/MyPredictionsView.swift
 ImasLiveDB/Views/Events/PerformerPredictionView.swift
 ImasLiveDB/Views/Events/SetlistEditView.swift

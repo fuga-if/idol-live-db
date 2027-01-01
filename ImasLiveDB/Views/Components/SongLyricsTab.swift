@@ -73,8 +73,6 @@ struct SongLyricsTab: View {
     @State private var showsPlayer = false
     /// カラオケモードを開いている。
     @State private var showsKaraoke = false
-    /// 開いたプレイヤーが、いま鳴っている曲に付いていく方か (プレイリストの途中で開いたとき)。
-    @State private var playerFollowsQueue = false
     /// 行の区切りを編集している (くっつける / 切り離す)。
     @State private var isEditingStructure = false
     /// 非 nil = この行の文字を直すシートを開いている。
@@ -89,7 +87,9 @@ struct SongLyricsTab: View {
     @State private var recordUnavailable = false
     /// ダブルタップの手応え (付け外しのたびに増やす)。
     @State private var likeToken = 0
-    /// 付け外しの後にサーバが返した行の人数 (みんなの分)。歌詞を取り直すまでこちらを優先する。
+    /// 「記号の見かた」のシート。
+    @State private var showsLegend = false
+    /// 付け外しの後にサーバが返した行の人数 (みんなの分)。再生画面に渡す。歌詞を取り直すまでこちらを優先する。
     @State private var likeCounts: [String: Int] = [:]
 
     private var markService: UserMarkService { UserMarkService.shared }
@@ -111,17 +111,14 @@ struct SongLyricsTab: View {
             }
         }
         .padding(.top, DS.sp4)
-        .padding(.horizontal, DS.sp5)
+        .padding(.horizontal, DS.sp6)
         // ペンライトの「アイドルの色」を原唱者から引く。
         .environment(\.lyricPartCast, partCast)
         // フル再生中の曲なら、再生中バーから今の行・歌詞プレイヤーを出せるよう預ける (メモリだけ)。
         .task(id: SessionKey(playback: MusicKitService.shared.playbackKey, lyrics: vm.lyrics,
                              artists: vm.originalArtists.map(\.id))) {
             guard let lyrics = vm.lyrics else { return }
-            LyricsSession.shared.register(.init(
-                song: song, seed: seed, artistLine: vm.artistLine(for: song),
-                artworkURL: vm.artworkInfo?.artworkURL ?? song.artworkUrl.flatMap(URL.init(string:)),
-                lyrics: lyrics, cast: partCast))
+            LyricsSession.shared.register(sessionEntry(lyrics))
         }
         .sheet(item: $lineEditTarget) { line in
             LyricLineEditSheet(songId: song.id, line: line, onSaved: reload)
@@ -171,21 +168,15 @@ struct SongLyricsTab: View {
             }
         }
         .fullScreenCover(isPresented: $showsPlayer) {
-            if playerFollowsQueue {
-                // 曲を順に鳴らしている最中は、曲送りで替わった曲にも付いていく方を開く。
-                NowPlayingLyricsPlayerView { nowSong in
-                    showsPlayer = false
-                    if nowSong.id == song.id, let lyrics = vm.lyrics { Task { await beginRecording(lyrics) } }
-                }
-            } else if let lyrics = vm.lyrics {
-                LyricsPlayerView(song: song, seed: seed, artistLine: vm.artistLine(for: song),
-                                 artworkURL: vm.artworkInfo?.artworkURL ?? song.artworkUrl.flatMap(URL.init(string:)),
-                                 lyrics: lyrics, playback: playback, likeCounts: $likeCounts,
-                                 onEditTimings: {
-                                     showsPlayer = false
-                                     Task { await beginRecording(lyrics) }
-                                 },
-                                 cast: partCast)
+            if let lyrics = vm.lyrics {
+                // この曲を出して鳴らす。曲送りで替わったら、鳴っている曲に付いていく。
+                PlayerView(
+                    opening: .init(entry: sessionEntry(lyrics), playback: playback),
+                    likeCounts: $likeCounts,
+                    onEditTimings: { nowSong in
+                        showsPlayer = false
+                        if nowSong.id == song.id { Task { await beginRecording(lyrics) } }
+                    })
             }
         }
         .fullScreenCover(isPresented: $showsKaraoke) {
@@ -211,6 +202,13 @@ struct SongLyricsTab: View {
         .onChange(of: vm.lyrics) { _, lyrics in beginDebugEditingIfNeeded(lyrics) }
         .onAppear { beginDebugEditingIfNeeded(vm.lyrics) }
         #endif
+    }
+
+    /// 再生中の欄と再生画面に渡す、この曲の 1 枚。
+    private func sessionEntry(_ lyrics: Lyrics) -> LyricsSession.Entry {
+        .init(song: song, seed: seed, artistLine: vm.artistLine(for: song),
+              artworkURL: vm.artworkInfo?.artworkURL ?? song.artworkUrl.flatMap(URL.init(string:)),
+              lyrics: lyrics, cast: partCast)
     }
 
     #if DEBUG
@@ -253,7 +251,7 @@ struct SongLyricsTab: View {
                     ImasBadge(text: String(localized: L10n.Songs.lyricsTabDraft), kind: .attention, systemImage: "eye.slash")
                         .padding(.horizontal, DS.sp1)
                 }
-                editBar(lyrics)
+                if isEditingStructure || editor != nil { editBar } else { readingBar(lyrics) }
                 if isEditingStructure {
                     ImasNote(String(localized: L10n.Songs.structureHint),
                              systemImage: "scissors")
@@ -265,7 +263,7 @@ struct SongLyricsTab: View {
                     staleSection(editor)
                     card { editingBody(editor) }
                 } else {
-                    card { viewingBody(lyrics) }
+                    viewingBody(lyrics)
                 }
                 if let source = lyrics.source, !source.isEmpty {
                     ImasNote(String(localized: L10n.Songs.lyricsTabSource(source: source)))
@@ -324,25 +322,33 @@ struct SongLyricsTab: View {
 
     // MARK: - 閲覧
 
-    @ViewBuilder
+    /// 歌詞は枠に入れず、地にそのまま並べる (読む面を広く取る)。
     private func viewingBody(_ lyrics: Lyrics) -> some View {
-        legend(lyrics)
-        likeHeatBar(lyrics)
         let likes = markService.lyricLikes(songId: song.id)
-        if likes.isEmpty {
-            // 付け方は見ただけでは分からないので、1 つも付いていない曲でだけ添える。
-            ImasNote(String(localized: L10n.Songs.likeHint), systemImage: "hand.tap")
-                .padding(.bottom, DS.sp3)
-        }
         let firstFocus = lyrics.lines.first { focusLineIds.contains($0.id) }?.id
         let picked = shareSelection.wrappedValue
-        ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
-            if line.id == firstFocus { focusCaption }
-            viewingRow(line, index: index, isLiked: likes.contains(line.id))
-                .imasLyricSharePicked(picked?.contains(index) == true && line.kind != .blank, seed: seed)
-                .imasLyricLine(line.id == activeLineId ? .current : .normal, seed: seed)
-                .modifier(FocusedLineStyle(isFocused: focusLineIds.contains(line.id), seed: seed))
-                .id(line.id)
+        let cues = partCast.nameCues(lyrics.lines)
+        // 手拍子の記号がある曲だけ、行の頭に記号の幅を取る。
+        let showsClaps = !lyrics.usedClaps.isEmpty
+        return VStack(alignment: .leading, spacing: 0) {
+            if likes.isEmpty {
+                // 付け方は見ただけでは分からないので、1 つも付いていない曲でだけ添える。
+                ImasNote(String(localized: L10n.Songs.likeHint), systemImage: "hand.tap")
+                    .padding(.bottom, DS.sp3)
+            }
+            ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
+                if line.id == firstFocus { focusCaption }
+                viewingRow(line, index: index, isLiked: likes.contains(line.id),
+                           cue: index < cues.count ? cues[index] : .hidden, showsClaps: showsClaps)
+                    .imasLyricSharePicked(picked?.contains(index) == true && line.kind != .blank, seed: seed)
+                    .imasLyricPlayingRow(line.id == activeLineId)
+                    .modifier(FocusedLineStyle(isFocused: focusLineIds.contains(line.id), seed: seed))
+                    .id(line.id)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sheet(isPresented: $showsLegend) {
+            LyricLegendSheet(emphases: lyrics.usedEmphases, claps: lyrics.usedClaps, showsOverTiming: lyrics.usesOverTiming)
         }
     }
 
@@ -356,27 +362,27 @@ struct SongLyricsTab: View {
             .padding(.bottom, DS.sp1)
     }
 
-    /// 凡例は**その曲で実際に使われているものだけ**を出す (曲ごとに凡例が違う)。
-    /// 出すものが 1 つも無ければ余白ごと畳む。
-    @ViewBuilder
-    private func legend(_ lyrics: Lyrics) -> some View {
-        let emphases = lyrics.usedEmphases
-        let claps = lyrics.usedClaps
-        let showsOverTiming = lyrics.usesOverTiming
-        if !emphases.isEmpty || !claps.isEmpty || showsOverTiming {
-            CallGuideLegend(emphases: emphases, claps: claps, showsOverTiming: showsOverTiming)
-                .padding(.bottom, DS.sp4)
-        }
+    /// 説明する記号がその曲にあるか (凡例は**その曲で実際に使われているものだけ**を出す)。
+    private func hasLegend(_ lyrics: Lyrics) -> Bool {
+        !lyrics.usedEmphases.isEmpty || !lyrics.usedClaps.isEmpty || lyrics.usesOverTiming
     }
 
+    /// 読む歌詞の字の大きさと行間 (1 行 30)。
+    private static let lyricSize: CGFloat = 18
+    private static let lyricLineSpacing: CGFloat = 8
+
     @ViewBuilder
-    private func viewingRow(_ line: LyricLine, index: Int, isLiked: Bool) -> some View {
+    private func viewingRow(_ line: LyricLine, index: Int, isLiked: Bool, cue: LyricPartNameCue,
+                            showsClaps: Bool) -> some View {
         switch line.kind {
         case .lyric:
             HStack(alignment: .top, spacing: DS.sp2) {
-                CallGuideClapGlyph(clap: line.clap)
-                    .padding(.top, 4)
+                if showsClaps {
+                    CallGuideClapGlyph(clap: line.clap)
+                        .padding(.top, DS.sp2)
+                }
                 VStack(alignment: .leading, spacing: 0) {
+                    partNames(line, cue: cue)
                     // ⚠️ ここに `.textSelection(.enabled)` / `.imasCopyable` を足さないこと。
                     // 歌う人は字の下に担当色の線で引く (どこから歌う人が変わるかが字の上で分かる)。
                     let parts = partCast.marks(line, scheme: scheme)
@@ -384,28 +390,26 @@ struct SongLyricsTab: View {
                         // 振り仮名・色の線は Text では組めないので CoreText で描く。
                         ImasRubyLabel(attributed: CallGuideText.rubyAttributed(
                             line.text, highlights: highlights(for: line),
-                            font: Font.imasScaledUIFont(17), color: UIColor(DS.ink), parts: parts))
+                            font: Font.imasScaledUIFont(Self.lyricSize, weight: .medium), color: UIColor(DS.ink), parts: parts,
+                            size: Self.lyricSize, lineSpacing: Self.lyricLineSpacing))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
-                        Text(CallGuideText.attributed(line.text, highlights: highlights(for: line)))
-                            .font(.imasBody)
-                            .foregroundStyle(DS.ink)
-                            .lineSpacing(5)
+                        Text(CallGuideText.attributed(line.text, highlights: highlights(for: line), size: Self.lyricSize))
+                            .imasQuiet(Self.lyricSize, .medium, lineHeight: 30)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    ImasPartNames(groups: partCast.groups(line))
                     // 歌詞と同じ文字の同時コールは行に並べない (歌詞のその部分を濃く敷いて示す)。
                     let listed = line.calls.filter { !line.echoes($0) }
                     if !listed.isEmpty {
-                        CallGuideCallRows(calls: listed, anchorIndexes: anchorIndexes(for: line))
+                        CallGuideCallRows(calls: listed, anchorIndexes: anchorIndexes(for: line), isReading: true)
                     }
                 }
                 if isLiked {
                     ImasLyricLikeMark(seed: seed).padding(.top, DS.sp1)
                 }
             }
-            .padding(.vertical, 3)
+            .padding(.vertical, DS.sp2)
             // 行のどこをダブルタップしても付け外しできるように、余白も当たりにする。
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { toggleLike(line) }
@@ -418,9 +422,14 @@ struct SongLyricsTab: View {
             }
         case .marker:
             VStack(alignment: .leading, spacing: 0) {
-                marker(line.text)
+                Text(line.text)
+                    .imasQuiet(13, .semibold, lineHeight: 18, color: DS.ink3)
+                    .padding(.top, index == 0 ? DS.sp3 : DS.Space.section)
+                    .padding(.bottom, DS.sp1)
+                    .accessibilityLabel(String(localized: L10n.Songs.lyricsTabSectionA11y(name: line.text)))
+                    .accessibilityAddTraits(.isHeader)
                 if !line.calls.isEmpty {
-                    CallGuideCallRows(calls: line.calls, anchorIndexes: nil)
+                    CallGuideCallRows(calls: line.calls, anchorIndexes: nil, isReading: true)
                         .padding(.bottom, DS.sp3)
                 }
             }
@@ -429,7 +438,17 @@ struct SongLyricsTab: View {
         }
     }
 
-    /// 「イントロ」「サビ」等の構成マーカー。歌詞本文と混ざらないよう罫線で挟んだ細いラベルにする。
+    /// 歌う人の名前。替わったところと区切りの直後だけ、行の上に出す (出す行はコア)。
+    @ViewBuilder
+    private func partNames(_ line: LyricLine, cue: LyricPartNameCue) -> some View {
+        switch cue {
+        case .hidden: EmptyView()
+        case .names: ImasPartNames(groups: partCast.groups(line)).padding(.top, DS.sp4)
+        case .everyone: ImasPartNames(names: [String(localized: L10n.Songs.lyricsTabEveryone)]).padding(.top, DS.sp4)
+        }
+    }
+
+    /// 編集画面の「イントロ」「サビ」等の構成マーカー。歌詞本文と混ざらないよう罫線で挟んだ細いラベルにする。
     private func marker(_ text: String) -> some View {
         let t = ImasTheme.derive(seed: seed, scheme: scheme)
         return HStack(spacing: DS.sp3) {
@@ -468,62 +487,92 @@ struct SongLyricsTab: View {
         return AuthService.shared.isSignedIn
     }
 
-    @ViewBuilder
-    private func editBar(_ lyrics: Lyrics) -> some View {
-        if canEdit {
-            HStack(spacing: DS.sp3) {
-                Spacer(minLength: 0)
-                if isEditingStructure {
-                    ImasButton(title: String(localized: L10n.Songs.structureFinish), role: .plain, size: .small) {
-                        isEditingStructure = false
-                    }
-                } else if let editor {
-                    if ChatGPTPlanSession.shared.canUsePlan {
-                        ImasIconButton(systemImage: "text.viewfinder", label: String(localized: L10n.Songs.callFromImage), size: .small) {
-                            AppAnalytics.tap("call_sheet.open_from_editor")
-                            showsCallSheetImport = true
-                        }
-                    }
-                    ImasButton(title: String(localized: L10n.Songs.callFinish), role: .plain, size: .small) {
-                        self.editor = nil
-                        reanchorTarget = nil
-                        importResult = nil
-                    }
-                    saveButton(editor)
-                } else {
-                    ImasIconButton(systemImage: "pencil.and.scissors", label: String(localized: L10n.Songs.structureStart), size: .small) {
-                        AppAnalytics.tap("lyric_structure.begin_edit")
-                        isEditingStructure = true
-                    }
-                    ImasIconButton(systemImage: "music.note.list", label: String(localized: L10n.Songs.playerLyrics),
-                                   size: .small) {
-                        AppAnalytics.tap("lyrics_player.open")
-                        playerFollowsQueue = MusicKitService.shared.hasQueue
-                            && MusicKitService.shared.nowPlayingSongId == song.id
-                        showsPlayer = true
-                    }
-                    // カラオケモードは行の時刻がある曲だけ (時刻が無いと合わせる先が無い)。
-                    if lyricHasTiming(starts: lyrics.lines.map { $0.startMs.map(Int64.init) }) {
-                        ImasIconButton(systemImage: "music.mic", label: String(localized: L10n.Songs.karaokeTitle), size: .small) {
-                            AppAnalytics.tap("karaoke.open_from_tab")
-                            showsKaraoke = true
-                        }
-                    }
-                    // 歌詞の時刻・コールの時刻・パート分けは、どれもこの 1 つの入口から (段を切り替える)。
-                    ImasIconButton(systemImage: "metronome", label: String(localized: L10n.Songs.timingStart),
-                                   size: .small) {
-                        AppAnalytics.tap("lyric_timing.begin_record")
-                        Task { await beginRecording(lyrics) }
-                    }
-                    ImasButton(title: lyrics.hasCalls ? String(localized: L10n.Songs.callEdit) : String(localized: L10n.Songs.callStart),
-                              systemImage: "square.and.pencil", role: .secondary, size: .small) {
-                        AppAnalytics.tap("call_guide.begin_edit")
-                        editor = CallGuideEditorModel(lyrics: lyrics, songId: song.id)
-                    }
+    /// 読むときの上の 1 段。左に再生画面とカラオケ、右端に編集のメニュー。
+    private func readingBar(_ lyrics: Lyrics) -> some View {
+        HStack(spacing: DS.sp3) {
+            ImasFillButton(systemImage: "quote.bubble", title: String(localized: L10n.Songs.lyricsTabOpenPlayer)) {
+                AppAnalytics.tap("lyrics_player.open")
+                showsPlayer = true
+            }
+            // カラオケは行の時刻がある曲だけ (時刻が無いと合わせる先が無い)。
+            if lyricHasTiming(starts: starts(lyrics)) {
+                ImasFillButton(systemImage: "music.mic", title: String(localized: L10n.Songs.lyricsTabKaraoke)) {
+                    AppAnalytics.tap("karaoke.open_from_tab")
+                    showsKaraoke = true
                 }
             }
-            .padding(.horizontal, DS.sp1)
+            Spacer(minLength: 0)
+            if canEdit {
+                editMenu(lyrics)
+            } else if hasLegend(lyrics) {
+                ImasIconButton(systemImage: "questionmark.circle", label: String(localized: L10n.Songs.lyricsTabLegend),
+                               style: .plain) { openLegend() }
+            }
         }
+    }
+
+    private func editMenu(_ lyrics: Lyrics) -> some View {
+        Menu {
+            Button {
+                AppAnalytics.tap("lyric_structure.begin_edit")
+                isEditingStructure = true
+            } label: {
+                Label(String(localized: L10n.Songs.structureStart), systemImage: "scissors")
+            }
+            Button {
+                AppAnalytics.tap("call_guide.begin_edit")
+                editor = CallGuideEditorModel(lyrics: lyrics, songId: song.id)
+            } label: {
+                Label(lyrics.hasCalls ? String(localized: L10n.Songs.callEdit) : String(localized: L10n.Songs.callStart),
+                      systemImage: "square.and.pencil")
+            }
+            // 歌詞の時刻・コールの時刻・パート分けは、どれもこの 1 つの入口から (段を切り替える)。
+            Button {
+                AppAnalytics.tap("lyric_timing.begin_record")
+                Task { await beginRecording(lyrics) }
+            } label: {
+                Label(String(localized: L10n.Songs.timingEditMenu), systemImage: "metronome")
+            }
+            if hasLegend(lyrics) {
+                Divider()
+                Button { openLegend() } label: {
+                    Label(String(localized: L10n.Songs.lyricsTabLegend), systemImage: "questionmark.circle")
+                }
+            }
+        } label: {
+            ImasMenuGlyph(systemImage: "pencil", label: String(localized: L10n.Songs.lyricsTabEditMenuA11y))
+        }
+    }
+
+    private func openLegend() {
+        AppAnalytics.tap("song_lyrics.legend")
+        showsLegend = true
+    }
+
+    /// 編集中の上の段。右に終了と保存。
+    private var editBar: some View {
+        HStack(spacing: DS.sp3) {
+            Spacer(minLength: 0)
+            if isEditingStructure {
+                ImasButton(title: String(localized: L10n.Songs.structureFinish), role: .plain, size: .small) {
+                    isEditingStructure = false
+                }
+            } else if let editor {
+                if ChatGPTPlanSession.shared.canUsePlan {
+                    ImasIconButton(systemImage: "text.viewfinder", label: String(localized: L10n.Songs.callFromImage), size: .small) {
+                        AppAnalytics.tap("call_sheet.open_from_editor")
+                        showsCallSheetImport = true
+                    }
+                }
+                ImasButton(title: String(localized: L10n.Songs.callFinish), role: .plain, size: .small) {
+                    self.editor = nil
+                    reanchorTarget = nil
+                    importResult = nil
+                }
+                saveButton(editor)
+            }
+        }
+        .padding(.horizontal, DS.sp1)
     }
 
     private func saveButton(_ editor: CallGuideEditorModel) -> some View {
@@ -1016,47 +1065,6 @@ struct SongLyricsTab: View {
         }
     }
 
-    // MARK: - ここ好きの山
-
-    /// みんなの「ここ好き」を曲の時間軸の山にしたシークバー。タップした位置から鳴らす。
-    ///
-    /// 山を立てるには行の時刻が要る (記録の無い曲では出さない)。山がまだ無くても、
-    /// フル再生中ならシークバーとして出す。
-    @ViewBuilder
-    private func likeHeatBar(_ lyrics: Lyrics) -> some View {
-        let starts = starts(lyrics)
-        if recorder == nil, editor == nil, lyricHasTiming(starts: starts) {
-            let counts = lyrics.lines.map { UInt32(max(0, likeCounts[$0.id] ?? $0.likeCount)) }
-            let lastStart = starts.compactMap { $0 }.max() ?? 0
-            let duration = playback.durationMs()
-                ?? song.durationSec.map { $0 * 1000 }
-                ?? Int(lastStart) + 8000
-            let heat = lyricLikeHeat(starts: starts, counts: counts,
-                                     durationMs: Int64(duration), buckets: 60)
-            if playback.isFullLoaded || !heat.levels.isEmpty {
-                VStack(alignment: .leading, spacing: DS.sp1) {
-                    if !heat.levels.isEmpty {
-                        Text(String(localized: L10n.Songs.likeEveryone)).imasText(.meta)
-                    }
-                    // 進みの線だけを周期で描き直す。
-                    TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-                        ImasLikeHeatSeekBar(
-                            levels: heat.levels,
-                            progress: playback.isFullLoaded
-                                ? playback.positionMs().map { Double($0) / Double(duration) } : nil,
-                            peak: heat.peakMs.map { Double($0) / Double(duration) },
-                            seed: seed
-                        ) { fraction in
-                            AppAnalytics.tap("lyric_like.heat_seek")
-                            Task { await playback.playFrom(Int(fraction * Double(duration))) }
-                        }
-                    }
-                }
-                .padding(.bottom, DS.sp4)
-            }
-        }
-    }
-
     // MARK: - アンカーの見せ方
 
     /// 行内のアンカーごとの色。同じ範囲に複数のコールが載っているときは、
@@ -1150,5 +1158,29 @@ private struct FocusedLineStyle: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// 歌詞に出てくる記号の見かた (コールの色・手拍子・被せ)。その曲で使われているものだけ。
+private struct LyricLegendSheet: View {
+    let emphases: [CallEmphasis]
+    let claps: [LyricClap]
+    let showsOverTiming: Bool
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                CallGuideLegend(emphases: emphases, claps: claps, showsOverTiming: showsOverTiming)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(DS.sp6)
+            }
+            .background(DS.bg)
+            .navigationTitle(String(localized: L10n.Songs.lyricsTabLegend))
+            .navigationBarTitleDisplayMode(.inline)
+            .imasSheetToolbar(.read(onClose: { dismiss() }))
+        }
+        .presentationDetents([.medium])
     }
 }

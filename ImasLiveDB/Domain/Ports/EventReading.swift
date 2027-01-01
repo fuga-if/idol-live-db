@@ -44,9 +44,11 @@ protocol EventReading: Sendable {
     /// チケット受付の一覧 (段階・並び・表示文字列は共有コアが決め切って返す)。
     func ticketSales(eventId: String) async throws -> [TicketSale]
     /// 全ライブ横断の「いま受付中」の受付 (締切の近い順・残り日数の文字列は共有コア)。
-    func openTicketSales() async throws -> [OpenTicketSale]
+    func openTicketSales(nowEpochSeconds: Int64) async throws -> [OpenTicketSale]
     /// 全ライブ横断の「いま見られるアーカイブ」(終わりの近い順・残り日数の文字列は共有コア)。
-    func openArchives() async throws -> [OpenArchive]
+    func openArchives(nowEpochSeconds: Int64) async throws -> [OpenArchive]
+    /// ライブの一覧を 本日開催・今後の予定・開催済み に分けたもの (レグの分け方・境目・状態の文は共有コア)。
+    func liveLists(_ query: LiveListQuery, nowEpochSeconds: Int64) async throws -> LiveLists
     /// チケットの画面 (受付中・これから受付・結果待ち・見られるアーカイブ) の一式。
     /// 受付の期間はカレンダーに帯で引かず、ここにまとめる。
     func ticketBoard() async throws -> TicketBoard

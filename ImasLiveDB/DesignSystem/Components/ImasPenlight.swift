@@ -115,6 +115,7 @@ struct ImasPlayerPenlightLine: View {
     /// 読み上げる文 (「ペンライト: 青・サビ頭で一斉に」)。
     let description: String
     let isActive: Bool
+    var look: ImasPlayerLook = .karaoke
 
     var body: some View {
         HStack(alignment: .center, spacing: DS.sp2) {
@@ -125,7 +126,7 @@ struct ImasPlayerPenlightLine: View {
             ImasPenlightCueLabel(fill: fill, note: note, size: .player, isActive: isActive)
             Spacer(minLength: 0)
         }
-        .padding(.leading, DS.sp3)
+        .padding(.leading, look == .player ? 0 : DS.sp3)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isActive)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(description)
