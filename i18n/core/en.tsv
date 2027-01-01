@@ -65,6 +65,7 @@ Good を取り消す	Remove Good
 Google の写真を外して、頭文字の表示にしますか？	Remove your Google photo and show your initial instead?	
 ID トークンが返りませんでした	No ID token was returned	
 JWT として読めません	Couldn't read this as a JWT	
+K-POP風	K-pop style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 KAMISABI 収録	In KAMISABI	
 P とすれちがいました。名刺入れに入れました	You passed a Producer. Their card is in your card holder	
 P 活動報告 · {year}	Producer activity report · {year}	
@@ -97,6 +98,7 @@ Spotify に繋がりませんでした。通信できる所でもう一度試し
 Spotify のログインが切れました。設定の「Spotify」からもう一度ログインしてください。	You've been signed out of Spotify. Sign in again from “Spotify” in Settings.	
 Spotify の決まりで、アプリを作った人が Spotify Premium に入っている必要があります。曲を鳴らすには、聴く人も Premium に入っている必要があります。	Spotify requires the person who made the app to have Spotify Premium. To play songs, the listener also needs Premium.	
 Spotify アプリに繋がりませんでした。Spotify アプリでログインしているか、設定の「Spotify」の手順 4 の値が合っているかを確かめてください。	Couldn't connect to the Spotify app. Check that you're signed in to the Spotify app and that the value in step 4 under “Spotify” in Settings is correct.	
+UKガラージ	UK garage	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 UO代	UOs	
 URL を入れてください。	Enter a URL.	
 URなら、好きなSSRを1つ選べる	For a UR, choose any 1 SSR	称号ガチャ
@@ -322,10 +324,14 @@ iTunes Store で買う	Buy on iTunes Store
 いまは画像を上げられません。時間をおいて試してください。	You can't upload images right now. Try again later.	
 うまくいきませんでした。もう一度試してください。	Something went wrong. Try again.	
 うまく探せませんでした。もう一度試してください	The search didn't work. Try again	
+おしゃれ	Stylish	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 おでこ	Forehead showing	
+おとぎ話	Fairy tale	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 おまかせ (お気に入りのライブ)　{titles}	Auto (favorite concerts): {titles}	
 おまかせ (お気に入りの新しい順)　{titles}	Auto (newest favorites first): {titles}	
+お正月	New Year	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 お気に入り	Favorites	
+お祭り	Festival	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 お題に Good / Bad	Rate a poll Good or Bad	
 お題にコメント	Comment on a poll	
 お題に投票	Vote on a poll	
@@ -333,6 +339,8 @@ iTunes Store で買う	Buy on iTunes Store
 お題を作る	Create a poll	
 かけている	Wears glasses	
 かしこまった名刺	Formal card	
+かっこいい	Cool	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+かわいい	Cute	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 この ChatGPT アカウントまたは地域では使えません	This ChatGPT account or region isn't supported	
 この ID は使えません	You can't use this ID	
 この URL は差し込めません。	This URL can't be embedded.	
@@ -385,6 +393,7 @@ iTunes Store で買う	Buy on iTunes Store
 この言葉	this word	
 この言葉はページにできません。	This word can't have a page.	
 この記事は AI が書いた最初の版のままです。間違いや足りないところがあれば、編集して直してください。	This article is still the first version, written by AI. If anything is wrong or missing, edit it.	
+しっとり	Mellow	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 すでにある {name} さんの名刺と同じ人として受け取ろうとしています	You're about to receive this as the same person as {name}, whose card you already have	
 すべて	All	
 すべて（{n}枚）	All ({n})	
@@ -459,6 +468,7 @@ iTunes Store で買う	Buy on iTunes Store
 アカウントの識別子がありません	There's no account identifier	
 アカウントを作ってから24時間たつと書けます	You can comment 24 hours after you create your account	
 アカウントを確認できませんでした。もう一度ログインしてください	Couldn't verify your account. Sign in again	
+アシッドジャズ	Acid jazz	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 アニメ	Anime	
 アニメの曲	Anime	曲の検索の札 (曲の項目)
 アプリ	App	
@@ -475,10 +485,14 @@ iTunes Store で買う	Buy on iTunes Store
 イベント曲	Event song	曲の検索の札 (曲の項目)
 イメージソング	Image song	曲の検索の札 (曲の項目)
 インテリ	Intelli	
+ウェディング	Wedding	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ウルトラオレンジ	Ultra Orange	
 ウルトラブルー	Ultra Blue	
 ウルトラホワイト	Ultra White	
 エイプリルフール	April Fools' Day	曲の検索の札 (曲の項目)
+エスニック	World music	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+エモーショナル	Emotional	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+エレクトロ	Electro	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 エンジェル	Angel	
 オリジナル	Original	
 オリメン	Original members	
@@ -500,6 +514,8 @@ iTunes Store で買う	Buy on iTunes Store
 キャンセル	Cancel	
 キュート	Cute	
 クイズ・ゲーム	Quizzes and games	
+クラブミュージック	Club music	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+クリスマス	Christmas	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 クール	Cool	
 グッズ	Merch	
 グッズ代	Merch	
@@ -522,20 +538,30 @@ iTunes Store で買う	Buy on iTunes Store
 サインインするとコメントを書けます	Sign in to comment	
 サブスク	Streaming	
 サブスクの配信	Streaming availability	
+サンバ	Samba	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 サービス	Service	
+シティポップ	City pop	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 シャニ	SC	
 シャニマス	Shiny Colors	
 ショート	Short	
 シリーズ	Series	
 シリーズなし	No series	
+シンセポップ	Synth-pop	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+シンフォニック	Symphonic	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 シンプル表示	Simple view	
 シーン	Scene	
+ジャズ	Jazz	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ジャンル	Genre	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+スウィング	Swing	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 スウィーティ	Sweety	
+スカ	Ska	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 スキーマ設定が必要です: CloudKit Dashboard で {record_type} の modifiedAt を QUERYABLE + SORTABLE に設定してください	Schema setup needed: in CloudKit Dashboard, set modifiedAt on {record_type} to QUERYABLE + SORTABLE	
 スケジュール	Schedule	
 ストーリーズ	Stories	
 スパム・宣伝	Spam or promotion	
+スポーツ	Sports	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 スリーサイズ	Measurements	
+セクシー	Sexy	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 セットリスト	Setlist	
 セトリ	Setlist	
 セトリが入りました	Setlist added	
@@ -558,7 +584,11 @@ iTunes Store で買う	Buy on iTunes Store
 タイプのある曲	Has a type	曲の検索の札 (曲の項目)
 タグ	Tag	
 タグの動き	Tag activity	
+タンゴ	Tango	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ダブステップ	Dubstep	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ダブルアンコール	Double encore	
+ダンス	Dance	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ダーク	Dark	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 チェキ	Instant photo	
 チケット	Ticket	
 チケット · {when}	Tickets · {when}	
@@ -567,33 +597,49 @@ iTunes Store で買う	Buy on iTunes Store
 チケット価格	Ticket prices	
 チケット受付	Ticket applications	
 チケット申込は明日まで！	Ticket applications close tomorrow	
+チップチューン	Chiptune	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 チャット	Chat	
 チャーミング	Charming	
+チル	Chill	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+テクノ	Techno	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 テーマソング	Theme song	曲の検索の札 (曲の項目)
+ディスコ	Disco	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 デザイン「{name}」	design “{name}”	
 デビュー日	Debut date	
 デレ	CG	
 データ	Data	
+トランス	Trance	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 トリプルアンコール	Triple encore	
 トレカ	Trading card	
+ドラムンベース	Drum and bass	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ニュース	News	
 ネタバレ・未発表の情報	Spoilers or unannounced info	
+ハウス	House	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ハロウィン	Halloween	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+バラード	Ballad	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+バレンタイン	Valentine's Day	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 バースデー	Birthday	
 パッション	Passion	
 パフォーマンス	Performance	
+パンク	Punk	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 パート分け	Parts	
 パープル	Purple	
 ピンク	Pink	
 ピンク系	Pinks	
+ファンク	Funk	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 フィジカル	Physical	
 フェアリー	Fairy	
 フェス	Festival	
 フォロー中のブログ	Blogs you follow	
+フォークロア	Folklore	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+フューチャーベース	Future bass	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 フリー	Freeform	
+フレンチポップ	French pop	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ブランド	Brands	
 ブランドごとのはじめて	First show for each brand	
 ブランド別 1位	No. 1 by brand	
 ブランド別まとめ	Summary by brand	
+ブルース	Blues	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ブレイカー	Breaker	
 ブログの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。	Others can see this in places such as the author field of your blog. Use an image that follows the rights holders' guidelines and the terms of use.	
 ブログはまだありません	No blog posts yet	
@@ -613,22 +659,28 @@ iTunes Store で買う	Buy on iTunes Store
 プロフィール画像を変えられませんでした。もう一度試してください。	Couldn't change your profile image. Try again.	
 プロフィール画像を変えるにはサインインが要ります。	Sign in to change your profile image.	
 プロフィール画像を外しますか？	Remove your profile image?	
+プロレス	Pro wrestling	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ヘアバンド	Headband	
 ヘアピン	Hairpin	
 ペア	Pairs	
 ペンライト: {n}色 {names}	Penlight colors ({n}): {names}	
 ページの URL を貼ると、リンクの札になります。X と Imgur の画像の URL は画像で出ます。自分の写真は「画像」から上げてください。	Paste a page URL to turn it into a link card. X and Imgur image URLs appear as images. Upload your own photos from “Images”.	
+ホラー	Horror	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ホロの箔	Holographic foil	
+ホワイトデー	White Day	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ボブ〜ミディアム	Bob to medium	
 ポップ	Pop	
 マイタグを {n} 件 追加しました。	Added {n} personal {n:tag|tags}.	
 マイマーク	My marks	
+マーチ	March	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ミスティカル	Mystical	
 ミュージカル	Musical	曲の検索の札 (曲の項目)
+ミュージカル風	Musical style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ミュージック	Music	
 ミリ	ML	
 ムード	Mood	
 メイン	Main	
+メタル	Metal	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 メモあり	Has note	
 メモの続きを書く	Continue notes	
 メモを「{text}」にする (前のメモは置き換わります)	Set note to “{text}” (replaces the previous note)	
@@ -642,12 +694,15 @@ iTunes Store で買う	Buy on iTunes Store
 ユニットの定番	Unit staple	
 ユニットメンバー	Unit members	
 ユニット曲	Unit	
+ユーロビート	Eurobeat	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ライブ	Concerts	
 ライブの前	Before concerts	
 ライブの書き下ろし	Written for a concert	曲の検索の札 (曲の項目)
 ライブビューイング	Live viewing	
 ラジオ	Radio	
 ラジオの曲	Radio	曲の検索の札 (曲の項目)
+ラップ	Rap	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ラテン	Latin	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ランキング	Rankings	
 リセール	Resale	
 リボン	Ribbon	
@@ -668,13 +723,18 @@ iTunes Store で買う	Buy on iTunes Store
 リンク先の言葉が長すぎるか、使えない文字が入っています。	The linked term is too long or has characters you can't use.	
 レア	Rare	
 レア度が1つ上がる	Goes up one rarity	称号ガチャ
+レゲエ	Reggae	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+レゲトン	Reggaeton	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 レッド	Red	
+ロカビリー	Rockabilly	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ログインが要ります。	You need to sign in.	
 ログインし直してください	Sign in again	
 ログインすると、投票したお題にコメントを書けます	Sign in to comment on polls you voted on	
 ログインの確認に失敗しました: {reason}	Couldn't verify your sign-in: {reason}	
+ロック	Rock	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ロング	Long	
 ローマ字	Romaji	
+ワルツ	Waltz	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ヴィ	vα-liv	
 ・	, 	
 ・{n}{unit}は付け済み	 · {unit} already tagged: {n}	
@@ -799,6 +859,7 @@ iTunes Store で買う	Buy on iTunes Store
 円盤	Blu-ray/DVD	
 写真	photo	
 写真 (X のアイコン)	photo (X icon)	
+冬	Winter	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 出典URL	Source URL	
 出演	Performers	
 出演 {n}公演	Performed in {n} {n:show|shows}	
@@ -818,6 +879,7 @@ iTunes Store で買う	Buy on iTunes Store
 別のログインのものです	This is from a different sign-in	
 別のログインの結果が返ってきました。もう一度試してください	The result was from a different sign-in. Try again	
 別の名刺として残す	Keep as separate card	
+別れ	Farewell	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 刷る色 ({label})	ink color ({label})	
 前の ID のページは {days} 日のあいだ新しい ID のページへつながり、そのあいだは誰も使えません。変えたあと {days} 日は、次の変更ができません。	Your old ID's page redirects to your new ID's page for {days} days, and no one can use the old ID during that time. You can't change your ID again for {days} days after a change.	
 前の曲	Previous song	
@@ -885,6 +947,7 @@ iTunes Store で買う	Buy on iTunes Store
 告知	Announcement	
 周年	years	
 周年曲	Anniversary songs	曲の検索の札 (曲の項目)
+和風	Japanese style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 回	Times	
 回収	Heard live	
 回収数順	Most heard live	
@@ -893,23 +956,28 @@ iTunes Store で買う	Buy on iTunes Store
 回収率順	% heard live	
 墨	black	
 墨一色	Black only	
+壮大	Epic	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 声優未発表	Voice actor not announced	
 変えたところは 100 字までです。	The change summary can be up to 100 characters.	
 変えると、次に変えられるのは {days} 日後です	After you change it, you can change it again in {days} days	
 変更	Change	
+夏	Summer	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 夏・夜・雨の日・ドライブ・疲れたとき	Summer, night, rainy days, driving, when you're tired	
 外見	Looks	
 外部イベント	External event	
 多い順	Most first	
 夜公演	Evening show	
 大喜利	Funny answers	
+失恋	Heartbreak	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 女性	Female	
 女性P	Female Producers	
 好きなユニット	Favorite units	
 好きな曲	Favorite songs	
 好きな曲、聴きどころ、思い出	Favorite songs, what to listen for, memories	
 嫌がらせ・誹謗中傷	Harassment or defamation	
+季節・題材	Season or theme	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 学マス	Gakumas	
+宇宙	Space	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 定番	Staple	
 宛先が違います	The recipient is wrong	
 宣伝・スパム	Promotion or spam	
@@ -944,6 +1012,7 @@ iTunes Store で買う	Buy on iTunes Store
 当落発表日です！	Lottery results day	
 当選	Won	
 復習 DJ	Recap DJ	
+応援	Cheering on	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 応答が途中で終わりました。文を短くして試してください	The response was cut off. Try a shorter message	
 思い出の公演	Memorable shows	
 思い出・きっかけ	Memories and how it started	
@@ -951,6 +1020,7 @@ iTunes Store で買う	Buy on iTunes Store
 性別	Gender	
 性格	Personality	
 性格・〇〇っぽい・姉にしたい・一緒に行きたい	Personality, seems like…, want as a big sister, want to go with	
+恋愛	Love	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 悪口・個人への攻撃	Insults or personal attacks	
 情報なし	No info	
 戻す	Restore	
@@ -1003,14 +1073,18 @@ iTunes Store で買う	Buy on iTunes Store
 新しく入った曲	Newly added songs	
 新曲を {n} 曲登録しました	Added {n} new {n:song|songs}	
 新着	New	
+旅	Travel	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 日付不明	Unknown date	
 日程未定	Dates not set	
+明るい	Bright	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 明るい所で、影や光の反射が入らないようにすると読み取りがよくなります。縦書きの歌詞カードは読み取りが苦手です。	Scanning works better in a bright place without shadows or glare. Lyrics cards with vertical text are harder to read.	
 明日	Tomorrow	
 明日 {time} 締切	Ends tomorrow {time}	
 明日まで	Ends tomorrow	
 明日締切	Ends tomorrow	
 明朝	Serif	
+星空	Starry sky	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+春	Spring	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 昨日	Yesterday	
 普通表示	Standard view	
 曲	Songs	
@@ -1045,6 +1119,7 @@ iTunes Store で買う	Buy on iTunes Store
 本日締切	Ends today	
 本編	Main set	
 枚	Cards	
+桜	Cherry blossoms	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 楽曲	Songs	
 楽曲アーティスト	Song artists	
 権利侵害 (画像・文章の無断転載など)	Rights violations (such as unauthorized use of images or text)	
@@ -1080,6 +1155,7 @@ iTunes Store で買う	Buy on iTunes Store
 歌詞サイトや、ほかのアプリ・サービスから写した歌詞	Lyrics copied from lyrics sites or other apps and services	
 歌詞タイミング	Lyrics timing	
 歌詞・イントロ・タイトル・楽器	Lyrics, intro, title, instruments	
+歌謡曲	Kayokyoku	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 残り {days}日	{days} {days:day|days} left	
 残り {days}日{hours}時間	{days}d {hours}h left	
 残り {hours}時間	{hours}h left	
@@ -1091,18 +1167,25 @@ iTunes Store で買う	Buy on iTunes Store
 水色	Light blue	
 水色系	Light blues	
 決まりなしで書く	Write without any rules	
+沖縄音楽	Okinawan music	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+泣ける	Tearjerker	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 泣ける・恋の歌・幻想的	Tearjerkers, love songs, dreamy songs	
+海	Sea	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 消したあとも、また書けます。	You can write again after deleting it.	
 消す	Delete	
 消せませんでした	Couldn't delete	
 混み合っています。少し待ってから試してください	It's busy right now. Wait a moment and try again	
+渋谷系	Shibuya-kei	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+演歌	Enka	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 漫画	Manga	曲の検索の札 (曲の項目)
 灰	Gray	
 無観客	No audience	
+爽やか	Refreshing	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 片目隠れ	One eye covered	
 特典CD	Bonus CD	曲の検索の札 (曲の項目)
 特別	Special	
 特技	Talents	
+特撮ソング風	Tokusatsu style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 現地	In person	
 現地の公演で歌ったアイドル	Idols who sang at your in-person shows	
 現地の公演で歌われた分だけ	Only songs sung at shows you attended in person	
@@ -1134,6 +1217,7 @@ iTunes Store で買う	Buy on iTunes Store
 画像を読めませんでした。別の画像で試してください。	Couldn't read the image. Try a different one.	
 画像を選ぶ	Pick image	
 番組・配信	Program or stream	
+疾走感	Fast-paced	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 発売日なし	No release date	
 発行元が違います	The issuer is wrong	
 白	White	
@@ -1145,6 +1229,7 @@ iTunes Store で買う	Buy on iTunes Store
 確かめています	Checking	
 確認へ	Review	
 確認中（自分にだけ見えています）	Under review (only you can see this)	
+秋	Autumn	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 種類を選んでください。	Pick a type.	
 空の小見出しがあります。	There's an empty subheading.	
 空の見出しがあります。	There's an empty heading.	
@@ -1200,6 +1285,7 @@ iTunes Store で買う	Buy on iTunes Store
 舞台	Stage play	曲の検索の札 (曲の項目)
 舞台・漫画の曲	Stage & manga	曲の検索の札 (曲の項目)
 色ごとに直す	Edit by color	
+花火	Fireworks	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 英小文字・数字・_ で {min}〜{max} 字	Use {min}–{max} lowercase letters, numbers, or _	
 英小文字・数字・_ の 3〜20 字にしてください	Use 3–20 lowercase letters, numbers, or _	
 茶	Brown	
@@ -1268,6 +1354,7 @@ iTunes Store で買う	Buy on iTunes Store
 通知をオフにする	Turn off notifications	
 通知をオンにする	Turn on notifications	
 連絡先	Contact	
+遊園地	Amusement park	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 遠征した{region}	{region} visited	
 選んだ{target}にはもう付けてあります	{target}: your selection is already tagged	
 都府県	Prefectures	
@@ -1279,6 +1366,7 @@ iTunes Store で買う	Buy on iTunes Store
 配信・LVで見る	Watching a stream or live viewing	
 配信中	Streaming	
 重い順	Heaviest first	
+野球	Baseball	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 金	Gold	
 金の箔	Gold foil	
 銀の箔	Silver foil	
@@ -1288,13 +1376,17 @@ iTunes Store で買う	Buy on iTunes Store
 隠されています（運営が確認します）	Hidden (our team will review it)	
 隠れた名曲・ハマったきっかけ・新規におすすめ	Hidden gems, how you got hooked, good for newcomers	
 雰囲気	Atmosphere	
+電波ソング	Denpa song	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 青	Blue	
+青春	Youth	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 青系	Blues	
 非表示	Hide	
 非表示にしたコメント	Comment you hid	
+音頭	Ondo	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 題は 80 字までです。	The title can be up to 80 characters.	
 題を入れてください。	Enter a title.	
 顔・髪型・服・似合う景色や季節	Face, hairstyle, clothes, scenery or seasons that suit them	
+食べ物	Food	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 飲食代	Food and drinks	
 高い順	Tallest first	
 髪型	Hairstyle	
