@@ -17,7 +17,7 @@ import SwiftUI
 //                    名刺に収まらないもの (ひとこと・担当の一覧・リンクの一覧・記録の掲示板) は
 //                    `details` (`ImasProducerCardDetails`) で名刺の下の紙面に並べる。記録の掲示板は
 //                    受け取った名刺だけ (自分の名刺は `cells` を渡さない。自分の記録は P名刺の画像で見せる)。
-//                    使わない場面: アイドル 1 人の顔 → `ImasIdolHeader` / 担当の入口 → `ImasPass`。
+//                    使わない場面: アイドル 1 人の顔 → `ImasIdolHead` / 担当の入口 → `ImasPass`。
 //                    状態: 裏返せる (`isFlippable`、編集画面の固定の見本は返さない)。リンク・担当は
 //                          `onOpenLink` / `onOpenOshi` を渡すと詳細の行が押せる。
 // ImasProducerCardDetails 名刺の下の紙面 (ひとこと・担当の写真と一覧・リンクの一覧・記録の掲示板)。

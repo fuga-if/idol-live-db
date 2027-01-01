@@ -232,9 +232,29 @@ extension L10n {
         static var liveEmptyTitle: LocalizedStringResource {
             LocalizedStringResource("idols.live_empty.title", defaultValue: "ライブ情報がありません", table: "Idols", bundle: L10n.bundle)
         }
+        /// ほかの出演 — そのあとの出演の 4 つ目から先を開く行
+        static var liveMoreUpcoming: LocalizedStringResource {
+            LocalizedStringResource("idols.live_more_upcoming", defaultValue: "ほかの出演", table: "Idols", bundle: L10n.bundle)
+        }
+        /// 出演したライブ — 終わったライブの見出し
+        static var livePast: LocalizedStringResource {
+            LocalizedStringResource("idols.live_past", defaultValue: "出演したライブ", table: "Idols", bundle: L10n.bundle)
+        }
+        /// {count}公演 — 見出しの横の公演の数 — 引数: count (count)
+        static func livePastShows(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("idols.live_past_shows", defaultValue: "\(count)公演", table: "Idols", bundle: L10n.bundle)
+        }
         /// ライブ歌唱曲 — アイドルの画面
         static var liveSongs: LocalizedStringResource {
             LocalizedStringResource("idols.live_songs", defaultValue: "ライブ歌唱曲", table: "Idols", bundle: L10n.bundle)
+        }
+        /// ライブで歌った曲 — アイドルの画面のライブのタブの見出し
+        static var liveSung: LocalizedStringResource {
+            LocalizedStringResource("idols.live_sung", defaultValue: "ライブで歌った曲", table: "Idols", bundle: L10n.bundle)
+        }
+        /// 未回収の曲はありません。 — 「未回収」で絞って 0 曲のとき
+        static var liveUncollectedEmpty: LocalizedStringResource {
+            LocalizedStringResource("idols.live_uncollected_empty", defaultValue: "未回収の曲はありません。", table: "Idols", bundle: L10n.bundle)
         }
         /// 見た目 — アイドルの画面
         static var look: LocalizedStringResource {
