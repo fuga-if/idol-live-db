@@ -12,8 +12,14 @@ enum AppLanguageChoice {
     /// UserDefaults はスレッドから安全に呼べる (Sendable の印が無いだけ)。
     private nonisolated(unsafe) static let defaults = UserDefaults(suiteName: WidgetShared.appGroupId)
 
-    /// 言語のタグ ("ja" / "ko")。次の版で外した言語が残っていても、訳が無ければ端末の設定と同じ言語で出る。
-    static var current: String? { defaults?.string(forKey: key) }
+    /// ビルドに入っている言語。i18n/config.json の channel を上げると増える。
+    static let builtLanguages: Set<String> = Set(Bundle.main.localizations).subtracting(["Base"]).union(["ja"])
+
+    /// 言語のタグ ("ja" / "ko")。次の版で外した言語が残っていたら、選んでいないのと同じに扱う
+    /// (訳の無い言語で引くと、OS は端末の言語ではなく英語の表を選ぶ)。
+    static var current: String? {
+        defaults?.string(forKey: key).flatMap { builtLanguages.contains($0) ? $0 : nil }
+    }
 
     static func set(_ tag: String?) {
         if let tag { defaults?.set(tag, forKey: key) } else { defaults?.removeObject(forKey: key) }

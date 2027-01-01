@@ -24,10 +24,10 @@ final class AppLanguage {
         return .current
     }
 
-    /// 選べる言語 (ビルドに入っている言語)。i18n/config.json の channel を上げると増える。
+    /// 選べる言語の並び。
     static let options: [String] = {
         let order = ["ja", "ko", "en", "zh-Hans"]
-        let built = Set(Bundle.main.localizations).subtracting(["Base"]).union(["ja"])
+        let built = AppLanguageChoice.builtLanguages
         return order.filter(built.contains) + built.subtracting(order).sorted()
     }()
 

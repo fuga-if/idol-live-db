@@ -57,7 +57,10 @@ object AppLanguage {
     }
 
     fun choice(context: Context): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return prefs(context).getString(KEY, null)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            // 次の版で外した言語が残っていたら、選んでいないのと同じに扱う。
+            return prefs(context).getString(KEY, null)?.takeIf { it in options(context) }
+        }
         val locale = context.getSystemService(LocaleManager::class.java).applicationLocales.takeIf { !it.isEmpty }?.get(0) ?: return null
         // OS の設定は "ko-KR" のように地域付きで返すことがある。
         return options(context).firstOrNull { Locale.forLanguageTag(it).let { o -> o.language == locale.language && (o.script.isEmpty() || o.script == locale.script) } }
@@ -91,7 +94,7 @@ object AppLanguage {
     /** Android 12 以下で当てる上書き (言語だけ。地域・文字サイズ・暗い配色などは端末のまま)。要らなければ null。 */
     fun overrideConfiguration(base: Context): Configuration? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return null
-        val language = Locale.forLanguageTag(prefs(base).getString(KEY, null) ?: return null)
+        val language = Locale.forLanguageTag(choice(base) ?: return null)
         val device = Resources.getSystem().configuration.locales[0]
         val locale = try {
             Locale.Builder().setLocale(device).setLanguage(language.language).setScript(language.script).build()
