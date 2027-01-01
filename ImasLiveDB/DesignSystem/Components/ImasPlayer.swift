@@ -45,6 +45,8 @@ struct ImasPlayerHead<Media: View, Trailing: View>: View {
 struct ImasPlayerSwitch: View {
     let systemImage: String
     let title: String
+    /// 読み上げる名前 (文字だけでは何か分からない・ほかのボタンと同じ名前になるとき)。
+    var label: String? = nil
     var isOn: Bool = false
 
     @Environment(\.isEnabled) private var isEnabled
@@ -64,7 +66,7 @@ struct ImasPlayerSwitch: View {
         .contentShape(Rectangle())
         .opacity(isEnabled ? 1 : 0.35)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
+        .accessibilityLabel(label ?? title)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
