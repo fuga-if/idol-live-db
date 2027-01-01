@@ -18,12 +18,8 @@ struct CalendarView: View {
     /// 0 = 月表示, 1 = 週表示
     @AppStorage("calendar_display_mode") private var displayMode = 0
 
-    @State private var selectedDate: Date = Calendar.current.startOfDay(for: Date())
-    @State private var visibleMonth: Date = {
-        let cal = Calendar.current
-        let comps = cal.dateComponents([.year, .month], from: Date())
-        return cal.date(from: comps) ?? Date()
-    }()
+    @State private var selectedDate: Date = CalendarDay.calendar.startOfDay(for: LiveClock.now)
+    @State private var visibleMonth: Date = CalendarDay.monthStart(LiveClock.now)
     @State private var allEntriesByDate: [Date: [CalendarEntry]] = [:]
     /// 端末カレンダー由来のマイ予定 (DB エントリとは別管理、表示時にマージ)
     @State private var personalEntriesByDate: [Date: [CalendarEntry]] = [:]
@@ -37,27 +33,20 @@ struct CalendarView: View {
     /// P 活動報告の入口を出す年 (12 月・1 月だけ。参加の無い年は出さない)。
     @State private var reportOfferYear: Int?
     @State private var daySheet: DaySheet?
-    /// 「今日は何の日？」シート。選択日の見出しから開く。
+    /// 「今日は何の日？」シート。予定の見出しの右から開く (日付は選んでいる日)。
     @State private var onThisDayDate: OnThisDayDate?
+    @State private var showFilter = false
     /// マイ予定の簡易詳細シート (DetailDestination を持たないため別経路で表示)
     @State private var personalDetail: PersonalCalendarEvent?
     @State private var isLoading = false
-    @State private var showPersonalPermissionAlert = false
-    @State private var personalErrorMessage: String?
 
     private let calendar = Calendar.current
-    private let today = Calendar.current.startOfDay(for: Date())
 
-    /// 月表示の縦空間配分。グリッドはフィット型なので、ここで決めた高さに必ず収まる。
-    private enum MonthLayout {
-        /// 月グリッド (月送りヘッダ + 曜日ヘッダ込み) に割り当てる縦空間の割合
-        static let gridFraction: CGFloat = 0.62
-        /// iPad 等の大画面でグリッドだけが間延びしないための上限
-        static let maxGridHeight: CGFloat = 520
-    }
-
-    private var selectedDayEntries: [CalendarEntry] {
-        entries(on: selectedDate)
+    private var kinds: CalendarKinds {
+        CalendarKinds(
+            shows: showShows, releases: showReleases, birthdays: showBirthdays, staffBirthdays: showStaffBirthdays,
+            anniversaries: showAnniversaries, tickets: showTickets, personal: showPersonal
+        )
     }
 
     private func rebuildFiltered() {
@@ -86,36 +75,27 @@ struct CalendarView: View {
     // 中身・シート・読み直し・アラートの順に、同じ修飾子を同じ順で重ねている。
     private var content: some View {
         VStack(spacing: 0) {
-            // カテゴリ chip + 月/週 切替
-            topBar
-
             if displayMode == 0 {
-                // 月グリッド + 選択日の予定リスト。
-                // GeometryReader で利用可能高を測り、月グリッドには固定割合を割り付ける
-                // (グリッド側はフィット型なので、与えた高さに 6 行が必ず収まる)。
-                // 残りは選択日リストが取り、リストは内部スクロールするためあふれない。
-                GeometryReader { geo in
-                    VStack(spacing: 0) {
-                        MonthCalendarView(
-                            visibleMonth: $visibleMonth,
-                            selectedDate: $selectedDate,
-                            entriesByDate: filteredEntriesByDate
-                        )
-                        .padding(.horizontal, DS.sp5)
-                        .padding(.top, DS.sp2)
-                        .frame(height: min(geo.size.height * MonthLayout.gridFraction, MonthLayout.maxGridHeight))
-
-                        // 選択日の小見出し
-                        selectedDayHeader
-                            .padding(.horizontal, DS.sp5)
-                            .padding(.top, DS.sp4)
-                            .padding(.bottom, DS.sp2)
-
-                        // 選択日の予定リスト（この領域のみ内部スクロール）
-                        selectedDayList
-                    }
-                }
+                CalendarMonthPane(
+                    visibleMonth: $visibleMonth,
+                    selectedDate: $selectedDate,
+                    displayMode: $displayMode,
+                    kinds: kinds,
+                    onSelect: { sheetDestination = $0 },
+                    onSelectPersonal: { personalDetail = $0 },
+                    onOnThisDay: {
+                        AppAnalytics.tap("calendar.on_this_day")
+                        onThisDayDate = OnThisDayDate(date: selectedDate)
+                    },
+                    onRefresh: { await syncEngine.performIncrementalSync(database: database) }
+                )
             } else {
+                HStack {
+                    Spacer(minLength: 0)
+                    CalendarModeSwitch(displayMode: $displayMode)
+                }
+                .padding(.horizontal, DS.Space.screen)
+                .padding(.vertical, DS.sp2)
                 // 時間グリッド週ビュー（Google カレンダー風、画面いっぱい）
                 WeekTimeGridView(
                     selectedDate: $selectedDate,
@@ -132,6 +112,14 @@ struct CalendarView: View {
 
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
+        // 月の名前が画面の見出しなので、バーの中央には何も出さない。
+        ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
+        ToolbarItem(placement: .topBarTrailing) {
+            FilterBarButton(activeCount: kinds.changedCount) {
+                AppAnalytics.tap("calendar.filter")
+                showFilter = true
+            }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 AppAnalytics.tap("calendar.daily_pick")
@@ -170,8 +158,13 @@ struct CalendarView: View {
             .background(DS.bg)
             .sideMenuRoot()
             .navigationTitle(String(localized: L10n.Nav.destinationSchedule))
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarItems }
+            .sheet(isPresented: $showFilter) { CalendarFilterSheet() }
+            .sheet(item: $onThisDayDate) { item in
+                OnThisDaySheet(date: item.date)
+                    .environment(database)
+            }
             .sheet(isPresented: $showDailySong) {
                 DailyPickSheet().environment(database)
             }
@@ -208,7 +201,7 @@ struct CalendarView: View {
     private var contentWithReloads: some View {
         contentWithSheets
             .task {
-                await loadEntries(for: visibleMonth)
+                await loadWeekEntries()
                 // 過去に ON にしたまま起動した場合: 権限が生きていれば静かに復元、
                 // 設定で剥奪されていれば chip を OFF に戻す (アラートは出さない)
                 if showPersonal {
@@ -220,8 +213,11 @@ struct CalendarView: View {
                     }
                 }
             }
-            .onChange(of: visibleMonth) { _, newMonth in
-                Task { await loadEntries(for: newMonth) }
+            .onChange(of: visibleMonth) { _, _ in Task { await loadWeekEntries() } }
+            .onChange(of: displayMode) { _, _ in
+                // 週の表は選んでいる日の週を出すので、月もその日に合わせてから読む。
+                if displayMode == 1 { visibleMonth = monthStart(of: selectedDate) }
+                Task { await loadWeekEntries() }
             }
             .onChange(of: selectedDate) { _, newDate in
                 // 週モードで月をまたいだ場合はデータを追加ロード
@@ -229,70 +225,20 @@ struct CalendarView: View {
                     visibleMonth = monthStart(of: newDate)
                 }
             }
-            .onChange(of: showShows) { _, _ in rebuildFiltered() }
-            .onChange(of: showReleases) { _, _ in rebuildFiltered() }
-            .onChange(of: showBirthdays) { _, _ in rebuildFiltered() }
-            .onChange(of: showStaffBirthdays) { _, _ in rebuildFiltered() }
-            .onChange(of: showAnniversaries) { _, _ in rebuildFiltered() }
-            .onChange(of: showTickets) { _, _ in rebuildFiltered() }
-            .onChange(of: showPersonal) { _, isOn in
-                if isOn {
-                    Task { await enablePersonalOverlay() }
-                } else {
-                    rebuildFiltered()
-                }
+            .onChange(of: kinds) { old, new in
+                if new.personal, !old.personal { loadPersonalEvents() }
+                rebuildFiltered()
             }
     }
 
     var body: some View {
         NavigationStack {
             contentWithReloads
-                // マイ予定: 権限拒否 → 設定アプリ誘導
-                .alert(String(localized: L10n.Calendar.personalDeniedTitle), isPresented: $showPersonalPermissionAlert) {
-                    Button(String(localized: L10n.Common.actionOpenSettings)) {
-                        if let url = CalendarImportService.shared.settingsURL {
-                            UIApplication.shared.open(url)
-                        }
-                    }
-                    Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
-                } message: {
-                    Text(String(localized: L10n.Calendar.personalDeniedMessage))
-                }
-                // マイ予定: 権限リクエスト等のエラー表示
-                .alert(
-                    String(localized: L10n.Calendar.personalLoadFailed),
-                    isPresented: Binding(
-                        get: { personalErrorMessage != nil },
-                        set: { if !$0 { personalErrorMessage = nil } }
-                    )
-                ) {
-                    Button("OK", role: .cancel) {}
-                } message: {
-                    Text(personalErrorMessage ?? "")
-                }
                 .trackScreen("calendar")
         }
     }
 
     // MARK: - マイ予定 (端末カレンダー取り込み)
-
-    /// chip ON 時のフロー: 権限確認 (必要ならリクエスト) → 取得 → マージ。
-    /// 拒否されたら chip を OFF に戻して設定誘導アラートを出す。
-    private func enablePersonalOverlay() async {
-        do {
-            let granted = try await CalendarImportService.shared.ensureFullAccess()
-            guard granted else {
-                showPersonal = false
-                showPersonalPermissionAlert = true
-                return
-            }
-            loadPersonalEvents()
-            rebuildFiltered()
-        } catch {
-            showPersonal = false
-            personalErrorMessage = error.localizedDescription
-        }
-    }
 
     /// 表示中レンジ (月グリッドの 42 日間 = 週ビューの範囲も内包) のマイ予定を取得。
     private func loadPersonalEvents() {
@@ -314,37 +260,6 @@ struct CalendarView: View {
             } while day < lastDay || (day == lastDay && event.end > lastDay)
         }
         return result
-    }
-
-    // MARK: - トップバー（カテゴリ chip + 月/週 切替）
-
-    private var topBar: some View {
-        HStack(spacing: DS.sp3) {
-            // カテゴリ chip (収まらない分は横スクロール + エッジフェードで「続きがある」ことを示す)。
-            // `ImasChipRow` 自身が左右の画面マージンを持つので、ここでは外側の水平 padding を敷かない。
-            chipScroller
-            Spacer(minLength: DS.sp2)
-            // 月/週 切替
-            ImasSegmented(labels: [String(localized: L10n.Calendar.modeMonth), String(localized: L10n.Calendar.modeWeek)], selection: $displayMode)
-                .frame(width: 80)
-                .padding(.trailing, DS.Space.screen)
-        }
-        .padding(.vertical, DS.sp3)
-    }
-
-    /// chip 列の横スクロール。隠れている側だけグラデーションでフェードして「続きがある」ことを示す
-    /// (`ImasChipRow(fades: true)`)。先頭にいる時は leading フェードを消すので、
-    /// 初期表示で先頭 chip が欠けて見えることはない。
-    private var chipScroller: some View {
-        ImasChipRow(fades: true) {
-            CalendarFilterChip(label: String(localized: L10n.Calendar.filterShow), systemImage: "music.mic", seed: CalendarEntry.ThemeSeed.show, isOn: $showShows)
-            CalendarFilterChip(label: String(localized: L10n.Calendar.filterRelease), systemImage: "opticaldisc", color: DS.warning, isOn: $showReleases)
-            CalendarFilterChip(label: String(localized: L10n.Calendar.filterBirthday), systemImage: "gift", color: DS.pick, isOn: $showBirthdays)
-            CalendarFilterChip(label: String(localized: L10n.Calendar.filterStaff), systemImage: "person.text.rectangle", color: DS.pick, isOn: $showStaffBirthdays)
-            CalendarFilterChip(label: String(localized: L10n.Calendar.filterAnniversary), systemImage: "sparkles", color: DS.sys, isOn: $showAnniversaries)
-            CalendarFilterChip(label: String(localized: L10n.Calendar.ticketTitle), systemImage: "ticket", color: DS.danger, isOn: $showTickets)
-            CalendarFilterChip(label: String(localized: L10n.Calendar.filterPersonal), systemImage: "person.crop.circle", color: DS.sys, isOn: $showPersonal)
-        }
     }
 
     // MARK: - エントリ → 詳細遷移
@@ -402,87 +317,13 @@ struct CalendarView: View {
         }
     }
 
-    // MARK: - 選択日の見出し
-
-    private var selectedDayHeader: some View {
-        let isToday = calendar.isDate(selectedDate, inSameDayAs: today)
-        let dateText = selectedDate.displayFormatted(.dateTime.month().day().weekday(.short))
-        let suffix = isToday ? String(localized: L10n.Calendar.todaySuffix) : ""
-        let countText = String(localized: L10n.Calendar.count(count: selectedDayEntries.count))
-        // 「何の日？」は選んだ日と同じ月日の過去の記念日・ライブ・リリース (既定の選択日は今日)。
-        return ImasSectionHeader(
-            "\(dateText)\(suffix) ・ \(countText)",
-            style: .small,
-            actionTitle: String(localized: L10n.Calendar.onThisDayAction),
-            actionSystemImage: "clock.arrow.circlepath",
-            onAction: {
-                AppAnalytics.tap("calendar.on_this_day")
-                onThisDayDate = OnThisDayDate(date: selectedDate)
-            }
-        )
-        // 同じ View に .sheet を重ねると後ろの 1 つしか効かないことがあるので、見出しに付ける。
-        .sheet(item: $onThisDayDate) { item in
-            OnThisDaySheet(date: item.date)
-                .environment(database)
-        }
-    }
-
-    // MARK: - 選択日のリスト（内部スクロールのみ）
-
-    @ViewBuilder
-    private var selectedDayList: some View {
-        let entries = selectedDayEntries
-        if entries.isEmpty {
-            VStack {
-                ImasEmptyState(
-                    systemImage: "calendar",
-                    title: String(localized: L10n.Calendar.selectedEmptyTitle),
-                    message: String(localized: L10n.Calendar.dayEmptyMessage)
-                )
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity)
-        } else {
-            List {
-                ForEach(entries) { entry in
-                    Group {
-                        if case .show(let row) = entry {
-                            // 公演行だけ参加登録のスワイプを付ける (CalendarDayDetailView と同じ規則)。
-                            DayEntryRow(
-                                entry: entry,
-                                onSelect: { dest in sheetDestination = dest },
-                                onSelectPersonal: { event in personalDetail = event },
-                                displayDate: selectedDate
-                            )
-                            .environment(database)
-                            .attendanceSwipe(show: row.show)
-                        } else {
-                            DayEntryRow(
-                                entry: entry,
-                                onSelect: { dest in sheetDestination = dest },
-                                onSelectPersonal: { event in personalDetail = event },
-                                displayDate: selectedDate
-                            )
-                            .environment(database)
-                        }
-                    }
-                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                    .listRowBackground(DS.surface)
-                    .listRowSeparatorTint(DS.sep)
-                }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background(DS.bg)
-            .environment(\.defaultMinListRowHeight, 0)
-            .refreshable {
-                await syncEngine.performIncrementalSync(database: database)
-                await loadEntries(for: visibleMonth)
-            }
-        }
-    }
-
     // MARK: - Loading
+
+    /// 週の表の中身。月表示は自分で読む (`CalendarMonthPane`)。
+    private func loadWeekEntries() async {
+        guard displayMode == 1 else { return }
+        await loadEntries(for: visibleMonth)
+    }
 
     private func loadEntries(for month: Date) async {
         let interval = monthGridInterval(for: month)
@@ -504,7 +345,7 @@ struct CalendarView: View {
 
     /// 指定日が属する月の 1 日 0:00。
     private func monthStart(of date: Date) -> Date {
-        calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
+        CalendarDay.monthStart(date)
     }
 
     private func monthGridInterval(for month: Date) -> DateInterval {
@@ -555,26 +396,4 @@ private struct DaySheet: Identifiable {
 private struct OnThisDayDate: Identifiable {
     let date: Date
     var id: Date { date }
-}
-
-// MARK: - CalendarFilterChip
-
-private struct CalendarFilterChip: View {
-    let label: String
-    let systemImage: String
-    var color: Color? = nil
-    var seed: String? = nil
-    @Binding var isOn: Bool
-
-    var body: some View {
-        ImasFilterChip(
-            text: label,
-            systemImage: systemImage,
-            isSelected: isOn,
-            seed: seed,
-            color: color
-        ) { isOn.toggle() }
-        .accessibilityLabel(label)
-        .accessibilityValue(isOn ? String(localized: L10n.Calendar.filterOnA11y) : String(localized: L10n.Calendar.filterOffA11y))
-    }
 }

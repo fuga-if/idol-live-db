@@ -40,6 +40,13 @@ protocol IdolReading: Sendable {
     func idolUnits(idolId: String) async throws -> [Unit]
     /// 出演公演一覧。
     func idolShows(idolId: String) async throws -> [CastShowRow]
+
+    /// アイドルの「ライブ」タブの並び。次の出演・そのあとの出演・出演したライブを、
+    /// 会場ごとの日程 (レグ) にまとめて返す。分け方・まとめ方・状態の文はコアが決める。
+    func idolLiveBoard(idolId: String, marks: LiveMarks, nowEpochSeconds: Int64) async throws -> IdolLiveBoard
+
+    /// いつものユニットの id (1 つに決まる人だけ)。
+    func idolHomeUnitId(idolId: String) async throws -> String?
     /// ピッカー用の全アイドル。
     func allIdolsForPicker() async throws -> [Idol]
     /// あるアイドルが特定曲を披露した公演履歴。

@@ -43,4 +43,11 @@ extension DisplayLocale {
         calendar.locale = formattingLocale
         return calendar.veryShortStandaloneWeekdaySymbols
     }
+
+    /// 日曜始まりの曜日の短い形 (「日」「일」「Sun」)。
+    var shortWeekdaySymbols: [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = formattingLocale
+        return calendar.shortStandaloneWeekdaySymbols
+    }
 }
