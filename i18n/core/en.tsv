@@ -217,6 +217,7 @@ iTunes Store で買う	Buy on iTunes Store
 {n} 枚をシェア	Share {n} {n:image|images}	
 {n} 票	{n} {n:vote|votes}	
 {n} 行目: {message}	Line {n}: {message}	
+{n} 都府県、{venues} 会場へ	{n} {n:prefecture|prefectures}, {venues} {venues:venue|venues}	
 {n} 都道府県、{venues} 会場へ	{n} {n:prefecture|prefectures}, {venues} {venues:venue|venues}	
 {n}{unit}から外しました	Tag removed · {unit}: {n}	
 {n}{unit}に{votes}票	{unit}: {n} · Votes: {votes}	
@@ -904,6 +905,7 @@ iTunes Store で買う	Buy on iTunes Store
 前の ID のページは {days} 日のあいだ新しい ID のページへつながり、そのあいだは誰も使えません。変えたあと {days} 日は、次の変更ができません。	Your old ID's page redirects to your new ID's page for {days} days, and no one can use the old ID during that time. You can't change your ID again for {days} days after a change.	
 前の公演で歌っていない曲	Songs not sung at earlier shows	ライブ一覧・本日開催
 前の曲	Previous song	
+前は {year} 年 {month} 月	Last: {month:month} {year}	
 前回から{since}	{since}	
 前回と別の ChatGPT アカウントでログインされました。別のアカウントを使うときは「別のアカウントでログイン」から入ってください	You signed in with a different ChatGPT account than last time. To use another account, start from “Sign in with another account”	
 前回のライブでも歌った	Also performed at the previous concert	
@@ -1121,7 +1123,6 @@ iTunes Store で買う	Buy on iTunes Store
 書くにはユーザー登録（サインイン）が要ります。	You need to register (sign in) to write.	
 替え歌、カバー曲、ほかのシリーズの曲	Parody lyrics, covers, and songs from other series	
 最初の記事（AI）	First version (AI)	
-最多 {name} {n} 回	Most visited: {name} ({n}×)	
 最後の曲	Closer	
 最近の現場　{title}	Latest show: {title}	
 月曜が近いよ	Monday's coming	
