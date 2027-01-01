@@ -2,6 +2,11 @@
 
 use super::display_language::{LanguageFiles, NameFiles};
 
+// Web は日本語だけで出す。訳の表は 1 言語で 1MB あるので、ブラウザに配る wasm には入れない。
+#[cfg(target_family = "wasm")]
+pub(super) static LANGUAGES: [LanguageFiles; 0] = [];
+
+#[cfg(not(target_family = "wasm"))]
 pub(super) static LANGUAGES: [LanguageFiles; 2] = [
     LanguageFiles {
         tag: "en",

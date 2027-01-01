@@ -13,6 +13,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::OnceLock;
 
 /// 1 つの言語の訳の表と、その言語の性質 (`tools/i18n/languages.py`)。
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // wasm には表を入れないので、作る所が無い
 pub(super) struct LanguageFiles {
     pub tag: &'static str,
     /// 人の名前を 名・姓 の順で書く。
@@ -28,6 +29,7 @@ pub(super) struct LanguageFiles {
 }
 
 /// 名前の訳の表 (`i18n/names/<言語>/<種類>.tsv`)。
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // wasm には表を入れないので、作る所が無い
 pub(super) struct NameFiles {
     pub idol: &'static str,
     pub cast: &'static str,
