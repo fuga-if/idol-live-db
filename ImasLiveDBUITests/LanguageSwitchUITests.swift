@@ -58,9 +58,13 @@ final class LanguageSwitchUITests: XCTestCase {
     private func openLanguage() {
         let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "メニュー", "메뉴")).firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 30), "横メニューの入口が無い")
-        menu.tap()
+        // 横メニューの中身は、閉じている間も画面の左の外に居る。出てくるまで待ち、出なければもう一度押す。
         let settings = app.buttons.matching(NSPredicate(format: "label IN %@", ["設定", "설정"])).firstMatch
-        XCTAssertTrue(settings.waitForExistence(timeout: 10), "横メニューに設定が無い")
+        for _ in 0..<5 where !isOnScreen(settings) {
+            if menu.isHittable { menu.tap() }
+            Thread.sleep(forTimeInterval: 2)
+        }
+        XCTAssertTrue(isOnScreen(settings), "横メニューが開かない: \(visible())")
         settings.tap()
         let row = app.buttons["language.row"]
         let bar = app.navigationBars.matching(NSPredicate(format: "identifier IN %@", ["設定", "설정"])).firstMatch
@@ -70,6 +74,10 @@ final class LanguageSwitchUITests: XCTestCase {
         shoot("設定")
         row.tap()
         XCTAssertTrue(app.buttons["language.ko"].waitForExistence(timeout: 10), "言語の画面が開かない: \(visible())")
+    }
+
+    private func isOnScreen(_ element: XCUIElement) -> Bool {
+        element.exists && element.frame.minX >= 0 && element.isHittable
     }
 
     private func back() { app.navigationBars.buttons.firstMatch.tap() }
