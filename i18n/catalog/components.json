@@ -1006,7 +1006,7 @@
       "zh-Hans": "打开 Spotify"
     },
     "unit.items": {
-      "en": "items",
+      "en": "total",
       "ja": "件",
       "ko": "건",
       "note": "数の後ろに付く単位",

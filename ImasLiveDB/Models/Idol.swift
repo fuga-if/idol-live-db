@@ -83,7 +83,7 @@ struct Idol: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable
         guard let birthday, birthday.hasPrefix("--") else { return birthday }
         let parts = birthday.dropFirst(2).split(separator: "-")
         guard parts.count == 2, let m = Int(parts[0]), let d = Int(parts[1]) else { return birthday }
-        return String(localized: L10n.Models.birthday(month: m, day: d))
+        return String(localized: L10n.Models.birthday(month: monthLabel(month: Int32(m)), day: d))
     }
 
     // MARK: - Associations

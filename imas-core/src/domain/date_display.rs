@@ -29,10 +29,13 @@ fn parse_ymd(date: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()
 }
 
-/// 曜日の 1 文字 (`土` / `토`)。
+/// 曜日の 1 文字 (`土` / `토`)。1 文字では火と木が同じになる言語は、訳を空白で区切って書く (`Sat`)。
 pub(crate) fn weekday_of(date: NaiveDate) -> &'static str {
     let letters = tr(WEEKDAYS_JA);
     let index = date.weekday().num_days_from_monday() as usize;
+    if letters.contains(' ') {
+        return letters.split(' ').nth(index).unwrap_or("");
+    }
     letters.char_indices().nth(index).map_or("", |(at, c)| &letters[at..at + c.len_utf8()])
 }
 

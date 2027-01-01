@@ -355,7 +355,7 @@
       "zh-Hans": "排好歌曲，用 Apple Music 连续收听"
     },
     "poll.all_voted.subtitle": {
-      "en": "See results and closed topics in the list",
+      "en": "See results and closed polls in the list",
       "ja": "結果や締め切ったお題は一覧から見られます",
       "ko": "결과와 마감된 주제는 목록에서 볼 수 있어요",
       "note": "お題のカード",
@@ -365,7 +365,7 @@
       "zh-Hans": "结果和已截止的主题可以在列表中查看"
     },
     "poll.all_voted.title": {
-      "en": "You've voted on all open topics",
+      "en": "You've voted on all open polls",
       "ja": "開催中のお題はすべて投票済みです",
       "ko": "진행 중인 주제에 모두 투표했어요",
       "note": "お題のカード",
@@ -385,7 +385,7 @@
       "zh-Hans": "重新打开页面后会再次加载"
     },
     "poll.failed.title": {
-      "en": "Couldn't load topics",
+      "en": "Couldn't load polls",
       "ja": "お題を読み込めませんでした",
       "ko": "주제를 불러오지 못했어요",
       "note": "お題のカード",
@@ -405,7 +405,7 @@
       "zh-Hans": "— 票 · — 个候选"
     },
     "poll.loading.title": {
-      "en": "Loading topics…",
+      "en": "Loading polls…",
       "ja": "お題を読み込んでいます",
       "ko": "주제를 불러오고 있어요",
       "note": "お題のカード。読み込み中",
@@ -415,7 +415,7 @@
       "zh-Hans": "正在加载主题"
     },
     "poll.none.subtitle": {
-      "en": "See closed topic results or create a new topic from the list",
+      "en": "See closed poll results or create a new poll from the list",
       "ja": "締め切ったお題の結果や、新しいお題づくりは一覧から",
       "ko": "마감된 주제의 결과를 보거나 새 주제를 만들려면 목록으로",
       "note": "お題のカード",
@@ -425,7 +425,7 @@
       "zh-Hans": "查看已截止主题的结果或创建新主题，请前往列表"
     },
     "poll.none.title": {
-      "en": "No open topics right now",
+      "en": "No open polls right now",
       "ja": "いま開催中のお題はありません",
       "ko": "지금 진행 중인 주제가 없어요",
       "note": "お題のカード",

@@ -1933,6 +1933,7 @@ mod tests {
         ("ml_flyers", "game", "ミリシタ"),
         ("ml_brand_new_theater", "game", "ミリシタ"),
         ("ml_brand_new_theater", "theme", "ミリシタ テーマソング"),
+        ("gakuen_標", "theme", "学マス 初星学園の校歌"),
         ("cg_everafter", "anniversary", "デレステ 10周年"),
         ("cg_beyond_the_starlight", "anniversary", "デレステ 1周年"),
         ("cg_tulip", "game", "デレステ"),
@@ -1948,6 +1949,11 @@ mod tests {
         ("ml_クルリウタ", "project", "THE@TER CHALLENGE!!（投票企画）"),
         ("765as_赤いスイートピー", "original", "松田聖子"),
         ("sidem_幻想のutopia", "media", "朗読劇『超常事変〜対立スル正義〜』 主題歌"),
+        ("ml_union", "genre", "ロック"),
+        ("cg_tulip", "genre", "ダンス"),
+        ("cg_star", "genre", "ロック"),
+        ("ml_flyers", "subject", "青春"),
+        ("765as_夏のbang", "subject", "夏"),
     ];
 
     /// 項目の行がある DB で文を読み、(札, 当たった曲の id) を返す。
@@ -1995,6 +2001,106 @@ mod tests {
             assert_eq!(got_chips, want_chips, "{text}");
             assert_eq!(got, want, "{text}");
         }
+    }
+
+    #[test]
+    fn moods_genres_and_subjects_are_read_from_a_sentence() {
+        let cases: [(&str, &[&str], &[&str]); 5] = [
+            ("ロックな曲", &["ジャンル ロック"], &["cg_star", "ml_union"]),
+            ("ミリオンのロックナンバー", &["ブランド ミリオン", "ジャンル ロック"], &["ml_union"]),
+            ("ミリシタのロック", &["ゲーム ミリシタ", "ジャンル ロック"], &["ml_union"]),
+            ("ダンス曲", &["ジャンル ダンス"], &["cg_tulip"]),
+            ("青春ソングのロック", &["季節・題材 青春", "ジャンル ロック"], &[]),
+        ];
+        for (text, want_chips, want) in cases {
+            let (got_chips, got) = find(text);
+            assert_eq!(got_chips, want_chips, "{text}");
+            assert_eq!(got, want, "{text}");
+        }
+        // 季節・題材は、行のある曲と、曲名にその言葉がある曲の両方。
+        let snap = with_facets(FACETS);
+        for (text, chip, row, word) in [
+            ("青春の曲", "季節・題材 青春", "ml_flyers", "青春"),
+            ("青春っぽい歌", "季節・題材 青春", "ml_flyers", "青春"),
+            ("桜の曲", "季節・題材 桜", "", "桜"),
+        ] {
+            let (got_chips, got) = find(text);
+            assert_eq!(got_chips, [chip], "{text}");
+            let titled = |id: &String| snap.song(id).is_some_and(|s| s.title.contains(word));
+            assert!(got.iter().any(titled), "{text}: {got:?}");
+            assert!(got.iter().all(|id| titled(id) || id == row), "{text}: {got:?}");
+            assert!(row.is_empty() || got.iter().any(|id| id == row), "{text}: {got:?}");
+        }
+        assert_eq!(find("冬のロック").0, ["季節・題材 冬", "ジャンル ロック"]);
+    }
+
+    #[test]
+    fn moods_come_from_tags_given_by_two_or_more_people() {
+        use crate::domain::song_topics::{needed_tag_ids, SongTagVotes};
+        let snap = with_facets(FACETS);
+        let search = |text: &str, votes: Option<&[(&str, &str, i64)]>| -> Vec<String> {
+            let q = parse_song_sentence(snap, text, &[], TODAY).query;
+            assert!(q.words.is_empty(), "{text}: {:?}", q.words);
+            let ctx = SongSearchContext {
+                tag_votes: votes.map(|v| {
+                    v.iter()
+                        .map(|(tag, song, votes)| SongTagVotes { tag_id: (*tag).into(), song_id: (*song).into(), votes: *votes })
+                        .collect()
+                }),
+                ..SongSearchContext::default()
+            };
+            let mut ids: Vec<String> =
+                song_search(snap, &q, &ctx).iter().map(|h| snap.songs[h.song as usize].id.clone()).collect();
+            ids.sort_unstable();
+            ids
+        };
+        let (fresh, bright, rock) = ("tag_54i944KE44GL", "tag_5piO44KL44GE", "tag_44Ot44OD44Kv");
+        let votes: &[(&str, &str, i64)] =
+            &[(fresh, "ml_union", 3), (fresh, "ml_flyers", 1), (fresh, "cg_star", 2), (bright, "cg_star", 2), (rock, "ml_flyers", 2)];
+        assert_eq!(chips(&parse_song_sentence(snap, "爽やかな曲", &[], TODAY)), ["雰囲気 爽やか"]);
+        assert_eq!(search("爽やかな曲", Some(votes)), ["cg_star", "ml_union"], "1 人だけの曲は出さない");
+        assert_eq!(search("明るくて爽やかな曲", Some(votes)), ["cg_star"], "両方に当たる曲");
+        // ジャンルは、出どころのある行とタグのどちらでも当たる。
+        assert_eq!(search("ロックな曲", Some(votes)), ["cg_star", "ml_flyers", "ml_union"]);
+        assert_eq!(search("爽やかなロック", Some(votes)), ["cg_star", "ml_union"]);
+        // タグを引けないとき: 行だけで当てる。行も無い雰囲気は絞らない (空の一覧にしない)。
+        assert_eq!(search("ロックな曲", None), ["cg_star", "ml_union"]);
+        assert_eq!(search("爽やかな曲", None).len(), count(&SongSearchQuery::default()));
+        // OS に聞くタグ。
+        let q = parse_song_sentence(snap, "爽やかなロック", &[], TODAY).query;
+        assert_eq!(needed_tag_ids(&q), [fresh, rock]);
+    }
+
+    #[test]
+    fn topic_words_inside_names_are_left_alone() {
+        let snap = with_facets(FACETS);
+        let read = |t: &str| parse_song_sentence(snap, t, &[], TODAY).query;
+        for text in ["春香の曲", "夏葉の曲", "七海の曲", "桜守歌織の曲", "夏のBang", "クリスマスのライブで歌われた曲", "ハウス"] {
+            assert!(read(text).facets.is_empty(), "{text}: {:?}", read(text).facets);
+        }
+        // 値の言い方だけを打ったら、その語が曲名に付く曲と、それを題材にした曲の両方。
+        let q = read("青春");
+        assert!(q.facets.is_empty());
+        let hits = song_search(snap, &q, &SongSearchContext::default());
+        let titles: Vec<&str> = hits.iter().map(|h| snap.songs[h.song as usize].title.as_str()).collect();
+        assert!(titles.contains(&"Flyers!!!") && titles.iter().any(|t| t.contains("青春")), "{titles:?}");
+    }
+
+    #[test]
+    fn a_role_name_is_found_next_to_titles_with_the_same_word() {
+        let snap = with_facets(FACETS);
+        let titles = |text: &str| -> Vec<&str> {
+            let q = parse_song_sentence(snap, text, &[], TODAY).query;
+            let hits = song_search(snap, &q, &SongSearchContext::default());
+            assert!(hits.iter().all(|h| !h.near), "{text}");
+            hits.iter().map(|h| snap.songs[h.song as usize].title.as_str()).collect()
+        };
+        // 曲名に「校歌」と付く曲と、校歌の曲の両方。
+        let got = titles("校歌");
+        assert!(got.contains(&"標") && got.contains(&"聖ミリオン女学園校歌"), "{got:?}");
+        assert_eq!(titles("学マスの校歌"), ["標"]);
+        // 役目の名前の一部では当てない (「ソング」で全部のテーマソングを出さない)。
+        assert!(!titles("ソング").contains(&"Brand New Theater!"));
     }
 
     #[test]
@@ -2068,7 +2174,7 @@ mod tests {
             venues: vec!["日本武道館".into()],
             ..SongSearchAiShape::default()
         };
-        let text = "千早が武道館で歌ったしっとりした曲";
+        let text = "千早が武道館で歌ったしみじみした曲";
         let rules = song_search_view(bundle_snapshot(), text, &[], &SongSearchQuery::default(), None, TODAY);
         let v = song_search_view(bundle_snapshot(), text, &[], &SongSearchQuery::default(), Some(&ai), TODAY);
         let labels: Vec<String> = v.chips.iter().map(|c| format!("{} {}", c.kind, c.name)).collect();
@@ -2081,10 +2187,10 @@ mod tests {
     fn ai_collected_is_used_only_when_the_sentence_says_so() {
         let ai = SongSearchAiShape { collected: Some(false), ..SongSearchAiShape::default() };
         let none = SongSearchQuery::default();
-        let v = song_search_view(bundle_snapshot(), "千早のしっとりした曲", &[], &none, Some(&ai), TODAY);
+        let v = song_search_view(bundle_snapshot(), "千早のしみじみした曲", &[], &none, Some(&ai), TODAY);
         assert!(v.chips.iter().all(|c| c.key != "ai:collected"));
         assert_eq!(v.query.mine.collected, None);
-        let v = song_search_view(bundle_snapshot(), "千早のまだ現地で聴いてないしっとりした曲", &[], &none, Some(&ai), TODAY);
+        let v = song_search_view(bundle_snapshot(), "千早のまだ現地で聴いてないしみじみした曲", &[], &none, Some(&ai), TODAY);
         assert_eq!(v.query.mine.collected, Some(false));
     }
 

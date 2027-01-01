@@ -34,7 +34,7 @@
       "zh-Hans": "演唱会"
     },
     "destination.games": {
-      "en": "Quizzes and games",
+      "en": "Games",
       "ja": "クイズ・ゲーム",
       "ko": "퀴즈·게임",
       "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)",

@@ -766,16 +766,16 @@ private struct TimelineBarView: View {
         return min(max(offset, 0), max(placed.barWidth - (barThickness - 1), 0))
     }
 
-    private static func monthLabel(_ date: Date) -> String {
+    private static func yearMonth(_ date: Date) -> String {
         let parts = TimelineDateParser.calendar.dateComponents([.year, .month], from: date)
         let year = String(parts.year ?? 0)
         let month = parts.month ?? 0
-        return String(localized: L10n.Timeline.monthA11y(year: year, month: month))
+        return String(localized: L10n.Timeline.monthA11y(year: year, month: monthLabel(month: Int32(month))))
     }
 
     private var accessibilityLabel: String {
-        let from = Self.monthLabel(placed.bar.start)
-        let to = Self.monthLabel(placed.bar.end)
+        let from = Self.yearMonth(placed.bar.start)
+        let to = Self.yearMonth(placed.bar.end)
         let period = from == to ? from : String(localized: L10n.Timeline.periodA11y(from: from, to: to))
         return "\(placed.bar.title) \(period)\(placed.bar.badge.map { " \($0)" } ?? "")"
     }

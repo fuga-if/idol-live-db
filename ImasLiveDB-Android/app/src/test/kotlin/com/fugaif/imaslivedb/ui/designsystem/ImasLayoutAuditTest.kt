@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  * 題材は 2026-12-02 のプロデュース画面「あなたの記録」(9 枚を 4 列・面が間 0 で積まれていた)。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w400dp-h2000dp")
+@Config(qualifiers = "ja-w400dp-h2000dp")
 class ImasLayoutAuditTest {
     @get:Rule
     val compose = createComposeRule()

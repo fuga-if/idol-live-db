@@ -51,6 +51,8 @@ final class L10nCatalogTests: XCTestCase {
         XCTAssertEqual(String(localized: resource), "ja")
         resource.locale = Locale(identifier: "ko")
         XCTAssertEqual(String(localized: resource), "ko", "ko の表が Debug ビルドに入っていない")
+        resource.locale = Locale(identifier: "en")
+        XCTAssertEqual(String(localized: resource), "en", "en の表が Debug ビルドに入っていない")
     }
 
     /// ウィジェット拡張のバンドルにも共有の表 (Shared/L10n/Generated) が入っている。

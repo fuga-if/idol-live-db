@@ -40,6 +40,7 @@ use crate::domain::glowsticks::{glowstick_counts, GlowstickMark};
 use crate::domain::idol_facets::PREFECTURES;
 use crate::domain::jst_day::jst;
 use crate::domain::ledger::{expense_categories, format_yen, ExpenseCategory, ExpenseEntry};
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::share_text::{HASHTAG, WEB_ORIGIN};
 use crate::domain::show_naming::{day_token, show_title, shows_group_title};
 use crate::domain::snapshot::{idol_short_name, Snapshot};
@@ -173,7 +174,7 @@ pub struct YearReportVenue {
     /// 行の頭に出す短い都道府県名 (「神奈川」)。会場に都道府県が無ければ無し。
     pub prefecture_label: Option<String>,
     pub count: u32,
-    /// 「6 公演」。
+    /// 「6公演」。
     pub count_label: String,
     /// その会場で見たライブの短い名前 (見た順、重複なし。1 行に並べた形)。
     pub shows_label: String,
@@ -563,10 +564,11 @@ struct VenueRow {
     events: Vec<u32>,
 }
 
-/// 「東京都」「大阪府」「埼玉県」→「東京」「大阪」「埼玉」。北海道はそのまま。
+/// 「東京都」「大阪府」「埼玉県」→「東京」「大阪」「埼玉」。「北海道」「京都」のように、そのままで
+/// 都道府県の名前になっている物は削らない。
 fn prefecture_stem(name: &str) -> &str {
     let t = name.trim();
-    if t == "北海道" {
+    if PREFECTURES.iter().any(|(p, _)| *p == t) {
         return t;
     }
     t.strip_suffix('都')
@@ -575,12 +577,13 @@ fn prefecture_stem(name: &str) -> &str {
         .unwrap_or(t)
 }
 
-/// 「東京都」「大阪府」「埼玉県」「北海道」→ JIS コード。
+/// 「東京都」「大阪府」「埼玉県」「北海道」→ JIS コード。スナップショットの会場は表示言語に
+/// 置き換わっているので (「도쿄」「Tokyo」)、その表記でも引く。
 fn prefecture_code(name: &str) -> Option<u8> {
     let stem = prefecture_stem(name);
     PREFECTURES
         .iter()
-        .position(|(p, _)| *p == stem)
+        .position(|(p, _)| *p == stem || display_name(NameKind::Venue, p) == stem)
         .map(|i| (i + 1) as u8)
 }
 
@@ -755,7 +758,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             prefecture_label: v.prefecture.as_deref().map(|p| prefecture_stem(p).to_string()),
             prefecture: v.prefecture,
             count: v.count,
-            count_label: trf("{n} 公演", &[("n", &v.count)]),
+            count_label: trf("{n}公演", &[("n", &v.count)]),
             shows_label: v
                 .events
                 .iter()
@@ -1704,7 +1707,7 @@ mod tests {
         assert!(r.venues.iter().map(|v| v.count).sum::<u32>() <= r.local_count);
         for v in &r.venues {
             assert!(!v.shows_label.is_empty(), "{v:?}");
-            assert_eq!(v.count_label, format!("{} 公演", v.count));
+            assert_eq!(v.count_label, format!("{}公演", v.count));
             assert!(!v.prefecture_label.as_deref().unwrap_or("").ends_with('県'), "{v:?}");
         }
     }
@@ -1712,10 +1715,22 @@ mod tests {
     #[test]
     fn prefecture_names_lose_only_the_suffix() {
         for (full, short) in
-            [("東京都", "東京"), ("大阪府", "大阪"), ("埼玉県", "埼玉"), ("北海道", "北海道"), ("京都府", "京都")]
+            [("東京都", "東京"), ("大阪府", "大阪"), ("埼玉県", "埼玉"), ("北海道", "北海道"), ("京都府", "京都"), ("京都", "京都")]
         {
             assert_eq!(prefecture_stem(full), short);
         }
+    }
+
+    /// 会場の都道府県は表示言語に置き換わっている。地図の升はどの言語でも灯る。
+    #[test]
+    fn prefectures_are_found_in_every_display_language() {
+        assert_eq!(prefecture_code("京都"), Some(26));
+        assert_eq!(prefecture_code("大阪府"), Some(27));
+        assert_eq!(prefecture_code("ソウル"), None);
+        crate::domain::display_language::tests::in_korean(|| {
+            assert_eq!(prefecture_code("도쿄"), Some(13));
+            assert_eq!(prefecture_code("홋카이도"), Some(1));
+        });
     }
 
     /// 画像の公演の行: 作品名を落とし、数字だけで始まる名前にはブランドを添える。

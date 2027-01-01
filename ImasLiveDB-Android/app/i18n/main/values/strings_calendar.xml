@@ -45,14 +45,14 @@
     <string name="calendar_filter_show">公演</string>
     <!-- calendar.filter.staff: 絞り込みの名前。事務員の誕生日 -->
     <string name="calendar_filter_staff">事務員</string>
-    <!-- calendar.full_date: 記念日が始まった日 -->
-    <string name="calendar_full_date">%1$s年%2$d月%3$d日</string>
+    <!-- calendar.full_date: 記念日が始まった日。month は月の数か名前 (monthLabel) -->
+    <string name="calendar_full_date">%1$s年%2$s月%3$d日</string>
     <!-- calendar.mode.month: 月と週の切り替え -->
     <string name="calendar_mode_month">月</string>
     <!-- calendar.mode.week: 月と週の切り替え -->
     <string name="calendar_mode_week">週</string>
-    <!-- calendar.month_title: 月のカレンダーの見出し -->
-    <string name="calendar_month_title">%1$s年 %2$d月</string>
+    <!-- calendar.month_title: 月のカレンダーの見出し。month は月の数か名前 (monthLabel) -->
+    <string name="calendar_month_title">%1$s年 %2$s月</string>
     <!-- calendar.next_day: 読み上げ -->
     <string name="calendar_next_day">次の日</string>
     <!-- calendar.next_month: 読み上げ -->

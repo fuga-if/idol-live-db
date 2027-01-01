@@ -536,7 +536,7 @@ fun ImasYearVenueRow(
     prefecture: String?,
     name: String,
     showsLabel: String,
-    /** 「6 公演」。 */
+    /** 「6公演」。 */
     countLabel: String,
     modifier: Modifier = Modifier
 ) {

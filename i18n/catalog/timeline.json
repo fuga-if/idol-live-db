@@ -41,13 +41,13 @@
         },
         {
           "name": "month",
-          "type": "int"
+          "type": "string"
         }
       ],
-      "en": "{year}/{month}",
+      "en": "{month} {year}",
       "ja": "{year}年{month}月",
       "ko": "{year}년 {month}월",
-      "note": "帯の始まりと終わり。読み上げ",
+      "note": "帯の始まりと終わり。読み上げ。month は月の数か名前 (monthLabel)",
       "platforms": [
         "ios"
       ],

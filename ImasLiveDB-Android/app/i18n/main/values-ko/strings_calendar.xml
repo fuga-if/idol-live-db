@@ -25,10 +25,10 @@
     <string name="calendar_filter_release">발매</string>
     <string name="calendar_filter_show">공연</string>
     <string name="calendar_filter_staff">사무원</string>
-    <string name="calendar_full_date">%1$s년 %2$d월 %3$d일</string>
+    <string name="calendar_full_date">%1$s년 %2$s월 %3$d일</string>
     <string name="calendar_mode_month">월</string>
     <string name="calendar_mode_week">주</string>
-    <string name="calendar_month_title">%1$s년 %2$d월</string>
+    <string name="calendar_month_title">%1$s년 %2$s월</string>
     <string name="calendar_next_day">다음 날</string>
     <string name="calendar_next_month">다음 달</string>
     <string name="calendar_next_week">다음 주</string>

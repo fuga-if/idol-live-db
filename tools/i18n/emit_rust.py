@@ -16,6 +16,11 @@ _HEAD = """\
 
 use super::display_language::{LanguageFiles, NameFiles};
 
+// Web は日本語だけで出す。訳の表は 1 言語で 1MB あるので、ブラウザに配る wasm には入れない。
+#[cfg(target_family = "wasm")]
+pub(super) static LANGUAGES: [LanguageFiles; 0] = [];
+
+#[cfg(not(target_family = "wasm"))]
 pub(super) static LANGUAGES: [LanguageFiles; %d] = [
 """
 
@@ -29,7 +34,7 @@ def emit(catalog):
     for lang in built:
         spec = languages.get(lang)
         out.append("    LanguageFiles {\n        tag: \"%s\",\n" % lang)
-        for field in ("given_first", "joined_names", "cjk_punctuation"):
+        for field in ("given_first", "joined_names", "month_names", "cjk_punctuation"):
             out.append("        %s: %s,\n" % (field, str(getattr(spec, field)).lower()))
         out.append("        core: include_str!(\"../../../i18n/core/%s.tsv\"),\n        names: NameFiles {\n" % lang)
         for kind in names.KINDS:

@@ -127,7 +127,7 @@ struct MonthCalendarView: View {
         let cal = Calendar.current
         let year = cal.component(.year, from: visibleMonth)
         let month = cal.component(.month, from: visibleMonth)
-        return String(localized: L10n.Calendar.monthTitle(year: String(year), month: month))
+        return String(localized: L10n.Calendar.monthTitle(year: String(year), month: monthLabel(month: Int32(month))))
     }
 
     private var gridDays: [Date] {
