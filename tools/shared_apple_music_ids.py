@@ -38,6 +38,14 @@ def fold(text: str) -> str:
     return re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", text)).lower()
 
 
+def names_song(track: str, base: str) -> bool:
+    """トラックの名前が組の曲のものか。短い名前 (「i」) は、その名前で始まる版だけを拾う。"""
+    name, want = fold(track), fold(base)
+    if len(want) < 4:
+        return re.fullmatch(re.escape(want) + r"(remster.*|mastver.*)?", name) is not None
+    return want in name
+
+
 def shared_groups(con: sqlite3.Connection) -> dict[str, list[tuple]]:
     groups = defaultdict(list)
     for row in con.execute(
@@ -93,13 +101,13 @@ def main() -> int:
             if album not in albums:
                 albums[album] = ask("lookup", {"id": album, "entity": "song", "country": "jp", "limit": 200})
             for r in albums[album]:
-                if fold(base) in fold(r.get("trackName", "")):
+                if names_song(r.get("trackName", ""), base):
                     add(group, "album", song_id, r)
         for song_id, title, *_ in rows:
             for term in dict.fromkeys([title, f"{base} アイドルマスター"]):
                 for r in ask("search", itunes.song_search(term)):
                     blob = f"{r.get('artistName', '')} {r.get('collectionName', '')}".lower()
-                    if fold(base) in fold(r.get("trackName", "")) and ("idolm@ster" in blob or "アイドルマスター" in blob):
+                    if names_song(r.get("trackName", ""), base) and ("idolm@ster" in blob or "アイドルマスター" in blob):
                         add(group, "search", song_id, r)
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
