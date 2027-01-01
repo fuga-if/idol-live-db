@@ -97,6 +97,15 @@ final class LanguageSwitchUITests: XCTestCase {
     }
 
     private func shoot(_ name: String) {
+        guard let root = try? app.snapshot() else { return }
+        func walk(_ n: XCUIElementSnapshot) {
+            if !n.label.isEmpty, n.frame.intersects(root.frame) {
+                let f = n.frame
+                print("LANG-SWITCH\t\(name)\t\(n.elementType.rawValue)\t\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width)),\(Int(f.height))\t\(n.label.replacingOccurrences(of: "\n", with: " ").prefix(60))")
+            }
+            n.children.forEach(walk)
+        }
+        walk(root)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways

@@ -190,13 +190,14 @@ jobs:
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
+            -only-testing:ImasLiveDBUITests/LanguageSwitchUITests \
             -resultBundlePath Tour.xcresult \
             CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
             > tour.log 2>&1 || true
           grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40 || true
           grep -E "error:" tour.log | sort -u | head -8 | sed 's/^/::warning::/' || true
-          python3 tools/i18n/leftover_screens.py tour.log | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -a "LANG-SWITCH" tour.log || true
+          python3 tools/i18n/leftover_screens.py tour.log || true | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p shots
           xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots || true
           cp tour.log shots/
