@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "calendar.agenda_title" : {
+      "comment" : "月のカレンダーの下の、日ごとに続く予定の見出し (i18n/catalog/calendar.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming up"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これからの予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다가오는 일정"
+          }
+        }
+      }
+    },
+    "calendar.agenda_today" : {
+      "comment" : "予定の左の日付の下 (曜日の代わり) (i18n/catalog/calendar.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
+          }
+        }
+      }
+    },
     "calendar.all_day" : {
       "comment" : "時刻の無い予定 (i18n/catalog/calendar.json)",
       "extractionState" : "manual",
@@ -45,6 +93,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "캘린더"
+          }
+        }
+      }
+    },
+    "calendar.cell.deadline" : {
+      "comment" : "月のますに出す小さい文字。受付の締切がある日 (i18n/catalog/calendar.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "締切"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감"
+          }
+        }
+      }
+    },
+    "calendar.cell.deadline.a11y" : {
+      "comment" : "月のますの読み上げ (i18n/catalog/calendar.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticket deadline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "締切あり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감 있음"
           }
         }
       }
@@ -859,54 +955,6 @@
         }
       }
     },
-    "calendar.filter.off.a11y" : {
-      "comment" : "絞り込みの読み上げ (i18n/catalog/calendar.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hidden"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "非表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "숨김"
-          }
-        }
-      }
-    },
-    "calendar.filter.on.a11y" : {
-      "comment" : "絞り込みの読み上げ (i18n/catalog/calendar.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shown"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "표시"
-          }
-        }
-      }
-    },
     "calendar.filter.personal" : {
       "comment" : "絞り込みの名前。端末のカレンダーの予定 (i18n/catalog/calendar.json)",
       "extractionState" : "manual",
@@ -927,6 +975,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내 일정"
+          }
+        }
+      }
+    },
+    "calendar.filter.personal_note" : {
+      "comment" : "絞り込みのマイ予定の説明 (i18n/catalog/calendar.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events from this device's calendar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末のカレンダーの予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 캘린더 일정"
           }
         }
       }
@@ -1071,6 +1143,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "주"
+          }
+        }
+      }
+    },
+    "calendar.month_head" : {
+      "comment" : "月のカレンダーの大きな見出し。month は月の数か名前 (monthLabel) (i18n/catalog/calendar.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@월"
           }
         }
       }
@@ -1899,30 +1995,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "접수 예정"
-          }
-        }
-      }
-    },
-    "calendar.today_suffix" : {
-      "comment" : "日付の後ろに付く (i18n/catalog/calendar.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " · Today"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " ・ 今日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " ・ 오늘"
           }
         }
       }
