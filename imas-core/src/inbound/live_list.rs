@@ -1,9 +1,11 @@
-//! ライブの一覧 (本日開催 / 今後の予定 / 開催済み) の FFI 面。
-//! 規則は [`crate::domain::live_list`] と [`crate::domain::today_live_board`]。
+//! ライブの一覧 (本日開催 / 今後の予定 / 開催済み)
+//! と、曲の披露履歴のライブの並びの FFI 面。規則は [`crate::domain::live_list`]・
+//! [`crate::domain::today_live_board`]・[`crate::domain::song_live_board`]。
 
 use super::snapshot_store::{SnapshotError, SnapshotStore};
 use crate::domain::date_display::{self, RowDate};
-use crate::domain::live_list::{self as domain, LiveTab};
+use crate::domain::live_list::{self as domain, LiveMarks, LiveTab};
+use crate::domain::song_live_board::{self, SongLiveBoard};
 use crate::domain::today_live_board::{self, LiveListQuery, LiveLists};
 
 #[uniffi::export]
@@ -12,6 +14,17 @@ impl SnapshotStore {
     pub fn live_lists(&self, query: LiveListQuery, now_epoch_seconds: i64) -> Result<LiveLists, SnapshotError> {
         let snap = self.current()?;
         Ok(today_live_board::live_lists(&snap, &query, now_epoch_seconds))
+    }
+
+    /// 曲の「披露履歴」のライブの並び (元の歌唱者が全員出るこれからの公演と、披露した公演)。
+    pub fn song_live_board(
+        &self,
+        song_id: String,
+        marks: LiveMarks,
+        now_epoch_seconds: i64,
+    ) -> Result<SongLiveBoard, SnapshotError> {
+        let snap = self.current()?;
+        Ok(song_live_board::song_live_board(&snap, &song_id, &marks, now_epoch_seconds))
     }
 }
 

@@ -308,7 +308,7 @@ fn year_groups(mut rows: Vec<(Option<String>, LiveListRow)>, newest_first: bool)
 }
 
 /// 見た公演の短い書き方。DAY の番号がそろっていれば `DAY1・2` に畳む。
-fn seen_label(snap: &Snapshot, leg: &EventLeg, seen: &[u32]) -> Option<String> {
+pub(crate) fn seen_label(snap: &Snapshot, leg: &EventLeg, seen: &[u32]) -> Option<String> {
     if seen.is_empty() {
         return None;
     }

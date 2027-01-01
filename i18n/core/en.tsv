@@ -188,6 +188,7 @@ iTunes Store で買う	Buy on iTunes Store
 {name} まであと1週間！準備はOK？	1 week until {name}. Ready?	
 {name} 他{n}	{name} +{n}	
 {name}、お誕生日おめでとう！	Happy birthday, {name}!	
+{name}が出るライブ	Shows with {name}	見出し
 {name}が歌っているCD	CDs featuring {name}	
 {name}で{first}	{first} by {name}	
 {name}のP名刺.{ext}	{name} Producer card.{ext}	
@@ -227,6 +228,7 @@ iTunes Store で買う	Buy on iTunes Store
 {n}人	{n} {n:singer|singers}	曲の検索の札 (曲の項目)
 {n}人 担当	{n} {n:idol|idols}	
 {n}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。	Blog posts reported by {n} people are hidden automatically, and our team reviews them. The writer isn't told who reported them.	
+{n}人そろって出るライブ	Shows with all {n} singers	見出し。元の歌唱者が全員出る
 {n}人は違う	{n} ruled out	
 {n}人以上	{n}+ singers	曲の検索の札 (曲の項目)
 {n}人以下	Up to {n} singers	曲の検索の札 (曲の項目)

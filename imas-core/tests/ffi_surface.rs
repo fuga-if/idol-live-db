@@ -42,6 +42,7 @@ macro_rules! declare_and_call_checksums {
 
 declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_live_lists,
+    uniffi_imas_core_checksum_method_snapshotstore_song_live_board,
     uniffi_imas_core_checksum_func_landing_live_tab,
     uniffi_imas_core_checksum_func_row_date,
     uniffi_imas_core_checksum_func_live_day_key,
@@ -370,6 +371,12 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_kamisabi_card_label,
     uniffi_imas_core_checksum_func_kamisabi_completion_label,
     uniffi_imas_core_checksum_func_ledger_show_totals,
+    uniffi_imas_core_checksum_func_lyric_sections,
+    uniffi_imas_core_checksum_func_lyric_section_at,
+    uniffi_imas_core_checksum_func_lyric_repeat_step,
+    uniffi_imas_core_checksum_func_lyric_part_name_cues,
+    uniffi_imas_core_checksum_func_play_queue_move,
+    uniffi_imas_core_checksum_func_play_queue_remove,
     uniffi_imas_core_checksum_func_lyric_chunk_at,
     uniffi_imas_core_checksum_func_lyric_chunks,
     uniffi_imas_core_checksum_func_karaoke_heard,
