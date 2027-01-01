@@ -10,6 +10,8 @@
 master.sql の写しから読むだけで、アプリのデータにもサーバーにも触らない。
 """
 
+from __future__ import annotations
+
 import argparse
 import csv
 import html
