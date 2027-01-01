@@ -47,8 +47,9 @@ struct SongListView: View {
     /// 行の左スワイプ「プレイリスト」で足す曲。
     @State private var playlistTarget: Song?
     @State private var searchText = SongListView.initialSearchText()
-    /// 検索欄を押したあとの画面 (大きな欄・最近・例・候補) を出しているか。
-    @State private var searchMode = false
+    /// 検索欄を押したあとの画面 (大きな欄・最近・例・候補) の開き閉じ。
+    /// ⚠️ この画面の `body` では中身を読まない (読むと開くたびに一覧を組み直す)。
+    @State private var searchPresenter = SongSearchPresenter()
     /// 検索欄のプレースホルダに出している例の文 (数秒ごとに入れ替える)。
     @State private var exampleIndex = 0
     private static var examples: [String] { examplesByLanguage.value }
@@ -152,7 +153,35 @@ struct SongListView: View {
             NavigationStack {
                 content
             }
+            // 検索モードはナビバーごと覆う (バーを隠すと、下の一覧の上端が動いて組み直しになる)。
+            .overlay { searchModeHost }
         }
+    }
+
+    private var searchModeHost: some View {
+        SongSearchModeHost(
+            presenter: searchPresenter,
+            text: searchText,
+            vm: vm,
+            dismissed: dismissedChips,
+            sheet: sheetQuery,
+            prompt: searchPrompt,
+            examples: Self.examples,
+            onSubmit: { text in
+                if text != searchText { dismissedChips = [] }
+                searchText = text
+                runLyricsSearchIfNeeded()
+            })
+    }
+
+    /// 押すと検索モードに移る検索欄か (楽曲の一覧だけ。アルバム・シリーズはその場で打つ)。
+    private var opensSearchMode: Bool { listMode == .songs && !selectionMode }
+
+    /// 検索欄のプレースホルダ (楽曲の一覧では例の文を入れ替える)。
+    private var searchPrompt: String {
+        opensSearchMode && !Self.examples.isEmpty
+            ? Self.examples[exampleIndex % Self.examples.count]
+            : String(localized: L10n.Songs.listSearchPrompt)
     }
 
     /// 文の中の歌詞の検索語 (「歌詞 〇〇」)。サーバに問い合わせて、当たった曲で一覧を絞る。
@@ -224,36 +253,18 @@ struct SongListView: View {
             .background(DS.bg)
     }
 
-    /// 一覧に、検索モードの重ねとナビバーを付けたもの。
+    /// 一覧に、例の文の入れ替えとキーボードの扱いを付けたもの。
     private var contentWithSearchMode: some View {
         contentBody
-            // 検索欄を押したら、一覧の上に検索モードを重ねる (ナビバー・タブバーは隠す)。
-            .overlay {
-                if searchMode {
-                    SongSearchModeView(
-                        initialText: searchText,
-                        vm: vm,
-                        dismissed: dismissedChips,
-                        sheet: sheetQuery,
-                        onSubmit: { text in
-                            searchMode = false
-                            if text != searchText { dismissedChips = [] }
-                            searchText = text
-                            runLyricsSearchIfNeeded()
-                        },
-                        onCancel: { searchMode = false })
-                    .transition(.opacity)
-                }
-            }
-            .toolbar(searchMode ? .hidden : .automatic, for: .navigationBar)
-            .toolbar(searchMode ? .hidden : .automatic, for: .tabBar)
-            .animation(.easeOut(duration: 0.15), value: searchMode)
-            .task(id: searchText.isEmpty && !searchMode) {
-                // 例の文をプレースホルダで入れ替える (何も打っていない間だけ)。
-                guard searchText.isEmpty, !searchMode, Self.examples.count > 1 else { return }
+            // 検索モードのキーボードで、下の一覧の高さを変えない。
+            .ignoresSafeArea(opensSearchMode ? .keyboard : [], edges: .bottom)
+            .task(id: searchText.isEmpty) {
+                // 例の文をプレースホルダで入れ替える (何も打っていない間だけ。検索モードの間は止める)。
+                guard searchText.isEmpty, Self.examples.count > 1 else { return }
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(4))
                     guard !Task.isCancelled else { return }
+                    guard !searchPresenter.isPresented else { continue }
                     withAnimation { exampleIndex = (exampleIndex + 1) % Self.examples.count }
                 }
             }
@@ -346,7 +357,7 @@ struct SongListView: View {
                     // 撮影用: 絞り込みシート (と、その中の画面) を開いた状態で起動する。
                     if ProcessInfo.processInfo.environment["INITIAL_SONG_FILTER"] != nil { showFilter = true }
                     // 撮影用: 検索モード (大きな欄・最近・例・候補) を開いた状態で起動する。
-                    if ProcessInfo.processInfo.environment["INITIAL_SEARCH_MODE"] != nil { searchMode = true }
+                    if ProcessInfo.processInfo.environment["INITIAL_SEARCH_MODE"] != nil { searchPresenter.open(from: .zero) }
                     #endif
                     if vm.searchView == nil { searchInputChanged() }
                     if vm.songs.isEmpty || isMarkDependentFilterActive {
@@ -685,18 +696,25 @@ struct SongListView: View {
         ) {
             // 文のまま打てる。拾った語には欄の中で色を敷く (範囲はコア)。
             ImasSentenceSearchField(
-                prompt: listMode == .songs && !selectionMode
-                    ? (Self.examples.isEmpty ? String(localized: L10n.Songs.listSearchPrompt) : Self.examples[exampleIndex % Self.examples.count])
-                    : String(localized: L10n.Songs.listSearchPrompt),
+                prompt: searchPrompt,
                 text: $searchText,
                 highlights: listMode == .songs ? (vm.searchView?.highlights ?? []) : [],
                 highlightsText: vm.searchViewText,
                 onSubmit: runLyricsSearchIfNeeded,
                 // 楽曲の一覧では、押したら検索モード (大きな欄・最近・例・候補) に移る。
-                onBeginEditing: listMode == .songs && !selectionMode ? {
+                onBeginEditing: opensSearchMode ? { frame in
                     AppAnalytics.tap("song_list.search_open")
-                    searchMode = true
+                    openSearchMode(from: frame)
                 } : nil)
+        }
+    }
+
+    private func openSearchMode(from frame: CGRect) {
+        // 閉じている途中なら、いまの位置からもう一度広げる。
+        if searchPresenter.isPresented {
+            searchPresenter.expand(reduceMotion: UIAccessibility.isReduceMotionEnabled)
+        } else {
+            searchPresenter.open(from: frame)
         }
     }
 
@@ -919,15 +937,18 @@ struct SongListView: View {
 
     private func songsList(_ display: [SongWithArtists]) -> some View {
         List {
-            ForEach(display) { item in
-                // 語の一部だけが当たった曲 (全部当たる曲が無いとき) の手前に見出しを 1 回。
-                if item.song.id == vm.firstNearId {
-                    ImasSectionHeader(String(localized: L10n.Songs.listNear), style: .small)
-                        .listRowInsets(EdgeInsets(top: DS.Space.gapLoose, leading: DS.sp5, bottom: DS.Space.gapTight, trailing: DS.sp5))
-                        .listRowBackground(DS.bg)
-                        .listRowSeparator(.hidden)
-                }
-                songRow(item)
+            // 語の一部だけが当たった曲 (全部当たる曲が無いとき) の手前に見出しを 1 回。
+            // 見出しを ForEach の中に条件つきで混ぜると、1 件が何行になるか決まらず、List が行を数えるために
+            // 画面の外の曲まで全部組み立てる (約 2,000 曲で、画面が変わるたびに数百 ms 止まる)。
+            // 見出しの前と後で ForEach を分け、1 件 = 1 行にそろえる。
+            let near = vm.firstNearId.flatMap { id in display.firstIndex { $0.song.id == id } }
+            ForEach(near.map { Array(display[..<$0]) } ?? display) { songRow($0) }
+            if let near {
+                ImasSectionHeader(String(localized: L10n.Songs.listNear), style: .small)
+                    .listRowInsets(EdgeInsets(top: DS.Space.gapLoose, leading: DS.sp5, bottom: DS.Space.gapTight, trailing: DS.sp5))
+                    .listRowBackground(DS.bg)
+                    .listRowSeparator(.hidden)
+                ForEach(Array(display[near...])) { songRow($0) }
             }
             if showsAskChatGPT {
                 Button {
