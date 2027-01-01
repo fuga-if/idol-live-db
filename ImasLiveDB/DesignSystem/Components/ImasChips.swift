@@ -172,6 +172,8 @@ private enum ImasChipRowFade {
 /// (先に続きがある側だけ小さい chevron も重ねる。カテゴリの絞り込み列などで使う)。
 struct ImasChipRow<Content: View>: View {
     var fades: Bool = false
+    /// 両端の余白。下に並ぶものの左端とそろえる (Android の contentPadding)。
+    var inset: CGFloat = DS.Space.screen
     @ViewBuilder var content: Content
 
     @State private var contentFrame: CGRect = .zero
@@ -183,7 +185,7 @@ struct ImasChipRow<Content: View>: View {
     var body: some View {
         let scroller = ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DS.Space.gap) { content }
-                .padding(.horizontal, DS.Space.screen)
+                .padding(.horizontal, inset)
                 .onGeometryChange(for: CGRect.self) { proxy in
                     proxy.frame(in: .named(ImasChipRowFade.coordinateSpace))
                 } action: { contentFrame = $0 }

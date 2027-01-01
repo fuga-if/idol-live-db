@@ -79,7 +79,7 @@ struct GachaTitleBrowser<Top: View>: View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             if shelf.showsTools {
                 ImasBrandPicker(options: shelf.brands.map { .init(id: $0.id, label: $0.name, color: $0.color) }, selection: $brand,
-                                allLabel: String(localized: L10n.Gacha.titlesAllBrands), allowsMultiple: false, layout: .row)
+                                allLabel: String(localized: L10n.Gacha.titlesAllBrands), allowsMultiple: false, layout: .row, inset: DS.sp6)
             }
             ImasSegmented(options: [GachaTitleOrder.rarity, .newest], selection: $order) {
                 String(localized: $0 == .rarity ? L10n.Gacha.titlesOrderRarity : L10n.Gacha.titlesOrderNewest)

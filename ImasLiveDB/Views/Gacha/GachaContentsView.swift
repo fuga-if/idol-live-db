@@ -23,7 +23,7 @@ struct GachaContentsView: View {
         VStack(spacing: 0) {
             if isSongs {
                 ImasBrandPicker(options: (ticket?.brands ?? []).map { .init(id: $0.id, label: $0.name, color: $0.color) }, selection: $within,
-                                allLabel: String(localized: L10n.Gacha.titlesAllBrands), allowsMultiple: false, layout: .row)
+                                allLabel: String(localized: L10n.Gacha.titlesAllBrands), allowsMultiple: false, layout: .row, inset: DS.sp6)
                     .padding(.top, DS.sp3)
             } else {
                 ImasGachaKindTabs(options: (ticket?.kinds ?? []).map { .init(kind: $0.kind, label: $0.label, count: "\($0.owned)/\($0.total)") },
