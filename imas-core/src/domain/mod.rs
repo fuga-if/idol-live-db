@@ -132,6 +132,7 @@ pub mod screen_composition;
 pub mod search_limits;
 pub mod search_match_text;
 pub mod search_queries;
+pub mod search_slang;
 pub mod setlist_diff;
 pub mod setlist_forecast;
 pub mod setlist_lineup;
