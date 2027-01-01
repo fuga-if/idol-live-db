@@ -119,11 +119,7 @@ struct NowPlayingBarView: View {
 
                 Spacer(minLength: 0)
 
-                if MusicKitService.shared.hasQueue && !isInline {
-                    ImasIconButton(systemImage: "backward.fill", label: String(localized: L10n.Songs.playerPrevious), size: .regular, style: .plain) {
-                        MusicKitService.shared.skipToPrevious()
-                    }
-                }
+                // 前の曲は再生画面に置く (曲名の幅を広く取る)。
                 ImasIconButton(
                     systemImage: bar.isPlaying ? "pause.fill" : "play.fill",
                     label: bar.isPlaying ? String(localized: L10n.Songs.playerPause) : String(localized: L10n.Songs.playerPlay),
@@ -146,6 +142,10 @@ struct NowPlayingBarView: View {
             }
             .padding(.horizontal, placement == .accessory ? DS.sp3 : DS.sp4)
             .padding(.vertical, placement == .accessory ? DS.sp1 : DS.sp3)
+        }
+        // 下の端に細い再生位置の線。畳んだ形では場所が無いので出さない。
+        .overlay(alignment: .bottom) {
+            if !isInline { NowPlayingPositionLine() }
         }
         .background(placement == .inset ? AnyShapeStyle(.bar) : AnyShapeStyle(.clear))
         .contentShape(Rectangle())
@@ -187,6 +187,18 @@ struct NowPlayingBarView: View {
             }
             .font(.imasCaption)
             .foregroundStyle(DS.ink3)
+        }
+    }
+}
+
+/// 再生中バーの下の端の、再生位置の線。位置はプレイヤーからその場で引く (観測対象ではないので周期で読む)。
+private struct NowPlayingPositionLine: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+            let player = MusicKitService.shared
+            let duration = player.playbackDurationMs ?? 0
+            let position = player.playbackPositionMs ?? 0
+            ImasPositionLine(fraction: duration > 0 ? Double(position) / Double(duration) : 0)
         }
     }
 }

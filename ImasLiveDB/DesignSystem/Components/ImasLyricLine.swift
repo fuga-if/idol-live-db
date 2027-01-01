@@ -30,6 +30,17 @@ extension View {
     }
 }
 
+extension View {
+    /// 読む歌詞の、いま流れている行。薄い面だけを敷く (字の位置は変えない)。
+    func imasLyricPlayingRow(_ isPlaying: Bool) -> some View {
+        padding(.horizontal, DS.sp4)
+            .background(isPlaying ? DS.fill : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .padding(.horizontal, -DS.sp4)
+            .animation(.easeOut(duration: 0.2), value: isPlaying)
+            .accessibilityAddTraits(isPlaying ? .isSelected : [])
+    }
+}
+
 private struct ImasLyricLineModifier: ViewModifier {
     @Environment(\.colorScheme) private var scheme
     let state: ImasLyricLineState
@@ -88,6 +99,23 @@ struct ImasLyricTimeLabel: View {
     static func format(_ ms: Int) -> String {
         let tenths = max(0, ms) / 100
         return String(format: "%d:%02d.%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
+    }
+}
+
+// MARK: - 再生位置の線
+
+/// 再生中バーの下の端に引く、高さ 2 の再生位置の線。触れない・読み上げない (操作は再生画面で)。
+struct ImasPositionLine: View {
+    /// 0〜1。
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            Rectangle().fill(DS.ink).frame(width: geo.size.width * max(0, min(1, fraction)))
+        }
+        .frame(height: 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

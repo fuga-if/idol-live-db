@@ -37,6 +37,9 @@ pub struct SongLiveRow {
     pub id: String,
     pub event_id: String,
     pub event_name: String,
+    pub brand_id: Option<String>,
+    /// 合同のライブ (1 つのブランドの色で表せない)。
+    pub is_joint: bool,
     /// 分かれたライブだけ。題は「ライブ名 + これ」。
     pub leg_name: Option<String>,
     /// 日付順。1 つなら押してそのまま公演へ、2 つ以上なら選んでもらう。
@@ -159,6 +162,8 @@ fn live_row(snap: &Snapshot, leg: &EventLeg, shows: &[u32]) -> SongLiveRow {
         id: format!("{}#{}", event.id, leg.index),
         event_id: event.id.clone(),
         event_name: event.name.clone(),
+        brand_id: event.brand_id.clone(),
+        is_joint: event.joint_brand_ids.as_deref().is_some_and(|ids| !ids.trim().is_empty()),
         leg_name: leg.name.clone(),
         date: row_date(shows.first().map(|&s| date(s)), shows.last().map(|&s| date(s))),
         place: (!place.is_empty()).then(|| place.join(tr("・"))),

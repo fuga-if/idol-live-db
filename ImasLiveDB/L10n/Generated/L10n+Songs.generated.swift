@@ -764,6 +764,10 @@ extension L10n {
         static var historyLast: LocalizedStringResource {
             LocalizedStringResource("songs.history.last", defaultValue: "最終披露", table: "Songs", bundle: L10n.bundle)
         }
+        /// 最後 — 曲の頭の数の 1 行。最後に歌われた月の前
+        static var historyLastShort: LocalizedStringResource {
+            LocalizedStringResource("songs.history.last_short", defaultValue: "最後", table: "Songs", bundle: L10n.bundle)
+        }
         /// ライブ披露履歴 — 曲の詳細
         static var historyList: LocalizedStringResource {
             LocalizedStringResource("songs.history.list", defaultValue: "ライブ披露履歴", table: "Songs", bundle: L10n.bundle)
@@ -771,6 +775,10 @@ extension L10n {
         /// 披露 — ライブで歌われた回数の見出し
         static var historyPerformed: LocalizedStringResource {
             LocalizedStringResource("songs.history.performed", defaultValue: "披露", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 公演を選ぶ — 披露履歴で、1 行に公演が 2 つ以上あるときのシートの題
+        static var historyPickShow: LocalizedStringResource {
+            LocalizedStringResource("songs.history.pick_show", defaultValue: "公演を選ぶ", table: "Songs", bundle: L10n.bundle)
         }
         /// 参加ライブを登録して現地回収 — 曲の詳細
         static var historyRegister: LocalizedStringResource {
@@ -791,6 +799,10 @@ extension L10n {
         /// セトリに残っている歌唱の集計です。分母は上の「総披露」と同じ回数です。 — 曲の詳細
         static var historySingersNote: LocalizedStringResource {
             LocalizedStringResource("songs.history.singers_note", defaultValue: "セトリに残っている歌唱の集計です。分母は上の「総披露」と同じ回数です。", table: "Songs", bundle: L10n.bundle)
+        }
+        /// セトリに残っている歌唱の集計です。分母は、いちばん上の「披露」と同じ回数です。 — 披露履歴の、歌った人の補足
+        static var historySingersTimesNote: LocalizedStringResource {
+            LocalizedStringResource("songs.history.singers_times_note", defaultValue: "セトリに残っている歌唱の集計です。分母は、いちばん上の「披露」と同じ回数です。", table: "Songs", bundle: L10n.bundle)
         }
         /// 披露回数 — 曲の詳細
         static var historyTimes: LocalizedStringResource {
@@ -1268,6 +1280,10 @@ extension L10n {
         static var lyricsTabDraft: LocalizedStringResource {
             LocalizedStringResource("songs.lyrics_tab.draft", defaultValue: "下書き（未公開）。この表示は管理者のみ", table: "Songs", bundle: L10n.bundle)
         }
+        /// 歌詞の編集 — 鉛筆のメニューの読み上げ
+        static var lyricsTabEditMenuA11y: LocalizedStringResource {
+            LocalizedStringResource("songs.lyrics_tab.edit_menu.a11y", defaultValue: "歌詞の編集", table: "Songs", bundle: L10n.bundle)
+        }
         /// この曲の歌詞はまだ登録されていません。 — 曲の詳細
         static var lyricsTabEmptyMessage: LocalizedStringResource {
             LocalizedStringResource("songs.lyrics_tab.empty_message", defaultValue: "この曲の歌詞はまだ登録されていません。", table: "Songs", bundle: L10n.bundle)
@@ -1276,6 +1292,10 @@ extension L10n {
         static var lyricsTabEmptyTitle: LocalizedStringResource {
             LocalizedStringResource("songs.lyrics_tab.empty_title", defaultValue: "歌詞はまだありません", table: "Songs", bundle: L10n.bundle)
         }
+        /// 全員 — 歌う人の名前。原唱者の全員が歌う行
+        static var lyricsTabEveryone: LocalizedStringResource {
+            LocalizedStringResource("songs.lyrics_tab.everyone", defaultValue: "全員", table: "Songs", bundle: L10n.bundle)
+        }
         /// ここまで範囲を広げる — 曲の詳細
         static var lyricsTabExtendShare: LocalizedStringResource {
             LocalizedStringResource("songs.lyrics_tab.extend_share", defaultValue: "ここまで範囲を広げる", table: "Songs", bundle: L10n.bundle)
@@ -1283,6 +1303,18 @@ extension L10n {
         /// 歌詞を表示できません — 曲の詳細
         static var lyricsTabFailed: LocalizedStringResource {
             LocalizedStringResource("songs.lyrics_tab.failed", defaultValue: "歌詞を表示できません", table: "Songs", bundle: L10n.bundle)
+        }
+        /// カラオケ — 歌詞タブの上の段のボタン
+        static var lyricsTabKaraoke: LocalizedStringResource {
+            LocalizedStringResource("songs.lyrics_tab.karaoke", defaultValue: "カラオケ", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 記号の見かた — コールの色や手拍子の記号の説明を開く
+        static var lyricsTabLegend: LocalizedStringResource {
+            LocalizedStringResource("songs.lyrics_tab.legend", defaultValue: "記号の見かた", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 再生画面で見る — 歌詞タブの上の段のボタン。再生画面を開く
+        static var lyricsTabOpenPlayer: LocalizedStringResource {
+            LocalizedStringResource("songs.lyrics_tab.open_player", defaultValue: "再生画面で見る", table: "Songs", bundle: L10n.bundle)
         }
         /// クイズで出題された行 — 読み上げ
         static var lyricsTabQuizLineA11y: LocalizedStringResource {
@@ -1623,6 +1655,10 @@ extension L10n {
         /// -0.1秒 — 曲の詳細
         static var timingEarlier: LocalizedStringResource {
             LocalizedStringResource("songs.timing.earlier", defaultValue: "-0.1秒", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 時刻とパートを編集 — 歌詞の編集のメニュー
+        static var timingEditMenu: LocalizedStringResource {
+            LocalizedStringResource("songs.timing.edit_menu", defaultValue: "時刻とパートを編集", table: "Songs", bundle: L10n.bundle)
         }
         /// 括弧の中「{text}」を消す — 読み上げ — 引数: text (string)
         static func timingEraseAsideA11y(text: String) -> LocalizedStringResource {

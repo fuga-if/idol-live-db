@@ -627,6 +627,32 @@ final class MusicKitService {
         return Int((duration * 1000).rounded())
     }
 
+    /// いま鳴っているものの再生位置 (ミリ秒)。試聴は切り出した 30 秒の中の位置。
+    /// 歌詞との突き合わせには使わない (試聴が曲のどこかは分からない)。位置の線と経過・残りの時間だけに使う。
+    var playbackPositionMs: Int? {
+        if isFullPlayback { return fullPlaybackPositionMs }
+        guard let player, nowPlayingSongId != nil else { return nil }
+        return Self.milliseconds(player.currentTime())
+    }
+
+    /// いま鳴っているものの長さ (ミリ秒)。試聴は切り出した長さ。
+    var playbackDurationMs: Int? {
+        if isFullPlayback { return fullPlaybackDurationMs }
+        return player?.currentItem.flatMap { Self.milliseconds($0.duration) }
+    }
+
+    private static func milliseconds(_ time: CMTime) -> Int? {
+        guard time.isNumeric, time.seconds.isFinite else { return nil }
+        return max(0, Int((time.seconds * 1000).rounded()))
+    }
+
+    /// いま鳴っているものの位置を動かす (試聴も)。
+    func seekPlayback(toMs ms: Int) {
+        if isFullPlayback { seekFull(toMs: ms); return }
+        player?.seek(to: CMTime(value: CMTimeValue(max(0, ms)), timescale: 1000),
+                     toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+
     /// フル再生の位置を動かす (タイミング記録の巻き戻し)。フル再生中でなければ何もしない。
     func seekFull(toMs ms: Int) {
         guard isFullPlayback else { return }

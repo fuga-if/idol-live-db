@@ -2019,6 +2019,15 @@
       "note": "曲の詳細",
       "zh-Hans": "最近披露"
     },
+    "history.last_short": {
+      "en": "Last",
+      "ja": "最後",
+      "ko": "마지막",
+      "note": "曲の頭の数の 1 行。最後に歌われた月の前",
+      "platforms": [
+        "ios"
+      ]
+    },
     "history.list": {
       "en": "Concert performance history",
       "ja": "ライブ披露履歴",
@@ -2032,6 +2041,15 @@
       "ko": "공연",
       "note": "ライブで歌われた回数の見出し",
       "zh-Hans": "演出"
+    },
+    "history.pick_show": {
+      "en": "Choose a show",
+      "ja": "公演を選ぶ",
+      "ko": "공연 고르기",
+      "note": "披露履歴で、1 行に公演が 2 つ以上あるときのシートの題",
+      "platforms": [
+        "ios"
+      ]
     },
     "history.register": {
       "en": "Add concerts you attended to track songs heard live",
@@ -2077,6 +2095,15 @@
       "ko": "세트리스트에 남은 가창을 집계했어요. 전체 횟수는 위의 ‘총 공연’과 같아요.",
       "note": "曲の詳細",
       "zh-Hans": "根据歌单中留下的演唱记录统计。分母与上方“总演出”的次数相同。"
+    },
+    "history.singers_times_note": {
+      "en": "Counted from the performances in setlists. The total is the same as “Performed” at the top.",
+      "ja": "セトリに残っている歌唱の集計です。分母は、いちばん上の「披露」と同じ回数です。",
+      "ko": "세트리스트에 남은 가창을 집계했어요. 전체 횟수는 맨 위의 ‘공연’과 같아요.",
+      "note": "披露履歴の、歌った人の補足",
+      "platforms": [
+        "ios"
+      ]
     },
     "history.times": {
       "en": "Times performed",
@@ -3242,6 +3269,15 @@
       "note": "曲の詳細",
       "zh-Hans": "草稿（未公开）。仅管理员可见"
     },
+    "lyrics_tab.edit_menu.a11y": {
+      "en": "Edit lyrics",
+      "ja": "歌詞の編集",
+      "ko": "가사 편집",
+      "note": "鉛筆のメニューの読み上げ",
+      "platforms": [
+        "ios"
+      ]
+    },
     "lyrics_tab.empty_message": {
       "en": "No lyrics have been registered for this song yet.",
       "ja": "この曲の歌詞はまだ登録されていません。",
@@ -3256,6 +3292,15 @@
       "note": "曲の詳細",
       "zh-Hans": "还没有歌词"
     },
+    "lyrics_tab.everyone": {
+      "en": "Everyone",
+      "ja": "全員",
+      "ko": "전원",
+      "note": "歌う人の名前。原唱者の全員が歌う行",
+      "platforms": [
+        "ios"
+      ]
+    },
     "lyrics_tab.extend_share": {
       "en": "Extend selection to here",
       "ja": "ここまで範囲を広げる",
@@ -3269,6 +3314,33 @@
       "ko": "가사를 표시할 수 없어요",
       "note": "曲の詳細",
       "zh-Hans": "无法显示歌词"
+    },
+    "lyrics_tab.karaoke": {
+      "en": "Karaoke",
+      "ja": "カラオケ",
+      "ko": "노래방",
+      "note": "歌詞タブの上の段のボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "lyrics_tab.legend": {
+      "en": "About the symbols",
+      "ja": "記号の見かた",
+      "ko": "기호 보는 법",
+      "note": "コールの色や手拍子の記号の説明を開く",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "lyrics_tab.open_player": {
+      "en": "Open player",
+      "ja": "再生画面で見る",
+      "ko": "재생 화면으로 보기",
+      "note": "歌詞タブの上の段のボタン。再生画面を開く",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics_tab.quiz_line.a11y": {
       "en": "Line used in a quiz question",
@@ -4110,6 +4182,15 @@
       "ko": "-0.1초",
       "note": "曲の詳細",
       "zh-Hans": "-0.1秒"
+    },
+    "timing.edit_menu": {
+      "en": "Edit timing and parts",
+      "ja": "時刻とパートを編集",
+      "ko": "시각과 파트 편집",
+      "note": "歌詞の編集のメニュー",
+      "platforms": [
+        "ios"
+      ]
     },
     "timing.erase_aside.a11y": {
       "args": [

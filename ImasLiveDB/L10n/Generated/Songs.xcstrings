@@ -4939,6 +4939,30 @@
         }
       }
     },
+    "songs.history.last_short" : {
+      "comment" : "曲の頭の数の 1 行。最後に歌われた月の前 (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막"
+          }
+        }
+      }
+    },
     "songs.history.list" : {
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
@@ -4983,6 +5007,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공연"
+          }
+        }
+      }
+    },
+    "songs.history.pick_show" : {
+      "comment" : "披露履歴で、1 行に公演が 2 つ以上あるときのシートの題 (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a show"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 고르기"
           }
         }
       }
@@ -5103,6 +5151,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "세트리스트에 남은 가창을 집계했어요. 전체 횟수는 위의 ‘총 공연’과 같아요."
+          }
+        }
+      }
+    },
+    "songs.history.singers_times_note" : {
+      "comment" : "披露履歴の、歌った人の補足 (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted from the performances in setlists. The total is the same as “Performed” at the top."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリに残っている歌唱の集計です。分母は、いちばん上の「披露」と同じ回数です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트에 남은 가창을 집계했어요. 전체 횟수는 맨 위의 ‘공연’과 같아요."
           }
         }
       }
@@ -8125,6 +8197,30 @@
         }
       }
     },
+    "songs.lyrics_tab.edit_menu.a11y" : {
+      "comment" : "鉛筆のメニューの読み上げ (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit lyrics"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 편집"
+          }
+        }
+      }
+    },
     "songs.lyrics_tab.empty_message" : {
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
@@ -8173,6 +8269,30 @@
         }
       }
     },
+    "songs.lyrics_tab.everyone" : {
+      "comment" : "歌う人の名前。原唱者の全員が歌う行 (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全員"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전원"
+          }
+        }
+      }
+    },
     "songs.lyrics_tab.extend_share" : {
       "comment" : "曲の詳細 (i18n/catalog/songs.json)",
       "extractionState" : "manual",
@@ -8217,6 +8337,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사를 표시할 수 없어요"
+          }
+        }
+      }
+    },
+    "songs.lyrics_tab.karaoke" : {
+      "comment" : "歌詞タブの上の段のボタン (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karaoke"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラオケ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노래방"
+          }
+        }
+      }
+    },
+    "songs.lyrics_tab.legend" : {
+      "comment" : "コールの色や手拍子の記号の説明を開く (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About the symbols"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記号の見かた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기호 보는 법"
+          }
+        }
+      }
+    },
+    "songs.lyrics_tab.open_player" : {
+      "comment" : "歌詞タブの上の段のボタン。再生画面を開く (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open player"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生画面で見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 화면으로 보기"
           }
         }
       }
@@ -10365,6 +10557,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "-0.1초"
+          }
+        }
+      }
+    },
+    "songs.timing.edit_menu" : {
+      "comment" : "歌詞の編集のメニュー (i18n/catalog/songs.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit timing and parts"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時刻とパートを編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시각과 파트 편집"
           }
         }
       }
