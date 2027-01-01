@@ -271,13 +271,28 @@ export function videosFromFeed(xml: string): DeskVideoRow[] {
   return out;
 }
 
+/** 動画が読めないまま、これだけ経ったら失敗として投げる。 */
+export const VIDEOS_STALE_MS = 24 * 3600_000;
+const VIDEOS_OK_AT = "desk_videos_ok_at";
+
+/**
+ * YouTube の RSS は、こちらに問題が無くても何時間か続けて 429・403・5xx を返すことがある (2026-12 は日中に毎日)。
+ * RSS には新しい順に 15 本入っていて、次に読めた回で追いつくので、丸 1 日読めないときだけ投げる。
+ */
 export async function ingestVideos(env: DeskEnv, now = Date.now()): Promise<number> {
   let n = 0;
   for (const channelId of DESK_YOUTUBE_CHANNELS) {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
       headers: { "User-Agent": "imas-live-api" },
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status} youtube ${channelId}`);
+    if (!res.ok) {
+      const message = `HTTP ${res.status} youtube ${channelId}`;
+      const busy = res.status === 403 || res.status === 429 || res.status >= 500;
+      const okAt = busy ? await cursor(env, VIDEOS_OK_AT) : null;
+      if (okAt == null || now - okAt > VIDEOS_STALE_MS) throw new Error(message);
+      console.warn(JSON.stringify({ event: "desk_videos_busy", error: message }));
+      return n;
+    }
     const rows = videosFromFeed(await res.text());
     if (rows.length === 0) continue;
     const stmt = env.DB.prepare(
@@ -288,6 +303,7 @@ export async function ingestVideos(env: DeskEnv, now = Date.now()): Promise<numb
     await env.DB.batch(rows.map((r) => stmt.bind(r.id, r.title, r.channel, r.url, r.thumbnail, r.published_at, now)));
     n += rows.length;
   }
+  await setCursor(env, VIDEOS_OK_AT, now);
   return n;
 }
 

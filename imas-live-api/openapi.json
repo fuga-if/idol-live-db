@@ -1676,6 +1676,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "x_posted_at": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -2329,6 +2332,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "x_posted_at": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -2756,6 +2762,16 @@
                         },
                         "good_count": {
                           "type": "number"
+                        },
+                        "x_posted_at": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
