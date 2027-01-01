@@ -930,6 +930,7 @@ cd imas-data-api && npm test
 | 出どころ | `official` (公式で確かめた) / `reference` (ファンサイト・百科事典などの二次情報)。`source_url` に見たページを残す |
 | `date` | その事実の日 (実装日・放送日・発売日)。`YYYY-MM-DD` / `YYYY-MM` / `YYYY` |
 | テンポ | この表ではなく songs の列 `bpm` (曲の頭から並べた JSON の配列。`[{"bpm":120,"sec":0},{"bpm":180,"sec":75}]`。幅しか分からなければ `[{"min":80,"max":120}]`) と `bpm_source` (見たページの URL)。順番のある値の並びで、行に分けるとつながりが失われるから。CloudKit の配列は組の値を持てないので文字列で持つ。読むのは `domain/song_tempo.rs` |
+| 雰囲気・ジャンル・季節や題材 | 値・検索欄での言い方・タグとの結び付きは `domain/song_topics.rs` の `TOPICS`。ジャンル (`genre`) と季節・題材 (`subject`) は行とタグのどちらでも当て (季節・題材は曲名にその言葉がある曲も出す)、雰囲気 (`mood`) は行を持たずタグだけで当てる。タグは 2 人以上が付けた曲 (`MIN_TAG_VOTES`)。アプリは `song_search_needed_tags` が返すタグをサーバから引いて `SongSearchContext::tag_votes` で渡し、ブラウザには人数の足りた曲を行の形で `tables.json` に足して配る |
 | 行 id | `sf_` + sha1(`song_id|facet|value`) の先頭 20 桁 (`apply_data.py` の `song_facet_row_id` と Rust の `song_facet_row_key` が同じ式) |
 
 経路:

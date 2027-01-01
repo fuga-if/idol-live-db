@@ -11,7 +11,7 @@ ja	en	note
  ・ 	 · 	
  ・ {date} 締切	 · Deadline {date}	
  全体曲	 all-member songs	
-({n} 件は形式不正のためスキップされました)	(Skipped because of an invalid format: {n})	
+({n} 件は形式不正のためスキップされました)	({n} skipped because of an invalid format)	
 +{d} 字	+{d} chars	
 0本に戻す	Reset to 0	
 1 曲目	Opener	
@@ -20,24 +20,24 @@ ja	en	note
 10連で SR以上が1つ、持っていない称号が3つ入る。	10 draws include 1 SR or higher and 3 new titles.	称号ガチャ
 10連で SR以上が1つ入る	10 draws include 1 SR or higher	称号ガチャ
 10連引く	Draw 10	称号ガチャ
-12月から	From December	
+12月から	December first	
 1つあたり {rate}	{rate} each	称号ガチャ
 1つ戻す	Undo last	
 1曲ずつ見る	View one song at a time	
-1月から	From January	
+1月から	January first	
 1本減らす	Remove one	
 20代	20s	
-2日で{n}人	{n} people in 2 days	
+2日で{n}人	{n} {n:person|people} in 2 days	
 30代	30s	
 3人から通報されたコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。	Comments reported by 3 people are hidden automatically, and our team reviews them. The other person isn't told who reported them.	
 3年以上歌われていない	Not performed in over 3 years	
 40代	40s	
-50代以上	50s or older	
+50代以上	50s+	
 @{handle} のアカウントが見つかりませんでした。写真から選んでください。	Couldn't find the account @{handle}. Pick from your photos.	
 @{handle} は鍵アカウントなので、アイコンを取れません。写真から選んでください。	@{handle} is a private account, so its icon isn't available. Pick from your photos.	
 ALLの10連は毎日1回無料。0時に戻る。	10 draws on ALL are free once a day. Resets at midnight (JST).	称号ガチャ
 App name と App description は何でもかまいません (例: アイドルライブDB)。Website は空のままで大丈夫です。	App name and App description can be anything (example: Idol Live DB). You can leave Website blank.	
-Bad が集まったため、一覧に出さず投票も止めています。運営が確認して、問題がなければ戻します。	This topic got many Bad ratings, so it's off the list and voting is paused. Our team will review it and restore it if there's no problem.	
+Bad が集まったため、一覧に出さず投票も止めています。運営が確認して、問題がなければ戻します。	This poll got many Bad ratings, so it's off the list and voting is paused. Our team will review it and restore it if there's no problem.	
 Bad が集まったため隠しています。立てた人と運営にだけ見えています。	Hidden because it got many Bad ratings. Only the person who made it and our team can see it.	
 Bad を付けました	Rated Bad	
 Bad を取り消す	Remove Bad	
@@ -65,8 +65,9 @@ Good を取り消す	Remove Good
 Google の写真を外して、頭文字の表示にしますか？	Remove your Google photo and show your initial instead?	
 ID トークンが返りませんでした	No ID token was returned	
 JWT として読めません	Couldn't read this as a JWT	
+K-POP風	K-pop style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 KAMISABI 収録	In KAMISABI	
-P とすれちがいました。名刺入れに入れました	You passed by a Producer. Their card is in your card holder	
+P とすれちがいました。名刺入れに入れました	You passed a Producer. Their card is in your card holder	
 P 活動報告 · {year}	Producer activity report · {year}	
 Pになった年	Year you became a Producer	
 Pデスク	P Desk	
@@ -97,6 +98,7 @@ Spotify に繋がりませんでした。通信できる所でもう一度試し
 Spotify のログインが切れました。設定の「Spotify」からもう一度ログインしてください。	You've been signed out of Spotify. Sign in again from “Spotify” in Settings.	
 Spotify の決まりで、アプリを作った人が Spotify Premium に入っている必要があります。曲を鳴らすには、聴く人も Premium に入っている必要があります。	Spotify requires the person who made the app to have Spotify Premium. To play songs, the listener also needs Premium.	
 Spotify アプリに繋がりませんでした。Spotify アプリでログインしているか、設定の「Spotify」の手順 4 の値が合っているかを確かめてください。	Couldn't connect to the Spotify app. Check that you're signed in to the Spotify app and that the value in step 4 under “Spotify” in Settings is correct.	
+UKガラージ	UK garage	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 UO代	UOs	
 URL を入れてください。	Enter a URL.	
 URなら、好きなSSRを1つ選べる	For a UR, choose any 1 SSR	称号ガチャ
@@ -111,16 +113,18 @@ iTunes Store で買う	Buy on iTunes Store
 {already} 件はもう付いていました	Already there: {already}	
 {at} まで	Until {at}	
 {at} 締切	Deadline {at}	
-{at}曲目 / {total}曲	Song {at} / {total}	
-{brand} {n}人 担当	{brand} · My idols: {n}	
-{brand}　{n}枚	{brand} · CDs: {n}	
+{at}から	From {at}	ライブ一覧・本日開催
+{at}まで	Until {at}	ライブ一覧・本日開催
+{at}曲目 / {total}曲	Song {at} of {total}	
+{brand} {n}人 担当	{brand} · {n} {n:idol|idols}	
+{brand}　{n}枚	{brand} · {n} {n:CD|CDs}	
 {b}型	Type {b}	
 {count}件のコメントをすべて見る	See all comments ({count})	
 {count}回引く	Draw ×{count}	
 {date} 時点	As of {date}	
 {date} 時点の途中経過	Interim results as of {date}	
 {date} 締切	Deadline {date}	
-{date}　{n}曲	{date} · Songs: {n}	
+{date}　{n}曲	{date} · {n} {n:song|songs}	
 {date}〜	Since {date}	
 {date}は{name}の誕生日でした	{name}'s birthday was {date}	
 {date}現在	As of {date}	
@@ -128,6 +132,7 @@ iTunes Store で買う	Buy on iTunes Store
 {days} 日ぶり	First in {days}d	
 {day} {time}〜	{day} from {time}	
 {detail} · {y}年	{detail} · {y}	
+{d}日	{d}	ライブ一覧・本日開催
 {d}日({w})	{d} ({w})	
 {event} ({shows} アーカイブ)	{event} ({shows} archive)	
 {event} (アーカイブ)	{event} (archive)	
@@ -156,13 +161,15 @@ iTunes Store で買う	Buy on iTunes Store
 {max} 行までです。	Up to {max} lines.	
 {md}の公演	Show on {md}	
 {md}（{w}）	{md} ({w})	
+{min}〜{max}	{min}–{max}	曲の検索の札 (曲の項目)
 {min}〜{max} 回	Performed {min}–{max} times	
+{min}〜{max}人	{min}–{max} singers	曲の検索の札 (曲の項目)
 {months} か月ぶり	First in {months} mo	
 {msg}（{n} 行目あたり）	{msg} (around line {n})	
-{m}月	{m}	
-{m}月{d}日	{m}/{d}	
-{m}月{d}日({w})	{m}/{d} ({w})	
-{m}月{d}日は何の日？	What happened on {m}/{d}?	
+{m}月	{m:month}	
+{m}月{d}日	{m:month} {d}	
+{m}月{d}日({w})	{w}, {m:month} {d}	
+{m}月{d}日は何の日？	What happened on {m:month} {d}?	
 {names} ほか {n} 人	{names} +{n} more	
 {names} ほか{n}人	{names} +{n} more	
 {names} 担当	My idol: {names}	
@@ -170,9 +177,9 @@ iTunes Store で買う	Buy on iTunes Store
 {names}を含む	Includes {names}	
 {names}以外	All except {names}	
 {names}限定	{names} only	
-{name} ({n} 種)	{name} (types: {n})	
+{name} ({n} 種)	{name} ({n} {n:type|types})	
 {name} {n} 本	{name}: {n}	
-{name} さんとすれちがいました。名刺入れに入れました	You passed by {name}. Their card is in your card holder	
+{name} さんとすれちがいました。名刺入れに入れました	You passed {name}. Their card is in your card holder	
 {name} で同じころに歌った曲	Songs from around this point in the setlist: {name}	
 {name} に入れた理由をコメント	Comment on why you voted for {name}	
 {name} の「{sale}」の当落発表日です	{name}: lottery results for “{sale}” come out today	
@@ -181,35 +188,35 @@ iTunes Store で買う	Buy on iTunes Store
 {name} まであと1週間！準備はOK？	1 week until {name}. Ready?	
 {name} 他{n}	{name} +{n}	
 {name}、お誕生日おめでとう！	Happy birthday, {name}!	
-{name}が歌っているCD	CDs with {name}	
+{name}が歌っているCD	CDs featuring {name}	
 {name}で{first}	{first} by {name}	
 {name}のP名刺.{ext}	{name} Producer card.{ext}	
 {name}の{subtitle}	{name} · {subtitle}	
-{name}のお題	Topics for {name}	
+{name}のお題	Polls for {name}	
 {name}の受付が {date}{time} まで	{name}: apply by {date}{time}	
 {name}の同期に失敗: {reason}	Couldn't sync {name}: {reason}	
 {name}の当落発表 {date}{time}	{name}: lottery results {date}{time}	
 {name}の曲	{name}'s song	
 {name}の色	{name}'s color	
 {note}{rest}	{note} {rest}	
-{n} ライブ	Concerts: {n}	
-{n} 人	{n} singers	
-{n} 会場へ	Venues visited: {n}	
-{n} 公演	({n} shows)	
-{n} 公演ぶんの合計	Total · Shows: {n}	
-{n} 公演をまとめて	{n} shows in one post	
+{n} ライブ	{n} {n:concert|concerts}	
+{n} 人	{n} {n:singer|singers}	
+{n} 会場へ	{n} {n:venue|venues} visited	
+{n} 公演	({n} {n:show|shows})	
+{n} 公演ぶんの合計	Total for {n} {n:show|shows}	
+{n} 公演をまとめて	{n} {n:show|shows} in one post	
 {n} 回	Performed {n}×	
 {n} 回以上	Performed at least {n}×	
 {n} 回以下	Performed {n}× or fewer	
-{n} 曲	Songs: {n}	
-{n} 曲ぶんの合計	Total · Songs: {n}	
-{n} 曲を Spotify のプレイリストに入れました。	Songs added to your Spotify playlist: {n}.	
-{n} 曲を入れました。Spotify で見つからなかった {missing} 曲は入っていません。	Songs added: {n}. Not added because they weren't found on Spotify: {missing}.	
+{n} 曲	{n} {n:song|songs}	
+{n} 曲ぶんの合計	Total for {n} {n:song|songs}	
+{n} 曲を Spotify のプレイリストに入れました。	Added {n} {n:song|songs} to your Spotify playlist.	
+{n} 曲を入れました。Spotify で見つからなかった {missing} 曲は入っていません。	Added {n} {n:song|songs}. {missing} {missing:song wasn't|songs weren't} found on Spotify.	
 {n} 曲目	Song {n}	
-{n} 枚をシェア	Share images ({n})	
-{n} 票	Votes: {n}	
+{n} 枚をシェア	Share {n} {n:image|images}	
+{n} 票	{n} {n:vote|votes}	
 {n} 行目: {message}	Line {n}: {message}	
-{n} 都道府県、{venues} 会場へ	Visited {n} prefectures, {venues} venues	
+{n} 都道府県、{venues} 会場へ	{n} {n:prefecture|prefectures}, {venues} {venues:venue|venues}	
 {n}{unit}から外しました	Tag removed · {unit}: {n}	
 {n}{unit}に{votes}票	{unit}: {n} · Votes: {votes}	
 {n}{unit}に付けました	Tag added · {unit}: {n}	
@@ -217,41 +224,54 @@ iTunes Store で買う	Buy on iTunes Store
 {n}{unit}は外せませんでした。少し待ってから、その{target}の画面で外してください	Couldn't remove the tag ({unit}: {n}). Wait a moment, then remove it on the page itself ({target})	
 {n}ブランドの1位 ・ {when}	No. 1 by brand ({n}) · {when}	
 {n}ブランドの上位 ・ {when}	Top picks by brand ({n}) · {when}	
-{n}人 担当	My idols: {n}	
+{n}人	{n} {n:singer|singers}	曲の検索の札 (曲の項目)
+{n}人 担当	{n} {n:idol|idols}	
 {n}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。	Blog posts reported by {n} people are hidden automatically, and our team reviews them. The writer isn't told who reported them.	
-{n}人は違う	Ruled out: {n}	
-{n}公演	Shows: {n}	
+{n}人は違う	{n} ruled out	
+{n}人以上	{n}+ singers	曲の検索の札 (曲の項目)
+{n}人以下	Up to {n} singers	曲の検索の札 (曲の項目)
+{n}以上	{n}+	曲の検索の札 (曲の項目)
+{n}以下	Up to {n}	曲の検索の札 (曲の項目)
+{n}公演	{n} {n:show|shows}	
 {n}公演目	Show #{n}	
 {n}公演目　{title}	Show #{n}: {title}	
 {n}分前	{n} min ago	
+{n}周年	Anniversary {n}	曲の検索の札 (曲の項目)
 {n}回目	#{n}	
 {n}字までです	Up to {n} characters	
 {n}日前	{n}d ago	
 {n}時間前	{n} hr ago	
-{n}曲	Songs: {n}	
+{n}曲	{n} {n:song|songs}	
 {n}枚	Total: {n}	
-{n}枚　最新 {date}	CDs: {n} · Latest {date}	
+{n}枚　最新 {date}	{n} {n:CD|CDs} · Latest {date}	
 {n}枚目	Copy {n}	
 {n}歳	{n}	
 {n}行までです	Up to {n} lines	
 {n}行目	Line {n}	
 {ordinal} 回目	#{ordinal}	
 {owned} / {total} 曲所持	{owned} / {total} songs owned	
-{place} · {n} 曲	{place} · Songs: {n}	
-{place} · {n} 曲。あなたが参加した公演です	{place} · Songs: {n}. You attended this show	
-{pref}の {n} 会場へ	Venues visited in {pref}: {n}	
+{place} · {n} 曲	{place} · {n} {n:song|songs}	
+{place} · {n} 曲。あなたが参加した公演です	{place} · {n} {n:song|songs}. You were at this show	
+{pref}の {n} 会場へ	{n} {n:venue|venues} visited in {pref}	
 {r}位	#{r}	
 {show} の予習	Prep for {show}	
 {show} の復習	Recap of {show}	
 {show} はこのライブの公演ではありません	{show} isn't one of this concert's shows	
+{show}で入れ替わった曲	Songs that changed at {show}	ライブ一覧・本日開催
+{show}に参加予定なので、曲名を隠しています。	You're going to {show}, so song titles are hidden.	ライブ一覧・本日開催
+{show}のセトリ	{show} setlist	ライブ一覧・本日開催
+{show}のセトリを予想する	Predict the {show} setlist	ライブ一覧・本日開催
+{show}の開演までに	Before {show} starts	ライブ一覧・本日開催
+{show}をどこで見ましたか	Where did you see {show}?	ライブ一覧・本日開催
 {subject} {first}	{subject}: {first}	
 {subject} {min}〜{max} 回目	{subject}: #{min}–{max}	
 {subject} {ordinal} 回目	{subject}: #{ordinal}	
 {time} 締切	Ends {time}	
 {titles} ほか	{titles} and more	
-{unplaced} 件は場所が決まらず入れていません	Not added because their place was unclear: {unplaced}	
+{t} 開演	Starts at {t}	ライブ一覧・本日開催
+{unplaced} 件は場所が決まらず入れていません	{unplaced} left out because their place was unclear	
 {v} · まだ投票していません	{v} · You haven't voted yet	
-{v} 人	Voters: {v}	
+{v} 人	{v} {v:voter|voters}	
 {what}から外す	Remove from {what}	
 {what}に入れる	Add to {what}	
 {what}の記事はまだありません	No article about {what} yet	
@@ -263,12 +283,12 @@ iTunes Store で買う	Buy on iTunes Store
 {y}年	{y}	
 {y}年 プロデューサーに就任	Became a Producer in {y}	
 {y}年 就任	Producer since {y}	
-{y}年 就任 · P歴{n}年	Producer since {y} · Years: {n}	
-{y}年{md}	{y}/{md}	
-{y}年{m}月	{y}/{m}	
-{y}年{m}月{d}日	{y}/{m}/{d}	
-{y}年{m}月{d}日 {w}曜日	{y}/{m}/{d} ({w})	
-{y}年{m}月{d}日({w})	{y}/{m}/{d} ({w})	
+{y}年 就任 · P歴{n}年	Producer since {y} · {n} {n:year|years}	
+{y}年{md}	{md} {y}	
+{y}年{m}月	{m:month} {y}	
+{y}年{m}月{d}日	{m:month} {d}, {y}	
+{y}年{m}月{d}日 {w}曜日	{w}, {m:month} {d}, {y}	
+{y}年{m}月{d}日({w})	{w}, {m:month} {d}, {y}	
 {y}年以前	{y} or earlier	
 {y}年以降	{y} or later	
 −{n} 字	−{n} chars	
@@ -295,16 +315,17 @@ iTunes Store で買う	Buy on iTunes Store
 〜{to}	Until {to}	
 あ→ん	Kana order	
 あそぶ	Play	
-あと {d} 日	{d} days left	
-あと {n} 字	Characters still needed: {n}	
-あと {n} 日	Days left: {n}	
+あと	In	ライブ一覧・本日開催
+あと {d} 日	{d} {d:day|days} left	
+あと {n} 字	{n} more {n:character|characters} needed	
+あと {n} 日	{n} {n:day|days} left	
 あと {n} 時間	{n}h left	
 あと{n}pt たまったら引ける	{n} pt more to draw	
 あとで	Later	
-あなたが投稿した歌詞が {n} 曲公開されました	Lyrics you posted were published (songs: {n})	
+あなたが投稿した歌詞が {n} 曲公開されました	Your lyrics for {n} {n:song|songs} are now live	
 あなたについて	About you	
 あなたの投稿	Your posts	
-あなたの編集に Good が {count} 件届きました	Your edits received Good: {count}	
+あなたの編集に Good が {count} 件届きました	Your edits got {count} {count:Good rating|Good ratings}	
 あなたも投票しよう	Vote too	
 あなたも投票しよう ・ {date}まで	Vote too · Until {date}	
 あり	Has	
@@ -314,25 +335,31 @@ iTunes Store で買う	Buy on iTunes Store
 いまは画像を上げられません。時間をおいて試してください。	You can't upload images right now. Try again later.	
 うまくいきませんでした。もう一度試してください。	Something went wrong. Try again.	
 うまく探せませんでした。もう一度試してください	The search didn't work. Try again	
+おしゃれ	Stylish	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 おでこ	Forehead showing	
+おとぎ話	Fairy tale	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 おまかせ (お気に入りのライブ)　{titles}	Auto (favorite concerts): {titles}	
 おまかせ (お気に入りの新しい順)　{titles}	Auto (newest favorites first): {titles}	
+お正月	New Year	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 お気に入り	Favorites	
-お題に Good / Bad	Rate a topic Good or Bad	
-お題にコメント	Comment on a topic	
-お題に投票	Vote on a topic	
-お題の結果	Topic results	
-お題を作る	Create a topic	
+お祭り	Festival	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+お題に Good / Bad	Rate a poll Good or Bad	
+お題にコメント	Comment on a poll	
+お題に投票	Vote on a poll	
+お題の結果	Poll results	
+お題を作る	Create a poll	
 かけている	Wears glasses	
 かしこまった名刺	Formal card	
+かっこいい	Cool	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+かわいい	Cute	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 この ChatGPT アカウントまたは地域では使えません	This ChatGPT account or region isn't supported	
 この ID は使えません	You can't use this ID	
 この URL は差し込めません。	This URL can't be embedded.	
-このお題に Bad	Rate this topic Bad	
-このお題に Good	Rate this topic Good	
-このお題のあなたのコメントは運営が隠したため、書けません	You can't comment because our team hid your comment on this topic	
-このお題はあなたの一覧に出なくなります。Bad が多く集まると自動で隠し、運営が確認します。もう一度押すと取り消せます。	This topic will no longer appear in your list. Topics with many Bad ratings are hidden automatically, and our team reviews them. Tap again to undo.	
-このお題は隠しています	You've hidden this topic	
+このお題に Bad	Rate this poll Bad	
+このお題に Good	Rate this poll Good	
+このお題のあなたのコメントは運営が隠したため、書けません	You can't comment because our team hid your comment on this poll	
+このお題はあなたの一覧に出なくなります。Bad が多く集まると自動で隠し、運営が確認します。もう一度押すと取り消せます。	This poll will no longer appear in your list. Polls with many Bad ratings are hidden automatically, and our team reviews them. Tap again to undo.	
+このお題は隠しています	You've hidden this poll	
 このアイドル	this idol	
 このアカウントでは ChatGPT プランを使えません (Plus か Pro が要ります)	This account can't use the ChatGPT plan (Plus or Pro is required)	
 このアカウントではできません。	This account can't do that.	
@@ -343,7 +370,7 @@ iTunes Store で買う	Buy on iTunes Store
 このアカウントは Spotify のアプリに登録されていません。アプリを作った人なら Premium に入っているか、ほかの人ならアプリの「User Management」に足されているかを確かめてください。	This account isn't registered with the Spotify app. If you made the app, check that you have Premium. If someone else did, check that you've been added under “User Management” in the app.	
 このコメントを隠す	Hide this comment	
 このシリーズ全部（{n}枚）	All of this series ({n})	
-このセトリに未回収 {uncollected} 曲	Songs in this setlist not heard live: {uncollected}	
+このセトリに未回収 {uncollected} 曲	{uncollected} {uncollected:song|songs} in this setlist you haven't heard live	
 このセトリは全曲回収済み	You've heard every song in this setlist live	
 このタグ	this tag	
 このブログはもう通報しています。	You've already reported this blog post.	
@@ -356,10 +383,10 @@ iTunes Store で買う	Buy on iTunes Store
 このライブを見る予定ですか？	Are you going to see this concert?	
 この下書きは別の端末で書き換えられていました。こちらで書いた分は新しい下書きに残しました。	This draft was changed on another device. What you wrote here was kept as a new draft.	
 この人のコメントを全部隠す	Hide all comments from this person	
-この公演で {collected} 曲回収	Songs heard live at this show: {collected}	
-この公演で {collected} 曲回収・初回収 {first} 曲	Songs heard live at this show: {collected} · First time: {first}	
-この公演で {n}曲を回収しました	Songs heard live at this show: {n}	
-この公演で {n}曲を回収しました（初めて聞いた曲 {first}曲）	Songs heard live at this show: {n} (first time: {first})	
+この公演で {collected} 曲回収	Heard {collected} {collected:song|songs} live at this show	
+この公演で {collected} 曲回収・初回収 {first} 曲	Heard {collected} {collected:song|songs} live at this show, {first} for the first time	
+この公演で {n}曲を回収しました	I heard {n} {n:song|songs} live at this show	
+この公演で {n}曲を回収しました（初めて聞いた曲 {first}曲）	I heard {n} {n:song|songs} live at this show, {first} for the first time	
 この公演の前の日程で歌った	Sung on an earlier day of this event	
 この操作はできません	You can't do that	
 この曲	this song	
@@ -377,6 +404,7 @@ iTunes Store で買う	Buy on iTunes Store
 この言葉	this word	
 この言葉はページにできません。	This word can't have a page.	
 この記事は AI が書いた最初の版のままです。間違いや足りないところがあれば、編集して直してください。	This article is still the first version, written by AI. If anything is wrong or missing, edit it.	
+しっとり	Mellow	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 すでにある {name} さんの名刺と同じ人として受け取ろうとしています	You're about to receive this as the same person as {name}, whose card you already have	
 すべて	All	
 すべて（{n}枚）	All ({n})	
@@ -393,9 +421,10 @@ iTunes Store で買う	Buy on iTunes Store
 ときどき	Sometimes	
 どぅいどぅいどぅ〜	Dui dui du~	
 どこが問題か選んでください	Pick what the problem is	
+どこで見ましたか	Where did you see it?	ライブ一覧・本日開催
 どの投票先について書くか	Which pick to write about	
 どの部分か、なにが問題かなど	Which part it is, what the problem is, and so on	
-どれにも当てはまらないお題	Topics that don't fit anywhere else	
+どれにも当てはまらないお題	Polls that don't fit anywhere else	
 なし	None	
 に投票した人として書きます	Posting as a voter for this pick	
 はじめての参加・最近の現場	First show and latest show	
@@ -451,7 +480,9 @@ iTunes Store で買う	Buy on iTunes Store
 アカウントの識別子がありません	There's no account identifier	
 アカウントを作ってから24時間たつと書けます	You can comment 24 hours after you create your account	
 アカウントを確認できませんでした。もう一度ログインしてください	Couldn't verify your account. Sign in again	
+アシッドジャズ	Acid jazz	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 アニメ	Anime	
+アニメの曲	Anime	曲の検索の札 (曲の項目)
 アプリ	App	
 アプリの更新 · セトリ	App update · Setlist	
 アプリの更新 · 楽曲	App update · Songs	
@@ -460,13 +491,21 @@ iTunes Store で買う	Buy on iTunes Store
 アプリを作る画面にならず Dashboard が出たときは、「Create app」を押します。スマホでは画面が狭いとこのボタンが出ません。{hint}	If you see the Dashboard instead of the app creation page, tap “Create app”. On a phone, this button doesn't appear when the screen is too narrow. {hint}	
 アプリを作る画面を開く	Open the app creation page	
 アンコール	Encore	
+アーカイブ	Archive	ライブ一覧・本日開催
 アーカイブ {from}〜{to}	Archive {from}–{to}	
 イエロー	Yellow	
 イベント	Events	
+イベント曲	Event song	曲の検索の札 (曲の項目)
+イメージソング	Image song	曲の検索の札 (曲の項目)
 インテリ	Intelli	
+ウェディング	Wedding	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ウルトラオレンジ	Ultra Orange	
 ウルトラブルー	Ultra Blue	
 ウルトラホワイト	Ultra White	
+エイプリルフール	April Fools' Day	曲の検索の札 (曲の項目)
+エスニック	World music	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+エモーショナル	Emotional	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+エレクトロ	Electro	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 エンジェル	Angel	
 オリジナル	Original	
 オリメン	Original members	
@@ -488,6 +527,8 @@ iTunes Store で買う	Buy on iTunes Store
 キャンセル	Cancel	
 キュート	Cute	
 クイズ・ゲーム	Quizzes and games	
+クラブミュージック	Club music	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+クリスマス	Christmas	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 クール	Cool	
 グッズ	Merch	
 グッズ代	Merch	
@@ -500,6 +541,7 @@ iTunes Store で買う	Buy on iTunes Store
 コメントを書いてください	Write a comment	
 コメントを消しますか？	Delete this comment?	
 コラボ・キャンペーン	Collabs and campaigns	
+コラボ・タイアップ	Collabs & tie-ins	曲の検索の札 (曲の項目)
 コンセプト	Concept	
 コール {placed} 件を歌詞に当てました	Calls matched to the lyrics: {placed}	
 コールガイド	Call guide	
@@ -509,28 +551,39 @@ iTunes Store で買う	Buy on iTunes Store
 サインインするとコメントを書けます	Sign in to comment	
 サブスク	Streaming	
 サブスクの配信	Streaming availability	
+サンバ	Samba	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 サービス	Service	
+シティポップ	City pop	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 シャニ	SC	
 シャニマス	Shiny Colors	
 ショート	Short	
 シリーズ	Series	
 シリーズなし	No series	
+シンセポップ	Synth-pop	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+シンフォニック	Symphonic	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 シンプル表示	Simple view	
 シーン	Scene	
+ジャズ	Jazz	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ジャンル	Genre	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+スウィング	Swing	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 スウィーティ	Sweety	
+スカ	Ska	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 スキーマ設定が必要です: CloudKit Dashboard で {record_type} の modifiedAt を QUERYABLE + SORTABLE に設定してください	Schema setup needed: in CloudKit Dashboard, set modifiedAt on {record_type} to QUERYABLE + SORTABLE	
 スケジュール	Schedule	
 ストーリーズ	Stories	
 スパム・宣伝	Spam or promotion	
+スポーツ	Sports	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 スリーサイズ	Measurements	
+セクシー	Sexy	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 セットリスト	Setlist	
 セトリ	Setlist	
 セトリが入りました	Setlist added	
 セトリの曲に「いいね」を付ける	Like a song in the setlist	
-セトリの順に {n} 曲	Songs in setlist order: {n}	
+セトリの順に {n} 曲	{n} {n:song|songs} in setlist order	
 セトリはまだありません	No setlist yet	
 セトリをメモ	Setlist notes	
 セトリをメモする	Take setlist notes	
+セトリを予想する	Predict the setlist	ライブ一覧・本日開催
 セトリ予想	Setlist prediction	
 セトリ予想に 1 票入れる	Cast 1 vote in the setlist prediction	
 セトリ予想の票を取り消す	Undo vote in the setlist prediction	
@@ -539,45 +592,69 @@ iTunes Store で買う	Buy on iTunes Store
 センター分け	Center part	
 ソロ	Solo	
 ソロの代表曲	Signature solo song	
-ソロ曲	Solo songs	
+ソロ曲	Solo	
 タイアップ	Tie-in	
+タイプ	Type	曲の検索の札 (曲の項目)
+タイプのある曲	Has a type	曲の検索の札 (曲の項目)
 タグ	Tag	
 タグの動き	Tag activity	
+タンゴ	Tango	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ダブステップ	Dubstep	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ダブルアンコール	Double encore	
+ダンス	Dance	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ダーク	Dark	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 チェキ	Instant photo	
 チケット	Ticket	
 チケット · {when}	Tickets · {when}	
+チケットと配信	Tickets and streaming	ライブ一覧・本日開催
 チケットの受付	Ticket applications	
 チケット代	Ticket cost	
 チケット価格	Ticket prices	
 チケット受付	Ticket applications	
 チケット申込は明日まで！	Ticket applications close tomorrow	
+チップチューン	Chiptune	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 チャット	Chat	
 チャーミング	Charming	
+チル	Chill	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+テクノ	Techno	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+テーマソング	Theme song	曲の検索の札 (曲の項目)
+ディスコ	Disco	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 デザイン「{name}」	design “{name}”	
 デビュー日	Debut date	
 デレ	CG	
 データ	Data	
+トランス	Trance	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 トリプルアンコール	Triple encore	
 トレカ	Trading card	
+ドラムンベース	Drum and bass	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ニュース	News	
 ネタバレ・未発表の情報	Spoilers or unannounced info	
+ハウス	House	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ハロウィン	Halloween	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+バラード	Ballad	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+バレンタイン	Valentine's Day	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 バースデー	Birthday	
 パッション	Passion	
 パフォーマンス	Performance	
+パンク	Punk	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 パート分け	Parts	
 パープル	Purple	
 ピンク	Pink	
 ピンク系	Pinks	
+ファンク	Funk	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 フィジカル	Physical	
 フェアリー	Fairy	
 フェス	Festival	
 フォロー中のブログ	Blogs you follow	
+フォークロア	Folklore	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+フューチャーベース	Future bass	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 フリー	Freeform	
+フレンチポップ	French pop	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ブランド	Brands	
 ブランドごとのはじめて	First show for each brand	
 ブランド別 1位	No. 1 by brand	
 ブランド別まとめ	Summary by brand	
+ブルース	Blues	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ブレイカー	Breaker	
 ブログの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。	Others can see this in places such as the author field of your blog. Use an image that follows the rights holders' guidelines and the terms of use.	
 ブログはまだありません	No blog posts yet	
@@ -590,28 +667,35 @@ iTunes Store で買う	Buy on iTunes Store
 プレイリスト「{list}」に足す	Add to playlist “{list}”	
 プレイリスト「{list}」を作る	Create playlist “{list}”	
 プレイリスト「{list}」を新しく作って入れる	Create new playlist “{list}” and add songs	
-プレイリストを {n} 件 追加しました。	Playlists added: {n}.	
+プレイリストを {n} 件 追加しました。	Added {n} {n:playlist|playlists}.	
 プロデューサー	Producer	
 プロデューサーに就任	Became a Producer	
 プロフィール	Profile	
 プロフィール画像を変えられませんでした。もう一度試してください。	Couldn't change your profile image. Try again.	
 プロフィール画像を変えるにはサインインが要ります。	Sign in to change your profile image.	
 プロフィール画像を外しますか？	Remove your profile image?	
+プロレス	Pro wrestling	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ヘアバンド	Headband	
 ヘアピン	Hairpin	
 ペア	Pairs	
 ペンライト: {n}色 {names}	Penlight colors ({n}): {names}	
 ページの URL を貼ると、リンクの札になります。X と Imgur の画像の URL は画像で出ます。自分の写真は「画像」から上げてください。	Paste a page URL to turn it into a link card. X and Imgur image URLs appear as images. Upload your own photos from “Images”.	
+ホラー	Horror	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ホロの箔	Holographic foil	
+ホワイトデー	White Day	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ボブ〜ミディアム	Bob to medium	
 ポップ	Pop	
-マイタグを {n} 件 追加しました。	My tags added: {n}.	
+マイタグを {n} 件 追加しました。	Added {n} personal {n:tag|tags}.	
 マイマーク	My marks	
+マーチ	March	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ミスティカル	Mystical	
+ミュージカル	Musical	曲の検索の札 (曲の項目)
+ミュージカル風	Musical style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ミュージック	Music	
 ミリ	ML	
 ムード	Mood	
 メイン	Main	
+メタル	Metal	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 メモあり	Has note	
 メモの続きを書く	Continue notes	
 メモを「{text}」にする (前のメモは置き換わります)	Set note to “{text}” (replaces the previous note)	
@@ -624,11 +708,16 @@ iTunes Store で買う	Buy on iTunes Store
 ユニットのバージョン	Unit versions	
 ユニットの定番	Unit staple	
 ユニットメンバー	Unit members	
-ユニット曲	Unit songs	
+ユニット曲	Unit	
+ユーロビート	Eurobeat	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ライブ	Concerts	
 ライブの前	Before concerts	
+ライブの書き下ろし	Written for a concert	曲の検索の札 (曲の項目)
 ライブビューイング	Live viewing	
 ラジオ	Radio	
+ラジオの曲	Radio	曲の検索の札 (曲の項目)
+ラップ	Rap	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+ラテン	Latin	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ランキング	Rankings	
 リセール	Resale	
 リボン	Ribbon	
@@ -649,13 +738,18 @@ iTunes Store で買う	Buy on iTunes Store
 リンク先の言葉が長すぎるか、使えない文字が入っています。	The linked term is too long or has characters you can't use.	
 レア	Rare	
 レア度が1つ上がる	Goes up one rarity	称号ガチャ
+レゲエ	Reggae	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+レゲトン	Reggaeton	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 レッド	Red	
+ロカビリー	Rockabilly	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ログインが要ります。	You need to sign in.	
 ログインし直してください	Sign in again	
-ログインすると、投票したお題にコメントを書けます	Sign in to comment on topics you voted on	
+ログインすると、投票したお題にコメントを書けます	Sign in to comment on polls you voted on	
 ログインの確認に失敗しました: {reason}	Couldn't verify your sign-in: {reason}	
+ロック	Rock	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ロング	Long	
 ローマ字	Romaji	
+ワルツ	Waltz	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 ヴィ	vα-liv	
 ・	, 	
 ・{n}{unit}は付け済み	 · {unit} already tagged: {n}	
@@ -675,14 +769,15 @@ iTunes Store で買う	Buy on iTunes Store
 不明	Unknown	
 並び順	Sort order	
 中盤	Middle	
+主題歌	Theme song	曲の検索の札 (曲の項目)
 久しぶりに歌われた曲	Songs back after years	
 乱数が足りません	Not enough random numbers	
 予定	Planned	
 予想	Predictions	
-予測の上位から {n} 曲	Songs from the top of the prediction: {n}	
-予測を元に {n} 曲	Songs based on the prediction: {n}	
+予測の上位から {n} 曲	Top {n} predicted {n:song|songs}	
+予測を元に {n} 曲	{n} {n:song|songs} based on the prediction	
 予習 DJ	Prep DJ	
-五十音順	Japanese kana order	
+五十音順	Kana order	
 交換した P名刺	Producer cards exchanged	
 交通費	Transportation	
 人	Idols	
@@ -693,7 +788,7 @@ iTunes Store で買う	Buy on iTunes Store
 今ある名刺はそのままにして、届いた名刺を新しく名刺入れに入れます。	Keeps your current card as is and adds the new card to your card holder.	
 今の歌詞に当てられるコールがありませんでした	No calls could be matched to the current lyrics	
 今日	Today	
-今日すれちがった P: {n} 人	Producers you passed today: {n}	
+今日すれちがった P: {n} 人	Passed {n} {n:Producer|Producers} today	
 今日は {n} 人に届いたので、受け取りを止めています	You've reached {n} people today, so receiving is paused	
 今日は{name}の誕生日です	Today is {name}'s birthday	
 今日はあと{n}件作れます（1日{limit}件まで）	You can create {n} more today (up to {limit} a day)	
@@ -702,20 +797,24 @@ iTunes Store で買う	Buy on iTunes Store
 今日はもう保存できません。明日また試してください。	You can't save any more today. Try again tomorrow.	
 今日は無料	Free today	称号ガチャ
 今日まで	Ends today	
-今日作れるお題は使い切りました（1日{limit}件まで）。{time}からまた作れます。	You've created all the topics you can today (up to {limit} a day). You can create more from {time}.	
+今日作れるお題は使い切りました（1日{limit}件まで）。{time}からまた作れます。	You've created all the polls you can today (up to {limit} a day). You can create more from {time}.	
 他	Other	
 他ブランドの曲を歌ってほしい・合同ライブ・ゲームへの追加	Songs you want sung from other brands, joint concerts, songs you want added to the games	
 付けられませんでした。通信を確かめて、少し待ってからもう一度お試しください	Couldn't add the tag. Check your connection, wait a moment, and try again	
 以上	End	
 件	Performances	
+企画	Project	曲の検索の札 (曲の項目)
+企画の曲	Project songs	曲の検索の札 (曲の項目)
 会場	Venues	
 会場で交換	Exchanged at the venue	
 会場で見た	Saw it at the venue	
 会場で見る	Seeing it at the venue	
 会場ホール	Venue halls	
 会場名 (改名履歴)	Venue names (name history)	
+会場限定CD	Venue-only CD	曲の検索の札 (曲の項目)
 低い順	Shortest first	
 体重	Weight	
+作品	Series	曲の検索の札 (曲の項目)
 作家	Songwriter	
 作曲	Music by	
 作曲 {c}	Music by {c}	
@@ -739,10 +838,11 @@ iTunes Store で買う	Buy on iTunes Store
 先頭の担当の色	first idol's color	
 入力のしかた	How to enter lyrics	
 入場証	Event pass	
+全タイプ	All types	曲の検索の札 (曲の項目)
 全体	Overall	
 全体では {overall} 位	#{overall} overall	
 全体では {r} 位	#{r} overall	
-全体曲	All-member songs	
+全体曲	All members	
 全体曲の定番	All-member song staple	
 全公演	All shows	
 全員	Everyone	
@@ -758,10 +858,12 @@ iTunes Store で買う	Buy on iTunes Store
 公演 · すべて現地	Shows · All in person	
 公演 · すべて配信	Shows · All streamed	
 公演 · 現地 {local} · 配信 {stream}	Shows · In person {local} · Streamed {stream}	
+公演が終わって登録されると、ここに出ます。	Appears here once the show is over and the setlist is added.	ライブ一覧・本日開催
 公演が読めません。選び直してください。	Couldn't read the show. Pick it again.	
 公演に合わせる	Match the show	
 公演の外で受け取った名刺	Cards received outside a show	
 公演は 8 つまで選べます。	You can pick up to 8 shows.	
+公演は{days}	Shows: {days}	ライブ一覧・本日開催
 公演キャスト	Show cast	
 公演情報	Show info	
 公開できませんでした。もう一度試してください。	Couldn't publish. Try again.	
@@ -774,16 +876,18 @@ iTunes Store で買う	Buy on iTunes Store
 円盤	Blu-ray/DVD	
 写真	photo	
 写真 (X のアイコン)	photo (X icon)	
+冬	Winter	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 出典URL	Source URL	
-出演	Performing	
-出演 {n}公演	Shows performed in: {n}	
+出演	Performers	
+出演 {n}公演	Performed in {n} {n:show|shows}	
 出演者未発表のため精度が低い	Lower accuracy because the performers haven't been announced	
 出身	Birthplace	
 出身 / 利き手	Birthplace / Handedness	
+分	min	ライブ一覧・本日開催
 初出	First appearance	
 初参加　{title}	First show: {title}	
 初回収	First time heard live	
-初披露	First performance	
+初披露	Live debut	
 初披露 {date} {event}	First performance {date} {event}	
 初披露の新しい順	Newest first performance	
 初披露を生で見た曲	Debuts you saw live	
@@ -793,26 +897,32 @@ iTunes Store で買う	Buy on iTunes Store
 別のログインのものです	This is from a different sign-in	
 別のログインの結果が返ってきました。もう一度試してください	The result was from a different sign-in. Try again	
 別の名刺として残す	Keep as separate card	
+別れ	Farewell	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 刷る色 ({label})	ink color ({label})	
 前の ID のページは {days} 日のあいだ新しい ID のページへつながり、そのあいだは誰も使えません。変えたあと {days} 日は、次の変更ができません。	Your old ID's page redirects to your new ID's page for {days} days, and no one can use the old ID during that time. You can't change your ID again for {days} days after a change.	
+前の公演で歌っていない曲	Songs not sung at earlier shows	ライブ一覧・本日開催
 前の曲	Previous song	
 前回から{since}	{since}	
 前回と別の ChatGPT アカウントでログインされました。別のアカウントを使うときは「別のアカウントでログイン」から入ってください	You signed in with a different ChatGPT account than last time. To use another account, start from “Sign in with another account”	
 前回のライブでも歌った	Also performed at the previous concert	
 前日に歌った	Performed the day before	
 前髪	Bangs	
+劇中歌	Featured song	曲の検索の札 (曲の項目)
+劇場版	Movie	曲の検索の札 (曲の項目)
 動かして丸の中に収めてください。2 本の指で大きさを変えられます。	Drag to fit it inside the circle. Pinch to resize.	
 動画	Videos	
 半分以上正解	More than half correct	クイズの結果の一言
 半年ぶり	First in 6 mo	
 単発リリース	Standalone releases	
 原唱	Original singers	
-参加した {n} 公演をまとめて	{n} shows you attended in one post	
+原曲	Original version	曲の検索の札 (曲の項目)
+原曲のある曲	Has an original version	曲の検索の札 (曲の項目)
+参加した {n} 公演をまとめて	{n} {n:show|shows} you attended in one post	
 参加した公演	Attended shows	
 参加した公演で歌われた曲	Songs sung at your shows	
-参加レポ	Concert reports	
+参加レポ	Reports	
 参加予定	Going	
-参加予定・あと{d}日	Going · Days left: {d}	
+参加予定・あと{d}日	Going · {d} {d:day|days} left	
 参加予定・今日	Going · Today	
 参加公演	Attended shows	
 参加済み	Attended	
@@ -822,7 +932,7 @@ iTunes Store で買う	Buy on iTunes Store
 反映する前の確認	Review before publishing	
 収支	Expenses	
 収支に {category} {amount} を足す{caution}	Add expense: {category} {amount}{caution}	
-収支を {n} 件 追加しました。	Expenses added: {n}.	
+収支を {n} 件 追加しました。	Added {n} {n:expense|expenses}.	
 受付中	Applications open	
 受付前	Applications not open yet	
 受付期間	Application period	
@@ -832,8 +942,8 @@ iTunes Store で買う	Buy on iTunes Store
 右	Right-handed	
 合同	Joint	
 合同曲	Joint song	
-合計 {total}本・{songs}曲	Total: {total} · Songs: {songs}	
-同じお題・同じ公演でつくのは1回だけ。1日{max}ptまで。	You earn points only once for the same topic or show. Up to {max} pt a day.	
+合計 {total}本・{songs}曲	{total} total · {songs} {songs:song|songs}	
+同じお題・同じ公演でつくのは1回だけ。1日{max}ptまで。	You earn points only once for the same poll or show. Up to {max} pt a day.	
 同じブランド	Same brand	
 同じ人として更新	Update as same person	
 同じ人の曲	Song by the same singer	
@@ -855,31 +965,38 @@ iTunes Store で買う	Buy on iTunes Store
 名無しのP	Unnamed Producer	
 告知	Announcement	
 周年	years	
+周年曲	Anniversary songs	曲の検索の札 (曲の項目)
+和風	Japanese style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 回	Times	
 回収	Heard live	
 回収数順	Most heard live	
 回収曲	Songs heard live	
 回収済み	Heard live	
-回収率順	Heard-live rate	
+回収率順	% heard live	
 墨	black	
 墨一色	Black only	
+壮大	Epic	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 声優未発表	Voice actor not announced	
 変えたところは 100 字までです。	The change summary can be up to 100 characters.	
 変えると、次に変えられるのは {days} 日後です	After you change it, you can change it again in {days} days	
 変更	Change	
+夏	Summer	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 夏・夜・雨の日・ドライブ・疲れたとき	Summer, night, rainy days, driving, when you're tired	
 外見	Looks	
 外部イベント	External event	
 多い順	Most first	
 夜公演	Evening show	
 大喜利	Funny answers	
+失恋	Heartbreak	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 女性	Female	
 女性P	Female Producers	
 好きなユニット	Favorite units	
 好きな曲	Favorite songs	
 好きな曲、聴きどころ、思い出	Favorite songs, what to listen for, memories	
 嫌がらせ・誹謗中傷	Harassment or defamation	
+季節・題材	Season or theme	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 学マス	Gakumas	
+宇宙	Space	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 定番	Staple	
 宛先が違います	The recipient is wrong	
 宣伝・スパム	Promotion or spam	
@@ -914,6 +1031,7 @@ iTunes Store で買う	Buy on iTunes Store
 当落発表日です！	Lottery results day	
 当選	Won	
 復習 DJ	Recap DJ	
+応援	Cheering on	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 応答が途中で終わりました。文を短くして試してください	The response was cut off. Try a shorter message	
 思い出の公演	Memorable shows	
 思い出・きっかけ	Memories and how it started	
@@ -921,12 +1039,14 @@ iTunes Store で買う	Buy on iTunes Store
 性別	Gender	
 性格	Personality	
 性格・〇〇っぽい・姉にしたい・一緒に行きたい	Personality, seems like…, want as a big sister, want to go with	
+恋愛	Love	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 悪口・個人への攻撃	Insults or personal attacks	
 情報なし	No info	
 戻す	Restore	
 戻せませんでした。時間をおいてもう一度試してください	Couldn't restore it. Try again later	
-手拍子 {claps} 行	Lines with claps: {claps}	
+手拍子 {claps} 行	Claps on {claps} {claps:line|lines}	
 打ち上げ代	After-party	
+投票	Poll	曲の検索の札 (曲の項目)
 投票した人が、投票先のいいところを書けます。	Voters can write what they like about their pick.	
 投票した理由をコメント	Comment on why you voted	
 投票するとコメントを書けます	Vote to comment	
@@ -942,13 +1062,13 @@ iTunes Store で買う	Buy on iTunes Store
 折ったサイリウム {list}	Glow sticks cracked: {list}	
 折ったサイリウムなし	No glow sticks cracked	
 披露	Performances	
-披露 {n} 回	Performances: {n}	
+披露 {n} 回	Performed {n}×	
 披露回数順	Times performed	
 披露履歴を開く	Open performance history	
 抽選	Lottery	
 担当	My idol	
 担当 ({names})	idols ({names})	
-担当/お気に入り等を {marks} 件、投票履歴を {votes} 件 追加しました。	My idols, favorites, and other marks added: {marks}. Votes added: {votes}.	
+担当/お気に入り等を {marks} 件、投票履歴を {votes} 件 追加しました。	Added {marks} {marks:mark|marks} (idols, favorites, and more) and {votes} {votes:vote|votes}.	
 担当が歌った曲	Songs your idol sang	
 担当の誕生日	My idol's birthday	
 担当は{max}人まで載せられます	You can add up to {max} idols	
@@ -958,6 +1078,7 @@ iTunes Store で買う	Buy on iTunes Store
 担当色	My idol's color	
 持っている円盤から外す	Remove from Blu-ray/DVDs I own	
 持っている円盤に入れる	Add to Blu-ray/DVDs I own	
+挿入歌	Insert song	曲の検索の札 (曲の項目)
 探した曲	Search results	
 推しのいいところを書いてください	Write what you like about your oshi	
 推しのいいところを書く場所です。ほかの推しとの比べ合い・返信・URLは載りません。	This is a place to write what you like about your oshi. Comparisons with other fans' oshi, replies, and URLs won't be posted.	
@@ -969,17 +1090,23 @@ iTunes Store で買う	Buy on iTunes Store
 文字の無いリンクがあります。	There's a link with no text.	
 新しい順	Newest first	
 新しく入った曲	Newly added songs	
-新曲を {n} 曲登録しました	New songs added: {n}	
+新曲を {n} 曲登録しました	Added {n} new {n:song|songs}	
 新着	New	
+旅	Travel	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+日	days	ライブ一覧・本日開催
 日付不明	Unknown date	
 日程未定	Dates not set	
+明るい	Bright	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 明るい所で、影や光の反射が入らないようにすると読み取りがよくなります。縦書きの歌詞カードは読み取りが苦手です。	Scanning works better in a bright place without shadows or glare. Lyrics cards with vertical text are harder to read.	
 明日	Tomorrow	
 明日 {time} 締切	Ends tomorrow {time}	
 明日まで	Ends tomorrow	
 明日締切	Ends tomorrow	
 明朝	Serif	
+星空	Starry sky	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+春	Spring	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 昨日	Yesterday	
+時間	hr	ライブ一覧・本日開催
 普通表示	Standard view	
 曲	Songs	
 曲のつくり	How the song is made	
@@ -997,7 +1124,8 @@ iTunes Store で買う	Buy on iTunes Store
 最近の現場　{title}	Latest show: {title}	
 月曜が近いよ	Monday's coming	
 月曜のお知らせ	Monday notifications	
-月火水木金土日	MTWTFSS	
+月火水木金土日	Mon Tue Wed Thu Fri Sat Sun	
+朗読劇	Reading play	曲の検索の札 (曲の項目)
 期限がありません	There's no expiration date	
 期限切れです	It has expired	
 未回収	Not heard live	
@@ -1012,6 +1140,7 @@ iTunes Store で買う	Buy on iTunes Store
 本日締切	Ends today	
 本編	Main set	
 枚	Cards	
+桜	Cherry blossoms	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 楽曲	Songs	
 楽曲アーティスト	Song artists	
 権利侵害 (画像・文章の無断転載など)	Rights violations (such as unauthorized use of images or text)	
@@ -1030,8 +1159,9 @@ iTunes Store で買う	Buy on iTunes Store
 歌ってほしい曲・歌声・ダンス・演技	Songs you want sung, singing voice, dance, acting	
 歌のない曲 (インストゥルメンタル)	Songs without vocals (instrumentals)	
 歌唱	Singers	
+歌唱人数	Number of singers	曲の検索の札 (曲の項目)
 歌詞	Lyrics	
-歌詞が {n} 曲公開されました	New lyrics available (songs: {n})	
+歌詞が {n} 曲公開されました	Lyrics for {n} {n:song|songs} are now live	
 歌詞が公表されていない曲 (発売前の曲を含む)	Songs whose lyrics haven't been published (including songs not released yet)	
 歌詞が公開された曲	Songs with new lyrics	
 歌詞ではない文 (作詞・作曲などのクレジット、コール、感想)	Text that isn't lyrics (credits such as lyricist and composer, calls, comments)	
@@ -1046,27 +1176,37 @@ iTunes Store で買う	Buy on iTunes Store
 歌詞サイトや、ほかのアプリ・サービスから写した歌詞	Lyrics copied from lyrics sites or other apps and services	
 歌詞タイミング	Lyrics timing	
 歌詞・イントロ・タイトル・楽器	Lyrics, intro, title, instruments	
-残り {days}日	Days left: {days}	
+歌謡曲	Kayokyoku	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+残り {days}日	{days} {days:day|days} left	
 残り {days}日{hours}時間	{days}d {hours}h left	
 残り {hours}時間	{hours}h left	
 残り {hours}時間{minutes}分	{hours}h {minutes}m left	
 残り {minutes}分	{minutes}m left	
-残り {remaining} 票	Votes left: {remaining}	
-残り{days}日	Days left: {days}	
+残り {remaining} 票	{remaining} {remaining:vote|votes} left	
+残り{days}日	{days} {days:day|days} left	
 段落や見出しが多すぎます。	Too many paragraphs or headings.	
 水色	Light blue	
 水色系	Light blues	
 決まりなしで書く	Write without any rules	
+沖縄音楽	Okinawan music	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+泣ける	Tearjerker	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 泣ける・恋の歌・幻想的	Tearjerkers, love songs, dreamy songs	
+海	Sea	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 消したあとも、また書けます。	You can write again after deleting it.	
 消す	Delete	
 消せませんでした	Couldn't delete	
 混み合っています。少し待ってから試してください	It's busy right now. Wait a moment and try again	
+渋谷系	Shibuya-kei	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+演歌	Enka	曲の検索の札 (雰囲気・ジャンル・季節や題材)
+漫画	Manga	曲の検索の札 (曲の項目)
 灰	Gray	
 無観客	No audience	
+爽やか	Refreshing	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 片目隠れ	One eye covered	
+特典CD	Bonus CD	曲の検索の札 (曲の項目)
 特別	Special	
 特技	Talents	
+特撮ソング風	Tokusatsu style	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 現地	In person	
 現地の公演で歌ったアイドル	Idols who sang at your in-person shows	
 現地の公演で歌われた分だけ	Only songs sung at shows you attended in person	
@@ -1098,6 +1238,7 @@ iTunes Store で買う	Buy on iTunes Store
 画像を読めませんでした。別の画像で試してください。	Couldn't read the image. Try a different one.	
 画像を選ぶ	Pick image	
 番組・配信	Program or stream	
+疾走感	Fast-paced	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 発売日なし	No release date	
 発行元が違います	The issuer is wrong	
 白	White	
@@ -1109,6 +1250,7 @@ iTunes Store で買う	Buy on iTunes Store
 確かめています	Checking	
 確認へ	Review	
 確認中（自分にだけ見えています）	Under review (only you can see this)	
+秋	Autumn	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 種類を選んでください。	Pick a type.	
 空の小見出しがあります。	There's an empty subheading.	
 空の見出しがあります。	There's an empty heading.	
@@ -1120,7 +1262,7 @@ iTunes Store で買う	Buy on iTunes Store
 節目の公演	Milestone shows	
 紙	Paper	
 紙の名刺を取り込み	Imported from a paper card	
-素材 {n} 枚を足す{cut}	add stickers: {n}{cut}	
+素材 {n} 枚を足す{cut}	add {n} {n:sticker|stickers}{cut}	
 紫	Purple	
 紫系	Purples	
 終了	Ended	
@@ -1130,6 +1272,7 @@ iTunes Store で買う	Buy on iTunes Store
 結果待ち	Awaiting results	
 続けて上げすぎています。少し時間をおいて、もう一度試してください。	You're uploading too many in a row. Wait a while and try again.	
 続けて流す	Play in a row	
+総選挙	General Election	曲の検索の札 (曲の項目)
 緑	Green	
 緑系	Greens	
 締切から30日たったので、新しいコメントは書けません	It's been 30 days since the deadline, so you can't write new comments	
@@ -1149,7 +1292,7 @@ iTunes Store で買う	Buy on iTunes Store
 自分の P名刺	My Producer card	
 自分の QR	Your QR	
 自分の Spotify アカウントで「アプリ」を作り、その Client ID を貼ると、曲を Spotify でフル尺で鳴らして歌詞を追いかけたり、セトリやプレイリストを Spotify のプレイリストに書き出したりできます。作るのは最初の 1 回だけです。	Make an “app” with your own Spotify account and paste its Client ID here to play full songs on Spotify and follow the lyrics, or export setlists and playlists to Spotify playlists. You only need to make it once.	
-自分のお題に Good が付く	Get a Good on your topic	
+自分のお題に Good が付く	Get a Good on your poll	
 自分のコメントを直す	Edit your comment	
 自分のセトリ予想	My setlist prediction	
 自分のブログは通報できません。	You can't report your own blog post.	
@@ -1160,7 +1303,10 @@ iTunes Store で買う	Buy on iTunes Store
 自分用のタグ「{tag}」を付ける	Add My tag “{tag}”	
 自分用のタグ「{tag}」を外す	Remove My tag “{tag}”	
 自由に	Free writing	
+舞台	Stage play	曲の検索の札 (曲の項目)
+舞台・漫画の曲	Stage & manga	曲の検索の札 (曲の項目)
 色ごとに直す	Edit by color	
+花火	Fireworks	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 英小文字・数字・_ で {min}〜{max} 字	Use {min}–{max} lowercase letters, numbers, or _	
 英小文字・数字・_ の 3〜20 字にしてください	Use 3–20 lowercase letters, numbers, or _	
 茶	Brown	
@@ -1174,6 +1320,7 @@ iTunes Store で買う	Buy on iTunes Store
 衣装替え	Outfit change	
 表示	Show	
 補足 (例: Piano ver.・サプライズ)	Note (example: Piano ver., surprise)	
+見た	Seen	ライブ一覧・本日開催
 見つからない	Not found	
 見ながら曲をメモしておくと、	If you note down songs as you watch,	
 見出しが長すぎます（60 字まで）。	The heading is too long (up to 60 characters).	
@@ -1181,6 +1328,7 @@ iTunes Store で買う	Buy on iTunes Store
 見出しは大見出しと小見出しの 2 段だけ使えます。	You can only use two levels: headings and subheadings.	
 観客のいる会場	Venue with an audience	
 記事はまだありません	No article yet	
+記念	Commemorative	曲の検索の札 (曲の項目)
 記録	Records	
 記録する	Record	
 記録には Apple Music か Spotify でのフル再生が必要です。	You need full playback on Apple Music or Spotify to record.	
@@ -1192,6 +1340,7 @@ iTunes Store で買う	Buy on iTunes Store
 詳細表示	Detailed view	
 認可エラー: {reason}	Authorization error: {reason}	
 誕生日	Birthday	
+誕生日記念	Birthday	曲の検索の札 (曲の項目)
 読み仮名 (ルビ) を読み取ったらしい行があります: {lines}。歌詞カードに振られた読み仮名なら、親字《よみ》の形 (例: 視界《せかい》) で本文に入れ直してから、この行を消してください。	Some lines look like readings (ruby) picked up by the scan: {lines}. If they're readings printed on the lyrics card, add them to the text in the form kanji《reading》, then delete these lines.	
 読み取った文字は入力欄に入ります。歌詞カードと見比べて、記号や改行まで表記どおりに直してから送ってください。	The scanned text goes into the input field. Compare it with the lyrics card, fix symbols and line breaks to match, and then send it.	
 読み取った歌詞を見直して送る	Check the scanned lyrics and send them	
@@ -1202,6 +1351,7 @@ iTunes Store で買う	Buy on iTunes Store
 購入済み	Purchased	
 赤	Red	
 赤系	Reds	
+越境	Cross-unit	曲の検索の札 (曲の項目)
 趣味	Hobbies	
 趣味 / 特技	Hobbies / Talents	
 身長	Height	
@@ -1226,6 +1376,7 @@ iTunes Store で買う	Buy on iTunes Store
 通知をオフにする	Turn off notifications	
 通知をオンにする	Turn on notifications	
 連絡先	Contact	
+遊園地	Amusement park	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 遠征した{region}	{region} visited	
 選んだ{target}にはもう付けてあります	{target}: your selection is already tagged	
 都府県	Prefectures	
@@ -1233,26 +1384,35 @@ iTunes Store で買う	Buy on iTunes Store
 配信	Streamed	
 配信のみ (会場の舞台なし)	Stream only (no stage at a venue)	
 配信のシングル	Digital singles	
+配信チケット	Streaming ticket	ライブ一覧・本日開催
 配信・LVで見た	Watched a stream or live viewing	
 配信・LVで見る	Watching a stream or live viewing	
 配信中	Streaming	
 重い順	Heaviest first	
+野球	Baseball	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 金	Gold	
 金の箔	Gold foil	
 銀の箔	Silver foil	
 長さ	Length	
 開く	Open	
 開幕	Opening	
+開演まで	Starts in	ライブ一覧・本日開催
+開演までに	Before the show	ライブ一覧・本日開催
+開演中	On now	ライブ一覧・本日開催
 隠されています（運営が確認します）	Hidden (our team will review it)	
 隠れた名曲・ハマったきっかけ・新規におすすめ	Hidden gems, how you got hooked, good for newcomers	
 雰囲気	Atmosphere	
+電波ソング	Denpa song	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 青	Blue	
+青春	Youth	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 青系	Blues	
 非表示	Hide	
 非表示にしたコメント	Comment you hid	
+音頭	Ondo	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 題は 80 字までです。	The title can be up to 80 characters.	
 題を入れてください。	Enter a title.	
 顔・髪型・服・似合う景色や季節	Face, hairstyle, clothes, scenery or seasons that suit them	
+食べ物	Food	曲の検索の札 (雰囲気・ジャンル・季節や題材)
 飲食代	Food and drinks	
 高い順	Tallest first	
 髪型	Hairstyle	

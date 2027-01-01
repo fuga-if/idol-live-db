@@ -92,8 +92,8 @@ object L10nLedger {
     val storeAmountNote: DisplayText get() = DisplayText.Res(R.string.ledger_store_amount_note)
     /** 費目: {category} — 家計簿の画面 — 引数: category (core) */
     fun storeCategoryA11y(category: String): DisplayText = DisplayText.Res(R.string.ledger_store_category_a11y, listOf(category))
-    /** {year}年{month}月{day}日 — 家計簿の画面 — 引数: year (string), month (int), day (int) */
-    fun storeDate(year: String, month: Int, day: Int): DisplayText = DisplayText.Res(R.string.ledger_store_date, listOf(year, month, day))
+    /** {year}年{month}月{day}日 — 家計簿の画面。month は月の数か名前 (monthLabel) — 引数: year (string), month (string), day (int) */
+    fun storeDate(year: String, month: String, day: Int): DisplayText = DisplayText.Res(R.string.ledger_store_date, listOf(year, month, day))
     /** 記録から外す — 家計簿の画面 */
     val storeExcludeA11y: DisplayText get() = DisplayText.Res(R.string.ledger_store_exclude_a11y)
     /** 取り込み方 — 家計簿の画面 */

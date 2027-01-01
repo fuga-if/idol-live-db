@@ -156,8 +156,12 @@ pub struct GachaPoolCount {
 }
 
 /// 曲として出るもの (サーバーの `ORIGINAL_SONG`: Ver.・Remix・REM@STER を除く)。
+///
+/// サーバーは SQLite の `LIKE` で除くので、英字の大文字と小文字を区別しない (「-MR remix-」「〜 ver.」も出ない)。
+/// ここで区別すると、出ない曲が「出る称号」と分母に入り、コンプリートできなくなる。
 pub(crate) fn is_original_title(title: &str) -> bool {
-    !(title.contains("Ver.") || title.contains("Remix") || title.contains("REM@STER"))
+    let title = title.to_ascii_lowercase();
+    !["ver.", "remix", "rem@ster"].iter().any(|word| title.contains(word))
 }
 
 /// アイドルの id の頭 (`ml_xxx` → `ml`)。サーバーは id の頭でブランドを見る。
@@ -557,6 +561,16 @@ mod tests {
         let b = draw_buttons(c, false, true, 0);
         assert_eq!((b[0].title.as_str(), b[0].price_label.as_str(), b[0].affordable), ("1回引く", "20pt", false));
         assert_eq!((b[1].title.as_str(), b[1].price_label.as_str(), b[1].affordable), ("10連引く", "今日は無料", true));
+    }
+
+    #[test]
+    fn versions_and_remixes_are_left_out_in_any_case() {
+        for t in ["曲 (最上静香 Ver.)", "Thank You! -MR remix-", "FO(U)R(REMIX-A)", "グッドサイン (エンジェルスターズ ver.)", "曲 (REM@STER-A)", "曲 (Rem@ster)"] {
+            assert!(!is_original_title(t), "{t}");
+        }
+        for t in ["Thank You!", "グッドサイン", "VERY!!", "Never say never", "THE IDOLM@STER"] {
+            assert!(is_original_title(t), "{t}");
+        }
     }
 
     #[test]

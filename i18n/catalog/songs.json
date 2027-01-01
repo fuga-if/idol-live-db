@@ -572,7 +572,7 @@
           "type": "int"
         }
       ],
-      "en": "{rate}% / {total} times",
+      "en": "{rate}% of {total} performances",
       "ja": "{rate}% / {total}回",
       "ko": "{rate}% / {total}회",
       "note": "楽曲の画面",
@@ -662,7 +662,7 @@
       "zh-Hans": "标签相似的歌曲"
     },
     "community.similar_title": {
-      "en": "If you like this song, try these",
+      "en": "You might also like",
       "ja": "この曲が好きな人にはこれも",
       "ko": "이 곡을 좋아한다면 이 곡도",
       "note": "曲の詳細",
@@ -692,7 +692,7 @@
       "zh-Hans": "阅读“{tag}”的文章"
     },
     "community.tags_empty": {
-      "en": "Want to add a tag that sums up this song?",
+      "en": "What tag sums up this song?",
       "ja": "この曲を一言で表すタグを付けてみませんか？",
       "ko": "이 곡을 한마디로 표현하는 태그를 달아 볼까요?",
       "note": "曲の詳細",
@@ -1032,7 +1032,7 @@
       "zh-Hans": "在 Spotify 上没有找到这首歌。"
     },
     "detail.tab_info": {
-      "en": "Info · Singers",
+      "en": "Info",
       "ja": "情報・歌唱",
       "ko": "정보·가창",
       "note": "曲詳細のタブ",
@@ -1097,7 +1097,7 @@
       "zh-Hans": "清空全部 Apple Music 相关信息"
     },
     "edit.clear_apple_footer": {
-      "en": "Use this when the wrong song plays because of a bad link. Songs that aren't on streaming should be cleared.",
+      "en": "Use this when the wrong song plays because of a bad link. Clear these for songs that aren't on streaming.",
       "ja": "誤紐付けで他の曲が再生されるときに使う。サブスク未配信の曲はクリアすべき。",
       "ko": "잘못 연결되어 다른 곡이 재생될 때 써요. 구독 서비스에 없는 곡은 비워 두세요.",
       "note": "楽曲の画面",
@@ -1260,7 +1260,7 @@
       "zh-Hans": "演唱署名（例：春香、千早）"
     },
     "edit.singers": {
-      "en": "Idols who sing it",
+      "en": "Sung by",
       "ja": "歌唱アイドル",
       "ko": "가창 아이돌",
       "note": "楽曲の画面",
@@ -1665,7 +1665,7 @@
       "zh-Hans": "我的标记"
     },
     "filter.my_marks_footer": {
-      "en": "Checked items are combined with AND",
+      "en": "Shows songs that match every item you check",
       "ja": "チェック ON で AND 条件絞り込み",
       "ko": "켜 둔 조건을 모두 만족하는 곡만 필터해요",
       "note": "楽曲の画面",
@@ -2006,14 +2006,14 @@
       "zh-Hans": "还没有演出记录"
     },
     "history.first": {
-      "en": "First performance",
+      "en": "Live debut",
       "ja": "初披露",
       "ko": "첫 공연",
       "note": "曲の詳細",
       "zh-Hans": "初披露"
     },
     "history.last": {
-      "en": "Latest performance",
+      "en": "Last performed",
       "ja": "最終披露",
       "ko": "마지막 공연",
       "note": "曲の詳細",
@@ -2034,7 +2034,7 @@
       "zh-Hans": "演出"
     },
     "history.register": {
-      "en": "Add concerts attended to record songs heard live",
+      "en": "Add concerts you attended to track songs heard live",
       "ja": "参加ライブを登録して現地回収",
       "ko": "참가한 라이브 등록하고 현장 회수",
       "note": "曲の詳細",
@@ -2117,7 +2117,7 @@
       "zh-Hans": "两首歌都出现的场次数（同一场唱了2次也算1场）。下次演唱会不一定还会一起出现。"
     },
     "history.total": {
-      "en": "Total performances",
+      "en": "Performances",
       "ja": "総披露",
       "ko": "총 공연",
       "note": "ライブで歌われた回数の合計",
@@ -2131,9 +2131,11 @@
       "zh-Hans": "艺人"
     },
     "info.bpm": {
+      "en": "BPM",
       "ja": "BPM",
       "ko": "BPM",
-      "note": "曲のテンポ。値は 172 や 120〜180"
+      "note": "曲のテンポ。値は 172 や 120〜180",
+      "zh-Hans": "BPM"
     },
     "info.cd": {
       "en": "Appears on",
@@ -3837,7 +3839,7 @@
       "zh-Hans": "{count}位"
     },
     "song": {
-      "en": "Songs",
+      "en": "songs",
       "ja": "曲",
       "ko": "곡",
       "note": "見出し・数の単位",

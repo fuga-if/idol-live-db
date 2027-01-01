@@ -479,7 +479,10 @@ fn near_moment(m: Moment, today: NaiveDate) -> String {
     let day = match days {
         0 => tr("今日").to_string(),
         1 => tr("明日").to_string(),
-        _ if (m.0.year(), m.0.month()) == (today.year(), today.month()) => trf("{d}日", &[("d", &m.0.day())]),
+        // 英語の訳は数だけで、1 つで置くと日付に読めないので、同じ月でも月から書く。
+        _ if (m.0.year(), m.0.month()) == (today.year(), today.month()) && tr("{d}日") != "{d}" => {
+            trf("{d}日", &[("d", &m.0.day())])
+        }
         _ => month_day(m.0),
     };
     match m.1 {

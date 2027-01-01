@@ -177,7 +177,7 @@ struct OnThisDaySheet: View {
     private func yearMonthDay(_ date: String) -> String {
         let parts = date.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return date }
-        return String(localized: L10n.Calendar.fullDate(year: String(parts[0]), month: parts[1], day: parts[2]))
+        return String(localized: L10n.Calendar.fullDate(year: String(parts[0]), month: monthLabel(month: Int32(parts[1])), day: parts[2]))
     }
 
     private func isEmpty(_ day: OnThisDay) -> Bool {

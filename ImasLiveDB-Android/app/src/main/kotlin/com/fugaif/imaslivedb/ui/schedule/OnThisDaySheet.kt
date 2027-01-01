@@ -68,6 +68,7 @@ import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import java.time.LocalDate
 import kotlin.math.abs
+import uniffi.imas_core.monthLabel
 
 /**
  * 「今日は何の日？」— 選んだ日と同じ月日の、過去の記念日・誕生日・ライブ・リリース
@@ -245,5 +246,5 @@ private fun ago(years: UInt, date: String): String = L10n.Calendar.yearsAgo(year
 /** 起点日 `2024-10-04` → 「2024年10月4日」。 */
 private fun yearMonthDay(date: String): String {
     val parts = date.split('-').mapNotNull { it.toIntOrNull() }
-    return if (parts.size == 3) L10n.Calendar.fullDate(year = parts[0].toString(), month = parts[1], day = parts[2]).text() else date
+    return if (parts.size == 3) L10n.Calendar.fullDate(year = parts[0].toString(), month = monthLabel(parts[1]), day = parts[2]).text() else date
 }

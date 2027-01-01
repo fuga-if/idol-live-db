@@ -25,7 +25,8 @@ import source_json  # noqa: E402
 REPO = leftover.REPO
 FOLDER = "i18n/core"
 SOURCE = "imas-core/src"
-HOLE = re.compile(r"\{\w+\}")
+# 穴。訳の側は形を付けてよい ({n:song|songs}・{m:month}。コアの `fill` が読む)
+HOLE = re.compile(r"\{(\w+)(?::[^{}]*)?\}")
 CALL = re.compile(r"\btrf?\(\s*$")
 
 

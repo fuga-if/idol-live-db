@@ -344,13 +344,13 @@ extension L10n {
         static var ledgerLinkLabel: LocalizedStringResource {
             LocalizedStringResource("help.ledger.link.label", defaultValue: "公演に紐づける", table: "Help", bundle: L10n.bundle)
         }
-        /// 収支はサーバーに送らず、端末の中だけに保存します。 — 使い方の説明
+        /// 収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。 — 使い方の説明
         static var ledgerLocalDetail: LocalizedStringResource {
-            LocalizedStringResource("help.ledger.local.detail", defaultValue: "収支はサーバーに送らず、端末の中だけに保存します。", table: "Help", bundle: L10n.bundle)
+            LocalizedStringResource("help.ledger.local.detail", defaultValue: "収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。", table: "Help", bundle: L10n.bundle)
         }
-        /// 端末の中だけに保存 — できることの題
+        /// 端末の中に保存 — できることの題
         static var ledgerLocalLabel: LocalizedStringResource {
-            LocalizedStringResource("help.ledger.local.label", defaultValue: "端末の中だけに保存", table: "Help", bundle: L10n.bundle)
+            LocalizedStringResource("help.ledger.local.label", defaultValue: "端末の中に保存", table: "Help", bundle: L10n.bundle)
         }
         /// 日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。 — 使い方の説明
         static var ledgerOpenDetail: LocalizedStringResource {

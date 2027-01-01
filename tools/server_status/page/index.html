@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>サーバーの状態 | アイドルライブDB</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f6f8; --panel: #fff; --ink: #17202c; --ink2: #5a6675; --line: #dfe3e8; --grid: #eceff2; --head: #fafbfc; --on: #eaf2fe;
+  --blue: #2f6fde; --blue2: #9dbff5; --red: #d1353f; --ok: #17803d; --ok-bg: #e4f5e9; --warn: #8f5a00; --warn-bg: #fff1d3; --bad: #b3202b; --bad-bg: #fde8e9; --track: #e8ecf0;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1318; --panel: #171c23; --ink: #e7ebf0; --ink2: #9aa6b4; --line: #2b333d; --grid: #232a33; --head: #1b2129; --on: #1b2b45;
+    --blue: #5b93f0; --blue2: #365d9c; --red: #f0646c; --ok: #6fd391; --ok-bg: #16331f; --warn: #f2bd55; --warn-bg: #3a2c0d; --bad: #ff8f95; --bad-bg: #431c20; --track: #2a323c; }
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+button { all: unset; box-sizing: border-box; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+.top { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top .wrap { display: flex; align-items: center; gap: 14px; min-height: 56px; }
+h1 { font-size: 16px; font-weight: 700; }
+.brand { color: var(--ink2); font-weight: 600; margin-right: 4px; }
+.at { margin-left: auto; color: var(--ink2); font-size: 12px; white-space: nowrap; }
+.range { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.range button { padding: 0 14px; line-height: 32px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+.range button + button { border-left: 1px solid var(--line); }
+.range button[aria-pressed=true] { background: var(--on); color: var(--blue); }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tag[data-s=ok] { color: var(--ok); background: var(--ok-bg); } .tag[data-s=warn] { color: var(--warn); background: var(--warn-bg); } .tag[data-s=bad], .tag[data-s=stale] { color: var(--bad); background: var(--bad-bg); }
+.tag[data-s=warn]::before, .tag[data-s=bad]::before, .tag[data-s=stale]::before { border-radius: 0; }
+
+main.wrap { padding-block: 20px 28px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--head); color: var(--ink2); font-size: 12px; font-weight: 600; text-align: left; padding: 7px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 0 16px; height: 46px; white-space: nowrap; border-top: 1px solid var(--grid); }
+tbody tr:first-child td { border-top: 0; }
+tbody tr[data-pick] { cursor: pointer; }
+tbody tr[data-pick]:hover { background: var(--head); }
+tbody tr[aria-selected=true], tbody tr[aria-selected=true]:hover { background: var(--on); }
+th.r, td.r { text-align: right; }
+.svc { font-weight: 700; font-size: 14px; }
+.id { color: var(--ink2); font: 12px/1.4 ui-monospace, Menlo, monospace; margin-left: 10px; font-weight: 400; }
+td .v { font-size: 15px; font-weight: 600; }
+.sub { color: var(--ink2); font-size: 12px; margin-left: 8px; }
+.spark { width: 170px; height: 26px; display: inline-block; vertical-align: middle; }
+
+.detail { display: flex; align-items: baseline; margin: 24px 0 10px; }
+h2 { font-size: 16px; font-weight: 700; }
+.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.chart { padding: 12px 16px 10px; min-width: 0; position: relative; }
+.chart__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+h3 { font-size: 13px; font-weight: 600; }
+.legend { display: flex; gap: 12px; color: var(--ink2); font-size: 12px; }
+.legend i { display: inline-block; width: 12px; height: 3px; margin-right: 5px; vertical-align: middle; }
+.big { font-size: 26px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.big small { font-size: 14px; font-weight: 600; margin-left: 2px; }
+.big .sub { font-weight: 400; margin-left: 10px; letter-spacing: 0; }
+.chart svg { display: block; width: 100%; margin-top: 8px; overflow: visible; touch-action: pan-y; }
+svg text { font-size: 11px; fill: var(--ink2); }
+.read { position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); font-size: 12px; line-height: 1.45; padding: 4px 8px; border-radius: 3px; white-space: nowrap; z-index: 2; }
+.deploys { margin-top: 12px; }
+.deploys td { height: 36px; }
+.meter { display: inline-block; width: 64px; height: 8px; margin-left: 10px; background: var(--track); vertical-align: middle; }
+.meter i { display: block; height: 100%; background: var(--blue); } .meter.e i { background: var(--red); }
+.old { color: var(--ink2); }
+.deploys .old { display: inline-block; min-width: 82px; }
+.more { display: block; width: 100%; padding: 9px 16px; border-top: 1px solid var(--line); color: var(--blue); font-weight: 600; }
+.none { padding: 14px 16px; color: var(--ink2); }
+@media (max-width: 1000px) { .deploys .meter { display: none; } }
+@media (max-width: 1080px) { .charts { grid-template-columns: 1fr; } .services .c-spark, .services .c-last { display: none; } }
+@media (max-width: 720px) {
+  .wrap { padding: 0 12px; }
+  .top .wrap { flex-wrap: wrap; gap: 8px 10px; padding-block: 10px; }
+  .top h1 { font-size: 15px; } .at { font-size: 11px; }
+  .range { width: 100%; order: 9; } .range button { flex: 1; text-align: center; }
+  main.wrap { padding-block: 12px 24px; }
+  .brand { display: none; }
+  th, td { padding-inline: 5px; } .tag { padding-inline: 6px; } .services td .v { font-size: 14px; } th:first-child, td:first-child { padding-left: 12px; } th:last-child, td:last-child { padding-right: 12px; }
+  .services .id, .services .sub { display: none; }
+  .services td { height: 50px; }
+  .detail { margin-top: 20px; }
+  .deploys .meter, .deploys .c-len { display: none; }
+  .deploys td { height: 46px; line-height: 1.35; } .deploys .old { display: block; font-size: 11px; min-width: 0; margin-left: 0; }
+}
+@media (max-width: 374px) { th, td { padding-inline: 3px; } th { font-size: 11px; } .services td .v, .svc { font-size: 12px; } .tag { font-size: 11px; gap: 4px; } .deploys td { font-size: 12px; } .deploys .old { font-size: 10px; } .top .tag, .at { font-size: 10px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1><span class="brand">アイドルライブDB </span>サーバーの状態</h1><span class="tag" id="all"></span>
+  <time class="at" id="at"></time><div class="range" id="range"></div>
+</div></header>
+<main class="wrap" id="main"></main>
+<script type="module">
+const SERVERS = [["imas-live-api", "アプリ", "api"], ["imas-live-web", "Web版", "web"], ["imas-data-api", "公開データ", "data"]];
+const RANGES = { d1: ["24時間", 24, 15], d7: ["7日", 168, 60], d30: ["30日", 720, 360] };
+const H = 3600e3, NS = "http://www.w3.org/2000/svg";
+let data;
+try { const res = await fetch("data.json", { cache: "no-store" }); if (!res.ok) throw 0; data = await res.json(); }
+catch { const all = document.querySelector("#all"); all.dataset.s = "stale"; all.textContent = "数字を読み込めませんでした"; throw new Error("data.json"); }
+const NOW = Date.parse(data.now), UPDATED = Date.parse(data.updated), q = new URLSearchParams(location.search);
+let range = RANGES[q.get("r")] ? q.get("r") : "d1";
+let sel = SERVERS.find((x) => x[2] === q.get("s")) ?? SERVERS[0];
+let open = false;
+const picked = {};
+
+const jst = (t) => new Date(t + 9 * H), p2 = (n) => String(n).padStart(2, "0");
+const day = (t) => `${jst(t).getUTCMonth() + 1}/${jst(t).getUTCDate()}`;
+const clock = (t) => `${p2(jst(t).getUTCHours())}:${p2(jst(t).getUTCMinutes())}`;
+const num = (n) => Math.round(n).toLocaleString("en-US");
+const pct = (x) => { if (!x.n) return "–"; const v = (100 * x.e) / x.n; return (v === 0 ? "0" : v < 0.01 ? "<0.01" : v < 10 ? v.toFixed(2) : v.toFixed(1)) + "%"; };
+const ms = (x) => (x.ms == null ? "–" : (x.ms < 1 ? "<1" : num(x.ms)) + " ms");
+const dur = (d) => { const m = Math.round(d / 60e3); return m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? `${m % 60}分` : ""}` : `${m}分`; };
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const s = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; parent?.append(e); return e; };
+
+/** 欠けている時刻 (リクエスト 0) も並べる。まだ終わっていない最後の区切りは描かない。 */
+function bins(w, r) {
+  const [, hours, minutes] = RANGES[r], step = minutes * 60e3, got = new Map(data.workers[w][r].map((x) => [Date.parse(x[0]), x]));
+  const to = Math.floor(NOW / step) * step, from = to - hours * H, list = [];
+  for (let t = from; t < to; t += step) { const x = got.get(t); list.push({ t, n: x?.[1] ?? 0, e: x?.[2] ?? 0, p50: x?.[3] ?? null, p95: x?.[4] ?? null }); }
+  return { step, list, from, to };
+}
+const stat = (a) => (a ? { n: a[0], e: a[1], ms: a[2] } : null);
+const totals = (w, r) => data.workers[w].totals[r].map(stat);
+const deploysOf = (w) => data.workers[w].deploys.map((d) => Date.parse(d[0]));
+/** デプロイのあと (次のデプロイか 24 時間まで) と、前日の同じ時間。すぐ次が来たものは比べない。 */
+function compare(w, at) {
+  const d = data.workers[w].deploys.find((d) => Date.parse(d[0]) === at);
+  return d?.[2] ? { at, len: d[1] * 1000, after: stat(d[2]), before: stat(d[3]) } : null;
+}
+function state(w) {
+  if (Date.now() - NOW > 3 * H) return ["stale", "更新停止"];
+  const last = data.workers[w].d1.filter((x) => Date.parse(x[0]) >= NOW - H), x = { n: 0, e: 0, ms: 0 };
+  for (const [, n, e, p50] of last) { x.n += n; x.e += e; x.ms += (p50 ?? 0) * n; }
+  x.ms = x.n ? x.ms / x.n : 0;
+  const rate = x.n ? x.e / x.n : 0;
+  if (x.e >= 3 && rate >= 0.05) return ["bad", "エラー"];
+  if (x.e >= 3 && rate >= 0.01) return ["warn", "エラー"];
+  if (x.n >= 20 && x.ms > 1000) return ["warn", "遅い"];
+  return ["ok", "正常"];
+}
+const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((x) => x >= v); };
+const short = num;
+
+function spark(b) {
+  const g = s("svg", { class: "spark", viewBox: "0 0 170 26", "aria-hidden": "true" }), k = Math.max(1, Math.floor(b.list.length / 56)), out = [];
+  for (let i = 0; i < b.list.length; i += k) out.push(b.list.slice(i, i + k).reduce((a, x) => ({ n: a.n + x.n, e: a.e + x.e }), { n: 0, e: 0 }));
+  const max = Math.max(1, ...out.map((x) => x.n)), w = 170 / out.length;
+  out.forEach((x, i) => { const h = (24 * x.n) / max, e = (24 * x.e) / max; if (h) s("rect", { x: i * w, y: 26 - Math.max(1, h), width: w - 0.8, height: Math.max(1, h), fill: "var(--blue2)" }, g); if (e) s("rect", { x: i * w, y: 26 - Math.max(1.5, e), width: w - 0.8, height: Math.max(1.5, e), fill: "var(--red)" }, g); });
+  return g.outerHTML;
+}
+
+function services() {
+  const box = el("section", "panel services"), last = (w) => deploysOf(w).at(-1);
+  box.innerHTML = `<table><thead><tr><th>サーバー</th><th>状態</th><th class="c-spark">推移</th><th class="r">リクエスト</th><th class="r">エラー率</th><th class="r">応答時間</th><th class="r c-last">最新のデプロイ</th></tr></thead><tbody>${SERVERS.map((x) => {
+    const [w, name] = x, b = bins(w, range), [a] = totals(w, range), st = state(w);
+    return `<tr data-pick tabindex="0" aria-selected="${x === sel}"><td><span class="svc">${name}</span><span class="id">${w}</span></td><td><span class="tag" data-s="${st[0]}">${st[1]}</span></td><td class="c-spark">${spark(b)}</td><td class="r"><span class="v">${num(a.n)}</span></td><td class="r"><span class="v">${pct(a)}</span></td><td class="r"><span class="v">${ms(a)}</span></td><td class="r c-last">${last(w) ? `${day(last(w))} ${clock(last(w))}` : `<span class="old">30日以上前</span>`}</td></tr>`;
+  }).join("")}</tbody></table>`;
+  box.querySelectorAll("tbody tr").forEach((tr, i) => { const go = () => { sel = SERVERS[i]; open = false; draw(); }; tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+  return box;
+}
+
+function chart(kind, w, b, width, onHover) {
+  const [total, prev] = totals(w, range), len = b.to - b.from;
+  const f = { n: (x) => num(x.n), e: pct, t: ms }[kind], unit = (v) => v.replace(/ ?(ms|%)$/, "<small>$1</small>");
+  const box = el("section", "panel chart", `<div class="chart__head"><h3>${{ n: "リクエスト", e: "エラー率", t: "応答時間" }[kind]}</h3>${kind === "t" ? `<div class="legend"><span><i style="background:var(--blue)"></i>中央値</span><span><i style="background:var(--blue2)"></i>95%</span></div>` : ""}</div><div class="big">${unit(f(total))}${prev?.n ? `<span class="sub">前の${RANGES[range][0]} ${f(prev)}</span>` : ""}</div>`);
+  const W = width - 34, L = 42, top = 10, h = 150, base = top + h;
+  const svg = s("svg", { viewBox: `0 0 ${W} ${base + 22}`, height: base + 22, role: "img", "aria-label": `${{ n: "リクエスト", e: "エラー率", t: "応答時間" }[kind]}の推移` }, box);
+  const X = (t) => L + ((t - b.from) / len) * (W - L);
+  const val = { n: (x) => x.n, e: (x) => (x.n >= 10 ? (100 * x.e) / x.n : 0), t: (x) => x.p95 ?? 0 }[kind];
+  const max = nice(Math.max(kind === "e" ? 5 : 1, ...b.list.map(val))), Y = (v) => base - (v / max) * h;
+  const at = picked[w], inside = deploysOf(w).filter((d) => d >= b.from && d <= b.to), many = inside.length > 20, c = at && compare(w, at);
+  if (c && inside.includes(at)) s("rect", { x: X(at), y: top, width: Math.max(0, Math.min(X(at + c.len), W) - X(at)), height: h, fill: "var(--on)" }, svg);
+  for (const k of [0.5, 1]) { s("line", { x1: L, x2: W, y1: Y(max * k), y2: Y(max * k), stroke: "var(--grid)" }, svg); s("text", { x: L - 6, y: Y(max * k) + 4, "text-anchor": "end" }, svg, kind === "e" ? `${max * k}%` : short(max * k)); }
+  s("text", { x: L - 6, y: base + 4, "text-anchor": "end" }, svg, kind === "e" ? "0%" : "0");
+  if (kind === "t") {
+    const runs = [[]]; for (const x of b.list) x.p50 == null ? runs.at(-1).length && runs.push([]) : runs.at(-1).push(x);
+    for (const [k, color] of [["p95", "var(--blue2)"], ["p50", "var(--blue)"]]) for (const run of runs) {
+      if (!run.length) continue; const pt = (x) => `${X(x.t + b.step / 2).toFixed(1)} ${Y(x[k]).toFixed(1)}`;
+      if (run.length > 1) s("path", { d: `M${run.map(pt).join("L")}`, fill: "none", stroke: color, "stroke-width": k === "p50" ? 2 : 1.5, "stroke-linejoin": "round" }, svg);
+      else s("circle", { cx: X(run[0].t + b.step / 2), cy: Y(run[0][k]), r: 1.8, fill: color }, svg);
+    }
+  } else {
+    const bw = ((W - L) * b.step) / len, gap = bw > 5 ? 1.5 : bw > 2.5 ? 0.8 : 0.3;
+    for (const x of b.list) { const v = val(x); if (v > 0) { const y = Math.min(Y(v), base - 1); s("rect", { x: X(x.t) + gap / 2, y, width: bw - gap, height: base - y, fill: kind === "n" ? "var(--blue)" : "var(--red)" }, svg); } }
+  }
+  s("line", { x1: L, x2: W, y1: base, y2: base, stroke: "var(--ink2)", opacity: 0.6 }, svg);
+  for (const d of inside) {
+    const on = d === at, x = X(d);
+    s("line", { x1: x, x2: x, y1: on ? 2 : top, y2: base, stroke: on ? "var(--ink)" : "var(--ink2)", "stroke-width": on ? 1.5 : 1, "stroke-dasharray": on ? "none" : "3 3", opacity: on ? 1 : many ? 0.28 : 0.7 }, svg);
+    if (on || !many) s("path", { d: `M${x - 4} 1h8l-4 7z`, fill: on ? "var(--ink)" : "var(--ink2)" }, svg);
+  }
+  const every = { d1: 6, d7: 24, d30: 120 }[range] * H;
+  for (let t = Math.ceil((b.from + 9 * H) / every) * every - 9 * H; t <= b.to; t += every) {
+    const x = X(t); if (x > W - 14 || x < L + 8) continue;
+    s("line", { x1: x, x2: x, y1: base, y2: base + 4, stroke: "var(--ink2)" }, svg);
+    s("text", { x, y: base + 17, "text-anchor": "middle" }, svg, range === "d1" && clock(t) !== "00:00" ? clock(t) : day(t));
+  }
+  const cross = s("line", { y1: top, y2: base, stroke: "var(--ink)", visibility: "hidden" }, svg), read = el("div", "read"); read.hidden = true; box.append(read);
+  box.show = (i) => {
+    const x = b.list[i]; read.hidden = !x; cross.setAttribute("visibility", x ? "visible" : "hidden"); if (!x) return;
+    const cx = X(x.t + b.step / 2); cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
+    read.innerHTML = `${day(x.t)} ${clock(x.t)}<br><b>${kind === "n" ? num(x.n) : kind === "e" ? pct(x) : x.p50 == null ? "–" : `${num(x.p50)} / ${num(x.p95)} ms`}</b>`;
+    read.style.top = `${svg.getBoundingClientRect().top - box.getBoundingClientRect().top + top}px`; read.style.left = `${cx + 26 + read.offsetWidth > W + 16 ? cx + 6 - read.offsetWidth : cx + 26}px`;
+  };
+  svg.addEventListener("pointermove", (ev) => { const r = svg.getBoundingClientRect(); onHover(Math.floor(((ev.clientX - r.left - L) / (W - L)) * b.list.length)); });
+  svg.addEventListener("pointerleave", () => onHover(-1));
+  svg.addEventListener("click", (ev) => { const x = ev.clientX - svg.getBoundingClientRect().left, d = inside.filter((d) => compare(w, d)).sort((a, z) => Math.abs(X(a) - x) - Math.abs(X(z) - x))[0]; if (d && Math.abs(X(d) - x) < 14) { picked[w] = d; draw(); } });
+  return box;
+}
+
+function deploys(w, b) {
+  const rows = deploysOf(w).filter((d) => d >= b.from && d <= b.to).map((d) => compare(w, d)).filter(Boolean).reverse(), box = el("section", "panel deploys");
+  if (!rows.length) { box.append(el("p", "none", `この${RANGES[range][0]}のデプロイはありません`)); return box; }
+  const cap = 6, list = open ? rows : rows.slice(0, cap), mx = Math.max(...rows.map((r) => r.after.n)), mt = Math.max(...rows.map((r) => r.after.ms ?? 0)), me = Math.max(5, ...rows.map((r) => (r.after.n >= 20 ? (100 * r.after.e) / r.after.n : 0)));
+  const rate = (x) => (x.n >= 20 ? pct(x) : "–"), bar = (v, m, k = "") => `<span class="meter ${k}"><i style="width:${m ? Math.min(100, (100 * v) / m) : 0}%"></i></span>`;
+  box.innerHTML = `<table><thead><tr><th>デプロイ</th><th class="c-len">集計した時間</th><th class="r">リクエスト</th><th class="r">エラー率</th><th class="r">応答時間</th></tr></thead><tbody>${list.map((r) => `<tr data-pick tabindex="0" aria-selected="${r.at === picked[w]}"><td><b>${day(r.at)} ${clock(r.at)}</b></td><td class="c-len">${dur(r.len)}</td><td class="r">${num(r.after.n)}<span class="old sub">前日 ${num(r.before.n)}</span>${bar(r.after.n, mx)}</td><td class="r">${rate(r.after)}<span class="old sub">前日 ${rate(r.before)}</span>${bar(r.after.n >= 20 ? (100 * r.after.e) / r.after.n : 0, me, "e")}</td><td class="r">${ms(r.after)}<span class="old sub">前日 ${ms(r.before)}</span>${bar(r.after.ms ?? 0, mt)}</td></tr>`).join("")}</tbody></table>`;
+  box.querySelectorAll("tbody tr").forEach((tr, i) => { const go = () => { picked[w] = picked[w] === list[i].at ? null : list[i].at; draw(); }; tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+  if (rows.length > cap) { const m = el("button", "more", open ? "閉じる" : `ほか${rows.length - cap}件`); m.onclick = () => { open = !open; draw(); }; box.append(m); }
+  return box;
+}
+
+function draw() {
+  const y = scrollY, [w, name, id] = sel, b = bins(w, range), main = document.querySelector("#main");
+  if (picked[w] === undefined) picked[w] = deploysOf(w).filter((d) => d >= b.from).findLast((d) => { const c = compare(w, d); return c && c.len >= 3 * H && c.after.n >= 50; });
+  document.querySelector("#range").replaceChildren(...Object.entries(RANGES).map(([k, [label]]) => { const e = el("button", "", label); e.type = "button"; e.setAttribute("aria-pressed", k === range); e.onclick = () => { range = k; open = false; draw(); }; return e; }));
+  history.replaceState(null, "", `?r=${range}&s=${id}`);
+  const inner = main.clientWidth - parseFloat(getComputedStyle(main).paddingLeft) * 2, cols = innerWidth > 1080 ? 3 : 1, cw = (inner - 12 * (cols - 1)) / cols, grid = el("div", "charts"), all = [];
+  for (const k of ["n", "e", "t"]) { const c = chart(k, w, b, cw, (i) => all.forEach((p) => p.show(i))); all.push(c); grid.append(c); }
+  main.replaceChildren(services(), el("div", "detail", `<h2>${name}</h2><span class="id">${w}</span>${id === "web" ? `<span class="sub">静的なページは数に入りません</span>` : ""}`), grid, deploys(w, b));
+  scrollTo(0, y);
+}
+const st = SERVERS.map(([w]) => state(w)[0]), worst = ["stale", "bad", "warn"].find((x) => st.includes(x)) ?? "ok", all = document.querySelector("#all");
+all.dataset.s = worst; all.textContent = { ok: "すべて正常", stale: "更新停止", bad: "エラー発生中", warn: "要確認" }[worst];
+document.querySelector("#at").textContent = `${day(UPDATED)} ${clock(UPDATED)} 更新`;
+draw();
+addEventListener("resize", () => { clearTimeout(draw.t); draw.t = setTimeout(draw, 150); });
+</script>
+</body>
+</html>

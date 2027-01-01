@@ -37,6 +37,9 @@ async function seedMaster(): Promise<void> {
     }
   }
   stmts.push(put("card", "song:ml_rem", { kind: "song", title: "曲 (最上静香 Ver.)", brand: "ミリオン", themeKey: "brand:ml" }));
+  // LIKE は大文字と小文字を区別しない。アプリのコア (gacha.rs の is_original_title) も同じ。
+  stmts.push(put("card", "song:ml_ver", { kind: "song", title: "曲 (エンジェルスターズ ver.)", brand: "ミリオン", themeKey: "brand:ml" }));
+  stmts.push(put("card", "song:ml_mr", { kind: "song", title: "曲 -MR remix-", brand: "ミリオン", themeKey: "brand:ml" }));
   stmts.push(put("card", "idol:ml_最上静香", { kind: "idol", title: "最上静香", brand: "ミリオン", color: "#6495CF", themeKey: "idol:ml_最上静香" }));
   stmts.push(put("card", "unit:ユニットA", { kind: "unit", title: "ユニットA", brand: "ミリオン", themeKey: "brand:ml" }));
   stmts.push(put("unit", "ユニットA", { brand: { id: "ml" }, song_count: 2 }));
@@ -262,6 +265,8 @@ describe("称号ガチャ", () => {
       for (const item of r.body.items) seen.add(`${item.kind}:${item.id}`);
     }
     expect(seen.has("song:ml_rem")).toBe(false);
+    expect(seen.has("song:ml_ver")).toBe(false);
+    expect(seen.has("song:ml_mr")).toBe(false);
     expect(seen.has("unit:ユニットB")).toBe(false);
     expect(seen.has("event:ev_2")).toBe(false);
   });

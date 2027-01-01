@@ -15,10 +15,10 @@ description: アイドルライブDB の変更が正しいかを確かめる。�
 | 変えた場所 | 手元 | CI |
 |---|---|---|
 | `imas-core/` `imas-text-fold/` `db/master.sql` | `bash tools/build_db.sh` → `cd imas-core && cargo check --locked --all-targets`、`cargo test --locked --features agent` (既定のテストを全部含む)、`cargo test --locked --manifest-path ../imas-text-fold/Cargo.toml` | `core-guard`。iOS・Android・Web の CI も動く |
-| `imas-core/src/web_export/` | 上に加えて `cargo test --locked --features web-export`。`web/src/lib/schema/` と `web/wasm/imas-sync-wasm/types/` に差分が出たら一緒に commit | `web-deploy` の build |
+| `imas-core/src/web_export/` | 上に加えて `cargo test --locked --features web-export`。`web/src/lib/schema/` と `web/wasm/imas-sync-wasm/types/` に差分が出たら一緒に commit | `web-deploy` の rust-tests |
 | `web/wasm/imas-query-wasm` `imas-sync-wasm` | `cargo test --locked --manifest-path web/wasm/<名前>/Cargo.toml` | `core-guard` |
 | `imas-live-api/` `imas-article/` | `cd imas-live-api && npm ci && npm run typecheck && npm test` (`npm run test:quick` はカバレッジなし) → `npx wrangler deploy --dry-run` | `worker-guard` |
-| `imas-data-api/` `imas-core/src/agent/` | `cd imas-core && cargo test --locked --lib --features web-export data_api && cargo test --locked --lib publish` → `cd ../imas-data-api && npm ci && npm run wasm && npm run check && npm test` | `data-api-guard` |
+| `imas-data-api/` `imas-core/src/agent/` | `cd imas-core && cargo test --locked --lib --features web-export -- data_api publish` → `cd ../imas-data-api && npm ci && npm run wasm && npm run check && npm test` | `data-api-guard` |
 | `web/` | `cd web && npm ci && npm run export && npm run wasm && npm run check && npm run build && npm test` (`npm test` は build のあと。前だと `dist` を読むテストが飛ばされる) | `web-deploy` の build |
 | `web/` の画面・操作 | 上に加えて `npm run e2e:ledger`、`npm run e2e:changed` (初回は `npm run e2e:install`) | なし。手元だけ (`web/e2e/README.md`) |
 | `ImasLiveDB/` `ImasLiveDBWidget/` `project.yml` とテスト | Mac でだけビルドできる (README「セットアップ」) | `ios-guard` |

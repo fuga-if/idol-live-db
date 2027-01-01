@@ -1,0 +1,1826 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CLOUDFLARE",
+      "label": "Cloudflare",
+      "description": "トークンを入れたデータソースを選ぶ",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource",
+      "pluginName": "Infinity"
+    },
+    {
+      "name": "VAR_CF_ACCOUNT",
+      "label": "Cloudflare のアカウント ID",
+      "description": "32 文字の英数字",
+      "type": "constant",
+      "value": ""
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "12.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "yesoreyeram-infinity-datasource",
+      "name": "Infinity",
+      "version": "3.0.0"
+    }
+  ],
+  "title": "サーバーの状態",
+  "uid": "imas-server-status",
+  "tags": [],
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "timezone": "Asia/Tokyo",
+  "refresh": "5m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "cf_account",
+        "type": "constant",
+        "label": "Cloudflare のアカウント ID",
+        "hide": 2,
+        "skipUrlSync": true,
+        "query": "${VAR_CF_ACCOUNT}",
+        "current": {
+          "value": "${VAR_CF_ACCOUNT}",
+          "text": "${VAR_CF_ACCOUNT}",
+          "selected": false
+        },
+        "options": [
+          {
+            "value": "${VAR_CF_ACCOUNT}",
+            "text": "${VAR_CF_ACCOUNT}",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "合計",
+      "description": "選んだ期間の合計。応答は、リクエストが届いてから返し終わるまでの時間の中央値。エラーは、途中で落ちたものと 5xx を返したもの。定期実行は数えない。Web版は、サーバーが動くページだけ。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } api_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } web_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } data_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ([($n := $sum([$.data.viewer.accounts[0].api.sum.requests]); $e := $sum([$.data.viewer.accounts[0].api.sum.errors]) + $sum([$.data.viewer.accounts[0].api_5xx.sum.requests]) - $sum([$.data.viewer.accounts[0].api_5xx.sum.errors]); {\"name\": \"アプリ\", \"n\": $n, \"e\": $e, \"rate\": $n > 0 ? $e / $n : 0, \"p50\": $.data.viewer.accounts[0].api[0].quantiles.requestDurationP50, \"p95\": $.data.viewer.accounts[0].api[0].quantiles.requestDurationP95}), ($n := $sum([$.data.viewer.accounts[0].web.sum.requests]); $e := $sum([$.data.viewer.accounts[0].web.sum.errors]) + $sum([$.data.viewer.accounts[0].web_5xx.sum.requests]) - $sum([$.data.viewer.accounts[0].web_5xx.sum.errors]); {\"name\": \"Web版\", \"n\": $n, \"e\": $e, \"rate\": $n > 0 ? $e / $n : 0, \"p50\": $.data.viewer.accounts[0].web[0].quantiles.requestDurationP50, \"p95\": $.data.viewer.accounts[0].web[0].quantiles.requestDurationP95}), ($n := $sum([$.data.viewer.accounts[0].data.sum.requests]); $e := $sum([$.data.viewer.accounts[0].data.sum.errors]) + $sum([$.data.viewer.accounts[0].data_5xx.sum.requests]) - $sum([$.data.viewer.accounts[0].data_5xx.sum.errors]); {\"name\": \"公開データ\", \"n\": $n, \"e\": $e, \"rate\": $n > 0 ? $e / $n : 0, \"p50\": $.data.viewer.accounts[0].data[0].quantiles.requestDurationP50, \"p95\": $.data.viewer.accounts[0].data[0].quantiles.requestDurationP95})]) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "サーバー",
+              "type": "string"
+            },
+            {
+              "selector": "n",
+              "text": "リクエスト",
+              "type": "number"
+            },
+            {
+              "selector": "e",
+              "text": "エラー",
+              "type": "number"
+            },
+            {
+              "selector": "rate",
+              "text": "エラー率",
+              "type": "number"
+            },
+            {
+              "selector": "p50",
+              "text": "応答",
+              "type": "number"
+            },
+            {
+              "selector": "p95",
+              "text": "応答 95%",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "minWidth": 62
+          },
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "サーバー"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 84
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "リクエスト"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 84
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー率"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 70
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.05
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "応答"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "µs"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "応答 95%"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "µs"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 78
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "サーバー": 0,
+              "リクエスト": 1,
+              "エラー率": 2,
+              "応答": 3,
+              "応答 95%": 4,
+              "エラー": 5
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "前日の同じ時間帯",
+      "description": "上の表と同じ長さを、1 日前にずらした合計。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 16,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } api_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } web_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { sum { requests errors } quantiles { requestDurationP50 requestDurationP95 } } data_5xx: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ([($n := $sum([$.data.viewer.accounts[0].api.sum.requests]); $e := $sum([$.data.viewer.accounts[0].api.sum.errors]) + $sum([$.data.viewer.accounts[0].api_5xx.sum.requests]) - $sum([$.data.viewer.accounts[0].api_5xx.sum.errors]); {\"name\": \"アプリ\", \"n\": $n, \"e\": $e, \"rate\": $n > 0 ? $e / $n : 0, \"p50\": $.data.viewer.accounts[0].api[0].quantiles.requestDurationP50, \"p95\": $.data.viewer.accounts[0].api[0].quantiles.requestDurationP95}), ($n := $sum([$.data.viewer.accounts[0].web.sum.requests]); $e := $sum([$.data.viewer.accounts[0].web.sum.errors]) + $sum([$.data.viewer.accounts[0].web_5xx.sum.requests]) - $sum([$.data.viewer.accounts[0].web_5xx.sum.errors]); {\"name\": \"Web版\", \"n\": $n, \"e\": $e, \"rate\": $n > 0 ? $e / $n : 0, \"p50\": $.data.viewer.accounts[0].web[0].quantiles.requestDurationP50, \"p95\": $.data.viewer.accounts[0].web[0].quantiles.requestDurationP95}), ($n := $sum([$.data.viewer.accounts[0].data.sum.requests]); $e := $sum([$.data.viewer.accounts[0].data.sum.errors]) + $sum([$.data.viewer.accounts[0].data_5xx.sum.requests]) - $sum([$.data.viewer.accounts[0].data_5xx.sum.errors]); {\"name\": \"公開データ\", \"n\": $n, \"e\": $e, \"rate\": $n > 0 ? $e / $n : 0, \"p50\": $.data.viewer.accounts[0].data[0].quantiles.requestDurationP50, \"p95\": $.data.viewer.accounts[0].data[0].quantiles.requestDurationP95})]) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "サーバー",
+              "type": "string"
+            },
+            {
+              "selector": "n",
+              "text": "リクエスト",
+              "type": "number"
+            },
+            {
+              "selector": "e",
+              "text": "エラー",
+              "type": "number"
+            },
+            {
+              "selector": "rate",
+              "text": "エラー率",
+              "type": "number"
+            },
+            {
+              "selector": "p50",
+              "text": "応答",
+              "type": "number"
+            },
+            {
+              "selector": "p95",
+              "text": "応答 95%",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false,
+            "minWidth": 62
+          },
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "サーバー"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 84
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "リクエスト"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 84
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー率"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 70
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.05
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "応答"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "µs"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "応答 95%"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "µs"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 78
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "サーバー": 0,
+              "リクエスト": 1,
+              "エラー率": 2,
+              "応答": 3,
+              "応答 95%": 4,
+              "エラー": 5
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ],
+      "timeShift": "1d",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "デプロイ (7 日間)",
+      "description": "新しい版が最初にリクエストを受けた時刻 (5 分刻み)。前の版に戻したときは出ない。上の期間を変えても 7 日間のまま。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { api: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } web: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } data: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { scriptVersion t: datetimeFiveMinutes } sum { requests } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? $append($append(($m := $min($.data.viewer.accounts[0].api.dimensions.t.$toMillis($)); $each($.data.viewer.accounts[0].api[dimensions.scriptVersion != \"\"]{dimensions.scriptVersion: $min(dimensions.t.$toMillis($))}, function($v) {{\"name\": \"アプリ\", \"ms\": $v, \"first\": $m}})[ms > first]), ($m := $min($.data.viewer.accounts[0].web.dimensions.t.$toMillis($)); $each($.data.viewer.accounts[0].web[dimensions.scriptVersion != \"\"]{dimensions.scriptVersion: $min(dimensions.t.$toMillis($))}, function($v) {{\"name\": \"Web版\", \"ms\": $v, \"first\": $m}})[ms > first])), ($m := $min($.data.viewer.accounts[0].data.dimensions.t.$toMillis($)); $each($.data.viewer.accounts[0].data[dimensions.scriptVersion != \"\"]{dimensions.scriptVersion: $min(dimensions.t.$toMillis($))}, function($v) {{\"name\": \"公開データ\", \"ms\": $v, \"first\": $m}})[ms > first]))^(>ms) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "ms",
+              "text": "時刻",
+              "type": "timestamp_epoch"
+            },
+            {
+              "selector": "name",
+              "text": "サーバー",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "時刻"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:M/D HH:mm"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "7d",
+      "hideTimeOverride": true,
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "サーバー": 1
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "アプリ (imas-live-api)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "リクエスト",
+      "description": "24 時間は 15 分ごと、36 時間より長い期間は 1 時間ごとの件数。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "ok",
+              "text": "正常",
+              "type": "number"
+            },
+            {
+              "selector": "e",
+              "text": "エラー",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "正常"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "正常": 1,
+              "エラー": 2
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "エラー率",
+      "description": "途中で落ちたものと 5xx を返したものの割合。10 件に満たない区切りは 0 と出す。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 13,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "rate",
+              "text": "エラー率",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "spanNulls": false,
+            "axisSoftMax": 0.05
+          },
+          "min": 0,
+          "unit": "percentunit"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー率"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "エラー率": 1
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "応答時間",
+      "description": "リクエストが届いてから返し終わるまで。95% は、100 回のうち 95 回がこれより速いという値。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}^(t) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "p50",
+              "text": "中央",
+              "type": "number"
+            },
+            {
+              "selector": "p95",
+              "text": "95%",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "drawStyle": "line",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "spanNulls": true
+          },
+          "min": 0,
+          "unit": "µs"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "中央"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "95%"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "中央": 1,
+              "95%": 2
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Web版 (imas-live-web)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "リクエスト",
+      "description": "24 時間は 15 分ごと、36 時間より長い期間は 1 時間ごとの件数。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "ok",
+              "text": "正常",
+              "type": "number"
+            },
+            {
+              "selector": "e",
+              "text": "エラー",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "正常"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "正常": 1,
+              "エラー": 2
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "エラー率",
+      "description": "途中で落ちたものと 5xx を返したものの割合。10 件に満たない区切りは 0 と出す。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 21,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "rate",
+              "text": "エラー率",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "spanNulls": false,
+            "axisSoftMax": 0.05
+          },
+          "min": 0,
+          "unit": "percentunit"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー率"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "エラー率": 1
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "応答時間",
+      "description": "リクエストが届いてから返し終わるまで。95% は、100 回のうち 95 回がこれより速いという値。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 21,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-live-web\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}^(t) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "p50",
+              "text": "中央",
+              "type": "number"
+            },
+            {
+              "selector": "p95",
+              "text": "95%",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "drawStyle": "line",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "spanNulls": true
+          },
+          "min": 0,
+          "unit": "µs"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "中央"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "95%"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "中央": 1,
+              "95%": 2
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "row",
+      "title": "公開データ (imas-data-api)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "リクエスト",
+      "description": "24 時間は 15 分ごと、36 時間より長い期間は 1 時間ごとの件数。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "ok",
+              "text": "正常",
+              "type": "number"
+            },
+            {
+              "selector": "e",
+              "text": "エラー",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "locale",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "正常"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "正常": 1,
+              "エラー": 2
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "エラー率",
+      "description": "途中で落ちたものと 5xx を返したものの割合。10 件に満たない区切りは 0 と出す。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 29,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } b: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\", httpResponseStatus_geq: 500}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } sum { requests errors } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? ($b := $.data.viewer.accounts[0].b{dimensions.t: sum.requests - sum.errors}; $.data.viewer.accounts[0].a.($t := dimensions.t; $x := $lookup($b, $t); $e := sum.errors + ($x ? $x : 0); {\"t\": $t, \"ok\": sum.requests - $e, \"e\": $e, \"rate\": sum.requests >= 10 ? $e / sum.requests : 0})^(t)) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "rate",
+              "text": "エラー率",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "spanNulls": false,
+            "axisSoftMax": 0.05
+          },
+          "min": 0,
+          "unit": "percentunit"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "エラー率"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "エラー率": 1
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "応答時間",
+      "description": "リクエストが届いてから返し終わるまで。95% は、100 回のうち 95 回がこれより速いという値。",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 29,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.cloudflare.com/client/v4/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"${cf_account}\"}) { a: workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"imas-data-api\", eventType: \"fetch\", datetime_geq: \"${__timeFrom:date:iso}\", datetime_lt: \"${__timeTo:date:iso}\"}) { dimensions { t: $__customInterval(36h,datetimeFifteenMinutes,datetimeHour) } quantiles { requestDurationP50 requestDurationP95 } } } } }",
+            "body_graphql_variables": "",
+            "body_content_type": "application/json",
+            "data": ""
+          },
+          "root_selector": "$exists($.data.viewer.accounts[0]) ? $.data.viewer.accounts[0].a.{\"t\": dimensions.t, \"p50\": quantiles.requestDurationP50, \"p95\": quantiles.requestDurationP95}^(t) : $error(\"Cloudflare の集計を読めない\")",
+          "filters": [],
+          "global_query_id": "",
+          "columns": [
+            {
+              "selector": "t",
+              "text": "時刻",
+              "type": "timestamp"
+            },
+            {
+              "selector": "p50",
+              "text": "中央",
+              "type": "number"
+            },
+            {
+              "selector": "p95",
+              "text": "95%",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "drawStyle": "line",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "spanNulls": true
+          },
+          "min": 0,
+          "unit": "µs"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "中央"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "95%"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "時刻": 0,
+              "中央": 1,
+              "95%": 2
+            },
+            "excludeByName": {},
+            "renameByName": {}
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -188,9 +188,9 @@ extension L10n {
         static func storeCategoryA11y(category: String) -> LocalizedStringResource {
             LocalizedStringResource("ledger.store.category.a11y", defaultValue: "費目: \(category)", table: "Ledger", bundle: L10n.bundle)
         }
-        /// {year}年{month}月{day}日 — 家計簿の画面 — 引数: year (string), month (int), day (int)
-        static func storeDate(year: String, month: Int, day: Int) -> LocalizedStringResource {
-            LocalizedStringResource("ledger.store.date", defaultValue: "\(year)年\(String(month))月\(String(day))日", table: "Ledger", bundle: L10n.bundle)
+        /// {year}年{month}月{day}日 — 家計簿の画面。month は月の数か名前 (monthLabel) — 引数: year (string), month (string), day (int)
+        static func storeDate(year: String, month: String, day: Int) -> LocalizedStringResource {
+            LocalizedStringResource("ledger.store.date", defaultValue: "\(year)年\(month)月\(String(day))日", table: "Ledger", bundle: L10n.bundle)
         }
         /// 記録から外す — 家計簿の画面
         static var storeExcludeA11y: LocalizedStringResource {

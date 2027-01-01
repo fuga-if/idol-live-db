@@ -420,7 +420,7 @@ enum IdolFilterCriterion: Hashable, Sendable {
     var navigationTitle: String {
         switch self {
         case .brand(_, let label): return String(localized: L10n.Models.filterTitleIdols(label: label))
-        case .birthMonth(let m): return String(localized: L10n.Models.filterTitleIdolsMonth(month: m))
+        case .birthMonth(let m): return String(localized: L10n.Models.filterTitleIdolsMonth(month: monthLabel(month: Int32(m))))
         case .constellation(let c): return String(localized: L10n.Models.filterTitleIdols(label: ImasLiveDB.displayName(.profile, c)))
         case .birthPlace(let p): return String(localized: L10n.Models.filterTitleIdolsPlace(place: ImasLiveDB.displayName(.profile, p)))
         case .bloodType(let t): return String(localized: L10n.Models.filterTitleIdolsBlood(type: ImasLiveDB.displayName(.profile, t)))

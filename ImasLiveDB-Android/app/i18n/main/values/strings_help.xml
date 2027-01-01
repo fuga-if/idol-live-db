@@ -140,9 +140,9 @@
     <!-- help.ledger.link.label: できることの題 -->
     <string name="help_ledger_link_label">公演に紐づける</string>
     <!-- help.ledger.local.detail: 使い方の説明 -->
-    <string name="help_ledger_local_detail">収支はサーバーに送らず、端末の中だけに保存します。</string>
+    <string name="help_ledger_local_detail">収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。</string>
     <!-- help.ledger.local.label: できることの題 -->
-    <string name="help_ledger_local_label">端末の中だけに保存</string>
+    <string name="help_ledger_local_label">端末の中に保存</string>
     <!-- help.ledger.open.detail: 使い方の説明 -->
     <string name="help_ledger_open_detail">日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。</string>
     <!-- help.ledger.open.label: できることの題 -->

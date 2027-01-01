@@ -5,6 +5,12 @@
       "comment" : "全公演にまとめて現地参加を付ける行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attended every show in person"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "参加の記録のシートの説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick how you attended each show. You can add more than one, such as in person and stream (stream and live viewing are only for shows that offered them). Only in-person attendance counts toward songs heard live."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick by show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "シートの題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attended shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,34 @@
       "comment" : "人数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg person"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg people"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +179,12 @@
       "comment" : "ブランドの全員が出演したとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone's here!"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +203,12 @@
       "comment" : "出演者の役割 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guest"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +227,12 @@
       "comment" : "出演者の役割 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lead"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +251,12 @@
       "comment" : "出演した人数/ブランドの人数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ people"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +275,12 @@
       "comment" : "出演した人数/ブランドの人数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ people in total"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -217,6 +299,12 @@
       "comment" : "出演したユニットの見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units that performed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +323,34 @@
       "comment" : "衣装の数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg outfit"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg outfits"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,6 +401,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outfits"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +425,12 @@
       "comment" : "1 人だけの衣装をまとめた行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Individual outfits"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +449,34 @@
       "comment" : "衣装を着た公演の数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Worn at %arg show"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Worn at %arg shows"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -371,6 +527,34 @@
       "comment" : "件数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -421,6 +605,12 @@
       "comment" : "公演ページの、セトリを入れた人の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names appear only if the person chose “Show my name on show pages” in My Page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +629,34 @@
       "comment" : "名前を載せる人と、載せない人の数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ and %arg other"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ and %arg others"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +707,12 @@
       "comment" : "公演ページの、セトリを入れた人の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -507,6 +731,12 @@
       "comment" : "公演ページの、セトリを入れた人の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +755,12 @@
       "comment" : "公演ページの、セトリを入れた人の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +779,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who added this setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -561,6 +803,34 @@
       "comment" : "名前を載せない人だけのとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg person"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg people"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,6 +881,12 @@
       "comment" : "保存できない理由 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the date as YYYY-MM-DD"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +905,12 @@
       "comment" : "編集画面の見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basic info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -647,6 +929,12 @@
       "comment" : "確かめのボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +953,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -683,6 +977,12 @@
       "comment" : "画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add event"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -701,6 +1001,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +1025,12 @@
       "comment" : "画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit event"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +1049,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joint brands (comma-separated)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -755,6 +1073,12 @@
       "comment" : "kind はサーバの種別の値 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No change (%1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +1097,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -791,6 +1121,12 @@
       "comment" : "保存できない理由 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an event name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -809,6 +1145,12 @@
       "comment" : "保存できない理由 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show name and date are required"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -827,6 +1169,12 @@
       "comment" : "保存の失敗 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save (no ID yet)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +1193,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -863,6 +1217,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performer type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -881,6 +1241,12 @@
       "comment" : "画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -899,6 +1265,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date (YYYY-MM-DD)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +1289,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -935,6 +1313,12 @@
       "comment" : "画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1337,12 @@
       "comment" : "並べる順番の数字 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort order"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -971,6 +1361,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start time (HH:mm)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1385,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tickets"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1007,6 +1409,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info URL (whole event)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1433,12 @@
       "comment" : "選んでいないとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1043,6 +1457,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue location"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1061,6 +1481,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1505,12 @@
       "comment" : "絞り込みの札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1529,12 @@
       "comment" : "絞り込みを全部外すボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filters"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1115,6 +1553,12 @@
       "comment" : "絞り込みの札。kind は種類の名前 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluded: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1577,12 @@
       "comment" : "絞り込みの札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1151,6 +1601,12 @@
       "comment" : "絞り込みの札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has notes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1169,6 +1625,12 @@
       "comment" : "絞り込みの札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1187,6 +1649,12 @@
       "comment" : "サイリウムの本数を直すシートの説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number of glow sticks you cracked for “%1$@” in this setlist. It stays on this device only."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1673,12 @@
       "comment" : "サイリウムの本数の単位 (数字の横) (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sticks"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +1697,12 @@
       "comment" : "項目名 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1721,12 @@
       "comment" : "項目名 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1259,6 +1745,12 @@
       "comment" : "会場に入る人数 (桁区切り済み) (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ people"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1769,12 @@
       "comment" : "数の札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1295,6 +1793,12 @@
       "comment" : "項目名 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1817,12 @@
       "comment" : "date は日時 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lottery results %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1331,6 +1841,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open official ticket page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +1865,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open application page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1367,6 +1889,12 @@
       "comment" : "印を付ける行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I own the Blu-ray/DVD of this concert"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +1913,12 @@
       "comment" : "価格の注記 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includes estimates"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1403,6 +1937,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record application"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1421,6 +1961,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1439,6 +1985,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +2009,12 @@
       "comment" : "受付の対象の公演 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +2033,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticket applications"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1493,6 +2057,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add application"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1511,6 +2081,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ticket applications added yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1529,6 +2105,12 @@
       "comment" : "項目名 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1547,6 +2129,12 @@
       "comment" : "name は券の名前 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (estimate)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +2153,12 @@
       "comment" : "数の札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs (total)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1583,6 +2177,12 @@
       "comment" : "数の札。重なりを除いた曲数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unique songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1601,6 +2201,12 @@
       "comment" : "項目名 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1619,6 +2225,12 @@
       "comment" : "項目名 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiscal year"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1637,6 +2249,12 @@
       "comment" : "公演ページの公演情報 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1655,6 +2273,12 @@
       "comment" : "追加のボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add event"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1673,6 +2297,12 @@
       "comment" : "開催済みの切り替え (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1691,6 +2321,12 @@
       "comment" : "広げた一覧を戻す行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1709,6 +2345,36 @@
       "comment" : "次の参加予定までの日数の単位。数字は隣に大きく出る (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일"
+          }
+        }
+      }
+    },
+    "events.list.days_unit.one" : {
+      "comment" : "次の参加予定まで 1 日のときの単位 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1727,6 +2393,12 @@
       "comment" : "ライブの一覧 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No concerts match the filters."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +2417,12 @@
       "comment" : "隠れているアーカイブを広げる行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More archives"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1763,6 +2441,12 @@
       "comment" : "隠れている受付を広げる行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More tickets"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1781,6 +2465,12 @@
       "comment" : "ライブ一覧の頭の行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1799,6 +2489,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tickets open now"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1817,6 +2513,12 @@
       "comment" : "ライブの一覧の切り替え (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1835,6 +2537,12 @@
       "comment" : "ライブの一覧 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No past concerts have been added yet."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1853,6 +2561,12 @@
       "comment" : "ライブの一覧 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No past concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1871,6 +2585,12 @@
       "comment" : "受付の行の右。1 行目が日付 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nLottery results"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1880,7 +2600,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@\n당락 발표"
+            "value" : "%1$@\n추첨 결과 발표"
           }
         }
       }
@@ -1889,6 +2609,12 @@
       "comment" : "打った語を消すボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1907,6 +2633,12 @@
       "comment" : "query は打った語 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No concerts match “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +2657,12 @@
       "comment" : "検索で 1 件も残らなかったとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results for this filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1943,6 +2681,12 @@
       "comment" : "検索欄の薄い文字 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concert or venue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2705,12 @@
       "comment" : "開催済みの切り替え (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seen"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1979,6 +2729,12 @@
       "comment" : "ライブ一覧のタブ。公演のある日だけ出る (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1997,6 +2753,12 @@
       "comment" : "本日開催のタブを絞った結果が 0 件 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2015,6 +2777,12 @@
       "comment" : "ライブの一覧の切り替え (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcoming"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2033,6 +2801,12 @@
       "comment" : "ライブの一覧 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No upcoming concerts are listed right now. Check the “Past” tab too."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2051,6 +2825,12 @@
       "comment" : "ライブの一覧 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing upcoming"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2069,6 +2849,12 @@
       "comment" : "確かめのボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2087,6 +2873,12 @@
       "comment" : "確かめの説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This writes %2$@ songs as the setlist for %1$@."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2105,6 +2897,12 @@
       "comment" : "確かめの説明 (歌った人が空の曲があるとき) (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This writes %2$@ songs as the setlist for %1$@. %3$@ songs have no singers (you can fix them later)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2123,6 +2921,12 @@
       "comment" : "確かめの題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to the real setlist?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2141,6 +2945,12 @@
       "comment" : "失敗の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't apply"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2159,6 +2969,12 @@
       "comment" : "送っている間の表示 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applying…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2177,6 +2993,12 @@
       "comment" : "失敗の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't save"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2195,6 +3017,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create a draft: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2213,6 +3041,12 @@
       "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This show already has a setlist. Fix it from “Edit setlist”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2231,6 +3065,12 @@
       "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with an admin account."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2249,6 +3089,12 @@
       "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No songs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2267,6 +3113,12 @@
       "comment" : "歌った人が 0 人 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2285,6 +3137,12 @@
       "comment" : "歌った人を選び直していないとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2303,6 +3161,12 @@
       "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have admin access, so this was sent as a correction request."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2321,6 +3185,12 @@
       "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save to the device. Check your free space."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2339,6 +3209,12 @@
       "comment" : "歌った人の欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2357,6 +3233,12 @@
       "comment" : "確かめのボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2375,6 +3257,12 @@
       "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't identify song %1$@. Pick it again in the memo."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2393,6 +3281,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2411,6 +3305,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Apple Music playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2429,6 +3329,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy concert name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2447,6 +3353,12 @@
       "comment" : "メニューの区分。セトリの見せ方 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2465,6 +3377,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit concert"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2483,6 +3401,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2501,6 +3425,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2519,6 +3449,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concert edit history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2537,6 +3473,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a poll from this show's performances"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2555,6 +3497,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open official page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2573,6 +3521,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play previews of all songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2591,6 +3545,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist edit history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2609,6 +3569,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2627,6 +3593,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share link"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2645,6 +3617,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share this show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2663,6 +3641,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Spotify playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2681,6 +3665,12 @@
       "comment" : "公演ページの右上のメニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop playback"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2699,6 +3689,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2717,6 +3713,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The setlist is added after the show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2735,6 +3737,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before the show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2753,6 +3761,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appears once the setlist and performers are added"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2771,6 +3785,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No performer info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2789,6 +3809,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This concert has no setlist yet. Sign in to help edit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2807,6 +3833,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No setlist yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2825,6 +3857,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a show from “Add”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2843,6 +3881,12 @@
       "comment" : "公演ページで、まだ登録が無いとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shows yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2861,6 +3905,34 @@
       "comment" : "セトリから作るプレイリストの知らせ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Created the playlist “%1$@” (%arg song)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Created the playlist “%1$@” (%arg songs)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2911,6 +3983,12 @@
       "comment" : "セトリから作るプレイリストの知らせ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating playlist…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2929,6 +4007,12 @@
       "comment" : "作ったプレイリストの説明に入る (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created with Idol Live DB"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2947,6 +4031,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the playlist: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2965,6 +4055,12 @@
       "comment" : "セトリから作るプレイリストの知らせ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need an Apple Music subscription"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2983,6 +4079,12 @@
       "comment" : "セトリから作るプレイリストの知らせ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No songs with an Apple Music ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3001,6 +4103,12 @@
       "comment" : "セトリから作るプレイリストの知らせ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating playlist… %1$@/%2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3019,6 +4127,12 @@
       "comment" : "知らせの見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3037,6 +4151,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3055,6 +4175,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open polls"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3073,6 +4199,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3091,6 +4223,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post text"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3109,6 +4247,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3127,6 +4271,12 @@
       "comment" : "読み上げ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3145,6 +4295,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3163,6 +4319,12 @@
       "comment" : "読み上げ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3181,6 +4343,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polls to include"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3199,6 +4367,12 @@
       "comment" : "画面の題 (運営だけ) (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poll image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3217,6 +4391,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add prediction"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3235,6 +4415,34 @@
       "comment" : "投票の失敗 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Couldn't add %arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Couldn't add %arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3285,6 +4493,12 @@
       "comment" : "空の画面の説明。「予想を追加」は events.prediction.add (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vote for songs you expect from “Add prediction”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3303,6 +4517,12 @@
       "comment" : "空の画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No predictions yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3321,6 +4541,12 @@
       "comment" : "残りの票/上限 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ left"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3339,6 +4565,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computed predictions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3357,6 +4589,12 @@
       "comment" : "機械予測の説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated from past setlists"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3375,6 +4613,12 @@
       "comment" : "メニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Apple playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3393,6 +4637,12 @@
       "comment" : "⋯ ボタンの読み上げ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3411,6 +4661,12 @@
       "comment" : "画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My predictions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3429,6 +4685,12 @@
       "comment" : "空の画面の説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you vote in setlist predictions for upcoming shows, they appear here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3447,6 +4709,12 @@
       "comment" : "空の画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't predicted yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3465,6 +4733,12 @@
       "comment" : "歌唱メンバー予想の候補が無い (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cast info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3483,6 +4757,12 @@
       "comment" : "オリジナルメンバー (その曲を元々歌った人) の略 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original members"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3501,6 +4781,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other performers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3519,6 +4805,34 @@
       "comment" : "票の上限を超えた (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Each show allows up to %1$@ votes, so %arg song wasn't voted for"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Each show allows up to %1$@ votes, so %arg songs weren't voted for"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3569,6 +4883,12 @@
       "comment" : "開くボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predict the singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3587,6 +4907,34 @@
       "comment" : "作り終えたとき (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Created the playlist “%1$@ predicted setlist” (%arg song)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Created the playlist “%1$@ predicted setlist” (%arg songs)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3637,6 +4985,12 @@
       "comment" : "作っている間の表示 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3655,6 +5009,12 @@
       "comment" : "Apple Music に作るプレイリストの説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created from a predicted setlist in Idol Live DB"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3673,6 +5033,12 @@
       "comment" : "Apple Music に作るプレイリストの名前 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ predicted setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3691,6 +5057,12 @@
       "comment" : "作っている間の表示 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating playlist %1$@/%2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3709,6 +5081,12 @@
       "comment" : "メニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play previews of top songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3727,6 +5105,12 @@
       "comment" : "機械予測の根拠の見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3745,6 +5129,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share predictions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3763,6 +5153,12 @@
       "comment" : "読み上げ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share my setlist predictions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3781,6 +5177,12 @@
       "comment" : "空の画面の説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple to see the predictions you voted for here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3799,6 +5201,12 @@
       "comment" : "空の画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need to sign in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3817,6 +5225,12 @@
       "comment" : "ログインの案内 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to vote in setlist predictions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3835,6 +5249,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist predictions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3853,6 +5273,34 @@
       "comment" : "読み上げ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Remove prediction for %1$@ (%arg vote now)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Remove prediction for %1$@ (%arg votes now)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3903,6 +5351,34 @@
       "comment" : "読み上げ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Predict %1$@ (%arg vote now)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Predict %1$@ (%arg votes now)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3953,6 +5429,34 @@
       "comment" : "票数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg vote"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg votes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4003,6 +5507,12 @@
       "comment" : "歌唱メンバー予想の見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who will sing? Tap to predict"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4021,6 +5531,12 @@
       "comment" : "自分が入れた票の数/上限 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your predictions %1$@/%2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4039,6 +5555,12 @@
       "comment" : "読み上げ。title は円盤の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %1$@ to owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4057,6 +5579,12 @@
       "comment" : "映像円盤の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Store page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4075,6 +5603,12 @@
       "comment" : "映像円盤の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can mark the discs you own."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4093,6 +5627,12 @@
       "comment" : "Blu-ray・DVD の見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blu-ray/DVD"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4111,6 +5651,12 @@
       "comment" : "映像円盤の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4129,6 +5675,12 @@
       "comment" : "映像円盤の節 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4147,6 +5699,12 @@
       "comment" : "持っている円盤の数/全部 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4165,6 +5723,12 @@
       "comment" : "読み上げ。title は円盤の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@ from owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4183,6 +5747,12 @@
       "comment" : "公演ページの参戦レポ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4201,6 +5771,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My concert report"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4219,6 +5795,12 @@
       "comment" : "公演ページの参戦レポ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4237,6 +5819,12 @@
       "comment" : "見出し・画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone's concert reports"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4255,6 +5843,12 @@
       "comment" : "公演ページの参戦レポ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4273,6 +5867,12 @@
       "comment" : "公演ページの参戦レポ (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a concert report"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4291,6 +5891,12 @@
       "comment" : "対象公演の説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None selected = all shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4309,6 +5915,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4327,6 +5939,12 @@
       "comment" : "日程の説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YYYY-MM-DD, or YYYY-MM-DD HH:MM to include a time. Enter at least one to save."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4345,6 +5963,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this application"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4363,6 +5987,12 @@
       "comment" : "確かめの説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” will be deleted. This can't be undone."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4381,6 +6011,12 @@
       "comment" : "確かめの題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this application?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4399,6 +6035,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application deadline"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4417,6 +6059,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link and extra info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4435,6 +6083,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application name (e.g. earliest presale lottery)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4453,6 +6107,12 @@
       "comment" : "ライブと公演の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shows added yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4471,6 +6131,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lottery results"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4489,6 +6155,34 @@
       "comment" : "対象公演の説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg show selected"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg shows selected"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4539,6 +6233,12 @@
       "comment" : "見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applicable shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4557,6 +6257,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source URL (required)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4575,6 +6281,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applications open"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4593,6 +6305,12 @@
       "comment" : "画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit application"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4611,6 +6329,12 @@
       "comment" : "入力欄 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application URL"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4629,6 +6353,12 @@
       "comment" : "セトリの行の札。出演者の全員が歌った曲 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4647,6 +6377,12 @@
       "comment" : "セトリの区切り (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double encore"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4665,6 +6401,12 @@
       "comment" : "セトリの区切り (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4683,6 +6425,12 @@
       "comment" : "セトリの行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glow sticks cracked"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4701,6 +6449,12 @@
       "comment" : "アンコールの前の部 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main set"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4719,6 +6473,12 @@
       "comment" : "セトリの行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a comment card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4737,6 +6497,12 @@
       "comment" : "セトリの見せ方の切り替え (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4755,6 +6521,12 @@
       "comment" : "セトリの見せ方の切り替え。誰がどの曲を歌ったかの表 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singer chart"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4773,6 +6545,12 @@
       "comment" : "行を足すボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4791,6 +6569,34 @@
       "comment" : "確かめの説明 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "This deletes %arg setlist item for this show. This can't be undone."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "This deletes all %arg setlist items for this show. This can't be undone."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4841,6 +6647,12 @@
       "comment" : "確かめの題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the entire setlist?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4859,6 +6671,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the setlist: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4877,6 +6695,12 @@
       "comment" : "出演者をまだ選んでいない行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(No performers — tap to add)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4895,6 +6719,12 @@
       "comment" : "選ぶ画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4913,6 +6743,12 @@
       "comment" : "曲をまだ選んでいない行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Select a song)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4931,6 +6767,12 @@
       "comment" : "保存できない理由 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Row %1$@: no song selected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4949,6 +6791,12 @@
       "comment" : "画面の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4967,6 +6815,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4985,6 +6839,12 @@
       "comment" : "紙の P名刺の裏、QR の横に刷る案内 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan to add this card to your card holder in the app. If you don't have the app, it opens on the web."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5003,6 +6863,12 @@
       "comment" : "回収率カードの札 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5021,6 +6887,12 @@
       "comment" : "回収率カードの見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard in concert"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5039,6 +6911,12 @@
       "comment" : "回収率カードの担当の行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5057,6 +6935,12 @@
       "comment" : "シートの題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5075,6 +6959,12 @@
       "comment" : "回収率カード (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5093,6 +6983,12 @@
       "comment" : "感想カードの見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist comment"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5111,6 +7007,12 @@
       "comment" : "入力欄の見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment on this song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5129,6 +7031,12 @@
       "comment" : "入力欄の例 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The best! I cried…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5147,6 +7055,12 @@
       "comment" : "感想を書く前のカードの見本 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your comment goes here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5165,6 +7079,12 @@
       "comment" : "メニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share another way"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5183,6 +7103,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving to Photos isn't allowed. Allow it under “Photos” in the Settings app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5201,6 +7127,12 @@
       "comment" : "メニュー (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post on X"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5219,6 +7151,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing image…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5237,6 +7175,12 @@
       "comment" : "P名刺の画像の欄の名前。幅が狭い (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P career"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5255,6 +7199,12 @@
       "comment" : "P名刺の画像の欄の名前。幅が狭い (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5273,6 +7223,12 @@
       "comment" : "P名刺の画像の表の頭 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5291,6 +7247,12 @@
       "comment" : "P名刺の画像 (履歴書の様式) の欄の名前。幅が狭い (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5309,6 +7271,12 @@
       "comment" : "証明写真の枠の中 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach photo here"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5327,6 +7295,12 @@
       "comment" : "証明写真の枠の中 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "H 36–40 mm\nW 24–30 mm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5345,6 +7319,12 @@
       "comment" : "P名刺の画像の表の頭 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5363,6 +7343,12 @@
       "comment" : "画像の形 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portrait"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5381,6 +7367,12 @@
       "comment" : "画像の形 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Square"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5399,6 +7391,12 @@
       "comment" : "画像の形 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stories"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5417,6 +7415,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again or restart the app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5435,6 +7439,12 @@
       "comment" : "失敗の題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the image to share"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5453,6 +7463,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save. Try again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5471,6 +7487,12 @@
       "comment" : "ボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5489,6 +7511,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to Photos"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5507,6 +7535,12 @@
       "comment" : "画像の背景を選ぶ行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5525,6 +7559,12 @@
       "comment" : "画像の背景 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5543,6 +7583,12 @@
       "comment" : "画像の背景 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "White"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5561,6 +7607,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the image contents. Wait a moment and open it again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5579,6 +7631,12 @@
       "comment" : "画像の種類 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5597,6 +7655,12 @@
       "comment" : "名前の出し方を選ぶ行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5615,6 +7679,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the image. Open it again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5633,6 +7703,12 @@
       "comment" : "画像の種類 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5651,6 +7727,12 @@
       "comment" : "カードの見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag added!"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5669,6 +7751,12 @@
       "comment" : "タグを付け終えた画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagged!"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5687,6 +7775,12 @@
       "comment" : "シェアする画像の画面 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to share it as a card?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5705,6 +7799,34 @@
       "comment" : "公演の数 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg show"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg shows"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5755,6 +7877,12 @@
       "comment" : "本日開催の見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5773,6 +7901,12 @@
       "comment" : "本日開催の見出し (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5791,6 +7925,12 @@
       "comment" : "会場の行の副題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Maps"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5809,6 +7949,12 @@
       "comment" : "会場の行の読み上げの補足 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Maps app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5827,6 +7973,12 @@
       "comment" : "本日開催のセトリの下 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open show page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5845,6 +7997,12 @@
       "comment" : "セトリを予想する、の行の副題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See everyone's predictions too"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5863,6 +8021,12 @@
       "comment" : "どこで見ましたか、の選択肢 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Didn't see it"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5881,6 +8045,12 @@
       "comment" : "どこで見ましたか、の選択肢。LV はライブビューイング (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream / LV"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5899,6 +8069,12 @@
       "comment" : "どこで見ましたか、の選択肢 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5917,6 +8093,12 @@
       "comment" : "本日開催の行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a concert report"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5935,6 +8117,12 @@
       "comment" : "参加レポを書く、の行の副題 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your seat and glow sticks cracked too"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5953,6 +8141,12 @@
       "comment" : "参加予定なので隠している曲名を出すボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show titles"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5971,6 +8165,12 @@
       "comment" : "保存に失敗したときの「〇〇に失敗しました」に入る名前 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording attendance"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5989,6 +8189,12 @@
       "comment" : "同上 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6007,6 +8213,12 @@
       "comment" : "同上 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording what you own"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6025,6 +8237,12 @@
       "comment" : "同上 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording the Blu-ray/DVD"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6043,6 +8261,12 @@
       "comment" : "同上 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording the seat"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6061,6 +8285,12 @@
       "comment" : "同上。会場や配信で見た記録 (i18n/catalog/events.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording what you watched"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

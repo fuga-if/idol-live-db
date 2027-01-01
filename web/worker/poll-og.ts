@@ -387,12 +387,28 @@ function stamp(px: number, py: number, side: number, s: PollStamp): string {
   );
 }
 
+/** 長いライブ名は、どれにも付く「THE IDOLM@STER」を省いて、見分けの付く後ろまで入れる。 */
+const shortName = (name: string) => (name.length > 30 ? name.replace(/^THE IDOLM@STER /, "") : name);
+
+/** 4〜6 位の 1 行の名前。入らなければ字を下げ、それでも長ければ真ん中を省いて、公演を見分ける後ろの字を残す。 */
+function fitRow(name: string, widthPx: number): { text: string; size: number } {
+  let size = 30;
+  while (size > 22 && widthOf(name, size, "b") > widthPx) size -= 1;
+  if (widthOf(name, size, "b") <= widthPx) return { text: name, size };
+  const cs = [...name];
+  for (let n = cs.length - 1; n > 8; n--) {
+    const head = Math.ceil(n * 0.55);
+    const t = `${cs.slice(0, head).join("").trimEnd()}…${cs.slice(cs.length - (n - head)).join("").trimStart()}`;
+    if (widthOf(t, size, "b") <= widthPx) return { text: t, size };
+  }
+  return { text: ellipsize(name, widthPx, size, "b"), size };
+}
+
 /** 名前の札 (上の辺にブランドの色)。言葉が 1 行に収まる大きさまで字を下げ、長すぎる言葉だけ途中で折る。 */
 function namePlate(px: number, py: number, w: number, h: number, e: PollShareEntry, base: number): string {
   const c = nightPalette(e.color);
   const inner = w - 28;
-  // 長いライブ名は、どれにも付く「THE IDOLM@STER」を省いて、見分けの付く後ろまで入れる。
-  const name = e.name.length > 30 ? e.name.replace(/^THE IDOLM@STER /, "") : e.name;
+  const name = shortName(e.name);
   const wrap = (z: number) => wrapSeed(name, inner, z, "k", Math.max(1, Math.floor((h - 28) / (z * 1.24))));
   // 言葉が途中で折れず、札に収まる大きさまで下げる。半分まで下げても折れる長い言葉は、折ってでも大きいほうを取る。
   const bad = (ls: string[], z: number) => ls.length * z * 1.24 > h - 28 || cut(ls, name) || ls.some((l) => NO_LINE_START.has([...l][0]!));
@@ -578,11 +594,12 @@ export function pollPostSvg(share: PollShare, logo?: string): { svg: string; hei
       const e = p.entries[i]!;
       const n = e.votes.toLocaleString("ja-JP");
       const vw = n.length * 32 * 0.62 + 30;
+      const row = fitRow(shortName(e.name), w - 84 - vw - 20);
       body +=
         `<line x1="${L}" y1="${r(y)}" x2="${R}" y2="${r(y)}" stroke="${white(0.14)}" stroke-width="2"/>` +
         text(L + 24, y + 43, String(ranks[i]!), 30, "k", white(0.62), "middle") +
         rect(L + 62, y + 18, 6, 30, nightPalette(e.color).accent) +
-        text(L + 84, y + 43, ellipsize(e.name, w - 84 - vw - 20, 30, "b"), 30, "b", "#ffffff") +
+        text(L + 84, y + 43, row.text, row.size, "b", "#ffffff") +
         text(R - 24, y + 43, n, 32, "k", "#ffffff", "end") +
         text(R, y + 43, "票", 18, "b", white(0.62), "end");
       y += 64;

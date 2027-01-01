@@ -20,9 +20,9 @@ extension L10n {
         static var jumpNow: LocalizedStringResource {
             LocalizedStringResource("timeline.jump_now", defaultValue: "今へ", table: "Timeline", bundle: L10n.bundle)
         }
-        /// {year}年{month}月 — 帯の始まりと終わり。読み上げ — 引数: year (string), month (int)
-        static func monthA11y(year: String, month: Int) -> LocalizedStringResource {
-            LocalizedStringResource("timeline.month.a11y", defaultValue: "\(year)年\(String(month))月", table: "Timeline", bundle: L10n.bundle)
+        /// {year}年{month}月 — 帯の始まりと終わり。読み上げ。month は月の数か名前 (monthLabel) — 引数: year (string), month (string)
+        static func monthA11y(year: String, month: String) -> LocalizedStringResource {
+            LocalizedStringResource("timeline.month.a11y", defaultValue: "\(year)年\(month)月", table: "Timeline", bundle: L10n.bundle)
         }
         /// {from}〜{to} — 帯の期間。読み上げ — 引数: from (string), to (string)
         static func periodA11y(from: String, to: String) -> LocalizedStringResource {

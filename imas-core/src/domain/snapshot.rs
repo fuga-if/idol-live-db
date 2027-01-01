@@ -249,6 +249,49 @@ pub fn idol_short_name<'a>(
         .unwrap_or(name)
 }
 
+/// 1 行に収まるとみなす字数。ティアー表の札 (幅 60・11pt) に全角で入る数。
+const NAME_LINE_CHARS: usize = 5;
+/// 少し縮めれば 1 行に入るとみなす字数。
+const NAME_LINE_CHARS_SHRUNK: usize = 7;
+
+/// 幅の狭い札に氏名を最後まで出すための行の分け方 (1 行か 2 行)。つなげると元の氏名に戻る (空白で割った所を除く)。
+///
+/// - 空白があれば、最初の空白で姓と名に割る (韓国語・英語など)。
+/// - 無ければ 5 字まで 1 行。6 字からは、名 (given_name、無ければ nickname) の境目か「・」「=」の後ろで割る。
+/// - 割れない名前は 7 字まで 1 行のまま (出す側が少し縮める)。割っても片方が 7 字を超えるなら、真ん中で割る。
+///
+/// 端末ごとの折り返しに任せると、語の途中で切れたり 1 字だけ次の行に残ったりするので、行はここで決める。
+pub fn idol_name_lines(name: &str, given_name: Option<&str>, nickname: Option<&str>) -> Vec<String> {
+    let name = name.trim();
+    if let Some((family, given)) = name.split_once([' ', '\u{3000}']) {
+        return vec![family.to_string(), given.trim_start().to_string()];
+    }
+    let chars = |s: &str| s.chars().count();
+    if chars(name) <= NAME_LINE_CHARS {
+        return vec![name.to_string()];
+    }
+    let by_part = [given_name, nickname]
+        .into_iter()
+        .flatten()
+        .filter(|part| !part.is_empty() && *part != name)
+        .find_map(|part| {
+            let cut = if name.ends_with(part) { name.len() - part.len() } else { name.strip_prefix(part).map(|_| part.len())? };
+            // 「イヴ・サンタクロース」の「・」は、行の頭ではなく前の行の終わりに置く。
+            let mark = name[cut..].chars().next().filter(|c| matches!(c, '・' | '=' | '＝'));
+            Some(cut + mark.map_or(0, char::len_utf8))
+        });
+    let by_mark = || name.char_indices().find(|(_, c)| matches!(c, '・' | '=' | '＝')).map(|(i, c)| i + c.len_utf8());
+    let cut = by_part.or_else(by_mark).filter(|&cut| cut < name.len());
+    match cut.map(|cut| name.split_at(cut)) {
+        Some((a, b)) if chars(a).max(chars(b)) <= NAME_LINE_CHARS_SHRUNK => vec![a.to_string(), b.to_string()],
+        _ if chars(name) <= NAME_LINE_CHARS_SHRUNK => vec![name.to_string()],
+        _ => {
+            let half = name.char_indices().nth(chars(name).div_ceil(2)).map_or(name.len(), |(i, _)| i);
+            vec![name[..half].to_string(), name[half..].to_string()]
+        }
+    }
+}
+
 impl Idol {
     /// [`idol_short_name`] をこの行に当てたもの。
     pub fn short_name(&self) -> &str {
@@ -310,6 +353,48 @@ mod idol_short_name_tests {
         // DB に '' が入っていても「無い」として次の候補へ落ちる (Swift の実装と同じ)。
         assert_eq!(idol("亜夜", Some(""), Some("")).short_name(), "亜夜");
         assert_eq!(idol("最上静香", Some("静香"), Some("")).short_name(), "静香");
+    }
+}
+
+#[cfg(test)]
+mod idol_name_lines_tests {
+    use super::*;
+
+    fn lines(name: &str, given_name: Option<&str>, nickname: Option<&str>) -> Vec<String> {
+        idol_name_lines(name, given_name, nickname)
+    }
+
+    #[test]
+    fn names_with_a_space_break_there() {
+        assert_eq!(lines("아마미 하루카", Some("하루카"), None), ["아마미", "하루카"]);
+        assert_eq!(lines("호시이 미키", Some("미키"), None), ["호시이", "미키"]);
+        assert_eq!(lines("아슬란=벨제뷔트 2세", None, None), ["아슬란=벨제뷔트", "2세"]);
+        assert_eq!(lines("Haruka Amami", Some("Haruka"), None), ["Haruka", "Amami"]);
+    }
+
+    #[test]
+    fn short_names_stay_on_one_line() {
+        for name in ["天海春香", "ロコ", "周防桃子", "아나스타샤", "シャルロッ"] {
+            assert_eq!(lines(name, None, None), [name]);
+        }
+    }
+
+    #[test]
+    fn long_japanese_names_break_between_family_and_given_names() {
+        assert_eq!(lines("宮本フレデリカ", Some("フレデリカ"), None), ["宮本", "フレデリカ"]);
+        assert_eq!(lines("エミリースチュアート", Some("エミリー"), None), ["エミリー", "スチュアート"]);
+        assert_eq!(lines("平安名すみれ", None, Some("すみれ")), ["平安名", "すみれ"]);
+        assert_eq!(lines("イヴ・サンタクロース", Some("イヴ"), None), ["イヴ・", "サンタクロース"]);
+        assert_eq!(lines("イム・ユジン", Some("ユジン"), None), ["イム・", "ユジン"]);
+        assert_eq!(lines("ウィーン・マルガレーテ", None, Some("メグ")), ["ウィーン・", "マルガレーテ"]);
+    }
+
+    #[test]
+    fn names_without_a_good_break_still_show_every_character() {
+        assert_eq!(lines("アナスタシア", None, None), ["アナスタシア"]);
+        assert_eq!(lines("アスラン=ベルゼビュートⅡ世", None, None), ["アスラン=ベル", "ゼビュートⅡ世"]);
+        assert_eq!(lines("アナスタシア", Some(""), Some("アナスタシア")), ["アナスタシア"]);
+        assert_eq!(lines("", None, None), [""]);
     }
 }
 

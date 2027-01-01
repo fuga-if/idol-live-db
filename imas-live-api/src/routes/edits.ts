@@ -9,6 +9,7 @@
 //   GET    /master/:recordType/:recordName/history — レコードの編集履歴 (edits.ts)
 // 本体はそれぞれのモジュール。ここは道順だけ。
 
+import { editsDocs } from "./edits_doc";
 import { handleGetRecordHistory, handlePostEdits } from "../edits";
 import { handleDeleteGood, handlePostGood } from "../edit_good";
 import { handlePostEditRequests } from "../edit_requests";
@@ -22,14 +23,14 @@ import { requireIpQuota } from "./guards";
 
 /** 編集まわりのルート。 */
 export const editsRoutes: readonly Route[] = [
-  { method: "GET", path: "/edits", handler: (ctx) => getFeed(ctx) },
-  { method: "GET", path: "/me/edits", handler: (ctx) => getMyEdits(ctx) },
-  { method: "POST", path: "/edits/:batchId{[0-9]+}/good", handler: (ctx, p) => postGood(ctx, p) },
-  { method: "DELETE", path: "/edits/:batchId{[0-9]+}/good", handler: (ctx, p) => deleteGood(ctx, p) },
-  { method: "POST", path: "/edits/:batchId{[0-9]+}/revert", handler: (ctx, p) => postRevert(ctx, p) },
-  { method: "POST", path: "/edits", handler: (ctx) => postEdits(ctx) },
-  { method: "POST", path: "/edit-requests", handler: (ctx) => postEditRequests(ctx) },
-  { method: "GET", path: "/master/:recordType/:recordName/history", handler: guarded(pathParam("recordType", "record_type"), pathParam("recordName", "record_name"))(getRecordHistory) },
+  { method: "GET", path: "/edits", handler: (ctx) => getFeed(ctx), doc: editsDocs.feed },
+  { method: "GET", path: "/me/edits", handler: (ctx) => getMyEdits(ctx), doc: editsDocs.mine },
+  { method: "POST", path: "/edits/:batchId{[0-9]+}/good", handler: (ctx, p) => postGood(ctx, p), doc: editsDocs.good },
+  { method: "DELETE", path: "/edits/:batchId{[0-9]+}/good", handler: (ctx, p) => deleteGood(ctx, p), doc: editsDocs.ungood },
+  { method: "POST", path: "/edits/:batchId{[0-9]+}/revert", handler: (ctx, p) => postRevert(ctx, p), doc: editsDocs.revert },
+  { method: "POST", path: "/edits", handler: (ctx) => postEdits(ctx), doc: editsDocs.create },
+  { method: "POST", path: "/edit-requests", handler: (ctx) => postEditRequests(ctx), doc: editsDocs.request },
+  { method: "GET", path: "/master/:recordType/:recordName/history", handler: guarded(pathParam("recordType", "record_type"), pathParam("recordName", "record_name"))(getRecordHistory), doc: editsDocs.history },
 ];
 
 // ================================================================

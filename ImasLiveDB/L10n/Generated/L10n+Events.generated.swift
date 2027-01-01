@@ -344,6 +344,10 @@ extension L10n {
         static var listDaysUnit: LocalizedStringResource {
             LocalizedStringResource("events.list.days_unit", defaultValue: "日", table: "Events", bundle: L10n.bundle)
         }
+        /// 日 — 次の参加予定まで 1 日のときの単位
+        static var listDaysUnitOne: LocalizedStringResource {
+            LocalizedStringResource("events.list.days_unit.one", defaultValue: "日", table: "Events", bundle: L10n.bundle)
+        }
         /// フィルタ条件に合うライブが見つかりませんでした。 — ライブの一覧
         static var listFilterEmptyMessage: LocalizedStringResource {
             LocalizedStringResource("events.list.filter_empty.message", defaultValue: "フィルタ条件に合うライブが見つかりませんでした。", table: "Events", bundle: L10n.bundle)

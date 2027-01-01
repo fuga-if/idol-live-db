@@ -1,0 +1,78 @@
+name: Server status
+
+# サーバー 3 つ (imas-live-api / imas-data-api / imas-live-web) のリクエスト数・エラー・応答時間と、
+# デプロイの前後の比較を、GitHub Pages のページと、固定の Issue 1 件 (ラベル server-status) に書く。
+# Cloudflare の権限が無い協力者も見られるようにするため。コミットは作らない。
+# 実行ログも公開なので、API の応答・アカウント ID・ほかの Worker の名前は出さない。
+on:
+  # 毎時の起動は server-status-hourly.yml から来る (schedule は数時間遅れるため)
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/server-status.yml'
+      - 'tools/server_status/publish.py'
+      - 'tools/server_status/page.py'
+      - 'tools/server_status/page/**'
+  workflow_dispatch:
+
+concurrency:
+  group: server-status
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # CLOUDFLARE_OBSERVABILITY_TOKEN (Workers Observability: Read) は environment "cloudflare" の secret。
+    environment: cloudflare
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      pages: ${{ steps.site.outputs.pages }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - name: Update the issue
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_OBSERVABILITY_TOKEN: ${{ secrets.CLOUDFLARE_OBSERVABILITY_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/server_status/publish.py
+
+      # リポジトリの設定で GitHub Pages が有効になるまでは、ページを作るだけで公開しない。
+      - name: Build the page
+        id: site
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_OBSERVABILITY_TOKEN: ${{ secrets.CLOUDFLARE_OBSERVABILITY_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/server_status/page.py --out _site
+          echo "pages=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+          retention-days: 1
+
+  pages:
+    needs: publish
+    if: needs.publish.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -183,6 +183,14 @@ describe("投稿に付ける縦長", () => {
     expect(post.svg).not.toContain(">Resonance+<");
   });
 
+  it("4〜6 位の長いライブ名は、見分けの付く後ろの字を残す", () => {
+    const live = (n: string) => `THE IDOLM@STER SHINY COLORS 6thLIVE TOUR Come and Unite! ${n}`;
+    const names = ["a", "b", "c", live("大阪公演 DAY1"), live("横浜公演 DAY2")];
+    const svg = pollPostSvg(share({ description: null, entries: names.map((name, i) => ({ name, color: null, votes: 9 - i })) })).svg;
+    expect(svg).toMatch(/>SHINY COLORS[^<]*大阪公演 DAY1</);
+    expect(svg).toMatch(/>SHINY COLORS[^<]*横浜公演 DAY2</);
+  });
+
   it("書体に無い絵文字は落とし、長い名前の判子は折る", () => {
     expect(printable("推しは？🎤✨❤️")).toBe("推しは？♥");
     const name = "アスラン=ベルゼビュートⅡ世";

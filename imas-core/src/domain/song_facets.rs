@@ -44,6 +44,8 @@ pub const SONG_FACETS: &[SongFacetDef] = &[
     SongFacetDef { key: "written_for", label: "書き下ろし" },
     SongFacetDef { key: "project", label: "企画" },
     SongFacetDef { key: "media", label: "舞台・ドラマ・漫画" },
+    SongFacetDef { key: "genre", label: "ジャンル" },
+    SongFacetDef { key: "subject", label: "季節・題材" },
 ];
 
 /// 出どころ (`origin`) に書ける値。

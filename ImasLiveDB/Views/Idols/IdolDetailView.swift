@@ -210,7 +210,7 @@ struct IdolDetailView: View {
 
     private var segmentedBar: some View {
         ImasTabs(
-            labels: [String(localized: L10n.Nav.destinationEvents), String(localized: L10n.Nav.destinationSongs), String(localized: L10n.Idols.tabProfile), String(localized: L10n.Polls.subjectActionCreate), String(localized: L10n.Units.detailTabCommunity)],
+            labels: [String(localized: L10n.Nav.destinationEvents), String(localized: L10n.Nav.destinationSongs), String(localized: L10n.Idols.tabProfile), String(localized: L10n.Mypage.menuPolls), String(localized: L10n.Units.detailTabCommunity)],
             selection: $segment,
             seed: seed,
             brand: brandColor

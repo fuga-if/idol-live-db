@@ -43,6 +43,7 @@ import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import java.time.LocalDate
+import uniffi.imas_core.monthLabel
 
 /**
  * 日詳細シート (iOS `CalendarDayDetailView` の移植)。
@@ -151,7 +152,7 @@ private fun DayHeader(date: LocalDate, entries: List<CalendarEntry>) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            ImasText(L10n.Calendar.fullDate(year = date.year.toString(), month = date.monthValue, day = date.dayOfMonth).resolve(), ImasTextRole.SECTION_TITLE)
+            ImasText(L10n.Calendar.fullDate(year = date.year.toString(), month = monthLabel(date.monthValue), day = date.dayOfMonth).resolve(), ImasTextRole.SECTION_TITLE)
             if (entries.isNotEmpty()) {
                 ImasText(L10n.Calendar.dayEventCount(count = entries.size).resolve(), ImasTextRole.META, color = DS.ink2)
             }

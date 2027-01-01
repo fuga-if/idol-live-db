@@ -283,7 +283,7 @@ struct EventListView: View {
                 title: rowTitle(event, leg: next.legName),
                 meta: [next.dateLine, next.venue].compactMap { $0 }.joined(separator: "\n"),
                 brand: BrandColors.hex(for: event.brandId),
-                countdown: next.daysLeft.map { .init(value: "\($0)", unit: String(localized: L10n.Events.listDaysUnit)) },
+                countdown: next.daysLeft.map { .init(value: "\($0)", unit: String(localized: $0 == 1 ? L10n.Events.listDaysUnitOne : L10n.Events.listDaysUnit)) },
                 banner: EventBannerService.shared.bannerURL(for: event.id)
             ) { openShow(id: next.showId) }
             .padding(.horizontal, ImasQuiet.groupInset)

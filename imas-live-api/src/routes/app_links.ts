@@ -8,6 +8,7 @@
 // 着地ページには IP の枠を掛けない (アプリ証明の口の枠は routes/app_attest.ts)。
 // 名前は CloudKit (公演・イベント) と D1 (お題) から引き、引けなければ 404 の誘導ページを返す。
 
+import { startupDocs } from "./startup_doc";
 import { APP_ID } from "../appattest";
 import { cloudKitLookup } from "../cloudkit";
 import type { Route } from "../routing";
@@ -163,9 +164,9 @@ function renderAppFallbackPage(opts: {
 
 /** AASA と着地ページ。 */
 export const appLinksRoutes: readonly Route[] = [
-  { method: "GET", path: "/.well-known/apple-app-site-association", handler: (ctx) => appleAppSiteAssociation(ctx) },
-  { method: "GET", path: "/.well-known/assetlinks.json", handler: (ctx) => assetLinks(ctx) },
-  { method: "GET", path: "/app/:kind{events|shows|polls}/:id", handler: (ctx, p) => appLinkFallback(ctx, p.kind, p.id) },
+  { method: "GET", path: "/.well-known/apple-app-site-association", handler: (ctx) => appleAppSiteAssociation(ctx), doc: startupDocs.appleAppSiteAssociation },
+  { method: "GET", path: "/.well-known/assetlinks.json", handler: (ctx) => assetLinks(ctx), doc: startupDocs.assetLinks },
+  { method: "GET", path: "/app/:kind{events|shows|polls}/:id", handler: (ctx, p) => appLinkFallback(ctx, p.kind, p.id), doc: startupDocs.landing },
 ];
 
 // ----------------------------------------------------------------
@@ -282,8 +283,9 @@ async function appLinkFallback(ctx: RouteContext, rawKind: string, rawId: string
           const evRes = await cloudKitLookup([eventId], env.CLOUDKIT_KEY_ID, env.CLOUDKIT_PRIVATE_KEY);
           eventName = (evRes.records?.get(eventId)?.fields?.name?.value as string | undefined) ?? null;
         }
+        // 公演名が空ならイベント名だけ (`${eventName} ` と末尾に空白を残さない)。
         title = eventName && !showName.includes(eventName)
-          ? `${eventName} ${showName}`
+          ? (showName ? `${eventName} ${showName}` : eventName)
           : showName || null;
         subtitle = [date, venue].filter(Boolean).join(" ・ ") || null;
       }

@@ -26,6 +26,7 @@
 //      キャッシュキーが URL のみなので、my_tag_ids / my_vote が他人に配られてしまう。
 //      これも index.ts 側の条件で担保している。
 
+import { communityDocs } from "./community_doc";
 import { getAuthUser } from "../auth";
 import { checkIsAdmin } from "../users";
 import { commitIpRateLimit, holdIpRateLimit, reserveIpRateLimit } from "../rate_limit";
@@ -148,7 +149,7 @@ async function loadLyrics(
  * GET /songs/:song_id/detail — 曲詳細に必要な集計をまとめて返す。
  */
 export const songDetailRoutes: readonly Route[] = [
-  { method: "GET", path: "/songs/:songId/detail", handler: guarded(pathParam("songId", "song_id"))(handleSongDetail) },
+  { method: "GET", path: "/songs/:songId/detail", handler: guarded(pathParam("songId", "song_id"))(handleSongDetail), doc: communityDocs.songDetail },
 ];
 
 async function handleSongDetail(ctx: RouteContext, { songId }: { songId: string }): Promise<Response | null> {

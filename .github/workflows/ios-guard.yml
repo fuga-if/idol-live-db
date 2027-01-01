@@ -167,6 +167,7 @@ jobs:
       # Swift と C のコンパイル結果をコミットをまたいで使い回す (Xcode 26 の compilation cache)。
       # 中身から引くキャッシュなので、変わっていないファイルだけが当たる。
       # 保存は 1 日 1 回にする (push のたびに保存すると、リポジトリの 10GB の枠から他のキャッシュを追い出す)。
+      # 保存するのは develop だけ。ほかの枝が保存したものは、その枝でしか読めない。
       - name: Compile cache key
         id: day
         run: echo "key=ios-compile-xc26-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
@@ -182,10 +183,9 @@ jobs:
       # シミュレータの初期化とアプリの起動が重なり、テストホストが
       # 「Early unexpected exit, operation never finished bootstrapping」で落ちることがある。
       # runner は開発機より遅いぶんこの窓が広い。
+      # 起動はビルドの裏で進め、テストの前 (Wait for the simulator) で終わるのを待つ。
       - name: Boot the simulator first
-        run: |
-          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
-          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+        run: xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
 
       # 署名はアドホック ("-") にする。runner に Apple Developer の証明書は無いので
       # DEVELOPMENT_TEAM を空にして自動プロビジョニングを止める。
@@ -218,12 +218,17 @@ jobs:
           tail -3 build.log
           du -sh "$RUNNER_TEMP/compile-cache" || true
 
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+
+      # ランナーのシミュレータは英語。アプリに英語の表があるので、言語を決めないと日本語の期待値と合わない。
       - name: Test
         run: |
           set -o pipefail
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -testLanguage ja -testRegion JP \
             -skip-testing:ImasLiveDBUITests \
             -resultBundlePath TestResults.xcresult \
             -test-timeouts-enabled YES \
@@ -253,6 +258,7 @@ jobs:
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -testLanguage ja -testRegion JP \
             -only-testing:ImasLiveDBUITests \
             -skip-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
             -resultBundlePath LayoutAudit.xcresult \
@@ -275,7 +281,7 @@ jobs:
           tail -5 layout-audit.log
 
       - name: Save compile cache
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ runner.temp }}/compile-cache

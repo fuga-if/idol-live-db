@@ -17,6 +17,7 @@
 //   POST   /poll-comments/:cid/report { reason, detail? }        通報
 //   PUT    /admin/poll-comments/:cid { status }                  運営が通す・隠す・消す
 
+import { communityDocs } from "./community_doc";
 import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
 import { checkWords } from "../ng_words";
@@ -160,13 +161,13 @@ export function cleanBody(raw: unknown): string | { code: string; message: strin
 type PollSub = "comments" | "comments/me" | "comment";
 
 export const pollCommentsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/admin/poll-comments/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => moderate(ctx, p.id) },
-  { method: ["PUT", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => handleOne(ctx, p.id, "like") },
-  { method: "POST", path: "/poll-comments/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => handleOne(ctx, p.id, "report") },
+  { method: "PUT", path: "/admin/poll-comments/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => moderate(ctx, p.id), doc: communityDocs.moderateComment },
+  { method: ["PUT", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => handleOne(ctx, p.id, "like"), docs: { PUT: communityDocs.likeComment, DELETE: communityDocs.unlikeComment } },
+  { method: "POST", path: "/poll-comments/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => handleOne(ctx, p.id, "report"), doc: communityDocs.reportComment },
   // method を見る前にお題の id を確かめる (壊れた符号化はどの method でも 400)。
-  { method: "ALL", path: "/polls/:pollId/comments", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments") },
-  { method: "ALL", path: "/polls/:pollId/comments/me", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/me") },
-  { method: "ALL", path: "/polls/:pollId/comment", handler: (ctx, p) => pollComments(ctx, p.pollId, "comment") },
+  { method: "ALL", path: "/polls/:pollId/comments", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments"), docs: { GET: communityDocs.comments } },
+  { method: "ALL", path: "/polls/:pollId/comments/me", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/me"), docs: { GET: communityDocs.myComment } },
+  { method: "ALL", path: "/polls/:pollId/comment", handler: (ctx, p) => pollComments(ctx, p.pollId, "comment"), docs: { PUT: communityDocs.putComment, DELETE: communityDocs.withdrawComment } },
 ];
 
 async function pollComments(ctx: RouteContext, rawPollId: string, sub: PollSub): Promise<Response | null> {
