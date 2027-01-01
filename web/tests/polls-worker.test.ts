@@ -401,8 +401,11 @@ describe("一覧", () => {
     expect(listPath(false, "hot")).toBe("/polls/");
     expect(listApiPath(false, "hot")).toBe("/polls?kinds=v2&limit=100&sort=hot&order=desc");
     expect(listApiPath(true, "hot")).toBe("/polls?kinds=v2&limit=100&status=past");
-    const ranking = listPage([row(), row({ id: "p2" })], cards, false, NOW, "ranking");
-    expect(ranking.main).toContain("2位 · 曲");
+    const ranking = listPage([row(), row({ id: "p2" }), row({ id: "p3", total_votes: 4 })], cards, false, NOW, "ranking");
+    // 同票は同じ順位で、次は飛ぶ。
+    expect(ranking.main.match(/1位 · 曲/g)).toHaveLength(2);
+    expect(ranking.main).not.toContain("2位 · 曲");
+    expect(ranking.main).toContain("3位 · 曲");
     expect(ranking.main).toContain('<a href="/polls/">急上昇</a>');
     expect(ranking.head.canonical).toBe("/polls/");
     expect(listPage([row({ ends_at: EARLIER })], cards, true, NOW).main).not.toContain("poll-feeds");

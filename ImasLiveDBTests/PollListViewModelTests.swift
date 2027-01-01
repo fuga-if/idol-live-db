@@ -4,11 +4,11 @@ import XCTest
 @MainActor
 final class PollListViewModelTests: XCTestCase {
 
-    private func makePoll(id: String, active: Bool) -> Poll {
+    private func makePoll(id: String, active: Bool, votes: Int = 0) -> Poll {
         Poll(id: id, title: "お題\(id)", description: nil, targetType: .song,
              createdBy: "u1", createdAt: Date(),
              endsAt: Date().addingTimeInterval(active ? 86400 : -86400),
-             status: "active", totalVotes: 0, entryCount: 0,
+             status: "active", totalVotes: votes, entryCount: 0,
              candidateScope: .all, scopeBrandIds: nil, scopeEntityIds: nil, topEntityId: nil)
     }
 
@@ -100,7 +100,8 @@ final class PollListViewModelTests: XCTestCase {
 
     func testChangingFeedReadsFromTheTop() async {
         let fake = FakeCommunityVoting()
-        fake.pollsByStatus["active"] = (0..<45).map { makePoll(id: "a\($0)", active: true) }
+        // 2 件ずつ同じ票数。
+        fake.pollsByStatus["active"] = (0..<45).map { makePoll(id: "a\($0)", active: true, votes: 100 - $0 / 2) }
         let vm = PollListViewModel(voting: fake)
         await vm.load(active: true)
         await vm.loadMoreActive()
@@ -114,8 +115,12 @@ final class PollListViewModelTests: XCTestCase {
         XCTAssertEqual(fake.activePageCalls.last?.offset, 0)
         XCTAssertEqual(fake.activePageCalls.last?.limit, PollListViewModel.activePageSize)
         XCTAssertEqual(vm.polls(active: true).count, 20)
-        XCTAssertEqual(vm.ranks(of: vm.polls(active: true))["a0"], 1)
-        XCTAssertEqual(vm.ranks(of: vm.polls(active: true))["a19"], 20)
+        // 同票は同じ順位で、次は飛ぶ。
+        let ranks = vm.ranks(of: vm.polls(active: true))
+        XCTAssertEqual(ranks["a0"], 1)
+        XCTAssertEqual(ranks["a1"], 1)
+        XCTAssertEqual(ranks["a2"], 3)
+        XCTAssertEqual(ranks["a19"], 19)
 
         // 続きも今の並びで読む。
         await vm.loadMoreActive()
@@ -155,7 +160,7 @@ final class PollListViewModelTests: XCTestCase {
 
     func testCreatedPollHasNoRankUntilReload() async {
         let fake = FakeCommunityVoting()
-        fake.pollsByStatus["active"] = [makePoll(id: "p1", active: true), makePoll(id: "p2", active: true)]
+        fake.pollsByStatus["active"] = [makePoll(id: "p1", active: true, votes: 2), makePoll(id: "p2", active: true, votes: 1)]
         let vm = PollListViewModel(voting: fake)
         await vm.changeFeed(.ranking)
 

@@ -252,6 +252,8 @@ export function endsLine(open: boolean, endsAt: number, extra: string | null = n
  * 開催中は 4 つの並びを切り替えられる。「本日締切」は今日 (次の朝 4 時まで) のぶんの下に明日以降を続ける。
  */
 export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boolean, nowMs: number, feed: PollFeed = DEFAULT_POLL_FEED): Page {
+  // 票の合計が同じお題は同じ順位 (お題の中の順位・アプリと同じ数え方)。
+  const ranks = !past && feed === "ranking" ? competitionRanks(rows.map((p) => p.total_votes)) : null;
   const list = (part: PollRow[]) => part
     .map((p, i) => {
       const open = isOpen(p.status, p.ends_at, nowMs);
@@ -261,7 +263,7 @@ export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boo
         id: p.id,
         title: p.title,
         target: p.target_type,
-        ...(!past && feed === "ranking" ? { mark: `${i + 1}位 · ${TARGET_LABEL[p.target_type] ?? ""}` } : {}),
+        ...(ranks ? { mark: `${ranks[i]}位 · ${TARGET_LABEL[p.target_type] ?? ""}` } : {}),
         description: p.description,
         totalVotes: p.total_votes,
         open,

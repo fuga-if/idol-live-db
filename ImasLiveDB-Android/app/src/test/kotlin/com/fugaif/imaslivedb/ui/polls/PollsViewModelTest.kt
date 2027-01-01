@@ -148,12 +148,13 @@ class PollsViewModelTest {
      */
     @Test
     fun changingFeedReloadsFromTheTopInThatOrder() {
+        // 2 件ずつ同じ票数。
         val all = (1..45).map { "a$it" }
         val transport = FakeWorkerTransport { request ->
             if (request.url.contains("/polls/counts")) return@FakeWorkerTransport WorkerResponse(200, COUNTS)
             val limit = Regex("limit=(\\d+)").find(request.url)!!.groupValues[1].toInt()
             val offset = Regex("offset=(\\d+)").find(request.url)!!.groupValues[1].toInt()
-            WorkerResponse(200, activeJson(all.drop(offset).take(limit)))
+            WorkerResponse(200, activeJson(all.drop(offset).take(limit)) { 100 - all.indexOf(it) / 2 })
         }
         val api = CommunityApi(WorkerHttpClient(app, { null }, transport))
         val viewModel = PollsViewModel(app, api) { type, id -> "$type:$id" }
@@ -173,8 +174,11 @@ class PollsViewModelTest {
         assertEquals(20, viewModel.uiState.value.cards.size)
         assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=desc&kinds=v2"))
         val ranks = viewModel.uiState.value.ranks(viewModel.uiState.value.cards)
+        // 同票は同じ順位で、次は飛ぶ。
         assertEquals(1, ranks["a1"])
-        assertEquals(20, ranks["a20"])
+        assertEquals(1, ranks["a2"])
+        assertEquals(3, ranks["a3"])
+        assertEquals(19, ranks["a20"])
 
         viewModel.loadMoreActive()
         idleUntil { !viewModel.uiState.value.isLoadingMore }
@@ -336,9 +340,9 @@ class PollsViewModelTest {
     }
 
     private companion object {
-        fun activeJson(ids: List<String>): String = ids.joinToString(",", "[", "]") { id ->
+        fun activeJson(ids: List<String>, votes: (String) -> Int = { 0 }): String = ids.joinToString(",", "[", "]") { id ->
             """{"id":"$id","title":"$id","target_type":"song","status":"active","ends_at":$FAR,
-               "total_votes":0,"top_entity_id":null}"""
+               "total_votes":${votes(id)},"top_entity_id":null}"""
         }
 
         val FAR = System.currentTimeMillis() / 1000 + 86_400 * 30

@@ -128,12 +128,12 @@ final class PollListViewModel {
     /// 作った直後に先頭へ差し込んだお題 (並びの位置ではないので順位を付けない)。次の読み直しで消す。
     private var insertedIds: Set<String> = []
 
-    /// ランキングの行の頭に出す順位。ほかの並びでは空。
+    /// ランキングの行の頭に出す順位。票の合計が同じお題は同じ順位 (お題の中の順位と同じ数え方)。ほかの並びでは空。
     func ranks(of polls: [Poll]) -> [String: Int] {
         guard feedOptions.contains(where: { $0.feed == shownFeed && $0.showsRank }) else { return [:] }
-        var ranks: [String: Int] = [:]
-        for poll in polls where !insertedIds.contains(poll.id) { ranks[poll.id] = ranks.count + 1 }
-        return ranks
+        let ranked = polls.filter { !insertedIds.contains($0.id) }
+        let ranks = pollCompetitionRanks(votes: ranked.map { UInt32(clamping: $0.totalVotes ?? 0) })
+        return Dictionary(zip(ranked.map(\.id), ranks.map { Int($0) }), uniquingKeysWith: { first, _ in first })
     }
 
     func feedLabel(_ feed: PollFeed) -> String { feedOptions.first { $0.feed == feed }?.label ?? "" }

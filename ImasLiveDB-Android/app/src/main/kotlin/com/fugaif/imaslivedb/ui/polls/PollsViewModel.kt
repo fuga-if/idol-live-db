@@ -12,6 +12,7 @@ import uniffi.imas_core.PollFeedOption
 import uniffi.imas_core.PollSubjectKind
 import uniffi.imas_core.pollCategory
 import uniffi.imas_core.pollCategoryOptions
+import uniffi.imas_core.pollCompetitionRanks
 import uniffi.imas_core.pollEndsToday
 import uniffi.imas_core.pollFeedDefault
 import uniffi.imas_core.pollFeedOptions
@@ -114,10 +115,12 @@ data class PollsUiState(
             (kindFilter == null || it.poll.target == kindFilter) && (categoryFilter == null || it.poll.category == categoryFilter)
     }
 
-    /** ランキングの行の頭に出す順位 (お題の id → 順位)。ほかの並びでは空。 */
+    /** ランキングの行の頭に出す順位 (お題の id → 順位)。票の合計が同じお題は同じ順位 (お題の中の順位と同じ数え方)。ほかの並びでは空。 */
     fun ranks(cards: List<PollCard>): Map<String, Int> {
         if (feedOptions.none { it.feed == shownFeed && it.showsRank }) return emptyMap()
-        return cards.filter { it.poll.id !in insertedIds }.withIndex().associate { (i, card) -> card.poll.id to i + 1 }
+        val ranked = cards.filter { it.poll.id !in insertedIds }
+        val ranks = pollCompetitionRanks(ranked.map { it.poll.totalVotes.coerceAtLeast(0).toUInt() })
+        return ranked.zip(ranks).associate { (card, rank) -> card.poll.id to rank.toInt() }
     }
 
     /** 「本日締切」の一覧を、今日 (次の朝 4 時まで) のぶんと明日以降に分ける。 */
