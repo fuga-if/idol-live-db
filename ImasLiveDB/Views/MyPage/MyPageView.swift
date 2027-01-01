@@ -128,6 +128,17 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var lowerSections: some View {
+        // 表示言語。読めない言語になっても見つけられるよう、いちばん上に置く。
+        ImasListSection {
+            Button { showLanguage = true } label: {
+                HStack(spacing: 0) {
+                    LanguageSettingsRow()
+                    ImasRowChevron().padding(.trailing, DS.Space.rowH)
+                }
+            }
+            .buttonStyle(.imasRow)
+            .accessibilityIdentifier("language.row")
+        }
         // フル再生の許可。曲の行は鳴らせないと試聴に落ちるので、状態と入口をここに出す。
         ImasListSection("Apple Music") { AppleMusicSettingsRow() }
         ImasListSection("Spotify") { SpotifySettingsRow() }
@@ -577,15 +588,6 @@ struct MyPageView: View {
     @ViewBuilder
     private var generalSettingsSection: some View {
         ImasListSection(String(localized: L10n.Mypage.settings)) {
-            Button { showLanguage = true } label: {
-                HStack(spacing: 0) {
-                    LanguageSettingsRow()
-                    ImasRowChevron().padding(.trailing, DS.Space.rowH)
-                }
-            }
-            .buttonStyle(.imasRow)
-            .accessibilityIdentifier("language.row")
-
             NavigationLink {
                 TabBarSettingsView()
             } label: {

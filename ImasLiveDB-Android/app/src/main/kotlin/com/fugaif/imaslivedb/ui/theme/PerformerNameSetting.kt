@@ -1,6 +1,7 @@
 package com.fugaif.imaslivedb.ui.theme
 
 import com.fugaif.imaslivedb.data.model.PerformerRow
+import com.fugaif.imaslivedb.i18n.PerLanguage
 import uniffi.imas_core.PerformerDisplayName
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.PerformerNameOption
@@ -25,7 +26,8 @@ object PerformerNamePref {
     const val STORAGE_KEY = "performer_name_mode"
 
     /** 設定画面に並べる選択肢 (順・保存値・文言)。 */
-    val options: List<PerformerNameOption> by lazy { performerNameOptions() }
+    val options: List<PerformerNameOption> get() = optionsByLanguage.value
+    private val optionsByLanguage = PerLanguage { performerNameOptions() }
 
     /** 未設定のときの保存値。コアの既定モードに対応する raw。 */
     val defaultRaw: String by lazy {

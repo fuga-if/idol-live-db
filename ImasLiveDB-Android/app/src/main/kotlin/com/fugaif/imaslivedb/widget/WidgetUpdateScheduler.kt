@@ -99,11 +99,16 @@ object WidgetUpdateScheduler {
      * (自動スライドショーの実体。理由は [advanceAllOshiWidgets])。
      */
     suspend fun refreshAll(context: Context) {
+        redrawInfo(context)
+        advanceAllOshiWidgets(context.applicationContext)
+    }
+
+    /** 文字の出る情報 3 種だけを描き直す (表示言語が変わったとき)。担当画像は送らない。 */
+    suspend fun redrawInfo(context: Context) {
         val appContext = context.applicationContext
         NextLiveWidget.updateAll(appContext)
         TodaySongWidget.updateAll(appContext)
         TicketDeadlineWidget.updateAll(appContext)
-        advanceAllOshiWidgets(appContext)
     }
 
     /**
