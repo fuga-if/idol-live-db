@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -581,30 +582,36 @@ private fun PollBrandDigestShareCard(
     }
 }
 
+/** まとめの字。行の高さを字の 1.2 倍 (iOS と同じくらい) に揃え、ブランドが多くても足を押し出さないようにする。 */
+private fun digestText(size: Float, weight: FontWeight) = TextStyle(
+    fontSize = size.sp, fontWeight = weight, lineHeight = (size * 1.2f).sp,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+)
+
 @Composable
 private fun DigestBlock(brand: PollDigestBrand, items: Map<String, PollResultShareItem>, roomy: Boolean, modifier: Modifier) {
     val accent = rememberShareCardPalette(seed = BrandColors.hex(brand.brandId)).accent
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (roomy) 8.dp else 5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(Modifier.width(4.dp).height(if (roomy) 17.dp else 13.dp).background(accent))
-            Text(brand.label, fontSize = if (roomy) 17.sp else 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            Text(brand.label, style = digestText(if (roomy) 17f else 13f, FontWeight.ExtraBold), color = Color.White, maxLines = 1)
         }
         brand.rows.forEach { row ->
             val first = row.rank == 1u
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(
-                    "${row.rank}", fontSize = if (roomy) 20.sp else 15.sp, fontWeight = FontWeight.ExtraBold,
+                    "${row.rank}", style = digestText(if (roomy) 20f else 15f, FontWeight.ExtraBold),
                     color = if (first) Color.White else Color.White.copy(alpha = 0.5f), textAlign = TextAlign.End,
                     modifier = Modifier.width(if (roomy) 18.dp else 14.dp)
                 )
                 Text(
-                    items[row.entityId]?.ledBy(brand.brandId)?.name.orEmpty(), fontSize = if (roomy) 15.sp else 12.sp,
-                    fontWeight = if (first) FontWeight.Bold else FontWeight.SemiBold,
+                    items[row.entityId]?.ledBy(brand.brandId)?.name.orEmpty(),
+                    style = digestText(if (roomy) 15f else 12f, if (first) FontWeight.Bold else FontWeight.SemiBold),
                     color = Color.White.copy(alpha = if (first) 1f else 0.85f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                 )
                 Text(
-                    "${row.voteCount}", fontSize = if (roomy) 18.sp else 14.sp, fontWeight = FontWeight.ExtraBold,
+                    "${row.voteCount}", style = digestText(if (roomy) 18f else 14f, FontWeight.ExtraBold),
                     color = Color.White.copy(alpha = 0.7f)
                 )
             }
