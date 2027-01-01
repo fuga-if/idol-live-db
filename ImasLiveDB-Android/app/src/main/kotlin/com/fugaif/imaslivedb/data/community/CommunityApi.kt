@@ -72,6 +72,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val myFirstEntityId: String? = null,
         /** 直近 48 時間に初めて投票した人数。急上昇の並びで読んだときだけ入る。 */
         val recentVoters: Int? = null,
+        /** 結果を公式の X に投稿した日時 (epoch millis)。運営にだけ返る。まだ・運営でない・古いサーバは null。 */
+        val xPostedAtMs: Long? = null,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
@@ -228,6 +230,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         /** 運営にだけ返る Good / Bad の件数。 */
         val goodCount: Int? = null,
         val badCount: Int? = null,
+        /** 結果を公式の X に投稿した日時 (epoch millis)。運営にだけ返る。まだ・運営でない・古いサーバは null。 */
+        val xPostedAtMs: Long? = null,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
@@ -911,14 +915,16 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         }
     }
 
-    /** GET /polls?status=past&month=&sort=&order= — 締切がその月 (日本時間、"YYYY-MM") の終了したお題を `sort` の並びで (既定は新しい順)。 */
+    /** GET /polls?status=past&month=&sort=&order= — 締切がその月 (日本時間、"YYYY-MM") の終了したお題を `sort` の並びで (既定は新しい順)。サーバの上限は 100 件 (1 か月に 100 件を超えることがある)。 */
     suspend fun pastPolls(
         month: String,
+        offset: Int = 0,
+        limit: Int = 100,
         sort: PollListSort = PollListSort.pastDefault,
         category: String? = null
     ): List<PollSummary>? = withContext(Dispatchers.IO) {
         val arr = getArray(
-            "/polls?status=past&month=${enc(month)}&${sort.query}&kinds=v2${categoryQuery(category)}",
+            "/polls?status=past&month=${enc(month)}&offset=$offset&limit=$limit&${sort.query}&kinds=v2${categoryQuery(category)}",
             authorized = true
         )
             ?: return@withContext null
@@ -1023,6 +1029,15 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         send("PUT", "/admin/polls/${enc(id)}", JSONObject().put("status", status))
     }
 
+    /** 結果を公式の X に投稿した印の今の値。[postedAtMs] は付けた日時 (epoch millis)、外したら null。 */
+    data class PollXPosted(val postedAtMs: Long?)
+
+    /** PUT /admin/polls/{id}/x-posted — 運営が「結果を公式の X に投稿した」印を付ける・外す。失敗は null。 */
+    suspend fun setPollXPosted(id: String, posted: Boolean): PollXPosted? = withContext(Dispatchers.IO) {
+        val json = sendJson("PUT", "/admin/polls/${enc(id)}/x-posted", JSONObject().put("posted", posted)) ?: return@withContext null
+        PollXPosted(if (json.isNull("x_posted_at")) null else epochSecToMs(json.optLong("x_posted_at")))
+    }
+
     /** GET /polls と POST /polls は同じ poll オブジェクトを返すので、パースを 1 か所に寄せる。 */
     private fun parsePollSummary(o: JSONObject): PollSummary? {
         val id = o.optString("id")
@@ -1050,6 +1065,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             createdAtMs = if (o.isNull("created_at")) null else epochSecToMs(o.optLong("created_at")),
             myFirstEntityId = o.strOrNull("my_first_entity_id"),
             recentVoters = if (o.isNull("recent_voters")) null else o.optInt("recent_voters"),
+            xPostedAtMs = if (o.isNull("x_posted_at")) null else epochSecToMs(o.optLong("x_posted_at")),
         )
     }
 
@@ -1085,6 +1101,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             myRating = poll.strOrNull("my_rating"),
             goodCount = if (poll.has("good_count")) poll.optInt("good_count") else null,
             badCount = if (poll.has("bad_count")) poll.optInt("bad_count") else null,
+            xPostedAtMs = if (poll.isNull("x_posted_at")) null else epochSecToMs(poll.optLong("x_posted_at")),
         )
     }
 

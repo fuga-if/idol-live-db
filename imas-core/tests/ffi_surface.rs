@@ -673,6 +673,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_poll_feed_default,
     uniffi_imas_core_checksum_func_poll_feed_options,
     uniffi_imas_core_checksum_func_poll_recent_voters_label,
+    uniffi_imas_core_checksum_func_poll_x_posted_badge,
+    uniffi_imas_core_checksum_func_poll_x_posted_time,
     uniffi_imas_core_checksum_func_note_kinds,
     uniffi_imas_core_checksum_func_note_kind_label,
     uniffi_imas_core_checksum_func_note_embeds,

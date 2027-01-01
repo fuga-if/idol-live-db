@@ -800,6 +800,22 @@
       "note": "みんなの投票",
       "zh-Hans": "{count}个"
     },
+    "list.month_count_or_more": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count}+ topic",
+        "other": "{count}+ topics"
+      },
+      "ja": "{count} 件以上",
+      "ko": "{count}건 이상",
+      "note": "終了したお題の月の件数。絞り込み中で、その月にまだ読んでいない続きがあるとき",
+      "zh-Hans": "{count}个以上"
+    },
     "list.my_pick": {
       "en": "Polls for my idols",
       "ja": "担当のお題",
@@ -895,6 +911,27 @@
       "ko": "1위 {name} · {votes}표",
       "note": "みんなの投票",
       "zh-Hans": "第1名 {name} · {votes}票"
+    },
+    "list.x_post": {
+      "en": "Results on X",
+      "ja": "結果のX投稿",
+      "ko": "결과 X 게시",
+      "note": "運営だけに出る絞り込みの見出し。終了したお題の結果を公式の X に投稿したか",
+      "zh-Hans": "结果的X发布"
+    },
+    "list.x_post_done": {
+      "en": "Posted",
+      "ja": "投稿済み",
+      "ko": "게시함",
+      "note": "運営だけに出る絞り込み",
+      "zh-Hans": "已发布"
+    },
+    "list.x_post_none": {
+      "en": "Not posted yet",
+      "ja": "まだ投稿していない",
+      "ko": "아직 게시 안 함",
+      "note": "運営だけに出る絞り込み",
+      "zh-Hans": "尚未发布"
     },
     "live.all_events": {
       "en": "All concerts",
@@ -1183,6 +1220,27 @@
       "ko": "· {name} 투표",
       "note": "結果の画像に載るコメントの、書いた人の投票先",
       "zh-Hans": "· 投给{name}"
+    },
+    "result_share.x_mark": {
+      "en": "Mark as posted to X",
+      "ja": "Xに投稿済みにする",
+      "ko": "X에 게시함으로 표시",
+      "note": "運営だけに出るチェック。結果のシェアの画面で、公式の X に投稿したら付ける",
+      "zh-Hans": "标记为已发布到X"
+    },
+    "result_share.x_mark_failed": {
+      "en": "Couldn't update the posted check",
+      "ja": "投稿済みのチェックを変えられませんでした",
+      "ko": "게시 표시를 바꾸지 못했어요",
+      "note": "運営だけに出る。通信に失敗したとき",
+      "zh-Hans": "未能更改发布标记"
+    },
+    "result_share.x_marked": {
+      "en": "Posted to X",
+      "ja": "Xに投稿済み",
+      "ko": "X에 게시함",
+      "note": "運営だけに出るチェックが付いたとき。下に付けた日時が続く",
+      "zh-Hans": "已发布到X"
     },
     "scope.brand": {
       "en": "Brand only",

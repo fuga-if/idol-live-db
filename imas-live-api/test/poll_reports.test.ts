@@ -117,6 +117,47 @@ describe("お題の通報", () => {
     expect(await row("SELECT COUNT(*) AS n FROM poll_reports WHERE reporter_id = ?", A)).toEqual({ n: 0 });
   });
 
+  describe("結果を X に投稿した印", () => {
+    const mark = async (uid: string, posted: unknown, poll = P) =>
+      callJson("PUT", `/admin/polls/${poll}/x-posted`, { headers: await bearer(uid), body: { posted } });
+    const detail = async (uid: string) => (await callJson("GET", `/polls/${P}?kinds=v2`, { headers: await bearer(uid) })).body.poll;
+    const listed = async (uid?: string) =>
+      (await callJson("GET", fresh("/polls?status=past&kinds=v2"), uid ? { headers: await bearer(uid) } : {})).body.find((p: any) => p.id === P);
+
+    beforeEach(() => exec("UPDATE polls SET ends_at = datetime('now', '-1 day') WHERE id = ?", P));
+
+    it("運営だけが付けられる。変な値・無いお題は断る", async () => {
+      expect((await callJson("PUT", `/admin/polls/${P}/x-posted`, { body: { posted: true } })).status).toBe(401);
+      expect((await mark(OWNER, true)).status).toBe(403);
+      expect((await mark(ADMIN, "yes")).status).toBe(400);
+      expect((await mark(ADMIN, true, "nope")).status).toBe(404);
+      expect(await row("SELECT x_posted_at FROM polls WHERE id = ?", P)).toEqual({ x_posted_at: null });
+    });
+
+    it("付けた日時が詳細と一覧に出る。もう一度付けても最初の日時のまま、外すと消える", async () => {
+      expect((await detail(ADMIN)).x_posted_at).toBeNull();
+      expect(await listed(ADMIN)).not.toHaveProperty("x_posted_at");
+      expect((await mark(ADMIN, true)).body.x_posted_at).toBeGreaterThan(1_700_000_000);
+      await exec("UPDATE polls SET x_posted_at = '2026-12-28 05:25:00' WHERE id = ?", P);
+      const at = Date.UTC(2026, 11, 28, 5, 25) / 1000;
+      expect((await mark(ADMIN, true)).body).toEqual({ id: P, x_posted_at: at });
+      expect((await detail(ADMIN)).x_posted_at).toBe(at);
+      expect(await listed(ADMIN)).toMatchObject({ x_posted_at: at, my_vote_count: 0, reported_by_me: false });
+      expect((await mark(ADMIN, false)).body).toEqual({ id: P, x_posted_at: null });
+      expect((await detail(ADMIN)).x_posted_at).toBeNull();
+      expect(await listed(ADMIN)).not.toHaveProperty("x_posted_at");
+    });
+
+    it("運営でない人には、立てた本人にも返さない", async () => {
+      await mark(ADMIN, true);
+      for (const u of [OWNER, A]) {
+        expect(await detail(u)).not.toHaveProperty("x_posted_at");
+        expect(await listed(u)).not.toHaveProperty("x_posted_at");
+      }
+      expect(await listed()).not.toHaveProperty("x_posted_at");
+    });
+  });
+
   describe("good / bad", () => {
     const rate = async (uid: string, rating: string | null) =>
       callJson("PUT", `/polls/${P}/rating`, { headers: await bearer(uid), body: { rating } });

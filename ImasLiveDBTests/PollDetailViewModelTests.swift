@@ -46,12 +46,13 @@ final class FakeCommunityVoting: CommunityVoting {
         return monthsToReturn
     }
 
-    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
+    func pastPolls(month: String, offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
         if shouldThrow { throw FakeError.boom }
         pastPollMonthCalls.append(month)
         pastPollSorts.append(sort)
         categoryCalls.append(category)
-        return (pastPollsByMonth[month] ?? []).filter { category == nil || $0.category == category }
+        let all = (pastPollsByMonth[month] ?? []).filter { category == nil || $0.category == category }
+        return Array(all.dropFirst(offset).prefix(limit))
     }
 
     func pollCounts() async throws -> PollCounts {
@@ -125,6 +126,15 @@ final class FakeCommunityVoting: CommunityVoting {
         moderateCalls.append((id, status))
     }
 
+    var xPostedAt = Date(timeIntervalSince1970: 1_798_435_500)
+    private(set) var xPostedCalls: [Bool] = []
+
+    func setPollXPosted(id: String, posted: Bool) async throws -> Date? {
+        if shouldThrow { throw FakeError.boom }
+        xPostedCalls.append(posted)
+        return posted ? xPostedAt : nil
+    }
+
     var subjectPolls: [Poll] = []
     private(set) var subjectCalls: [(keys: [String], includeEnded: Bool)] = []
 
@@ -195,6 +205,28 @@ final class PollDetailViewModelTests: XCTestCase {
         XCTAssertNil(vm.moderation(isAdmin: false)?.rating)
         XCTAssertEqual(vm.detail?.poll.reportedByMe, false)
         XCTAssertEqual(fake.rateCalls, [.good, .bad, nil])
+    }
+
+    func testXPostedMarkIsSetAndCleared() async {
+        let fake = FakeCommunityVoting()
+        fake.detailToReturn = PollDetail(poll: makePoll(), entries: [], myVoteCount: 0)
+        let vm = PollDetailViewModel(pollId: "p1", voting: fake)
+        await vm.load()
+        XCTAssertNil(vm.poll?.xPostedAt)
+
+        let marked = await vm.setXPosted(true)
+        XCTAssertTrue(marked)
+        XCTAssertEqual(vm.poll?.xPostedAt, fake.xPostedAt)
+        // 通信に失敗したら印は変えない。
+        fake.shouldThrow = true
+        let failed = await vm.setXPosted(false)
+        XCTAssertFalse(failed)
+        XCTAssertEqual(vm.poll?.xPostedAt, fake.xPostedAt)
+        fake.shouldThrow = false
+        let cleared = await vm.setXPosted(false)
+        XCTAssertTrue(cleared)
+        XCTAssertNil(vm.poll?.xPostedAt)
+        XCTAssertEqual(fake.xPostedCalls, [true, false])
     }
 
     func testRatingFailureKeepsState() async {

@@ -545,10 +545,10 @@ actor CommunityAPI {
         return try await APIClient.shared.request("GET", path: "/polls/months")
     }
 
-    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
+    func pastPolls(month: String, offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
         return try await APIClient.shared.request(
             "GET", path: "/polls",
-            query: ["status": "past", "month": month, "kinds": "v2"].merging(sort.query) { current, _ in current }
+            query: ["status": "past", "month": month, "offset": String(offset), "limit": String(limit), "kinds": "v2"].merging(sort.query) { current, _ in current }
                 .merging(Self.categoryQuery(category)) { current, _ in current },
             authorized: true
         )
@@ -678,6 +678,15 @@ actor CommunityAPI {
             "PUT", path: "/admin/polls/\(id)", body: ["status": status],
             authorized: true
         )
+    }
+
+    func setPollXPosted(id: String, posted: Bool) async throws -> Date? {
+        struct Response: Decodable { let xPostedAt: Date? }
+        let response: Response = try await APIClient.shared.request(
+            "PUT", path: "/admin/polls/\(id)/x-posted", body: ["posted": posted],
+            authorized: true
+        )
+        return response.xPostedAt
     }
 }
 
