@@ -280,6 +280,14 @@ struct ImasLiveDBApp: App {
             .debugHarnessCover(CallGuidePreviewHarness.envMode != nil) {
                 CallGuidePreviewHarness(mode: CallGuidePreviewHarness.envMode ?? .view)
             }
+            .debugHarnessCover(PlayerShotHarness.mode != nil && PlayerShotHarness.mode != "bar") {
+                PlayerShotHarness().environment(appDatabase)
+            }
+            .task {
+                guard PlayerShotHarness.mode == "bar" else { return }
+                MusicKitService.shared.debugPretend(ids: PlayerShotHarness.ids, index: 0, full: true)
+                await NowPlayingModel.shared.refresh()
+            }
             // P名刺の見た目確認用 (DEBUG のみ)。PRODUCER_CARD_PREVIEW 未指定なら何も出ない。
             .debugHarnessCover(ProducerCardPreviewHarness.envMode != nil) {
                 ProducerCardPreviewHarness(mode: ProducerCardPreviewHarness.envMode ?? .card)

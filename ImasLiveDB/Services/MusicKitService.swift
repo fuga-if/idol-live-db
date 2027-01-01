@@ -66,6 +66,17 @@ final class MusicKitService {
     @ObservationIgnored private var playedSongIds: [String] = []
     @ObservationIgnored private var isAppendingNext = false
 
+    #if DEBUG
+    /// 撮影用: 鳴っていることにする (確認用の枝だけ。develop へ入れない)。
+    func debugPretend(ids: [String], index: Int, full: Bool) {
+        queueSongIds = full ? ids : []
+        queueIndex = full ? index : nil
+        recommendedLabels = full ? [ids[ids.count - 1]: "同じ公演で 12 回"] : [:]
+        isFullPlayback = full
+        nowPlayingSongId = ids[index]
+    }
+    #endif
+
     /// この曲が今このアプリで鳴っているか。
     ///
     /// 「`isPlaying` かつ id 一致」という同じ式が 5 画面に写経されていて、
