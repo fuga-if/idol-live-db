@@ -162,7 +162,7 @@
       "zh-Hans": "登录后可以编辑演唱会、歌单和歌曲数据，还可以点 Good"
     },
     "account.sign_in_vote_note": {
-      "en": "Sign in to vote on topics",
+      "en": "Sign in to vote on polls",
       "ja": "投票 (お題) にはログインが必要です",
       "ko": "투표 (주제)에 참여하려면 로그인이 필요해요",
       "note": "ログインしていないときの案内",
@@ -1866,7 +1866,7 @@
       "zh-Hans": "玩一玩"
     },
     "menu.polls": {
-      "en": "Topics",
+      "en": "Polls",
       "ja": "お題",
       "ko": "주제",
       "note": "投票のお題の画面",
@@ -2220,7 +2220,7 @@
           "type": "int"
         }
       ],
-      "en": "The name shown on blog posts, topics, and show page credits (up to {max} characters)",
+      "en": "The name shown on blog posts, polls, and show page credits (up to {max} characters)",
       "ja": "ブログ・お題・公演ページのクレジットに出る名前です ({max} 文字まで)",
       "ko": "블로그·주제·공연 페이지의 크레딧에 나오는 이름이에요 (최대 {max}자)",
       "note": "マイページ",
@@ -2767,7 +2767,7 @@
       "zh-Hans": "在偶像详情里设为担当（本命）后，可以在这里选择颜色。"
     },
     "theme.note": {
-      "en": "When on, the image color of the idol you pick becomes the accent color for the whole app.",
+      "en": "When on, the signature color of the idol you pick becomes the accent color for the whole app.",
       "ja": "ONにすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。",
       "ko": "켜면 고른 담당의 이미지 컬러가 앱 전체의 강조 색이 돼요.",
       "note": "マイページ",
@@ -2777,7 +2777,7 @@
       "zh-Hans": "设为 ON 后，所选担当的印象色会成为整个应用的强调色。"
     },
     "theme.note_spaced": {
-      "en": "When on, the image color of the idol you pick becomes the accent color for the whole app.",
+      "en": "When on, the signature color of the idol you pick becomes the accent color for the whole app.",
       "ja": "ON にすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。",
       "ko": "켜면 고른 담당의 이미지 컬러가 앱 전체의 강조 색이 돼요.",
       "note": "設定のテーマの説明",
@@ -2818,7 +2818,7 @@
       "zh-Hans": "操作过于频繁，请稍后再试。"
     },
     "unit.items": {
-      "en": "items",
+      "en": "total",
       "ja": "件",
       "ko": "건",
       "note": "前に数が付く",

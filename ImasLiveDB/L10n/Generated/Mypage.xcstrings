@@ -5,6 +5,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credits"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Service"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is an unofficial fan-made app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App version"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "アカウントの行の見出し。右に「Apple」か「Google」 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in with"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "表示名が無いとき (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +317,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to edit concert, setlist, and song data and to give Goods"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +341,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +365,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not signed in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to edit, vote, and write blog posts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +413,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +437,12 @@
       "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate a user"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +461,12 @@
       "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a user ID to check their edit history, ban them, or revert their edits in bulk."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +485,12 @@
       "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a user ID to check their edit history, ban them, or revert their edits in bulk. You can also check streaming playability for all songs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +509,12 @@
       "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check playability (Apple Music)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +533,12 @@
       "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +557,12 @@
       "comment" : "管理者だけに出る (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +581,12 @@
       "comment" : "絞り込みなし (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +605,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to Apple Music"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +629,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Apple Music in the Settings app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +653,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until you allow it, songs play as 30-second previews"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +677,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apple Music subscription"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +701,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until you subscribe, songs play as 30-second previews"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +725,12 @@
       "comment" : "Apple Music の契約があるとき (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can play full songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +749,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play a song and the lyrics follow along"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +773,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No concerts attended in person yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +797,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No concerts attended by live viewing yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +821,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No concerts watched by stream yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +845,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concerts attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +869,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer code"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +893,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid for 24 hours, one use only (expires: %1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +917,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create a transfer code"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +941,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create transfer code"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +965,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +989,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the backup"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +1013,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols and favorites are backed up to iCloud automatically. This is a manual backup that also includes your vote history and device ID. Use it when changing phones, moving to the Android version, or when iCloud isn't available. Unless you're restoring on the same device, leave “Also transfer device ID” off. Creating or restoring with a transfer code requires signing in. Saving to a file doesn't."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +1037,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -797,6 +1061,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also transfer device ID when restoring (advanced, usually off)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +1085,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't restore"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +1109,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore from file"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +1133,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restored"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +1157,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to file"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -887,6 +1181,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share backup file"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1205,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -923,6 +1229,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ total"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1253,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -959,6 +1277,12 @@
       "comment" : "バナーの最後の読み込み。time は「12/21 9:12」 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loaded %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1301,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -995,6 +1325,12 @@
       "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the URL of a JSON file with concert IDs and image URLs.\nFormat: {\"concert ID\": \"image URL\", ...}"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1349,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once a day, when you open the app, this URL is read again and new concerts are added. Images are saved only on this device."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1031,6 +1373,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load concert banners"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1397,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concert banners"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1067,6 +1421,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your Producer card image (for social media), your brands get a circle and your main brands get a double circle. You can pick any number of main brands."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1445,12 @@
       "comment" : "まだ自分で決めていないとき。後半は brand_roles.note と同じ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a guess based on your idols and the shows you've attended. Change anything to set it yourself. On your Producer card image (for social media), your brands get a circle and your main brands get a double circle. You can pick any number of main brands."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1103,6 +1469,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick your brands. They're circled on your Producer card image (for social media). You can change them later in Settings (My Page)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1121,6 +1493,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My brands"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1139,6 +1517,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count streams as heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1541,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only songs from real concerts (concerts and festivals) you attended in person count as heard live. If you can only watch streams, you can count those too."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1175,6 +1565,12 @@
       "comment" : "ライブで生で聴いた曲の記録 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1589,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakdown"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1211,6 +1613,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An edit that covers several types is counted under each one."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1229,6 +1637,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goods received"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1247,6 +1661,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last week's reach"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1685,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number of people who viewed show pages with setlists you added. Each person counts once per show, so someone who viewed several shows is counted for each one."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1709,12 @@
       "comment" : "歌詞の好きな行に付く印の数 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyric likes: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1733,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1319,6 +1757,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics published from your posts and their current lyric likes."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1337,6 +1781,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review or revert your edits"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1355,6 +1805,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit history for concerts, songs, and setlists"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1373,6 +1829,12 @@
       "comment" : "画面の題 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My posts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1391,6 +1853,12 @@
       "comment" : "数字の見出し (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total community posts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1409,6 +1877,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number of edits made in the app. Reverted edits are counted too."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1427,6 +1901,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows viewed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +1925,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist views (total)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1463,6 +1949,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1481,6 +1973,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1499,6 +1997,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All your edits, Goods, predictions, and user info on the server will be deleted, and you'll be signed out. This can't be undone."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1517,6 +2021,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1535,6 +2045,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your account?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,6 +2069,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you edit concerts, songs, or setlists, the history appears here and you can revert your edits later."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1571,6 +2093,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No edits yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1589,6 +2117,12 @@
       "comment" : "編集を元に戻すボタン (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revert"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1607,6 +2141,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't revert because another user made an edit after this one."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +2165,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't revert: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1643,6 +2189,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't revert (%1$@)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +2213,12 @@
       "comment" : "name は編集の内容 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” will go back to how it was before the edit. This is also recorded in the history."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1679,6 +2237,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revert this edit?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1697,6 +2261,12 @@
       "comment" : "取り消した編集の札 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverted"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1715,6 +2285,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My edits"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +2309,12 @@
       "comment" : "お気に入りの切り替え (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1751,6 +2333,12 @@
       "comment" : "お気に入りの切り替え (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1769,6 +2357,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorite concerts yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1787,6 +2381,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorite idols yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1805,6 +2405,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorite songs yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1823,6 +2429,12 @@
       "comment" : "お気に入りの切り替え (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1841,6 +2453,12 @@
       "comment" : "画面の題 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1859,6 +2477,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how to use the app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1877,6 +2501,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to use"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1895,6 +2525,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1913,6 +2549,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import brand images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1931,6 +2573,12 @@
       "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the URL of a JSON file with brand names (or short_name / id) and image URLs.\nFormat: {\"765AS\": \"image URL\", ...}"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1949,6 +2597,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import brand images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1967,6 +2621,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all custom images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1985,6 +2645,34 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Failed items (%arg)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Failed items (%arg)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2035,6 +2723,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import character images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2053,6 +2747,12 @@
       "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the URL of a JSON file with idol names and image URLs.\nFormat: {\"idol name\": \"image URL\", ...}"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2071,6 +2771,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulk import images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2089,6 +2795,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the JSON template → fill in the URLs → upload it to GitHub Gist or similar → paste that file's URL into Import. Existing images are overwritten."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2107,6 +2819,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download JSON template (brands)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2125,6 +2843,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download JSON template (idols)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2143,6 +2867,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download JSON template (units)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2161,6 +2891,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image import"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2179,6 +2915,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import unit images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2197,6 +2939,12 @@
       "comment" : "URL を入れるアラートの説明 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the URL of a JSON file with unit names (or id) and image URLs.\nFormat: {\"S.E.M\": \"image URL\", ...}"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2215,6 +2963,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import unit images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2233,6 +2987,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No news"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2251,6 +3011,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark all as read"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2269,6 +3035,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "News"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2287,6 +3059,12 @@
       "comment" : "一覧の件数 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ total"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2305,6 +3083,12 @@
       "comment" : "切り替えた直後の帯のボタン。切り替える前の言語で書く (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2323,6 +3107,12 @@
       "comment" : "切り替えた直後の帯。language は画面の言語で書いた言語名 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switched to %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2341,6 +3131,12 @@
       "comment" : "表示言語の選択肢 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match device settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2359,6 +3155,12 @@
       "comment" : "端末の設定に合わせたときの言語。language は画面の言語で書いた言語名 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2377,6 +3179,12 @@
       "comment" : "設定の行の右に出す値 (端末の設定に合わせているとき) (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2395,6 +3203,12 @@
       "comment" : "言語の選択肢の下の注記 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text shown by your device, such as permission requests, stays in your device language."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2413,6 +3227,12 @@
       "comment" : "設定の行と画面の見出し。行では右に英語で Language と添える (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2431,6 +3251,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2449,6 +3275,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2467,6 +3299,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change the number and names of the levels. If you remove a level, its songs move down 1 level (no records are deleted)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2485,6 +3323,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiarity levels"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2503,6 +3347,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiarity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2521,6 +3371,12 @@
       "comment" : "自分のアカウントの画面の題 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2539,6 +3395,12 @@
       "comment" : "左上の自分のアイコンの読み上げ (押すと横メニュー) (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2557,6 +3419,12 @@
       "comment" : "後ろに参加した公演の数が付く (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2575,6 +3443,12 @@
       "comment" : "プロデューサーの名刺 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Producer card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2593,6 +3467,12 @@
       "comment" : "表示名が無いときに menu.signed_in.a11y に入る (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2611,6 +3491,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blog"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2629,6 +3515,12 @@
       "comment" : "クイズ・ガチャなど (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2647,6 +3539,12 @@
       "comment" : "投票のお題の画面 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polls"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2665,6 +3563,12 @@
       "comment" : "横メニューの項目。参加したライブなどの一覧 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2683,6 +3587,12 @@
       "comment" : "横メニューの項目。年表・統計・用語など (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2701,6 +3611,12 @@
       "comment" : "左上の自分のアイコンの読み上げ。name は表示名 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu (%1$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2719,6 +3635,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2737,6 +3659,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols' birthdays"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2755,6 +3683,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off. Allow them in the Settings app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2773,6 +3707,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 week before concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2791,6 +3731,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me that Monday is near (Sun 8:00 PM)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2809,6 +3755,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends pre-concert and ticket notifications for events you marked as favorite or attended."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2827,6 +3779,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticket deadline and lottery result notifications"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2845,6 +3803,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2863,6 +3827,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark an idol as “My idol” on their page and they'll appear here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2881,6 +3851,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't picked your idol yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2899,6 +3875,12 @@
       "comment" : "画面の題・横メニューの項目 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2917,6 +3899,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2935,6 +3923,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show my name on show pages"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2953,6 +3947,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appears at the end of shows whose setlists you added"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2971,6 +3971,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't change the setting"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2989,6 +3995,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3007,6 +4019,12 @@
       "comment" : "年代などの答えた属性 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details shared with votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3025,6 +4043,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attaches the details you gave to all your votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3043,6 +4067,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View writer page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3061,6 +4091,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your blog posts as others see them"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3079,6 +4115,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change profile image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3097,6 +4139,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick an ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3115,6 +4163,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit profile"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3133,6 +4187,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image, display name, writer ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3151,6 +4211,12 @@
       "comment" : "ブログを書く人の @ID (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writer ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3169,6 +4235,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becomes the address of your blog's writer page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3187,6 +4259,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3205,6 +4283,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the display name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3223,6 +4307,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't change your display name any more today. Try again tomorrow."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3241,6 +4331,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name shown on blog posts, polls, and show page credits (up to %1$@ characters)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3259,6 +4355,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3277,6 +4379,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show banners in the concert list"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3295,6 +4403,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only concerts with a loaded banner appear as banner cards"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3313,6 +4427,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3331,6 +4451,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Intro Quiz shortcut in song list"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3349,6 +4475,12 @@
       "comment" : "アイドル名と声優名のどちらで出すか (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist singers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3367,6 +4499,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorten concert names"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3385,6 +4523,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab bar"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3403,6 +4547,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3421,6 +4571,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3439,6 +4595,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3457,6 +4619,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 letters and numbers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3475,6 +4643,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect with Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3493,6 +4667,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses the Client ID of your own Spotify app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3511,6 +4691,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3529,6 +4715,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play full songs and export with Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3547,6 +4739,12 @@
       "comment" : "Spotify の開発者画面で作るアプリ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Spotify app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3565,6 +4763,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3583,6 +4787,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3601,6 +4811,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect and delete Client ID"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3619,6 +4835,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To remove the permission on Spotify too, go to “Apps” in your Spotify account settings."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3637,6 +4859,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect from Spotify?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3655,6 +4883,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export your playlists to Spotify."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3673,6 +4907,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a song in Spotify from “…” on the song screen."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3691,6 +4931,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play full songs on Spotify with lyrics that follow along (requires Spotify Premium)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3709,6 +4955,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn a show's setlist into a Spotify playlist from the music note at the top right of the setlist."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3727,6 +4979,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can do"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3745,6 +5003,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full playback"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3763,6 +5027,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you play with Spotify, the sound comes from the Spotify app. Open the Spotify app once before you play."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3781,6 +5051,12 @@
       "comment" : "Apple Music か Spotify を選ぶ行 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play full songs with"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3799,6 +5075,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See illustrated steps"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3817,6 +5099,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pictures show you where to tap in Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3835,6 +5123,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the app creation page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3853,6 +5147,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3871,6 +5171,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3889,6 +5195,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This adds permission to play songs. Your Client ID stays the same."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3907,6 +5219,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again to play with Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3925,6 +5243,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't sign in to Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3943,6 +5267,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troubleshooting"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3961,6 +5291,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3979,6 +5315,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3997,6 +5339,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4015,6 +5363,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4033,6 +5387,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data stats"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4051,6 +5411,12 @@
       "comment" : "確認で何もせず閉じるボタン (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4069,6 +5435,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync all data"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4087,6 +5459,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync changes only"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4105,6 +5483,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data sync"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4123,6 +5507,12 @@
       "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4141,6 +5531,12 @@
       "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4159,6 +5555,12 @@
       "comment" : "選んだ文字サイズの見え方 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4177,6 +5579,12 @@
       "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4195,6 +5603,12 @@
       "comment" : "文字サイズの見本。ストレイライトはユニット名なのでそのまま (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straylight · All members"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4213,6 +5627,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text size"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4231,6 +5651,12 @@
       "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra large"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4249,6 +5675,12 @@
       "comment" : "文字サイズの段 (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra small"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4267,6 +5699,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set someone as my idol (oshi) on their idol page to pick a color here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4285,6 +5723,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, the signature color of the idol you pick becomes the accent color for the whole app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4303,6 +5747,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idol for the theme"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4321,6 +5771,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4339,6 +5795,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my idol's color as the theme"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4357,6 +5819,12 @@
       "comment" : "マイページ (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many actions. Wait a while and try again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4375,6 +5843,12 @@
       "comment" : "前に数が付く (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "total"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4393,6 +5867,12 @@
       "comment" : "前に数が付く (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "people"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4411,6 +5891,12 @@
       "comment" : "公演の数の単位。前に数が付く (i18n/catalog/mypage.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

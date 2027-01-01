@@ -387,17 +387,17 @@
         },
         {
           "name": "month",
-          "type": "int"
+          "type": "string"
         },
         {
           "name": "day",
           "type": "int"
         }
       ],
-      "en": "{year}/{month}/{day}",
+      "en": "{month} {day}, {year}",
       "ja": "{year}年{month}月{day}日",
       "ko": "{year}년 {month}월 {day}일",
-      "note": "家計簿の画面",
+      "note": "家計簿の画面。month は月の数か名前 (monthLabel)",
       "zh-Hans": "{year}年{month}月{day}日"
     },
     "store.exclude.a11y": {

@@ -5,6 +5,12 @@
       "comment" : "新しく作って、この曲を足す (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create and add"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "画面の題 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open one of your playlists and publish it from More."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No published playlists yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "運営だけに出る (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide (moderator)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,34 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song that isn't on this device yet is hidden."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs that aren't on this device yet are hidden."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +227,12 @@
       "comment" : "reason は OS・サーバのエラー文 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't take it down. %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +251,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to my playlists"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +275,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to my playlists."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -217,6 +299,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +323,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once it's created, you can search for songs to add."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +347,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name it, create it, then search for songs to add"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +371,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +395,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -307,6 +419,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for songs to add. You can also add them from a song's page or by swiping left in the song list."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +443,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No songs yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +467,34 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg playlist"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg playlists"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -393,6 +545,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also add songs from a song's page, by swiping left in the song list, or from the lyrics player."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -411,6 +569,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -429,6 +593,12 @@
       "comment" : "メニューのボタンの読み上げ (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +617,12 @@
       "comment" : "プレイリストの名前の欄 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +641,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +665,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing playlists requires an Apple Music subscription."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +689,34 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song not available on Apple Music will be skipped."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs not available on Apple Music will be skipped."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +767,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +791,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -587,6 +815,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published. It'll appear in Community playlists in a few minutes."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +839,12 @@
       "comment" : "reason は OS・サーバのエラー文 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't publish. %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -623,6 +863,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Community playlists” will show the title, comment, and song order. Your name isn't shown."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +887,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish to everyone"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -659,6 +911,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpublish"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +935,12 @@
       "comment" : "reason は OS・サーバのエラー文 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't unpublish. %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -695,6 +959,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title (up to 40 characters)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +983,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update the published version"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -731,6 +1007,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +1031,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -767,6 +1055,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +1079,12 @@
       "comment" : "スワイプで曲の詳細を開く (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +1103,12 @@
       "comment" : "Apple Music で聴けない曲の行の印 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +1127,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -839,6 +1151,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ songs · Published"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -857,6 +1175,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses the Client ID of an “app” you create with your own Spotify account. You only need to set it up once."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +1199,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect with Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -893,6 +1223,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't export"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -911,6 +1247,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs not found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -929,6 +1271,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These songs aren't on Spotify, or they're listed under a different artist name and couldn't be identified."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -947,6 +1295,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1319,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -983,6 +1343,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The playlist will be private."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1001,6 +1367,34 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1051,6 +1445,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Spotify again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069,6 +1469,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding songs on Spotify…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1087,6 +1493,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1105,6 +1517,12 @@
       "comment" : "書き出す曲数の行の見出し (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1123,6 +1541,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export to Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1141,6 +1565,12 @@
       "comment" : "切り替え (自分 / みんな) (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1159,6 +1589,12 @@
       "comment" : "切り替え (自分 / みんな) (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mine"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1177,6 +1613,12 @@
       "comment" : "プレイリスト (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlists"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1195,6 +1637,12 @@
       "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding to the playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1213,6 +1661,12 @@
       "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating the playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1231,6 +1685,12 @@
       "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting the playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1249,6 +1709,12 @@
       "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renaming the playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1267,6 +1733,12 @@
       "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reordering the playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +1757,12 @@
       "comment" : "保存できなかったときの知らせに入る操作の名前 (i18n/catalog/playlists.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving the playlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

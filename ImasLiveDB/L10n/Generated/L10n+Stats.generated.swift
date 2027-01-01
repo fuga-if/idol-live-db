@@ -108,9 +108,9 @@ extension L10n {
         static var rankingPreview: LocalizedStringResource {
             LocalizedStringResource("stats.ranking.preview", defaultValue: "試聴", table: "Stats", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// {year}年{month}月{day}日から集計 — 統計 (回収) の画面 — 引数: year (string), month (int), day (int)
-        static func rankingSince(year: String, month: Int, day: Int) -> LocalizedStringResource {
-            LocalizedStringResource("stats.ranking.since", defaultValue: "\(year)年\(String(month))月\(String(day))日から集計", table: "Stats", locale: L10n.locale, bundle: L10n.bundle)
+        /// {year}年{month}月{day}日から集計 — 統計 (回収) の画面。month は月の数か名前 (monthLabel) — 引数: year (string), month (string), day (int)
+        static func rankingSince(year: String, month: String, day: Int) -> LocalizedStringResource {
+            LocalizedStringResource("stats.ranking.since", defaultValue: "\(year)年\(month)月\(String(day))日から集計", table: "Stats", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// みんなの曲ランキング — 統計 (回収) の画面
         static var rankingTitle: LocalizedStringResource {

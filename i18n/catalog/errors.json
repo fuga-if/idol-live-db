@@ -901,7 +901,7 @@
       "zh-Hans": "需要登录。"
     },
     "poll.unauthorized": {
-      "en": "Sign in to create a topic",
+      "en": "Sign in to create a poll",
       "ja": "お題の作成にはサインインが必要です",
       "ko": "주제를 만들려면 로그인해야 해요",
       "note": "お題を作れなかった理由",

@@ -199,14 +199,14 @@
           "type": "int"
         }
       ],
-      "en": "Create a topic and have everyone vote for their oshi. While it's open, anyone can cast up to {max} votes.",
+      "en": "Create a poll and have everyone vote for their oshi. While it's open, anyone can cast up to {max} votes.",
       "ja": "お題を作って、みんなに推しを投票してもらおう。期間中は誰でも{max}票まで投票できます。",
       "ko": "주제를 만들고 모두에게 최애를 투표받아 보세요. 기간 중에는 누구나 {max}표까지 투표할 수 있어요.",
       "note": "みんなの投票",
       "zh-Hans": "创建主题，让大家为本命投票吧。期间内每人最多可投{max}票。"
     },
     "create.limit": {
-      "en": "You've reached today's limit for creating topics. Try again tomorrow.",
+      "en": "You've reached today's limit for creating polls. Try again tomorrow.",
       "ja": "本日のお題作成上限に達しました。明日また試してください。",
       "ko": "오늘은 주제를 더 만들 수 없어요. 내일 다시 시도해 주세요.",
       "note": "1 日に作れるお題の数を超えたとき",
@@ -268,7 +268,7 @@
       "zh-Hans": "选择种类后会显示在这里"
     },
     "create.sample_title": {
-      "en": "Topic title",
+      "en": "Poll title",
       "ja": "お題のタイトル",
       "ko": "주제 제목",
       "note": "見本に出す仮の題",
@@ -288,7 +288,7 @@
           "type": "core"
         }
       ],
-      "en": "People can vote for any {target}.",
+      "en": "All {target} are candidates.",
       "ja": "全{target}から自由に投票できます。",
       "ko": "모든 {target}에 자유롭게 투표할 수 있어요.",
       "note": "target は投票対象の種類の名前 (コアの語)",
@@ -301,7 +301,7 @@
           "type": "core"
         }
       ],
-      "en": "Candidates ({target}) are limited to the checked brands. You can pick more than one.",
+      "en": "Only {target} from the brands you check are candidates. You can pick more than one.",
       "ja": "チェックしたブランドの{target}だけが候補になります。複数選択可。",
       "ko": "체크한 브랜드의 {target}만 후보가 돼요. 여러 개 고를 수 있어요.",
       "note": "target は投票対象の種類の名前 (コアの語)",
@@ -317,7 +317,7 @@
           "type": "core"
         }
       ],
-      "en": "Candidates ({target}) are limited to the selected brands. You can pick more than one.",
+      "en": "Only {target} from the brands you select are candidates. You can pick more than one.",
       "ja": "選んだブランドの{target}だけが候補になります。複数選択可。",
       "ko": "고른 브랜드의 {target}만 후보가 돼요. 여러 개 고를 수 있어요.",
       "note": "ブランドを選ぶ欄の上の説明。target は投票対象の種類の名前 (コアの語)",
@@ -415,7 +415,7 @@
       "zh-Hans": "请选择让大家投什么"
     },
     "create.title": {
-      "en": "Post a topic",
+      "en": "Post a poll",
       "ja": "お題を投稿",
       "ko": "주제 올리기",
       "note": "画面の題",
@@ -429,7 +429,7 @@
       "zh-Hans": "例：夏天想听的歌是？"
     },
     "delete.a11y": {
-      "en": "Delete this topic",
+      "en": "Delete this poll",
       "ja": "このお題を削除",
       "ko": "이 주제 삭제",
       "note": "みんなの投票",
@@ -443,7 +443,7 @@
       "zh-Hans": "删除"
     },
     "delete.confirm": {
-      "en": "Delete this topic?",
+      "en": "Delete this poll?",
       "ja": "このお題を削除しますか？",
       "ko": "이 주제를 삭제할까요?",
       "note": "みんなの投票",
@@ -619,7 +619,7 @@
       "zh-Hans": "整体"
     },
     "detail.title": {
-      "en": "Topic",
+      "en": "Poll",
       "ja": "お題",
       "ko": "주제",
       "note": "お題の題が読めるまでの画面の題",
@@ -691,7 +691,7 @@
       "zh-Hans": "截止前隐藏排名"
     },
     "list.active": {
-      "en": "Open topics",
+      "en": "Open polls",
       "ja": "開催中のお題",
       "ko": "진행 중인 주제",
       "note": "みんなの投票",
@@ -705,42 +705,42 @@
       "zh-Hans": "全部分类"
     },
     "list.create": {
-      "en": "Create topic",
+      "en": "Create poll",
       "ja": "お題を作成",
       "ko": "주제 만들기",
       "note": "みんなの投票",
       "zh-Hans": "创建主题"
     },
     "list.empty_active.message": {
-      "en": "Post a new topic from “+” at the top right.",
+      "en": "Post a new poll from “+” at the top right.",
       "ja": "右上の「＋」から新しいお題を投稿できます。",
       "ko": "오른쪽 위 “+”에서 새 주제를 게시할 수 있어요.",
       "note": "みんなの投票",
       "zh-Hans": "点右上角的“＋”可以发布新主题。"
     },
     "list.empty_active.title": {
-      "en": "No open topics",
+      "en": "No open polls",
       "ja": "開催中のお題がありません",
       "ko": "진행 중인 주제가 없어요",
       "note": "みんなの投票",
       "zh-Hans": "没有进行中的主题"
     },
     "list.empty_ended.title": {
-      "en": "No ended topics",
+      "en": "No ended polls",
       "ja": "終了したお題がありません",
       "ko": "종료된 주제가 없어요",
       "note": "みんなの投票",
       "zh-Hans": "没有已结束的主题"
     },
     "list.empty_today": {
-      "en": "No topics end today",
+      "en": "No polls end today",
       "ja": "今日締め切るお題はありません",
       "ko": "오늘 마감되는 주제가 없어요",
       "note": "お題の一覧の「本日締切」。今日 (次の朝 4 時まで) のぶんが無いとき。下に明日以降のお題が続く",
       "zh-Hans": "今天没有截止的主题"
     },
     "list.ended": {
-      "en": "Ended topics",
+      "en": "Ended polls",
       "ja": "終了したお題",
       "ko": "종료된 주제",
       "note": "みんなの投票",
@@ -754,7 +754,7 @@
       "zh-Hans": "全部"
     },
     "list.images": {
-      "en": "Topic images",
+      "en": "Poll images",
       "ja": "お題の画像",
       "ko": "주제 이미지",
       "note": "運営だけに出るボタン",
@@ -792,8 +792,8 @@
         }
       ],
       "en": {
-        "one": "{count} topic",
-        "other": "{count} topics"
+        "one": "{count} poll",
+        "other": "{count} polls"
       },
       "ja": "{count} 件",
       "ko": "{count}건",
@@ -801,7 +801,7 @@
       "zh-Hans": "{count}个"
     },
     "list.my_pick": {
-      "en": "My idols' topics",
+      "en": "Polls for my idols",
       "ja": "担当のお題",
       "ko": "담당 관련 주제",
       "note": "担当アイドルが主役のお題",
@@ -839,8 +839,8 @@
         }
       ],
       "en": {
-        "one": "{count} vote total",
-        "other": "{count} votes total"
+        "one": "{count} vote",
+        "other": "{count} votes"
       },
       "ja": "計{count}票",
       "ko": "총 {count}표",
@@ -857,7 +857,7 @@
           "type": "int"
         }
       ],
-      "en": "{n} votes total",
+      "en": "{n} votes",
       "ja": "計{n}票",
       "ko": "총 {n}표",
       "note": "みんなの投票。Android は桁区切りを付けずに出す",
@@ -970,7 +970,7 @@
       "zh-Hans": "加载中"
     },
     "my_votes.empty.message": {
-      "en": "Vote on topics in Community polls and your history appears here",
+      "en": "Vote in Community polls and your history appears here",
       "ja": "みんなの投票でお題に投票すると、ここに履歴が残ります",
       "ko": "모두의 투표에서 주제에 투표하면 여기에 기록이 남아요",
       "note": "みんなの投票",
@@ -1238,7 +1238,7 @@
       "zh-Hans": "分享"
     },
     "share_this.a11y": {
-      "en": "Share this topic",
+      "en": "Share this poll",
       "ja": "このお題をシェア",
       "ko": "이 주제 공유",
       "note": "お題のカードのシェアのボタンの読み上げ",
@@ -1258,7 +1258,7 @@
       "zh-Hans": "用 Google 登录"
     },
     "subject.action.create": {
-      "en": "Topic",
+      "en": "Poll",
       "ja": "お題",
       "ko": "주제",
       "note": "見出しの右の「＋ お題」。お題を作る",
@@ -1272,8 +1272,8 @@
         }
       ],
       "en": {
-        "one": "{count} topic",
-        "other": "{count} topics"
+        "one": "{count} poll",
+        "other": "{count} polls"
       },
       "ja": "{count}件",
       "ko": "{count}건",
@@ -1281,21 +1281,21 @@
       "zh-Hans": "{count}个"
     },
     "subject.empty.message": {
-      "en": "Create the first topic from “+ Topic”.",
+      "en": "Create the first poll from “+ Poll”.",
       "ja": "「＋ お題」から最初のお題を作れます。",
       "ko": "“+ 주제”에서 첫 주제를 만들 수 있어요.",
       "note": "お題が無いときの説明。「＋ お題」は見出しの右のボタン",
       "zh-Hans": "点“＋ 主题”可以创建第一个主题。"
     },
     "subject.empty.title": {
-      "en": "No topics yet",
+      "en": "No polls yet",
       "ja": "まだお題がありません",
       "ko": "아직 주제가 없어요",
       "note": "お題が 1 件も無いとき",
       "zh-Hans": "还没有主题"
     },
     "subject.sign_in": {
-      "en": "Sign in to create topics",
+      "en": "Sign in to create polls",
       "ja": "お題を作るにはログインが必要です",
       "ko": "주제를 만들려면 로그인해야 해요",
       "note": "未ログインで「＋ お題」を押したときの案内",
@@ -1305,7 +1305,7 @@
       "zh-Hans": "创建主题需要登录"
     },
     "subject.title": {
-      "en": "Topics about this",
+      "en": "Polls about this",
       "ja": "このお題",
       "ko": "관련 주제",
       "note": "アイドル・ユニット・曲・ライブの詳細の節の見出し。その対象についてのお題 (投票) が並ぶ",
@@ -1322,7 +1322,7 @@
       "zh-Hans": "字"
     },
     "unit.items": {
-      "en": "items",
+      "en": "total",
       "ja": "件",
       "ko": "건",
       "note": "件数の数字のすぐ後ろに付く単位",

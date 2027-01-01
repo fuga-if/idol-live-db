@@ -13,7 +13,7 @@
       "zh-Hans": "所有场次均为现场参加"
     },
     "attendance.footer": {
-      "en": "Pick how you attended each show. You can add more than one, such as in person and stream (stream and live viewing are only for shows that offered them). Only in-person attendance counts toward your heard-live rate.",
+      "en": "Pick how you attended each show. You can add more than one, such as in person and stream (stream and live viewing are only for shows that offered them). Only in-person attendance counts toward songs heard live.",
       "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます（配信・ライブビューイングは開催があった公演のみ）。回収率には現地参加だけが数えられます。",
       "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요 (스트리밍·라이브 뷰잉은 진행된 공연만). 회수율에는 현장 참가만 집계돼요.",
       "note": "参加の記録のシートの説明",
@@ -23,7 +23,7 @@
       "zh-Hans": "可为每个场次选择参加形式。可多选，例如现场和直播（直播和影院直播仅限有举办的场次）。回收率仅计算现场参加。"
     },
     "attendance.footer_short": {
-      "en": "Pick how you attended each show. You can add more than one, such as in person and stream. Only in-person attendance counts toward your heard-live rate.",
+      "en": "Pick how you attended each show. You can add more than one, such as in person and stream. Only in-person attendance counts toward songs heard live.",
       "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます。回収率には現地参加だけが数えられます。",
       "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요. 회수율에는 현장 참가만 집계돼요.",
       "note": "参加の記録のシートの説明",
@@ -187,8 +187,8 @@
         }
       ],
       "en": {
-        "one": "{count} item",
-        "other": "{count} items"
+        "one": "{count}",
+        "other": "{count}"
       },
       "ja": "{count}件",
       "ko": "{count}건",
@@ -955,7 +955,7 @@
       "zh-Hans": "其他回放"
     },
     "list.more_sales": {
-      "en": "More applications",
+      "en": "More tickets",
       "ja": "ほかの受付",
       "ko": "다른 접수",
       "note": "隠れている受付を広げる行",
@@ -972,7 +972,7 @@
       "zh-Hans": "按演唱会名筛选"
     },
     "list.open_sales": {
-      "en": "Tickets with open applications",
+      "en": "Tickets open now",
       "ja": "受付中のチケット",
       "ko": "접수 중인 티켓",
       "note": "見出し",
@@ -1676,7 +1676,7 @@
       "zh-Hans": "复制"
     },
     "poll_image.empty": {
-      "en": "No open topics",
+      "en": "No open polls",
       "ja": "開催中のお題がありません",
       "ko": "진행 중인 주제가 없어요",
       "note": "シェアする画像の画面",
@@ -1758,7 +1758,7 @@
       "zh-Hans": "选择{title}"
     },
     "poll_image.subjects": {
-      "en": "Topics to include",
+      "en": "Polls to include",
       "ja": "載せるお題",
       "ko": "넣을 주제",
       "note": "見出し",
@@ -1768,7 +1768,7 @@
       "zh-Hans": "要放入的主题"
     },
     "poll_image.title": {
-      "en": "Topic image",
+      "en": "Poll image",
       "ja": "お題の画像",
       "ko": "주제 이미지",
       "note": "画面の題 (運営だけ)",
@@ -2887,14 +2887,14 @@
       "zh-Hans": "扫描后会存入应用的名片夹。没有应用时会在网页中打开。"
     },
     "share.collection.badge": {
-      "en": "Song heard-live rate",
+      "en": "Songs heard live",
       "ja": "楽曲回収率",
       "ko": "곡 회수율",
       "note": "回収率カードの札",
       "zh-Hans": "歌曲回收率"
     },
     "share.collection.heading": {
-      "en": "Songs heard at concerts",
+      "en": "Heard in concert",
       "ja": "ライブで聴けた曲",
       "ko": "라이브에서 들은 곡",
       "note": "回収率カードの見出し",
@@ -2918,7 +2918,7 @@
       "zh-Hans": "{collected}/{all}首"
     },
     "share.collection.title": {
-      "en": "Share heard-live rate",
+      "en": "Share songs heard live",
       "ja": "回収率をシェア",
       "ko": "회수율 공유하기",
       "note": "シートの題",

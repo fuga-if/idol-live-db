@@ -221,12 +221,14 @@ jobs:
       - name: Wait for the simulator
         run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
 
+      # ランナーのシミュレータは英語。アプリに英語の表があるので、言語を決めないと日本語の期待値と合わない。
       - name: Test
         run: |
           set -o pipefail
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -testLanguage ja -testRegion JP \
             -skip-testing:ImasLiveDBUITests \
             -resultBundlePath TestResults.xcresult \
             -test-timeouts-enabled YES \
@@ -256,6 +258,7 @@ jobs:
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -testLanguage ja -testRegion JP \
             -only-testing:ImasLiveDBUITests \
             -skip-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
             -resultBundlePath LayoutAudit.xcresult \

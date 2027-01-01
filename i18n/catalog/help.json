@@ -127,7 +127,7 @@
       "zh-Hans": "给应用评分"
     },
     "about.source_color": {
-      "en": "Idol image colors",
+      "en": "Idol signature colors",
       "ja": "アイドルのイメージカラー",
       "ko": "아이돌의 이미지 컬러",
       "note": "情報源の説明",
@@ -1439,14 +1439,14 @@
       "zh-Hans": "详细显示时，各行会显示“首次回收”“第3次回收”“未回收”，歌单上方会显示“本场回收12首”这样的摘要。"
     },
     "setlist.collect.label": {
-      "en": "See your heard-live records",
+      "en": "See which songs you've heard live",
       "ja": "自分の回収を重ねる",
       "ko": "내 회수 기록 함께 보기",
       "note": "できることの題",
       "zh-Hans": "叠加自己的回收记录"
     },
     "setlist.density.detail": {
-      "en": "Choose from the “…” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows your heard-live records in each row.",
+      "en": "Choose from the “…” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows which songs you've heard live in each row.",
       "ja": "セトリ右上の「…」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。",
       "ko": "세트리스트 오른쪽 위의 ‘…’ 메뉴에서 고를 수 있어요. 간단은 곡명과 부른 사람만, 상세는 내 회수 기록까지 줄에 보여 줘요.",
       "note": "使い方の説明",
@@ -1456,7 +1456,7 @@
       "zh-Hans": "可从歌单右上角的“…”菜单中选择。简洁仅显示歌名和演唱者，详细还会在各行显示自己的回收记录。"
     },
     "setlist.density.detail_android": {
-      "en": "Choose from the “More” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows your heard-live records in each row.",
+      "en": "Choose from the “More” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows which songs you've heard live in each row.",
       "ja": "セトリ右上の「その他」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。",
       "ko": "세트리스트 오른쪽 위의 ‘더보기’ 메뉴에서 고를 수 있어요. 간단은 곡명과 부른 사람만, 상세는 내 회수 기록까지 줄에 보여 줘요.",
       "note": "「その他」はセトリの画面の ⋮ ボタンの読み上げ",
@@ -1515,7 +1515,7 @@
       "zh-Hans": "对原唱成员来说是第几次"
     },
     "setlist.summary": {
-      "en": "See how long it's been since each song was performed, and your heard-live records, in the setlist rows.",
+      "en": "See how long it's been since each song was performed, and whether you've heard it live, in the setlist rows.",
       "ja": "曲ごとの「いつぶり」や自分の回収を、セトリの行で確かめられます。",
       "ko": "곡마다 ‘얼마 만인지’와 내 회수 기록을 세트리스트 줄에서 볼 수 있어요.",
       "note": "分類の説明",

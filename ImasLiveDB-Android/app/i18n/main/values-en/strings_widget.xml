@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/widget.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="widget_next_live_days_left">Days left: %1$d</string>
+    <string name="widget_next_live_empty">No upcoming concerts</string>
+    <string name="widget_next_live_title">Next concert</string>
+    <string name="widget_next_live_today_short">Today</string>
+    <string name="widget_oshi_add_image">Add an image in the app</string>
+    <string name="widget_oshi_add_image_hint">You can import one from the idol\'s page</string>
+    <string name="widget_oshi_configure_empty_message">Import images from an idol\'s page in the app to see them listed here.</string>
+    <string name="widget_oshi_configure_empty_title">No idols to show.</string>
+    <string name="widget_oshi_configure_note">Pick the idol to show in the widget. Idols with imported images are listed.</string>
+    <string name="widget_oshi_configure_search">Filter by name or brand</string>
+    <string name="widget_oshi_configure_title">Pick your idol</string>
+    <string name="widget_ticket_empty">No ticket deadlines soon</string>
+    <string name="widget_ticket_title">Ticket deadlines</string>
+    <string name="widget_today_song_preparing">Getting the song of the day ready</string>
+    <string name="widget_today_song_preparing_hint">It appears once the data has loaded</string>
+    <string name="widget_today_song_title">Song of the day</string>
+</resources>

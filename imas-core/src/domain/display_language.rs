@@ -13,12 +13,15 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::OnceLock;
 
 /// 1 つの言語の訳の表と、その言語の性質 (`tools/i18n/languages.py`)。
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // wasm には表を入れないので、作る所が無い
 pub(super) struct LanguageFiles {
     pub tag: &'static str,
     /// 人の名前を 名・姓 の順で書く。
     pub given_first: bool,
     /// 人の名前を詰めて書く (表には姓と名の間に空白がある)。
     pub joined_names: bool,
+    /// 日付の月を数でなく名前で書く。
+    pub month_names: bool,
     /// 読点と全角の括弧をそのまま使う。
     pub cjk_punctuation: bool,
     pub core: &'static str,
@@ -26,6 +29,7 @@ pub(super) struct LanguageFiles {
 }
 
 /// 名前の訳の表 (`i18n/names/<言語>/<種類>.tsv`)。
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // wasm には表を入れないので、作る所が無い
 pub(super) struct NameFiles {
     pub idol: &'static str,
     pub cast: &'static str,
@@ -111,21 +115,57 @@ pub fn tr(ja: &'static str) -> &'static str {
 
 /// `{名前}` の穴に値を入れる文言。`trf("{n}分前", &[("n", &minutes)])`。
 ///
-/// 値の中に `{…}` があっても、もう一度は置き換えない。
+/// 値の中に `{…}` があっても、もう一度は置き換えない。訳の側の穴には形を指定できる ([`fill`])。
 pub fn trf(ja: &'static str, args: &[(&str, &dyn Display)]) -> String {
     let mut out = String::new();
     let mut rest = tr(ja);
     while let Some(open) = rest.find('{') {
         let Some(close) = rest[open..].find('}').map(|i| open + i) else { break };
         out.push_str(&rest[..open]);
-        match args.iter().find(|(name, _)| *name == &rest[open + 1..close]) {
-            Some((_, value)) => out.push_str(&value.to_string()),
+        let (name, form) = match rest[open + 1..close].split_once(':') {
+            Some((name, form)) => (name, Some(form)),
+            None => (&rest[open + 1..close], None),
+        };
+        match args.iter().find(|(key, _)| *key == name) {
+            Some((_, value)) => out.push_str(&fill(&value.to_string(), form)),
             None => out.push_str(&rest[open..=close]),
         }
         rest = &rest[close + 1..];
     }
     out.push_str(rest);
     out
+}
+
+/// 穴に入れる値を、訳が指定した形にする。
+///
+/// - `{n:song|songs}`: 数そのものではなく、数に合う語。1 なら前、ほかは後ろ (`{n} {n:song|songs}` → `12 songs`)。
+/// - `{m:month}`: 月の数を英語の短い名前に (`12` → `Dec`)。
+fn fill(value: &str, form: Option<&str>) -> String {
+    match form {
+        None => value.to_string(),
+        Some("month") => month_name(value).to_string(),
+        Some(words) => {
+            let (one, other) = words.split_once('|').unwrap_or((words, words));
+            let word = if value == "1" { one } else { other };
+            word.to_string()
+        }
+    }
+}
+
+/// アプリのカタログの `{month}` に入れる月。月を名前で書く言語では `Dec`、ほかは数のまま `12`。
+pub fn month_label(month: i32) -> String {
+    month_label_in(current().files(), month)
+}
+
+fn month_label_in(files: Option<&LanguageFiles>, month: i32) -> String {
+    let number = month.to_string();
+    if files.is_some_and(|f| f.month_names) { month_name(&number).to_string() } else { number }
+}
+
+fn month_name(month: &str) -> &str {
+    const NAMES: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let index = month.parse::<usize>().ok().and_then(|m| m.checked_sub(1));
+    index.and_then(|i| NAMES.get(i).copied()).unwrap_or(month)
 }
 
 #[cfg(test)]
@@ -163,6 +203,34 @@ pub(crate) mod tests {
     #[test]
     fn values_are_not_expanded_again() {
         assert_eq!(trf("{a}と{b}", &[("a", &"{b}"), ("b", &"x")]), "{b}とx");
+    }
+
+    #[test]
+    fn holes_can_ask_for_a_word_that_fits_the_number_or_a_month_name() {
+        assert_eq!(fill("1", Some("song|songs")), "song");
+        assert_eq!(fill("0", Some("song|songs")), "songs");
+        assert_eq!(fill("1,234", Some("song|songs")), "songs");
+        assert_eq!(fill("12", Some("month")), "Dec");
+        assert_eq!(fill("13", Some("month")), "13");
+        assert_eq!(fill("3", None), "3");
+        let english = LANGUAGES.iter().any(|l| l.tag == "en");
+        OVERRIDE.with(|o| o.set(Some(DisplayLanguage::from_tag("en"))));
+        let (one, many) = (trf("{n}曲", &[("n", &1)]), trf("{n}曲", &[("n", &12)]));
+        let date = trf("{y}年{m}月{d}日({w})", &[("y", &2026), ("m", &12), ("d", &31), ("w", &"Thu")]);
+        OVERRIDE.with(|o| o.set(None));
+        // en がビルドに入っていない間は、日本語のまま出る。
+        let expected = if english { ["1 song", "12 songs", "Thu, Dec 31, 2026"] } else { ["1曲", "12曲", "2026年12月31日(Thu)"] };
+        assert_eq!([one.as_str(), many.as_str(), date.as_str()], expected);
+    }
+
+    #[test]
+    fn month_label_follows_the_language() {
+        assert_eq!(month_label(12), "12");
+        in_korean(|| assert_eq!(month_label(12), "12"));
+        for files in &LANGUAGES {
+            let expected = if files.tag == "en" { "Dec" } else { "12" };
+            assert_eq!(month_label_in(Some(files), 12), expected, "{}", files.tag);
+        }
     }
 
     #[test]

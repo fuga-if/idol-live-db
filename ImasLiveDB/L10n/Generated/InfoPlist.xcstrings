@@ -5,6 +5,12 @@
       "comment" : "ホーム画面のアプリの名前 (iPhone) (system.app.name, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idol Live DB"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.apple_music, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to show cover art and play song previews"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.bluetooth, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used in pass-by mode to exchange Producer cards with people nearby who have it turned on"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.calendar_read, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to show your calendar events alongside the schedule in the app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.calendar_add, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to add concerts to your calendar"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.camera, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to read song titles from setlist photos, and to scan Producer card QR codes and paper cards"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.local_network, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to send images of your idol directly to a nearby iPhone when you exchange Producer cards"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.microphone, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to answer song titles by voice in Intro Quiz, and to follow where you are in a song in karaoke mode"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.photo_library_add, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves tier list and setlist images to your photos"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.photo_library, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to pick a setlist photo and recognize song titles with OCR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "権限を求める OS の画面に出る理由 (system.permission.speech, i18n/catalog/system.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to turn spoken song titles into text for quiz answers"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

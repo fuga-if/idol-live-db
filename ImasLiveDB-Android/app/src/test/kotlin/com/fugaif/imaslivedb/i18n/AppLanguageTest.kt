@@ -62,7 +62,7 @@ class AppLanguageTest {
         assertEquals(listOf("日本語", "한국어", "English"), listOf("ja", "ko", "en").map(AppLanguage::nativeName))
         assertEquals("韓国語", AppLanguage.displayName("ko", "ja"))
         assertEquals("일본어", AppLanguage.displayName("ja", "ko"))
-        assertEquals(listOf("ja", "ko"), AppLanguage.options(app).take(2))
+        assertEquals(listOf("ja", "ko", "en"), AppLanguage.options(app).take(3))
     }
 
     @Test

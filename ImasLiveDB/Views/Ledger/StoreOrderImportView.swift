@@ -328,7 +328,7 @@ struct StoreOrderImportView: View {
     private func longDate(_ date: String) -> String {
         let parts = date.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return date }
-        return String(localized: L10n.Ledger.storeDate(year: String(parts[0]), month: parts[1], day: parts[2]))
+        return String(localized: L10n.Ledger.storeDate(year: String(parts[0]), month: monthLabel(month: Int32(parts[1])), day: parts[2]))
     }
 }
 

@@ -34,8 +34,12 @@ final class LanguageSwitchUITests: XCTestCase {
         launch(choice: nil)
         XCTAssertTrue(app.tabBars.buttons["라이브"].waitForExistence(timeout: 60), "起動し直すと戻ってしまう")
 
-        // 日本語へ。
+        // 英語へ。続けて日本語へ。
         openLanguage()
+        app.buttons["language.en"].tap()
+        XCTAssertTrue(app.navigationBars["Language"].waitForExistence(timeout: 15), "英語にならない")
+        XCTAssertTrue(app.buttons["한국어로 되돌리기"].waitForExistence(timeout: 5), "戻すボタンが前の言語で出ない")
+        shoot("言語 (英語に切り替えた直後)")
         app.buttons["language.ja"].tap()
         XCTAssertTrue(app.navigationBars["言語"].waitForExistence(timeout: 15), "日本語に戻らない")
         app.buttons["language.device"].tap()

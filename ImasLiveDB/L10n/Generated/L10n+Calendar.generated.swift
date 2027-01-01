@@ -144,9 +144,9 @@ extension L10n {
         static var filterStaff: LocalizedStringResource {
             LocalizedStringResource("calendar.filter.staff", defaultValue: "事務員", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// {year}年{month}月{day}日 — 記念日が始まった日 — 引数: year (string), month (int), day (int)
-        static func fullDate(year: String, month: Int, day: Int) -> LocalizedStringResource {
-            LocalizedStringResource("calendar.full_date", defaultValue: "\(year)年\(String(month))月\(String(day))日", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        /// {year}年{month}月{day}日 — 記念日が始まった日。month は月の数か名前 (monthLabel) — 引数: year (string), month (string), day (int)
+        static func fullDate(year: String, month: String, day: Int) -> LocalizedStringResource {
+            LocalizedStringResource("calendar.full_date", defaultValue: "\(year)年\(month)月\(String(day))日", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 月 — 月と週の切り替え
         static var modeMonth: LocalizedStringResource {
@@ -156,9 +156,9 @@ extension L10n {
         static var modeWeek: LocalizedStringResource {
             LocalizedStringResource("calendar.mode.week", defaultValue: "週", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// {year}年 {month}月 — 月のカレンダーの見出し — 引数: year (string), month (int)
-        static func monthTitle(year: String, month: Int) -> LocalizedStringResource {
-            LocalizedStringResource("calendar.month_title", defaultValue: "\(year)年 \(String(month))月", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        /// {year}年 {month}月 — 月のカレンダーの見出し。month は月の数か名前 (monthLabel) — 引数: year (string), month (string)
+        static func monthTitle(year: String, month: String) -> LocalizedStringResource {
+            LocalizedStringResource("calendar.month_title", defaultValue: "\(year)年 \(month)月", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 次の日 — 読み上げ
         static var nextDay: LocalizedStringResource {
