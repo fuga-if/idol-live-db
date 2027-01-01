@@ -4,6 +4,14 @@ import Foundation
 extension L10n {
     /// i18n/catalog/calendar.json の文言 (表 Calendar)
     enum Calendar {
+        /// これからの予定 — 月のカレンダーの下の、日ごとに続く予定の見出し
+        static var agendaTitle: LocalizedStringResource {
+            LocalizedStringResource("calendar.agenda_title", defaultValue: "これからの予定", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 今日 — 予定の左の日付の下 (曜日の代わり)
+        static var agendaToday: LocalizedStringResource {
+            LocalizedStringResource("calendar.agenda_today", defaultValue: "今日", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 終日 — 時刻の無い予定
         static var allDay: LocalizedStringResource {
             LocalizedStringResource("calendar.all_day", defaultValue: "終日", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
@@ -11,6 +19,14 @@ extension L10n {
         /// カレンダー — 端末のカレンダーのこと (横に払うボタン・予定の項目名)
         static var calendarLabel: LocalizedStringResource {
             LocalizedStringResource("calendar.calendar_label", defaultValue: "カレンダー", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 締切 — 月のますに出す小さい文字。受付の締切がある日
+        static var cellDeadline: LocalizedStringResource {
+            LocalizedStringResource("calendar.cell.deadline", defaultValue: "締切", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 締切あり — 月のますの読み上げ
+        static var cellDeadlineA11y: LocalizedStringResource {
+            LocalizedStringResource("calendar.cell.deadline.a11y", defaultValue: "締切あり", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// {count}件 — 予定や記録の数 — 引数: count (count)
         static func count(count: Int) -> LocalizedStringResource {
@@ -120,17 +136,13 @@ extension L10n {
         static var filterBirthday: LocalizedStringResource {
             LocalizedStringResource("calendar.filter.birthday", defaultValue: "誕生日", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// 非表示 — 絞り込みの読み上げ
-        static var filterOffA11y: LocalizedStringResource {
-            LocalizedStringResource("calendar.filter.off.a11y", defaultValue: "非表示", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
-        }
-        /// 表示 — 絞り込みの読み上げ
-        static var filterOnA11y: LocalizedStringResource {
-            LocalizedStringResource("calendar.filter.on.a11y", defaultValue: "表示", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
-        }
         /// マイ予定 — 絞り込みの名前。端末のカレンダーの予定
         static var filterPersonal: LocalizedStringResource {
             LocalizedStringResource("calendar.filter.personal", defaultValue: "マイ予定", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// この端末のカレンダーの予定 — 絞り込みのマイ予定の説明
+        static var filterPersonalNote: LocalizedStringResource {
+            LocalizedStringResource("calendar.filter.personal_note", defaultValue: "この端末のカレンダーの予定", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// リリース — 絞り込みの名前、曲名が無いときの帯の文字
         static var filterRelease: LocalizedStringResource {
@@ -155,6 +167,10 @@ extension L10n {
         /// 週 — 月と週の切り替え
         static var modeWeek: LocalizedStringResource {
             LocalizedStringResource("calendar.mode.week", defaultValue: "週", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// {month}月 — 月のカレンダーの大きな見出し。month は月の数か名前 (monthLabel) — 引数: month (string)
+        static func monthHead(month: String) -> LocalizedStringResource {
+            LocalizedStringResource("calendar.month_head", defaultValue: "\(month)月", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// {year}年 {month}月 — 月のカレンダーの見出し。month は月の数か名前 (monthLabel) — 引数: year (string), month (string)
         static func monthTitle(year: String, month: String) -> LocalizedStringResource {
@@ -275,10 +291,6 @@ extension L10n {
         /// これから受付 — 見出し
         static var ticketUpcoming: LocalizedStringResource {
             LocalizedStringResource("calendar.ticket.upcoming", defaultValue: "これから受付", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
-        }
-        ///  ・ 今日 — 日付の後ろに付く
-        static var todaySuffix: LocalizedStringResource {
-            LocalizedStringResource("calendar.today_suffix", defaultValue: " ・ 今日", table: "Calendar", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// {year} 年の P 活動報告 — 右上のボタンの読み上げ。year は西暦 — 引数: year (string)
         static func yearReportA11y(year: String) -> LocalizedStringResource {

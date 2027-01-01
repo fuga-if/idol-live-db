@@ -424,12 +424,9 @@ private struct VenueRowsPage: View {
                 ])
             }
             ImasSection("アイドル詳細の頭", style: .small) {
-                ImasIdolHeader(imprint: "765PRO ALLSTARS", onImprintTap: {}, name: "天海春香",
-                               subtitle: "あまみ はるか · CV 中村繪里子", seed: Sample.haruka, iconLabel: "春香", isPick: pick,
-                               onTogglePick: { pick.toggle() },
-                               stats: [.init(value: "189", unit: "公演", label: "出演"),
-                                       .init(value: "42", unit: "曲", label: "歌唱した曲"),
-                                       .init(value: "12", unit: "公演", label: "一緒に参加")]) {
+                ImasIdolHead(crumbs: [.init(id: "brand", label: "765AS", action: {}), .init(id: "unit", label: "見本ユニット", action: {})],
+                             name: "天海春香", kana: "あまみはるか", facts: "CV 中村繪里子 ・ 4月3日",
+                             seed: Sample.haruka, iconLabel: "春香", isPick: pick) {
                     ImasIconBadge(systemImage: "camera.fill", label: "写真を選ぶ", seed: Sample.haruka)
                 }
             }

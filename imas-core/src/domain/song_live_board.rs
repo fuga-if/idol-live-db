@@ -12,7 +12,7 @@ use crate::domain::display_language::{tr, trf};
 use crate::domain::event_grouping::{event_is_upcoming, year_key};
 use crate::domain::jst_day::live_day_key;
 use crate::domain::live_list::{
-    event_legs, event_row_status, long_day, seen_label, show_label, venue_label, EventLeg, LiveMarks, LiveRowStatus,
+    event_legs, event_row_status, long_day, place_label, seen_label, show_label, EventLeg, LiveMarks, LiveRowStatus,
     MarkIndex,
 };
 use crate::domain::snapshot::Snapshot;
@@ -82,12 +82,7 @@ pub fn song_live_board(snap: &Snapshot, song_id: &str, marks: &LiveMarks, now_ep
         snap.artists_by_song[song as usize].iter().filter(|a| a.role == "original").map(|a| a.idol).collect();
     let upcoming: Vec<SongLiveRow> = by_leg(snap, &upcoming_shows_with_all(snap, &singers, &live_day))
         .into_iter()
-        .map(|(leg, shows)| {
-            // 状態は、当てはまる公演だけで見る (同じレグの別の日の参加予定を拾わない)。
-            let part = EventLeg { shows: shows.clone(), ..leg.clone() };
-            let status = event_row_status(snap, &part, &marks, now_epoch_seconds, &live_day);
-            SongLiveRow { status, ..live_row(snap, &leg, &shows) }
-        })
+        .map(|(leg, shows)| upcoming_row(snap, &leg, &shows, &marks, now_epoch_seconds))
         .collect();
     SongLiveBoard {
         upcoming_heading: (!upcoming.is_empty()).then(|| heading(&singers, snap)),
@@ -121,13 +116,13 @@ pub fn upcoming_shows_with_all(snap: &Snapshot, idols: &[u32], live_day: &str) -
     shows
 }
 
-fn sort_key(snap: &Snapshot, show: u32) -> (&str, i64, u32) {
+pub(crate) fn sort_key(snap: &Snapshot, show: u32) -> (&str, i64, u32) {
     let s = &snap.shows[show as usize];
     (s.date.as_str(), s.sort_order, show)
 }
 
 /// 公演をレグごとにまとめる。まとまりの並びは `shows` に最初に出てきた順、中は日付順。
-fn by_leg(snap: &Snapshot, shows: &[u32]) -> Vec<(EventLeg, Vec<u32>)> {
+pub(crate) fn by_leg(snap: &Snapshot, shows: &[u32]) -> Vec<(EventLeg, Vec<u32>)> {
     let mut legs: HashMap<u32, Vec<EventLeg>> = HashMap::new();
     let mut out: Vec<(EventLeg, Vec<u32>)> = Vec::new();
     for &show in shows {
@@ -152,12 +147,12 @@ fn by_leg(snap: &Snapshot, shows: &[u32]) -> Vec<(EventLeg, Vec<u32>)> {
     out
 }
 
-fn live_row(snap: &Snapshot, leg: &EventLeg, shows: &[u32]) -> SongLiveRow {
+pub(crate) fn live_row(snap: &Snapshot, leg: &EventLeg, shows: &[u32]) -> SongLiveRow {
     let event = &snap.events[leg.event as usize];
     let date = |s: u32| snap.shows[s as usize].date.as_str();
     let labels: Vec<Option<String>> = shows.iter().map(|&s| show_label(snap, leg, s)).collect();
     let mut place: Vec<String> = labels.iter().flatten().cloned().collect();
-    place.extend(venue_label(snap, shows));
+    place.extend(place_label(snap, leg, shows));
     SongLiveRow {
         id: format!("{}#{}", event.id, leg.index),
         event_id: event.id.clone(),
@@ -180,6 +175,13 @@ fn live_row(snap: &Snapshot, leg: &EventLeg, shows: &[u32]) -> SongLiveRow {
         seen: None,
         is_first: false,
     }
+}
+
+/// これからの公演の 1 行。状態は、当てはまる公演だけで見る (同じレグの別の日の参加予定を拾わない)。
+pub(crate) fn upcoming_row(snap: &Snapshot, leg: &EventLeg, shows: &[u32], marks: &MarkIndex, now: i64) -> SongLiveRow {
+    let part = EventLeg { shows: shows.to_vec(), ..leg.clone() };
+    let status = event_row_status(snap, &part, marks, now, &live_day_key(now));
+    SongLiveRow { status, ..live_row(snap, leg, shows) }
 }
 
 fn performed_years(snap: &Snapshot, song: u32, marks: &MarkIndex) -> Vec<SongLiveYear> {

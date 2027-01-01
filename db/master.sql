@@ -3382,7 +3382,7 @@ INSERT INTO "idols" VALUES('sidem_鷹城恭二','sidem','鷹城恭二','たか�
 INSERT INTO "idols" VALUES('sidem_黒野玄武','sidem','黒野玄武','くろのげんぶ','Genbu Kurono','#0F0C9F',6023,'--07-22','B',190.0,65.0,'京都',17,NULL,NULL,NULL,'蟹座','メガネ集め、分厚い本を読むこと(最近は家庭の医学を読んでいる)','全国一斉テスト・統一模試全科目1位、天玄氷刃波','インテリヤンキーで頭脳明晰な男性アイドル。神速一魂メンバー。CV: 深町寿成。','male','left','黒野','玄武',NULL,'2014-07-17','intelli',0,NULL,NULL);
 CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT);
 INSERT INTO "meta" VALUES('schema_version','1');
-INSERT INTO "meta" VALUES('data_version','164');
+INSERT INTO "meta" VALUES('data_version','165');
 INSERT INTO "meta" VALUES('migration_v14_idol_is_external','applied');
 INSERT INTO "meta" VALUES('content_hash','2aa7a46f3715a4a1ef87214b4fffccbd4137a8edc8d49048d0e084df00c7a2ce');
 CREATE TABLE setlist_items (id TEXT PRIMARY KEY NOT NULL, show_id TEXT NOT NULL, song_id TEXT NOT NULL, position INTEGER NOT NULL, section TEXT, notes TEXT, unit_name TEXT, kind TEXT, UNIQUE(show_id, position));
@@ -138604,11 +138604,9 @@ INSERT INTO "venues" VALUES('venue_山野ホール','山野ホール','やまの
 INSERT INTO "venues" VALUES('venue_パシフィコ横浜','パシフィコ横浜','ぱしふぃこよこはま','神奈川',NULL,NULL,5002,18);
 INSERT INTO "venues" VALUES('venue_国立代々木競技場','国立代々木競技場','こくりつよよぎきょうぎじょう','東京',NULL,NULL,13291,19);
 INSERT INTO "venues" VALUES('venue_よみうりランドらんらんホール','よみうりランド らんらんホール','よみうりらんどらんらんほーる','東京',NULL,NULL,1000,20);
-INSERT INTO "venues" VALUES('venue_都内某所','都内某所','とないぼうしょ',NULL,NULL,NULL,NULL,21);
 INSERT INTO "venues" VALUES('venue_立川ステージガーデン','立川ステージガーデン','たちかわすてーじがーでん','東京',NULL,NULL,3018,22);
 INSERT INTO "venues" VALUES('venue_恵比寿ザ・ガーデンルーム','恵比寿ザ・ガーデンルーム','えびすざがーでんるーむ','東京',NULL,NULL,500,23);
 INSERT INTO "venues" VALUES('venue_池袋サンシャインシティ','池袋サンシャインシティ','いけぶくろさんしゃいんしてぃ','東京',NULL,NULL,NULL,24);
-INSERT INTO "venues" VALUES('venue_shibuyalovez','Shibuya LOVEZ','しぶやらぶず',NULL,NULL,NULL,NULL,25);
 INSERT INTO "venues" VALUES('venue_ベルーナドーム','ベルーナドーム','べるーなどーむ','埼玉',NULL,NULL,40000,26);
 INSERT INTO "venues" VALUES('venue_大阪城ホール','大阪城ホール','おおさかじょうほーる','大阪',NULL,NULL,16000,27);
 INSERT INTO "venues" VALUES('venue_梅田クラブクアトロ','梅田クラブクアトロ','うめだくらぶくあとろ','大阪',NULL,NULL,700,28);
@@ -138630,7 +138628,6 @@ INSERT INTO "venues" VALUES('venue_中野サンプラザ','中野サンプラザ
 INSERT INTO "venues" VALUES('venue_新木場studiocoast','新木場STUDIO COAST','しんきばすたじおこーすと','東京',NULL,NULL,2402,44);
 INSERT INTO "venues" VALUES('venue_日本工学院アリーナ','日本工学院アリーナ','にほんこうがくいんありーな','東京',NULL,NULL,4000,45);
 INSERT INTO "venues" VALUES('venue_渋谷パセラリゾーツgrande','渋谷パセラリゾーツGRANDE','しぶやぱせらりぞーつぐらんで','東京',NULL,NULL,300,46);
-INSERT INTO "venues" VALUES('venue_横浜・八景島シーパラダイスアクアミュージアムライブスタジアム','横浜・八景島シーパラダイス アクアミュージアム ライブスタジアム','よこはまはっけいじましーぱらだいすあくあみゅーじあむらいぶすたじあむ',NULL,NULL,NULL,NULL,47);
 INSERT INTO "venues" VALUES('venue_香港・香港會議展覽中心','香港・香港會議展覽中心','ほんこんほんこんかいぎてんらんせんたー',NULL,NULL,NULL,8000,48);
 INSERT INTO "venues" VALUES('venue_アニメイトシアター','アニメイトシアター','あにめいとしあたー','東京',NULL,NULL,340,49);
 INSERT INTO "venues" VALUES('venue_zeppnagoya','Zepp Nagoya','ぜっぷなごや','愛知',NULL,NULL,1864,50);
@@ -138658,7 +138655,6 @@ INSERT INTO "venues" VALUES('venue_マリンメッセ福岡','マリンメッセ
 INSERT INTO "venues" VALUES('venue_エコパアリーナ','エコパアリーナ','えこぱありーな','静岡',NULL,NULL,10000,72);
 INSERT INTO "venues" VALUES('venue_nhkホール','NHKホール','えぬえいちけーほーる','東京',NULL,NULL,3601,73);
 INSERT INTO "venues" VALUES('venue_ぱしふぃっくびいなす(クルーズ客船)','ぱしふぃっくびいなす（クルーズ客船）','ぱしふぃっくびいなす',NULL,NULL,NULL,620,74);
-INSERT INTO "venues" VALUES('venue_ベイシア文化ホール(群馬県民会館)','ベイシア文化ホール（群馬県民会館）','べいしあぶんかほーる',NULL,NULL,NULL,2221,75);
 INSERT INTO "venues" VALUES('venue_大宮ソニックシティ','大宮ソニックシティ','おおみやそにっくしてぃ','埼玉',NULL,NULL,2505,76);
 INSERT INTO "venues" VALUES('venue_新町橋東公園','新町橋東公園','しんまちばしひがしこうえん','徳島',NULL,NULL,NULL,77);
 INSERT INTO "venues" VALUES('venue_niterra日本特殊陶業市民会館フォレストホール','Niterra日本特殊陶業市民会館 フォレストホール','にてらにっぽんとくしゅとうぎょうしみんかいかんふぉれすとほーる','愛知',NULL,NULL,2291,78);
@@ -138673,12 +138669,10 @@ INSERT INTO "venues" VALUES('venue_本多の森北電ホール','本多の森北
 INSERT INTO "venues" VALUES('venue_ぴあアリーナmm','ぴあアリーナMM','ぴあありーなえむえむ','神奈川',NULL,NULL,12141,87);
 INSERT INTO "venues" VALUES('venue_アクアミュージアム4f「ライブスタジアム」','アクアミュージアム4F「ライブスタジアム」','あくあみゅーじあむらいぶすたじあむ','神奈川',NULL,NULL,NULL,88);
 INSERT INTO "venues" VALUES('venue_nhk放送センター','NHK放送センター','えぬえいちけーほうそうせんたー','東京',NULL,NULL,NULL,89);
-INSERT INTO "venues" VALUES('venue_toyotaarenatokyo','TOYOTA ARENA TOKYO','とよたありーなとうきょう',NULL,NULL,NULL,10000,90);
 INSERT INTO "venues" VALUES('venue_zepphaneda','Zepp Haneda','ぜっぷはねだ','東京',NULL,NULL,2925,91);
 INSERT INTO "venues" VALUES('venue_zeppnamba','Zepp Namba','ぜっぷなんば','大阪',NULL,NULL,2513,92);
 INSERT INTO "venues" VALUES('venue_シンガポール・サンテックシンガポール国際会議展示センター','シンガポール・サンテックシンガポール国際会議展示センター','しんがぽーるさんてっくしんがぽーるこくさいかいぎてんじせんたー',NULL,NULL,NULL,6000,93);
 INSERT INTO "venues" VALUES('venue_フェニックス・プラザエルピス大ホール','フェニックス・プラザ エルピス 大ホール','ふぇにっくすぷらざえるぴすおおほーる','福井',NULL,NULL,2000,94);
-INSERT INTO "venues" VALUES('venue_ホクト文化ホール(長野県県民文化会館)','ホクト文化ホール (長野県県民文化会館)','ほくとぶんかほーる',NULL,NULL,NULL,1971,95);
 INSERT INTO "venues" VALUES('venue_ロサンゼルス・microsofttheater','ロサンゼルス・Microsoft Theater','ろさんぜるすまいくろそふとしあたー',NULL,NULL,NULL,7100,96);
 INSERT INTO "venues" VALUES('venue_上海・梅赛德斯-奔驰文化中心(メルセデス・ベンツアリーナ)','上海・梅赛德斯-奔驰文化中心（メルセデス・ベンツアリーナ）','しゃんはいめるせですべんつありーな',NULL,NULL,NULL,18000,97);
 INSERT INTO "venues" VALUES('venue_上海・瓦肆vasest','上海・瓦肆VAS est','しゃんはいばす',NULL,NULL,NULL,200,98);
@@ -138730,7 +138724,6 @@ INSERT INTO "venues" VALUES('venue_熊本城ホール','熊本城ホール','く
 INSERT INTO "venues" VALUES('venue_石川県産業展示館4号館','石川県産業展示館 4号館','いしかわけんさんぎょうてんじかんよんごうかん','石川',NULL,NULL,7000,144);
 INSERT INTO "venues" VALUES('venue_カルッツかわさき(川崎市スポーツ・文化総合センター)','カルッツかわさき（川崎市スポーツ・文化総合センター）','かるっつかわさき','神奈川',NULL,NULL,2013,145);
 INSERT INTO "venues" VALUES('venue_川崎市教育文化会館','川崎市教育文化会館','かわさきしきょういくぶんかかいかん','神奈川',NULL,NULL,NULL,146);
-INSERT INTO "venues" VALUES('venue_福岡サンパレスホテル&ホール','福岡サンパレス ホテル&ホール','ふくおかさんぱれすほてるあんどほーる',NULL,NULL,NULL,2316,147);
 INSERT INTO "venues" VALUES('venue_福岡国際センター','福岡国際センター','ふくおかこくさいせんたー','福岡',NULL,NULL,10000,148);
 INSERT INTO "venues" VALUES('venue_ヤマダグリーンドーム前橋','ヤマダグリーンドーム前橋','やまだぐりーんどーむまえばし','群馬',NULL,NULL,20000,149);
 INSERT INTO "venues" VALUES('venue_盛運輸アリーナ','盛運輸アリーナ','もりうんゆありーな','青森',NULL,NULL,2028,150);
@@ -138823,6 +138816,13 @@ INSERT INTO "venues" VALUES('venue_gabinarthall','Gabin Art Hall','がびんあ�
 INSERT INTO "venues" VALUES('venue_iceindonesiaconventionexhibitionbsd','ICE (Indonesia Convention Exhibition) BSD','あいすいんどねしあこんべんしょんえきしびしょんびーえすでぃー',NULL,NULL,'ICE BSD',NULL,236);
 INSERT INTO "venues" VALUES('venue_愛知県芸術劇場','愛知県芸術劇場','あいちけんげいじゅつげきじょう','愛知',NULL,'愛知芸術劇場',NULL,235);
 INSERT INTO "venues" VALUES('venue_みずほpaypayドーム福岡','みずほPayPayドーム福岡','みずほぺいぺいどーむふくおか','福岡',NULL,'福岡PayPayドーム,PayPayドーム,福岡ヤフオク!ドーム,福岡ドーム',NULL,239);
+INSERT INTO "venues" VALUES('venue_shibuyalovez','Shibuya LOVEZ','しぶやらぶず','東京',NULL,NULL,NULL,25);
+INSERT INTO "venues" VALUES('venue_toyotaarenatokyo','TOYOTA ARENA TOKYO','とよたありーなとうきょう','東京',NULL,NULL,10000,90);
+INSERT INTO "venues" VALUES('venue_ベイシア文化ホール(群馬県民会館)','ベイシア文化ホール（群馬県民会館）','べいしあぶんかほーる','群馬',NULL,NULL,2221,75);
+INSERT INTO "venues" VALUES('venue_ホクト文化ホール(長野県県民文化会館)','ホクト文化ホール (長野県県民文化会館)','ほくとぶんかほーる','長野',NULL,NULL,1971,95);
+INSERT INTO "venues" VALUES('venue_横浜・八景島シーパラダイスアクアミュージアムライブスタジアム','横浜・八景島シーパラダイス アクアミュージアム ライブスタジアム','よこはまはっけいじましーぱらだいすあくあみゅーじあむらいぶすたじあむ','神奈川',NULL,NULL,NULL,47);
+INSERT INTO "venues" VALUES('venue_福岡サンパレスホテル&ホール','福岡サンパレス ホテル&ホール','ふくおかさんぱれすほてるあんどほーる','福岡',NULL,NULL,2316,147);
+INSERT INTO "venues" VALUES('venue_都内某所','都内某所','とないぼうしょ','東京',NULL,NULL,NULL,21);
 CREATE INDEX idx_show_tickets_show ON show_tickets(show_id);
 CREATE INDEX idx_songs_brand ON songs(brand_id);
 CREATE INDEX idx_shows_event ON shows(event_id);
