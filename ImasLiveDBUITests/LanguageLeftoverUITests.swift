@@ -87,8 +87,16 @@ final class LanguageLeftoverUITests: XCTestCase {
         _ = tap(["次の月"]); _ = tap(["次の月"]); Thread.sleep(forTimeInterval: 2); month(2027, 3, "2 回送る"); shot("ja スケジュール 3月")
         for _ in 0..<4 { _ = tap(["前の月"]) }
         Thread.sleep(forTimeInterval: 2); month(2026, 11, "4 回戻す"); shot("ja スケジュール 11月")
-        let list = app.collectionViews.firstMatch
-        for _ in 0..<9 { list.swipeUp() }
+        // 下のタブに触れないよう、一覧の中だけで送る。
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.84))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.66))
+        let december = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "2026年 12月")).firstMatch
+        var drags = 0
+        while drags < 40, !(december.exists && december.frame.minY < 120) {
+            from.press(forDuration: 0.02, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0)
+            drags += 1
+        }
+        print("DRAGS\t\(drags)")
         Thread.sleep(forTimeInterval: 2); month(2026, 12, "指で送る"); shot("ja スケジュール 指で送る")
         let day = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "12月27日")).firstMatch
         if day.exists { day.tap(); Thread.sleep(forTimeInterval: 2); shot("ja スケジュール 27日を押す") }
