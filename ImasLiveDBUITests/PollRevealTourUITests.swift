@@ -1,0 +1,88 @@
+import XCTest
+
+/// 投票したら票数が見えるお題の画面を、見本のお題で開いて撮る (この枝だけ。本番 API には触らない)。
+@MainActor
+final class PollRevealTourUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() async throws { continueAfterFailure = true }
+
+    private func launch(_ mode: String, lang: String = "ja", region: String = "ja_JP", extra: [String: String] = [:], args: [String] = []) {
+        app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(\(lang))", "-AppleLocale", region] + args
+        app.launchEnvironment = ["SCREENSHOT_MODE": "1", "FAKE_FEEDBACK": "1", "POLL_PREVIEW": mode,
+                                 "POLL_PREVIEW_AUTOLATER": "1"].merging(extra) { _, new in new }
+        app.launch()
+        Thread.sleep(forTimeInterval: 9)
+    }
+
+    private func snap(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    private func button(_ labels: [String]) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+    }
+
+    private func tap(_ e: XCUIElement) {
+        guard e.waitForExistence(timeout: 5) else { XCTFail("見つからない \(e)"); print(app.debugDescription); return }
+        if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        Thread.sleep(forTimeInterval: 2.5)
+    }
+
+    func test1Create() {
+        launch("create")
+        snap("create-1 top")
+        let after = button(["投票したあと"])
+        for _ in 0..<6 where !(after.exists && after.isHittable) { app.swipeUp(); Thread.sleep(forTimeInterval: 0.8) }
+        XCTAssertTrue(after.isSelected, "はじめは「投票したあと」")
+        snap("create-2 after-vote")
+        tap(button(["いつでも"])); snap("create-3 always")
+        tap(button(["締切のあと"])); snap("create-4 after-close")
+    }
+
+    func test2Reveal() {
+        launch("reveal")
+        snap("reveal-1 voted")
+        app.swipeUp(); Thread.sleep(forTimeInterval: 1.5); snap("reveal-2 voted scrolled")
+        app.swipeDown(); Thread.sleep(forTimeInterval: 1.5)
+        tap(button(["投票済み", "投票を取消", "取消"]))
+        XCTAssertEqual(app.keyboards.count, 0, "キーボードが出た")
+        snap("reveal-3 undone")
+        tap(button(["投票", "投票する"]))
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertEqual(app.keyboards.count, 0, "キーボードが出た")
+        snap("reveal-4 voted again")
+    }
+
+    func test3Active() {
+        launch("active"); snap("active-1")
+        app.swipeUp(); Thread.sleep(forTimeInterval: 1.5); snap("active-2")
+        app.swipeUp(); Thread.sleep(forTimeInterval: 1.5); snap("active-3")
+    }
+
+    func test4Live() {
+        launch("live"); snap("live-1")
+        app.swipeUp(); Thread.sleep(forTimeInterval: 1.5); snap("live-2")
+    }
+
+    func test5Languages() {
+        for (lang, region) in [("en", "en_US"), ("ko", "ko_KR")] {
+            launch("reveal", lang: lang, region: region); snap("\(lang) reveal")
+            launch("create", lang: lang, region: region)
+            for _ in 0..<2 { app.swipeUp(); Thread.sleep(forTimeInterval: 1) }
+            snap("\(lang) create")
+        }
+    }
+
+    func test6LargeText() {
+        let big = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
+        launch("reveal", args: big); snap("large reveal")
+        launch("create", args: big)
+        for _ in 0..<3 { app.swipeUp(); Thread.sleep(forTimeInterval: 1) }
+        snap("large create")
+    }
+}
