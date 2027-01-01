@@ -12,9 +12,9 @@ enum TagDomain {
 /// tags/idol_tag_master/unit_tag_master 分離にあわせてここも分ける。
 /// 語と並びはコアの vocabulary。
 enum TagCategoryOptions {
-    static let song = pairs(Vocab.table.songTagCategories)
-    static let idol = pairs(Vocab.table.idolTagCategories)
-    static let unit = pairs(Vocab.table.unitTagCategories)
+    static var song: [(value: String, label: String)] { pairs(Vocab.table.songTagCategories) }
+    static var idol: [(value: String, label: String)] { pairs(Vocab.table.idolTagCategories) }
+    static var unit: [(value: String, label: String)] { pairs(Vocab.table.unitTagCategories) }
 
     private static func pairs(_ terms: [VocabularyTerm]) -> [(value: String, label: String)] {
         terms.map { ($0.value, $0.label) }

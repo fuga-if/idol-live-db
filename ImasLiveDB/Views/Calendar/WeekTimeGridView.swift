@@ -62,7 +62,7 @@ struct WeekTimeGridView: View {
 
     private var weekRangeTitle: String {
         let end = cal.date(byAdding: .day, value: 6, to: weekStart) ?? weekStart
-        return "\(weekStart.formatted(.dateTime.month().day())) 〜 \(end.formatted(.dateTime.month().day()))"
+        return "\(weekStart.displayFormatted(.dateTime.month().day())) 〜 \(end.displayFormatted(.dateTime.month().day()))"
     }
 
     // MARK: - Body

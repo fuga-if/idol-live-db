@@ -104,6 +104,8 @@ struct MyPageView: View {
     @State private var moderationTarget: String?
 
     @Environment(\.openURL) private var openURL
+    private var language: AppLanguage { AppLanguage.shared }
+    @State private var showLanguage = false
     @State private var showProfileEdit = false
     @State private var showVoterAttributes = false
     @State private var showPlayabilityCheck = false
@@ -126,6 +128,17 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var lowerSections: some View {
+        // 表示言語。読めない言語になっても見つけられるよう、いちばん上に置く。
+        ImasListSection {
+            Button { showLanguage = true } label: {
+                HStack(spacing: 0) {
+                    LanguageSettingsRow()
+                    ImasRowChevron().padding(.trailing, DS.Space.rowH)
+                }
+            }
+            .buttonStyle(.imasRow)
+            .accessibilityIdentifier("language.row")
+        }
         // フル再生の許可。曲の行は鳴らせないと試聴に落ちるので、状態と入口をここに出す。
         ImasListSection("Apple Music") { AppleMusicSettingsRow() }
         ImasListSection("Spotify") { SpotifySettingsRow() }
@@ -159,8 +172,13 @@ struct MyPageView: View {
                 }
                 .listStyle(.insetGrouped)
                 .imasForm()
+                // 言語を切り替えたら行を作り直す (渡す値の無い行は、そのままだと前の言語で残る)。
+                .id(language.choice)
             }
         }
+        // 行き先は List の外に付ける (List ごと作り直しても、開いている言語の画面が閉じないように)。
+        .navigationDestination(isPresented: $showLanguage) { LanguageSettingsView() }
+        .onChange(of: language.generation) { Task { await loadAll() } }
         .navigationTitle(scope == .settings ? String(localized: L10n.Mypage.settings) : String(localized: L10n.Mypage.me))
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await loadAll() }
@@ -794,7 +812,7 @@ struct MyPageView: View {
             parts.append(String(localized: L10n.Mypage.bannerCount(count: banners.entries.count)))
         }
         if let last = banners.lastSyncAt {
-            let time = last.formatted(.dateTime.month(.defaultDigits).day().hour().minute())
+            let time = last.displayFormatted(.dateTime.month(.defaultDigits).day().hour().minute())
             parts.append(String(localized: L10n.Mypage.bannerLoadedAt(time: time)))
         }
         return parts.joined(separator: "・")
@@ -931,7 +949,7 @@ struct MyPageView: View {
                         .foregroundStyle(DS.ink)
                         .textSelection(.enabled)
                     if let expiresAt = transferCodeExpiresAt {
-                        Text(String(localized: L10n.Mypage.backupCodeExpires(time: expiresAt.formatted(date: .abbreviated, time: .shortened))))
+                        Text(String(localized: L10n.Mypage.backupCodeExpires(time: expiresAt.displayFormatted(date: .abbreviated, time: .shortened))))
                             .imasText(.meta)
                     }
                     Button {

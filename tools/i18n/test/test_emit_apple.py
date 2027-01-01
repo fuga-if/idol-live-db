@@ -157,7 +157,7 @@ class XcstringsFormatTest(unittest.TestCase):
         self.assertIn("extension L10n {\n", swift)
         self.assertIn("    enum Common {\n", swift)
         self.assertIn('LocalizedStringResource("common.action.see_all", defaultValue: "すべて見る", table: "Common", '
-                      'bundle: L10n.bundle)', swift)
+                      'locale: L10n.locale, bundle: L10n.bundle)', swift)
         self.assertTrue(swift.endswith("}\n"))
 
     def test_infoplist_tables(self):
@@ -202,7 +202,7 @@ class IntentMetadataTest(unittest.TestCase):
         self.assertNotIn(SHARED + "/L10n+Widget.generated.swift", files)
         keys = files[emit_apple.TESTS_DIR + "/L10nCatalogKeys.generated.swift"]
         self.assertIn('make: { LocalizedStringResource("widget.select_oshi.title", defaultValue: "担当を選ぶ", '
-                      'table: "Widget", bundle: L10n.bundle) }', keys)
+                      'table: "Widget", locale: L10n.locale, bundle: L10n.bundle) }', keys)
 
 
 @unittest.skipUnless(HAS_XCSTRINGSTOOL, "xcrun xcstringstool が無い")

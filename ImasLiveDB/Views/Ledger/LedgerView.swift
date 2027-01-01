@@ -34,7 +34,7 @@ struct LedgerView: View {
     /// 再集計が走らない** (件数が変わらないので `.task(id:)` が発火しない)。
     @State private var changeToken = 0
 
-    private static let periodLabels = [String(localized: L10n.Ledger.periodMonth), String(localized: L10n.Ledger.periodYear), String(localized: L10n.Ledger.periodAll)]
+    private static var periodLabels: [String] { [String(localized: L10n.Ledger.periodMonth), String(localized: L10n.Ledger.periodYear), String(localized: L10n.Ledger.periodAll)] }
     private var period: LedgerPeriod {
         switch periodIndex {
         case 1: return .year

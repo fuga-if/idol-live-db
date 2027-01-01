@@ -34,7 +34,7 @@ struct MasteryView: View {
     /// 名前絞り込みは即時 (シートを開かずに効かせる)。
     @State private var nameFilter = ""
 
-    private static let axisLabels = [String(localized: L10n.Mastery.axisCdSeries), String(localized: L10n.Mastery.axisUnit), String(localized: L10n.Mastery.axisEra)]
+    private static var axisLabels: [String] { [String(localized: L10n.Mastery.axisCdSeries), String(localized: L10n.Mastery.axisUnit), String(localized: L10n.Mastery.axisEra)] }
     private var axis: MasteryAxis {
         switch axisIndex {
         case 1: return .unit

@@ -30,8 +30,6 @@ struct MonthCalendarView: View {
             }
         }
         .padding(.horizontal, ImasSchedule.gridInset)
-        // ますの高さは決まっているので、文字はこの大きさまで (下の予定は上限なし)。
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .contentShape(Rectangle())
         .simultaneousGesture(
             DragGesture(minimumDistance: Swipe.minimumDistance)
@@ -66,7 +64,7 @@ struct MonthCalendarView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(date.formatted(.dateTime.month(.wide).day().weekday(.wide)))
+        .accessibilityLabel(date.displayFormatted(.dateTime.month(.wide).day().weekday(.wide)))
         .accessibilityValue(spoken(count: count, hasDeadline: mark?.hasDeadline == true))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

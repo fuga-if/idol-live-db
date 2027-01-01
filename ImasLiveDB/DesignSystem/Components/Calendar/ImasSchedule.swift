@@ -80,7 +80,10 @@ struct ImasMonthWeekdays: View {
             ForEach(Array(symbols.enumerated()), id: \.offset) { index, symbol in
                 Text(symbol)
                     .imasQuiet(11, color: index == 0 ? DS.sunday : index == 6 ? DS.saturday : DS.ink3)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                     .frame(maxWidth: .infinity)
+                    .frame(height: 15)
             }
         }
         .accessibilityHidden(true)
@@ -130,6 +133,10 @@ struct ImasMonthCell: View {
                 Text("\(day)")
                     .imasQuiet(16, isToday ? .bold : .medium, color: numberColor)
                     .monospacedDigit()
+                    // ますの大きさは決まっているので、大きい文字の設定でも丸の中に収める。
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(width: 26, height: 22)
             }
             .frame(height: 30)
             if !lines.isEmpty {
@@ -140,7 +147,8 @@ struct ImasMonthCell: View {
             if let deadline {
                 Text(deadline).imasQuiet(10, .bold, color: DS.stamp)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.4)
+                    .frame(height: 12)
             } else if hasDot, lines.isEmpty {
                 Circle().fill(DS.ink3).frame(width: 4, height: 4)
             }
@@ -240,11 +248,15 @@ struct ImasAgendaLiveCell: View {
     var rainbow: Bool = false
     var banner: URL? = nil
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// 長い題で予定が見えなくならないよう 2 行まで。大きい文字の設定では 3 行まで。
+    private var titleLines: Int { typeSize.isAccessibilitySize ? 3 : 2 }
+
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             ImasLeadBar(seed: seed, rainbow: rainbow)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).imasQuiet(15, .semibold, lineHeight: 21)
+                Text(title).imasQuiet(15, .semibold, lineHeight: 21).lineLimit(titleLines)
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Text(line).imasQuiet(12, lineHeight: 17, color: DS.ink2).monospacedDigit()
                 }
@@ -264,19 +276,24 @@ struct ImasAgendaLiveCell: View {
     }
 }
 
-/// 題・副題・右の期限。
+/// 題・副題・右の期限。大きい文字の設定では、期限を下に回す。
 struct ImasAgendaInfoCell: View {
     let title: String
     var detail: String = ""
     var due: String? = nil
     var isUrgent: Bool = false
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        layout {
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).imasQuiet(14, .semibold, lineHeight: 20)
+                Text(title).imasQuiet(14, .semibold, lineHeight: 20).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
                 if !detail.isEmpty {
-                    Text(detail).imasQuiet(12, lineHeight: 17, color: DS.ink2)
+                    Text(detail).imasQuiet(12, lineHeight: 17, color: DS.ink2).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
                 }
             }
             .multilineTextAlignment(.leading)
@@ -286,8 +303,8 @@ struct ImasAgendaInfoCell: View {
                 Text(due)
                     .imasQuiet(12, isUrgent ? .semibold : .regular, lineHeight: 17, color: isUrgent ? DS.stamp : DS.ink2)
                     .monospacedDigit()
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
             }
         }
         .padding(.horizontal, 14)

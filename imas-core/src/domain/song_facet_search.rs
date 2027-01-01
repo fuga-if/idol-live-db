@@ -447,6 +447,10 @@ const PHRASES: &[(&str, &str, &str)] = &[
     ("箱マス", GAME, "箱マス"),
     ("L4U", GAME, "L4U"),
     ("ツアマス", GAME, "ツアマス"),
+    ("ポプマス", GAME, "ポプマス"),
+    ("ポップリンクス", GAME, "ポプマス"),
+    ("スタマス", GAME, "スターリットシーズン"),
+    ("スターリットシーズン", GAME, "スターリットシーズン"),
 ];
 
 /// ゲームのタイプ。「キュート曲」「クールタイプ」のように後ろが曲・タイプの語か、文にゲームの
@@ -665,7 +669,7 @@ fn read_number(chars: &Chars, i: usize, elections: bool) -> Option<(Phrase, usiz
 
 /// 数を書かない言い方。
 fn read_count_word(chars: &Chars, i: usize) -> Option<(Phrase, usize)> {
-    for (word, n) in [("デュエット", 2), ("トリオ", 3), ("カルテット", 4)] {
+    for (word, n) in [("デュエット", 2), ("デュオ", 2), ("トリオ", 3), ("カルテット", 4)] {
         if let Some(end) = chars.eat(i, word) {
             return Some((Phrase::Singers(CountRange { min: Some(n), max: Some(n) }), end));
         }

@@ -312,7 +312,8 @@ fun AppNavigation() {
     // 横メニューから開く画面。P名刺・名刺入れはプロデュースのタブに積む (チャットの「画面を開く」と同じ)。
     // 自分・設定・使い方はタブの上に全画面で重ねる (iOS はシート)。
     val menuDest = SideMenuController.destination
-    var menuOverlay by remember { mutableStateOf<SideMenuDestination?>(null) }
+    // 設定の「言語」で画面が作り直されても、開いたままにする。
+    var menuOverlay by rememberSaveable { mutableStateOf<SideMenuDestination?>(null) }
     val menuAuth = AppModule.from(LocalContext.current).authService
     val openInProduce: (String) -> Unit = { route ->
         current = AppDestination.PRODUCE

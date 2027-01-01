@@ -204,7 +204,7 @@ def default_value(entry):
 
 
 def resource_call(ns, entry):
-    return 'LocalizedStringResource("%s", defaultValue: %s, table: "%s", bundle: L10n.bundle)' % (
+    return 'LocalizedStringResource("%s", defaultValue: %s, table: "%s", locale: L10n.locale, bundle: L10n.bundle)' % (
         entry.full_key, default_value(entry), ns.table)
 
 

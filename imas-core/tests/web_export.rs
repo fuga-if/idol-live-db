@@ -619,7 +619,9 @@ mod real {
         // ここがずれると、配った索引とアプリの索引が別物になる。
         let mut checked = 0;
         for (i, song) in snap().songs.iter().enumerate().take(100) {
-            let sources: Vec<&str> = [Some(song.title.as_str()), song.title_kana.as_deref()]
+            // 記号・数字で書いた英字を文字に戻した綴り (`THE IDOLMASTER`) も、ある曲にだけ入る。
+            let letters = imas_core::domain::name_spellings::letter_spelling(&song.title);
+            let sources: Vec<&str> = [Some(song.title.as_str()), song.title_kana.as_deref(), letters.as_deref()]
                 .into_iter()
                 .flatten()
                 .filter(|s| !s.is_empty())

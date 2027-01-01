@@ -91,10 +91,12 @@ struct ContentView: View {
 
     var body: some View {
         rootTabs
+            // 表示言語を切り替えたら、読み終えた名前ごとタブの中を作り直す。
+            .id(AppLanguage.shared.generation)
             .background { destinationShortcuts }
             // 横メニューはどのタブ・サイドバーの上にも出す (アプリのルートに 1 つ)。
             .overlay {
-                ImasSideMenu(isOpen: $sideMenu.isOpen) { SideMenuView() }
+                ImasSideMenu(isOpen: $sideMenu.isOpen) { SideMenuView().id(AppLanguage.shared.generation) }
             }
             .sheet(item: $sideMenu.destination) { dest in
                 SideMenuDestinationScreen(destination: dest)
