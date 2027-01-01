@@ -21,6 +21,40 @@ final class PollRevealTourUITests: XCTestCase {
         a.name = name
         a.lifetime = .keepAlways
         add(a)
+        dump(name)
+    }
+
+    /// 画面に見えている部品の、読み上げの言葉と枠をログに書く。文字と押せる物が重なっていれば OVERLAP。
+    private func dump(_ name: String) {
+        guard let root = try? app.snapshot() else { print("TOUR|\(name)|snapshot failed"); return }
+        let screen = root.frame
+        var leaves: [(String, String, CGRect)] = []
+        func walk(_ e: XCUIElementSnapshot) {
+            let kind: String? = switch e.elementType {
+            case .staticText: "text"
+            case .button: "button"
+            case .image: "image"
+            case .textField, .textView: "field"
+            default: nil
+            }
+            if let kind, !e.frame.isEmpty, e.frame.intersects(screen) {
+                leaves.append((kind, e.label.isEmpty ? e.identifier : e.label, e.frame))
+            }
+            // ボタンの中の文字はボタンと同じ物なので、中は見ない。
+            if e.elementType != .button { e.children.forEach(walk) }
+        }
+        walk(root)
+        for (k, l, f) in leaves {
+            print("TOUR|\(name)|\(k)|\(l.replacingOccurrences(of: "\n", with: " "))|\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width))x\(Int(f.height))")
+        }
+        for i in leaves.indices {
+            for j in leaves.indices where j > i {
+                let r = leaves[i].2.intersection(leaves[j].2)
+                if r.width > 3, r.height > 3, leaves[i].0 != "image", leaves[j].0 != "image" {
+                    print("TOUR|\(name)|OVERLAP|\(leaves[i].1) × \(leaves[j].1)|\(Int(r.width))x\(Int(r.height))")
+                }
+            }
+        }
     }
 
     private func button(_ labels: [String]) -> XCUIElement {

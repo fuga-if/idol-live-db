@@ -196,6 +196,7 @@ jobs:
             > tour.log 2>&1 || true
           grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40 || true
           grep -E "error:" tour.log | sort -u | head -8 | sed 's/^/::warning::/' || true
+          grep -E "^TOUR\|" tour.log || true
           mkdir -p shots
           xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots || true
           cp tour.log shots/
