@@ -7,3 +7,9 @@ use crate::domain::display_language::{self, DisplayLanguage};
 pub fn set_display_language(tag: String) {
     display_language::set_current(DisplayLanguage::from_tag(&tag));
 }
+
+/// 日付の文言の `{month}` に入れる月。英語は `Dec`、ほかの言語は数のまま `12`。
+#[uniffi::export]
+pub fn month_label(month: i32) -> String {
+    display_language::month_label(month)
+}

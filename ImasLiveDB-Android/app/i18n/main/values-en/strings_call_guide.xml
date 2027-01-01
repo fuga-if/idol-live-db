@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/call_guide.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="call_guide_about">A call guide marks what to shout on each line of the lyrics. You can add calls right from the Lyrics tab.</string>
+    <string name="call_guide_as_of">As of %1$s (may be up to 30 min behind).</string>
+    <plurals name="call_guide_dropped">
+        <item quantity="one">%1$,d song isn\'t shown because it\'s not in this device\'s song list (alternate versions, etc.).</item>
+        <item quantity="other">%1$,d songs aren\'t shown because they\'re not in this device\'s song list (alternate versions, etc.).</item>
+    </plurals>
+    <string name="call_guide_edit_added">Added calls (%1$d calls, %2$d lines)</string>
+    <string name="call_guide_edit_removed">Deleted calls (%1$d → 0)</string>
+    <string name="call_guide_edit_updated">Updated calls (%1$d → %2$d)</string>
+    <string name="call_guide_load_failed_network">Couldn\'t load call guide info (connection error)</string>
+    <string name="call_guide_open_tag">See the “%1$s” tag</string>
+    <string name="call_guide_recent_empty_message">When someone writes calls, they show up here.</string>
+    <string name="call_guide_recent_empty_title">No edits yet</string>
+    <string name="call_guide_recent_title">Recent edits</string>
+    <string name="call_guide_row_detail">%1$d lines · %2$d calls</string>
+    <string name="call_guide_sign_in_message">You need to sign in to write a call guide.</string>
+    <string name="call_guide_sign_in_to_write">Sign in to write</string>
+    <string name="call_guide_stat_tagged">Tagged call songs</string>
+    <string name="call_guide_stat_wanted">Writers wanted</string>
+    <string name="call_guide_stat_with_guide">With guide</string>
+    <string name="call_guide_wanted_empty_message">Every song tagged “コール曲” (call song) has a guide for now.</string>
+    <string name="call_guide_wanted_empty_title">No songs missing a guide</string>
+    <string name="call_guide_wanted_title">Tagged as a call song, no guide yet</string>
+    <plurals name="call_guide_wanted_title_count">
+        <item quantity="one">Tagged as a call song, no guide yet (%1$,d song)</item>
+        <item quantity="other">Tagged as a call song, no guide yet (%1$,d songs)</item>
+    </plurals>
+    <string name="call_guide_wanted_truncated">Showing the top 100 by tag votes.</string>
+    <plurals name="call_guide_wanted_without_lyrics">
+        <item quantity="one">%1$,d song has no lyrics yet. You can write calls once the lyrics are added.</item>
+        <item quantity="other">%1$,d songs have no lyrics yet. You can write calls once the lyrics are added.</item>
+    </plurals>
+    <string name="call_guide_with_calls_empty_message">Start with a song tagged “コール曲” (call song).</string>
+    <string name="call_guide_with_calls_empty_title">No call guides yet</string>
+    <plurals name="call_guide_with_calls_title">
+        <item quantity="one">Songs with a call guide (%1$,d song)</item>
+        <item quantity="other">Songs with a call guide (%1$,d songs)</item>
+    </plurals>
+    <string name="call_guide_with_calls_truncated">Showing the 200 most recently updated songs.</string>
+    <string name="call_guide_write">Write</string>
+</resources>

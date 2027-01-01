@@ -98,7 +98,7 @@
       "zh-Hans": "去抽"
     },
     "entry.free": {
-      "en": "10 free draws every day!",
+      "en": "10 free draws daily",
       "ja": "毎日10連無料！",
       "ko": "매일 10연차 무료!",
       "note": "ガチャの入口 (Pデスク・横メニュー・開いたときの帯)",
@@ -182,7 +182,7 @@
           "type": "string"
         }
       ],
-      "en": "Raise {title} to UR",
+      "en": "Upgrade {title} to UR",
       "ja": "{title} をURにする",
       "ko": "{title}, UR로 올리기",
       "note": "選んだものを UR にするボタン",
@@ -196,7 +196,7 @@
       "zh-Hans": "选择喜欢的SSR"
     },
     "pick.title_ur": {
-      "en": "Choose an SSR to raise to UR",
+      "en": "Choose an SSR to upgrade to UR",
       "ja": "URにするSSRを選ぶ",
       "ko": "UR로 올릴 SSR 고르기",
       "note": "SSR より下が残っていないときの題",
@@ -393,7 +393,7 @@
       "zh-Hans": "查看可抽到的称号"
     },
     "ticket.left": {
-      "en": "Left",
+      "en": "Remaining",
       "ja": "あと",
       "ko": "남은 수",
       "note": "残りの数の前に付く",
@@ -407,7 +407,7 @@
       "zh-Hans": "全部UR还差"
     },
     "ticket.to_complete": {
-      "en": "To complete",
+      "en": "Collected",
       "ja": "コンプリートまで",
       "ko": "컴플리트까지",
       "note": "券の見出し。下に残りの数が大きく出る",

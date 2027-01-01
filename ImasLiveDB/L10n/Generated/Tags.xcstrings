@@ -5,6 +5,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagged “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags people add appear here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags people add to idols appear here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags people add to songs appear here."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activity yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recently added tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,34 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Latest %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Latest %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +275,34 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg tag"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg tags"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +353,12 @@
       "comment" : "タグが急増中の行。name はタグの名前 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +377,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags on the rise"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,6 +401,12 @@
       "comment" : "切り替え (曲 / アイドル) (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +425,12 @@
       "comment" : "切り替え (曲 / アイドル) (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +449,34 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Total %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Total %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -371,6 +527,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trending tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +551,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some tags couldn't be removed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -407,6 +575,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't add the tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +599,12 @@
       "comment" : "タグを付ける相手を選ぶ画面の題 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +623,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +647,12 @@
       "comment" : "タグの札の読み上げ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to add"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,6 +671,12 @@
       "comment" : "タグの札の読み上げ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -497,6 +695,12 @@
       "comment" : "タグの札の読み上げ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +719,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +743,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't create the tag: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +767,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can create up to 10 a day. Try again tomorrow"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +791,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -587,6 +815,12 @@
       "comment" : "このタグをアイドルに付けるボタンの読み上げ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +839,12 @@
       "comment" : "このタグを曲に付けるボタンの読み上げ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -623,6 +863,12 @@
       "comment" : "このタグをユニットに付けるボタンの読み上げ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to units"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +887,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit tag description"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -659,6 +911,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No idols with this tag yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +935,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No songs with this tag yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -695,6 +959,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No units with this tag yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +983,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find idols to tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -731,6 +1007,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find songs to tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +1031,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find units to tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -767,6 +1055,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit history of tag description"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +1079,34 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@” idol ranking (%arg idol)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@” idol ranking (%arg idols)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -835,6 +1157,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” song ranking (%2$@)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -853,6 +1181,34 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@” unit ranking (%arg unit)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@” unit ranking (%arg units)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +1259,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report inappropriate tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -921,6 +1283,12 @@
       "comment" : "タグ詳細の切り替え (記事 / 付いたアイドル) (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagged idols %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -939,6 +1307,12 @@
       "comment" : "タグ詳細の切り替え (記事 / 付いた曲) (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagged songs %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -957,6 +1331,12 @@
       "comment" : "タグ詳細の切り替え (記事 / 付いたユニット) (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagged units %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -975,6 +1355,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -993,6 +1379,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1011,6 +1403,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1029,6 +1427,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popular tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1047,6 +1451,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search results"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1065,6 +1475,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by tag name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1083,6 +1499,34 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Selected (%arg) — songs that have this tag"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Selected (%arg) — songs that have all of these tags"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1577,12 @@
       "comment" : "そのタグが付いた曲の数 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1151,6 +1601,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1169,6 +1625,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1187,6 +1649,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1673,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When to use this tag (optional)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +1697,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When to use this tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1721,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1259,6 +1745,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: Gives me chills"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1769,12 @@
       "comment" : "履歴の 1 行の題 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description edited"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1295,6 +1793,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No edit history yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1817,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(No description)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1331,6 +1841,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +1865,12 @@
       "comment" : "タグのカテゴリの絞り込み (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1367,6 +1889,12 @@
       "comment" : "タグのカテゴリ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freeform"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +1913,12 @@
       "comment" : "タグのカテゴリ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mood"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1403,6 +1937,12 @@
       "comment" : "タグのカテゴリ (どんな場面で聴くか) (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scene"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1421,6 +1961,12 @@
       "comment" : "タグのカテゴリ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Special"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1439,6 +1985,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +2009,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tags yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +2033,12 @@
       "comment" : "見せ方の切り替え (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By category"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1493,6 +2057,12 @@
       "comment" : "見せ方の切り替え (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1511,6 +2081,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by tag name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1529,6 +2105,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tags match “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1547,6 +2129,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results for this filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +2153,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1583,6 +2177,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort order"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1601,6 +2201,12 @@
       "comment" : "並び順 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1619,6 +2225,12 @@
       "comment" : "並び順 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popular"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1637,6 +2249,12 @@
       "comment" : "並び順 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1655,6 +2273,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1673,6 +2297,34 @@
       "comment" : "そのタグが付いた曲の数 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1723,6 +2375,12 @@
       "comment" : "検索に合ったタグ (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1741,6 +2399,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a tag with a color and category"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +2423,12 @@
       "comment" : "検索した言葉で新しいタグを作る (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create “%1$@”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1777,6 +2447,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't add the tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1795,6 +2471,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tags found"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1813,6 +2495,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequently used tags"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1831,6 +2519,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search or create a tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1849,6 +2543,12 @@
       "comment" : "曲名が引けないときの代わり (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1867,6 +2567,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1885,6 +2591,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1903,6 +2615,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks for your report. We'll review it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1921,6 +2639,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1939,6 +2663,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've reached today's report limit. Try again tomorrow."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1957,6 +2687,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't report"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1975,6 +2711,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't send the report. Try again."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1993,6 +2735,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this as inappropriate content"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2011,6 +2759,12 @@
       "comment" : "タグの画面 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2783,12 @@
       "comment" : "票数の数字のすぐ後ろに付く単位 (i18n/catalog/tags.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "votes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

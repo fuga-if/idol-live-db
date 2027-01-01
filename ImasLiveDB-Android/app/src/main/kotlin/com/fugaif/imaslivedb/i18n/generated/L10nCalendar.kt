@@ -46,14 +46,14 @@ object L10nCalendar {
     val filterShow: DisplayText get() = DisplayText.Res(R.string.calendar_filter_show)
     /** 事務員 — 絞り込みの名前。事務員の誕生日 */
     val filterStaff: DisplayText get() = DisplayText.Res(R.string.calendar_filter_staff)
-    /** {year}年{month}月{day}日 — 記念日が始まった日 — 引数: year (string), month (int), day (int) */
-    fun fullDate(year: String, month: Int, day: Int): DisplayText = DisplayText.Res(R.string.calendar_full_date, listOf(year, month, day))
+    /** {year}年{month}月{day}日 — 記念日が始まった日。month は月の数か名前 (monthLabel) — 引数: year (string), month (string), day (int) */
+    fun fullDate(year: String, month: String, day: Int): DisplayText = DisplayText.Res(R.string.calendar_full_date, listOf(year, month, day))
     /** 月 — 月と週の切り替え */
     val modeMonth: DisplayText get() = DisplayText.Res(R.string.calendar_mode_month)
     /** 週 — 月と週の切り替え */
     val modeWeek: DisplayText get() = DisplayText.Res(R.string.calendar_mode_week)
-    /** {year}年 {month}月 — 月のカレンダーの見出し — 引数: year (string), month (int) */
-    fun monthTitle(year: String, month: Int): DisplayText = DisplayText.Res(R.string.calendar_month_title, listOf(year, month))
+    /** {year}年 {month}月 — 月のカレンダーの見出し。month は月の数か名前 (monthLabel) — 引数: year (string), month (string) */
+    fun monthTitle(year: String, month: String): DisplayText = DisplayText.Res(R.string.calendar_month_title, listOf(year, month))
     /** 次の日 — 読み上げ */
     val nextDay: DisplayText get() = DisplayText.Res(R.string.calendar_next_day)
     /** 次の月 — 読み上げ */

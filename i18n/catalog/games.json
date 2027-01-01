@@ -27,14 +27,14 @@
       "zh-Hans": "圆圈内是你选的颜色，名字下方是本人的颜色"
     },
     "color.blurb": {
-      "en": "Match names to image colors",
+      "en": "Match names to signature colors",
       "ja": "名前からイメージカラーを",
       "ko": "이름을 보고 이미지 컬러 맞히기",
       "note": "ゲーム一覧の説明",
       "zh-Hans": "看名字猜印象色"
     },
     "color.choice_note": {
-      "en": "See a name and pick that idol's image color from 4 colors",
+      "en": "See a name and pick that idol's signature color from 4 colors",
       "ja": "名前を見て、その子のイメージカラーを 4 色から選ぶ",
       "ko": "이름을 보고 그 아이돌의 이미지 컬러를 4색 중에서 고르기",
       "note": "クイズ・ゲーム",
@@ -129,7 +129,7 @@
       "zh-Hans": "轻点为几位成员的名字分配颜色"
     },
     "color.match_question": {
-      "en": "Whose image color?",
+      "en": "Whose color is this?",
       "ja": "だれのイメージカラー？",
       "ko": "누구의 이미지 컬러?",
       "note": "問題文",
@@ -159,7 +159,7 @@
       "zh-Hans": "还剩{count}人"
     },
     "color.question": {
-      "en": "Which is this idol's image color?",
+      "en": "Which is this idol's signature color?",
       "ja": "この子のイメージカラーはどれ？",
       "ko": "이 아이돌의 이미지 컬러는?",
       "note": "問題文",
@@ -601,7 +601,7 @@
       "zh-Hans": "分级后生成一张图片"
     },
     "hub.title": {
-      "en": "Quizzes and games",
+      "en": "Games",
       "ja": "クイズ・ゲーム",
       "ko": "퀴즈·게임",
       "note": "画面の題",
@@ -1514,7 +1514,7 @@
       "zh-Hans": "收录CD"
     },
     "solo.hint_color": {
-      "en": "Image color",
+      "en": "Signature color",
       "ja": "イメージカラー",
       "ko": "이미지 컬러",
       "note": "ヒントの名前",
@@ -1542,7 +1542,7 @@
       "zh-Hans": "四选一至少需要4名原唱歌手。请多选几个企划。"
     },
     "solo.pool_note": {
-      "en": "The 4 choices depend on the number of singers",
+      "en": "Counted by number of singers",
       "ja": "4択の選択肢は歌手数が基準です",
       "ko": "4지선다 보기는 가수 수를 기준으로 해요",
       "note": "クイズ・ゲーム",

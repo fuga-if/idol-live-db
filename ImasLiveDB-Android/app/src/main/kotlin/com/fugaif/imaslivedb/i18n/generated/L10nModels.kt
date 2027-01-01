@@ -18,8 +18,8 @@ object L10nModels {
     fun bannerDoneFailed(total: Int, failed: Int): DisplayText = DisplayText.Res(R.string.models_banner_done_failed, listOf(total, failed))
     /** 読み込み中… — ライブのバナーの取り込みの状態 */
     val bannerLoading: DisplayText get() = DisplayText.Res(R.string.models_banner_loading)
-    /** {month}月{day}日 — アイドルの誕生日 — 引数: month (int), day (int) */
-    fun birthday(month: Int, day: Int): DisplayText = DisplayText.Res(R.string.models_birthday, listOf(month, day))
+    /** {month}月{day}日 — アイドルの誕生日。month は月の数か名前 (monthLabel) — 引数: month (string), day (int) */
+    fun birthday(month: String, day: Int): DisplayText = DisplayText.Res(R.string.models_birthday, listOf(month, day))
     /** 通常 — コールの強さ */
     val callEmphasisNormal: DisplayText get() = DisplayText.Res(R.string.models_call_emphasis_normal)
     /** おこのみで — コールの強さ */
@@ -72,8 +72,8 @@ object L10nModels {
     fun filterTitleIdols(label: String): DisplayText = DisplayText.Res(R.string.models_filter_title_idols, listOf(label))
     /** {type}型のアイドル — 絞り込んだ一覧の題 (血液型) — 引数: type (string) */
     fun filterTitleIdolsBlood(type: String): DisplayText = DisplayText.Res(R.string.models_filter_title_idols_blood, listOf(type))
-    /** {month}月生まれのアイドル — 絞り込んだ一覧の題 — 引数: month (int) */
-    fun filterTitleIdolsMonth(month: Int): DisplayText = DisplayText.Res(R.string.models_filter_title_idols_month, listOf(month))
+    /** {month}月生まれのアイドル — 絞り込んだ一覧の題。month は月の数か名前 (monthLabel) — 引数: month (string) */
+    fun filterTitleIdolsMonth(month: String): DisplayText = DisplayText.Res(R.string.models_filter_title_idols_month, listOf(month))
     /** {place}出身のアイドル — 絞り込んだ一覧の題 — 引数: place (string) */
     fun filterTitleIdolsPlace(place: String): DisplayText = DisplayText.Res(R.string.models_filter_title_idols_place, listOf(place))
     /** {date}の公演 — 絞り込んだ一覧の題 — 引数: date (string) */

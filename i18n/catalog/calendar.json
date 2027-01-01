@@ -437,17 +437,17 @@
         },
         {
           "name": "month",
-          "type": "int"
+          "type": "string"
         },
         {
           "name": "day",
           "type": "int"
         }
       ],
-      "en": "{year}/{month}/{day}",
+      "en": "{month} {day}, {year}",
       "ja": "{year}年{month}月{day}日",
       "ko": "{year}년 {month}월 {day}일",
-      "note": "記念日が始まった日",
+      "note": "記念日が始まった日。month は月の数か名前 (monthLabel)",
       "zh-Hans": "{year}年{month}月{day}日"
     },
     "mode.month": {
@@ -472,13 +472,13 @@
         },
         {
           "name": "month",
-          "type": "int"
+          "type": "string"
         }
       ],
-      "en": "{year}/{month}",
+      "en": "{month} {year}",
       "ja": "{year}年 {month}月",
       "ko": "{year}년 {month}월",
-      "note": "月のカレンダーの見出し",
+      "note": "月のカレンダーの見出し。month は月の数か名前 (monthLabel)",
       "zh-Hans": "{year}年{month}月"
     },
     "next_day": {

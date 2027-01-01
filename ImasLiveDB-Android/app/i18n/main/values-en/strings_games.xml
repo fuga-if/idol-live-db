@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/games.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="games_color_all_correct">All correct!</string>
+    <string name="games_color_answers">Check answers</string>
+    <string name="games_color_answers_note">The circle shows the color you picked. Their own color is below the name</string>
+    <string name="games_color_blurb">Match names to signature colors</string>
+    <string name="games_color_choice_note">See a name and pick that idol\'s signature color from 4 colors</string>
+    <string name="games_color_hint_family">Color family</string>
+    <string name="games_color_hint_fifty_open">Narrowed to 2 colors</string>
+    <string name="games_color_judge">Check</string>
+    <string name="games_color_lead">Pick brands for the questions and tell apart members\' similar colors.</string>
+    <string name="games_color_light_all">Lights up when you get everyone right · %1$s</string>
+    <string name="games_color_match_hint_android">Pick a color, then tap a name to assign it</string>
+    <string name="games_color_match_name">Color match</string>
+    <string name="games_color_match_note_android">Tap to assign colors to several names</string>
+    <string name="games_color_match_question">Whose color is this?</string>
+    <string name="games_color_mode_match">Match up</string>
+    <plurals name="games_color_people_left">
+        <item quantity="one">%1$,d person left</item>
+        <item quantity="other">%1$,d people left</item>
+    </plurals>
+    <string name="games_color_question">Which is this idol\'s signature color?</string>
+    <string name="games_color_short_title">Member color</string>
+    <string name="games_color_title">Member color match</string>
+    <string name="games_daily_idol">Idols of the day</string>
+    <string name="games_daily_idol_lead">We picked today\'s idols from each brand. Personality, hairstyle, catchphrase: add any tag that comes to mind and vote (you can add more than one, and votes for the same tag add up).</string>
+    <string name="games_daily_song">Songs of the day</string>
+    <string name="games_daily_song_lead">We picked today\'s songs from each brand. Tap the cover art to preview, then tag the songs that catch your ear and vote (you can add more than one, and votes for the same tag add up).</string>
+    <string name="games_daily_tag">Tag</string>
+    <string name="games_daily_voted">Voted</string>
+    <string name="games_hint_closed_a11y">Not opened</string>
+    <string name="games_hint_fifty">Narrow to 2 choices</string>
+    <string name="games_hint_free">Free</string>
+    <string name="games_hint_heading">Hints — each one lowers your points</string>
+    <string name="games_hint_locked_a11y">%1$s hint (open the previous hint first)</string>
+    <string name="games_hint_meter">Points for a correct answer</string>
+    <plurals name="games_hint_meter_a11y">
+        <item quantity="one">Points for a correct answer: %1$,d point. %2$s</item>
+        <item quantity="other">Points for a correct answer: %1$,d points. %2$s</item>
+    </plurals>
+    <string name="games_hint_meter_note">Opening hints lowers this</string>
+    <plurals name="games_hint_meter_used">
+        <item quantity="one">%1$,d hint, −%2$d</item>
+        <item quantity="other">%1$,d hints, −%2$d</item>
+    </plurals>
+    <string name="games_hint_open">Open</string>
+    <plurals name="games_hint_open_cost_a11y">
+        <item quantity="one">Open the %1$s hint. Lowers your points by %2$,d</item>
+        <item quantity="other">Open the %1$s hint. Lowers your points by %2$,d</item>
+    </plurals>
+    <string name="games_hint_open_free_a11y">Open the %1$s hint. Doesn\'t lower your points</string>
+    <string name="games_hint_playing">Playing</string>
+    <string name="games_hint_shown">Showing</string>
+    <plurals name="games_hint_worth_a11y">
+        <item quantity="one">%1$,d point if correct</item>
+        <item quantity="other">%1$,d points if correct</item>
+    </plurals>
+    <string name="games_hub_best_grade">Best grade</string>
+    <string name="games_hub_best_percent">Best %1$d%%</string>
+    <string name="games_hub_best_points">Best %1$d pt</string>
+    <string name="games_hub_gacha">Title gacha</string>
+    <string name="games_hub_gacha_note">Use P points to draw titles for songs, idols, units, and shows</string>
+    <string name="games_hub_games">Games</string>
+    <string name="games_hub_last_top">Last #1: %1$s</string>
+    <string name="games_hub_not_played">Not played</string>
+    <string name="games_hub_playing">In progress</string>
+    <string name="games_hub_plays">Plays</string>
+    <string name="games_hub_resume">Resume</string>
+    <string name="games_hub_resume_a11y">Resume %1$s</string>
+    <string name="games_hub_resume_label">Continue</string>
+    <plurals name="games_hub_saved_boards_android">
+        <item quantity="one">%1$,d saved</item>
+        <item quantity="other">%1$,d saved</item>
+    </plurals>
+    <string name="games_hub_sort_idols_note">Pick between 2 idols at a time to rank your favorites</string>
+    <string name="games_hub_sort_songs_note">Pick between 2 songs at a time to rank your favorites</string>
+    <string name="games_hub_sort_tier">Sort maker and tier list</string>
+    <string name="games_hub_streak">Play streak</string>
+    <plurals name="games_hub_streak_days">
+        <item quantity="one">Played %1$,d day in a row</item>
+        <item quantity="other">Played %1$,d days in a row</item>
+    </plurals>
+    <string name="games_hub_streak_start">Play 1 game today to start a streak</string>
+    <string name="games_hub_tier_note">Sort into tiers and make one image</string>
+    <string name="games_hub_title">Games</string>
+    <string name="games_hub_total_points">Total points</string>
+    <plurals name="games_hub_total_points_a11y">
+        <item quantity="one">Total points: %1$,d</item>
+        <item quantity="other">Total points: %1$,d</item>
+    </plurals>
+    <string name="games_idol_blurb">Guess from the profile</string>
+    <string name="games_idol_choice_note">Pick from 4 idols</string>
+    <string name="games_idol_empty">Not enough idols for questions</string>
+    <string name="games_idol_hard_note">Pick from everyone in the question pool</string>
+    <string name="games_idol_lead">Use the profile hints to guess who it is</string>
+    <string name="games_idol_need_more">You need at least 4 idols for 4 choices. Select more brands.</string>
+    <string name="games_idol_pick">Pick an idol</string>
+    <string name="games_idol_question">Who is this idol?</string>
+    <string name="games_idol_search">Search by idol name</string>
+    <string name="games_idol_short_title">Guess the idol</string>
+    <string name="games_idol_title">Guess the idol quiz</string>
+    <string name="games_intro_blurb">Listen to the intro and guess the song</string>
+    <string name="games_intro_title">Intro Quiz</string>
+    <string name="games_level_easy">Easy</string>
+    <string name="games_level_hard">Hard</string>
+    <string name="games_level_normal">Normal</string>
+    <string name="games_lyrics_blurb">Guess the song title or the next line</string>
+    <string name="games_lyrics_counting">Checking for songs with lyrics…</string>
+    <string name="games_lyrics_empty">Not enough lyrics for questions</string>
+    <string name="games_lyrics_fetch_failed">Couldn\'t load the lyrics</string>
+    <string name="games_lyrics_fetch_failed_note">Check your connection and try again.</string>
+    <string name="games_lyrics_hint_fifty">Narrow to 2 choices</string>
+    <string name="games_lyrics_hint_fifty_open">Narrowed to 2 choices</string>
+    <string name="games_lyrics_hint_next">Next line</string>
+    <string name="games_lyrics_hint_previous">Previous line</string>
+    <string name="games_lyrics_hint_singer">Singers</string>
+    <string name="games_lyrics_lead">Guess the title or the next line from a phrase of the lyrics, with 4 choices</string>
+    <string name="games_lyrics_load_failed">Couldn\'t check for songs with lyrics. The lyrics quiz needs a connection.</string>
+    <string name="games_lyrics_loading_next">Loading the next lyrics…</string>
+    <string name="games_lyrics_mode_next">What comes next</string>
+    <string name="games_lyrics_mode_next_note">Guess the phrase that comes next in the lyrics</string>
+    <string name="games_lyrics_mode_title">Guess the song title</string>
+    <string name="games_lyrics_mode_title_note">Guess the song title from one line of the lyrics</string>
+    <plurals name="games_lyrics_need_more">
+        <item quantity="one">You need at least %1$,d song with lyrics for 4 choices. Select more brands.</item>
+        <item quantity="other">You need at least %1$,d songs with lyrics for 4 choices. Select more brands.</item>
+    </plurals>
+    <string name="games_lyrics_next_line">Next: %1$s</string>
+    <string name="games_lyrics_next_title">Lyrics · What comes next</string>
+    <string name="games_lyrics_open">See this part in the lyrics</string>
+    <string name="games_lyrics_open_note">Opens the song\'s lyrics and marks the line from the question</string>
+    <string name="games_lyrics_pool_note">Questions come from songs with lyrics in the app</string>
+    <string name="games_lyrics_question_next">What comes next in these lyrics?</string>
+    <string name="games_lyrics_question_title">Which song is this line from?</string>
+    <string name="games_lyrics_sign_in_note">Sign in to play the lyrics quiz.</string>
+    <string name="games_lyrics_title">Lyrics quiz</string>
+    <string name="games_mode_choice4">4 choices</string>
+    <string name="games_mode_hard">Hard</string>
+    <string name="games_result_again">Play again</string>
+    <string name="games_result_correct">%1$s / %2$s correct</string>
+    <plurals name="games_result_correct_streak">
+        <item quantity="one">%1$s / %2$s correct · best streak %3$,d</item>
+        <item quantity="other">%1$s / %2$s correct · best streak %3$,d</item>
+    </plurals>
+    <plurals name="games_result_lit">
+        <item quantity="one">%1$,d penlight lit</item>
+        <item quantity="other">%1$,d penlights lit</item>
+    </plurals>
+    <plurals name="games_result_lit_a11y">
+        <item quantity="one">%2$,d of %1$d correct</item>
+        <item quantity="other">%2$,d of %1$d correct</item>
+    </plurals>
+    <string name="games_result_new_best">New personal best</string>
+    <string name="games_result_picked">You: %1$s</string>
+    <string name="games_result_review">Review</string>
+    <string name="games_result_setlist">This setlist</string>
+    <plurals name="games_result_title">
+        <item quantity="one">%1$s · %2$,d question</item>
+        <item quantity="other">%1$s · %2$,d questions</item>
+    </plurals>
+    <string name="games_result_to_list">Back to list</string>
+    <plurals name="games_setlist_after">
+        <item quantity="one">%1$,d song after</item>
+        <item quantity="other">%1$,d songs after</item>
+    </plurals>
+    <plurals name="games_setlist_before">
+        <item quantity="one">%1$,d song before</item>
+        <item quantity="other">%1$,d songs before</item>
+    </plurals>
+    <string name="games_setlist_blank_a11y">Blank</string>
+    <string name="games_setlist_blurb">Guess the song that fills the blank in a setlist</string>
+    <string name="games_setlist_empty">No shows available for questions</string>
+    <string name="games_setlist_hint_fifty_open">Narrowed to 2 songs</string>
+    <plurals name="games_setlist_hint_performers_open">
+        <item quantity="one">%1$,d person</item>
+        <item quantity="other">%1$,d people</item>
+    </plurals>
+    <string name="games_setlist_hint_wider">See more before and after</string>
+    <plurals name="games_setlist_hint_wider_open">
+        <item quantity="one">All %1$,d song</item>
+        <item quantity="other">All %1$,d songs</item>
+    </plurals>
+    <string name="games_setlist_lead">Guess the song that fills the blank in a show\'s setlist, with 4 choices</string>
+    <string name="games_setlist_need_more">These brands have no shows available for questions. Select more brands.</string>
+    <string name="games_setlist_performers">Singers</string>
+    <string name="games_setlist_pool_note">Questions come from shows with 6 or more songs in the setlist</string>
+    <string name="games_setlist_question">Which song fills the blank?</string>
+    <string name="games_setlist_title">Guess the setlist</string>
+    <string name="games_setup_answer_style">How to answer</string>
+    <string name="games_setup_brands">Question brands</string>
+    <string name="games_setup_brands_footer">Select one or more · None = all brands</string>
+    <string name="games_setup_brands_note">If none are selected, questions come from all brands</string>
+    <string name="games_setup_brands_reset">Reset to all</string>
+    <string name="games_setup_counting">Counting question pool…</string>
+    <string name="games_setup_format">Question type</string>
+    <string name="games_setup_how_to_play">How to play</string>
+    <string name="games_setup_level">Difficulty</string>
+    <string name="games_setup_pool">Question pool</string>
+    <string name="games_setup_question_count">Number of questions</string>
+    <plurals name="games_setup_questions">
+        <item quantity="one">%1$,d question</item>
+        <item quantity="other">%1$,d questions</item>
+    </plurals>
+    <string name="games_setup_start">Start</string>
+    <plurals name="games_setup_start_count">
+        <item quantity="one">Start (%1$,d question)</item>
+        <item quantity="other">Start (%1$,d questions)</item>
+    </plurals>
+    <string name="games_share_app_name">Idol Live DB</string>
+    <string name="games_share_google_play">Available on Google Play</string>
+    <string name="games_share_image_a11y">Share results as an image</string>
+    <plurals name="games_share_lit">
+        <item quantity="one">This setlist: %1$,d penlight lit</item>
+        <item quantity="other">This setlist: %1$,d penlights lit</item>
+    </plurals>
+    <plurals name="games_share_more">
+        <item quantity="one">and %1$,d more question</item>
+        <item quantity="other">and %1$,d more questions</item>
+    </plurals>
+    <string name="games_solo_blurb">Guess the idol singing from the song title</string>
+    <string name="games_solo_empty">Not enough solo songs for questions</string>
+    <string name="games_solo_hint_artwork">Cover art</string>
+    <string name="games_solo_hint_brand">Brand</string>
+    <string name="games_solo_hint_cd">CD</string>
+    <string name="games_solo_hint_color">Signature color</string>
+    <string name="games_solo_hint_preview">Preview</string>
+    <string name="games_solo_lead">Listen to a solo song and guess the singer from 4 choices</string>
+    <string name="games_solo_need_more">You need at least 4 original singers for 4 choices. Select more brands.</string>
+    <string name="games_solo_pool_note">Counted by number of singers</string>
+    <string name="games_solo_question">Who sings this song?</string>
+    <string name="games_solo_title">Solo song quiz</string>
+    <string name="games_song_best">Personal best</string>
+    <string name="games_song_blurb">Answer with song titles and use the matches to find the song</string>
+    <string name="games_song_board">Guess board</string>
+    <string name="games_song_brands_footer">Brands the answer is picked from · You can guess any song</string>
+    <string name="games_song_credit">Inspired by</string>
+    <string name="games_song_credit_note">Based on a quiz by %1$s</string>
+    <string name="games_song_credit_title">Inspired by: %1$s</string>
+    <string name="games_song_earned">Earned</string>
+    <string name="games_song_empty">No songs available for questions</string>
+    <string name="games_song_field">Enter a song title</string>
+    <string name="games_song_give_up_a11y">Give up</string>
+    <string name="games_song_give_up_hold">Touch and hold to give up</string>
+    <string name="games_song_guesses">Guesses</string>
+    <string name="games_song_lead">Guess a song title, and whatever matches the answer lights up. Use the brand, singers, release year, composer, and lyricist to find it</string>
+    <string name="games_song_mode_standard">Up to 10</string>
+    <string name="games_song_mode_standard_note">Get it within 10 guesses</string>
+    <string name="games_song_mode_timed">30 seconds</string>
+    <string name="games_song_mode_timed_note">30 seconds per guess. If time runs out, a random song is used</string>
+    <string name="games_song_mode_unlimited">Unlimited</string>
+    <string name="games_song_mode_unlimited_note">Guess until you get it</string>
+    <string name="games_song_need_more">These brands have no songs available for questions. Select more brands.</string>
+    <string name="games_song_new_game">New question</string>
+    <string name="games_song_open_detail">See song details</string>
+    <string name="games_song_pool_note">Covers and remixes aren\'t included</string>
+    <string name="games_song_reveal">The answer is…</string>
+    <plurals name="games_song_solved_at">
+        <item quantity="one">Correct on guess %1$,d</item>
+        <item quantity="other">Correct on guess %1$,d</item>
+    </plurals>
+    <string name="games_song_title">Guess the song</string>
+    <plurals name="games_stage_answered">
+        <item quantity="one">%2$,d of %1$d answered</item>
+        <item quantity="other">%2$,d of %1$d answered</item>
+    </plurals>
+    <string name="games_stage_next">Next question</string>
+    <plurals name="games_stage_position_a11y">
+        <item quantity="one">%1$s, question %2$d of %3$,d</item>
+        <item quantity="other">%1$s, question %2$d of %3$,d</item>
+    </plurals>
+    <string name="games_stage_quit_a11y">Quit quiz</string>
+    <string name="games_stage_score">Score</string>
+    <plurals name="games_stage_score_a11y">
+        <item quantity="one">Score: %1$,d</item>
+        <item quantity="other">Score: %1$,d</item>
+    </plurals>
+    <string name="games_stage_see_result">See results</string>
+    <plurals name="games_stage_streak">
+        <item quantity="one">%1$,d correct in a row</item>
+        <item quantity="other">%1$,d correct in a row</item>
+    </plurals>
+    <plurals name="games_stage_streak_broken">
+        <item quantity="one">Streak ended at %1$,d correct</item>
+        <item quantity="other">Streak ended at %1$,d correct</item>
+    </plurals>
+    <string name="games_stage_streak_label">Correct streak</string>
+    <string name="games_unit_names">people</string>
+    <string name="games_unit_shows">shows</string>
+    <string name="games_unit_singers">singers</string>
+    <string name="games_unit_songs">songs</string>
+    <string name="games_unit_times">times</string>
+    <string name="games_verdict_answer">Correct answer</string>
+    <string name="games_verdict_correct">Correct!</string>
+    <string name="games_verdict_correct_a11y">Correct. %1$s</string>
+    <plurals name="games_verdict_correct_points_a11y">
+        <item quantity="one">Correct. %1$s. %2$,d point</item>
+        <item quantity="other">Correct. %1$s. %2$,d points</item>
+    </plurals>
+    <string name="games_verdict_review_later">You can review this question on the results screen</string>
+    <string name="games_verdict_streak_restart">Your next correct answer starts a new streak</string>
+    <string name="games_verdict_wrong">Incorrect</string>
+    <string name="games_verdict_wrong_a11y">Incorrect. The correct answer is %1$s</string>
+    <string name="games_verdict_your_answer">Your answer</string>
+</resources>

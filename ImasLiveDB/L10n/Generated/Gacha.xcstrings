@@ -5,6 +5,12 @@
       "comment" : "「まだ」に切り替えて 1 つも無いとき (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have them all"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "「ある」に切り替えて 1 つも無いとき (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "中身の一覧の切り替え (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "中身の一覧の切り替え。持っていないものだけ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "中身の一覧の切り替え。持っているものだけ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owned"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "持っていない称号の読み上げ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, not yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "持っている称号の読み上げ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "中身の一覧から、値段と出る割合を開く (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odds"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "中身の一覧の題。name は ALL やブランドの名前 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titles in %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "開いたときの帯のボタン (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "ガチャの入口 (Pデスク・横メニュー・開いたときの帯) (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 free draws daily"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "中身が全部 UR になったガチャを引こうとしたとき (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything in this gacha is UR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't draw. Check your connection and try again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +317,12 @@
       "comment" : "好きなSSRを選んで、通信に失敗したとき (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get it. Check your connection and try again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +341,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +365,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't put it on your card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,12 @@
       "comment" : "もう一度出た UR の名前 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You got %1$@ again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +413,12 @@
       "comment" : "選んだものをもらうボタン (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get %1$@ as SSR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +437,12 @@
       "comment" : "選んだものを UR にするボタン (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upgrade %1$@ to UR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +461,12 @@
       "comment" : "URがもう一度出たときに、好きなものを SSR でもらう画面の題 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an SSR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +485,12 @@
       "comment" : "SSR より下が残っていないときの題 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an SSR to upgrade to UR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +509,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ways to earn points"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +533,12 @@
       "comment" : "見出し (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +557,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +581,12 @@
       "comment" : "1 回と 10 回の値段 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 draw %1$@ pt · 10 draws %2$@ pt"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +605,12 @@
       "comment" : "値段と出る割合の見出し。name は ALL やブランドの名前 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can get in %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +629,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rarity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +653,12 @@
       "comment" : "同じ称号がもう一度出たときの決まりの見出し (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you get one again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +677,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices and odds"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +701,34 @@
       "comment" : "残りの P ポイント (10 回引いたとき) (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pt left"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pt left"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -577,6 +779,34 @@
       "comment" : "残りの P ポイント (1 回引いたとき) (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pt left"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg pt left"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -627,6 +857,12 @@
       "comment" : "同じ称号がもう一度出て、レア度が上がったとき (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rank up"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +881,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View titles"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +905,12 @@
       "comment" : "演出を飛ばすボタン (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +929,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to start the show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +953,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to your card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -717,6 +977,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to draw"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +1001,12 @@
       "comment" : "券の読み上げ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gacha"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -753,6 +1025,12 @@
       "comment" : "中身が全部 UR になったガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All UR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -771,6 +1049,12 @@
       "comment" : "そのガチャの称号を全部集めたときの判子の文字 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -789,6 +1073,12 @@
       "comment" : "券の下の行。押すと中身の一覧 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the titles"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +1097,12 @@
       "comment" : "残りの数の前に付く (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +1121,12 @@
       "comment" : "全部集めたあと、全部を UR にするまでの残り。後ろに数が付く (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left to all UR"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -843,6 +1145,12 @@
       "comment" : "券の見出し。下に残りの数が大きく出る (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -861,6 +1169,12 @@
       "comment" : "機能名。ポイントで引いて称号を集める (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title gacha"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -879,6 +1193,12 @@
       "comment" : "何もせず閉じる (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +1217,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titles collected"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1241,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No titles yet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -933,6 +1265,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw to win titles for songs, idols, units, and shows"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1289,12 @@
       "comment" : "名刺に称号を付けない (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1313,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -987,6 +1337,12 @@
       "comment" : "画面の題 (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titles"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1361,12 @@
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put on card"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

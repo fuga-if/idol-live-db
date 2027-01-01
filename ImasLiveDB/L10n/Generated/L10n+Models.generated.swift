@@ -44,9 +44,9 @@ extension L10n {
         static var bannerLoading: LocalizedStringResource {
             LocalizedStringResource("models.banner.loading", defaultValue: "読み込み中…", table: "Models", bundle: L10n.bundle)
         }
-        /// {month}月{day}日 — アイドルの誕生日 — 引数: month (int), day (int)
-        static func birthday(month: Int, day: Int) -> LocalizedStringResource {
-            LocalizedStringResource("models.birthday", defaultValue: "\(String(month))月\(String(day))日", table: "Models", bundle: L10n.bundle)
+        /// {month}月{day}日 — アイドルの誕生日。month は月の数か名前 (monthLabel) — 引数: month (string), day (int)
+        static func birthday(month: String, day: Int) -> LocalizedStringResource {
+            LocalizedStringResource("models.birthday", defaultValue: "\(month)月\(String(day))日", table: "Models", bundle: L10n.bundle)
         }
         /// (タイトルなし) — 端末のカレンダーの、題の無い予定
         static var calendarEventUntitled: LocalizedStringResource {
@@ -192,9 +192,9 @@ extension L10n {
         static func filterTitleIdolsBlood(type: String) -> LocalizedStringResource {
             LocalizedStringResource("models.filter_title.idols_blood", defaultValue: "\(type)型のアイドル", table: "Models", bundle: L10n.bundle)
         }
-        /// {month}月生まれのアイドル — 絞り込んだ一覧の題 — 引数: month (int)
-        static func filterTitleIdolsMonth(month: Int) -> LocalizedStringResource {
-            LocalizedStringResource("models.filter_title.idols_month", defaultValue: "\(String(month))月生まれのアイドル", table: "Models", bundle: L10n.bundle)
+        /// {month}月生まれのアイドル — 絞り込んだ一覧の題。month は月の数か名前 (monthLabel) — 引数: month (string)
+        static func filterTitleIdolsMonth(month: String) -> LocalizedStringResource {
+            LocalizedStringResource("models.filter_title.idols_month", defaultValue: "\(month)月生まれのアイドル", table: "Models", bundle: L10n.bundle)
         }
         /// {place}出身のアイドル — 絞り込んだ一覧の題 — 引数: place (string)
         static func filterTitleIdolsPlace(place: String) -> LocalizedStringResource {
