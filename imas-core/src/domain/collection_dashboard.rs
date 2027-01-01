@@ -619,10 +619,13 @@ mod tests {
         let plays = family_play_counts_by_sql();
         let collected_roots: HashSet<&str> = collected.iter().map(|id| roots[id].as_str()).collect();
 
-        // ブランドごとの原曲 (根の brand_id)。
+        // ブランドごとの原曲 (根の brand_id)。最後に合同曲の「合同」が付く。
         let mut stmt = conn
             .prepare(&format!(
-                "SELECT b.id, b.short_name, b.color, s.id FROM brands b
+                "SELECT b.id, b.short_name, b.color, s.id
+                 FROM (SELECT id, short_name, color, sort_order FROM brands
+                       UNION ALL SELECT 'joint', '合同', NULL, 1 << 30
+                       WHERE EXISTS (SELECT 1 FROM songs WHERE brand_id = 'joint')) b
                  LEFT JOIN songs s ON b.id = s.brand_id AND {ROOT_SQL} = s.id ORDER BY b.sort_order, s.id"
             ))
             .unwrap();

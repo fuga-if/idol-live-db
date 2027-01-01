@@ -1,7 +1,6 @@
 {
  "title": "シリーズ全体の合同曲を 765AS の曲から外す",
  "source": "derived:songs.singer_label と song_artists (参加アイドルのブランド)",
- "unconfirmed": "合同曲に対応した版 (iOS / Android) の公開後に入れる。前の版の Android は、お題の曲選びで brands 表に無いブランドの曲を落とす",
  "fixes": [
   {
    "table": "songs",
