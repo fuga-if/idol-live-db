@@ -57,6 +57,9 @@ final class SongListViewModel {
     /// 失敗時は「タグに合致する曲が0件」と誤読させないよう、絞り込み自体は適用せず本フラグで通知する。
     private(set) var tagFilterError = false
 
+    /// 文の「爽やかな曲」「ロックな曲」に要るタグを引けなかったか。引けた分だけで当て、本フラグで知らせる。
+    private(set) var topicTagError = false
+
     // コールガイド絞り込みの解決済み集合 (サーバの整備状況から導出)。
     /// コールガイドがある曲の song_id 集合 (nil = この絞り込みなし)。
     private(set) var callGuideSongIds: Set<String>?
@@ -202,12 +205,33 @@ final class SongListViewModel {
             ctx.tagSongIds = Array(tagSongIds)
             ctx.tagVoteCounts = tagVoteCounts.mapValues { Int64($0) }
         }
+        ctx.tagVotes = await topicTagVotes(search.neededTags(query: q))
         if q.has.callGuide { ctx.callGuideSongIds = callGuideSongIds.map(Array.init) }
         if q.has.lyricTiming { ctx.lyricTimingSongIds = lyricTimingSongIds.map(Array.init) }
         if q.has.parts { ctx.partSongIds = partSongIds.map(Array.init) }
         if q.has.lyrics { ctx.lyricsSongIds = lyricsSongIds.map(Array.init) }
         if q.lyrics != nil, let lyricsHits { ctx.lyricsHitIds = Array(lyricsHits.keys) }
         return ctx
+    }
+
+    /// 雰囲気・ジャンル・季節や題材の条件に要るタグの、付いた曲と人数。1 つでも引けなければ nil
+    /// (空で返すと、オフラインで一覧が空になる)。何人からを当たりにするかはコアが決める。
+    private func topicTagVotes(_ tagIds: [String]) async -> [SongTagVotes]? {
+        guard !tagIds.isEmpty else {
+            topicTagError = false
+            return nil
+        }
+        var votes: [SongTagVotes] = []
+        for id in tagIds {
+            guard let songs = try? await CommunityAPI.shared.tag(id: id).songs else {
+                // 打ち直しで取りやめた引き直しは、失敗として見せない。
+                if !Task.isCancelled { topicTagError = true }
+                return nil
+            }
+            votes += songs.map { SongTagVotes(tagId: id, songId: $0.songId, votes: Int64($0.voteCount)) }
+        }
+        topicTagError = false
+        return votes
     }
 
     // MARK: - 検索欄の文

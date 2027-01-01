@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/nav.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="nav_destination_call_guide">Call guide</string>
+    <string name="nav_destination_chat">Chat</string>
+    <string name="nav_destination_community_activity">Community activity</string>
+    <string name="nav_destination_events">Concerts</string>
+    <string name="nav_destination_games">Games</string>
+    <string name="nav_destination_idols">Idols</string>
+    <string name="nav_destination_polls">Community polls</string>
+    <string name="nav_destination_produce">P Desk</string>
+    <string name="nav_destination_schedule">Schedule</string>
+    <string name="nav_destination_songs">Songs</string>
+    <string name="nav_destination_stats">Explore</string>
+    <string name="nav_destination_tag_activity">Tag activity</string>
+    <string name="nav_destination_timeline">Timeline</string>
+    <string name="nav_unread_a11y">%1$s (%2$d unread)</string>
+</resources>

@@ -448,7 +448,7 @@ struct ImasYearVenueRow: View {
     let prefecture: String?
     let name: String
     let showsLabel: String
-    /// 「6 公演」。
+    /// 「6公演」。
     let countLabel: String
 
     var body: some View {

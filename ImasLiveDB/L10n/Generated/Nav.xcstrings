@@ -5,6 +5,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call guide"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community activity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community polls"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)。P = プロデューサー (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P Desk"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag activity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) (i18n/catalog/nav.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeline"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

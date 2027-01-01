@@ -21,7 +21,10 @@ use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::show_indexes_at_venue;
 use crate::domain::event_naming::event_short_name;
 use crate::domain::snapshot::{split_csv, Snapshot};
-use crate::domain::song_facet_search::{facet_chip, range_label, singer_count, FacetProbe, RangeUnit, SongFacetCondition};
+use crate::domain::song_facet_search::{
+    facet_chip, range_label, role_names, singer_count, FacetProbe, RangeUnit, SongFacetCondition, TopicProbe,
+};
+use crate::domain::song_topics::{self, SongTagVotes, TaggedSongs};
 use crate::domain::song_profile;
 use crate::domain::song_tempo::tempo_overlaps;
 use crate::domain::song_list_queries::{
@@ -596,6 +599,10 @@ pub struct SongSearchContext {
     /// 回収数・回収率の並びに使う、参加した公演・ライブ。
     pub attended_show_ids: Vec<String>,
     pub attended_event_ids: Vec<String>,
+    /// 雰囲気・ジャンル・季節や題材の条件に要るタグ (`song_topics::needed_tag_ids`) が付いた曲と人数。
+    /// 何人からを当たりにするかはコアが決めるので、付いた曲は全部渡す。
+    #[uniffi(default = None)]
+    pub tag_votes: Option<Vec<SongTagVotes>>,
 }
 
 // ---------------------------------------------------------------------------
@@ -820,6 +827,18 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
     let mut word_hits: HashMap<u32, (bool, usize)> = HashMap::new();
 
     let facets = FacetProbe::new(&q.facets);
+    let tagged = TaggedSongs::new(ctx.tag_votes.as_deref());
+    let topics = facets.topics(snap, tagged.as_ref());
+    // 「夏」「青春」だけを打ったときの、曲名の語が値の言い方でもあるもの。
+    let topic_words: Vec<Option<TopicProbe>> = q
+        .words
+        .iter()
+        .filter(|w| !w.trim().is_empty())
+        .map(|w| {
+            let (facet, value) = song_topics::topic_of_word(w)?;
+            Some(TopicProbe::new(snap, &SongFacetCondition::new(facet, value), tagged.as_ref()))
+        })
+        .collect();
 
     let picked: Option<HashMap<&str, usize>> =
         q.picked.as_ref().map(|p| p.song_ids.iter().enumerate().map(|(n, id)| (id.as_str(), n)).collect());
@@ -839,7 +858,9 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         if !q.hidden.include_remixes && words.is_empty() && facets.is_empty() && is_hidden_variant(s) {
             continue;
         }
-        if !facets.accepts(snap, i as u32) {
+        if !facets.accepts(snap, i as u32)
+            || topics.iter().any(|t| t.is_known() && !t.matches(snap, i as u32, tagged.as_ref()))
+        {
             continue;
         }
         if q.bpm.as_ref().is_some_and(|r| !tempo_overlaps(s.bpm.as_deref(), r.min, r.max)) {
@@ -872,12 +893,19 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
             continue;
         }
         if !words.is_empty() {
-            let in_title = |w: &FoldedNeedle| snap.song_search[i].matches(w.as_bytes());
-            let n = words.iter().filter(|w| in_title(w) || profile[i].matches(w.as_bytes())).count();
+            // 役目の名前 (「校歌」) は曲名と同じに扱う。曲名に「校歌」と付く別の曲があっても隠れない。
+            let roles: Vec<FoldedNeedle> = role_names(snap, i as u32).map(FoldedNeedle::new).collect();
+            let in_title = |(w, topic): (&FoldedNeedle, &Option<TopicProbe>)| {
+                snap.song_search[i].matches(w.as_bytes())
+                    || roles.iter().any(|r| r.as_bytes() == w.as_bytes())
+                    || topic.as_ref().is_some_and(|t| t.matches(snap, i as u32, tagged.as_ref()))
+            };
+            let pairs = || words.iter().zip(&topic_words);
+            let n = pairs().filter(|p| in_title(*p) || profile[i].matches(p.0.as_bytes())).count();
             if n == 0 {
                 continue;
             }
-            word_hits.insert(i as u32, (words.iter().all(in_title), n));
+            word_hits.insert(i as u32, (pairs().all(in_title), n));
         }
         if !singer_idols.is_empty() {
             let ok = singer_idols.iter().any(|(idol, unit, role)| {

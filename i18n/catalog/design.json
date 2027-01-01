@@ -2802,7 +2802,7 @@
       "zh-Hans": "撤销"
     },
     "unit.items": {
-      "en": "items",
+      "en": "total",
       "ja": "件",
       "ko": "건",
       "note": "一覧の件数の単位。前に数が付く",

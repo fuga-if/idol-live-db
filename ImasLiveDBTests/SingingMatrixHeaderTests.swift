@@ -24,4 +24,16 @@ final class SingingMatrixHeaderTests: XCTestCase {
         let height = ImasQuietSingingMatrix.headerHeight(names: names)
         for name in names { XCTAssertGreaterThanOrEqual(height, needed(name), name) }
     }
+
+    /// 英字の名前は 1 行のまま倒すので、字を積むより低く収まる。
+    func testLatinNamesLieOnTheirSide() {
+        let name = "Frederica Miyamoto"
+        XCTAssertTrue(VerticalName.isSideways(name))
+        let height = ImasQuietSingingMatrix.headerHeight(names: ["Roco", name])
+        XCTAssertGreaterThanOrEqual(height, VerticalName.height(of: name) + 9)
+        XCTAssertLessThan(height, needed(name))
+        for stacked in ["天海春香", "ロコ", "아마미 하루카", "Cちゃん", ""] {
+            XCTAssertFalse(VerticalName.isSideways(stacked), stacked)
+        }
+    }
 }

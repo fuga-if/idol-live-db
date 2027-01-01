@@ -29,7 +29,7 @@
     <string name="stats_ranking_popular">인기</string>
     <string name="stats_ranking_preview">미리 듣기</string>
     <string name="stats_ranking_section">곡 랭킹</string>
-    <string name="stats_ranking_since">%1$s년 %2$d월 %3$d일부터 집계</string>
+    <string name="stats_ranking_since">%1$s년 %2$s월 %3$d일부터 집계</string>
     <string name="stats_ranking_this_week">이번 주</string>
     <string name="stats_ranking_title">모두의 곡 랭킹</string>
     <string name="stats_ranking_trending">급상승</string>

@@ -5,6 +5,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 choices"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to answer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "声で答える方式 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say the song title to answer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "許可を求めるボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Apple Music"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music isn't authorized"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "何曲目か / 全曲数 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-song challenge · %1$@ / %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,34 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg of %1$@ answered"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg of %1$@ answered"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +251,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap when you know it"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +275,34 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg correct in a row"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg correct in a row"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +353,12 @@
       "comment" : "label は「再生」 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +377,12 @@
       "comment" : "この曲を飛ばすボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next song"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,6 +401,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the song title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +425,12 @@
       "comment" : "流した秒数の前に付く言葉 (「再生 3.2秒」) (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +449,34 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Up to song %arg · %2$@ correct"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Up to song %arg · %2$@ correct"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -371,6 +527,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's the song title?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +551,12 @@
       "comment" : "確かめのボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -407,6 +575,12 @@
       "comment" : "× ボタンの読み上げ (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit game"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +599,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit the game?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +623,12 @@
       "comment" : "イントロを頭から流し直すボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +647,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rush, %1$@ sec left"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,6 +671,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say the song title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -497,6 +695,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battle mode"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +719,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play local and online battles in our sister app “イントロドン” (Intro Quiz)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +743,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to play against friends?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +767,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen to Apple Music intros and name the song as fast as you can"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +791,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in the App Store"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -587,6 +815,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start game"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +839,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating questions..."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -623,6 +863,12 @@
       "comment" : "モード名 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-song challenge"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +887,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play through every song for time and accuracy"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -659,6 +911,12 @@
       "comment" : "モード名 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +935,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play a set number of questions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -695,6 +959,12 @@
       "comment" : "モード名 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Party battle"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +983,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 players on 1 device, split screen, first to buzz in"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -731,6 +1007,12 @@
       "comment" : "モード名 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rush"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +1031,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many can you get right before time runs out?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -767,6 +1055,12 @@
       "comment" : "同じ設定でもう 1 回対戦するボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play again"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +1079,12 @@
       "comment" : "下に正しい曲名が出る見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct answer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +1103,12 @@
       "comment" : "name は 1P / 2P (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is answering"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +1127,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to buzz in!"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -839,6 +1151,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You buzzed in! Answer now"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -857,6 +1175,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct! +1"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +1199,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -893,6 +1223,12 @@
       "comment" : "降参するボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don't know"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -911,6 +1247,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -929,6 +1271,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next round"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -947,6 +1295,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other player is answering…"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1319,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to play from the start. Touch and hold to keep playing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -983,6 +1343,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play from start"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1001,6 +1367,12 @@
       "comment" : "× ボタンの読み上げ (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit battle"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1019,6 +1391,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit the battle?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1037,6 +1415,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See results"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1439,12 @@
       "comment" : "name は 1P / 2P (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wins!"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1073,6 +1463,12 @@
       "comment" : "曲そのものを Apple Music で流す方式 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full playback"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1091,6 +1487,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real intro (subscription required)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1109,6 +1511,12 @@
       "comment" : "30 秒の試聴音源を流す方式 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1127,6 +1535,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 sec, quick to play"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1145,6 +1559,12 @@
       "comment" : "判子 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New best time"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1163,6 +1583,12 @@
       "comment" : "モード名と制限時間 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rush, %1$@ sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1181,6 +1607,12 @@
       "comment" : "シェアのボタンの読み上げ (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share results as an image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1199,6 +1631,12 @@
       "comment" : "答えずに飛ばした問題の「あなたの回答」に出る (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1217,6 +1655,12 @@
       "comment" : "かかった時間の見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1235,6 +1679,12 @@
       "comment" : "mode はモード名 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intro Quiz · %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1253,6 +1703,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1271,6 +1727,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep going until you've played every song in the selected range. Aim for the best time and accuracy."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1289,6 +1751,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer method"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1307,6 +1775,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of questions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1325,6 +1799,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback length"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1343,6 +1823,12 @@
       "comment" : "reason は OS のエラー文 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error: %1$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1361,6 +1847,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difficulty (intro playback length)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1379,6 +1871,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1397,6 +1895,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No songs found. Try adding more brands."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1415,6 +1919,12 @@
       "comment" : "流す秒数の下の一言 (「2秒 / 再生」) (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1433,6 +1943,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback method"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1451,6 +1967,12 @@
       "comment" : "曲一覧の絞り込みから来たときの出題範囲の名前 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song list filter"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1469,6 +1991,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions from %1$@ songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1487,6 +2015,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question range"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +2039,12 @@
       "comment" : "見出しの横の一言 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1523,6 +2063,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change question range"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1541,6 +2087,12 @@
       "comment" : "曲一覧を開いて絞り込むボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter questions by tag, my idol, or search"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1559,6 +2111,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of rounds"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1577,6 +2135,12 @@
       "comment" : "イントロを流す秒数 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1595,6 +2159,12 @@
       "comment" : "ゲームを始めるボタン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1613,6 +2183,12 @@
       "comment" : "1 秒未満だけ流す難しい設定 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Super Intro"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1631,6 +2207,12 @@
       "comment" : "見出し (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time limit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2231,12 @@
       "comment" : "画面の題 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1667,6 +2255,12 @@
       "comment" : "ゲーム名 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intro Quiz"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2279,12 @@
       "comment" : "数の下に付く単位 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "questions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1703,6 +2303,12 @@
       "comment" : "数の下に付く単位 (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sec"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2327,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Microphone and Speech Recognition in the Settings app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1739,6 +2351,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to “Microphone” and “Speech Recognition” in the Settings app."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1757,6 +2375,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Speech Recognition"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1775,6 +2399,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening… Say the song title"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,6 +2423,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer by mic"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1811,6 +2447,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop listening"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2471,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the mic to answer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +2495,12 @@
       "comment" : "イントロドン (i18n/catalog/introdon.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the mic to answer by voice"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

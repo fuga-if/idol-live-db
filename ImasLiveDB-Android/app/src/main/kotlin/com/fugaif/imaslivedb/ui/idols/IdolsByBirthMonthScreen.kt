@@ -35,6 +35,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDensity
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
+import uniffi.imas_core.monthLabel
 
 /**
  * 誕生月で絞ったアイドル一覧。アイドル詳細のプロフィール「誕生日」行から開く。
@@ -62,7 +63,7 @@ fun IdolsByBirthMonthScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(L10n.Models.filterTitleIdolsMonth(month = month).resolve(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(L10n.Models.filterTitleIdolsMonth(month = monthLabel(month)).resolve(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())

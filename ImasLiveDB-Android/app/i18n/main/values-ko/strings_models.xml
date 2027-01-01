@@ -7,7 +7,7 @@
     <string name="models_banner_done_added_failed">%1$d건 (새로 %2$d건) · 가져오지 못한 것 %3$d건</string>
     <string name="models_banner_done_failed">%1$d건 · 가져오지 못한 것 %2$d건</string>
     <string name="models_banner_loading">불러오는 중…</string>
-    <string name="models_birthday">%1$d월 %2$d일</string>
+    <string name="models_birthday">%1$s월 %2$d일</string>
     <string name="models_call_emphasis_normal">보통</string>
     <string name="models_call_emphasis_optional">자유롭게</string>
     <string name="models_call_emphasis_performer_request">출연자 요청</string>
@@ -34,7 +34,7 @@
     <string name="models_filter_title_events_year">%1$d년 라이브</string>
     <string name="models_filter_title_idols">%1$s 아이돌</string>
     <string name="models_filter_title_idols_blood">%1$s형 아이돌</string>
-    <string name="models_filter_title_idols_month">%1$d월생 아이돌</string>
+    <string name="models_filter_title_idols_month">%1$s월생 아이돌</string>
     <string name="models_filter_title_idols_place">%1$s 출신 아이돌</string>
     <string name="models_filter_title_shows_date">%1$s 공연</string>
     <string name="models_filter_title_shows_venue">%1$s 공연</string>

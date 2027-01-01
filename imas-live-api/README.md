@@ -68,6 +68,22 @@ npx wrangler deploy --dry-run
 npx wrangler dev
 ```
 
+## API の説明 (Swagger UI)
+
+`GET /docs` で Swagger UI を、`GET /openapi.json` でその元の spec を返す (手元なら <http://localhost:8787/docs>)。
+出るのは、ルート表に説明 (`Route.doc`) を書いたルートだけ。「Try it out」は GET だけ使える。
+運営だけの操作は出さない (`/admin/` のルートと、説明に `adminOnly: true` を書いたルート)。
+
+spec はリポジトリの `openapi.json` を同梱している。手で書き換えず、ルートの説明を変えたら作り直す
+(ずれていると `npm test` が落ちる)。
+
+```bash
+npm run openapi
+```
+
+Swagger UI 本体は CDN (jsDelivr) から読む。版は `src/docs.ts` の `SWAGGER_UI_VERSION` で固定してあり、
+上げるときはブラウザで `/docs` を開いて、CSP の違反が出ないことを確かめる。
+
 ## テスト
 
 ```bash

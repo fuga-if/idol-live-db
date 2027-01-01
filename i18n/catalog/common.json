@@ -108,7 +108,7 @@
           "type": "string"
         }
       ],
-      "en": "{from}'s first person: {value}",
+      "en": "{from} says “{value}” for “I”",
       "ja": "{from}の一人称 {value}",
       "ko": "{from}의 1인칭 {value}",
       "note": "呼称表のマスの読み上げ",

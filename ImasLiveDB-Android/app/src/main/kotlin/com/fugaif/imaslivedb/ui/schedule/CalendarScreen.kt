@@ -65,6 +65,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import java.time.LocalDate
+import uniffi.imas_core.monthLabel
 
 /**
  * 月表示の縦空間配分。グリッドはフィット型なので、ここで決めた高さに必ず 6 行が収まる
@@ -147,7 +148,7 @@ fun CalendarScreen(
                 )
             } else {
                 MonthNavRow(
-                    title = L10n.Calendar.monthTitle(year = ym.year.toString(), month = ym.monthValue).resolve(),
+                    title = L10n.Calendar.monthTitle(year = ym.year.toString(), month = monthLabel(ym.monthValue)).resolve(),
                     onPrev = { viewModel.goToMonth(-1) },
                     onNext = { viewModel.goToMonth(1) }
                 )
@@ -369,7 +370,7 @@ private fun DaySectionHeader(date: LocalDate, count: Int, onOpenSheet: () -> Uni
 @Composable
 private fun DayNavRow(date: LocalDate, count: Int, onOpenSheet: () -> Unit) {
     ImasNavRow(
-        title = L10n.Models.birthday(month = date.monthValue, day = date.dayOfMonth).resolve(),
+        title = L10n.Models.birthday(month = monthLabel(date.monthValue), day = date.dayOfMonth).resolve(),
         value = if (count > 0) L10n.Design.badgeCountA11y(count = count).resolve() else null,
         showsChevron = count > 0,
         onClick = onOpenSheet,

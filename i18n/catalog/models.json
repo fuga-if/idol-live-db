@@ -144,17 +144,17 @@
       "args": [
         {
           "name": "month",
-          "type": "int"
+          "type": "string"
         },
         {
           "name": "day",
           "type": "int"
         }
       ],
-      "en": "{month}/{day}",
+      "en": "{month} {day}",
       "ja": "{month}月{day}日",
       "ko": "{month}월 {day}일",
-      "note": "アイドルの誕生日",
+      "note": "アイドルの誕生日。month は月の数か名前 (monthLabel)",
       "zh-Hans": "{month}月{day}日"
     },
     "calendar_event.untitled": {
@@ -502,13 +502,13 @@
       "args": [
         {
           "name": "month",
-          "type": "int"
+          "type": "string"
         }
       ],
-      "en": "Idols born in month {month}",
+      "en": "Birthdays in {month}",
       "ja": "{month}月生まれのアイドル",
       "ko": "{month}월생 아이돌",
-      "note": "絞り込んだ一覧の題",
+      "note": "絞り込んだ一覧の題。month は月の数か名前 (monthLabel)",
       "zh-Hans": "{month}月出生的偶像"
     },
     "filter_title.idols_place": {
@@ -1024,7 +1024,7 @@
       "zh-Hans": "按现场回收次数"
     },
     "song_sort.collected_rate": {
-      "en": "Heard-live rate",
+      "en": "% heard live",
       "ja": "回収率順",
       "ko": "회수율순",
       "note": "曲の並び",

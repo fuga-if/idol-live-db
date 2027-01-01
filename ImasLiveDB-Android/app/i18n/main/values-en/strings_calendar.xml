@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/calendar.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="calendar_all_day">All day</string>
+    <string name="calendar_calendar_label">Calendar</string>
+    <plurals name="calendar_count">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="other">%1$,d items</item>
+    </plurals>
+    <string name="calendar_day_action_setlist">Setlist</string>
+    <string name="calendar_day_anniversary_first">%1$s (first day)</string>
+    <string name="calendar_day_anniversary_origin">Since %1$s</string>
+    <string name="calendar_day_anniversary_years">%1$d-year anniversary · %2$s</string>
+    <string name="calendar_day_birthday">%1$s\'s birthday</string>
+    <string name="calendar_day_empty_message">No concerts, releases, or birthdays on this day</string>
+    <string name="calendar_day_empty_title">No events</string>
+    <plurals name="calendar_day_event_count">
+        <item quantity="one">%1$,d event</item>
+        <item quantity="other">%1$,d events</item>
+    </plurals>
+    <string name="calendar_day_ticket_archive_note">Stream archive</string>
+    <string name="calendar_day_ticket_deadline_note">Ticket application deadline</string>
+    <string name="calendar_day_ticket_lottery_note">Ticket lottery results</string>
+    <string name="calendar_export_title">Add to calendar</string>
+    <string name="calendar_filter_anniversary">Anniversaries</string>
+    <string name="calendar_filter_birthday">Birthdays</string>
+    <string name="calendar_filter_release">Releases</string>
+    <string name="calendar_filter_show">Shows</string>
+    <string name="calendar_filter_staff">Office staff</string>
+    <string name="calendar_full_date">%2$s %3$d, %1$s</string>
+    <string name="calendar_mode_month">Month</string>
+    <string name="calendar_mode_week">Week</string>
+    <string name="calendar_month_title">%2$s %1$s</string>
+    <string name="calendar_next_day">Next day</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_next_week">Next week</string>
+    <string name="calendar_on_this_day_action">On this day</string>
+    <string name="calendar_on_this_day_empty_message">No anniversaries, concerts, or releases recorded for this day yet</string>
+    <string name="calendar_on_this_day_empty_title">No records</string>
+    <string name="calendar_on_this_day_share_a11y">Share this day</string>
+    <string name="calendar_on_this_day_share_with_image">Share with image</string>
+    <string name="calendar_on_this_day_title">On this day</string>
+    <plurals name="calendar_people_count">
+        <item quantity="one">%1$,d person</item>
+        <item quantity="other">%1$,d people</item>
+    </plurals>
+    <string name="calendar_previous_day">Previous day</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_previous_week">Previous week</string>
+    <string name="calendar_selected_no_entries">No records for this day</string>
+    <string name="calendar_selected_open_a11y">Details for this day</string>
+    <plurals name="calendar_song_count">
+        <item quantity="one">%1$,d song</item>
+        <item quantity="other">%1$,d songs</item>
+    </plurals>
+    <string name="calendar_ticket_archives">Available archives</string>
+    <string name="calendar_ticket_awaiting">Awaiting results</string>
+    <string name="calendar_ticket_none_message">No open applications, upcoming applications, pending results, or available archives.</string>
+    <string name="calendar_ticket_none_title">No upcoming tickets</string>
+    <string name="calendar_ticket_open">Applications open</string>
+    <string name="calendar_ticket_title">Tickets</string>
+    <string name="calendar_ticket_upcoming">Upcoming applications</string>
+    <string name="calendar_year_report_a11y">%1$s Producer activity report</string>
+    <string name="calendar_years_ago">%1$s · %2$d years ago</string>
+</resources>

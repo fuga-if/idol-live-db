@@ -4,5 +4,5 @@
     "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"],
     "noUnusedLocals": false
   },
-  "include": ["./**/*.ts", "../src/**/*.ts"]
+  "include": ["./**/*.ts", "../src/**/*.ts", "../openapi/**/*.ts"]
 }

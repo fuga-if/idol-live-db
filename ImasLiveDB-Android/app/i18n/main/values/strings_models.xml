@@ -13,8 +13,8 @@
     <string name="models_banner_done_failed">%1$d 件・取り込めなかった %2$d 件</string>
     <!-- models.banner.loading: ライブのバナーの取り込みの状態 -->
     <string name="models_banner_loading">読み込み中…</string>
-    <!-- models.birthday: アイドルの誕生日 -->
-    <string name="models_birthday">%1$d月%2$d日</string>
+    <!-- models.birthday: アイドルの誕生日。month は月の数か名前 (monthLabel) -->
+    <string name="models_birthday">%1$s月%2$d日</string>
     <!-- models.call_emphasis.normal: コールの強さ -->
     <string name="models_call_emphasis_normal">通常</string>
     <!-- models.call_emphasis.optional: コールの強さ -->
@@ -67,8 +67,8 @@
     <string name="models_filter_title_idols">%1$sのアイドル</string>
     <!-- models.filter_title.idols_blood: 絞り込んだ一覧の題 (血液型) -->
     <string name="models_filter_title_idols_blood">%1$s型のアイドル</string>
-    <!-- models.filter_title.idols_month: 絞り込んだ一覧の題 -->
-    <string name="models_filter_title_idols_month">%1$d月生まれのアイドル</string>
+    <!-- models.filter_title.idols_month: 絞り込んだ一覧の題。month は月の数か名前 (monthLabel) -->
+    <string name="models_filter_title_idols_month">%1$s月生まれのアイドル</string>
     <!-- models.filter_title.idols_place: 絞り込んだ一覧の題 -->
     <string name="models_filter_title_idols_place">%1$s出身のアイドル</string>
     <!-- models.filter_title.shows_date: 絞り込んだ一覧の題 -->

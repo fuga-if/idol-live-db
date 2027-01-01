@@ -37,6 +37,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasTabs
 import com.fugaif.imaslivedb.ui.theme.DS
 import uniffi.imas_core.CommunityRankingKind
+import uniffi.imas_core.monthLabel
 
 /** 順位表の種類の並び (切り替えの左から)。 */
 val CommunityRankingKinds: List<CommunityRankingKind> = listOf(
@@ -72,7 +73,7 @@ private fun playsSinceLabel(raw: String): String? {
     val y = c[0].toIntOrNull() ?: return null
     val m = c[1].toIntOrNull() ?: return null
     val d = c[2].toIntOrNull() ?: return null
-    return L10n.Stats.rankingSince(year = y.toString(), month = m, day = d).text()
+    return L10n.Stats.rankingSince(year = y.toString(), month = monthLabel(m), day = d).text()
 }
 
 /**

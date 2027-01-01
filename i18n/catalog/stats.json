@@ -20,7 +20,7 @@
       "zh-Hans": "活动量 · 演出次数"
     },
     "by_brand": {
-      "en": "Heard-live rate by brand",
+      "en": "Heard live by brand",
       "ja": "ブランド別の回収率",
       "ko": "브랜드별 회수율",
       "note": "統計 (回収) の画面",
@@ -64,21 +64,21 @@
       "zh-Hans": "曾演出过"
     },
     "collection": {
-      "en": "Your heard-live rate",
+      "en": "Songs you've heard live",
       "ja": "あなたの回収率",
       "ko": "나의 회수율",
       "note": "統計 (回収) の画面",
       "zh-Hans": "你的回收率"
     },
     "collection.heard": {
-      "en": "Songs heard in person at concerts",
+      "en": "Heard in person",
       "ja": "現地ライブで聴けた曲",
       "ko": "현장에서 들은 곡",
       "note": "統計 (回収) の画面",
       "zh-Hans": "在现场听过的歌曲"
     },
     "collection.performed": {
-      "en": "Songs performed live",
+      "en": "Performed live so far",
       "ja": "披露済みの曲",
       "ko": "공연된 곡",
       "note": "ライブで歌われたことのある曲",
@@ -91,7 +91,7 @@
           "type": "int"
         }
       ],
-      "en": "You've heard {percent}% of the songs performed at concerts live",
+      "en": "You've heard {percent}% of the songs performed so far",
       "ja": "ライブで披露された曲のうち {percent}% を回収",
       "ko": "라이브에서 공연된 곡 중 {percent}% 회수",
       "note": "統計 (回収) の画面",
@@ -281,17 +281,17 @@
         },
         {
           "name": "month",
-          "type": "int"
+          "type": "string"
         },
         {
           "name": "day",
           "type": "int"
         }
       ],
-      "en": "Since {year}/{month}/{day}",
+      "en": "Since {month} {day}, {year}",
       "ja": "{year}年{month}月{day}日から集計",
       "ko": "{year}년 {month}월 {day}일부터 집계",
-      "note": "統計 (回収) の画面",
+      "note": "統計 (回収) の画面。month は月の数か名前 (monthLabel)",
       "zh-Hans": "自{year}年{month}月{day}日起统计"
     },
     "ranking.this_week": {
@@ -329,7 +329,7 @@
       "zh-Hans": "次/本周"
     },
     "scale.brand_songs": {
-      "en": "Database size · Songs by brand",
+      "en": "Songs by brand",
       "ja": "マスタ規模 ・ ブランド別楽曲数",
       "ko": "데이터 규모 · 브랜드별 곡 수",
       "note": "統計 (回収) の画面",
@@ -377,7 +377,7 @@
       "zh-Hans": "{songs}首"
     },
     "title": {
-      "en": "Heard-live dashboard",
+      "en": "Heard live",
       "ja": "回収ダッシュボード",
       "ko": "회수 대시보드",
       "note": "画面の題",
