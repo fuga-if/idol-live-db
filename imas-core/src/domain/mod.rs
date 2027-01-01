@@ -63,6 +63,7 @@ pub mod glowsticks;
 pub mod idol_attributes;
 pub mod idol_detail;
 pub mod idol_list_filtering;
+pub mod idol_live_board;
 pub mod idol_appearance;
 pub mod idol_facets;
 pub mod idol_queries;

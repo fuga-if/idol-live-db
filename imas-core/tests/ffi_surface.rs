@@ -43,6 +43,7 @@ macro_rules! declare_and_call_checksums {
 declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_live_lists,
     uniffi_imas_core_checksum_method_snapshotstore_song_live_board,
+    uniffi_imas_core_checksum_method_snapshotstore_idol_live_board,
     uniffi_imas_core_checksum_func_landing_live_tab,
     uniffi_imas_core_checksum_func_row_date,
     uniffi_imas_core_checksum_func_live_day_key,
@@ -955,6 +956,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_idol_song_records,
     uniffi_imas_core_checksum_method_snapshotstore_idol_unit_song_ids,
     uniffi_imas_core_checksum_method_snapshotstore_idol_units,
+    uniffi_imas_core_checksum_method_snapshotstore_idol_home_unit,
     uniffi_imas_core_checksum_method_snapshotstore_idol_voice_actor_history,
     uniffi_imas_core_checksum_method_snapshotstore_idols_by_birth_month,
     uniffi_imas_core_checksum_method_snapshotstore_idols_by_birth_place,

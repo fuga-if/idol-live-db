@@ -688,12 +688,66 @@
       ],
       "zh-Hans": "还没有演唱会记录"
     },
+    "live_more_upcoming": {
+      "en": "More appearances",
+      "ja": "ほかの出演",
+      "ko": "다른 출연",
+      "note": "そのあとの出演の 4 つ目から先を開く行",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "live_past": {
+      "en": "Past concerts",
+      "ja": "出演したライブ",
+      "ko": "출연한 라이브",
+      "note": "終わったライブの見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "live_past_shows": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} show",
+        "other": "{count} shows"
+      },
+      "ja": "{count}公演",
+      "ko": "{count}회 공연",
+      "note": "見出しの横の公演の数",
+      "platforms": [
+        "ios"
+      ]
+    },
     "live_songs": {
       "en": "Songs sung live",
       "ja": "ライブ歌唱曲",
       "ko": "라이브 가창곡",
       "note": "アイドルの画面",
       "zh-Hans": "演唱会演唱歌曲"
+    },
+    "live_sung": {
+      "en": "Songs sung live",
+      "ja": "ライブで歌った曲",
+      "ko": "라이브에서 부른 곡",
+      "note": "アイドルの画面のライブのタブの見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "live_uncollected_empty": {
+      "en": "You have heard all of these live.",
+      "ja": "未回収の曲はありません。",
+      "ko": "미회수 곡이 없어요.",
+      "note": "「未回収」で絞って 0 曲のとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "look": {
       "en": "Look",
