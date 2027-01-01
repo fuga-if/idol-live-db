@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.model.CalendarEntry
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -81,7 +83,6 @@ private object WeekMetric {
 }
 
 private val WeekSwipeThreshold = 50.dp
-private val WeekdaySymbols = listOf("日", "月", "火", "水", "木", "金", "土")
 
 /** 時間グリッドに置く 1 ブロック。 */
 private data class TimedBlock(
@@ -158,7 +159,7 @@ private fun WeekHeader(weekDays: List<LocalDate>, onWeekDelta: (Long) -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = { onWeekDelta(-1) }) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "前の週", tint = DS.ink2)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = L10n.Calendar.previousWeek.resolve(), tint = DS.ink2)
         }
         Text(
             "${start.monthValue}/${start.dayOfMonth} 〜 ${end.monthValue}/${end.dayOfMonth}",
@@ -169,7 +170,7 @@ private fun WeekHeader(weekDays: List<LocalDate>, onWeekDelta: (Long) -> Unit) {
             color = DS.ink
         )
         IconButton(onClick = { onWeekDelta(1) }) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "次の週", tint = DS.ink2)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = L10n.Calendar.nextWeek.resolve(), tint = DS.ink2)
         }
     }
 }
@@ -195,7 +196,7 @@ private fun DayHeaderRow(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    WeekdaySymbols[index],
+                    weekdayShortName(date.dayOfWeek),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (isToday) DS.ink else DS.ink3
@@ -236,7 +237,7 @@ private fun AllDayLane(
     val laneHeight = WeekMetric.allDayBarHeight * WeekMetric.MAX_ALL_DAY_BANDS + 2.dp + 13.dp
     Row(modifier = Modifier.fillMaxWidth().height(laneHeight)) {
         Text(
-            "終日",
+            L10n.Calendar.allDay.resolve(),
             modifier = Modifier.width(WeekMetric.gutter),
             fontSize = 9.sp,
             fontWeight = FontWeight.SemiBold,

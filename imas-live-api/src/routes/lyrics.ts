@@ -19,6 +19,7 @@
 // 理由は migrations/0026_song_lyrics.sql の先頭コメントを参照。
 // このファイルは日時文字列を JS 側で組み立てず、必ず SQL の datetime('now') で書く。
 
+import { lyricsDocs } from "./lyrics_doc";
 import { fetchLyricsCredit, type CreditRole } from "../contribution_feedback";
 import { convertLinesToRubyNotation, listRuby, stripRuby, toRubyNotation } from "../lyrics_ruby";
 import { applyStructureOp } from "../lyrics_structure";
@@ -732,17 +733,17 @@ export async function authorizeLyricsWrite(request: Request, env: Env): Promise<
 }
 
 export const lyricsRoutes: readonly Route[] = [
-  { method: "GET", path: "/lyrics/search", handler: guarded(optionalUser)(getLyricsSearch) },
-  { method: "GET", path: "/lyrics/published", handler: (ctx) => getLyricsPublished(ctx) },
-  { method: "GET", path: "/songs/:songId/lyrics", handler: (ctx, p) => getSongLyrics(ctx, p) },
-  { method: "POST", path: "/admin/lyrics/:songId/restore-annotations", handler: (ctx, p) => postRestoreAnnotations(ctx, p) },
-  { method: "POST", path: "/admin/lyrics/:songId/restore", handler: (ctx, p) => postRestoreLyrics(ctx, p) },
-  { method: "POST", path: "/admin/lyrics/status", handler: (ctx) => postLyricsStatus(ctx) },
-  { method: "POST", path: "/admin/lyrics/ruby-notation", handler: (ctx) => postRubyNotation(ctx) },
-  { method: "POST", path: "/admin/lyrics/ruby-list", handler: (ctx) => postRubyList(ctx) },
-  { method: "POST", path: "/admin/lyrics/ruby-revert", handler: (ctx) => postRubyRevert(ctx) },
-  { method: "GET", path: "/admin/lyrics/quota", handler: (ctx) => getLyricsQuota(ctx) },
-  { method: "PUT", path: "/admin/lyrics/:songId", handler: (ctx, p) => putLyrics(ctx, p) },
+  { method: "GET", path: "/lyrics/search", handler: guarded(optionalUser)(getLyricsSearch), doc: lyricsDocs.search },
+  { method: "GET", path: "/lyrics/published", handler: (ctx) => getLyricsPublished(ctx), doc: lyricsDocs.published },
+  { method: "GET", path: "/songs/:songId/lyrics", handler: (ctx, p) => getSongLyrics(ctx, p), doc: lyricsDocs.get },
+  { method: "POST", path: "/admin/lyrics/:songId/restore-annotations", handler: (ctx, p) => postRestoreAnnotations(ctx, p), doc: lyricsDocs.restoreAnnotations },
+  { method: "POST", path: "/admin/lyrics/:songId/restore", handler: (ctx, p) => postRestoreLyrics(ctx, p), doc: lyricsDocs.restore },
+  { method: "POST", path: "/admin/lyrics/status", handler: (ctx) => postLyricsStatus(ctx), doc: lyricsDocs.setStatus },
+  { method: "POST", path: "/admin/lyrics/ruby-notation", handler: (ctx) => postRubyNotation(ctx), doc: lyricsDocs.rubyNotation },
+  { method: "POST", path: "/admin/lyrics/ruby-list", handler: (ctx) => postRubyList(ctx), doc: lyricsDocs.rubyList },
+  { method: "POST", path: "/admin/lyrics/ruby-revert", handler: (ctx) => postRubyRevert(ctx), doc: lyricsDocs.rubyRevert },
+  { method: "GET", path: "/admin/lyrics/quota", handler: (ctx) => getLyricsQuota(ctx), doc: lyricsDocs.quota },
+  { method: "PUT", path: "/admin/lyrics/:songId", handler: (ctx, p) => putLyrics(ctx, p), doc: lyricsDocs.put },
 ];
 
 // ----------------------------------------------------------------

@@ -3,28 +3,14 @@ import SwiftUI
 // 称号ガチャの部品 (docs/DESIGN_SYSTEM.md §6.23)。見た目の正本はキャンバス「Pポイントと楽曲ガチャ」。
 //
 // - 箔 (R の銀・SR の金・SSR のホロ) は **縞** で描く (ぼかしたグラデーション・光は使わない。§1)。
-// - 会場 (演出) は単純な形の重ね。客席のペンライト・吊りモニター・幕・光の柱。
-// - 演出の時間割はコア (gacha_effect_plan)。ここは「今の状態」を描くだけ。
+// - 会場 (演出) は 3D で描いた動画 (Views/Gacha/GachaVenueView)。ここは、その上に重ねる札だけ。
 
 // MARK: - 色
 
 enum GachaInk {
-    static let venue = QS.bg
-    static let wall = Color(hexString: "#1F1C28")
-    static let floor = Color(hexString: "#24212E")
-    static let rig = Color(hexString: "#3A3547")
-    static let monitor = Color(hexString: "#0E0C13")
-    static let curtain = Color(hexString: "#9E1B2C")
-    static let curtainFold = Color(hexString: "#7C1322")
-    static let theaterYellow = Color(hexString: "#FFC30B")
-    static let sky = Color(hexString: "#8DBBFF")
-    static let skyHigh = Color(hexString: "#BFD8FF")
-    static let unlit = Color(hexString: "#3A3547")
-
     static let lampWhite = Color(hexString: "#F6F1E7")
     static let gold = Color(hexString: "#F2D27A")
-    static let blue = Color(hexString: "#6FA8FF")
-    /// 虹 (ペンライト・柱・文字を 1 本ずつ違う色で)。
+    /// 虹 (合図の文字を 1 字ずつ違う色で)。
     static let rainbow: [Color] = ["#FF6B8B", "#FFB34D", "#FFE24D", "#6EE07A", "#5EC8FF", "#9A7BFF", "#F28CE0"]
         .map { Color(hexString: $0) }
 
@@ -36,15 +22,6 @@ enum GachaInk {
         case .white: return [lampWhite]
         case .gold: return [gold]
         case .rainbow: return rainbow
-        }
-    }
-
-    static func pillar(_ p: GachaPillarColor) -> [Color] {
-        switch p {
-        case .white: return [lampWhite]
-        case .blue: return [blue]
-        case .gold: return [gold]
-        case .rainbow, .ultraRainbow: return rainbow
         }
     }
 
@@ -98,13 +75,15 @@ struct ImasGachaFoil: View {
 /// レア度の札 (SSR など)。
 struct ImasGachaRarityChip: View {
     let rarity: GachaRarity
+    /// 吊りモニターの札だけ大きくする。
+    var size: CGFloat = 13
     var body: some View {
         Text(gachaRarityLabel(rarity: rarity))
-            .font(.imasScaled(13, weight: .heavy, design: .monospaced))
+            .font(.imasScaled(size, weight: .heavy, design: .monospaced))
             .foregroundStyle(GachaInk.chipInk(rarity))
-            .padding(.horizontal, 7).padding(.vertical, 1)
+            .padding(.horizontal, size * 0.54).padding(.vertical, 1)
             .background(ImasGachaFoil(rarity: rarity))
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
     }
 }
 
@@ -145,69 +124,85 @@ struct ImasGachaRateRow: View {
     }
 }
 
-// MARK: - ポイント
-
-/// ガチャ画面の頭の暗い欄 (持っている pt / 今日 x/100 / 称号)。
-struct ImasGachaPointPanel: View {
-    let dateLabel: String
-    let balance: Int?
-    let today: Int?
-    let dailyCap: Int
-    let titleCount: Int?
+/// 種類ごとの割合の行 (種類・1 つあたり・割合)。
+struct ImasGachaKindRateRow: View {
+    let label: String
+    let each: String?
+    let rate: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("P POINT · \(dateLabel)").font(QS.mono(10.5)).tracking(1.5).foregroundStyle(QS.dim)
-            HStack(alignment: .top, spacing: 8) {
-                cell("持っている", value: balance.map { "\($0)" }, unit: "pt")
-                cell("今日", value: today.map { "\($0)" }, unit: "/\(dailyCap)")
-                cell("称号", value: titleCount.map { "\($0)" }, unit: nil)
-            }
+        HStack(alignment: .lastTextBaseline, spacing: 10) {
+            Text(label).imasText(.value)
+            if let each { Text(each).imasText(.note) }
+            Spacer(minLength: 4)
+            Text(rate).imasText(.value).monospacedDigit()
         }
-        .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(QS.panel, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    }
-
-    private func cell(_ label: String, value: String?, unit: String?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(QS.text(11)).foregroundStyle(QS.dim)
-            HStack(alignment: .lastTextBaseline, spacing: 2) {
-                Text(value ?? "—").font(QS.num(34)).foregroundStyle(QS.ink)
-                    .contentTransition(.numericText())
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                if let unit, value != nil {
-                    Text(unit).font(QS.text(13, weight: .bold)).foregroundStyle(QS.dim)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, DS.Space.rowH)
+        .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
     }
 }
 
+/// ナビバーの右の、持っている pt。
+struct ImasGachaBalance: View {
+    let balance: Int
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 1) {
+            Text("\(balance)").font(QS.num(20)).foregroundStyle(DS.ink).contentTransition(.numericText())
+            Text("pt").font(QS.text(12)).foregroundStyle(DS.ink2)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 券の下に 2 つ並べる文字の入口 (値段と出る割合・集めた称号)。
+struct ImasGachaLink: View {
+    let title: String
+    var count: Int? = nil
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 6) {
+            Text(title).font(QS.text(14))
+            if let count { Text(count.formatted()).font(QS.num(16)) }
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .foregroundStyle(DS.ink)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+}
+
+struct ImasGachaLinkDivider: View {
+    var body: some View { Rectangle().fill(DS.sep).frame(width: 1, height: 24).accessibilityHidden(true) }
+}
+
 // MARK: - 引くボタン
 
-/// 1 回引く・10 回引く (左は枠だけ、右は塗り)。明るい地 (ガチャ画面) とステージ (結果) の両方で使う。
+/// 1 回引く・10 連引く (左は枠だけ、右は塗り)。明るい地 (ガチャ画面) とステージ (結果) の両方で使う。
 struct ImasGachaDrawButtons: View {
     enum Surface { case page, stage }
     let buttons: [GachaDrawButton]
     var surface: Surface = .page
-    /// ステージでは「もう1回」「もう10回」と書く。
+    /// ステージでは「もう1回」「もう10連」と書く。
     var again: Bool = false
     var disabled: Bool = false
     let onDraw: (GachaDrawButton) -> Void
 
+    @Environment(\.colorScheme) private var scheme
+
     private var ink: Color { surface == .page ? DS.ink : QS.ink }
+    /// 塗りのボタンの値段。無料は金 (塗りが明るくなるダークでは墨)。
+    private func filledPrice(_ b: GachaDrawButton) -> Color {
+        b.price > 0 ? QS.dim : scheme == .dark ? DS.bg : GachaInk.gold
+    }
     private var sub: Color { surface == .page ? DS.ink2 : QS.dim }
     private var line: Color { surface == .page ? DS.ink : QS.line }
 
     var body: some View {
-        HStack(spacing: 10) {
+        ImasGachaDrawRow(spacing: 10) {
             ForEach(Array(buttons.enumerated()), id: \.offset) { i, b in
                 Button { onDraw(b) } label: { label(b, filled: i == buttons.count - 1 && surface == .page) }
                     .buttonStyle(.plain)
-                    .layoutPriority(i == buttons.count - 1 ? 1.4 : 1)
                     .disabled(disabled || !b.affordable)
                     .opacity(disabled || !b.affordable ? 0.45 : 1)
             }
@@ -215,17 +210,14 @@ struct ImasGachaDrawButtons: View {
     }
 
     private func title(_ b: GachaDrawButton) -> String {
-        again ? (b.count == 1 ? "もう1回" : "もう\(b.count)回") : b.title
+        again ? (b.count == 1 ? String(localized: L10n.Design.gachaAgain) : String(localized: L10n.Design.gachaAgainCount(count: Int(b.count)))) : b.title
     }
 
     private func label(_ b: GachaDrawButton, filled: Bool) -> some View {
         VStack(spacing: 0) {
             Text(title(b)).font(QS.text(16, weight: .bold))
-            HStack(spacing: 0) {
-                Text(b.priceLabel).font(QS.num(13, weight: .bold))
-                if let note = b.note, !again { Text("・\(note)").font(QS.text(11.5)) }
-            }
-            .foregroundStyle(filled ? QS.dim : sub)
+            Text(b.priceLabel).font(QS.num(14, weight: .bold))
+                .foregroundStyle(filled ? filledPrice(b) : sub)
         }
         .foregroundStyle(filled ? DS.bg : ink)
         .frame(maxWidth: .infinity, minHeight: 58)
@@ -238,7 +230,87 @@ struct ImasGachaDrawButtons: View {
     }
 }
 
+/// 引くボタンの並び。最後の 1 つ (多く引くほう) だけ 1.4 倍の幅にする。
+/// `layoutPriority` では分けられない (高いほうが幅を全部取り、もう片方の幅が 0 になる)。
+struct ImasGachaDrawRow: Layout {
+    var spacing: CGFloat = 10
+
+    static func widths(count: Int, total: CGFloat, spacing: CGFloat) -> [CGFloat] {
+        guard count > 0 else { return [] }
+        let unit = max(0, total - spacing * CGFloat(count - 1)) / (CGFloat(count - 1) + 1.4)
+        return (0..<count).map { $0 == count - 1 ? unit * 1.4 : unit }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +) + spacing * CGFloat(max(0, subviews.count - 1))
+        let total = proposal.replacingUnspecifiedDimensions(by: CGSize(width: ideal, height: 0)).width
+        let w = Self.widths(count: subviews.count, total: total, spacing: spacing)
+        let height = zip(subviews, w).map { $0.sizeThatFits(.init(width: $1, height: nil)).height }.max() ?? 0
+        return CGSize(width: total, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        var x = bounds.minX
+        for (view, w) in zip(subviews, Self.widths(count: subviews.count, total: bounds.width, spacing: spacing)) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: .init(width: w, height: bounds.height))
+            x += w + spacing
+        }
+    }
+}
+
 // MARK: - 結果の札
+
+/// 札に出す絵。ほかの画面と同じ部品で描く。
+enum ImasGachaArt {
+    /// ジャケット (無ければブランドの色の面に曲名)。
+    case song(title: String, brand: String?, url: URL?)
+    /// 設定した写真か判子。マスタに居なければ名前の判子。
+    case idol(Idol?, label: String, color: String?)
+    case unit(Unit?)
+    /// 初日の日付 (画像が無いので、ライブの一覧と同じ半券の日付)。
+    case event(ImasStubDate?)
+}
+
+struct ImasGachaArtView: View {
+    let art: ImasGachaArt
+    let size: CGFloat
+
+    var body: some View {
+        switch art {
+        case .song(let title, let brand, let url):
+            ImasArtwork(title: title, brand: brand, size: size, imageURL: url)
+        case .idol(let idol, let label, let color):
+            if let idol {
+                IdolAvatarView(idol: idol, size: size, reservesPickRing: false)
+            } else {
+                ImasAvatar(label: label, seed: color, size: size, reservesPickRing: false)
+            }
+        case .unit(let unit):
+            if let unit { UnitAvatarView(unit: unit, size: size) } else { stub(nil) }
+        case .event(let date):
+            stub(date)
+        }
+    }
+
+    private func stub(_ date: ImasStubDate?) -> some View {
+        let shape = RoundedRectangle(cornerRadius: min(10, max(3, size * 0.08)), style: .continuous)
+        return VStack(spacing: size * 0.02) {
+            if let date {
+                if !date.top.isEmpty { Text(date.top).font(QS.mono(size * 0.14)).tracking(size * 0.011) }
+                Text(date.big).font(QS.num(size * 0.44)).minimumScaleFactor(0.5)
+                if size > 50, !date.bottom.isEmpty {
+                    Text(date.bottom).font(QS.mono(size * 0.14)).tracking(size * 0.011).foregroundStyle(date.weekdayColor)
+                }
+            }
+        }
+        .lineLimit(1)
+        .foregroundStyle(QS.paperInk)
+        .frame(width: size, height: size)
+        .background(QS.paper, in: shape)
+        .overlay(shape.strokeBorder(QS.paperLine, lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+}
 
 /// 結果の札 1 枚に出すもの。
 struct ImasGachaTicketModel {
@@ -247,11 +319,82 @@ struct ImasGachaTicketModel {
     let title: String
     let detail: String?
     let color: String?
-    let brandColor: String?
     let isNew: Bool
     let dupBadge: String?
-    /// アイドルの判子に入れる短い名前 (アイドルのときだけ)。
-    let avatarLabel: String?
+    let art: ImasGachaArt
+}
+
+/// 吊りモニターに出す札。大きさは決め打ち (呼び出し側でモニターの形に合わせて変形する)。
+struct ImasGachaBoard: View {
+    static let size = CGSize(width: 360, height: 206)
+    static let ink = Color(hexString: "#10131A")
+
+    let model: ImasGachaTicketModel
+    /// いま見せるレア度 (昇格の前は 1 つ下)。
+    var rarity: GachaRarity
+    /// 称号の出方 (0→1)。
+    var name: Double = 1
+    /// レア度の札の弾み。
+    var pop: Double = 1
+    /// 押すと詳細が開く札に付ける矢印。
+    var showsChevron = false
+
+    var body: some View {
+        let slide = Self.ease(name / 0.5)
+        let show = min(max((name - 0.4) / 0.6, 0), 1)
+        HStack(spacing: 14) {
+            ImasGachaArtView(art: model.art, size: 104)
+                .scaleEffect(show > 0 ? Self.back(show) : 0.01)
+                .opacity(show > 0 ? 1 : 0)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    ImasGachaRarityChip(rarity: rarity, size: 22).scaleEffect(pop)
+                    ImasGachaKindTag(text: model.kindTag, color: Self.ink)
+                    if model.isNew { ImasGachaNewBadge() } else if let dup = model.dupBadge {
+                        Text(dup).font(QS.text(12, weight: .bold))
+                    }
+                }
+                .fixedSize()
+                .offset(x: (1 - slide) * -50, y: (1 - slide) * 36)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(model.title).font(QS.text(titleSize, weight: .heavy))
+                        .lineLimit(3).minimumScaleFactor(0.5)
+                    if let d = model.detail {
+                        Text(d).font(QS.text(15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                }
+                .padding(.top, 8)
+                .opacity(min(show * 2.5, 1))
+                .scaleEffect(1.18 - 0.18 * (1 - pow(1 - show, 3)), anchor: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if showsChevron {
+                Image(systemName: "chevron.right").font(.imasScaled(18, weight: .semibold)).opacity(0.6)
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(Self.ink)
+        .padding(.leading, 16).padding(.trailing, showsChevron ? 12 : 14)
+        .frame(width: Self.size.width, height: Self.size.height)
+        .dynamicTypeSize(.large)
+        .environment(\.colorScheme, .light)
+    }
+
+    /// 欄の幅に 1 行で入る大きさ。長いものは折り返す。
+    private var titleSize: CGFloat {
+        if case .event = model.art { return 23 }
+        let em = model.title.reduce(0.0) { $0 + ($1.isASCII ? 0.6 : 1) }
+        return min(44, max(24, (showsChevron ? 186 : 206) / max(em, 1)))
+    }
+
+    static func ease(_ v: Double) -> Double {
+        let u = min(max(v, 0), 1)
+        return u * u * (3 - 2 * u)
+    }
+
+    private static func back(_ u: Double) -> Double {
+        1 + 2.5 * pow(u - 1, 3) + 1.5 * pow(u - 1, 2)
+    }
 }
 
 /// 試聴の帯 (結果の札の中)。
@@ -264,7 +407,7 @@ struct ImasGachaPreviewBar: View {
         HStack(spacing: 10) {
             ImasGachaEqualizer(isPlaying: isPlaying)
             Text(title).font(QS.text(14, weight: .bold)).lineLimit(1)
-            Text("試聴").font(QS.text(12)).foregroundStyle(QS.paperSub)
+            Text(String(localized: L10n.Design.previewLabel)).font(QS.text(12)).foregroundStyle(QS.paperSub)
             Spacer(minLength: 0)
             Button(action: onToggle) {
                 Image(systemName: isPlaying ? "stop.fill" : "play.fill")
@@ -276,7 +419,7 @@ struct ImasGachaPreviewBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isPlaying ? "試聴を止める" : "試聴する")
+            .accessibilityLabel(isPlaying ? String(localized: L10n.Design.previewStopA11y) : String(localized: L10n.Design.previewPlayA11y))
         }
         .foregroundStyle(QS.paperInk)
         .padding(.leading, 12).padding(.trailing, 2)
@@ -307,70 +450,52 @@ struct ImasGachaEqualizer: View {
     }
 }
 
-/// 1 回の結果の大きい札。
-struct ImasGachaResultTicket<Preview: View>: View {
-    let model: ImasGachaTicketModel
-    /// 試聴の帯 (無ければ EmptyView)。
+/// 1 回の結果で、モニターの下に出す紙 (試聴と「名刺に付ける」)。
+struct ImasGachaResultBar<Preview: View>: View {
+    let rarity: GachaRarity
+    /// 試聴の帯を出すか (曲の無い称号では出さない)。
+    let hasPreview: Bool
     @ViewBuilder var preview: () -> Preview
-    var wearLabel: String = "名刺に付ける"
-    let onWear: (() -> Void)?
+    var wearLabel: String = String(localized: L10n.Design.gachaWear)
+    let onWear: () -> Void
 
     var body: some View {
-        let p = GachaInk.paper(model.rarity)
+        let p = GachaInk.paper(rarity)
         VStack(spacing: 0) {
-            ImasGachaFoil(rarity: model.rarity).frame(height: 8)
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    ImasGachaRarityChip(rarity: model.rarity)
-                    ImasGachaKindTag(text: model.kindTag, color: p.sub)
-                    Spacer(minLength: 0)
-                    if let dup = model.dupBadge { Text(dup).font(QS.text(11, weight: .bold)).foregroundStyle(p.sub) }
-                    if model.isNew { ImasGachaNewBadge() }
-                }
-                HStack(spacing: 14) {
-                    if let label = model.avatarLabel {
-                        ImasAvatar(label: label, seed: model.color, brand: model.brandColor, size: 84, reservesPickRing: false)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(model.title).font(QS.text(22, weight: .heavy)).foregroundStyle(p.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let d = model.detail {
-                            Text(d).font(QS.text(12, weight: .bold)).foregroundStyle(p.sub)
-                        }
-                    }
-                }
+            ImasGachaFoil(rarity: rarity).frame(height: 8)
+            if hasPreview {
+                preview().padding(.horizontal, 18).padding(.vertical, 14)
+                Line().stroke(QS.paperDash, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])).frame(height: 1.5)
             }
-            .padding(.horizontal, 18).padding(.vertical, 14)
-            preview().padding(.horizontal, 18).padding(.bottom, 14)
-            if let onWear {
-                QuizTicketNotch(background: QS.bg)
-                Button(action: onWear) {
-                    HStack {
-                        Text(wearLabel).font(QS.text(15, weight: .bold))
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.imasScaled(13, weight: .bold))
-                    }
-                    .foregroundStyle(p.ink)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 48)
-                    .contentShape(Rectangle())
+            Button(action: onWear) {
+                HStack {
+                    Text(wearLabel).font(QS.text(15, weight: .bold))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.imasScaled(13, weight: .bold))
                 }
-                .buttonStyle(.plain)
+                .foregroundStyle(p.ink)
+                .padding(.horizontal, 18)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
         }
         .background(p.bg)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            if let e = GachaInk.edge(model.rarity) {
-                RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(e, lineWidth: 2)
-            }
+    }
+
+    private struct Line: Shape {
+        func path(in r: CGRect) -> Path {
+            Path { $0.move(to: CGPoint(x: 0, y: r.midY)); $0.addLine(to: CGPoint(x: r.maxX, y: r.midY)) }
         }
     }
 }
 
-/// 10 回の結果の 1 行 (半券の形)。
+/// 10 回の結果の 1 行 (半券の形)。押すと詳細が開く。
 struct ImasGachaResultRow: View {
     let model: ImasGachaTicketModel
+    /// 詳細を開けるか。手元のマスタにまだ無いものには矢印を付けない。
+    var showsChevron = true
 
     var body: some View {
         let p = GachaInk.paper(model.rarity)
@@ -379,6 +504,7 @@ struct ImasGachaResultRow: View {
             Rectangle().fill(Color(hexString: model.color, default: QS.faint)).frame(width: 4)
             HStack(spacing: 8) {
                 ImasGachaRarityChip(rarity: model.rarity).frame(minWidth: 40, alignment: .leading)
+                ImasGachaArtView(art: model.art, size: 34).environment(\.colorScheme, .light)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(model.title).font(QS.text(14, weight: .bold)).foregroundStyle(p.ink).lineLimit(1)
                     HStack(spacing: 6) {
@@ -389,10 +515,13 @@ struct ImasGachaResultRow: View {
                 Spacer(minLength: 4)
                 if let dup = model.dupBadge { Text(dup).font(QS.text(11, weight: .bold)).foregroundStyle(p.sub) }
                 if model.isNew { ImasGachaNewBadge() }
+                Image(systemName: "chevron.right").font(.imasScaled(13, weight: .semibold)).foregroundStyle(p.sub)
+                    .opacity(showsChevron ? 1 : 0)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 10)
         }
-        .frame(minHeight: 50)
+        .frame(minHeight: 44)
         .background(p.bg)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
@@ -400,383 +529,8 @@ struct ImasGachaResultRow: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(e, lineWidth: 1.5)
             }
         }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - 称号の一覧
-
-/// レア度 1 つ分の称号の束 (紙の札に行を並べる)。
-struct ImasGachaTitleGroupCard: View {
-    let group: GachaTitleGroup
-    let onSelect: (GachaTitleRow) -> Void
-
-    var body: some View {
-        let p = GachaInk.paper(group.rarity)
-        VStack(spacing: 0) {
-            ImasGachaFoil(rarity: group.rarity).frame(height: 6)
-            HStack(spacing: 8) {
-                ImasGachaRarityChip(rarity: group.rarity)
-                Text("\(group.rows.count)").font(QS.num(15, weight: .bold)).foregroundStyle(p.sub)
-                Spacer()
-            }
-            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 6)
-            ForEach(Array(group.rows.enumerated()), id: \.offset) { i, row in
-                if i > 0 {
-                    Rectangle().fill(group.rarity == .ur ? QS.rowLine : QS.paperLine).frame(height: 1).padding(.leading, 16)
-                }
-                Button { onSelect(row) } label: {
-                    HStack(spacing: 10) {
-                        Rectangle().fill(Color(hexString: row.color, default: QS.faint)).frame(width: 4, height: 22)
-                        Text(row.title).font(QS.text(15, weight: row.isWorn ? .bold : .regular))
-                            .foregroundStyle(p.ink).lineLimit(1)
-                        Spacer(minLength: 4)
-                        if row.isWorn {
-                            Text("名刺").font(QS.text(11, weight: .bold)).foregroundStyle(QS.paper)
-                                .padding(.horizontal, 6).padding(.vertical, 1)
-                                .background(QS.paperInk, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                        }
-                        if let dup = row.dupLabel { Text(dup).font(QS.text(12)).foregroundStyle(p.sub) }
-                        ImasGachaKindTag(text: row.kindTag, color: p.sub)
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(row.title) \(gachaRarityLabel(rarity: row.rarity))\(row.isWorn ? " 名刺に付けている" : "")")
-            }
-            Spacer().frame(height: 6)
-        }
-        .background(p.bg)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(GachaInk.edge(group.rarity) ?? DS.line, lineWidth: 1)
-        }
-    }
-}
-
-// MARK: - 会場 (演出)
-
-/// 吊りモニターに映すもの。
-enum GachaMonitor: Equatable {
-    case blank
-    /// アイドルのシルエット (だれかはまだ見せない)。
-    case silhouette(Color)
-    /// シンデレラ: 針の時計。progress 0→1 で 12 時に重なる。
-    case clock(Double)
-    /// シンデレラ: 片方だけのガラスの靴。
-    case glassShoe
-    /// シャイニーカラーズ: 羽が舞い上がる (progress 0→1)。sky で青空に抜ける。
-    case feathers(Double, sky: Bool)
-}
-
-/// 会場の今の状態。演出を進める画面がこれを書き換える。
-struct GachaVenueState: Equatable {
-    /// 客席のペンライトの色 (並び順に繰り返す)。空なら消えている。
-    var penlights: [Color] = []
-    /// 765AS: 端から何本目まで 13 人の色に変わったか (0→1)。
-    var penlightWave: Double = 0
-    var waveColors: [Color] = []
-    /// ステージの明かり (寄るときの色)。nil は暗い。
-    var stageLight: [Color]? = nil
-    /// 0 = 引き、1〜3 = 寄る回数。
-    var zoom: Int = 0
-    /// 会場を回るカメラ (-1…1)。
-    var pan: Double = 0
-    var monitor: GachaMonitor = .blank
-    /// ミリオン: 赤い幕が上がった割合 (nil は幕なし)。
-    var curtain: Double? = nil
-    /// 暗転 (プチュン)。
-    var blackout: Bool = false
-    /// プチュンの白い横線 (0→1 で細くなって消える)。nil で出さない。
-    var puchunLine: Double? = nil
-}
-
-/// 会場の絵。暗い客席とステージ、吊りモニター、客席のペンライト。
-struct ImasGachaVenue: View {
-    let state: GachaVenueState
-    /// 光の柱 (床から立つ)。
-    var pillars: [ImasGachaPillarState] = []
-    var onTapPillar: ((Int) -> Void)? = nil
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            let scale = [1.0, 1.18, 1.36, 1.56][min(max(state.zoom, 0), 3)]
-            ZStack {
-                GachaInk.venue
-                ZStack {
-                    stage(w: w, h: h)
-                    crowd(w: w, h: h)
-                }
-                .offset(x: CGFloat(state.pan) * w * 0.06)
-                .scaleEffect(scale, anchor: UnitPoint(x: 0.5, y: 0.34))
-                if !pillars.isEmpty {
-                    ImasGachaPillars(pillars: pillars, onTap: onTapPillar)
-                        .frame(width: w, height: h * 0.5)
-                        .position(x: w / 2, y: h * 0.52)
-                }
-                if state.blackout { Color.black.opacity(0.94) }
-                if let line = state.puchunLine {
-                    Rectangle().fill(GachaInk.lampWhite)
-                        .frame(width: w * CGFloat(1 - line * 0.6), height: max(1, 4 * CGFloat(1 - line)))
-                        .opacity(1 - line)
-                        .position(x: w / 2, y: h * 0.4)
-                }
-            }
-            .clipped()
-        }
-        .accessibilityHidden(true)
-    }
-
-    // ステージ: 奥の壁・床・吊りモニター・明かり・幕。
-    @ViewBuilder
-    private func stage(w: CGFloat, h: CGFloat) -> some View {
-        let stageTop = h * 0.14, stageBottom = h * 0.56
-        // 奥の壁
-        Rectangle().fill(GachaInk.wall)
-            .frame(width: w * 1.2, height: stageBottom - stageTop)
-            .position(x: w / 2, y: (stageTop + stageBottom) / 2)
-        // 床 (手前に広がる台形)
-        Path { p in
-            p.move(to: CGPoint(x: w * 0.12, y: stageBottom - h * 0.06))
-            p.addLine(to: CGPoint(x: w * 0.88, y: stageBottom - h * 0.06))
-            p.addLine(to: CGPoint(x: w * 1.05, y: stageBottom + h * 0.02))
-            p.addLine(to: CGPoint(x: -w * 0.05, y: stageBottom + h * 0.02))
-            p.closeSubpath()
-        }
-        .fill(GachaInk.floor)
-        // 明かり (上から落ちる平たい光の筋。ぼかさない)
-        if let light = state.stageLight {
-            ForEach(0..<5, id: \.self) { i in
-                let x = w * (0.18 + 0.16 * CGFloat(i))
-                Path { p in
-                    p.move(to: CGPoint(x: x - 6, y: stageTop))
-                    p.addLine(to: CGPoint(x: x + 6, y: stageTop))
-                    p.addLine(to: CGPoint(x: x + 34, y: stageBottom - h * 0.05))
-                    p.addLine(to: CGPoint(x: x - 34, y: stageBottom - h * 0.05))
-                    p.closeSubpath()
-                }
-                .fill(light[i % light.count].opacity(0.22))
-                Ellipse().fill(light[i % light.count].opacity(0.35))
-                    .frame(width: 70, height: 12)
-                    .position(x: x, y: stageBottom - h * 0.05)
-            }
-        }
-        // 灯体を吊る棒
-        Rectangle().fill(GachaInk.rig).frame(width: w * 1.2, height: 4).position(x: w / 2, y: stageTop + 2)
-        // 吊りモニター (下に棒は無い。上の 2 本の線で吊る)
-        let mw = w * 0.42, mh = mw * 0.56, my = stageTop + h * 0.03 + mh / 2
-        ForEach([-1.0, 1.0], id: \.self) { s in
-            Rectangle().fill(GachaInk.rig).frame(width: 1.5, height: my - mh / 2 - stageTop)
-                .position(x: w / 2 + CGFloat(s) * mw * 0.35, y: (stageTop + my - mh / 2) / 2)
-        }
-        ImasGachaMonitorFace(monitor: state.monitor)
-            .frame(width: mw, height: mh)
-            .background(GachaInk.monitor)
-            .overlay(Rectangle().strokeBorder(GachaInk.rig, lineWidth: 3))
-            .position(x: w / 2, y: my)
-        // 赤い幕 (ミリオン)。上がった割合だけ上へ。すき間から黄色の明かり。
-        if let up = state.curtain {
-            let ch = stageBottom - stageTop
-            Rectangle().fill(GachaInk.theaterYellow.opacity(0.5 * up))
-                .frame(width: w * 1.2, height: ch).position(x: w / 2, y: stageTop + ch / 2)
-            HStack(spacing: 0) {
-                ForEach(0..<12, id: \.self) { i in (i % 2 == 0 ? GachaInk.curtain : GachaInk.curtainFold) }
-            }
-            .frame(width: w * 1.2, height: ch * CGFloat(1 - up))
-            .position(x: w / 2, y: stageTop + ch * CGFloat(1 - up) / 2)
-        }
-    }
-
-    // 客席のペンライト (手前ほど大きい 5 列)。
-    private func crowd(w: CGFloat, h: CGFloat) -> some View {
-        let rows = 5
-        return ZStack {
-            ForEach(0..<rows, id: \.self) { r in
-                let perRow = 13 - r
-                let size = CGFloat(10 + r * 3)
-                let y = h * (0.62 + 0.075 * CGFloat(r))
-                ForEach(0..<perRow, id: \.self) { c in
-                    let x = w * (CGFloat(c) + (r % 2 == 0 ? 0.5 : 0.8)) / CGFloat(perRow)
-                    let idx = r * 13 + c
-                    stick(color: color(at: idx, column: c, of: perRow), size: size)
-                        .position(x: x, y: y + CGFloat((c * 7 + r * 3) % 5))
-                }
-            }
-        }
-    }
-
-    private func color(at idx: Int, column: Int, of perRow: Int) -> Color {
-        if !state.waveColors.isEmpty, Double(column) / Double(max(perRow - 1, 1)) <= state.penlightWave {
-            return state.waveColors[column % state.waveColors.count]
-        }
-        guard !state.penlights.isEmpty else { return GachaInk.unlit }
-        return state.penlights[idx % state.penlights.count]
-    }
-
-    private func stick(color: Color, size: CGFloat) -> some View {
-        VStack(spacing: 1) {
-            RoundedRectangle(cornerRadius: size * 0.25, style: .continuous).fill(color)
-                .frame(width: size * 0.42, height: size * 1.6)
-            RoundedRectangle(cornerRadius: 2).fill(GachaInk.rig).frame(width: size * 0.3, height: size * 0.5)
-        }
-        .rotationEffect(.degrees(-8))
-    }
-}
-
-/// 吊りモニターの中身。
-struct ImasGachaMonitorFace: View {
-    let monitor: GachaMonitor
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            switch monitor {
-            case .blank:
-                Color.clear
-            case .silhouette(let c):
-                ZStack {
-                    c.opacity(0.35)
-                    VStack(spacing: 0) {
-                        Circle().fill(Color.black).frame(width: h * 0.34, height: h * 0.34)
-                        UnevenRoundedRectangle(topLeadingRadius: h * 0.25, topTrailingRadius: h * 0.25)
-                            .fill(Color.black).frame(width: h * 0.62, height: h * 0.36)
-                    }
-                    .offset(y: h * 0.1)
-                }
-            case .clock(let p):
-                ZStack {
-                    Circle().strokeBorder(GachaInk.lampWhite, lineWidth: 2).frame(width: h * 0.8, height: h * 0.8)
-                    ForEach(0..<12, id: \.self) { i in
-                        Rectangle().fill(GachaInk.lampWhite).frame(width: 1.5, height: h * 0.06)
-                            .offset(y: -h * 0.34).rotationEffect(.degrees(Double(i) * 30))
-                    }
-                    // 長針は 1 周、短針は 11 時 → 12 時へ。12 時で重なる。
-                    hand(length: h * 0.32, width: 2, angle: -360 * (1 - p))
-                    hand(length: h * 0.22, width: 3.5, angle: -30 * (1 - p))
-                }
-                .frame(width: w, height: h)
-            case .glassShoe:
-                Image(systemName: "shoe.fill")
-                    .font(.imasScaled(h * 0.42, weight: .regular))
-                    .foregroundStyle(Color(hexString: "#BFE6FF"))
-                    .frame(width: w, height: h)
-            case .feathers(let p, let sky):
-                ZStack {
-                    if sky {
-                        VStack(spacing: 0) { GachaInk.skyHigh; GachaInk.sky }
-                    }
-                    ForEach(0..<(sky ? 9 : 5), id: \.self) { i in
-                        Image(systemName: "leaf.fill")
-                            .font(.imasScaled(10 + CGFloat(i % 3) * 4))
-                            .foregroundStyle(GachaInk.lampWhite)
-                            .rotationEffect(.degrees(Double(i) * 37 + p * 90))
-                            .position(x: w * (0.12 + 0.1 * CGFloat(i)),
-                                      y: h * (1.1 - CGFloat(p) * (0.8 + 0.08 * CGFloat(i % 4))))
-                    }
-                }
-                .clipped()
-            }
-        }
-    }
-
-    private func hand(length: CGFloat, width: CGFloat, angle: Double) -> some View {
-        Rectangle().fill(GachaInk.lampWhite).frame(width: width, height: length)
-            .offset(y: -length / 2).rotationEffect(.degrees(angle))
-    }
-}
-
-// MARK: - 光の柱
-
-/// 柱 1 本の状態。
-struct ImasGachaPillarState: Equatable {
-    var colors: [Color]
-    /// 昇格の前の色 (上から `colors` に変わる)。
-    var fromColors: [Color]? = nil
-    /// 立ち上がった高さ (0→1)。
-    var rise: Double = 0
-    /// 昇格の進み (0→1、上から)。
-    var promote: Double = 0
-    var flipped: Bool = false
-}
-
-/// 床から立つ光の柱。本数 = 引いた数。1 本でも 10 本のときと同じ幅。
-struct ImasGachaPillars: View {
-    let pillars: [ImasGachaPillarState]
-    var onTap: ((Int) -> Void)? = nil
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            let slot = w / 10.5
-            let pw = slot * 0.62
-            let total = CGFloat(pillars.count) * slot
-            HStack(alignment: .bottom, spacing: 0) {
-                ForEach(pillars.indices, id: \.self) { i in
-                    let p = pillars[i]
-                    Button { onTap?(i) } label: {
-                        pillar(p, height: h, width: pw, index: i)
-                            .frame(width: slot, height: h, alignment: .bottom)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(onTap == nil || p.flipped)
-                    .accessibilityLabel("\(i + 1)枚目をめくる")
-                }
-            }
-            .frame(width: total, height: h)
-            .position(x: w / 2, y: h / 2)
-        }
-    }
-
-    private func pillar(_ p: ImasGachaPillarState, height: CGFloat, width: CGFloat, index: Int) -> some View {
-        let ph = height * CGFloat(p.rise)
-        // 虹は 1 本ずつ縞の始まりをずらす (UR は 1 本ずつ違う色)。
-        func stripes(_ colors: [Color]) -> some View {
-            VStack(spacing: 0) {
-                ForEach(0..<max(colors.count, 1), id: \.self) { k in colors[(k + index) % colors.count] }
-            }
-        }
-        return ZStack(alignment: .top) {
-            if let from = p.fromColors {
-                stripes(from)
-                stripes(p.colors).frame(height: ph * CGFloat(p.promote)).clipped()
-            } else {
-                stripes(p.colors)
-            }
-        }
-        .frame(width: width, height: ph)
-        .opacity(p.flipped ? 0.25 : 0.88)
-        .overlay(alignment: .bottom) {
-            Ellipse().fill((p.colors.first ?? GachaInk.lampWhite).opacity(0.5))
-                .frame(width: width * 2, height: 8).offset(y: 4)
-        }
-    }
-}
-
-/// 結果の札の上に並ぶ客席のペンライト (当たった色)。
-struct ImasGachaStickRow: View {
-    let color: Color
-    var count: Int = 12
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<count, id: \.self) { _ in
-                VStack(spacing: 2) {
-                    UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 3, bottomTrailingRadius: 3,
-                                           topTrailingRadius: 6, style: .continuous)
-                        .fill(color).frame(height: 26)
-                    UnevenRoundedRectangle(bottomLeadingRadius: 3, bottomTrailingRadius: 3).fill(QS.line)
-                        .frame(width: 10, height: 6)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .padding(.horizontal, 4)
-        .accessibilityHidden(true)
     }
 }
 

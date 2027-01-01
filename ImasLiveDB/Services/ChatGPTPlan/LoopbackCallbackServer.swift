@@ -15,8 +15,8 @@ final class LoopbackCallbackServer: @unchecked Sendable {
 
         var errorDescription: String? {
             switch self {
-            case .listenerFailed(let detail): "127.0.0.1 で待ち受けできませんでした: \(detail)"
-            case .cancelled: "待ち受けを止めました"
+            case .listenerFailed(let detail): String(localized: L10n.Errors.chatgptListen(detail: detail))
+            case .cancelled: String(localized: L10n.Errors.chatgptListenCancelled)
             }
         }
     }
@@ -144,14 +144,19 @@ final class LoopbackCallbackServer: @unchecked Sendable {
         }
 
         let isError = chatgptCallbackIsError(target: target)
+        let appName = String(localized: L10n.Errors.chatgptCallbackAppName)
+        let heading = isError
+            ? String(localized: L10n.Errors.chatgptCallbackFailed)
+            : String(localized: L10n.Errors.chatgptCallbackDone)
+        let note = String(localized: L10n.Errors.chatgptCallbackReturn)
         let html = """
-        <!doctype html><html lang="ja"><head><meta charset="utf-8">
+        <!doctype html><html lang="\(DisplayLocale.current.languageTag)"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>アイドルライブDB</title>
+        <title>\(appName)</title>
         <style>body{font-family:-apple-system,sans-serif;display:flex;min-height:90vh;align-items:center;justify-content:center;text-align:center;color:#1c1c1e}
         @media (prefers-color-scheme:dark){body{background:#000;color:#fff}}</style></head>
-        <body><div><p style="font-size:20px;font-weight:600">\(isError ? "連携は完了しませんでした" : "ChatGPT との連携を受け取りました")</p>
-        <p>アプリに戻ります。この画面は閉じて大丈夫です。</p></div></body></html>
+        <body><div><p style="font-size:20px;font-weight:600">\(heading)</p>
+        <p>\(note)</p></div></body></html>
         """
         send(status: "200 OK", body: html, contentType: "text/html; charset=utf-8", on: connection)
 

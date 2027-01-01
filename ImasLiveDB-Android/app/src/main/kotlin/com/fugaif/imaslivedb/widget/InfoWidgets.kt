@@ -32,6 +32,8 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import com.fugaif.imaslivedb.MainActivity
 import com.fugaif.imaslivedb.data.model.JstDay
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -64,8 +66,8 @@ private fun daysUntil(date: String): Long? {
 /** カウントダウンの文言。アプリ内 (イベント詳細の参加予定バッジ) と同じ言い回しに揃える。 */
 private fun countdownLabel(days: Long?): String? = when {
     days == null -> null
-    days <= 0L -> "今日"
-    else -> "あと${days}日"
+    days <= 0L -> L10n.Widget.nextLiveTodayShort.text()
+    else -> L10n.Widget.nextLiveDaysLeft(days = days.toInt()).text()
 }
 
 /** 小サイズ (1 列ぶんの幅) か。文字量とレイアウトを切り替える境目。 */
@@ -89,7 +91,7 @@ object NextLiveWidget : GlanceAppWidget() {
 @Composable
 private fun NextLiveContent(info: NextShowInfo?) {
     if (info == null) {
-        WidgetPlaceholder("次のライブ情報なし")
+        WidgetPlaceholder(L10n.Widget.nextLiveEmpty.text())
         return
     }
     val accent = WidgetTheme.brandAccent(info.brandColorHex)
@@ -107,7 +109,7 @@ private fun NextLiveContent(info: NextShowInfo?) {
             ) {}
             Spacer(GlanceModifier.width(10.dp))
             Column(modifier = GlanceModifier.fillMaxSize()) {
-                Text(text = "次のライブ", style = WidgetTheme.caption(accent.accent), maxLines = 1)
+                Text(text = L10n.Widget.nextLiveTitle.text(), style = WidgetTheme.caption(accent.accent), maxLines = 1)
                 Spacer(GlanceModifier.defaultWeight())
                 Text(
                     text = info.eventName,
@@ -144,7 +146,7 @@ object TodaySongWidget : GlanceAppWidget() {
 @Composable
 private fun TodaySongContent(info: TodaySongInfo?, artwork: Bitmap?) {
     if (info == null) {
-        WidgetPlaceholder("今日の1曲を準備中", "データの取得が終わると出ます")
+        WidgetPlaceholder(L10n.Widget.todaySongPreparing.text(), L10n.Widget.todaySongPreparingHint.text())
         return
     }
     val accent = WidgetTheme.brandAccent(info.brandColorHex)
@@ -175,7 +177,7 @@ private fun TodaySongContent(info: TodaySongInfo?, artwork: Bitmap?) {
             }
             Spacer(GlanceModifier.width(10.dp))
             Column(modifier = GlanceModifier.defaultWeight()) {
-                Text(text = "今日の1曲", style = WidgetTheme.caption(accent.accent), maxLines = 1)
+                Text(text = L10n.Widget.todaySongTitle.text(), style = WidgetTheme.caption(accent.accent), maxLines = 1)
                 Spacer(GlanceModifier.height(2.dp))
                 Text(text = info.title, style = WidgetTheme.title(small = small), maxLines = 2)
                 if (!info.artistLabel.isNullOrEmpty()) {
@@ -205,12 +207,12 @@ object TicketDeadlineWidget : GlanceAppWidget() {
 @Composable
 private fun TicketDeadlineContent(deadlines: List<TicketDeadlineInfo>) {
     if (deadlines.isEmpty()) {
-        WidgetPlaceholder("締切近いチケットなし")
+        WidgetPlaceholder(L10n.Widget.ticketEmpty.text())
         return
     }
     WidgetSurface {
         Column(modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
-            Text(text = "チケット締切", style = WidgetTheme.caption(WidgetTheme.warning), maxLines = 1)
+            Text(text = L10n.Widget.ticketTitle.text(), style = WidgetTheme.caption(WidgetTheme.warning), maxLines = 1)
             Spacer(GlanceModifier.height(6.dp))
             deadlines.forEach { item ->
                 // M3: 見出しは「チケット締切」のままだが、行ごとに締切か当落発表かを

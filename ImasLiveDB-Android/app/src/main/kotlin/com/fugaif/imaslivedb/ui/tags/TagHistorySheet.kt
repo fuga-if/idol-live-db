@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasContentState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
@@ -79,7 +81,7 @@ fun TagHistorySheet(tagId: String, domain: TagDomain = TagDomain.SONG, onDismiss
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().heightIn(min = 200.dp)) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = "編集履歴")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Tags.historyTitle.resolve())
             val state = when {
                 isLoading -> ImasContentState.Loading
                 history.isEmpty() -> ImasContentState.Empty
@@ -87,7 +89,7 @@ fun TagHistorySheet(tagId: String, domain: TagDomain = TagDomain.SONG, onDismiss
             }
             ImasStateContainer(
                 state = state,
-                empty = { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = "編集履歴はありません") }
+                empty = { ImasEmptyState(ImasEmptyStateKind.EMPTY, title = L10n.Tags.historyEmpty.resolve()) }
             ) {
                 Column(Modifier.verticalScroll(scroll)) {
                     ImasListSection {
@@ -126,7 +128,7 @@ private fun HistoryRow(entry: CommunityApi.TagHistoryEntry) {
         if (!desc.isNullOrEmpty()) {
             Text(desc, style = ImasTextRole.BODY.style, color = DS.ink)
         } else {
-            Text("(説明なし)", style = ImasTextRole.BODY.style, color = DS.ink3)
+            Text(L10n.Tags.historyNoDescriptionRow.resolve(), style = ImasTextRole.BODY.style, color = DS.ink3)
         }
     }
 }

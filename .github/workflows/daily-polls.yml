@@ -1,14 +1,18 @@
 name: daily-polls
 
 # 受付中のお題を並べた画像 3 枚と、X に出す文を毎日作る (tools/daily_polls)。
-# **投稿はしない。** できたものは成果物 (daily-polls-日付) に置くだけ。
+# **投稿はしない** (運営が手で出す)。できたものは枝 bot/daily-polls に、いちばん新しい 1 回分だけを置く。
 #
 # D1 は読むだけ。作者のユーザー ID は取り出さず、出力にもログにも個人を識別するものは出さない
 # (このリポジトリは public なので、成果物とログは誰でも見られる)。
 on:
   schedule:
-    # 11:07 JST。選ぶ基準の時刻は正午 (make.py の post_time)。GitHub の定時実行は遅れるので早めに始める。
-    - cron: "7 2 * * *"
+    # 02:41・05:41・08:41 JST。正午までに 1 回は終わらせるため、早めに 3 回起こす。GitHub の定時実行は
+    # 3〜7 時間遅れる (2026-12-23 は 11:07 の予定が 17:39 に始まった)。何時に作っても、選ぶ基準は
+    # 正午 (make.py の post_time) なので中身はほぼ同じで、あとの回ほど新しいお題が入る。
+    - cron: "41 17 * * *"
+    - cron: "41 20 * * *"
+    - cron: "41 23 * * *"
   workflow_dispatch:
   push:
     branches: [develop]
@@ -54,6 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: cloudflare
+    outputs:
+      day: ${{ steps.make.outputs.day }}
     steps:
       - name: Check Cloudflare credentials
         id: gate
@@ -105,6 +111,7 @@ jobs:
           echo "day=$(TZ=Asia/Tokyo date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           uv run --frozen --with "$PILLOW" python tools/daily_polls/make.py \
             --input "$RUNNER_TEMP/polls.json" --out "$RUNNER_TEMP/daily-polls"
+          TZ=Asia/Tokyo date +%Y-%m-%dT%H:%M:%S%:z > "$RUNNER_TEMP/daily-polls/made-at.txt"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: steps.gate.outputs.enabled == 'true'
@@ -112,3 +119,33 @@ jobs:
           name: daily-polls-${{ steps.make.outputs.day }}
           path: ${{ runner.temp }}/daily-polls
           retention-days: 14
+
+  # 読む側 (運営に届ける定期実行) が、ログイン無しの git だけで取れるように枝へ置く。
+  # 書き込みの権限はこのジョブだけが持ち、Cloudflare の資格情報は渡さない。
+  publish:
+    needs: make
+    if: needs.make.outputs.day != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: daily-polls-${{ needs.make.outputs.day }}
+          path: out
+
+      - name: Push the latest set to bot/daily-polls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ needs.make.outputs.day }}
+        run: |
+          # 毎回 1 コミットだけの枝に置き換える (画像を履歴に溜めない)。前の日の分は残さない。
+          cd out
+          gh auth setup-git
+          git init -q -b bot/daily-polls
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "chore(polls): 毎日のお題の画像と文 ($DAY)"
+          git push --force "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/bot/daily-polls

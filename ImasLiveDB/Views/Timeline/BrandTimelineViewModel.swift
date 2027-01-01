@@ -45,7 +45,7 @@ final class BrandTimelineViewModel {
     /// 「いつからいつまでを見ているか」を示す)。
     var periodLabel: String? {
         guard let range = TimelineLayout.yearRange(of: bars) else { return nil }
-        return "\(range.lowerBound)年 〜 \(range.upperBound)年"
+        return String(localized: L10n.Timeline.yearRange(from: range.lowerBound, to: range.upperBound))
     }
 
     func loadIfNeeded() async {

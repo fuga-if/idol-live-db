@@ -29,8 +29,8 @@ enum SetlistShareTheme: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .light: "白"
-        case .dark: "黒"
+        case .light: String(localized: L10n.Events.shareSetlistLight)
+        case .dark: String(localized: L10n.Events.shareSetlistDark)
         }
     }
 
@@ -308,7 +308,8 @@ struct SetlistMatrixImage: View {
                 .frame(width: Self.songColumn, alignment: .leading)
             ForEach(record.members, id: \.idolId) { member in
                 VStack(spacing: 5) {
-                    VerticalText(text: member.name, font: shareFont(10.5, weight: .bold))
+                    VerticalName(text: member.name, characterHeight: 12)
+                        .font(shareFont(10.5, weight: .bold))
                         .foregroundStyle(theme.text(member.color))
                     RoundedRectangle(cornerRadius: 1.5)
                         .fill(Color(hexString: member.color?.base, default: theme.ink3))
@@ -362,25 +363,6 @@ struct SetlistMatrixImage: View {
                     .frame(width: memberWidth)
             }
         }
-    }
-}
-
-/// 縦書きの名前 (1 字ずつ縦に積む。長音は縦向きに回す)。
-private struct VerticalText: View {
-    let text: String
-    let font: Font
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(text.enumerated()), id: \.offset) { _, char in
-                let rotates = "ー〜～-—–‐(（)）「」[]【】…".contains(char)
-                Text(String(char))
-                    .font(font)
-                    .rotationEffect(rotates ? .degrees(90) : .zero)
-                    .frame(height: 12)
-            }
-        }
-        .fixedSize()
     }
 }
 

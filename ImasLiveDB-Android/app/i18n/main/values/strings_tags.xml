@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/tags.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- tags.activity.attached: タグの画面 -->
+    <string name="tags_activity_attached">「%1$s」タグが付きました</string>
+    <!-- tags.activity.empty.idol: タグの画面 -->
+    <string name="tags_activity_empty_idol">アイドルにタグを付けると、ここに反映されます。</string>
+    <!-- tags.activity.empty.song: タグの画面 -->
+    <string name="tags_activity_empty_song">曲にタグを付けると、ここに反映されます。</string>
+    <!-- tags.activity.empty.title: タグの画面 -->
+    <string name="tags_activity_empty_title">まだ動きがありません</string>
+    <!-- tags.activity.loading_idol: タグの画面 -->
+    <string name="tags_activity_loading_idol">アイドルを読み込み中</string>
+    <!-- tags.activity.loading_song: タグの画面 -->
+    <string name="tags_activity_loading_song">曲を読み込み中</string>
+    <!-- tags.activity.recent: タグの画面 -->
+    <string name="tags_activity_recent">最近つけられたタグ</string>
+    <!-- tags.activity.recent_count_plain: タグの画面。Android は桁区切りを付けずに出す -->
+    <string name="tags_activity_recent_count_plain">直近%1$d件</string>
+    <!-- tags.activity.rise_count: タグの画面 -->
+    <plurals name="tags_activity_rise_count">
+        <item quantity="other">%1$,d件</item>
+    </plurals>
+    <!-- tags.activity.rising: タグの画面 -->
+    <string name="tags_activity_rising">タグが急増中</string>
+    <!-- tags.activity.tab_idol: 切り替え (曲 / アイドル) -->
+    <string name="tags_activity_tab_idol">アイドル</string>
+    <!-- tags.activity.tab_song: 切り替え (曲 / アイドル) -->
+    <string name="tags_activity_tab_song">曲</string>
+    <!-- tags.activity.total_count_plain: タグの画面。Android は桁区切りを付けずに出す -->
+    <string name="tags_activity_total_count_plain">累計%1$d</string>
+    <!-- tags.activity.trending: タグの画面 -->
+    <string name="tags_activity_trending">伸びてるタグ</string>
+    <!-- tags.attach.detach_failed: タグの画面 -->
+    <string name="tags_attach_detach_failed">外せなかったものがあります</string>
+    <!-- tags.attach.failed: タグの画面 -->
+    <string name="tags_attach_failed">タグを付けられませんでした</string>
+    <!-- tags.attach.title: タグを付ける相手を選ぶ画面の題 -->
+    <string name="tags_attach_title">タグを付ける</string>
+    <!-- tags.attach.undo: タグの画面 -->
+    <string name="tags_attach_undo">元に戻す</string>
+    <!-- tags.create.failed: タグの画面 -->
+    <string name="tags_create_failed">作成に失敗しました</string>
+    <!-- tags.create.limit: タグの画面 -->
+    <string name="tags_create_limit">1日10件まで作成できます。明日試してください</string>
+    <!-- tags.create.sign_in: ログインしていないとき -->
+    <string name="tags_create_sign_in">タグの作成にはサインインが必要です(設定画面からサインインしてください)</string>
+    <!-- tags.create.title: タグの画面 -->
+    <string name="tags_create_title">新規タグ作成</string>
+    <!-- tags.detach.action: 付いているタグを外すボタン -->
+    <string name="tags_detach_action">外す</string>
+    <!-- tags.detach.confirm: 付いているタグを外す前の確認。name はタグ名 -->
+    <string name="tags_detach_confirm">「%1$s」を外しますか？</string>
+    <!-- tags.detail.attach_idol: このタグをアイドルに付けるボタンの読み上げ -->
+    <string name="tags_detail_attach_idol">アイドルに付ける</string>
+    <!-- tags.detail.attach_song: このタグを曲に付けるボタンの読み上げ -->
+    <string name="tags_detail_attach_song">曲に付ける</string>
+    <!-- tags.detail.attach_unit: このタグをユニットに付けるボタンの読み上げ -->
+    <string name="tags_detail_attach_unit">ユニットに付ける</string>
+    <!-- tags.detail.edit: タグの画面 -->
+    <string name="tags_detail_edit">タグの説明を編集</string>
+    <!-- tags.detail.empty_idols: タグの画面 -->
+    <string name="tags_detail_empty_idols">まだこのタグが付いたアイドルはいません</string>
+    <!-- tags.detail.empty_songs: タグの画面 -->
+    <string name="tags_detail_empty_songs">まだこのタグが付いた曲はありません</string>
+    <!-- tags.detail.empty_units: タグの画面 -->
+    <string name="tags_detail_empty_units">まだこのタグが付いたユニットはいません</string>
+    <!-- tags.detail.find_idol: タグの画面 -->
+    <string name="tags_detail_find_idol">アイドルを探して付ける</string>
+    <!-- tags.detail.find_song: タグの画面 -->
+    <string name="tags_detail_find_song">曲を探して付ける</string>
+    <!-- tags.detail.find_unit: タグの画面 -->
+    <string name="tags_detail_find_unit">ユニットを探して付ける</string>
+    <!-- tags.detail.history: タグの画面 -->
+    <string name="tags_detail_history">タグの説明の編集履歴</string>
+    <!-- tags.detail.ranking_idols_list: タグの詳細の一覧の見出し -->
+    <string name="tags_detail_ranking_idols_list">「%1$s」なアイドルランキング (%2$d人)</string>
+    <!-- tags.detail.ranking_songs_list: タグの詳細の一覧の見出し -->
+    <string name="tags_detail_ranking_songs_list">「%1$s」な曲ランキング (%2$d曲)</string>
+    <!-- tags.detail.ranking_units_list: タグの詳細の一覧の見出し -->
+    <string name="tags_detail_ranking_units_list">「%1$s」なユニットランキング (%2$d組)</string>
+    <!-- tags.detail.report: タグの画面 -->
+    <string name="tags_detail_report">不適切なタグを通報</string>
+    <!-- tags.detail.tab_idols: タグ詳細の切り替え (記事 / 付いたアイドル) -->
+    <string name="tags_detail_tab_idols">付いたアイドル %1$d</string>
+    <!-- tags.detail.tab_songs: タグ詳細の切り替え (記事 / 付いた曲) -->
+    <string name="tags_detail_tab_songs">付いた曲 %1$d</string>
+    <!-- tags.detail.tab_units: タグ詳細の切り替え (記事 / 付いたユニット) -->
+    <string name="tags_detail_tab_units">付いたユニット %1$d</string>
+    <!-- tags.edit.failed: タグの画面 -->
+    <string name="tags_edit_failed">保存に失敗しました</string>
+    <!-- tags.edit.sign_in: ログインしていないとき -->
+    <string name="tags_edit_sign_in">タグの編集にはサインインが必要です(設定画面からサインインしてください)</string>
+    <!-- tags.edit.title: タグの画面 -->
+    <string name="tags_edit_title">「%1$s」を編集</string>
+    <!-- tags.filter.empty: タグの画面 -->
+    <string name="tags_filter_empty">タグがありません</string>
+    <!-- tags.filter.search: タグの画面 -->
+    <string name="tags_filter_search">タグ名で検索</string>
+    <!-- tags.filter.selected: タグの画面 -->
+    <plurals name="tags_filter_selected">
+        <item quantity="other">選択中 (%1$,d) — すべてを含む曲に絞り込み</item>
+    </plurals>
+    <!-- tags.filter.uses: そのタグが付いた曲の数 -->
+    <string name="tags_filter_uses">%1$d曲</string>
+    <!-- tags.form.category_form: カテゴリの欄の名前 (括弧は半角) -->
+    <string name="tags_form_category_form">カテゴリ(任意)</string>
+    <!-- tags.form.color_form: 色の欄の名前 (括弧は半角) -->
+    <string name="tags_form_color_form">色(任意)</string>
+    <!-- tags.form.description_form: 説明文の欄の名前と薄い字 (括弧は半角) -->
+    <string name="tags_form_description_form">説明文(任意)</string>
+    <!-- tags.form.description_plain: タグの説明文を直す欄の名前と薄い字 -->
+    <string name="tags_form_description_plain">説明文</string>
+    <!-- tags.form.name_limit: タグ名の欄の名前 -->
+    <string name="tags_form_name_limit">タグ名(1〜%1$d文字)</string>
+    <!-- tags.history.empty: タグの画面 -->
+    <string name="tags_history_empty">編集履歴はありません</string>
+    <!-- tags.history.no_description_row: 編集履歴の行。説明文が空のとき (括弧は半角) -->
+    <string name="tags_history_no_description_row">(説明なし)</string>
+    <!-- tags.history.title: タグの画面 -->
+    <string name="tags_history_title">編集履歴</string>
+    <!-- tags.list.empty.title: タグの画面 -->
+    <string name="tags_list_empty_title">タグはまだありません</string>
+    <!-- tags.list.filter_category: タグ一覧の右上のボタン -->
+    <string name="tags_list_filter_category">カテゴリで絞り込み</string>
+    <!-- tags.list.layout_category: 見せ方の切り替え -->
+    <string name="tags_list_layout_category">カテゴリ別</string>
+    <!-- tags.list.layout_flat: 見せ方の切り替え -->
+    <string name="tags_list_layout_flat">一覧</string>
+    <!-- tags.list.name_filter: タグの画面 -->
+    <string name="tags_list_name_filter">タグ名で絞り込み</string>
+    <!-- tags.list.no_match.message: タグの画面 -->
+    <string name="tags_list_no_match_message">「%1$s」に一致するタグがありません</string>
+    <!-- tags.list.row.a11y: タグの画面 -->
+    <string name="tags_list_row_a11y">タグ: %1$s</string>
+    <!-- tags.list.sort: タグの画面 -->
+    <string name="tags_list_sort">並び順</string>
+    <!-- tags.list.sort_name: 並び順 -->
+    <string name="tags_list_sort_name">名前</string>
+    <!-- tags.list.sort_popular: 並び順 -->
+    <string name="tags_list_sort_popular">人気</string>
+    <!-- tags.list.sort_recent: 並び順 -->
+    <string name="tags_list_sort_recent">新着</string>
+    <!-- tags.list.title: タグの画面 -->
+    <string name="tags_list_title">タグ</string>
+    <!-- tags.picker.candidates: 検索に合ったタグ -->
+    <string name="tags_picker_candidates">候補</string>
+    <!-- tags.picker.create_full: タグの画面 -->
+    <string name="tags_picker_create_full">色やカテゴリを付けて新規作成</string>
+    <!-- tags.picker.create_named: 検索した言葉で新しいタグを作る -->
+    <string name="tags_picker_create_named">「%1$s」を作成</string>
+    <!-- tags.picker.failed: タグの画面 -->
+    <string name="tags_picker_failed">タグの追加に失敗しました</string>
+    <!-- tags.picker.no_results: タグの画面 -->
+    <string name="tags_picker_no_results">タグが見つかりません</string>
+    <!-- tags.picker.popular: タグの画面 -->
+    <string name="tags_picker_popular">よく使われるタグ</string>
+    <!-- tags.picker.search: タグの画面 -->
+    <string name="tags_picker_search">タグを検索 / 新規作成</string>
+    <!-- tags.picker.sign_in: ログインしていないとき -->
+    <string name="tags_picker_sign_in">タグの追加にはサインインが必要です(設定画面からサインインしてください)</string>
+    <!-- tags.picker.title: タグの画面 -->
+    <string name="tags_picker_title">タグを追加</string>
+    <!-- tags.report.action: タグの画面 -->
+    <string name="tags_report_action">通報する</string>
+    <!-- tags.report.done.message: タグの画面 -->
+    <string name="tags_report_done_message">ご報告ありがとうございます。内容を確認します。</string>
+    <!-- tags.report.done.title: タグの画面 -->
+    <string name="tags_report_done_title">通報しました</string>
+    <!-- tags.report.error.failed: タグの通報に失敗したとき -->
+    <string name="tags_report_error_failed">通報に失敗しました。しばらくしてからお試しください。</string>
+    <!-- tags.report.error.title: タグの画面 -->
+    <string name="tags_report_error_title">通報エラー</string>
+    <!-- tags.report.message: タグの画面 -->
+    <string name="tags_report_message">不適切なコンテンツとして通報します</string>
+    <!-- tags.report.title: タグの画面 -->
+    <string name="tags_report_title">タグを通報</string>
+    <!-- tags.restricted: 投稿を止められている利用者がタグを作る・直すとき -->
+    <string name="tags_restricted">この操作は制限されています。</string>
+    <!-- tags.unit.chars: 入力欄の「N / 上限」の後に付ける単位 -->
+    <string name="tags_unit_chars">文字</string>
+    <!-- tags.unit.votes: 票数の数字のすぐ後ろに付く単位 -->
+    <string name="tags_unit_votes">票</string>
+</resources>

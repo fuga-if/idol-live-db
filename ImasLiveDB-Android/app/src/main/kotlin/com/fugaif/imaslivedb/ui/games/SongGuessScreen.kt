@@ -69,6 +69,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.games.GameKind
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.AudioPreviewManager
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
 import com.fugaif.imaslivedb.ui.components.rememberSongRowPlay
@@ -316,13 +318,13 @@ fun SongGuessScreen(
     }
 
     QuizStageScaffold(
-        title = "曲当て",
+        title = L10n.Games.songTitle.resolve(),
         header = header,
         onClose = onBack,
         scrollKey = result != null,
         trailing = {
             if (result != null) {
-                QuizStageRoundButton(Icons.Filled.Share, "結果をシェア") {
+                QuizStageRoundButton(Icons.Filled.Share, L10n.Design.guessShareA11y.resolve()) {
                     SocialShare.shareText(context, viewModel.shareText())
                 }
             }
@@ -331,7 +333,7 @@ fun SongGuessScreen(
     ) {
         when {
             state.isLoading -> ImasInlineLoading(tint = QS.ink)
-            game == null -> ImasEmptyState(Icons.Filled.Checklist, "出題できる曲がありません")
+            game == null -> ImasEmptyState(Icons.Filled.Checklist, L10n.Games.songEmpty.resolve())
             result != null -> SongGuessResult(
                 game = game, state = state, result = result,
                 onSongClick = onSongClick, onReplay = { viewModel.startGame() }, onClose = onBack,
@@ -360,7 +362,7 @@ private fun SongGuessPlay(game: SongGuessGame, state: SongGuessUiState, viewMode
     ImasStageGuessMemo(state.notes, state.remaining)
     ImasStageGuessBoard(rows = state.rows, opening = game.opening)
     // 降参は押し間違えないよう長押しにする。
-    ImasStageHoldButton("長押しで降参", Icons.Filled.Flag, accessibilityTitle = "降参する") { viewModel.finish() }
+    ImasStageHoldButton(L10n.Games.songGiveUpHold.resolve(), Icons.Filled.Flag, accessibilityTitle = L10n.Games.songGiveUpA11y.resolve()) { viewModel.finish() }
 }
 
 /** 画面の下の入力欄 + 候補 (指の届く位置。候補は欄の上に出す)。 */
@@ -380,7 +382,7 @@ private fun SongGuessInputDock(state: SongGuessUiState, viewModel: SongGuessView
         ImasStageSearchField(
             text = state.query,
             onTextChange = { viewModel.setQuery(it) },
-            prompt = "曲名を入力 (ひらがなでも)",
+            prompt = L10n.Games.songField.resolve(),
             isBusy = state.isJudging,
             onFocusChange = { focused = it }
         ) {
@@ -406,7 +408,7 @@ private fun SongGuessResult(
     val play = rememberSongRowPlay(game.answerSongId, game.answerAppleMusicId, game.answerPreviewUrl)
 
     ImasStageRevealTicket(
-        caption = if (state.solved) "${state.rows.size} 曲目で正解" else "正解は…",
+        caption = if (state.solved) L10n.Games.songSolvedAt(count = state.rows.size).resolve() else L10n.Games.songReveal.resolve(),
         captionHighlighted = state.solved,
         title = game.answerTitle,
         detail = game.answerDetail,
@@ -416,40 +418,40 @@ private fun SongGuessResult(
                 songTitle = game.answerTitle, songId = game.answerSongId, play = play
             )
         },
-        actionTitle = "曲の詳細を見る",
+        actionTitle = L10n.Games.songOpenDetail.resolve(),
         onAction = { onSongClick(game.answerSongId) }
     )
 
     Row(horizontalArrangement = Arrangement.spacedBy(DS.sp3)) {
         ImasStageStatTile(
-            label = "獲得", modifier = Modifier.weight(1f),
+            label = L10n.Games.songEarned.resolve(), modifier = Modifier.weight(1f),
             trailing = if (state.isNewBest) {
                 {
                     ImasStageBadgeStamp(
-                        title = "自己ベスト", detail = state.previousBest?.let { "$it → ${result.points}" }, appeared = appeared
+                        title = L10n.Games.songBest.resolve(), detail = state.previousBest?.let { "$it → ${result.points}" }, appeared = appeared
                     )
                 }
             } else null
         ) { ImasStageStatValue("${result.points}", "/ ${result.maxPoints} pt") }
-        ImasStageStatTile(label = "回答", modifier = Modifier.weight(1f)) {
-            ImasStageStatValue("${state.rows.size}", "曲")
+        ImasStageStatTile(label = L10n.Games.songGuesses.resolve(), modifier = Modifier.weight(1f)) {
+            ImasStageStatValue("${state.rows.size}", L10n.Games.unitSongs.resolve())
         }
     }
 
     if (state.rows.isNotEmpty()) {
         // 回答の振り返り (遊んでいたときと同じ盤面。行をタップすると内訳が開く)。
-        ImasStageCaption("回答の盤面")
+        ImasStageCaption(L10n.Games.songBoard.resolve())
         ImasStageGuessBoard(rows = state.rows, opening = game.opening)
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        QuizStageSecondaryButton("一覧へ", modifier = Modifier.weight(1f), onClick = onClose)
-        QuizStagePrimaryButton("新しい問題", modifier = Modifier.weight(1.4f), icon = Icons.Filled.Refresh, onClick = onReplay)
+        QuizStageSecondaryButton(L10n.Games.resultToList.resolve(), modifier = Modifier.weight(1f), onClick = onClose)
+        QuizStagePrimaryButton(L10n.Games.songNewGame.resolve(), modifier = Modifier.weight(1.4f), icon = Icons.Filled.Refresh, onClick = onReplay)
     }
     ImasStageInfoRow(
         icon = Icons.Filled.Explore,
-        title = "着想元: ${SongGuessCredit.TITLE}",
-        detail = "${SongGuessCredit.AUTHOR}のクイズを参考に作りました",
+        title = L10n.Games.songCreditTitle(title = SongGuessCredit.TITLE).resolve(),
+        detail = L10n.Games.songCreditNote(name = SongGuessCredit.AUTHOR).resolve(),
         showsChevron = true,
         onClick = onCredit
     )

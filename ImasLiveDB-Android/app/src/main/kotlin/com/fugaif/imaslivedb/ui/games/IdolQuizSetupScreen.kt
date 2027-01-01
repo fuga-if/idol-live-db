@@ -24,6 +24,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasCandidateCount
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoice
@@ -46,9 +49,21 @@ import uniffi.imas_core.quizBrandIdsDecode
 import uniffi.imas_core.quizBrandIdsEncode
 
 /** アイドル当てクイズの選び方 (保存値)。コアの `IdolQuizMode` と 1:1。name は保存値なので変えない。 */
-enum class IdolQuizModeSetting(val label: String, val blurb: String) {
-    NORMAL("4択", "4人の中から当てる"),
-    HARD("ハード", "出題候補の全員から選ぶ");
+enum class IdolQuizModeSetting {
+    NORMAL,
+    HARD;
+
+    val label: String
+        get() = when (this) {
+            NORMAL -> L10n.Games.modeChoice4.text()
+            HARD -> L10n.Games.modeHard.text()
+        }
+
+    val blurb: String
+        get() = when (this) {
+            NORMAL -> L10n.Games.idolChoiceNote.text()
+            HARD -> L10n.Games.idolHardNote.text()
+        }
 
     val core: IdolQuizMode
         get() = when (this) {
@@ -159,18 +174,18 @@ fun IdolQuizSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("アイドル当てクイズ", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Games.idolTitle.resolve(), fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             ImasSetupHeader(
                 icon = Icons.Filled.PersonSearch,
-                title = "アイドル当てクイズ",
-                message = "プロフィールのヒントを手がかりに誰かを当てよう"
+                title = L10n.Games.idolTitle.resolve(),
+                message = L10n.Games.idolLead.resolve()
             )
-            ImasSection(title = "選び方", style = ImasSectionHeaderStyle.SMALL) {
+            ImasSection(title = L10n.Games.setupAnswerStyle.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasChoiceCards(
                     choices = IdolQuizModeSetting.entries.map { mode ->
                         ImasChoice(
@@ -187,16 +202,16 @@ fun IdolQuizSetupScreen(
                 onToggle = { viewModel.toggleBrand(it) }, onClearAll = { viewModel.clearBrands() }
             )
             ImasCandidateCount(
-                count = state.estimatedCount, unit = "名", label = "出題候補",
-                isLoading = state.isEstimating, loadingText = "候補を計算中…"
+                count = state.estimatedCount, unit = L10n.Games.unitNames.resolve(), label = L10n.Games.setupPool.resolve(),
+                isLoading = state.isEstimating, loadingText = L10n.Games.setupCounting.resolve()
             )
             if (!state.isEstimating && !state.isSufficient) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "4 択を出すにはアイドルが最低 4 名必要です。ブランドの選択を増やしてください。"
+                    message = L10n.Games.idolNeedMore.resolve()
                 )
             }
-            QuizPrimaryButton(title = "スタート", enabled = state.canStart) { onStart(state.selectedBrandIds, state.mode) }
+            QuizPrimaryButton(title = L10n.Games.setupStart.resolve(), enabled = state.canStart) { onStart(state.selectedBrandIds, state.mode) }
         }
     }
 }
@@ -216,13 +231,13 @@ fun QuizSetupBrandSection(
     selectedBrandIds: Set<String>,
     onToggle: (String) -> Unit,
     onClearAll: () -> Unit,
-    footer: String = "複数選択可 · 空=全ブランド対象"
+    footer: String = L10n.Games.setupBrandsFooter.resolve()
 ) {
     ImasSection(
-        title = "出題ブランド",
+        title = L10n.Games.setupBrands.resolve(),
         style = ImasSectionHeaderStyle.SMALL,
         footer = footer,
-        actionTitle = if (selectedBrandIds.isNotEmpty()) "全てに戻す" else null,
+        actionTitle = if (selectedBrandIds.isNotEmpty()) L10n.Games.setupBrandsReset.resolve() else null,
         onAction = if (selectedBrandIds.isNotEmpty()) onClearAll else null
     ) {
         ImasBrandPicker(

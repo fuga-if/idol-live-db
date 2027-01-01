@@ -73,6 +73,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.text.style.TextOverflow
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -118,7 +121,7 @@ fun ImasCommentRow(
     // Bad ボタン (♥ の左)。null なら出さない (自分のコメント・押せないとき)。
     onBad: (() -> Unit)? = null,
     badLabel: String = "Bad",
-    badAccessibilityLabel: String = "このコメントに Bad"
+    badAccessibilityLabel: String = "Bad"
 ) {
     val haptics = rememberImasHaptics()
     var lastLiked by remember { mutableStateOf(liked) }
@@ -128,8 +131,8 @@ fun ImasCommentRow(
             haptics.impactLight()
         }
     }
-    val unlike = "♥ を外す"
-    val like = "♥ を付ける"
+    val unlike = L10n.Design.likeRemoveA11y.resolve()
+    val like = L10n.Design.likeAddA11y.resolve()
     Row(
         modifier
             .fillMaxWidth()
@@ -214,7 +217,7 @@ private fun CommentLikeButton(liked: Boolean, count: Int, enabled: Boolean, onCl
         Modifier
             .sizeIn(minWidth = DS.Size.touch, minHeight = DS.Size.chip)
             .clearAndSetSemantics {
-                contentDescription = if (liked) "♥ を外す $count" else "♥ $count"
+                contentDescription = if (liked) L10n.Design.likeRemoveCountA11y(number = count).text() else "♥ $count"
                 role = Role.Button
             }
             .clickable(
@@ -368,7 +371,7 @@ fun ImasCommentField(
                     .fillMaxWidth()
                     .heightIn(min = minHeight)
                     .focusRequester(focus)
-                    .semantics { contentDescription = "コメント" }
+                    .semantics { contentDescription = L10n.Design.commentA11y.text() }
                     .drawBehind {
                         val result = layout ?: return@drawBehind
                         for (range in ranges) drawUnderline(result, range, danger, thickness)
@@ -402,11 +405,11 @@ fun ImasCommentField(
                 ) {
                     Box(Modifier.weight(1f)) { CommentCounter(counter, isOver) }
                     ImasIconButton(
-                        icon = Icons.Filled.Close, label = "閉じる", onClick = actions.onClose,
+                        icon = Icons.Filled.Close, label = L10n.Common.actionClose.resolve(), onClick = actions.onClose,
                         size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.PLAIN
                     )
                     ImasIconButton(
-                        icon = Icons.Filled.Check, label = "送る", onClick = actions.onSend,
+                        icon = Icons.Filled.Check, label = L10n.Design.chatSendA11y.resolve(), onClick = actions.onSend,
                         size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.FILLED,
                         isLoading = actions.isSending, enabled = actions.canSend && !actions.isSending
                     )
@@ -426,7 +429,7 @@ private fun CommentCounter(counter: String, isOver: Boolean) {
         style = ImasNumeralSize.SMALL.style,
         color = if (isOver) DS.danger else DS.ink3,
         textAlign = TextAlign.End,
-        modifier = Modifier.semantics { contentDescription = "字数 $counter" }
+        modifier = Modifier.semantics { contentDescription = L10n.Design.charCountA11y(counter = counter).text() }
     )
 }
 

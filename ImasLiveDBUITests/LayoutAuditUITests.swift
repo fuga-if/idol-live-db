@@ -12,7 +12,8 @@ import XCTest
 /// 起動すると、崩れた面が赤枠で囲まれる。
 ///
 /// 検知を持つのは `ImasPage` で組んだ画面だけ (OS の List の画面は対象外)。検知の無い画面は
-/// ログに「検知なしの画面」と出して飛ばす。
+/// ログに「検知なしの画面」と出して飛ばす。そこで確かめているのは、落ちずに開けることだけ。
+/// `audited` の画面から検知が消えたときは落とす (何も見ないまま緑にしない)。
 @MainActor
 final class LayoutAuditUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -33,6 +34,11 @@ final class LayoutAuditUITests: XCTestCase {
     private static let researchDestinations = [
         ["用語辞典", "統計", "年表"],
         ["タグ", "コールガイド", "歌詞の投稿状況"],
+    ]
+
+    /// 検知を持っているはずの画面。`ImasPage` で組んだ画面を巡回に足したら、ここにも足す。
+    private static let audited: Set<String> = [
+        "Pデスク", "記録 › 投稿", "しらべる › 統計", "しらべる › コールガイド", "しらべる › 歌詞の投稿状況",
     ]
 
     override func setUp() async throws {
@@ -141,6 +147,7 @@ final class LayoutAuditUITests: XCTestCase {
     private func sweep(screen: String, maxSwipes: Int = 14) -> [String] {
         guard probe.waitForExistence(timeout: 5) else {
             print("LAYOUT-AUDIT 検知なしの画面: \(screen)")
+            XCTAssertFalse(Self.audited.contains(screen), "「\(screen)」から崩れの検知が消えた。何も確かめていない")
             return []
         }
         print("LAYOUT-AUDIT 見た画面: \(screen)")
@@ -155,11 +162,31 @@ final class LayoutAuditUITests: XCTestCase {
             }
         }
         collect()
-        for _ in 0..<maxSwipes {
+        // 下まで来たら送るのをやめる。遅れて読み込む画面を途中で切らないよう、2 回続けて動かなかったときだけ。
+        var last = visiblePixels()
+        var still = 0
+        var swipes = 0
+        while swipes < maxSwipes, still < 2 {
             app.swipeUp(velocity: .slow)
+            swipes += 1
             collect()
+            let now = visiblePixels()
+            still = (now != nil && now == last) ? still + 1 : 0
+            last = now
         }
+        print("LAYOUT-AUDIT 送った回数: \(screen) \(swipes)/\(maxSwipes)")
         return found
+    }
+
+    /// 画面が動いたかを比べるための画素。時計 (上端) とスクロールバー (右端) は、送らなくても変わるので除く。
+    /// 動く絵がある画面では毎回違う値になり、上限まで送る (見落とす側には倒れない)。
+    private func visiblePixels() -> Data? {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return nil }
+        let top = image.height / 12
+        let right = image.width / 24
+        let area = CGRect(x: 0, y: top, width: image.width - right, height: image.height - top)
+        guard let cropped = image.cropping(to: area) else { return nil }
+        return UIImage(cgImage: cropped).pngData()
     }
 
     /// タブを開く。下へ送るとタブバーが畳まれて押せなくなる (iOS 26) ので、押せるまで上へ戻してから押す。

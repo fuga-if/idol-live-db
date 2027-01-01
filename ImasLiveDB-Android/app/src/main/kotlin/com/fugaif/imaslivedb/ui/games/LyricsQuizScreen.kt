@@ -37,6 +37,9 @@ import com.fugaif.imaslivedb.data.lyrics.LyricsFocusRequest
 import com.fugaif.imaslivedb.data.lyrics.LyricsResult
 import com.fugaif.imaslivedb.data.model.SongWithArtists
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
 import com.fugaif.imaslivedb.ui.components.LyricsLicenseNotice
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -333,7 +336,7 @@ class LyricsQuizViewModel(
                     answerName = song.title, answerHex = null,
                     earned = outcome.earnedPoints.toInt(), base = s.stageValues.firstOrNull() ?: 0,
                     hints = outcome.revealedHints.toInt(), pickedName = picked,
-                    detail = correctLine?.let { "続き: $it" } ?: singerText(p.answerSong)
+                    detail = correctLine?.let { L10n.Games.lyricsNextLine(line = it).text() } ?: singerText(p.answerSong)
                 ),
                 artworkUrls = (s.artworkUrls + listOfNotNull(song.artworkUrl?.takeIf { it.isNotEmpty() })).distinct()
             )
@@ -436,7 +439,7 @@ fun LyricsQuizScreen(
     }
 
     QuizStageScaffold(
-        title = if (mode == LyricsQuizModeSetting.TITLE) "歌詞クイズ" else "歌詞 · 続きはどれ",
+        title = if (mode == LyricsQuizModeSetting.TITLE) L10n.Games.lyricsTitle.resolve() else L10n.Games.lyricsNextTitle.resolve(),
         header = header,
         onClose = onBack,
         scrollKey = state.plays.size to (verdict == null),
@@ -444,7 +447,7 @@ fun LyricsQuizScreen(
             if (result != null) {
                 // 画像にも文面にも歌詞は載せない (曲名と正誤だけ)。
                 QuizStageShareButton(
-                    cardTitle = "歌詞クイズ", shareName = "歌詞クイズ（${mode.label}）", result = result,
+                    cardTitle = L10n.Games.lyricsTitle.resolve(), shareName = QuizShareName.lyricsQuiz(mode), result = result,
                     plays = state.plays, isNewBest = state.isNewBest, fileNamePrefix = "lyrics_quiz",
                     subtitle = mode.label, artworkUrls = state.artworkUrls
                 )
@@ -460,16 +463,16 @@ fun LyricsQuizScreen(
             )
             state.phase == LyricsQuizPhase.LOADING && current == null -> ImasInlineLoading(tint = QS.ink)
             state.phase == LyricsQuizPhase.FAILED -> ImasEmptyState(
-                icon = Icons.Filled.WifiOff, title = "歌詞を読み込めませんでした",
-                message = "通信状態を確認して、もう一度お試しください。",
-                actionTitle = "再試行", onAction = { viewModel.retry() }
+                icon = Icons.Filled.WifiOff, title = L10n.Games.lyricsFetchFailed.resolve(),
+                message = L10n.Games.lyricsFetchFailedNote.resolve(),
+                actionTitle = L10n.Common.actionRetry.resolve(), onAction = { viewModel.retry() }
             )
             state.phase == LyricsQuizPhase.NEEDS_LOGIN -> ImasEmptyState(
-                ImasEmptyStateKind.SIGN_IN_REQUIRED, title = "歌詞の表示にはログインが必要です",
-                message = "ログインすると、歌詞クイズで遊べます。"
+                ImasEmptyStateKind.SIGN_IN_REQUIRED, title = L10n.Songs.lyricsTabSignIn.resolve(),
+                message = L10n.Games.lyricsSignInNote.resolve()
             )
             state.phase == LyricsQuizPhase.EXHAUSTED && current == null ->
-                ImasEmptyState(Icons.Filled.FormatQuote, "出題できる歌詞が不足しています")
+                ImasEmptyState(Icons.Filled.FormatQuote, L10n.Games.lyricsEmpty.resolve())
             current != null -> {
                 QuizStageProgress(
                     slots = state.plays.penlights(total = QUIZ_SESSION_LENGTH, answering = verdict == null),
@@ -482,8 +485,8 @@ fun LyricsQuizScreen(
                     if (LyricsFeature.isAvailable && current.focusLineIds.isNotEmpty()) {
                         // 「どこの歌詞だったか」を確かめる入口。押したときだけ歌詞を取りに行く。
                         ImasStageInfoRow(
-                            icon = Icons.Filled.FormatQuote, title = "歌詞で出題箇所を見る",
-                            detail = "曲の歌詞を開いて、出題された行に印を付けます", showsChevron = true
+                            icon = Icons.Filled.FormatQuote, title = L10n.Games.lyricsOpen.resolve(),
+                            detail = L10n.Games.lyricsOpenNote.resolve(), showsChevron = true
                         ) {
                             viewModel.requestLyricsFocus(current)
                             onOpenSong(current.answerSong.song.id)
@@ -492,7 +495,7 @@ fun LyricsQuizScreen(
                     if (!verdict.isCorrect) QuizVerdictFootnote()
                     if (state.phase == LyricsQuizPhase.LOADING) {
                         // 次の曲の歌詞がまだ届いていない (先読みが間に合わなかった)。
-                        ImasStageInfoRow(icon = Icons.Filled.FormatQuote, title = "次の歌詞を読み込み中…", isLoading = true)
+                        ImasStageInfoRow(icon = Icons.Filled.FormatQuote, title = L10n.Games.lyricsLoadingNext.resolve(), isLoading = true)
                     } else {
                         QuizStageNextButton(
                             isLastQuestion = state.isLastQuestion || state.phase == LyricsQuizPhase.EXHAUSTED,
@@ -531,7 +534,7 @@ private fun LyricTicket(
     QuizTicket {
         QuizTicketTitleBlock(
             label = "LYRIC",
-            question = if (mode == LyricsQuizModeSetting.TITLE) "この一節はどの曲？" else "この歌詞の続きは？",
+            question = if (mode == LyricsQuizModeSetting.TITLE) L10n.Games.lyricsQuestionTitle.resolve() else L10n.Games.lyricsQuestionNext.resolve(),
             value = state.hint.currentValue.toInt(), base = state.stageValues.firstOrNull() ?: 0
         ) {
             // 続きはどれは曲を明かして出題する (知っている曲の続きを当てる遊び)。
@@ -584,8 +587,8 @@ private fun LyricTicket(
                         i < state.revealed -> QuizHintPhase.Open(
                             when (kind) {
                                 LyricsQuizHintKind.SINGER -> singerText(p.answerSong).ifEmpty { "—" }
-                                LyricsQuizHintKind.FIFTY_FIFTY -> "2 択に"
-                                LyricsQuizHintKind.NEXT_LINE, LyricsQuizHintKind.PREVIOUS_LINE -> "表示中"
+                                LyricsQuizHintKind.FIFTY_FIFTY -> L10n.Games.lyricsHintFiftyOpen.resolve()
+                                LyricsQuizHintKind.NEXT_LINE, LyricsQuizHintKind.PREVIOUS_LINE -> L10n.Games.hintShown.resolve()
                             }
                         )
                         i == state.revealed -> QuizHintPhase.Available(cost, onOpenHint)
@@ -610,8 +613,8 @@ private fun LyricLineText(text: String, emphasized: Boolean) {
 }
 
 private fun LyricsQuizHintKind.title(): String = when (this) {
-    LyricsQuizHintKind.NEXT_LINE -> "次の行"
-    LyricsQuizHintKind.SINGER -> "歌唱"
-    LyricsQuizHintKind.PREVIOUS_LINE -> "前の行"
-    LyricsQuizHintKind.FIFTY_FIFTY -> "2 択に絞る"
+    LyricsQuizHintKind.NEXT_LINE -> L10n.Games.lyricsHintNext.text()
+    LyricsQuizHintKind.SINGER -> L10n.Games.lyricsHintSinger.text()
+    LyricsQuizHintKind.PREVIOUS_LINE -> L10n.Games.lyricsHintPrevious.text()
+    LyricsQuizHintKind.FIFTY_FIFTY -> L10n.Games.lyricsHintFifty.text()
 }

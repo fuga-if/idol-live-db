@@ -24,10 +24,10 @@ struct EventAttendanceSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ImasListSection(footer: "公演ごとに参加形態を選べます。現地と配信のように複数付けられます（配信・ライブビューイングは開催があった公演のみ）。回収率には現地参加だけが数えられます。") {
+                ImasListSection(footer: String(localized: L10n.Events.attendanceFooter)) {
                     ImasSelectableRow(
-                        title: "全公演に現地参加",
-                        trailing: .value("\(shows.count)公演"),
+                        title: String(localized: L10n.Events.attendanceAllLive),
+                        trailing: .value(String(localized: L10n.Events.showCount(count: shows.count))),
                         isSelected: allLive,
                         seed: seed, brand: brand
                     ) {
@@ -36,7 +36,7 @@ struct EventAttendanceSheet: View {
                     }
                 }
 
-                ImasListSection("公演ごとに選ぶ") {
+                ImasListSection(String(localized: L10n.Events.attendancePerShow)) {
                     ForEach(shows) { show in
                         VStack(alignment: .leading, spacing: DS.Space.gap) {
                             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
@@ -63,7 +63,7 @@ struct EventAttendanceSheet: View {
                 }
             }
             .imasForm()
-            .navigationTitle("参加した公演")
+            .navigationTitle(String(localized: L10n.Events.attendanceTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .onAppear(perform: reload)
@@ -84,7 +84,7 @@ struct EventAttendanceSheet: View {
         do {
             try markService.setAttendance(entity: .show, id: show.id, type: type, on: on)
         } catch {
-            LocalWriteFailure.report(error, action: "参加の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeAttendance))
         }
         reload()
         onChange()
@@ -97,7 +97,7 @@ struct EventAttendanceSheet: View {
             do {
                 try markService.setAttendance(entity: .show, id: show.id, type: .live, on: on)
             } catch {
-                LocalWriteFailure.report(error, action: "参加の記録")
+                LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeAttendance))
             }
         }
         reload()

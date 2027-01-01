@@ -1,7 +1,7 @@
-// お題そのものの通報。1 アカウント 1 件・自分のお題は不可・bad − good が 3 ＋ ⌊投票した人数 ÷ 20⌋ 以上で自動で隠す・
+// お題そのものの通報。1 アカウント 1 件・自分のお題は不可・bad が 3 件以上かつ投票した人数の 10% 以上で自動で隠す・
 // 隠したお題は一覧から消え、詳細は立てた本人と運営だけ・運営が戻すと数え直す・退会で通報を消す。
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POLL_AUTO_HIDE_REPORTS, pollAutoHideMargin, shouldAutoHidePoll } from "../src/routes/poll_reports";
+import { POLL_AUTO_HIDE_REPORTS, pollAutoHideThreshold, shouldAutoHidePoll } from "../src/routes/poll_reports";
 import { bearer, callJson } from "./support/worker";
 import { exec, insertUser, row } from "./support/d1";
 
@@ -35,20 +35,22 @@ async function addVoters(n: number, poll = P) {
   for (let i = 0; i < n; i++) await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id) VALUES (?, 'i1', ?)", poll, `voter_${i}`);
 }
 
-describe("自動で隠す判定 (bad − good ≥ 3 ＋ ⌊投票した人数 ÷ 20⌋)", () => {
-  it("投票した人数 20 人ごとに要る差が 1 増える", () => {
-    expect([0, 19, 20, 39, 40, 90, 200].map(pollAutoHideMargin)).toEqual([3, 3, 4, 4, 5, 7, 13]);
+describe("自動で隠す判定 (bad が 3 件以上、かつ投票した人数の 10% 以上)", () => {
+  it("30 人までは 3 件、そこからは人数の 10% (端数は切り上げ)", () => {
+    expect([0, 1, 29, 30, 31, 40, 41, 90, 200].map(pollAutoHideThreshold)).toEqual([3, 3, 3, 3, 4, 4, 5, 9, 20]);
   });
 
   it.each([
-    { voters: 10, good: 0, bad: 3, hide: true },
-    { voters: 90, good: 0, bad: 3, hide: false },
-    { voters: 90, good: 0, bad: 7, hide: true },
-    { voters: 40, good: 10, bad: 5, hide: false },
-    { voters: 40, good: 2, bad: 8, hide: true },
-    { voters: 200, good: 0, bad: 5, hide: false },
-  ])("投票 $voters 人・good $good・bad $bad → 隠す: $hide", ({ voters, good, bad, hide }) => {
-    expect(shouldAutoHidePoll({ voters, good, bad })).toBe(hide);
+    { voters: 0, bad: 2, hide: false },
+    { voters: 0, bad: 3, hide: true },
+    { voters: 2, bad: 2, hide: false },
+    { voters: 30, bad: 3, hide: true },
+    { voters: 31, bad: 3, hide: false },
+    { voters: 40, bad: 4, hide: true },
+    { voters: 90, bad: 8, hide: false },
+    { voters: 90, bad: 9, hide: true },
+  ])("投票 $voters 人・bad $bad → 隠す: $hide", ({ voters, bad, hide }) => {
+    expect(shouldAutoHidePoll({ voters, bad })).toBe(hide);
   });
 });
 
@@ -126,26 +128,29 @@ describe("お題の通報", () => {
       expect((await rate(A, "meh")).status).toBe(400);
     });
 
-    it("bad は通報と同じ数え方。good が付いた分は差し引く", async () => {
+    it("bad は通報と同じ数え方。good が付いていても 3 件で隠す", async () => {
       await rate(D, "good");
+      await rate(E, "good");
       expect((await rate(A, "bad")).body).toEqual({ rating: "bad", hidden: false });
       await rate(A, "bad");
       await rate(B, "bad");
       expect(await row("SELECT status, report_count FROM polls WHERE id = ?", P)).toEqual({ status: "active", report_count: 2 });
-      // bad 3・good 1 は差 2 なので隠さない
-      expect((await rate(C, "bad")).body).toEqual({ rating: "bad", hidden: false });
+      expect((await rate(C, "bad")).body).toEqual({ rating: "bad", hidden: true });
       expect(await row("SELECT reason FROM poll_reports WHERE reporter_id = ?", C)).toEqual({ reason: "bad" });
-      // bad 4・good 1 で差 3 になり隠す
-      expect((await rate(E, "bad")).body).toEqual({ rating: "bad", hidden: true });
-      expect(await row("SELECT status, report_count FROM polls WHERE id = ?", P)).toEqual({ status: "hidden", report_count: 4 });
+      expect(await row("SELECT status, report_count FROM polls WHERE id = ?", P)).toEqual({ status: "hidden", report_count: 3 });
       // 隠れたら付けられない
       expect((await rate(D, "bad")).status).toBe(404);
     });
 
-    it("投票した人数が多いお題は、要る差が増える (20 人で 4)", async () => {
-      await addVoters(20);
-      // 同じ人が何票入れても 1 人
+    it("30 人が投票したお題は bad 3 件で隠す。同じ人が何票入れても 1 人", async () => {
+      await addVoters(30);
       await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id) VALUES (?, 'i2', 'voter_0')", P);
+      for (const u of [A, B]) expect((await rate(u, "bad")).body).toEqual({ rating: "bad", hidden: false });
+      expect((await rate(C, "bad")).body).toEqual({ rating: "bad", hidden: true });
+    });
+
+    it("31 人が投票したお題は bad 3 件では隠さず、4 件で隠す", async () => {
+      await addVoters(31);
       for (const u of [A, B, C]) expect((await rate(u, "bad")).body).toEqual({ rating: "bad", hidden: false });
       expect(await row("SELECT status FROM polls WHERE id = ?", P)).toEqual({ status: "active" });
       expect((await rate(D, "bad")).body).toEqual({ rating: "bad", hidden: true });

@@ -31,6 +31,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.ImasSongRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
@@ -69,10 +71,10 @@ fun CollectedSongsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("回収した楽曲", fontWeight = FontWeight.Bold) },
+                title = { Text(L10n.Produce.collectedSongs.resolve(), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -83,12 +85,12 @@ fun CollectedSongsScreen(
                 state.isLoading -> ImasLoadingState()
                 state.songs.isEmpty() -> ImasEmptyState(
                     icon = Icons.Filled.MusicNote,
-                    title = "まだ回収した楽曲がありません",
-                    message = "ライブに「参加」を付けると、そのセトリの曲がここに集まります。"
+                    title = L10n.Produce.collectedEmptyTitle.resolve(),
+                    message = L10n.Produce.collectedEmptyMessage.resolve()
                 )
                 else -> LazyColumn(Modifier.fillMaxSize()) {
                     item(key = "count") {
-                        ImasListSummary<Unit>(count = state.songs.size, unit = "曲")
+                        ImasListSummary<Unit>(count = state.songs.size, unit = L10n.Articles.glossaryTabSong.resolve())
                     }
                     itemsIndexed(state.songs, key = { _, song -> song.id }) { index, song ->
                         CompositionLocalProvider(

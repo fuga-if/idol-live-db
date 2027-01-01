@@ -47,6 +47,9 @@ import com.fugaif.imaslivedb.data.auth.startCommunityEdit
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.DisplayText
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.components.ImasSongRow
 import com.fugaif.imaslivedb.ui.components.UnitGridSection
@@ -87,8 +90,16 @@ import com.fugaif.imaslivedb.ui.theme.imasRowPress
  * ユニット詳細のタブ (iOS `UnitDetailTab`)。添字ではなくこの enum で持つ
  * (呼称表タブの有無でタブの個数が変わるため、Int の添字は選択がずれる)。
  */
-enum class UnitDetailTab(val label: String) {
-    SONGS("楽曲"), MEMBERS("メンバー"), CALLS("呼称表"), COMMUNITY("コミュニティ")
+enum class UnitDetailTab {
+    SONGS, MEMBERS, CALLS, COMMUNITY;
+
+    val label: DisplayText
+        get() = when (this) {
+            SONGS -> L10n.Units.detailTabSongs
+            MEMBERS -> L10n.Units.detailTabMembers
+            CALLS -> L10n.Units.detailTabCalls
+            COMMUNITY -> L10n.Units.detailTabCommunity
+        }
 }
 
 /**
@@ -143,7 +154,7 @@ fun UnitDetailScreen(
                 title = { Text(unit?.displayName ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -153,9 +164,9 @@ fun UnitDetailScreen(
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 ImasEmptyState(
                     icon = Icons.Filled.ErrorOutline,
-                    title = "読み込みに失敗しました",
-                    message = state.loadError,
-                    actionTitle = "再試行",
+                    title = L10n.Units.detailLoadErrorTitle.resolve(),
+                    message = state.loadError?.resolve(),
+                    actionTitle = L10n.Common.actionRetry.resolve(),
                     onAction = { viewModel.retry() }
                 )
             }
@@ -166,7 +177,7 @@ fun UnitDetailScreen(
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll)) {
                 Hero(unit)
                 ImasSegmented(
-                    labels = tabs.map { it.label },
+                    labels = tabs.map { it.label.resolve() },
                     selection = tabs.indexOf(tab).coerceAtLeast(0),
                     onSelect = { tab = tabs[it] },
                     modifier = imasResetScrollOnTabChange(scroll, tabs.indexOf(tab))
@@ -225,7 +236,7 @@ fun UnitDetailScreen(
 
     if (showLoginPrompt) {
         CommunityLoginPromptDialog(
-            message = "タグ付け・投票にはログインが必要です。",
+            message = L10n.Units.detailCommunityLoginDialog.resolve(),
             onDismiss = { showLoginPrompt = false }
         )
     }
@@ -235,7 +246,10 @@ fun UnitDetailScreen(
 @Composable
 private fun Hero(unit: ImasUnit) {
     Copyable(
-        items = listOf(CopyItem("ユニット名をコピー", unit.displayName), CopyItem("別名をコピー", unit.nameAlt)),
+        items = listOf(
+            CopyItem(L10n.Units.detailCopyName.resolve(), unit.displayName),
+            CopyItem(L10n.Units.detailCopyNameAlt.resolve(), unit.nameAlt)
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         ImasHero(title = unit.displayName, layout = ImasHeroLayout.LEADING) {
@@ -248,9 +262,9 @@ private fun Hero(unit: ImasUnit) {
 private fun SongsBody(state: UnitDetailUiState, onSongClick: (String) -> Unit) {
     Column(modifier = Modifier.padding(top = DS.Space.gapTight)) {
         if (state.songs.isEmpty()) {
-            ImasEmptyState(icon = Icons.Filled.MusicNote, title = "楽曲がありません")
+            ImasEmptyState(icon = Icons.Filled.MusicNote, title = L10n.Units.detailSongsEmptyTitle.resolve())
         } else {
-            ImasSectionHeader("楽曲", count = "${state.songs.size}", tight = true)
+            ImasSectionHeader(L10n.Units.detailSongsHeader.resolve(), count = "${state.songs.size}", tight = true)
             ImasCardList(
                 items = state.songs,
                 modifier = Modifier.padding(horizontal = DS.Space.screen),
@@ -273,9 +287,9 @@ private fun SongsBody(state: UnitDetailUiState, onSongClick: (String) -> Unit) {
 private fun MembersBody(state: UnitDetailUiState, onIdolClick: (String) -> Unit) {
     Column(modifier = Modifier.padding(top = DS.Space.gapTight)) {
         if (state.members.isEmpty()) {
-            ImasEmptyState(icon = Icons.Filled.Groups, title = "メンバー情報がありません")
+            ImasEmptyState(icon = Icons.Filled.Groups, title = L10n.Units.detailMembersEmptyTitleAndroid.resolve())
         } else {
-            ImasSectionHeader("メンバー", count = "${state.members.size}", tight = true)
+            ImasSectionHeader(L10n.Units.detailMembersHeader.resolve(), count = "${state.members.size}", tight = true)
             ImasCardList(
                 items = state.members,
                 modifier = Modifier.padding(horizontal = DS.Space.screen),
@@ -315,7 +329,11 @@ private fun CallsBody(
         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
         verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
     ) {
-        ImasSectionHeader("誰が誰をどう呼ぶか", count = "行の人 → 列の人", tight = true)
+        ImasSectionHeader(
+            L10n.Units.detailCallsHeader.resolve(),
+            count = L10n.Units.detailCallsDirection.resolve(),
+            tight = true
+        )
         ImasCallMatrix(members = members, rows = rows, selection = selection, onSelectionChange = onSelectionChange)
         if (selection.row < members.size && selection.column < members.size && selection.row != selection.column) {
             ImasCallPairCard(
@@ -325,7 +343,7 @@ private fun CallsBody(
                 backward = rows[selection.column][selection.row].text
             )
         }
-        ImasNote("呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。")
+        ImasNote(L10n.Units.detailCallsSource.resolve())
     }
 }
 
@@ -365,17 +383,17 @@ private fun CommunityBody(
         )
         ImasSignInPrompt(
             modifier = Modifier.padding(horizontal = DS.Space.screen),
-            message = "タグ付け・投票にはログインが必要です"
+            message = L10n.Units.detailCommunityLoginPrompt.resolve()
         )
         Column {
             ImasSectionHeader(
-                "タグ", count = "${tags.size}",
-                actionTitle = if (canEditHere) "タグを追加" else null,
+                L10n.Units.detailTagsHeader.resolve(), count = "${tags.size}",
+                actionTitle = if (canEditHere) L10n.Units.detailTagsActionAdd.resolve() else null,
                 actionIcon = if (canEditHere) Icons.Filled.Add else null,
                 onAction = if (canEditHere) onOpenTagPicker else null
             )
             if (tags.isEmpty()) {
-                ImasEmptyState(icon = Icons.Filled.Sell, title = "タグはまだありません")
+                ImasEmptyState(icon = Icons.Filled.Sell, title = L10n.Units.detailTagsEmptyTitle.resolve())
             } else {
                 ImasChipFlow(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen)) {
                     tags.forEach { tag ->
@@ -396,7 +414,7 @@ private fun CommunityBody(
         }
         // タグが似ているユニット (このユニットが好きな人にはこのユニットも, サーバ算出)
         if (similarUnits.isNotEmpty()) {
-            UnitGridSection("タグが似ているユニット", similarUnits, onUnitClick)
+            UnitGridSection(L10n.Units.detailSimilarHeader.resolve(), similarUnits, onUnitClick)
         }
     }
 }

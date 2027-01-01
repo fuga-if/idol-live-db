@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.data.chatgpt
 
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import uniffi.imas_core.PlanTaskRequest
@@ -67,7 +69,7 @@ class ChatGptPlanTaskRunner(private val session: ChatGptPlanService) {
                 // 外したものがある仕事だけ、1 回だけやり直す (往復には数えない)。
                 val fallback = request.toolsWithoutBuiltInsJson
                 if (fallback == null || fallback == toolsJson) {
-                    throw ChatGptPlanTaskException("ChatGPT とのやりとりに失敗しました")
+                    throw ChatGptPlanTaskException(L10n.Errors.chatgptExchange.text())
                 }
                 toolsJson = fallback
                 continue

@@ -93,6 +93,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -111,7 +114,7 @@ import com.fugaif.imaslivedb.ui.theme.imasTheme
 //                  種類: 行の頭 (ROW)・移す先のボタン (BUTTON)・編集の色見本 (SWATCH)。
 // ImasTierItems    段の中・未分類の並び。段の中は回り込み (FLOW)、未分類は数千件になりうるので
 //                  見えている分だけ描く格子 (GRID) を呼び出し側が選べる。空のときは 1 行の文。
-// ImasTierChip     表に置く 1 枚 (ジャケかアイコン + 名前 1 行)。選ぶと色の地と枠で浮く。
+// ImasTierChip     表に置く 1 枚 (ジャケかアイコン + 名前。アイドルの氏名は 2 行まで)。選ぶと色の地と枠で浮く。
 //                  長押しから動かすとドラッグ。ドラッグが上に来ている間は左の隙間に墨の縦線 (「この左に入る」)。
 // imasTierDropTarget 札を落とせる先 (段の行・段の中の札・未分類) の Modifier。
 // ImasTierDragAutoScroll ドラッグを画面の端へ寄せたときの自動スクロール (iOS はスクロール面が自分でする)。
@@ -129,7 +132,7 @@ fun ImasTierHeader(title: String, subtitle: String, onEdit: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(DS.sp1),
         modifier = Modifier
             .fillMaxWidth()
-            .imasPress(onClickLabel = "名前と段を編集", onClick = onEdit)
+            .imasPress(onClickLabel = L10n.Design.tierEditA11y.resolve(), onClick = onEdit)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
             ImasText(title, ImasTextRole.SECTION_TITLE)
@@ -225,7 +228,7 @@ fun ImasTierRow(
                 .clickable(enabled = isTarget, onClick = onMoveHere)
                 .semantics {
                     contentDescription = accessibilityLabel
-                    if (isTarget) stateDescription = "選んだものをここへ移す"
+                    if (isTarget) stateDescription = L10n.Design.tierMoveHereA11y.text()
                 }
         )
         Box(
@@ -288,6 +291,7 @@ val ImasTierChipMediaSize: Dp = 52.dp
  * 表に置く 1 枚。[media] は渡された大きさ ([ImasTierChipMediaSize]) のジャケかアイコン。
  *
  * @param accessibilityTitle 読み上げの名前。項目が読めなかったときの「不明」など、表示と変えたいときだけ渡す。
+ * @param titleLines 題名を最後まで見せるときの行 (アイドルの氏名)。null なら [title] を 1 行で出し、入らない分は省略する。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -302,6 +306,7 @@ fun ImasTierChip(
     onLongClick: (() -> Unit)? = null,
     dragData: String? = null,
     showsInsertMark: Boolean = false,
+    titleLines: List<String>? = null,
     media: @Composable (Dp) -> Unit
 ) {
     val theme = imasTheme(seed, brand)
@@ -347,10 +352,21 @@ fun ImasTierChip(
     ) {
         media(ImasTierChipMediaSize)
         Text(
-            title, style = ImasType.text(10.sp), color = DS.ink2, maxLines = 1,
+            titleLines?.joinToString("\n") ?: title,
+            style = ImasType.text(10.sp * tierNameScale(titleLines, LocalDensity.current.fontScale)), color = DS.ink2,
+            textAlign = TextAlign.Center, maxLines = titleLines?.size ?: 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 60.dp)
         )
     }
+}
+
+/**
+ * 氏名の行が札の幅に入るように文字を縮める倍率 (0.4〜1)。札の幅は文字の 6 倍 (60dp に 10sp、共有画像の 62dp に 9sp)。
+ * 半角の文字は全角の 0.6 とみなす。[fontScale] は端末の文字サイズの倍率 (札の幅は変わらないので、その分も縮める)。
+ */
+internal fun tierNameScale(lines: List<String>?, fontScale: Float = 1f): Float {
+    val longest = lines?.maxOfOrNull { line -> line.sumOf { if (it.code < 0x80) 0.6 else 1.0 } } ?: return 1f
+    return (5.8 / (longest * fontScale).coerceAtLeast(0.1)).coerceIn(0.4, 1.0).toFloat()
 }
 
 /** ドラッグで運ぶ札の印 (他のアプリから運ばれた文字と見分ける)。 */
@@ -521,8 +537,8 @@ fun ImasTierMoveBar(
             )
             Spacer(Modifier.width(DS.sp2))
             Text(
-                "やめる", style = ImasType.text(15.sp), color = DS.ink2,
-                modifier = Modifier.imasPress(onClickLabel = "やめる", onClick = onCancel).padding(DS.sp1)
+                L10n.Design.tierCancel.resolve(), style = ImasType.text(15.sp), color = DS.ink2,
+                modifier = Modifier.imasPress(onClickLabel = L10n.Design.tierCancel.resolve(), onClick = onCancel).padding(DS.sp1)
             )
         }
         // 段は最大 10。6 列で折り返す (1 行に詰めると押せない幅になる)。
@@ -545,10 +561,10 @@ fun ImasTierMoveBar(
                         .heightIn(min = DS.Size.touch)
                         .clip(RoundedCornerShape(DS.rSM))
                         .background(DS.fill)
-                        .imasPress(onClickLabel = "未分類へ", onClick = onUnplace),
+                        .imasPress(onClickLabel = L10n.Design.tierToUnsortedA11y.resolve(), onClick = onUnplace),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Filled.Inbox, contentDescription = "未分類へ", tint = DS.ink2, modifier = Modifier.width(18.dp))
+                    Icon(Icons.Filled.Inbox, contentDescription = L10n.Design.tierToUnsortedA11y.resolve(), tint = DS.ink2, modifier = Modifier.width(18.dp))
                 }
             }
         }

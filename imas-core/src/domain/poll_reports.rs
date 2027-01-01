@@ -4,6 +4,8 @@
 //! 言葉・詳細の画面で何を出すか (Good / Bad のボタン・隠したお題の帯・運営の「戻す」・運営の件数) を 1 か所で決める。
 //! サーバー (imas-live-api routes/poll_reports.ts) は値の検証と数え上げ、OS はここで決めたものを部品に流すだけ。
 
+use crate::domain::display_language::tr;
+
 /// 画面に出す決まった言葉。iOS と Android で同じ言葉にするため 1 か所に置く。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct PollRatingTexts {
@@ -25,12 +27,12 @@ pub fn poll_rating_texts() -> PollRatingTexts {
     PollRatingTexts {
         good_label: "Good".into(),
         bad_label: "Bad".into(),
-        good_action_label: "このお題に Good".into(),
-        good_selected_label: "Good を取り消す".into(),
-        bad_action_label: "このお題に Bad".into(),
-        bad_selected_label: "Bad を取り消す".into(),
-        rating_failed: "送れませんでした。時間をおいてもう一度試してください".into(),
-        restore_failed: "戻せませんでした。時間をおいてもう一度試してください".into(),
+        good_action_label: tr("このお題に Good").into(),
+        good_selected_label: tr("Good を取り消す").into(),
+        bad_action_label: tr("このお題に Bad").into(),
+        bad_selected_label: tr("Bad を取り消す").into(),
+        rating_failed: tr("送れませんでした。時間をおいてもう一度試してください").into(),
+        restore_failed: tr("戻せませんでした。時間をおいてもう一度試してください").into(),
     }
 }
 
@@ -122,19 +124,19 @@ pub fn poll_moderation_view(input: &PollModerationInput) -> PollModerationView {
     let notice = if hidden {
         Some(PollModerationNotice {
             kind: PollModerationNoticeKind::Hidden,
-            title: "このお題は隠しています".into(),
+            title: tr("このお題は隠しています").into(),
             message: if input.is_own_poll {
-                "Bad が集まったため、一覧に出さず投票も止めています。運営が確認して、問題がなければ戻します。".into()
+                tr("Bad が集まったため、一覧に出さず投票も止めています。運営が確認して、問題がなければ戻します。").into()
             } else {
-                "Bad が集まったため隠しています。立てた人と運営にだけ見えています。".into()
+                tr("Bad が集まったため隠しています。立てた人と運営にだけ見えています。").into()
             },
-            action_title: can_restore.then(|| "戻す".to_string()),
+            action_title: can_restore.then(|| tr("戻す").to_string()),
         })
     } else if rating == Some(PollRating::Bad) && shows_rating {
         Some(PollModerationNotice {
             kind: PollModerationNoticeKind::Bad,
-            title: "Bad を付けました".into(),
-            message: "このお題はあなたの一覧に出なくなります。Bad が多く集まると自動で隠し、運営が確認します。もう一度押すと取り消せます。"
+            title: tr("Bad を付けました").into(),
+            message: tr("このお題はあなたの一覧に出なくなります。Bad が多く集まると自動で隠し、運営が確認します。もう一度押すと取り消せます。")
                 .into(),
             action_title: None,
         })

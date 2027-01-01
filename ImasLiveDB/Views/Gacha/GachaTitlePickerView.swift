@@ -1,34 +1,31 @@
 import SwiftUI
 
-/// P名刺に付ける称号を選ぶ (「付けない」と、集めた称号をレア度ごとに)。
+/// P名刺に付ける称号を選ぶ (「付けない」と、集めた称号)。
 struct GachaTitlePickerView: View {
     @State private var store = GachaStore.shared
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ImasPage {
-            ImasCardList {
-                ImasSelectableRow(title: "付けない", isSelected: store.worn == nil) {
-                    Task { await store.wear(nil); dismiss() }
-                }
-            }
-            if store.titlesLoaded && store.titles.isEmpty {
-                ImasEmptyState(systemImage: "ticket", title: "まだ称号がありません",
-                               message: "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります")
-            }
-            ForEach(store.titleGroups, id: \.rarity) { group in
-                ImasGachaTitleGroupCard(group: group) { row in
-                    guard let t = store.titles.first(where: {
-                        $0.id == row.id && $0.rarity == gachaRarityLabel(rarity: row.rarity)
-                            && gachaKindTag(kind: $0.kind) == row.kindTag
-                    }) else { return }
-                    Task { await store.wear(t); dismiss() }
-                }
-            }
+        GachaTitleBrowser(includesMissing: false,
+                          mark: { store.isWorn(kind: $0.entry.kind, id: $0.entry.id) ? String(localized: L10n.Design.gachaWorn) : nil },
+                          onSelect: { e in
+                              guard let t = store.owned(kind: e.entry.kind, id: e.entry.id) else { return }
+                              wear(t)
+                          }, top: {
+                              ImasCardList {
+                                  ImasSelectableRow(title: String(localized: L10n.Gacha.titlesNone), isSelected: store.worn == nil) { wear(nil) }
+                              }
+                              .padding(.horizontal, DS.sp6).padding(.vertical, DS.sp3)
+                          })
+            .navigationTitle(String(localized: L10n.Gacha.titlesTitle))
+            .navigationBarTitleDisplayMode(.inline)
+            .imasErrorAlert(message: Binding(get: { store.errorMessage }, set: { store.errorMessage = $0 }))
+    }
+
+    private func wear(_ title: GachaOwnedTitle?) {
+        Task {
+            await store.wear(title)
+            if store.errorMessage == nil { dismiss() }
         }
-        .navigationTitle("称号")
-        .navigationBarTitleDisplayMode(.inline)
-        .task { await store.refresh() }
-        .imasErrorAlert(message: Binding(get: { store.errorMessage }, set: { store.errorMessage = $0 }))
     }
 }

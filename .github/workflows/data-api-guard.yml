@@ -4,7 +4,7 @@ name: Data API Guard
 # (オーナーの手元操作。docs/ARCHITECTURE-data-api.md §8)。secret は使わない。
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**']
     paths:
       - 'imas-data-api/**'
       - 'imas-core/src/agent/**'
@@ -37,14 +37,27 @@ jobs:
         with:
           persist-credentials: false
       - name: Install Rust
-        run: rustup toolchain install stable --profile minimal
-      - name: Add wasm target
-        run: rustup target add wasm32-unknown-unknown
+        id: rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable wasm32-unknown-unknown
+          echo "version=$(rustc +stable -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      # 鍵に rustc の版を入れる理由は core-guard.yml と同じ。
+      - name: Cache cargo
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git
+            imas-core/target
+            web/wasm/imas-fold-wasm/target
+          key: data-api-cargo-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('imas-core/Cargo.lock', 'web/wasm/imas-fold-wasm/Cargo.lock') }}
+          restore-keys: data-api-cargo-${{ runner.os }}-${{ steps.rust.outputs.version }}-
+      # 1 回で両方を選ぶ。feature を変えて 2 回に分けると、コアを 2 回コンパイルすることになる。
       - name: Rust tests (文書・SQL)
         working-directory: imas-core
-        run: |
-          cargo test --locked --lib --features web-export data_api
-          cargo test --locked --lib publish
+        run: cargo test --locked --lib --features web-export -- data_api publish
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24

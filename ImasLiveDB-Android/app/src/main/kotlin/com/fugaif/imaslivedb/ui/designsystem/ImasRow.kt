@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,6 +81,9 @@ import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.theme.penlight
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
 import androidx.compose.ui.text.font.FontWeight
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 
 // =============================================================================
 // 行 (docs/DESIGN_SYSTEM.md §5)。iOS `ImasRow.swift` の移植。
@@ -268,6 +272,8 @@ fun ImasRow(
     leading: ImasRowLeading = ImasRowLeading.None,
     selection: ImasRowSelection? = null,
     leadBar: ImasRowLeadBar? = null,
+    /** 先頭の前に置く順位。先頭 (顔・ジャケ) と並べて出せる。 */
+    rank: Int? = null,
     trailing: ImasRowTrailing = ImasRowTrailing.None,
     density: ImasRowDensity = ImasRowDensity.REGULAR,
     emphasis: ImasRowEmphasis = ImasRowEmphasis.NORMAL,
@@ -286,7 +292,10 @@ fun ImasRow(
     val leadingWidth = leadingWidth(leading, density)
     val markWidth = if (selection == null) 0.dp else 24.dp + DS.Space.rowGap
     val barWidth = if (leadBar == null) 0.dp else DS.Size.leadBar + DS.Space.rowGap
-    val inset = DS.Space.rowH + markWidth + barWidth + leadingWidth + if (leadingWidth > 0.dp) DS.Space.rowGap else 0.dp
+    // 数字の左右の空きを詰めて、題の幅を残す。
+    val rankSlot = ImasRankNumberWidth - DS.Space.gapTight * 2
+    val rankWidth = if (rank == null) 0.dp else rankSlot + DS.Space.rowGap
+    val inset = DS.Space.rowH + markWidth + barWidth + rankWidth + leadingWidth + if (leadingWidth > 0.dp) DS.Space.rowGap else 0.dp
     val accessibilitySize = LocalDensity.current.fontScale >= AccessibilityFontScale
     val alignment = rowAlignment(leading)
 
@@ -311,6 +320,11 @@ fun ImasRow(
                     rainbow = leadBar.rainbow,
                     height = leadBarHeight(leading, density)
                 )
+            }
+            if (rank != null) {
+                Box(Modifier.width(rankSlot).wrapContentWidth(unbounded = true), contentAlignment = Alignment.Center) {
+                    ImasRankNumber(rank)
+                }
             }
             // 曲順・順位は数字のベースラインを題の 1 行目に揃える。
             ImasRowLeadingView(leading, density, if (alignment == null) Modifier.alignByBaseline() else Modifier)
@@ -457,7 +471,7 @@ private fun ImasRowLeadingView(leading: ImasRowLeading, density: ImasRowDensity,
         }
         is ImasRowLeading.CardFace -> Box(Modifier.width(cardFaceLeadingWidth(density))) {
             ImasCardFace(
-                front = leading.url, label = "名刺の画像",
+                front = leading.url, label = L10n.Design.cardImageA11y.resolve(),
                 modifier = Modifier.width(density.avatarSize * 1.7f).padding(bottom = density.avatarSize * 0.2f)
             )
             leading.oshi?.let { oshi ->
@@ -615,7 +629,7 @@ fun ImasRankNumber(rank: Int, modifier: Modifier = Modifier) {
         maxLines = 1,
         modifier = modifier
             .width(ImasRankNumberWidth)
-            .semantics { contentDescription = "${rank}位" }
+            .semantics { contentDescription = L10n.Design.rankA11y(rank = rank).text() }
     )
 }
 
@@ -738,6 +752,8 @@ fun ImasNavRow(
     seed: String? = null,
     brand: String? = null,
     value: String? = null,
+    /** 値の色。目を引きたいとき (今日の無料など) だけ替える。 */
+    valueColor: Color = DS.ink2,
     isLoading: Boolean = false,
     showsChevron: Boolean = true,
     subtitleLineLimit: Int = 1,
@@ -756,7 +772,7 @@ fun ImasNavRow(
                     Text(
                         value,
                         style = ImasTextRole.VALUE.style,
-                        color = DS.ink2,
+                        color = valueColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 180.dp)
@@ -902,7 +918,7 @@ fun <T> ImasMenuRow(
                         { ImasSwatch(hex = seedOf(option), size = ImasSwatchSize.DOT, isDecorative = true) }
                     },
                     trailingIcon = if (option == selection) {
-                        { Icon(Icons.Filled.Check, contentDescription = "選択中", tint = DS.ink) }
+                        { Icon(Icons.Filled.Check, contentDescription = L10n.Design.selectedA11y.resolve(), tint = DS.ink) }
                     } else null,
                     onClick = {
                         open = false
@@ -970,9 +986,9 @@ fun ImasStepper(label: String, value: Int, onValueChange: (Int) -> Unit, range: 
         Modifier.background(DS.fill, RoundedCornerShape(DS.rControl(DS.Size.chip))),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StepperHalf(Icons.Filled.Remove, "$label を減らす", enabled = value > range.first) { change(value - step) }
+        StepperHalf(Icons.Filled.Remove, L10n.Design.stepperMinusA11y(label = label).resolve(), enabled = value > range.first) { change(value - step) }
         Box(Modifier.width(1.dp).height(18.dp).background(DS.line))
-        StepperHalf(Icons.Filled.Add, "$label を増やす", enabled = value < range.last) { change(value + step) }
+        StepperHalf(Icons.Filled.Add, L10n.Design.stepperPlusA11y(label = label).resolve(), enabled = value < range.last) { change(value + step) }
     }
 }
 
@@ -1022,7 +1038,7 @@ fun ImasActionRow(
             .fillMaxWidth()
             .imasRowTopDivider(DS.Space.rowH, position ?: LocalImasRowPosition.current)
             .imasRowPress(enabled = !isLoading, onClick = onClick)
-            .then(if (isLoading) Modifier.semantics { stateDescription = "処理中" } else Modifier)
+            .then(if (isLoading) Modifier.semantics { stateDescription = L10n.Design.buttonLoadingA11y.text() } else Modifier)
             .heightIn(min = DS.Size.touch)
             .padding(horizontal = DS.Space.rowH),
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
@@ -1071,9 +1087,9 @@ enum class ImasMarkKind {
 
     /** 読み上げ (押したら何が起きるか)。 */
     fun accessibilityLabel(isOn: Boolean): String = when (this) {
-        PICK -> if (isOn) "担当解除" else "担当に追加"
-        FAVORITE -> if (isOn) "お気に入りから外す" else "お気に入りにする"
-        OWNED -> if (isOn) "所有から外す" else "所有を記録"
+        PICK -> if (isOn) L10n.Design.markPickReleaseA11y.text() else L10n.Design.markPickAddA11y.text()
+        FAVORITE -> if (isOn) L10n.Design.markFavoriteOffA11y.text() else L10n.Design.markFavoriteOnA11y.text()
+        OWNED -> if (isOn) L10n.Design.markOwnedOffA11y.text() else L10n.Design.markOwnedOnA11y.text()
     }
 }
 
@@ -1110,7 +1126,8 @@ fun ImasMarkButton(
             bounce.animateTo(1f, ImasMotion.standard())
         }
     }
-    val label = kind.accessibilityLabel(isOn) + (count?.let { "、$it 人" } ?: "")
+    val action = kind.accessibilityLabel(isOn)
+    val label = count?.let { L10n.Design.markCountA11y(label = action, count = it.toInt()).resolve() } ?: action
     val tint = if (isOn) onColor else DS.ink3
     Row(
         modifier

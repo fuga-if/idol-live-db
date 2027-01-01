@@ -26,6 +26,10 @@ struct CoreSongSearchRepository: SongSearchReading {
         }
     }
 
+    func neededTags(query: SongSearchQuery) -> [String] {
+        songSearchNeededTags(query: query)
+    }
+
     func search(query: SongSearchQuery, context: SongSearchContext) async throws -> SongSearchListing {
         var context = context
         // 回収系の並びだけ参加マークが要る (user_marks はスナップショットに無い)。

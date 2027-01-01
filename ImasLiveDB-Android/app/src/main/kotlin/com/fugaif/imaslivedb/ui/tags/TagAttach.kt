@@ -2,6 +2,9 @@ package com.fugaif.imaslivedb.ui.tags
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasUndoBar
 import kotlinx.coroutines.delay
@@ -19,7 +22,7 @@ data class TagAttachOutcome(val message: String, val undoIds: List<String>)
 data class TagAttachState(
     val isWorking: Boolean = false,
     val outcome: TagAttachOutcome? = null,
-    val errorTitle: String = "タグを付けられませんでした",
+    val errorTitle: String = L10n.Tags.attachFailed.text(),
     val errorMessage: String? = null,
 )
 
@@ -55,7 +58,7 @@ class TagAttacher(
         }
         val summary = tagAttachSummary(kind, attached.size.toUInt(), already.toUInt(), failed.toUInt())
         _state.value = if (summary.isError) {
-            _state.value.copy(isWorking = false, errorTitle = "タグを付けられませんでした", errorMessage = summary.message)
+            _state.value.copy(isWorking = false, errorTitle = L10n.Tags.attachFailed.text(), errorMessage = summary.message)
         } else {
             _state.value.copy(
                 isWorking = false,
@@ -77,7 +80,7 @@ class TagAttacher(
         val failed = current.undoIds.size - detached.size
         val summary = tagDetachSummary(kind, detached.size.toUInt(), failed.toUInt())
         _state.value = if (summary.isError) {
-            _state.value.copy(isWorking = false, outcome = null, errorTitle = "外せなかったものがあります", errorMessage = summary.message)
+            _state.value.copy(isWorking = false, outcome = null, errorTitle = L10n.Tags.attachDetachFailed.text(), errorMessage = summary.message)
         } else {
             _state.value.copy(isWorking = false, outcome = TagAttachOutcome(summary.message, emptyList()))
         }
@@ -119,7 +122,7 @@ fun TagAttachUndoBar(state: TagAttachState, onUndo: () -> Unit, onDismiss: () ->
     ImasUndoBar(
         label = outcome.message,
         onUndo = { if (outcome.undoIds.isEmpty()) onDismiss() else onUndo() },
-        actionTitle = if (outcome.undoIds.isEmpty()) "閉じる" else "元に戻す",
+        actionTitle = if (outcome.undoIds.isEmpty()) L10n.Common.actionClose.resolve() else L10n.Tags.attachUndo.resolve(),
     )
 }
 

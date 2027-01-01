@@ -39,7 +39,7 @@ struct PollAchievementBadges: View {
                             Button { openPoll = nil } label: {
                                 Image(systemName: "xmark")
                             }
-                            .accessibilityLabel("閉じる")
+                            .accessibilityLabel(String(localized: L10n.Common.actionClose))
                         }
                     }
             }

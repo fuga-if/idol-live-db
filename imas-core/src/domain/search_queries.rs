@@ -133,16 +133,16 @@ pub struct EventSearchSides {
 
 pub fn event_search_sides(snap: &Snapshot, query: &str, today_key: &str) -> EventSearchSides {
     let needle = FoldedNeedle::new(query);
-    let first_dates: Vec<Option<String>> = snap
+    let (first_dates, last_dates): (Vec<Option<String>>, Vec<Option<String>>) = snap
         .events
         .iter()
         .enumerate()
         .filter(|(i, _)| snap.event_search[*i].matches(needle.as_bytes()))
-        .map(|(i, _)| first_show_date(snap, i as u32))
-        .collect();
+        .map(|(i, _)| (first_show_date(snap, i as u32), last_show_date(snap, i as u32)))
+        .unzip();
 
     let count = |upcoming: bool| {
-        crate::domain::event_grouping::group_events_by_year(&first_dates, upcoming, today_key)
+        crate::domain::event_grouping::group_events_by_year(&first_dates, &last_dates, upcoming, today_key)
             .iter()
             .map(|g| g.indices.len() as u32)
             .sum()
@@ -156,6 +156,14 @@ fn first_show_date(snap: &Snapshot, event_index: u32) -> Option<String> {
         .iter()
         .map(|&s| snap.shows[s as usize].date.clone())
         .min()
+}
+
+/// 最終公演日 (公演が無ければ None)。今後 / 開催済みはこちらで決まる。
+fn last_show_date(snap: &Snapshot, event_index: u32) -> Option<String> {
+    snap.shows_by_event[event_index as usize]
+        .iter()
+        .map(|&s| snap.shows[s as usize].date.clone())
+        .max()
 }
 
 /// 横断検索 1 回分 (曲/アイドル/イベントまとめて)。SQL 時代の `searchQuery` と同じく
@@ -414,6 +422,31 @@ mod tests {
             .expect("その日を初日とするライブがある前提");
         let sides = event_search_sides(bundle_snapshot(), &event, &date);
         assert!(sides.upcoming > 0, "境界日は今後側に入る: {event} / {date}");
+    }
+
+    /// 複数日のライブは、最終日が過ぎるまで「今後」側 (DAY2 の当日に開催済みへ移さない)。
+    /// 実データの複数日のライブで、最終日の当日と翌日を確かめる。
+    #[test]
+    fn a_multi_day_event_stays_upcoming_through_its_last_day() {
+        let snap = bundle_snapshot();
+        let mut checked = 0;
+        for (i, e) in snap.events.iter().enumerate() {
+            let dates: Vec<&str> =
+                snap.shows_by_event[i].iter().map(|&s| snap.shows[s as usize].date.as_str()).collect();
+            let (Some(first), Some(last)) = (dates.iter().min(), dates.iter().max()) else { continue };
+            if first == last || last.len() != 10 {
+                continue;
+            }
+            let on_last_day = event_search_sides(snap, &e.name, last);
+            let next_day = chrono::NaiveDate::parse_from_str(last, "%Y-%m-%d").expect("日付").succ_opt().unwrap().to_string();
+            let after = event_search_sides(snap, &e.name, &next_day);
+            assert!(on_last_day.upcoming > after.upcoming, "最終日の当日は今後側: {} {first}〜{last}", e.name);
+            checked += 1;
+            if checked == 20 {
+                break;
+            }
+        }
+        assert_eq!(checked, 20, "複数日のライブが足りない");
     }
 
     /// `LIKE` から意図的に逸脱している側。**かなの表記違いでも当たる**。

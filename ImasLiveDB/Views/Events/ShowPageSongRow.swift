@@ -95,7 +95,7 @@ struct ShowPageSongRow: View {
         // 長押し → 感想カード (曲名 + コメントのシェア画像)。曲ごとに List の行が分かれているので、この曲のメニューになる。
         .contextMenu {
             Button { showCommentShare = true } label: {
-                Label("感想カードを作る", systemImage: "square.and.arrow.up")
+                Label(String(localized: L10n.Events.setlistMakeCard), systemImage: "square.and.arrow.up")
             }
         }
         .sheet(isPresented: $showCommentShare) {

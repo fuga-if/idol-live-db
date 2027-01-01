@@ -38,7 +38,7 @@ dateDisplay: string | null,
  */
 dateBadge: DateBadge | null, 
 /**
- * `first_date >= todayJst`。判定は `event_grouping::group_events_by_year` を
+ * 最終日が今日より前でなければ `true` (JST)。判定は `event_grouping::group_events_by_year` を
  * 1 要素で呼んだ結果で、**`>=` をここに書かない** (規則を二重に持たないため)。
  */
 isUpcoming: boolean, 

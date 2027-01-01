@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  * 題材は 2.12.0 の Android のお題の作成 (見本と種類・カテゴリの下に下がった題の欄に打てない、2026-12-12 の報告)。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w400dp-h800dp")
+@Config(qualifiers = "ja-w400dp-h800dp")
 class ImasFormPageKeyboardTest {
     @get:Rule
     val compose = createComposeRule()

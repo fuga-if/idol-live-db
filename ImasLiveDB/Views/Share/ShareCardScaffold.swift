@@ -58,9 +58,9 @@ enum ShareCard {
         /// 用途が伝わる補助ラベル (VoiceOver / 補足表示用)。
         var caption: String {
             switch self {
-            case .square:   return "正方形"
-            case .portrait: return "縦長"
-            case .story:    return "ストーリーズ"
+            case .square:   return String(localized: L10n.Events.shareRatioSquare)
+            case .portrait: return String(localized: L10n.Events.shareRatioPortrait)
+            case .story:    return String(localized: L10n.Events.shareRatioStory)
             }
         }
 

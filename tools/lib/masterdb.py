@@ -48,15 +48,15 @@ def _keep_content_hash_row(text: str, sql_path) -> str:
     return text
 
 
-# アイドルの項目の表 (idol_facets / idol_hairstyles)。db/master.sql には日次 export で入っているが、
+# 項目の表 (アイドルの idol_facets / idol_hairstyles と、曲の song_facets)。db/master.sql には入っているが、
 # 古い DB (表の無い master.sqlite) にも投入できるよう、無ければ正本の DDL (master_schema.sql) から
-# この 2 表の文だけを抜いて作る。
+# この 3 表の文だけを抜いて作る。
 MASTER_SCHEMA = ROOT / "imas-core" / "src" / "domain" / "master_schema.sql"
-FACET_TABLES = ("idol_facets", "idol_hairstyles")
+FACET_TABLES = ("idol_facets", "idol_hairstyles", "song_facets")
 
 
 def facet_tables_ddl() -> str:
-    """master_schema.sql のうち、項目の 2 表の CREATE TABLE / INDEX 文だけ (`IF NOT EXISTS` つき)。"""
+    """master_schema.sql のうち、項目の 3 表の CREATE TABLE / INDEX 文だけ (`IF NOT EXISTS` つき)。"""
     statements = [s.strip() for s in MASTER_SCHEMA.read_text(encoding="utf-8").split(";")]
     picked = [s for s in statements
               if re.match(r"CREATE (UNIQUE )?(TABLE|INDEX) ", s)

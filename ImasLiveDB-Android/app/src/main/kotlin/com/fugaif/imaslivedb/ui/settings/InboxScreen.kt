@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -67,15 +69,15 @@ fun InboxScreen(onBack: () -> Unit, onOpenWidgetHowTo: (() -> Unit)? = null) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("お知らせ") },
+                title = { Text(L10n.Mypage.inboxTitle.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 },
                 actions = {
                     TextButton(onClick = { store.markAllRead(); generation++ }, enabled = unreadCount > 0) {
-                        Text("すべて既読")
+                        Text(L10n.Mypage.inboxMarkAllRead.resolve())
                     }
                 }
             )
@@ -83,7 +85,7 @@ fun InboxScreen(onBack: () -> Unit, onOpenWidgetHowTo: (() -> Unit)? = null) {
     ) { padding ->
         ImasFormBackdrop(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (AnnouncementCatalog.all.isEmpty()) {
-                ImasEmptyState(icon = Icons.Outlined.NotificationsOff, title = "お知らせはありません")
+                ImasEmptyState(icon = Icons.Outlined.NotificationsOff, title = L10n.Mypage.inboxEmpty.resolve())
             } else {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     ImasListSection {
@@ -142,7 +144,7 @@ private fun AnnouncementDetail(
                     title = { Text(item.title) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                         }
                     }
                 )
@@ -157,7 +159,7 @@ private fun AnnouncementDetail(
                 ImasProse(blocks = item.body.map { ImasProseBlock.Paragraph(it) })
                 if (item.link == AnnouncementLink.WIDGET_HOW_TO && onOpenWidgetHowTo != null) {
                     ImasButton(
-                        title = "ウィジェットの使い方を見る",
+                        title = L10n.Mypage.inboxOpenWidgetHowTo.resolve(),
                         onClick = onOpenWidgetHowTo,
                         icon = Icons.AutoMirrored.Filled.ArrowForward,
                         role = ImasButtonRole.PRIMARY,

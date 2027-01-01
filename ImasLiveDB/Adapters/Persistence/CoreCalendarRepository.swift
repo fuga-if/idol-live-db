@@ -165,14 +165,14 @@ struct CoreCalendarRepository: CalendarReading {
     /// 表示範囲にスタッフ誕生日が 1 件も無い月が大半なので、その場合は DB を触らない。
     private func staffById(records: [CalendarEntryRecord]) async throws -> [String: Staff] {
         guard records.contains(where: { if case .staffBirthday = $0 { return true } else { return false } }) else { return [:] }
-        let rows = try await database.dbQueue.read { db in try Staff.fetchAll(db) }
+        let rows = try await database.dbQueue.read { db in try Staff.fetchAll(db) }.withDisplayNames()
         return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// 記念日も同様にスナップショット対象外。該当が無ければ DB を触らない。
     private func anniversariesById(records: [CalendarEntryRecord]) async throws -> [String: Anniversary] {
         guard records.contains(where: { if case .anniversary = $0 { return true } else { return false } }) else { return [:] }
-        let rows = try await database.dbQueue.read { db in try Anniversary.fetchAll(db) }
+        let rows = try await database.dbQueue.read { db in try Anniversary.fetchAll(db) }.withDisplayNames()
         return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 

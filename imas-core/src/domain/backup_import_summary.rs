@@ -8,6 +8,8 @@
 //! 同じ文面が出る決定的な純関数なので、アラート表示のスナップショット的な検証が
 //! しやすい。
 
+use crate::domain::display_language::{tr, trf};
+
 /// 復元結果の文面を組み立てる。
 ///
 /// - `added_marks`: 追加された担当/お気に入り/メモ/参加済みの件数。
@@ -23,23 +25,26 @@
 pub fn backup_import_summary(added_marks: i64, added_votes: i64, added_personal_tags: i64, added_expenses: i64, added_playlists: i64, skipped_marks: i64, device_id_restored: bool, ) -> String {
     // 担当/お気に入りと投票履歴は復元の主目的なので 0 件でも必ず出す
     // (「0 件だった」ことにも意味がある: 全部重複していた等)。
-    let mut message = format!(
-        "担当/お気に入り等を {added_marks} 件、投票履歴を {added_votes} 件 追加しました。"
-    );
+    let mut message = trf("担当/お気に入り等を {marks} 件、投票履歴を {votes} 件 追加しました。", &[("marks", &added_marks), ("votes", &added_votes)]);
     if added_personal_tags > 0 {
-        message.push_str(&format!("\nマイタグを {added_personal_tags} 件 追加しました。"));
+        message.push('\n');
+        message.push_str(&trf("マイタグを {n} 件 追加しました。", &[("n", &added_personal_tags)]));
     }
     if added_expenses > 0 {
-        message.push_str(&format!("\n収支を {added_expenses} 件 追加しました。"));
+        message.push('\n');
+        message.push_str(&trf("収支を {n} 件 追加しました。", &[("n", &added_expenses)]));
     }
     if added_playlists > 0 {
-        message.push_str(&format!("\nプレイリストを {added_playlists} 件 追加しました。"));
+        message.push('\n');
+        message.push_str(&trf("プレイリストを {n} 件 追加しました。", &[("n", &added_playlists)]));
     }
     if skipped_marks > 0 {
-        message.push_str(&format!("\n({skipped_marks} 件は形式不正のためスキップされました)"));
+        message.push('\n');
+        message.push_str(&trf("({n} 件は形式不正のためスキップされました)", &[("n", &skipped_marks)]));
     }
     if device_id_restored {
-        message.push_str("\n端末IDも復元しました。");
+        message.push('\n');
+        message.push_str(tr("端末IDも復元しました。"));
     }
     message
 }

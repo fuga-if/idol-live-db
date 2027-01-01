@@ -28,6 +28,8 @@ struct PollDetailView: View {
     @State private var sheetDestination: DetailDestination?
     /// 結果の画像をシェアするシート。
     @State private var showResultShare = false
+    /// 票の無い・伏せたお題のシェアで、お題の共有画像を読んでいる間。
+    @State private var isPreparingInviteShare = false
     @State private var showVoteShare = false
     /// 「候補を足す」で開く選ぶ画面。
     @State private var picker: PollPickerKind?
@@ -73,12 +75,12 @@ struct PollDetailView: View {
             } else if let detail = vm.detail {
                 contentView(detail: detail)
             } else {
-                ImasEmptyState(systemImage: "exclamationmark.triangle", title: "読み込みに失敗しました")
+                ImasEmptyState(systemImage: "exclamationmark.triangle", title: String(localized: L10n.Units.detailLoadErrorTitle))
             }
         }
         .background(DS.bg.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) { voteTray }
-        .navigationTitle(poll?.title ?? "お題")
+        .navigationTitle(poll?.title ?? String(localized: L10n.Polls.detailTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await loadDetail()
@@ -148,12 +150,25 @@ struct PollDetailView: View {
                         } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
-                        .accessibilityLabel("シェア")
+                        .accessibilityLabel(String(localized: L10n.Polls.share))
+                    } else if isPreparingInviteShare {
+                        // お題の共有画像 (サーバが描く縦長) を読んでいる間。
+                        ImasInlineSpinner()
+                            .accessibilityLabel(String(localized: L10n.Polls.resultSharePreparing))
                     } else {
-                        ShareLink(item: sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)))) {
+                        Button {
+                            AppAnalytics.tap("poll_detail.share_invite")
+                            isPreparingInviteShare = true
+                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands)))
+                            let imageURL = SharePayload.pollImageURL(pollId: poll.id)
+                            Task {
+                                await RemoteImageShare.present(imageURL: imageURL, text: text)
+                                isPreparingInviteShare = false
+                            }
+                        } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
-                        .accessibilityLabel("シェア")
+                        .accessibilityLabel(String(localized: L10n.Polls.share))
                     }
                 }
             }
@@ -163,7 +178,7 @@ struct PollDetailView: View {
                 }
             }
         }
-        .imasErrorAlert("できませんでした", message: Binding(
+        .imasErrorAlert(String(localized: L10n.Polls.errorFailed), message: Binding(
             get: { vm.moderationErrorMessage },
             set: { vm.moderationErrorMessage = $0 }
         ))
@@ -192,19 +207,19 @@ struct PollDetailView: View {
         // 候補が変わるたびに名前と顔を引き直す (投票で増えた候補も)。
         .task(id: candidateKey) { await resolveCandidates() }
         .task(id: vm.segmentsJSON == nil) { resultTab = min(resultTab, max(0, resultTabs.count - 1)) }
-        .imasErrorAlert("エラー", message: Binding(
+        .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: Binding(
             get: { vm.deleteErrorMessage },
             set: { vm.deleteErrorMessage = $0 }
         ))
         .confirmationDialog(
-            "このお題を削除しますか？",
+            String(localized: L10n.Polls.deleteConfirm),
             isPresented: $showDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button("削除", role: .destructive) { performDelete() }
-            Button("キャンセル", role: .cancel) {}
+            Button(String(localized: L10n.Polls.deleteAction), role: .destructive) { performDelete() }
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
         } message: {
-            Text("ランキング・投票データも一緒に削除され、元に戻せません。")
+            Text(String(localized: L10n.Polls.deleteMessage))
         }
     }
 
@@ -249,7 +264,7 @@ struct PollDetailView: View {
                     brandSection(detail: detail)
                 }
                 if !isSignedIn {
-                    ImasSignInPrompt(message: "投票にはログインが必要です")
+                    ImasSignInPrompt(message: String(localized: L10n.Polls.detailSignIn))
                         .pollBlockRow()
                 }
                 // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
@@ -321,7 +336,7 @@ struct PollDetailView: View {
     private func pollHeader(poll: Poll) -> some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             if let subject {
-                ImasSubjectPlate(imprint: "主役 · \(subjectImprint(poll))", name: subject.title,
+                ImasSubjectPlate(imprint: String(localized: L10n.Polls.detailSubject(kind: subjectImprint(poll))), name: subject.title,
                                  action: subject.destination.map { dest in { openSubject(dest) } }) {
                     PollCandidateFace(candidate: subject, size: DS.Size.Face.row)
                 }
@@ -402,7 +417,7 @@ struct PollDetailView: View {
                 Image(systemName: "list.bullet")
                     .font(.imasCaption)
                     .foregroundStyle(DS.ink3)
-                ImasChip(text: "候補\(count)件から選択")
+                ImasChip(text: String(localized: L10n.Polls.detailScopeManual(count: count)))
             }
             .padding(.top, DS.sp1)
         }
@@ -416,18 +431,18 @@ struct PollDetailView: View {
         // 候補の数・属性を答えた人の割合は出さない (結果を見る人には要らない数)。
         var cells = [
             ImasBoard.Cell(value: (detail.poll.totalVotes ?? detail.entries.reduce(0) { $0 + $1.voteCount }).formatted(),
-                           unit: "票", label: "投票"),
+                           unit: String(localized: L10n.Polls.unitVotes), label: String(localized: L10n.Polls.voteNoun)),
         ]
         if let voters = segmentView?.totalVoters, voters > 0 {
-            cells.append(ImasBoard.Cell(value: voters.formatted(), unit: "人", label: "投票した人"))
+            cells.append(ImasBoard.Cell(value: voters.formatted(), unit: String(localized: L10n.Polls.unitPeople), label: String(localized: L10n.Polls.detailVoters)))
         }
-        cells.append(ImasBoard.Cell(value: deadline.date, unit: deadline.time, label: "締切"))
+        cells.append(ImasBoard.Cell(value: deadline.date, unit: deadline.time, label: String(localized: L10n.Polls.detailDeadline)))
         let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
         let podium = detail.entries.prefix(3).enumerated().map { index, entry in
             let c = candidates[entry.entityId]
             return ImasPodium.Entry(
-                id: entry.entityId, rank: Int(ranks[index]), title: c?.title ?? "(削除済み)",
-                subtitle: "\(entry.voteCount)票",
+                id: entry.entityId, rank: Int(ranks[index]), title: c?.title ?? String(localized: L10n.Polls.deleted),
+                subtitle: String(localized: L10n.Polls.votes(votes: entry.voteCount)),
                 visual: AnyView(Group {
                     if let c { PollCandidateFace(candidate: c, size: index == 0 ? DS.Size.Face.podiumFirst : DS.Size.Face.podium) }
                 }),
@@ -459,7 +474,7 @@ struct PollDetailView: View {
     private func myStandingsBlock(_ standings: [PollMyStanding], poll: Poll) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
             HStack(spacing: DS.sp2) {
-                ImasSectionHeader("あなたの投票", count: "\(vm.detail?.myVoteCount ?? standings.count)/\(CommunityVoteLimit.perTarget)",
+                ImasSectionHeader(String(localized: L10n.Polls.detailStandings), count: "\(vm.detail?.myVoteCount ?? standings.count)/\(CommunityVoteLimit.perTarget)",
                                   style: .small)
                 if let payload = myVotePayload(poll: poll) {
                     myVoteShareMenu(payload)
@@ -471,7 +486,7 @@ struct PollDetailView: View {
                         let candidate = candidates[standing.entityId]
                         HStack(spacing: DS.Space.rowGap) {
                             if let candidate { PollCandidateFace(candidate: candidate, size: DS.Size.Face.row) }
-                            Text(candidate?.title ?? "(削除済み)").imasText(.rowTitle).lineLimit(2)
+                            Text(candidate?.title ?? String(localized: L10n.Polls.deleted)).imasText(.rowTitle).lineLimit(2)
                             Spacer(minLength: 0)
                             PollStandingMetrics(standing: standing)
                         }
@@ -488,7 +503,7 @@ struct PollDetailView: View {
     private func myVoteShareBar(poll: Poll) -> some View {
         if let payload = myVotePayload(poll: poll) {
             HStack(spacing: DS.sp2) {
-                Text("あなたの投票 \(myVoteNames.count)/\(CommunityVoteLimit.perTarget)")
+                Text(String(localized: L10n.Polls.detailMyVotes(votes: myVoteNames.count, max: CommunityVoteLimit.perTarget)))
                     .font(.imasCaption)
                     .foregroundStyle(DS.ink3)
                 Spacer(minLength: DS.sp3)
@@ -507,7 +522,7 @@ struct PollDetailView: View {
                         AppAnalytics.tap("poll_detail.share_votes_image")
                         showVoteShare = true
                     } label: {
-                        Label("画像でシェア", systemImage: "photo")
+                        Label(String(localized: L10n.Polls.detailShareImage), systemImage: "photo")
                     }
                 }
             }
@@ -515,10 +530,10 @@ struct PollDetailView: View {
                 SocialShareMenuItems(payload: payload, analyticsKey: "poll_detail.share_votes")
             }
         } label: {
-            SocialShareChipLabel(title: "投票をシェア")
+            SocialShareChipLabel(title: String(localized: L10n.Polls.voteShareTitle))
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel("自分の投票をシェア")
+        .accessibilityLabel(String(localized: L10n.Polls.voteShareA11y))
     }
 
     // MARK: - Ranking
@@ -531,7 +546,7 @@ struct PollDetailView: View {
         let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
         Section {
             if detail.entries.isEmpty {
-                ImasEmptyState(systemImage: "chart.bar", title: "まだ票がありません", message: "最初の一票を入れましょう！")
+                ImasEmptyState(systemImage: "chart.bar", title: String(localized: L10n.Polls.detailEmptyTitle), message: String(localized: L10n.Polls.detailEmptyMessage))
                     .pollBlockRow()
             }
             let inline = inlineComments
@@ -552,7 +567,7 @@ struct PollDetailView: View {
             }
         } header: {
             ImasSectionHeader(
-                hidden ? "候補" : (detail.poll.isActive ? "ランキング" : "\(ranks[safe: offset].map { Int($0) } ?? 4) 位から"),
+                hidden ? String(localized: L10n.Polls.detailCandidates) : (detail.poll.isActive ? String(localized: L10n.Polls.detailRanking) : String(localized: L10n.Polls.detailRankFrom(rank: ranks[safe: offset].map { Int($0) } ?? 4))),
                 count: detail.entries.isEmpty ? nil : "\(detail.entries.count)\(detail.poll.targetType.meta.countUnit)",
                 style: .small
             )
@@ -568,8 +583,8 @@ struct PollDetailView: View {
         let voteDisabled = (!entry.hasUserVoted && vm.remaining <= 0) || vm.isVoting
         let toggle: () -> Void = { toggleVote(entry) }
         let swipe: [ImasSwipeAction] = canVote && !voteDisabled
-            ? [entry.hasUserVoted ? ImasSwipeAction(.undo, title: "取消", action: toggle)
-                                  : ImasSwipeAction(.predict, title: "投票", action: toggle)]
+            ? [entry.hasUserVoted ? ImasSwipeAction(.undo, title: String(localized: L10n.Polls.voteUndoShort), action: toggle)
+                                  : ImasSwipeAction(.predict, title: String(localized: L10n.Polls.voteNoun), action: toggle)]
             : []
         Group {
             switch candidate?.face {
@@ -612,7 +627,7 @@ struct PollDetailView: View {
         }()
         return ImasForecastRow(
             rank: rank,
-            title: candidate?.title ?? "(削除済み)",
+            title: candidate?.title ?? String(localized: L10n.Polls.deleted),
             subtitle: candidate?.subtitle,
             artworkURL: song?.artworkUrl.flatMap(URL.init(string:)),
             brand: song.flatMap { BrandColors.hex(for: $0.brandId) },
@@ -625,10 +640,10 @@ struct PollDetailView: View {
             showsProportionLine: false,
             isMine: entry.hasUserVoted,
             onVote: canVote ? toggle : nil,
-            voteLabel: "投票する",
-            votedLabel: "投票済み",
-            voteAccessibilityLabel: "投票",
-            votedAccessibilityLabel: "投票を取消",
+            voteLabel: String(localized: L10n.Polls.voteAction),
+            votedLabel: String(localized: L10n.Polls.voteDone),
+            voteAccessibilityLabel: String(localized: L10n.Polls.voteNoun),
+            votedAccessibilityLabel: String(localized: L10n.Polls.voteUndo),
             voteDisabled: voteDisabled,
             isVoteLoading: vm.isVoting && votingEntityId == entry.entityId,
             showsChevron: candidate?.destination != nil,
@@ -645,16 +660,16 @@ struct PollDetailView: View {
         HStack(spacing: DS.Space.gap) {
             if !hidden {
                 ImasRankBadge(rank: rank)
-                ImasMetric(value: "\(entry.voteCount)", unit: "票", size: .small, emphasized: rank <= 3)
+                ImasMetric(value: "\(entry.voteCount)", unit: String(localized: L10n.Polls.unitVotes), size: .small, emphasized: rank <= 3)
             }
             Spacer(minLength: 0)
             if canVote {
-                ImasButton(title: entry.hasUserVoted ? "投票済み" : "投票する",
+                ImasButton(title: entry.hasUserVoted ? String(localized: L10n.Polls.voteDone) : String(localized: L10n.Polls.voteAction),
                            systemImage: entry.hasUserVoted ? "checkmark" : "hand.thumbsup",
                            role: entry.hasUserVoted ? .primary : .secondary, size: .small,
                            isLoading: vm.isVoting && votingEntityId == entry.entityId, action: toggle)
                     .disabled(disabled)
-                    .accessibilityLabel(entry.hasUserVoted ? "投票を取消" : "投票")
+                    .accessibilityLabel(entry.hasUserVoted ? String(localized: L10n.Polls.voteUndo) : String(localized: L10n.Polls.voteNoun))
             }
         }
     }
@@ -674,9 +689,9 @@ struct PollDetailView: View {
 
         var label: String {
             switch self {
-            case .overall: return "全体"
+            case .overall: return String(localized: L10n.Polls.detailTabOverall)
             case let .segment(tab): return tab.label
-            case .brand: return "ブランド別"
+            case .brand: return String(localized: L10n.Polls.detailTabBrand)
             }
         }
     }
@@ -748,7 +763,7 @@ struct PollDetailView: View {
         }()
         return ImasForecastRow(
             rank: Int(row.rank),
-            title: candidate?.title ?? "(削除済み)",
+            title: candidate?.title ?? String(localized: L10n.Polls.deleted),
             subtitle: row.overallNote ?? candidate?.subtitle,
             artworkURL: song?.artworkUrl.flatMap(URL.init(string:)),
             brand: song.flatMap { BrandColors.hex(for: $0.brandId) },
@@ -852,7 +867,7 @@ struct PollDetailView: View {
                 .environment(database)
             case .idol:
                 let pickIdols = brandIds.map { allowed in allIdols.filter { allowed.contains($0.brandId) } } ?? allIdols
-                IdolPickerView(title: "投票する", idols: pickIdols, selected: Set(voted)) { selectedIds in
+                IdolPickerView(title: String(localized: L10n.Polls.voteAction), idols: pickIdols, selected: Set(voted)) { selectedIds in
                     pickedVote = { Task { await vm.applyPickerSelection(selectedIds, ordered: pickIdols.map(\.id)) } }
                 }
                 .environment(database)
@@ -864,7 +879,7 @@ struct PollDetailView: View {
             case .pair:
                 // ペアは 2 人を選ぶ (候補の id はコアの pollPairKey)。
                 let pickIdols = brandIds.map { allowed in allIdols.filter { allowed.contains($0.brandId) } } ?? allIdols
-                IdolPickerView(title: "ペア", idols: pickIdols, exactCount: 2) { selectedIds in
+                IdolPickerView(title: String(localized: L10n.Polls.pair), idols: pickIdols, exactCount: 2) { selectedIds in
                     let ids = Array(selectedIds)
                     guard ids.count == 2, let key = pollPairKey(a: ids[0], b: ids[1]) else { return }
                     addCandidate(key)
@@ -950,7 +965,7 @@ struct PollDetailView: View {
     }
 
     private func deleteButton(poll: Poll) -> some View {
-        ImasIconButton(systemImage: "trash", label: "このお題を削除", style: .plain, isLoading: vm.isDeleting) {
+        ImasIconButton(systemImage: "trash", label: String(localized: L10n.Polls.deleteA11y), style: .plain, isLoading: vm.isDeleting) {
             AppAnalytics.tap("poll_detail.delete")
             showDeleteConfirm = true
         }
@@ -983,7 +998,7 @@ struct PollDetailView: View {
         PollInlineComment(item: item, vm: comments, entity: commentEntity) {
             AppAnalytics.tap("poll_detail.open_entity_comments")
             commentFilter = PollCommentFilter(entityId: item.entityId,
-                                              name: candidates[item.entityId]?.title ?? "投票先")
+                                              name: candidates[item.entityId]?.title ?? String(localized: L10n.Polls.commentVotedFor))
         }
     }
 
@@ -998,7 +1013,7 @@ struct PollDetailView: View {
                     HStack(spacing: DS.Space.rowGap) {
                         ImasRankNumber(rank: Int(ranks[index]))
                         if let candidate { PollCandidateFace(candidate: candidate, size: DS.Size.Face.row) }
-                        Text(candidate?.title ?? "(削除済み)").imasText(.rowTitle).lineLimit(1)
+                        Text(candidate?.title ?? String(localized: L10n.Polls.deleted)).imasText(.rowTitle).lineLimit(1)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, DS.Space.rowH)

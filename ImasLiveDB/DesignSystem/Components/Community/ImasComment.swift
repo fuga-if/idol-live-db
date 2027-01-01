@@ -33,7 +33,7 @@ struct ImasCommentRow: View {
     /// Bad ボタン (♥ の左)。nil なら出さない (自分のコメント・押せないとき)。
     var onBad: (() -> Void)? = nil
     var badLabel: String = "Bad"
-    var badAccessibilityLabel: String = "このコメントに Bad"
+    var badAccessibilityLabel: String = "Bad"
 
     var body: some View {
         HStack(alignment: .top, spacing: DS.Space.rowGap) {
@@ -72,7 +72,7 @@ struct ImasCommentRow: View {
             if canLike, !liked { onLike?() }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAction(named: liked ? "♥ を外す" : "♥ を付ける") {
+        .accessibilityAction(named: liked ? String(localized: L10n.Design.likeRemoveA11y) : String(localized: L10n.Design.likeAddA11y)) {
             if canLike { onLike?() }
         }
     }
@@ -108,7 +108,7 @@ struct ImasCommentRow: View {
         .buttonStyle(.borderless)
         .disabled(!canLike)
         .sensoryFeedback(.impact(weight: .light), trigger: liked)
-        .accessibilityLabel(liked ? "♥ を外す \(likeCount)" : "♥ \(likeCount)")
+        .accessibilityLabel(liked ? String(localized: L10n.Design.likeRemoveCountA11y(number: likeCount)) : "♥ \(likeCount)")
     }
 }
 
@@ -213,9 +213,9 @@ struct ImasCommentField: View {
                         counterText
                     }
                     if let actions {
-                        ImasIconButton(systemImage: "xmark", label: "閉じる", size: .small, style: .plain,
+                        ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose), size: .small, style: .plain,
                                        action: actions.onClose)
-                        ImasIconButton(systemImage: "checkmark", label: "送る", size: .small, style: .filled,
+                        ImasIconButton(systemImage: "checkmark", label: String(localized: L10n.Design.chatSendA11y), size: .small, style: .filled,
                                        isLoading: actions.isSending, action: actions.onSend)
                             .disabled(!actions.canSend || actions.isSending)
                     }
@@ -244,7 +244,7 @@ extension ImasCommentField {
         Text(counter)
             .font(ImasNumeralSize.small.font)
             .foregroundStyle(isOver ? DS.danger : DS.ink3)
-            .accessibilityLabel("字数 \(counter)")
+            .accessibilityLabel(String(localized: L10n.Design.charCountA11y(counter: counter)))
     }
 }
 
@@ -264,7 +264,7 @@ private struct CommentTextView: UIViewRepresentable {
         view.textContainerInset = .zero
         view.textContainer.lineFragmentPadding = 0
         view.adjustsFontForContentSizeCategory = true
-        view.accessibilityLabel = "コメント"
+        view.accessibilityLabel = String(localized: L10n.Design.commentA11y)
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         view.text = text
         if autofocus {

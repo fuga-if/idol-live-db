@@ -35,8 +35,8 @@ struct MyVotesView: View {
             } else if entries.isEmpty {
                 ImasEmptyState(
                     systemImage: "chart.bar.doc.horizontal",
-                    title: "まだ投票していません",
-                    message: "みんなの投票でお題に投票すると、ここに履歴が残ります"
+                    title: String(localized: L10n.Polls.myVotesEmptyTitle),
+                    message: String(localized: L10n.Polls.myVotesEmptyMessage)
                 )
             } else {
                 List {
@@ -71,7 +71,7 @@ struct MyVotesView: View {
                 }
             }
         }
-        .navigationTitle("マイ投票")
+        .navigationTitle(String(localized: L10n.Polls.myVotesTitle))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheetDestination) { dest in
             DetailSheetView(destination: dest).environment(database)
@@ -107,7 +107,7 @@ struct MyVotesView: View {
                     return Choice(entityId: entityId, label: c.title, destination: c.destination,
                                   standing: standings[entityId])
                 }
-                return Choice(entityId: entityId, label: "(削除済み)", destination: nil, standing: standings[entityId])
+                return Choice(entityId: entityId, label: String(localized: L10n.Polls.deleted), destination: nil, standing: standings[entityId])
             }
             return Entry(poll: poll, myChoices: choices)
         }
@@ -125,8 +125,8 @@ struct PollStandingMetrics: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapLoose) {
-            ImasMetric(value: "\(standing.rank)", unit: "位", size: .small, emphasized: true)
-            ImasMetric(value: standing.voteCount.formatted(), unit: "票", size: .small)
+            ImasMetric(value: String(localized: L10n.Design.rankA11y(rank: Int(standing.rank))), size: .small, emphasized: true)
+            ImasMetric(value: standing.voteCount.formatted(), unit: String(localized: L10n.Polls.unitVotes), size: .small)
         }
         .fixedSize()
     }

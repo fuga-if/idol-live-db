@@ -20,6 +20,7 @@ MAX_TODAY_PER_IMAGE = 14  # 本日締切は全部載せる。これを超えた�
 NEW_DAYS = 3
 NEW_PER_AUTHOR = 3
 OTHERS_PER_AUTHOR = 2
+CLOSE_HOUR = 4          # お題を締め切る時刻 (imas-live-api/src/poll_deadline.ts と同じ)
 ROTATION_DAYS = 14      # その他のお題は、この日数で一回りする (変えたら _FILL_ORDER も直す)
 
 
@@ -96,13 +97,32 @@ def _turn(p: Poll, day: dt.date) -> tuple[int, int]:
     return _FILL_ORDER.index(days_left), _hash(f"{p.id}:{day.toordinal() // ROTATION_DAYS}")
 
 
+def today_ends(at: dt.datetime) -> dt.datetime:
+    """「本日締切」に入れる締切の終わり。お題は朝 4 時に締め切るので、昼に出す画像では翌朝 4 時。
+
+    4 時に締め切るようになる前のお題 (時刻はばらばら) も、同じ区切りで分ける。
+    """
+    close = dt.datetime.combine(at.date(), dt.time(CLOSE_HOUR), JST)
+    return close if at < close else close + dt.timedelta(days=1)
+
+
+def closing_note(at: dt.datetime) -> str:
+    """「本日締切」の横の小さい字。日付が変わってから朝 4 時までは、同じ日の朝なので「明日の」を付けない。"""
+    return "朝4時まで" if today_ends(at).date() == at.date() else "明日の朝4時まで"
+
+
+def shows_times(today: list[Poll], at: dt.datetime) -> bool:
+    """行ごとの締切の時刻を出すか。全部が朝 4 時なら、見出しの横の字で分かるので出さない。"""
+    return any(p.ends_at != today_ends(at) for p in today)
+
+
 def select(polls: list[Poll], at: dt.datetime) -> Selection:
-    midnight = dt.datetime.combine(at.date() + dt.timedelta(days=1), dt.time(), JST)
+    today_end = today_ends(at)
     next_post = at + dt.timedelta(days=1)
     is_open = [p for p in polls if p.created_at <= at < p.ends_at]
 
-    today = sorted((p for p in is_open if p.ends_at <= midnight), key=lambda p: (p.ends_at, p.id))
-    rest = [p for p in is_open if p.ends_at > midnight]
+    today = sorted((p for p in is_open if p.ends_at <= today_end), key=lambda p: (p.ends_at, p.id))
+    rest = [p for p in is_open if p.ends_at > today_end]
 
     newest = sorted((p for p in rest if p.created_at > at - dt.timedelta(days=NEW_DAYS)),
                     key=lambda p: (p.created_at, p.id), reverse=True)
@@ -113,9 +133,9 @@ def select(polls: list[Poll], at: dt.datetime) -> Selection:
     # 次の投稿までに締め切るお題は「本日締切」に載る機会が無いので、先に入れる。
     last_chance = sorted((p for p in rest if p.ends_at <= next_post), key=lambda p: (p.ends_at, p.id))
     # 次の投稿の「本日締切」に載るものは、ここでは出さない。
-    # その翌朝までのものは次の投稿で先に入るので、2 日続けて出ないように後回しにする。
+    # その次の昼までのものは次の投稿で先に入るので、2 日続けて出ないように後回しにする。
     pool = sorted(
-        (p for p in rest if p.ends_at > midnight + dt.timedelta(days=1) and _easy_to_read(p)),
+        (p for p in rest if p.ends_at > today_end + dt.timedelta(days=1) and _easy_to_read(p)),
         key=lambda p: (p.ends_at <= next_post + dt.timedelta(days=1), _turn(p, at.date())),
     )
     last_chance = last_chance[:PER_IMAGE]
@@ -130,29 +150,53 @@ def split_today(today: list[Poll]) -> list[list[Poll]]:
     return [today[:half], today[half:]]
 
 
-# 投稿の文に入れると、知らない人への通知・別のリンク・タグになってしまう題は引用しない。
+# 投稿の文に入れると、知らない人への通知・別のリンク・タグになってしまう題は入れない。
 _UNSAFE_IN_POST = re.compile(r"[@＠#＃$]|https?:|\w\.[a-z]{2}", re.IGNORECASE)
+POST_PICKS = 3          # 文に入れるお題の数
+POST_MAX_LENGTH = 280   # X の上限 (全角は 2、半角は 1、URL は長さによらず 23 と数える)
 
 
-def _quotable(polls: list[Poll]) -> list[Poll]:
-    return [p for p in polls if len(p.title) <= 40 and not _UNSAFE_IN_POST.search(p.title)]
+def x_length(text: str) -> int:
+    """X の数え方での長さ。"""
+    urls = re.findall(r"https?://\S+", text)
+    rest = re.sub(r"https?://\S+", "", text)
+    narrow = sum(ord(c) <= 0x10FF or 0x2000 <= ord(c) <= 0x200D or 0x2010 <= ord(c) <= 0x201F
+                 or 0x2032 <= ord(c) <= 0x2037 for c in rest)
+    return len(rest) * 2 - narrow + len(urls) * 23
 
 
-def _quote(title: str) -> str:
-    """題の中のかぎかっこは二重にする。"""
-    return "「" + title.replace("「", "『").replace("」", "』") + "」"
+def _compose(titles: list[str], day: dt.date) -> str:
+    blocks = ["【開催中のお題一覧】", f"{day.month}/{day.day} 時点の開催中お題です"]
+    if titles:
+        blocks.append("\n".join(f"・{t}" for t in titles))
+    return "\n\n".join([*blocks, "投票お願いします！", POLLS_URL, "#アイドルライブDB"])
 
 
-def post_text(sel: Selection) -> str:
-    """X に出す文。件数や票数は入れない。"""
-    today = _quotable(sel.today)
-    new = _quotable(sel.new)
-    evening = [p for p in today if p.ends_at.hour >= 18 or p.ends_at.hour == 0]
-    if today:
-        p = max(evening, key=lambda p: (p.votes, p.id)) if evening else today[-1]
-        lead = f"{_quote(p.title)}、今日までです。ほかのお題もどうぞ。"
-    elif new:
-        lead = f"{_quote(new[0].title)}が新しく来ました。ほかのお題もどうぞ。"
-    else:
-        lead = "受付中のお題です。気になるものがあればどうぞ。"
-    return f"{lead}\n{POLLS_URL}\n"
+def _post_picks(sel: Selection, at: dt.datetime) -> list[Poll]:
+    """文に入れるお題。今夜締め切るもの (18 時から翌朝 4 時) から先に、足りなければ新しいお題などから足す。
+
+    先の 2 つが曲のお題だけ・アイドルのお題だけなら、3 つ目はもう一方から選ぶ。
+    """
+    evening = today_ends(at) - dt.timedelta(hours=10)
+    tonight = sorted((p for p in sel.today if p.ends_at >= evening), key=lambda p: (p.votes, p.id), reverse=True)
+    daytime = [p for p in reversed(sel.today) if p.ends_at < evening]
+    ranked = []
+    for group in (tonight, sel.new, sel.others, daytime):
+        usable = [p for p in group if not _UNSAFE_IN_POST.search(p.title)]
+        ranked += sorted(usable, key=lambda p: not _easy_to_read(p))  # 一目で分かる題を先に (並びは保つ)
+
+    picks: list[Poll] = []
+    while len(picks) < POST_PICKS:
+        fits = [p for p in ranked if p not in picks
+                and x_length(_compose([q.title for q in [*picks, p]], at.date())) <= POST_MAX_LENGTH]
+        if not fits:
+            break
+        kinds = {p.target_type == "song" for p in picks}
+        other_kind = [p for p in fits if (p.target_type == "song") not in kinds]
+        picks.append(other_kind[0] if len(picks) == POST_PICKS - 1 and len(kinds) == 1 and other_kind else fits[0])
+    return picks
+
+
+def post_text(sel: Selection, at: dt.datetime) -> str:
+    """X に出す文 (2026-12-25 に fuga が決めた形)。題は画像のとおりに写し、件数や票数は入れない。"""
+    return _compose([p.title for p in _post_picks(sel, at)], at.date()) + "\n"

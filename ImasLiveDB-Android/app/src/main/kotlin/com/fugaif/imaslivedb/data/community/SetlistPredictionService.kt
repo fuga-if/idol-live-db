@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.community
 
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -28,11 +30,11 @@ class SetlistPredictionService(private val http: WorkerHttpClient) {
     data class Prediction(val songId: String, val voteCount: Int, val hasUserVoted: Boolean)
 
     /** 認証されていない。呼び出し側はログイン誘導に使う。 */
-    class Unauthorized : Exception("セトリ予想の投票にはログインが必要です")
+    class Unauthorized : Exception(L10n.Events.predictionSignInPrompt.text())
 
     /** 1 公演の票の上限 (サーバの 409)。 */
     class VoteLimitReached : Exception() {
-        override val message: String get() = "1公演につき投票できるのは${voteLimitPerTarget()}曲までです"
+        override val message: String get() = L10n.Errors.predictionVoteLimit(count = voteLimitPerTarget().toInt()).text()
     }
 
     /** それ以外の失敗。[message] は画面にそのまま出せる和文。 */
@@ -82,9 +84,9 @@ class SetlistPredictionService(private val http: WorkerHttpClient) {
 
     private fun failure(code: Int): Exception = when (code) {
         401, 403 -> Unauthorized()
-        429 -> RequestFailed("投票の制限に達しました。明日またお試しください")
-        -1 -> RequestFailed("通信に失敗しました。電波の良いところでもう一度お試しください")
-        else -> RequestFailed("サーバーエラー (HTTP $code)")
+        429 -> RequestFailed(L10n.Errors.predictionRateLimited.text())
+        -1 -> RequestFailed(L10n.Errors.predictionOffline.text())
+        else -> RequestFailed(L10n.Errors.predictionServerStatus(status = code).text())
     }
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")

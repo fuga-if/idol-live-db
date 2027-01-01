@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.data.repository
 
+import com.fugaif.imaslivedb.data.core.withDisplayNames
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.fugaif.imaslivedb.data.core.FuzzySearch
 import com.fugaif.imaslivedb.data.core.SQLITE_BINARY_ORDER
@@ -626,7 +627,7 @@ class SongRepository(
     suspend fun fetchIntroDonSongs(brandIds: Set<String> = emptySet()): List<Song> {
         var sql = "SELECT * FROM songs"
         if (brandIds.isNotEmpty()) sql += " WHERE brand_id IN (${brandIds.joinToString(",") { "?" }})"
-        val candidates = db.songDao().fetchSongsRaw(SimpleSQLiteQuery(sql, brandIds.toTypedArray()))
+        val candidates = db.songDao().fetchSongsRaw(SimpleSQLiteQuery(sql, brandIds.toTypedArray())).withDisplayNames()
         val playable = introQuizPlayableIndices(
             candidates.map { IntroQuizPlayability(it.appleMusicId, it.previewUrl, it.parentSongId) },
             hasAppleMusicSubscription = false

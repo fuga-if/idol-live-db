@@ -9,7 +9,7 @@ struct BrandRoleSection: View {
     private let steps = brandRoleSteps()
 
     var body: some View {
-        ImasListSection("担当ブランド", footer: footer) {
+        ImasListSection(String(localized: L10n.Mypage.brandRolesTitle), footer: footer) {
             ForEach(rows, id: \.brandId) { row in
                 ImasStepSliderRow(
                     title: row.label,
@@ -26,7 +26,7 @@ struct BrandRoleSection: View {
         }
     }
 
-    static let note = "担当は丸、メインは二重丸で P名刺の画像 (SNS に貼る画像) の担当ブランドに付きます。メインはいくつでも選べます。"
+    static var note: String { String(localized: L10n.Mypage.brandRolesNote) }
 }
 
 /// 設定の「担当ブランド」。動かしたらその場で保存する (設定の画面の決まり)。
@@ -46,14 +46,14 @@ struct BrandRoleSettingsView: View {
                     }),
                     footer: configured
                         ? BrandRoleSection.note
-                        : "担当アイドルと参加した公演から組んだ見立てです。動かすと決まります。" + BrandRoleSection.note
+                        : String(localized: L10n.Mypage.brandRolesNoteEstimated)
                 )
             } else {
                 ImasInlineLoading()
             }
         }
         .imasForm()
-        .navigationTitle("担当ブランド")
+        .navigationTitle(String(localized: L10n.Mypage.brandRolesTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .trackScreen("brand_roles")
@@ -80,7 +80,7 @@ struct BrandRoleSetupSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ImasNote("担当しているブランドを選んでください。P名刺の画像 (SNS に貼る画像) の担当ブランドの丸になります。あとから設定 (マイページ) で直せます。")
+                    ImasNote(String(localized: L10n.Mypage.brandRolesPrompt))
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
@@ -91,7 +91,7 @@ struct BrandRoleSetupSheet: View {
                 }
             }
             .imasForm()
-            .navigationTitle("担当ブランド")
+            .navigationTitle(String(localized: L10n.Mypage.brandRolesTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(canSave: loaded, onCancel: skip, onSave: save))
         }

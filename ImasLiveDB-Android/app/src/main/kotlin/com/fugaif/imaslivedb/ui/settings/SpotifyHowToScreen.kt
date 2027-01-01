@@ -39,6 +39,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -77,9 +79,9 @@ fun SpotifyHowToScreen(onBack: () -> Unit, onOpenSettings: (() -> Unit)? = null)
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Spotify と連携する") },
+                title = { Text(L10n.Help.spotifyTitle.resolve()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -98,7 +100,7 @@ fun SpotifyHowToScreen(onBack: () -> Unit, onOpenSettings: (() -> Unit)? = null)
                     verticalArrangement = Arrangement.spacedBy(DS.Space.gap),
                 ) {
                     ImasIconTile(Icons.AutoMirrored.Filled.QueueMusic, size = ImasIconTileSize.S56, tone = ImasIconTileTone.SOLID)
-                    ImasText("Spotify と連携する", role = ImasTextRole.CARD_TITLE)
+                    ImasText(L10n.Help.spotifyTitle.resolve(), role = ImasTextRole.CARD_TITLE)
                     ImasText(guide.lead, role = ImasTextRole.NOTE, textAlign = TextAlign.Center)
                 }
                 guide.steps.forEachIndexed { index, step ->
@@ -117,7 +119,7 @@ fun SpotifyHowToScreen(onBack: () -> Unit, onOpenSettings: (() -> Unit)? = null)
                 }
                 if (onOpenSettings != null) {
                     ImasButton(
-                        title = "Spotify の設定を開く",
+                        title = L10n.Help.spotifyOpenSettings.resolve(),
                         onClick = onOpenSettings,
                         icon = Icons.AutoMirrored.Filled.QueueMusic,
                         size = ImasButtonSize.LARGE,
@@ -147,7 +149,7 @@ private fun Illustration(index: Int, createAppUrl: String, redirectUri: String, 
                     ImasMockButton("Log in", isTarget = true)
                 }
                 ImasButton(
-                    title = "アプリを作る画面を開く",
+                    title = L10n.Mypage.spotifyOpenCreateApp.resolve(),
                     onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(createAppUrl))) },
                     icon = Icons.Filled.Language,
                     role = ImasButtonRole.SECONDARY,
@@ -156,8 +158,8 @@ private fun Illustration(index: Int, createAppUrl: String, redirectUri: String, 
             }
             1 -> ImasMockBrowser("developer.spotify.com/dashboard/create") {
                 ImasText("Create app", role = ImasTextRole.ROW_TITLE)
-                ImasMockField("App name", "アイドルライブDB")
-                ImasMockField("App description", "アイマスのライブの記録")
+                ImasMockField("App name", L10n.Help.spotifySampleName.resolve())
+                ImasMockField("App description", L10n.Help.spotifySampleDescription.resolve())
             }
             2 -> {
                 ImasMockBrowser("developer.spotify.com/dashboard/create") {

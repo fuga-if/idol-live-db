@@ -5,8 +5,9 @@
 //   - 書けるのはそのお題に投票した人だけ。中身は自分の投票先についてで、投票先の札が付く。
 //   - 1 お題に 1 人 1 件 (書き直し・取り下げは自由)。140 字。評価は ♥ だけ。
 //   - 禁止語は送る前に止める (どの語かを返す)。注意語は本人にだけ見える pending にして運営へ知らせる。
-//   - Bad (通報と同じもの。理由 'bad') − ♥ が 3 ＋ ⌊投票した人数 ÷ 20⌋ 以上で自動で隠す (お題の Bad と同じ数え方、
-//     2026-12-22 fuga「お題と同じ感じで非表示する」)。理由つきの通報も Bad と同じに数える。運営が戻すか消す。
+//   - Bad (通報と同じもの。理由 'bad') − ♥ が 3 ＋ ⌊投票した人数 ÷ 20⌋ 以上で自動で隠す
+//     (2026-12-22 fuga「お題と同じ感じで非表示する」。お題のほうは 2026-12-25 に人数との比に変わったが、
+//     コメントには ♥ がよく付くので差で数えたまま)。理由つきの通報も Bad と同じに数える。運営が戻すか消す。
 //   - 作ったばかりのアカウント (24 時間) は書けない。30 秒に 1 回・1 日 20 回まで。締切から 30 日で書けなくなる。
 //   - 順位を伏せるお題は、締切まで他の人のコメントの投票先を出さない。
 //
@@ -20,6 +21,7 @@
 //   DELETE /poll-comments/:cid/report                           自分の Bad を取り消す
 //   PUT    /admin/poll-comments/:cid { status }                  運営が通す・隠す・消す
 
+import { communityDocs } from "./community_doc";
 import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
 import { checkWords } from "../ng_words";
@@ -33,12 +35,15 @@ import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 import { ensurePublicId, newId } from "./notes";
 import { queuePoints } from "../points";
-import { pollAutoHideMargin } from "./poll_reports";
 
 export const MAX_COMMENT_CHARS = 140;
 export const MAX_COMMENT_LINES = 4;
-/** 自動で隠すのに要る「Bad − ♥」の最低の差 (投票した人数に応じて増える。poll_reports の pollAutoHideMargin)。 */
+/** 自動で隠すのに要る「Bad − ♥」の最低の差。 */
 export const COMMENT_AUTO_HIDE_REPORTS = 3;
+/** 投票した人数に応じて、隠すのに要る「Bad − ♥」の差を増やす (20 人ごとに 1)。 */
+export function commentAutoHideMargin(voters: number): number {
+  return COMMENT_AUTO_HIDE_REPORTS + Math.floor(voters / 20);
+}
 /** Bad ボタンの通報の理由 (理由は聞かない)。 */
 export const COMMENT_BAD_REASON = "bad";
 /** アカウントを作ってから書けるまでの時間 (秒)。 */
@@ -171,14 +176,14 @@ export function cleanBody(raw: unknown): string | { code: string; message: strin
 type PollSub = "comments" | "comments/me" | "comments/top" | "comment";
 
 export const pollCommentsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/admin/poll-comments/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => moderate(ctx, p.id) },
-  { method: ["PUT", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => handleOne(ctx, p.id, "like") },
-  { method: ["POST", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => handleOne(ctx, p.id, "report") },
+  { method: "PUT", path: "/admin/poll-comments/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => moderate(ctx, p.id), doc: communityDocs.moderateComment },
+  { method: ["PUT", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => handleOne(ctx, p.id, "like"), docs: { PUT: communityDocs.likeComment, DELETE: communityDocs.unlikeComment } },
+  { method: ["POST", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => handleOne(ctx, p.id, "report"), docs: { POST: communityDocs.reportComment, DELETE: communityDocs.undoBadComment } },
   // method を見る前にお題の id を確かめる (壊れた符号化はどの method でも 400)。
-  { method: "ALL", path: "/polls/:pollId/comments", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments") },
-  { method: "ALL", path: "/polls/:pollId/comments/me", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/me") },
-  { method: "ALL", path: "/polls/:pollId/comments/top", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/top") },
-  { method: "ALL", path: "/polls/:pollId/comment", handler: (ctx, p) => pollComments(ctx, p.pollId, "comment") },
+  { method: "ALL", path: "/polls/:pollId/comments", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments"), docs: { GET: communityDocs.comments } },
+  { method: "ALL", path: "/polls/:pollId/comments/me", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/me"), docs: { GET: communityDocs.myComment } },
+  { method: "ALL", path: "/polls/:pollId/comments/top", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/top"), docs: { GET: communityDocs.topComments } },
+  { method: "ALL", path: "/polls/:pollId/comment", handler: (ctx, p) => pollComments(ctx, p.pollId, "comment"), docs: { PUT: communityDocs.putComment, DELETE: communityDocs.withdrawComment } },
 ];
 
 async function pollComments(ctx: RouteContext, rawPollId: string, sub: PollSub): Promise<Response | null> {
@@ -467,7 +472,7 @@ async function handleOne(ctx: RouteContext, id: string, sub: "like" | "report"):
                             THEN 'hidden' ELSE status END
         WHERE id = ?1`
     )
-      .bind(id, pollAutoHideMargin(voters?.n ?? 0))
+      .bind(id, commentAutoHideMargin(voters?.n ?? 0))
       .run();
     const after = await env.DB.prepare("SELECT status, report_count FROM poll_comments WHERE id = ?")
       .bind(id)

@@ -34,14 +34,14 @@ struct AttendanceSwipeActions: ViewModifier {
                         Text(type.label)
                     }
                     .tint(on ? DS.ink3 : UserMarkKind.attended.tint)
-                    .accessibilityLabel(on ? "\(type.label)を外す" : "\(type.label)で参加")
+                    .accessibilityLabel(on ? String(localized: L10n.Components.attendanceRemoveA11y(kind: type.label)) : String(localized: L10n.Components.attendanceAddKindA11y(kind: type.label)))
                 }
                 if !current.isEmpty {
                     Button(role: .destructive) {
                         AppAnalytics.tap("attendance_swipe.cancel")
                         clear()
                     } label: {
-                        Text("取消")
+                        Text(String(localized: L10n.Components.attendanceClear))
                     }
                 }
             }
@@ -51,7 +51,7 @@ struct AttendanceSwipeActions: ViewModifier {
         do {
             try marks.setAttendance(entity: .show, id: show.id, type: type, on: on)
         } catch {
-            LocalWriteFailure.report(error, action: "参加の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeAttendance))
         }
         onChange()
     }
@@ -60,7 +60,7 @@ struct AttendanceSwipeActions: ViewModifier {
         do {
             try marks.clearAttendance(entity: .show, id: show.id)
         } catch {
-            LocalWriteFailure.report(error, action: "参加の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeAttendance))
         }
         onChange()
     }
@@ -84,8 +84,13 @@ struct EventAttendanceSwipeActions: ViewModifier {
     var seed: String? = nil
     var brand: String? = nil
 
-    @State private var shows: [Show] = []
-    @State private var showSheet = false
+    /// 開くシートの中身。公演と開閉を別々に持つと、シートが空の公演のまま開く。
+    @State private var target: Target?
+
+    private struct Target: Identifiable {
+        let id = UUID()
+        let shows: [Show]
+    }
 
     func body(content: Content) -> some View {
         content
@@ -93,16 +98,16 @@ struct EventAttendanceSwipeActions: ViewModifier {
                 Button {
                     AppAnalytics.tap("attendance_swipe.open_event_sheet")
                     Task {
-                        shows = (try? await AppContainer.shared.showReading.shows(eventId: event.id)) ?? []
-                        showSheet = true
+                        let shows = (try? await AppContainer.shared.showReading.shows(eventId: event.id)) ?? []
+                        target = Target(shows: shows)
                     }
                 } label: {
-                    Label("参加を登録", systemImage: UserMarkKind.attended.icon)
+                    Label(String(localized: L10n.Components.attendanceAdd), systemImage: UserMarkKind.attended.icon)
                 }
                 .tint(UserMarkKind.attended.tint)
             }
-            .sheet(isPresented: $showSheet) {
-                EventAttendanceSheet(shows: shows, event: event, seed: seed, brand: brand) {}
+            .sheet(item: $target) { target in
+                EventAttendanceSheet(shows: target.shows, event: event, seed: seed, brand: brand) {}
             }
     }
 }

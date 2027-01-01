@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 「〈年〉 年のぜんぶ」。1 年の記録を省かずに縦に並べる (公演全件・聴いた曲の順位・会えたアイドルの順位・
+/// 「〈年〉 年のぜんぶ」。1 年の記録を省かずに縦に並べる (公演全件・参加した公演で歌われた曲・現地の公演で歌ったアイドル・
 /// 使った金額の内訳・会場ごとの回数・UO の曲順位・交換した名刺・はじめて回収した曲の全曲名)。
 /// 節と並びはコア (`yearReport` の `detailSections` と各一覧)、部品は DS (`ImasYearLedger*`)。
 struct YearReportDetailView: View {
@@ -51,11 +51,11 @@ struct YearReportDetailView: View {
         case .songs:
             ForEach(report.songs, id: \.songId) { song in
                 ImasYearLedgerRow(lead: .rank(Int(song.rank)), bar: assets.brandColor(song.brandId),
-                                  title: song.title, trailing: "\(song.count)")
+                                  title: song.title, trailing: song.countLabel)
             }
         case .idols:
             ForEach(report.idols, id: \.idolId) { idol in
-                ImasYearLedgerRow(lead: .rank(Int(idol.rank)), title: idol.name, trailing: "\(idol.count)") {
+                ImasYearLedgerRow(lead: .rank(Int(idol.rank)), title: idol.name, trailing: idol.countLabel) {
                     ImasAvatar(label: idol.shortName, seed: idol.color, brand: BrandColors.hex(for: idol.brandId),
                                size: 24, isPick: idol.isOshi,
                                imageURL: CustomImageService.shared.imageURL(for: idol.idolId, kind: .idol))

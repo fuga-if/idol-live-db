@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.fugaif.imaslivedb.data.model.EventWithDateRange
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.UserMark
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasIdolRow
@@ -67,7 +69,7 @@ fun FilteredEventRow(item: EventWithDateRange, onClick: () -> Unit) {
             activeIcon = Icons.Filled.Star,
             inactiveIcon = Icons.Filled.StarBorder,
             activeTint = DS.favorite,
-            contentDescription = "お気に入り"
+            contentDescription = L10n.Models.markFavorite.resolve()
         )
     }
 }

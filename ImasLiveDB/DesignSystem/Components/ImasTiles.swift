@@ -468,7 +468,7 @@ struct ImasProgressRing: View {
         }
         .frame(width: size, height: size)
         .accessibilityElement()
-        .accessibilityLabel("\(percent)パーセント")
+        .accessibilityLabel(String(localized: L10n.Design.percentA11y(percent: Int(percent))))
     }
 }
 

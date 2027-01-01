@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.data.db.dao
 
+import com.fugaif.imaslivedb.data.core.withDisplayNames
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -68,5 +69,8 @@ interface ExpenseDao {
         ORDER BY s.date DESC, s.sort_order
         """
     )
-    suspend fun attendedShowOptions(): List<LedgerShowOptionRow>
+    suspend fun masterAttendedShowOptions(): List<LedgerShowOptionRow>
+
+    /** 表示言語の名前にして返す。書き戻す画面では [masterAttendedShowOptions] を使う。 */
+    suspend fun attendedShowOptions(): List<LedgerShowOptionRow> = masterAttendedShowOptions().withDisplayNames()
 }

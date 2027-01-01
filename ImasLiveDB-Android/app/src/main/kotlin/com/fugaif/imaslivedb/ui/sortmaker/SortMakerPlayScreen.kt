@@ -55,6 +55,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.games.SortMakerSession
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.AudioPreviewManager
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
@@ -189,7 +192,7 @@ class SortMakerPlayViewModel : ViewModel() {
             // 消えた項目も位置を詰めない (詰めると「前回の1位」が実際の2位になる)。
             val finished = withSavedAt.copy(
                 isFinished = true,
-                topNames = newCoreState.ranking.take(3).map { item(it.item)?.title ?: "（見つかりません）" }
+                topNames = newCoreState.ranking.take(3).map { item(it.item)?.title ?: L10n.Sortmaker.missing.text() }
             )
             appModule?.sortMakerStore?.save(finished)
             _uiState.value = current?.copy(
@@ -208,7 +211,7 @@ class SortMakerPlayViewModel : ViewModel() {
         val current = _uiState.value ?: return
         val finished = current.session.copy(
             isFinished = true,
-            topNames = current.coreState.ranking.take(3).map { item(it.item)?.title ?: "（見つかりません）" }
+            topNames = current.coreState.ranking.take(3).map { item(it.item)?.title ?: L10n.Sortmaker.missing.text() }
         )
         appModule?.sortMakerStore?.save(finished)
         _uiState.value = current.copy(session = finished, finishEventId = current.finishEventId + 1)
@@ -244,11 +247,11 @@ fun SortMakerPlayScreen(
         topBar = {
             TopAppBar(
                 title = { Text(session.subject.title, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } },
                 actions = {
                     if (state?.isLoaded == true && state?.coreState?.isFinished == false) {
                         IconButton(onClick = { showProvisional = true }, enabled = state?.coreState?.ranking?.isNotEmpty() == true) {
-                            Icon(Icons.Filled.FormatListNumbered, "いまの順位")
+                            Icon(Icons.Filled.FormatListNumbered, L10n.Sortmaker.playProvisional.resolve())
                         }
                     }
                 }
@@ -279,9 +282,9 @@ fun SortMakerPlayScreen(
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
         ModalBottomSheet(onDismissRequest = { showProvisional = false }, sheetState = sheetState, containerColor = DS.bg) {
             Column(Modifier.fillMaxWidth()) {
-                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { showProvisional = false }), title = "いまの順位")
+                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { showProvisional = false }), title = L10n.Sortmaker.playProvisional.text())
                 ImasNote(
-                    "ここまでの対戦で並んだ分だけの暫定順位です。",
+                    L10n.Sortmaker.playProvisionalNote.resolve(),
                     modifier = Modifier.padding(horizontal = DS.sp5, vertical = DS.sp3)
                 )
                 SortMakerRankingList(
@@ -333,10 +336,10 @@ private fun SortMakerBattleView(model: SortMakerPlayViewModel, state: SortMakerP
             ) {
                 ProgressHeader(model, state)
                 if (state.missingCount > 0) {
-                    ImasNote("対象のうち ${state.missingCount} 件がデータの更新で見つからなくなりました。気になるときは設定から作り直してください。")
+                    ImasNote(L10n.Sortmaker.playMissingNote(count = state.missingCount).resolve())
                 }
                 ImasText(
-                    "どっちが好き？",
+                    L10n.Sortmaker.playQuestion.resolve(),
                     ImasTextRole.SECTION_TITLE,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
@@ -417,9 +420,9 @@ private fun rememberCoroutineScopeCompat() = androidx.compose.runtime.rememberCo
 private fun ProgressHeader(model: SortMakerPlayViewModel, state: SortMakerPlayUiState) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            ImasText("第${model.round}戦", ImasTextRole.ROW_TITLE)
+            ImasText(L10n.Sortmaker.playRound(count = model.round).resolve(), ImasTextRole.ROW_TITLE)
             Spacer(Modifier.weight(1f))
-            ImasText("残り約${state.shownRemaining}戦 · ${state.shownPercent}%", ImasTextRole.META)
+            ImasText(L10n.Sortmaker.playRemaining(count = state.shownRemaining.toInt(), percent = state.shownPercent.toInt()).resolve(), ImasTextRole.META)
         }
         // ImasProgressBar 自身が「P パーセント」を読み上げるため、横の文字と二重に読まれる。
         // 割合はここで文字でも出しているので、棒の読み上げは止める。
@@ -439,7 +442,7 @@ private fun BottomBar(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(DS.sp4), modifier = modifier.fillMaxWidth()) {
         ImasButton(
-            title = "1つ戻る",
+            title = L10n.Sortmaker.playUndo.resolve(),
             onClick = onUndo,
             icon = Icons.AutoMirrored.Filled.Undo,
             role = ImasButtonRole.SECONDARY,
@@ -449,7 +452,7 @@ private fun BottomBar(
             modifier = Modifier.weight(1f)
         )
         ImasButton(
-            title = "引き分け",
+            title = L10n.Sortmaker.playTie.resolve(),
             onClick = onTie,
             icon = Icons.Filled.Equalizer,
             role = ImasButtonRole.SECONDARY,
@@ -494,7 +497,7 @@ fun SortMakerCard(
             CardVisual(item, visualSize)
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
                 ImasText(
-                    item?.title ?: "（見つかりません）",
+                    item?.title ?: L10n.Sortmaker.missing.resolve(),
                     ImasTextRole.ROW_TITLE,
                     textAlign = TextAlign.Center,
                     maxLines = 3,
@@ -527,7 +530,7 @@ private fun PreviewButton(item: SortMakerItem?) {
         val playback by AudioPreviewManager.playbackState.collectAsState()
         val playing = playback.isPlaying(song.id)
         ImasButton(
-            title = if (playing) "停止" else "試聴",
+            title = if (playing) L10n.Sortmaker.playPreviewStop.resolve() else L10n.Sortmaker.playPreview.resolve(),
             onClick = { AudioPreviewManager.togglePreview(url, song.id) },
             icon = if (playing) Icons.Filled.Stop else Icons.Filled.PlayArrow,
             role = ImasButtonRole.SECONDARY,
@@ -546,7 +549,7 @@ fun SortMakerRankingList(
     modifier: Modifier = Modifier
 ) {
     if (rows.isEmpty()) {
-        ImasEmptyState(icon = Icons.Filled.FormatListNumbered, title = "まだ順位はありません")
+        ImasEmptyState(icon = Icons.Filled.FormatListNumbered, title = L10n.Sortmaker.resultEmpty.resolve())
         return
     }
     ImasCardList(items = rows, modifier = modifier, style = ImasCardListStyle.PANEL, key = { it.second.id }) { (rank, item) ->

@@ -31,7 +31,7 @@ struct ImasSectionHeader: View {
     var brand: String? = nil
     var seeAll: (() -> Void)? = nil
     /// seeAll の文言。行き先が「一覧の全件」でないとき (例: ほかのお題) に替える。
-    var seeAllTitle: String = "すべて見る"
+    var seeAllTitle: String = String(localized: L10n.Design.seeAll)
     /// 見出し右の文脈アクション (「＋ タグ」「▶ 動画」)。`seeAll` (矢印付き「すべて見る」) とは
     /// 見え方が違う (記号 + 可変の文言、矢印なし)。別の画面へ移るのではなくその場で何かを
     /// 始める操作のときに使う。`seeAll` と同時には出さない。
@@ -45,7 +45,7 @@ struct ImasSectionHeader: View {
 
     /// 旧い呼び方 (`tight: true` = 小) を残す。
     init(title: String, count: String? = nil, seeAll: (() -> Void)? = nil, tight: Bool = false,
-         seeAllTitle: String = "すべて見る") {
+         seeAllTitle: String = String(localized: L10n.Design.seeAll)) {
         self.title = title
         self.count = count
         self.seeAll = seeAll
@@ -54,7 +54,7 @@ struct ImasSectionHeader: View {
     }
 
     init(_ title: String, count: String? = nil, imprint: String? = nil, seed: String? = nil, brand: String? = nil,
-         style: Style = .large, titleLineLimit: Int = 2, seeAllTitle: String = "すべて見る", seeAll: (() -> Void)? = nil,
+         style: Style = .large, titleLineLimit: Int = 2, seeAllTitle: String = String(localized: L10n.Design.seeAll), seeAll: (() -> Void)? = nil,
          actionTitle: String? = nil, actionSystemImage: String? = nil, onAction: (() -> Void)? = nil) {
         self.title = title
         self.count = count

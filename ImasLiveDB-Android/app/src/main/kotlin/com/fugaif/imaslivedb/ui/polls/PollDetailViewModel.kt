@@ -9,6 +9,9 @@ import com.fugaif.imaslivedb.data.local.VoterAttributesStore
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.community.pollTargetOrSong
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
+import com.fugaif.imaslivedb.ui.share.ShareMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -80,6 +83,11 @@ data class PollDetailUiState(
             val byId = brands.associateBy { it.id }
             return d.scopeBrandIds.map { byId[it]?.shortName ?: it }
         }
+
+    /** ブランド限定のお題のシェア文に付ける注釈 (「学マス以外」)。それ以外は null。 */
+    val scopeNote: String?
+        get() = detail?.takeIf { it.candidateScope == CommunityApi.PollCandidateScope.BRAND }
+            ?.let { ShareMessage.pollScopeNote(it.title, it.scopeBrandIds, brands) }
 }
 
 /**
@@ -206,7 +214,7 @@ class PollDetailViewModel internal constructor(
             val ok = runCatching { api.deletePoll(id) }.getOrDefault(false)
             _uiState.value = _uiState.value.copy(
                 isDeleting = false,
-                deleteError = if (ok) null else "削除に失敗しました。時間をおいて再試行してください。"
+                deleteError = if (ok) null else L10n.Polls.deleteFailed.text()
             )
             if (ok) onDeleted()
         }
@@ -262,7 +270,7 @@ class PollDetailViewModel internal constructor(
 
     fun vote(entityId: String) {
         val id = pollId ?: return
-        mutate("投票できませんでした", entityId) {
+        mutate(L10n.Polls.errorVoteFailed.text(), entityId) {
             val result = voteCall { api.votePoll(id, entityId, attrsProvider()) } ?: return@mutate false
             voteLog.recordVote(id, entityId)
             applyVoteResult(entityId, result, mine = true)
@@ -272,7 +280,7 @@ class PollDetailViewModel internal constructor(
 
     fun unvote(entityId: String) {
         val id = pollId ?: return
-        mutate("取消できませんでした", entityId) {
+        mutate(L10n.Polls.errorUnvoteFailed.text(), entityId) {
             val result = voteCall { api.unvotePoll(id, entityId) } ?: return@mutate false
             voteLog.removeVote(id, entityId)
             applyVoteResult(entityId, result, mine = false)
@@ -294,7 +302,7 @@ class PollDetailViewModel internal constructor(
             detail.myVoteCount.coerceAtLeast(0).toUInt(),
             unvoteDeselected
         )
-        mutate("投票できませんでした") {
+        mutate(L10n.Polls.errorVoteFailed.text()) {
             val attrs = attrsProvider()
             for (entityId in plan.toUnvote) {
                 val result = voteCall { api.unvotePoll(id, entityId) } ?: return@mutate false
@@ -369,6 +377,6 @@ class PollDetailViewModel internal constructor(
     }
 
     private companion object {
-        const val RATE_LIMITED_MESSAGE = "1日の上限に達しました。明日また試してください"
+        val RATE_LIMITED_MESSAGE: String get() = L10n.Errors.apiRateLimited.text()
     }
 }

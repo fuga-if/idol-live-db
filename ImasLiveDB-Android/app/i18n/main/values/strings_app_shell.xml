@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/app_shell.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- app_shell.app_name: 設定の頭に出すアプリの名前 -->
+    <string name="app_shell_app_name">アイドルライブDB</string>
+    <!-- app_shell.boot.failed.detail: 起動できなかったときの画面。detail は OS のエラー文 -->
+    <string name="app_shell_boot_failed_detail">詳細: %1$s</string>
+    <!-- app_shell.boot.failed.message: 起動できなかったときの画面の説明 -->
+    <string name="app_shell_boot_failed_message">端末に保存しているデータを開く途中で問題が起きました。データは消えていません。もう一度試しても開けないときは、アプリを最新版に更新してください。</string>
+    <!-- app_shell.boot.failed.retry: 起動できなかったときの画面のボタン -->
+    <string name="app_shell_boot_failed_retry">もう一度試す</string>
+    <!-- app_shell.boot.failed.title: 起動できなかったときの画面 -->
+    <string name="app_shell_boot_failed_title">データを開けませんでした</string>
+    <!-- app_shell.boot.load_failed: 起動時にデータを読み込めなかったときの説明。detail は OS のエラー文 -->
+    <string name="app_shell_boot_load_failed">%1$s\n(詳細: %2$s)</string>
+    <!-- app_shell.boot.unknown: 起動時の失敗の詳細が分からないとき -->
+    <string name="app_shell_boot_unknown">不明</string>
+    <!-- app_shell.card_file.message: 受け取った P名刺のファイルの知らせ -->
+    <string name="app_shell_card_file_message">P名刺のファイルではないか、壊れています。もう一度送ってもらってください。</string>
+    <!-- app_shell.card_file.title: 受け取った P名刺のファイルの知らせ -->
+    <string name="app_shell_card_file_title">名刺ファイルを開けませんでした</string>
+    <!-- app_shell.force_update.message_play: アプリの更新が必要な画面 (Android) -->
+    <string name="app_shell_force_update_message_play">このバージョンは使えなくなりました。Google Play で最新版に更新してください。端末に保存しているデータは、更新しても消えません。</string>
+    <!-- app_shell.force_update.open_play: アプリの更新が必要な画面のボタン (Android) -->
+    <string name="app_shell_force_update_open_play">Google Play を開く</string>
+    <!-- app_shell.force_update.title: 古い版で開いたときの画面 -->
+    <string name="app_shell_force_update_title">アプリの更新が必要です</string>
+    <!-- app_shell.link_failed.title: 共有リンクからの起動の知らせ -->
+    <string name="app_shell_link_failed_title">読み込みに失敗しました</string>
+    <!-- app_shell.sync.failed.title: 初回のデータ取得の失敗の題 -->
+    <string name="app_shell_sync_failed_title">データの取得に失敗しました</string>
+    <!-- app_shell.sync.preparing: 初回のデータ取得を待つ画面 -->
+    <string name="app_shell_sync_preparing">データを準備中…</string>
+    <!-- app_shell.sync.progress: 初回のデータ取得の進み。name はコアが返す種類の名前 -->
+    <string name="app_shell_sync_progress">%1$s を取得中… (%2$d/%3$d)</string>
+    <!-- app_shell.tab_bar.add.a11y: 設定のタブバーの画面の行の読み上げ。name は画面の名前 -->
+    <string name="app_shell_tab_bar_add_a11y">%1$sをタブバーに追加</string>
+    <!-- app_shell.tab_bar.addable: 設定のタブバーの画面の見出し -->
+    <string name="app_shell_tab_bar_addable">追加できる画面</string>
+    <!-- app_shell.tab_bar.footer_produce: 設定のタブバーの説明 (Android) -->
+    <string name="app_shell_tab_bar_footer_produce">プロデュースは外せません (設定と、タブから外した画面の入口があるため)。外した画面はプロデュースの「そのほか」から開けます。</string>
+    <!-- app_shell.tab_bar.full: 設定のタブバーの画面 -->
+    <string name="app_shell_tab_bar_full">タブバーは %1$d つまでです。追加するには先にどれかを外してください。</string>
+    <!-- app_shell.tab_bar.move_left.a11y: タブバーの並べ替えの読み上げ -->
+    <string name="app_shell_tab_bar_move_left_a11y">%1$sを左へ</string>
+    <!-- app_shell.tab_bar.move_right.a11y: タブバーの並べ替えの読み上げ -->
+    <string name="app_shell_tab_bar_move_right_a11y">%1$sを右へ</string>
+    <!-- app_shell.tab_bar.remove.a11y: タブバーから外すボタンの読み上げ -->
+    <string name="app_shell_tab_bar_remove_a11y">%1$sをタブバーから外す</string>
+    <!-- app_shell.tab_bar.reset: 設定のタブバーの画面 -->
+    <string name="app_shell_tab_bar_reset">最初の並びに戻す</string>
+    <!-- app_shell.tab_bar.title: 設定のタブバーの画面 -->
+    <string name="app_shell_tab_bar_title">タブバー</string>
+    <!-- app_shell.update.action: 新しい版の知らせのボタン -->
+    <string name="app_shell_update_action">更新</string>
+    <!-- app_shell.update.later: 新しい版の知らせのボタン -->
+    <string name="app_shell_update_later">後で</string>
+    <!-- app_shell.update.message_play: 新しい版の案内の本文 -->
+    <string name="app_shell_update_message_play">新しいバージョンが Google Play で公開されています。</string>
+    <!-- app_shell.update.title: 新しい版の知らせ -->
+    <string name="app_shell_update_title">新しいバージョンがあります</string>
+</resources>

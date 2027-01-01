@@ -12,7 +12,7 @@ import uniffi.imas_core.yearReportOfferYear
 
 /**
  * 今年の P 活動報告の材料を引く (iOS `YearReportSource`)。参加マーク・担当・帳簿・サイリウム・名刺は端末、
- * 集計はコア (`yearReport`)。画像に焼く絵 (ジャケット・写真) は画面側 (`YearReportShareAssets`) で読む。
+ * 集計はコア (`yearReport`)。画像に使うブランドの色は画面側 (`YearReportShareAssets`) で引く。
  */
 object YearReportSource {
     /** 報告 1 年分と、色 (先頭の担当の色)。 */
@@ -58,8 +58,7 @@ object YearReportSource {
         val meetings = module.producerCardRepository.meetings().map { it.record }
         val input = YearReportInput(
             year = year.toUShort(), today = JstDay.today(), name = name, showMarks = showMarks, eventMarks = eventMarks,
-            oshiIdolIds = oshiIds, collectionIncludesStream = marks.includeStreamInCollection,
-            usesLedger = expenses.isNotEmpty(), expenses = expenses,
+            oshiIdolIds = oshiIds, usesLedger = expenses.isNotEmpty(), expenses = expenses,
             glowstickMarks = marks.glowstickMarks(), cardMeetings = meetings
         )
         val report = runCatching { module.snapshotStoreProvider.query { it.yearReport(input) } }.getOrNull() ?: return null

@@ -291,7 +291,7 @@ struct ImasQuietSongPage: View {
                           color: isPreviewing ? DS.ink : DS.ink2)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isPreviewing ? "\(previewTitle)を止める" : previewTitle)
+                .accessibilityLabel(isPreviewing ? String(localized: L10n.Design.previewStopTitleA11y(title: previewTitle)) : previewTitle)
             }
             Button(action: onLike) {
                 label(Image(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup"), text: "\(likeCount)",
@@ -300,7 +300,7 @@ struct ImasQuietSongPage: View {
             .buttonStyle(.plain)
             .disabled(likeBusy)
             .sensoryFeedback(.impact(weight: .light), trigger: isLiked)
-            .accessibilityLabel(isLiked ? "Good を取り消す" : "この曲が良かった")
+            .accessibilityLabel(isLiked ? String(localized: L10n.Design.goodOffA11y) : String(localized: L10n.Design.goodOnA11y))
             .accessibilityValue("\(likeCount)")
             Spacer(minLength: 0)
             if let glowstick {
@@ -323,8 +323,8 @@ struct ImasQuietSongPage: View {
                     Button(glowstick.editTitle, systemImage: "slider.horizontal.3", action: glowstick.onEdit)
                 }
                 .accessibilityLabel(glowstick.accessibilityLabel)
-                .accessibilityValue("\(glowstick.count) 本")
-                .accessibilityHint("押すと 1 本足します")
+                .accessibilityValue(String(localized: L10n.Design.penlightCountA11y(count: glowstick.count)))
+                .accessibilityHint(String(localized: L10n.Design.penlightAddHintA11y))
             }
         }
         .padding(.top, 8)

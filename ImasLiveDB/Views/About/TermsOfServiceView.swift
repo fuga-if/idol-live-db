@@ -92,7 +92,7 @@ struct TermsOfServiceView: View {
                 .heading("連絡先"),
                 .paragraph("ご意見・不具合報告は GitHub Issue にてご連絡ください。\nhttps://github.com/fuga-if/imas-live-privacy/issues/new\n\n権利者の方からのご連絡はメールでも受け付けています。\ninfo@fugaapp.site"),
 
-                .note("最終更新日: 2026年12月23日"),
+                .note("最終更新日: 2027年1月1日"),
             ])
         }
         .navigationTitle("利用規約")

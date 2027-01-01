@@ -28,7 +28,7 @@ struct ImasLikeButton: View {
             .buttonStyle(.borderless)
             .disabled(isBusy)
             .sensoryFeedback(.impact(weight: .light), trigger: isOn)
-            .accessibilityLabel(isOn ? "Good を取り消す" : "この曲が良かった")
+            .accessibilityLabel(isOn ? String(localized: L10n.Design.goodOffA11y) : String(localized: L10n.Design.goodOnA11y))
 
             if count > 0 {
                 Text("\(count)")

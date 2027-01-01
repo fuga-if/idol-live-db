@@ -89,7 +89,9 @@ def _text(d: ImageDraw.ImageDraw, x: float, y: float, text: str, weight: str, si
 def _wrap(text: str, size: float, room: float) -> list[str]:
     if width(text, "Regular", size) <= room:
         return [text]
-    halves = [(text[:m.start()], text[m.start():]) for m in _BREAK.finditer(text)]
+    # 「と / 言えば」のように 1 字だけの行は作らない。
+    halves = [(text[:m.start()], text[m.start():]) for m in _BREAK.finditer(text)
+              if 1 < m.start() < len(text) - 1]
     fits = [(max(width(a, "Regular", size), width(b, "Regular", size)), a, b) for a, b in halves]
     fits = [f for f in fits if f[0] <= room]
     if fits:
@@ -100,7 +102,7 @@ def _wrap(text: str, size: float, room: float) -> list[str]:
             lines.append(piece)
         else:
             lines[-1] += piece
-    return lines
+    return lines if min(map(len, lines)) > 1 else [text]
 
 
 def _hard_wrap(text: str, size: float, room: float) -> list[str]:
@@ -150,6 +152,10 @@ def _layout_row(poll: Poll, h: float, right: float):
         return ok, lines, x
 
     ok, lines, x = lines_at(size, sub)
+    # 件数が少なくて続きの字を大きくしていた分は、核を縮める前に戻す。
+    while not ok and sub > 38:
+        sub -= 1
+        ok, lines, x = lines_at(size, sub)
     while not ok and size > 48:
         size -= 2
         ok, lines, x = lines_at(size, sub)
@@ -185,15 +191,19 @@ def closing_time(t: dt.datetime) -> str:
     return "24:00" if (t.hour, t.minute) == (0, 0) else f"{t.hour}:{t.minute:02d}"
 
 
-def draw(title: str, polls: list[Poll], day: dt.date, show_time: bool = False) -> Image.Image:
+def draw(title: str, polls: list[Poll], day: dt.date, closing_note: str | None = None,
+         show_times: bool = True) -> Image.Image:
+    """closing_note は見出しの横の小さい字 (「明日の朝4時まで」)。渡すと、行の右に締切の時刻も出す
+    (show_times が False なら出さない)。
+    """
     im = Image.new("RGB", (W * SCALE, H * SCALE), "#ffffff")
     d = ImageDraw.Draw(im)
 
     d.rectangle((0, 0, W * SCALE, HEADER * SCALE), fill=INK)
     _text(d, MARGIN, HEADER / 2 + 28, title, "ExtraBold", 76, "#ffffff")
-    if show_time:
+    if closing_note:
         x = MARGIN + width(title, "ExtraBold", 76) + 28
-        _text(d, x, HEADER / 2 + 26, "時刻は締切", "Regular", 34, "#d8d4de")
+        _text(d, x, HEADER / 2 + 26, closing_note, "Regular", 34, "#d8d4de")
     _text(d, W - MARGIN, HEADER / 2 + 22, f"{day.month}.{day.day}", "Bold", 56, "#ffffff", right=True)
 
     bottom = H - FOOTER
@@ -202,7 +212,7 @@ def draw(title: str, polls: list[Poll], day: dt.date, show_time: bool = False) -
         y = HEADER + i * h
         if i:
             d.line((MARGIN * SCALE, y * SCALE, (W - MARGIN) * SCALE, y * SCALE), fill=LINE, width=2 * SCALE)
-        _draw_row(d, poll, y, h, show_time)
+        _draw_row(d, poll, y, h, closing_note is not None and show_times)
 
     d.line((0, bottom * SCALE, W * SCALE, bottom * SCALE), fill=INK, width=4 * SCALE)
     logo = Image.open(LOGO).convert("RGBA").resize((42 * SCALE, 42 * SCALE), Image.LANCZOS)

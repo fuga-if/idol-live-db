@@ -73,8 +73,8 @@ struct NaturalSearchSheet: View {
                         if !session.canUsePlan {
                             ImasEmptyState(
                                 systemImage: "text.magnifyingglass",
-                                title: "ChatGPT とつなぐと使えます",
-                                message: "マイページの「ChatGPT とつなぐ」から、ChatGPT Plus / Pro のアカウントでログインしてください"
+                                title: String(localized: L10n.Assistant.needConnectTitle),
+                                message: String(localized: L10n.Assistant.needConnectMessage)
                             )
                         } else if turns.isEmpty {
                             examples
@@ -98,7 +98,7 @@ struct NaturalSearchSheet: View {
             .safeAreaInset(edge: .bottom) {
                 if session.canUsePlan {
                     ImasChatComposer(
-                        prompt: followUpHint.map { "続けて聞く（例: \($0)）" } ?? "続けて聞く",
+                        prompt: followUpHint.map { String(localized: L10n.Assistant.searchFollowUpExample(example: $0)) } ?? String(localized: L10n.Assistant.searchFollowUp),
                         text: $draft,
                         canSend: naturalSearchAccepts(query: draft),
                         isRunning: isRunning,
@@ -107,7 +107,7 @@ struct NaturalSearchSheet: View {
                     ) { EmptyView() }
                 }
             }
-            .navigationTitle("ChatGPTに聞く")
+            .navigationTitle(String(localized: L10n.Songs.listAskChatgpt))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .navigationDestination(for: DetailDestination.self) { dest in
@@ -128,7 +128,7 @@ struct NaturalSearchSheet: View {
     // MARK: - 中身
 
     private var examples: some View {
-        ImasSection("たとえば", style: .small) {
+        ImasSection(String(localized: L10n.Assistant.examples), style: .small) {
             ImasCardList(naturalSearchExamples(), id: \.self) { example in
                 Button {
                     AppAnalytics.tap("natural_search.example")
@@ -147,7 +147,7 @@ struct NaturalSearchSheet: View {
             ImasChatBubble(turn.question)
             if isFirst, !contextChips.isEmpty || !unmatchedWords.isEmpty {
                 ImasChatContextChips(solid: contextChips, dashed: unmatchedWords,
-                                     caption: "一覧の札と、札にできなかった語も渡しました")
+                                     caption: String(localized: L10n.Assistant.searchContext))
             }
             switch turn.phase {
             case .running(let done, let current):
@@ -158,8 +158,8 @@ struct NaturalSearchSheet: View {
                 answerView(results, question: turn.question)
             case .failed(let message):
                 ImasChatSpeaker(name: "ChatGPT")
-                ImasEmptyState(.failed, title: "探せませんでした", message: message,
-                               actionTitle: "もう一度", action: { retry(turn) })
+                ImasEmptyState(.failed, title: String(localized: L10n.Assistant.searchFailed), message: message,
+                               actionTitle: String(localized: L10n.Assistant.retry), action: { retry(turn) })
             }
         }
     }
@@ -168,18 +168,18 @@ struct NaturalSearchSheet: View {
     private func answerView(_ results: Results, question: String) -> some View {
         ImasChatSpeaker(name: "ChatGPT")
         if results.isEmpty {
-            Text(results.unreadable ? "うまく探せませんでした。" : "当てはまるものが見つかりませんでした。")
+            Text(results.unreadable ? String(localized: L10n.Assistant.searchUnreadable) : String(localized: L10n.Assistant.searchNoMatch))
                 .imasText(.body)
-            Text("言い方を変えるか、文を短くして試してください").imasText(.note)
+            Text(String(localized: L10n.Assistant.searchHint)).imasText(.note)
         } else if !results.interpretation.isEmpty {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
                 Text(results.interpretation).imasText(.cardTitle)
-                if !results.songs.isEmpty { Text("\(results.songs.count)曲").imasText(.meta) }
+                if !results.songs.isEmpty { Text(String(localized: L10n.Songs.count(count: results.songs.count))).imasText(.meta) }
             }
         }
         if !results.songs.isEmpty {
             if playFailed {
-                ImasNote("続けて流すには Apple Music の契約か Spotify の連携が要ります。", systemImage: "music.note")
+                ImasNote(String(localized: L10n.Assistant.playNeedService), systemImage: "music.note")
             }
             ImasCardList(results.songs, id: \.id) { song in
                 Button { path.append(.song(song)) } label: {
@@ -188,21 +188,21 @@ struct NaturalSearchSheet: View {
                 .buttonStyle(.imasRow)
             }
             HStack(spacing: DS.Space.gap) {
-                ImasButton(title: "続けて流す", systemImage: "play.fill", role: .primary, size: .small) {
+                ImasButton(title: String(localized: L10n.Assistant.playAll), systemImage: "play.fill", role: .primary, size: .small) {
                     playAll(results.songs)
                 }
                 if onShowInList != nil {
-                    ImasButton(title: "一覧で見る", systemImage: "line.3.horizontal.decrease", role: .secondary, size: .small) {
+                    ImasButton(title: String(localized: L10n.Assistant.searchShowInList), systemImage: "line.3.horizontal.decrease", role: .secondary, size: .small) {
                         showInList(results, question: question)
                     }
                 }
             }
             if onShowInList != nil {
-                Text("一覧で見る＝この条件を札にして楽曲一覧に戻る").imasText(.note)
+                Text(String(localized: L10n.Assistant.searchShowInListNote)).imasText(.note)
             }
         }
         if !results.idols.isEmpty {
-            ImasSection("アイドル", count: "\(results.idols.count)人") {
+            ImasSection(String(localized: L10n.Nav.destinationIdols), count: String(localized: L10n.Assistant.searchIdolCount(count: results.idols.count))) {
                 ImasCardList(results.idols, id: \.id) { idol in
                     Button { path.append(.idol(idol)) } label: {
                         ImasIdolRow(idol: idol, brand: BrandColors.hex(for: idol.brandId), trailing: .chevron)
@@ -212,7 +212,7 @@ struct NaturalSearchSheet: View {
             }
         }
         if !results.events.isEmpty {
-            ImasSection("ライブ", count: "\(results.events.count)件") {
+            ImasSection(String(localized: L10n.Nav.destinationEvents), count: String(localized: L10n.Assistant.count(count: results.events.count))) {
                 ImasCardList(results.events, id: \.id) { item in
                     Button { path.append(.event(item.event)) } label: {
                         ImasEventRow(event: item.event, date: item.firstDate, subtitle: item.dateRange,
@@ -242,7 +242,8 @@ struct NaturalSearchSheet: View {
             guard case .done(let r) = turn.phase else { return nil }
             return NaturalSearchTurn(question: turn.question, interpretation: r.interpretation, songIds: r.songs.map(\.id))
         }
-        turns.append(Turn(question: query, phase: .running(done: [], current: "探しています…")))
+        let searching = String(localized: L10n.Assistant.searchSearching)
+        turns.append(Turn(question: query, phase: .running(done: [], current: searching)))
         let turnId = turns[turns.count - 1].id
         followUpHint = nil
         runTask = Task {
@@ -250,7 +251,7 @@ struct NaturalSearchSheet: View {
                 let answer = try await NaturalSearchRunner.run(query: query, history: history) { label in
                     update(turnId) { phase in
                         guard case .running(var done, let current) = phase else { return phase }
-                        if current != label, current != "探しています…", !done.contains(current) { done.append(current) }
+                        if current != label, current != searching, !done.contains(current) { done.append(current) }
                         return .running(done: done, current: label)
                     }
                 }

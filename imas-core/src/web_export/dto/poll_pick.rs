@@ -63,6 +63,25 @@ web_dto! {
     pub struct PollPickBrand {
         pub brand_id: String,
         pub short_name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub color: Option<String>,
+    }
+}
+
+web_dto! {
+    /// アイドルの判子の略称 (`poll-pick/idol-marks.json`)。お題のリンクの画像の表彰台に使う。
+    #[derive(Eq)]
+    pub struct PollIdolMarks {
+        pub schema_version: u32,
+        pub idols: Vec<PollIdolMark>,
+    }
+}
+
+web_dto! {
+    #[derive(Eq)]
+    pub struct PollIdolMark {
+        pub id: String,
+        pub mark: String,
     }
 }
 

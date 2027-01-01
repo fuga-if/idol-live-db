@@ -54,7 +54,7 @@ struct ImasLyricShareBar: View {
     /// 「12行目」「12〜14行目」(コアの `shareLyricLinesLabel`)。
     let linesLabel: String
     /// 下段の一言 (「この部分へのリンク」/ 広げ方の案内)。コピーした直後だけ「コピーしました」に替わる。
-    var note: String = "この部分へのリンク"
+    var note: String = String(localized: L10n.Design.lyricShareNote)
     let url: URL
     let seed: String?
     let onClose: () -> Void
@@ -72,7 +72,7 @@ struct ImasLyricShareBar: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DS.sp1) {
                 Text(linesLabel).imasText(.rowTitle)
-                Text(showsCopied ? "リンクをコピーしました" : note)
+                Text(showsCopied ? String(localized: L10n.Design.lyricShareCopied) : note)
                     .imasText(.meta)
                     .contentTransition(.opacity)
             }
@@ -87,10 +87,10 @@ struct ImasLyricShareBar: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.imasPress)
-            .accessibilityLabel("この部分へのリンクを共有")
+            .accessibilityLabel(String(localized: L10n.Design.lyricShareShareA11y))
             ImasIconButton(systemImage: showsCopied ? "checkmark" : "doc.on.doc",
-                           label: "この部分へのリンクをコピー", style: .tinted) { copy() }
-            ImasIconButton(systemImage: "xmark", label: "選択を解除", size: .small, style: .plain, action: onClose)
+                           label: String(localized: L10n.Design.lyricShareCopyA11y), style: .tinted) { copy() }
+            ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Design.lyricShareClearA11y), size: .small, style: .plain, action: onClose)
         }
         // 縦帯は高さを持たないので、中身の高さに揃える (無いと帯が画面いっぱいに伸びる)。
         .fixedSize(horizontal: false, vertical: true)
@@ -105,7 +105,7 @@ struct ImasLyricShareBar: View {
         }
         .sensoryFeedback(.success, trigger: copiedToken)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("選んだ歌詞の共有")
+        .accessibilityLabel(String(localized: L10n.Design.lyricShareA11y))
     }
 
     private static var usesGlass: Bool {
@@ -122,7 +122,7 @@ struct ImasLyricShareBar: View {
                                         UTType.utf8PlainText.identifier: url.absoluteString]])
         copiedToken += 1
         withAnimation(.easeOut(duration: 0.15)) { showsCopied = true }
-        UIAccessibility.post(notification: .announcement, argument: "リンクをコピーしました")
+        UIAccessibility.post(notification: .announcement, argument: String(localized: L10n.Design.lyricShareCopied))
         let token = copiedToken
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))

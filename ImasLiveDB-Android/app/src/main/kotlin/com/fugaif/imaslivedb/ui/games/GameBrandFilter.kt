@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.model.Brand
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.brandColor
@@ -36,7 +38,7 @@ fun GameBrandFilterGrid(
         verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
     ) {
         ImasFilterChip(
-            label = "全て",
+            label = L10n.Community.pickerAll.resolve(),
             selected = selectedBrandIds.isEmpty(),
             onClick = onClearAll,
             tintColor = neutralAccent

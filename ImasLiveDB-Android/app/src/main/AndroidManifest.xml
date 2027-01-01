@@ -64,7 +64,8 @@
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:localeConfig="@xml/locale_config"
+        android:label="@string/system_app_label"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ImasLiveDB"
@@ -73,7 +74,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
+            android:label="@string/system_app_label"
             android:theme="@style/Theme.ImasLiveDB"
             android:launchMode="singleTop"
             android:supportsPictureInPicture="true"
@@ -277,7 +278,7 @@
         <receiver
             android:name=".widget.OshiImageWidgetReceiver"
             android:exported="true"
-            android:label="担当の画像（タップで切替）">
+            android:label="@string/system_widget_oshi_image_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -290,7 +291,7 @@
         <receiver
             android:name=".widget.OshiLauncherWidgetReceiver"
             android:exported="true"
-            android:label="担当の画像（タップでアプリ）">
+            android:label="@string/system_widget_oshi_launcher_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -302,7 +303,7 @@
         <receiver
             android:name=".widget.NextLiveWidgetReceiver"
             android:exported="true"
-            android:label="次のライブ">
+            android:label="@string/system_widget_next_live_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -314,7 +315,7 @@
         <receiver
             android:name=".widget.TodaySongWidgetReceiver"
             android:exported="true"
-            android:label="今日の1曲">
+            android:label="@string/system_widget_today_song_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -326,7 +327,7 @@
         <receiver
             android:name=".widget.TicketDeadlineWidgetReceiver"
             android:exported="true"
-            android:label="チケット締切">
+            android:label="@string/system_widget_ticket_deadline_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -342,7 +343,7 @@
         <activity
             android:name=".widget.OshiWidgetConfigureActivity"
             android:exported="true"
-            android:label="担当を選ぶ"
+            android:label="@string/system_widget_oshi_configure_label"
             android:theme="@style/Theme.ImasLiveDB">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />

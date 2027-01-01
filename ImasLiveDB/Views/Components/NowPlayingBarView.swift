@@ -120,13 +120,13 @@ struct NowPlayingBarView: View {
                 Spacer(minLength: 0)
 
                 if MusicKitService.shared.hasQueue && !isInline {
-                    ImasIconButton(systemImage: "backward.fill", label: "前の曲", size: .regular, style: .plain) {
+                    ImasIconButton(systemImage: "backward.fill", label: String(localized: L10n.Songs.playerPrevious), size: .regular, style: .plain) {
                         MusicKitService.shared.skipToPrevious()
                     }
                 }
                 ImasIconButton(
                     systemImage: bar.isPlaying ? "pause.fill" : "play.fill",
-                    label: bar.isPlaying ? "一時停止" : "再生",
+                    label: bar.isPlaying ? String(localized: L10n.Songs.playerPause) : String(localized: L10n.Songs.playerPlay),
                     size: .regular,
                     style: .plain
                 ) {
@@ -138,7 +138,7 @@ struct NowPlayingBarView: View {
                     }
                 }
                 if MusicKitService.shared.hasQueue {
-                    ImasIconButton(systemImage: "forward.fill", label: "次の曲", size: .regular, style: .plain) {
+                    ImasIconButton(systemImage: "forward.fill", label: String(localized: L10n.Songs.playerNext), size: .regular, style: .plain) {
                         MusicKitService.shared.skipToNext()
                     }
                     .disabled(!MusicKitService.shared.canSkipToNext)
@@ -164,8 +164,8 @@ struct NowPlayingBarView: View {
                 .onEnded { if $0.translation.height > 24 { MusicKitService.shared.stop() } }
         )
         .accessibilityElement(children: .combine)
-        .accessibilityHint(lyricsEntry != nil ? "歌詞プレイヤーを開く。下に払うと閉じる" : "曲の詳細を開く。下に払うと閉じる")
-        .accessibilityAction(named: "閉じる") { MusicKitService.shared.stop() }
+        .accessibilityHint(lyricsEntry != nil ? String(localized: L10n.Songs.playerBarLyricsA11y) : String(localized: L10n.Songs.playerBarDetailA11y))
+        .accessibilityAction(named: String(localized: L10n.Common.actionClose)) { MusicKitService.shared.stop() }
     }
 
     /// 2 行目。名義と「試聴」の印を別の `Text` にする。
@@ -239,7 +239,8 @@ extension View {
     /// 同期バーは数秒で畳まれるが再生中バーは鳴っている間ずっと残るので、
     /// タブバー寄り (下) が再生中バー。
     func bottomBarsInset() -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar() }
+        safeAreaInset(edge: .bottom, spacing: 0) { GachaBandSlot() }
+            .safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar() }
             .safeAreaInset(edge: .bottom, spacing: 0) { NowPlayingInsetSlot() }
     }
 

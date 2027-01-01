@@ -3,6 +3,8 @@ package com.fugaif.imaslivedb.ui.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 /**
  * 習熟度の段階の定義 (ラベルと数)。iOS `Models/MasteryScale.swift` の移植。
@@ -19,7 +21,7 @@ data class MasteryScale(val labels: List<String>) {
 
     /** 表示名。`0` は未設定。 */
     fun label(level: UByte): String {
-        if (level.toInt() == 0) return "未設定"
+        if (level.toInt() == 0) return L10n.Models.masteryUnset.text()
         val i = level.toInt() - 1
         return labels.getOrNull(i) ?: "LV.$level"
     }
@@ -44,15 +46,17 @@ data class MasteryScale(val labels: List<String>) {
          * 「耳に馴染んだ」が読んだときの言い方として微妙で、さらに**行の操作面に
          * 収まらず途中で切れる**。短く言い切れる 3 段にした。語彙の好みは人によるので
          * 設定で変えられる。
+         *
+         * 名前は表示中の言語で出す。設定で保存したときだけ、その時の文字のまま端末に残る。
          */
-        val defaultLabels = listOf("聞いた", "覚えた", "完璧")
-        val standard = MasteryScale(defaultLabels)
+        val defaultLabels: List<String> get() = listOf(L10n.Models.masteryHeard.text(), L10n.Models.masteryLearned.text(), L10n.Models.masteryPerfect.text())
+        val standard: MasteryScale get() = MasteryScale(defaultLabels)
 
         /** 段数を変えるときの出発点。どれも 4 文字以内にして操作面で切れないようにする。 */
-        val presets: List<Pair<String, MasteryScale>> = listOf(
-            "2段" to MasteryScale(listOf("聞いた", "覚えた")),
-            "3段" to MasteryScale(defaultLabels),
-            "4段" to MasteryScale(listOf("聞いた", "だいたい", "覚えた", "完璧")),
+        val presets: List<Pair<String, MasteryScale>> get() = listOf(
+            L10n.Models.masteryPreset(steps = 2).text() to MasteryScale(listOf(L10n.Models.masteryHeard.text(), L10n.Models.masteryLearned.text())),
+            L10n.Models.masteryPreset(steps = 3).text() to MasteryScale(defaultLabels),
+            L10n.Models.masteryPreset(steps = 4).text() to MasteryScale(listOf(L10n.Models.masteryHeard.text(), L10n.Models.masteryMostly.text(), L10n.Models.masteryLearned.text(), L10n.Models.masteryPerfect.text())),
         )
     }
 }

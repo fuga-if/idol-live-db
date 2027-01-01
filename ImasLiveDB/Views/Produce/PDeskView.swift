@@ -10,6 +10,8 @@ struct PDeskView: View {
     @Environment(\.openURL) private var openURL
 
     @State private var model = PDeskModel.shared
+    @State private var gacha = GachaStore.shared
+    @State private var gachaArts = GachaArtStore.shared
     /// いま画面に見えている行 (しばらく見えていたら既読にする)。
     @State private var visibleIds: Set<String> = []
 
@@ -26,12 +28,13 @@ struct PDeskView: View {
             VStack(spacing: 0) {
                 pinnedHeader
                 ImasPage {
+                    gachaEntry
                     feedSection
                 }
             }
             .background(DS.bg.ignoresSafeArea())
             .sideMenuRoot()
-            .navigationTitle("Pデスク")
+            .navigationTitle(String(localized: L10n.Produce.title))
             // 頭を固定したので大きい題は畳む (大きい題と固定の帯が並ぶと題が出なくなる)。
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -43,19 +46,19 @@ struct PDeskView: View {
                         Image(systemName: inboxStore.unreadCount > 0 ? "bell.badge.fill" : "bell")
                             .symbolRenderingMode(inboxStore.unreadCount > 0 ? .multicolor : .monochrome)
                     }
-                    .accessibilityLabel(inboxStore.unreadCount > 0 ? "お知らせ (未読\(inboxStore.unreadCount)件)" : "お知らせ")
+                    .accessibilityLabel(inboxStore.unreadCount > 0 ? String(localized: L10n.Produce.inboxUnreadA11y(count: inboxStore.unreadCount)) : String(localized: L10n.Produce.inboxA11y))
                     Menu {
                         Button {
                             AppAnalytics.tap("p_desk.read_all")
                             Task { await model.markAllRead() }
                         } label: {
-                            Label("すべて既読にする", systemImage: "checkmark.circle")
+                            Label(String(localized: L10n.Produce.readAll), systemImage: "checkmark.circle")
                         }
                         .disabled(model.unreadCount == 0)
                     } label: {
                         Image(systemName: "ellipsis")
                     }
-                    .accessibilityLabel("Pデスクのメニュー")
+                    .accessibilityLabel(String(localized: L10n.Produce.menuA11y))
                 }
             }
             .sheet(isPresented: $showInbox) { InboxView() }
@@ -72,6 +75,10 @@ struct PDeskView: View {
                 await model.load()
             }
             .task { await model.load() }
+            .task {
+                await gachaArts.loadEntry()
+                await gacha.refreshEntry()
+            }
             .onAppear { model.beginVisit() }
             // 設定の担当ブランドが変わったら、絞り込みの既定も変わる。
             .onReceive(NotificationCenter.default.publisher(for: .brandRolesChanged)) { _ in
@@ -98,6 +105,20 @@ struct PDeskView: View {
         .padding(.bottom, DS.Space.gapTight)
         .background(DS.bg)
         .overlay(alignment: .bottom) { ImasRowDivider() }
+    }
+
+    // MARK: - 称号ガチャ
+
+    /// いちばん上の称号ガチャの入口。種類を絞っているときは出さない。
+    @ViewBuilder
+    private var gachaEntry: some View {
+        if model.filter == .all {
+            ImasGachaEntryCard(art: gachaArts.entry.prefix(8).map(gachaArts.art), isFree: gacha.dailyFree,
+                               balance: gacha.points?.balance) {
+                AppAnalytics.tap("p_desk.gacha")
+                SideMenuState.shared.destination = .gacha
+            }
+        }
     }
 
     // MARK: - フィード
@@ -145,7 +166,7 @@ struct PDeskView: View {
                         AppAnalytics.tap("p_desk.more")
                         Task { await model.loadMore(days: more) }
                     } label: {
-                        Text(model.isLoadingMore ? "読み込んでいます" : "もっと前を見る").frame(maxWidth: .infinity)
+                        Text(model.isLoadingMore ? String(localized: L10n.Produce.loading) : String(localized: L10n.Produce.loadMore)).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.imas(.secondary, size: .medium))
                     .disabled(model.isLoadingMore)
@@ -169,14 +190,14 @@ struct PDeskView: View {
                 }
             }
             Section {
-                Button("すべてのブランド") { model.setBrands([]) }
-                Button("担当ブランドに合わせる") { model.setBrands(nil) }
+                Button(String(localized: L10n.Produce.filterAllBrands)) { model.setBrands([]) }
+                Button(String(localized: L10n.Produce.filterMyBrands)) { model.setBrands(nil) }
             }
         } label: {
             ImasDeskBrandFilterLabel(brands: chosen.map { .init(id: $0.id, label: $0.label, hex: $0.color) })
         }
-        .accessibilityLabel("ブランドを絞る")
-        .accessibilityValue(chosen.isEmpty ? "すべて" : chosen.map(\.label).joined(separator: "、"))
+        .accessibilityLabel(String(localized: L10n.Produce.filterA11y))
+        .accessibilityValue(chosen.isEmpty ? String(localized: L10n.Produce.filterAllA11y) : chosen.map(\.label).joined(separator: "、"))
     }
 
     /// 行が見えた。しばらく見えたままなら既読 (流し読みで既読になり、素通りでは既読にならない)。

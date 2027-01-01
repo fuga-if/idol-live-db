@@ -13,6 +13,7 @@
 //! どれも下書きまで。送るのは人が画面で確かめてから (歌詞は投稿ガイドラインへの同意、
 //! コールは編集画面の「保存」)。ここから直接どこかへ書くことは無い。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::lyric_sync::ruby_spans;
 use imas_text_fold::fold_kana;
 use serde_json::Value;
@@ -423,22 +424,22 @@ fn align(read: &[char], target: &[char]) -> Vec<Option<usize>> {
 fn summary(placed: usize, claps: usize, unplaced: usize, already: u32) -> String {
     if placed == 0 && claps == 0 {
         return if already > 0 {
-            "読んだコールは、もう全部付いています".into()
+            tr("読んだコールは、もう全部付いています").into()
         } else {
-            "今の歌詞に当てられるコールがありませんでした".into()
+            tr("今の歌詞に当てられるコールがありませんでした").into()
         };
     }
-    let mut parts = vec![format!("コール {placed} 件を歌詞に当てました")];
+    let mut parts = vec![trf("コール {placed} 件を歌詞に当てました", &[("placed", &placed)])];
     if claps > 0 {
-        parts.push(format!("手拍子 {claps} 行"));
+        parts.push(trf("手拍子 {claps} 行", &[("claps", &claps)]));
     }
     if unplaced > 0 {
-        parts.push(format!("{unplaced} 件は場所が決まらず入れていません"));
+        parts.push(trf("{unplaced} 件は場所が決まらず入れていません", &[("unplaced", &unplaced)]));
     }
     if already > 0 {
-        parts.push(format!("{already} 件はもう付いていました"));
+        parts.push(trf("{already} 件はもう付いていました", &[("already", &already)]));
     }
-    parts.join("。")
+    parts.join(tr("。"))
 }
 
 /// 読んだコールを、今の歌詞 (`lines`。本文の行だけ、表示順) に当てる。

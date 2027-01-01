@@ -44,10 +44,10 @@ struct SongPickerView: View {
                     .imasList()
                 }
             }
-            .navigationTitle("曲を選択")
+            .navigationTitle(String(localized: L10n.Songs.pickerTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
-            .searchable(text: $query, prompt: "曲名で検索")
+            .searchable(text: $query, prompt: String(localized: L10n.Songs.pickerSearchPrompt))
             .task {
                 do {
                     allSongs = try await AppContainer.shared.songReading.allSongsForPicker()

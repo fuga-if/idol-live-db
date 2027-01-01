@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/units.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- units.detail.calls.direction: 呼称表の見方。左に並ぶ人 (行) が、上に並ぶ人 (列) を呼ぶ。見出しの右に小さく出る -->
+    <string name="units_detail_calls_direction">行の人 → 列の人</string>
+    <!-- units.detail.calls.header: 呼称表タブの見出し -->
+    <string name="units_detail_calls_header">誰が誰をどう呼ぶか</string>
+    <!-- units.detail.calls.source: 呼称表の下の出典。im@sparql と MIT License はそのまま残す -->
+    <string name="units_detail_calls_source">呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。</string>
+    <!-- units.detail.community.login_dialog: 未ログインでタグを付けようとしたときのダイアログの本文 (Android) -->
+    <string name="units_detail_community_login_dialog">タグ付け・投票にはログインが必要です。</string>
+    <!-- units.detail.community.login_prompt: コミュニティの節の先頭に出す、未ログインの人への案内 -->
+    <string name="units_detail_community_login_prompt">タグ付け・投票にはログインが必要です</string>
+    <!-- units.detail.copy.name: ユニット名の長押しメニュー -->
+    <string name="units_detail_copy_name">ユニット名をコピー</string>
+    <!-- units.detail.copy.name_alt: ユニット名の長押しメニュー (別名 = 英字表記など) -->
+    <string name="units_detail_copy_name_alt">別名をコピー</string>
+    <!-- units.detail.load_error.message: 詳細の読み込みに失敗したときの説明 -->
+    <string name="units_detail_load_error_message">読み込みに失敗しました。通信状況を確認してもう一度お試しください。</string>
+    <!-- units.detail.load_error.title: 詳細の読み込みに失敗したときの空状態の見出し -->
+    <string name="units_detail_load_error_title">読み込みに失敗しました</string>
+    <!-- units.detail.members.empty.title_android: Android の文言。iOS の detail.members.empty.title と ja が違う (統一はオーナーが別 PR で) -->
+    <string name="units_detail_members_empty_title_android">メンバー情報がありません</string>
+    <!-- units.detail.members.header: メンバーの節の見出し (右に人数) -->
+    <string name="units_detail_members_header">メンバー</string>
+    <!-- units.detail.not_found.message: 開こうとしたユニットがデータに無いとき (Android) -->
+    <string name="units_detail_not_found_message">ユニットが見つかりませんでした。</string>
+    <!-- units.detail.personal_tags.action.remove: マイタグの長押しメニュー -->
+    <string name="units_detail_personal_tags_action_remove">マイタグを削除</string>
+    <!-- units.detail.personal_tags.add.a11y: マイタグの入力欄の右の ＋ ボタンの読み上げ -->
+    <string name="units_detail_personal_tags_add_a11y">マイタグを追加</string>
+    <!-- units.detail.personal_tags.caption: マイタグの節の見出しの下の説明 -->
+    <string name="units_detail_personal_tags_caption">自分だけに表示されます (コミュニティには公開されません)</string>
+    <!-- units.detail.personal_tags.empty: マイタグが 1 つも無いとき -->
+    <string name="units_detail_personal_tags_empty">マイタグはまだありません</string>
+    <!-- units.detail.personal_tags.header: マイタグ (自分だけのタグ) の節の見出し。Android は共通部品 PersonalTagsSection にある -->
+    <string name="units_detail_personal_tags_header">マイタグ</string>
+    <!-- units.detail.personal_tags.placeholder: マイタグの入力欄のプレースホルダ。例の語も訳す -->
+    <string name="units_detail_personal_tags_placeholder">マイタグを追加 (例: 聞いた)</string>
+    <!-- units.detail.personal_tags.remove_hint: マイタグの下の操作の案内 -->
+    <string name="units_detail_personal_tags_remove_hint">長押しで削除</string>
+    <!-- units.detail.similar.header: タグが似ているユニット (サーバ算出のおすすめ) の節の見出し -->
+    <string name="units_detail_similar_header">タグが似ているユニット</string>
+    <!-- units.detail.similar.shared_tags: おすすめのユニットの下に出す、共通するタグの数 -->
+    <plurals name="units_detail_similar_shared_tags">
+        <item quantity="other">タグ%1$,d個一致</item>
+    </plurals>
+    <!-- units.detail.songs.empty.title: 楽曲が 1 曲も無いときの空状態の見出し -->
+    <string name="units_detail_songs_empty_title">楽曲がありません</string>
+    <!-- units.detail.songs.header: 楽曲の節の見出し (右に件数) -->
+    <string name="units_detail_songs_header">楽曲</string>
+    <!-- units.detail.tab.calls: 詳細のタブ。メンバーどうしの呼び方の表 (呼び方のデータがあるユニットだけに出る) -->
+    <string name="units_detail_tab_calls">呼称表</string>
+    <!-- units.detail.tab.community: 詳細の中のセグメント (楽曲 / メンバー / コミュニティ) -->
+    <string name="units_detail_tab_community">コミュニティ</string>
+    <!-- units.detail.tab.members: 詳細の中のセグメント (楽曲 / メンバー / コミュニティ) -->
+    <string name="units_detail_tab_members">メンバー</string>
+    <!-- units.detail.tab.songs: 詳細の中のセグメント (楽曲 / メンバー / コミュニティ) -->
+    <string name="units_detail_tab_songs">楽曲</string>
+    <!-- units.detail.tags.action.add: タグを付ける操作。iOS はタグが無いときの空状態のボタン、Android は ＋ ボタンの読み上げ -->
+    <string name="units_detail_tags_action_add">タグを追加</string>
+    <!-- units.detail.tags.empty.title: タグが 1 つも無いとき -->
+    <string name="units_detail_tags_empty_title">タグはまだありません</string>
+    <!-- units.detail.tags.header: コミュニティタグの節の見出し -->
+    <string name="units_detail_tags_header">タグ</string>
+    <!-- units.list.empty.message: ユニットが 1 件も無いときの空状態の説明 -->
+    <string name="units_list_empty_message">登録されているユニットがまだありません。</string>
+    <!-- units.list.empty.title: ユニットが 1 件も無いときの空状態の見出し -->
+    <string name="units_list_empty_title">ユニットがありません</string>
+    <!-- units.list.filter_empty.message_android: Android の文言。iOS の list.filter_empty.message と ja が違う (統一はオーナーが別 PR で)。query は利用者が打った語 -->
+    <string name="units_list_filter_empty_message_android">「%1$s」に一致するユニットはいません。</string>
+    <!-- units.list.filter_empty.title_android: Android の文言。iOS の list.filter_empty.title と ja が違う (統一はオーナーが別 PR で) -->
+    <string name="units_list_filter_empty_title_android">見つかりませんでした</string>
+    <!-- units.list.name_filter.prompt: 一覧の先頭の絞り込み欄のプレースホルダ (Android) -->
+    <string name="units_list_name_filter_prompt">ユニット名で絞り込み</string>
+    <!-- units.list.view_mode.grid.a11y: 一覧/グリッド切替ボタンの読み上げ (今はリスト表示で、押すとグリッド表示になる) -->
+    <string name="units_list_view_mode_grid_a11y">グリッド表示</string>
+    <!-- units.list.view_mode.list.a11y: 一覧/グリッド切替ボタンの読み上げ (今はグリッド表示で、押すとリスト表示になる)。Android の同じボタンは IdolListScreen (idols スライス) にある -->
+    <string name="units_list_view_mode_list_a11y">リスト表示</string>
+</resources>

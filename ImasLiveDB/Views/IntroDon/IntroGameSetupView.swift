@@ -47,30 +47,28 @@ struct IntroGameSetupView: View {
     @State private var authStatus: MusicAuthorization.Status = MusicKitService.shared.authorizationStatus
 
     private let questionCounts = [5, 10, 20]
-    private let rushTimes: [(label: String, value: TimeInterval)] = [
-        ("30秒", 30), ("60秒", 60), ("120秒", 120),
-    ]
-    private let durations: [(label: String, sub: String, value: TimeInterval)] = [
-        ("0.2秒", "超イントロ", 0.2),
-        ("2秒", "再生", 2.0),
-        ("5秒", "再生", 5.0),
-        ("10秒", "再生", 10.0),
+    private let rushTimes: [TimeInterval] = [30, 60, 120]
+    private let durations: [(seconds: String, sub: String, value: TimeInterval)] = [
+        ("0.2", String(localized: L10n.Introdon.setupSuperIntro), 0.2),
+        ("2", String(localized: L10n.Introdon.setupPlay), 2.0),
+        ("5", String(localized: L10n.Introdon.setupPlay), 5.0),
+        ("10", String(localized: L10n.Introdon.setupPlay), 10.0),
     ]
 
     var body: some View {
         ImasPage {
             // ① モード (先に決める)
-            ImasSectionHeader(title: "モード", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Introdon.setupMode), tight: true)
             modeSection
 
             // ② 出題範囲: プリセット(曲一覧の絞り込み) があればそれを表示、無ければブランド選択。
-            ImasSectionHeader(title: "出題範囲", count: effectivePool == nil ? "ブランドで絞る" : nil, tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Introdon.setupRange), count: effectivePool == nil ? String(localized: L10n.Introdon.setupRangeByBrand) : nil, tight: true)
             if let pool = effectivePool {
                 presetRangeCard(count: IntroGameSession.playable(pool).count)
-                refineButton(title: "出題範囲を変更")
+                refineButton(title: String(localized: L10n.Introdon.setupRangeChange))
             } else {
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds)
-                refineButton(title: "タグ・担当・検索で絞り込んで出題")
+                refineButton(title: String(localized: L10n.Introdon.setupRangeRefine))
             }
 
             // ③ モード別の設定 (必要な項目だけ出す)
@@ -80,8 +78,8 @@ struct IntroGameSetupView: View {
             advancedSection
 
             if authStatus != .authorized {
-                ImasNotice(kind: .warning, message: "Apple Music が未認証です",
-                           actionTitle: "Apple Music を許可する") {
+                ImasNotice(kind: .warning, message: String(localized: L10n.Introdon.authNeeded),
+                           actionTitle: String(localized: L10n.Introdon.authAllow)) {
                     AppAnalytics.tap("intro_game_setup.music_auth")
                     Task {
                         await MusicKitService.shared.requestAuthorization(includingMediaLibrary: true)
@@ -94,14 +92,14 @@ struct IntroGameSetupView: View {
                 ImasNotice(kind: .error, message: err)
             }
 
-            ImasButton(title: isLoading ? "問題を生成中..." : "スタート",
+            ImasButton(title: isLoading ? String(localized: L10n.Introdon.loading) : String(localized: L10n.Introdon.setupStart),
                       systemImage: isLoading ? nil : "play.fill",
                       role: .primary, size: .large, isLoading: isLoading) {
                 AppAnalytics.tap("intro_game_setup.start")
                 Task { await startGame() }
             }
         }
-        .navigationTitle("設定")
+        .navigationTitle(String(localized: L10n.Introdon.setupTitle))
         .navigationBarTitleDisplayMode(.inline)
         // **遷移先はここ 1 つだけ。** 同じ View に navigationDestination(isPresented:) を
         // 複数重ねるのは Apple が非サポートとしている書き方で、どれが使われるか保証がない
@@ -143,7 +141,7 @@ struct IntroGameSetupView: View {
 
     private var countSection: some View {
         ImasChoiceCards(
-            choices: questionCounts.map { .init(value: $0, title: "\($0)", subtitle: "問") },
+            choices: questionCounts.map { .init(value: $0, title: "\($0)", subtitle: String(localized: L10n.Introdon.unitQuestions)) },
             selection: Binding(get: { questionCount }, set: { questionCount = $0 }),
             style: .numeral
         )
@@ -152,7 +150,7 @@ struct IntroGameSetupView: View {
     private var durationSection: some View {
         VStack(spacing: DS.Space.gapLoose) {
             ImasChoiceCards(
-                choices: durations.map { .init(value: $0.value, title: $0.label, subtitle: $0.sub) },
+                choices: durations.map { .init(value: $0.value, title: String(localized: L10n.Introdon.setupSeconds(seconds: $0.seconds)), subtitle: $0.sub) },
                 selection: Binding(get: { introDuration }, set: { introDuration = $0 }),
                 style: .numeral
             )
@@ -160,10 +158,10 @@ struct IntroGameSetupView: View {
             // 細かく秒数を決めるスライダー (0.2〜10秒)。超イントロ(1秒未満)も自由に。
             VStack(spacing: DS.Space.gap) {
                 HStack {
-                    Text(introDuration < 1.0 ? "超イントロ" : "再生時間")
+                    Text(introDuration < 1.0 ? String(localized: L10n.Introdon.setupSuperIntro) : String(localized: L10n.Introdon.setupDuration))
                         .imasText(.sectionLabel, color: introDuration < 1.0 ? DS.favorite : DS.ink2)
                     Spacer()
-                    Text(String(format: "%.1f秒", introDuration))
+                    Text(String(localized: L10n.Introdon.setupSeconds(seconds: String(format: "%.1f", introDuration))))
                         .imasText(.value)
                         .monospacedDigit()
                 }
@@ -192,7 +190,7 @@ struct IntroGameSetupView: View {
     /// 出題範囲: 曲一覧の絞り込みプリセットの表示カード。
     private func presetRangeCard(count: Int) -> some View {
         ImasCard(padding: 0) {
-            ImasRow(title: effectiveLabel ?? "曲一覧の絞り込み", subtitle: "\(count)曲から出題",
+            ImasRow(title: effectiveLabel ?? String(localized: L10n.Introdon.setupPreset), subtitle: String(localized: L10n.Introdon.setupPresetCount(songs: count)),
                     leading: .icon("line.3.horizontal.decrease.circle.fill", tone: .themed))
         }
     }
@@ -211,19 +209,19 @@ struct IntroGameSetupView: View {
     private var modeSpecificSection: some View {
         switch mode {
         case .normal:
-            labeledSection("回答方式") { answerModeSection }
-            labeledSection("問題数") { countSection }
+            labeledSection(String(localized: L10n.Introdon.setupAnswerMode)) { answerModeSection }
+            labeledSection(String(localized: L10n.Introdon.setupCount)) { countSection }
         case .rush:
-            labeledSection("制限時間") { rushTimeSection }
+            labeledSection(String(localized: L10n.Introdon.setupTimeLimit)) { rushTimeSection }
         case .allSongs:
             allSongsNote
         case .party:
-            labeledSection("ラウンド数") { countSection }
+            labeledSection(String(localized: L10n.Introdon.setupRounds)) { countSection }
         }
     }
 
     private var allSongsNote: some View {
-        ImasNotice(kind: .info, message: "選択した出題範囲の全曲を出し切るまで挑戦。タイムと正答率を競います。",
+        ImasNotice(kind: .info, message: String(localized: L10n.Introdon.setupAllNote),
                    systemImage: "infinity")
     }
 
@@ -234,7 +232,7 @@ struct IntroGameSetupView: View {
                 withAnimation(.imasStandard) { showAdvanced.toggle() }
             } label: {
                 HStack {
-                    Text("詳細設定").imasText(.sectionLabel)
+                    Text(String(localized: L10n.Introdon.setupAdvanced)).imasText(.sectionLabel)
                     Spacer()
                     Image(systemName: showAdvanced ? "chevron.up" : "chevron.down")
                         .font(.imasCaption.weight(.bold))
@@ -245,9 +243,9 @@ struct IntroGameSetupView: View {
 
             if showAdvanced {
                 VStack(alignment: .leading, spacing: DS.Space.section) {
-                    advancedBlock("再生方式") { playbackSection }
+                    advancedBlock(String(localized: L10n.Introdon.setupPlayback)) { playbackSection }
                     if mode == .normal || mode == .party {
-                        advancedBlock("難易度 (イントロ再生時間)") { durationSection }
+                        advancedBlock(String(localized: L10n.Introdon.setupLevel)) { durationSection }
                     }
                 }
                 .padding(.top, DS.Space.gapLoose)
@@ -268,10 +266,10 @@ struct IntroGameSetupView: View {
     private var modeSection: some View {
         ImasChoiceCards(
             choices: [
-                .init(value: IntroGameMode.normal, title: "ノーマル", systemImage: "list.number", subtitle: "決めた問題数で挑戦"),
-                .init(value: .rush, title: "ラッシュ", systemImage: "timer", subtitle: "制限時間内に何問正解できるか"),
-                .init(value: .allSongs, title: "全曲チャレンジ", systemImage: "infinity", subtitle: "全曲出し切るまで・タイムと正答率を競う"),
-                .init(value: .party, title: "パーティ対戦", systemImage: "person.2.fill", subtitle: "1台2人・分割画面で早押し"),
+                .init(value: IntroGameMode.normal, title: String(localized: L10n.Introdon.modeNormal), systemImage: "list.number", subtitle: String(localized: L10n.Introdon.modeNormalNote)),
+                .init(value: .rush, title: String(localized: L10n.Introdon.modeRush), systemImage: "timer", subtitle: String(localized: L10n.Introdon.modeRushNote)),
+                .init(value: .allSongs, title: String(localized: L10n.Introdon.modeAll), systemImage: "infinity", subtitle: String(localized: L10n.Introdon.modeAllNote)),
+                .init(value: .party, title: String(localized: L10n.Introdon.modeParty), systemImage: "person.2.fill", subtitle: String(localized: L10n.Introdon.modePartyNote)),
             ],
             selection: Binding(get: { mode }, set: { mode = $0 }),
             style: .row
@@ -281,8 +279,8 @@ struct IntroGameSetupView: View {
     private var answerModeSection: some View {
         ImasChoiceCards(
             choices: [
-                .init(value: IntroAnswerMode.choices, title: "4択", systemImage: "square.grid.2x2.fill", subtitle: "タップで回答"),
-                .init(value: .voice, title: "音声判定", systemImage: "mic.fill", subtitle: "声で曲名を回答"),
+                .init(value: IntroAnswerMode.choices, title: String(localized: L10n.Introdon.answerChoices), systemImage: "square.grid.2x2.fill", subtitle: String(localized: L10n.Introdon.answerChoicesNote)),
+                .init(value: .voice, title: String(localized: L10n.Introdon.answerVoice), systemImage: "mic.fill", subtitle: String(localized: L10n.Introdon.answerVoiceNote)),
             ],
             selection: Binding(get: { answerMode }, set: { answerMode = $0 })
         )
@@ -291,8 +289,8 @@ struct IntroGameSetupView: View {
     private var playbackSection: some View {
         ImasChoiceCards(
             choices: [
-                .init(value: IntroPlaybackMode.full, title: "フル再生", systemImage: "music.note", subtitle: "実イントロ(要サブスク)"),
-                .init(value: .preview, title: "プレビュー", systemImage: "bolt.fill", subtitle: "30秒・サクサク"),
+                .init(value: IntroPlaybackMode.full, title: String(localized: L10n.Introdon.playbackFull), systemImage: "music.note", subtitle: String(localized: L10n.Introdon.playbackFullNote)),
+                .init(value: .preview, title: String(localized: L10n.Introdon.playbackPreview), systemImage: "bolt.fill", subtitle: String(localized: L10n.Introdon.playbackPreviewNote)),
             ],
             selection: Binding(get: { playback }, set: { playbackRaw = $0.rawValue })
         )
@@ -300,7 +298,7 @@ struct IntroGameSetupView: View {
 
     private var rushTimeSection: some View {
         ImasChoiceCards(
-            choices: rushTimes.map { .init(value: $0.value, title: $0.label.replacingOccurrences(of: "秒", with: ""), subtitle: "秒") },
+            choices: rushTimes.map { .init(value: $0, title: "\(Int($0))", subtitle: String(localized: L10n.Introdon.unitSeconds)) },
             selection: Binding(get: { rushTimeLimit }, set: { rushTimeLimit = $0 }),
             style: .numeral
         )
@@ -334,7 +332,7 @@ struct IntroGameSetupView: View {
                 partySession.presetPool = effectivePool
                 try await partySession.generateQuestions(database: database)
                 if partySession.questions.isEmpty {
-                    errorMessage = "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。"
+                    errorMessage = String(localized: L10n.Introdon.setupNoSongs)
                 } else {
                     pushedRoute = .party
                 }
@@ -343,13 +341,13 @@ struct IntroGameSetupView: View {
                 session.presetPool = effectivePool
                 try await session.generateQuestions(database: database)
                 if session.questions.isEmpty {
-                    errorMessage = "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。"
+                    errorMessage = String(localized: L10n.Introdon.setupNoSongs)
                 } else {
                     pushedRoute = .game
                 }
             }
         } catch {
-            errorMessage = "エラー: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Introdon.setupError(reason: error.localizedDescription))
         }
         isLoading = false
     }

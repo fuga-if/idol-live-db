@@ -111,7 +111,7 @@ struct NoteWritingSheet: View {
             .modifier(SubmitToolbar(enabled: publishedId == nil, isPreviewing: isPreviewing, canPreview: canPublish,
                                     isSubmitting: isPublishing, onCancel: close, onPreview: startPreview,
                                     onBack: endPreview, onSubmit: { Task { await publish() } }))
-            .imasSavingOverlay(isPublishing, label: "公開中")
+            .imasSavingOverlay(isPublishing, label: String(localized: L10n.Notes.editorPublishing))
             .imasSavingOverlay(uploadProgress != nil, label: Self.imageTexts.uploading, progress: uploadProgress)
             .imasErrorAlert(Self.imageTexts.failedTitle, message: $uploadError)
             .photosPicker(isPresented: $showsPhotoPicker, selection: $photoItem, matching: .images)
@@ -120,14 +120,14 @@ struct NoteWritingSheet: View {
                 photoItem = nil
                 Task { await upload(item) }
             }
-            .imasErrorAlert("公開できませんでした", message: $errorMessage)
-            .alert("下書きに保存できませんでした", isPresented: $showsSaveFailed) {
-                Button("閉じずに戻る", role: .cancel) {}
-                Button("保存せずに閉じる", role: .destructive) { dismiss() }
+            .imasErrorAlert(String(localized: L10n.Notes.editorPublishFailed), message: $errorMessage)
+            .alert(String(localized: L10n.Notes.editorSaveFailedTitle), isPresented: $showsSaveFailed) {
+                Button(String(localized: L10n.Notes.editorSaveFailedStay), role: .cancel) {}
+                Button(String(localized: L10n.Notes.editorSaveFailedDiscard), role: .destructive) { dismiss() }
             } message: {
-                Text("閉じると書いたものが消えます。電波のよいところで、もう一度閉じてください。")
+                Text(String(localized: L10n.Notes.editorSaveFailedMessage))
             }
-            .alert("下書きを分けました", isPresented: Binding(get: { forkedNotice != nil }, set: { if !$0 { forkedNotice = nil } })) {
+            .alert(String(localized: L10n.Notes.editorForked), isPresented: Binding(get: { forkedNotice != nil }, set: { if !$0 { forkedNotice = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(forkedNotice ?? "")
@@ -144,12 +144,12 @@ struct NoteWritingSheet: View {
             .sheet(item: $lyricsSong) { song in
                 NoteLyricsQuoteSheet(song: song) { json in editor.insertEmbed(json: json) }
             }
-            .alert("画像やページを差し込む", isPresented: $showsWebPrompt) {
+            .alert(String(localized: L10n.Notes.editorWebTitle), isPresented: $showsWebPrompt) {
                 TextField("https://", text: $webInput)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
-                Button("差し込む") { insertWeb() }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Notes.editorInsert)) { insertWeb() }
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
                 Text(webProblem ?? Self.imageTexts.webPromptHint)
             }
@@ -173,7 +173,7 @@ struct NoteWritingSheet: View {
         ToolbarItem(placement: .principal) {
             VStack(spacing: NotePaper.Space.stack) {
                 Menu {
-                    Picker("種類", selection: $kind) {
+                    Picker(String(localized: L10n.Notes.editorKind), selection: $kind) {
                         ForEach(noteKinds(), id: \.wire) { option in
                             Text(option.label).tag(option.wire)
                         }
@@ -187,7 +187,7 @@ struct NoteWritingSheet: View {
                     .foregroundStyle(NotePaper.ink2)
                 }
                 .disabled(isPreviewing)
-                .accessibilityLabel("種類 \(noteKindLabel(wire: kind))")
+                .accessibilityLabel(String(localized: L10n.Notes.editorKindA11y(kind: noteKindLabel(wire: kind))))
                 Text(statusLine)
                     .font(NotePaper.Font.eyebrow)
                     .foregroundStyle(NotePaper.ink3)
@@ -200,25 +200,25 @@ struct NoteWritingSheet: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { editor.undo() } label: { Image(systemName: "arrow.uturn.backward") }
                     .disabled(!editor.canUndo)
-                    .accessibilityLabel("戻る")
+                    .accessibilityLabel(String(localized: L10n.Notes.editorUndo))
                 Button { editor.redo() } label: { Image(systemName: "arrow.uturn.forward") }
                     .disabled(!editor.canRedo)
-                    .accessibilityLabel("進む")
+                    .accessibilityLabel(String(localized: L10n.Notes.editorRedo))
             }
         }
     }
 
     /// 保存の状態と文字数。小さく静かに。プレビュー中はまだ公開していないことを出す。
     private var statusLine: String {
-        if isPreviewing { return "プレビュー · まだ公開していません" }
+        if isPreviewing { return String(localized: L10n.Notes.editorPreviewing) }
         let count = noteCharCount(markdown: editor.markdown)
         let state: String = switch saveState {
-        case .idle: draftId == nil ? "" : "下書き"
-        case .saving: "保存しています"
-        case .saved: "下書きに保存しました"
-        case .failed: "下書きに保存できませんでした"
+        case .idle: draftId == nil ? "" : String(localized: L10n.Notes.editorDraft)
+        case .saving: String(localized: L10n.Notes.editorSaving)
+        case .saved: String(localized: L10n.Notes.editorSaved)
+        case .failed: String(localized: L10n.Notes.editorSaveFailedTitle)
         }
-        let chars = count > 0 ? "\(count.formatted()) 字" : ""
+        let chars = count > 0 ? String(localized: L10n.Notes.editorChars(chars: count.formatted())) : ""
         let uploading = editor.pendingImages > 0 ? "\(Self.imageTexts.uploading)…" : ""
         return [uploading.isEmpty ? state : uploading, chars].filter { !$0.isEmpty }.joined(separator: " · ")
     }
@@ -263,15 +263,15 @@ struct NoteWritingSheet: View {
     private var writeTools: some View {
         Group {
             NoteFormatToggle(isOpen: editor.panel) { editor.setPanel(!editor.panel) }
-            NoteToolButton(symbol: "bold", label: "太字", on: editor.bold) { editor.toggleBold() }
+            NoteToolButton(symbol: "bold", label: String(localized: L10n.Notes.formatBold), on: editor.bold) { editor.toggleBold() }
             if editor.inLink {
-                NoteToolButton(symbol: "link.badge.plus", label: "リンクを外す", on: true) { editor.removeLink() }
+                NoteToolButton(symbol: "link.badge.plus", label: String(localized: L10n.Notes.editorUnlink), on: true) { editor.removeLink() }
             } else {
-                NoteToolButton(symbol: "link", label: "リンク") { editor.beginLink() }
+                NoteToolButton(symbol: "link", label: String(localized: L10n.Notes.editorLink)) { editor.beginLink() }
             }
             insertMenu
             Spacer(minLength: 0)
-            NoteToolButton(symbol: "keyboard.chevron.compact.down", label: "キーボードを閉じる") { closeTools() }
+            NoteToolButton(symbol: "keyboard.chevron.compact.down", label: String(localized: L10n.Notes.editorCloseKeyboard)) { closeTools() }
         }
     }
 
@@ -285,10 +285,10 @@ struct NoteWritingSheet: View {
                 .task(id: embed.id) { await loadRangeSongs(embed.id) }
             }
             Spacer(minLength: 0)
-            NoteToolButton(symbol: "arrow.up", label: "上へ", enabled: editor.canMoveUp) { editor.moveBlock(-1) }
-            NoteToolButton(symbol: "arrow.down", label: "下へ", enabled: editor.canMoveDown) { editor.moveBlock(1) }
-            NoteToolButton(symbol: "arrow.turn.down.left", label: "下に書く") { editor.writeBelow() }
-            NoteToolButton(symbol: "keyboard.chevron.compact.down", label: "キーボードを閉じる") { closeTools() }
+            NoteToolButton(symbol: "arrow.up", label: String(localized: L10n.Notes.editorMoveUp), enabled: editor.canMoveUp) { editor.moveBlock(-1) }
+            NoteToolButton(symbol: "arrow.down", label: String(localized: L10n.Notes.editorMoveDown), enabled: editor.canMoveDown) { editor.moveBlock(1) }
+            NoteToolButton(symbol: "arrow.turn.down.left", label: String(localized: L10n.Notes.editorWriteBelow)) { editor.writeBelow() }
+            NoteToolButton(symbol: "keyboard.chevron.compact.down", label: String(localized: L10n.Notes.editorCloseKeyboard)) { closeTools() }
         }
     }
 
@@ -326,17 +326,17 @@ struct NoteWritingSheet: View {
 
     private var insertMenu: some View {
         Menu {
-            Button { picker = .song } label: { Label("曲", systemImage: "music.note") }
-            Button { picker = .idol } label: { Label("アイドル", systemImage: "person") }
-            Button { picker = .unit } label: { Label("ユニット", systemImage: "person.3") }
-            Button { picker = .setlist } label: { Label("セトリの曲", systemImage: "list.number") }
-            Button { picker = .lyrics } label: { Label("歌詞の引用", systemImage: "text.quote") }
+            Button { picker = .song } label: { Label(String(localized: L10n.Notes.insertSong), systemImage: "music.note") }
+            Button { picker = .idol } label: { Label(String(localized: L10n.Notes.insertIdol), systemImage: "person") }
+            Button { picker = .unit } label: { Label(String(localized: L10n.Notes.insertUnit), systemImage: "person.3") }
+            Button { picker = .setlist } label: { Label(String(localized: L10n.Notes.insertSetlist), systemImage: "list.number") }
+            Button { picker = .lyrics } label: { Label(String(localized: L10n.Notes.insertLyrics), systemImage: "text.quote") }
             Button { showsPhotoPicker = true } label: { Label(Self.imageTexts.menuLabel, systemImage: "photo.on.rectangle") }
             Button {
                 webInput = ""
                 webProblem = nil
                 showsWebPrompt = true
-            } label: { Label("ページ・画像の URL", systemImage: "link") }
+            } label: { Label(String(localized: L10n.Notes.insertUrl), systemImage: "link") }
         } label: {
             Image(systemName: "plus")
                 .font(NotePaper.Font.tool(on: false))
@@ -344,7 +344,7 @@ struct NoteWritingSheet: View {
                 .frame(width: NotePaper.Space.toolWidth, height: NotePaper.Space.toolHeight)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel("差し込む")
+        .accessibilityLabel(String(localized: L10n.Notes.editorInsert))
     }
 
     private struct LinkPick: Identifiable {
@@ -358,21 +358,21 @@ struct NoteWritingSheet: View {
     private func pickerSheet(_ p: Chooser) -> some View {
         switch p {
         case .song:
-            SongSearchPickerView(title: "曲を差し込む") { songs in
+            SongSearchPickerView(title: String(localized: L10n.Notes.insertSongTitle)) { songs in
                 Task { await insertSongs(songs.map(\.id)) }
             }
             .environment(AppDatabase.shared)
         case .idol:
-            IdolPickerView(title: "アイドル", mode: .single) { ids in
+            IdolPickerView(title: String(localized: L10n.Notes.insertIdol), mode: .single) { ids in
                 Task { for id in ids { insert(kind: "idol", id: id, name: await ArticleNameBook.shared.name(kind: "idol", id: id) ?? id) } }
             }
             .environment(AppDatabase.shared)
         case .unit:
-            UnitMultiPickerView(selected: [], units: units, title: "ユニット") { ids in
+            UnitMultiPickerView(selected: [], units: units, title: String(localized: L10n.Notes.insertUnit)) { ids in
                 for u in units where ids.contains(u.id) { insert(kind: "unit", id: u.id, name: u.name) }
             }
         case .lyrics:
-            SongSearchPickerView(title: "歌詞を引用する曲") { songs in
+            SongSearchPickerView(title: String(localized: L10n.Notes.insertLyricsTitle)) { songs in
                 guard let song = songs.first else { return }
                 // 曲を選ぶシートが閉じきってから行を選ぶシートを開く (シートの上にシートを重ねない)。
                 Task { @MainActor in
@@ -382,7 +382,7 @@ struct NoteWritingSheet: View {
             }
             .environment(AppDatabase.shared)
         case .setlist:
-            NoteShowPicker(title: "どの公演の曲？") { option in
+            NoteShowPicker(title: String(localized: L10n.Notes.insertSetlistTitle)) { option in
                 guard let option, let id = option.showIds.first else { return }
                 // 公演を選ぶシートが閉じきってから曲を選ぶシートを開く (シートの上にシートを重ねない)。
                 Task { @MainActor in
@@ -391,7 +391,7 @@ struct NoteWritingSheet: View {
                 }
             }
         case .show:
-            NoteShowPicker(title: "どの公演のレポ？", allowsNone: true, groups: true) { option in
+            NoteShowPicker(title: String(localized: L10n.Notes.reportShowTitle), allowsNone: true, groups: true) { option in
                 showIds = option?.showIds ?? []
                 showLabel = option?.label
                 refreshMeta()
@@ -487,7 +487,7 @@ struct NoteWritingSheet: View {
 
     private func refreshMeta() {
         var parts = [noteKindLabel(wire: kind)]
-        if kind == "report" { parts.append(showLabel ?? "公演を選ぶ") }
+        if kind == "report" { parts.append(showLabel ?? String(localized: L10n.Notes.reportPickShow)) }
         editor.setMeta(parts.joined(separator: "  ·  "))
     }
 
@@ -669,7 +669,7 @@ private struct NotePublishedView: View {
     var body: some View {
         let url = URL(string: noteWebUrlFor(id: noteId))
         VStack(alignment: .leading, spacing: 0) {
-            Text("公開しました")
+            Text(String(localized: L10n.Notes.published))
                 .font(NotePaper.Font.small)
                 .tracking(1)
                 .foregroundStyle(NotePaper.ink3)
@@ -688,11 +688,11 @@ private struct NotePublishedView: View {
                     .padding(.bottom, NotePaper.Space.doneURL)
                 HStack(spacing: NotePaper.Space.doneActions) {
                     ShareLink(item: url, subject: Text(title), message: Text(title)) {
-                        Text("共有する")
+                        Text(String(localized: L10n.Notes.share))
                     }
-                    Button("ページを見る") { openURL(url) }
+                    Button(String(localized: L10n.Notes.openPage)) { openURL(url) }
                     Spacer()
-                    Button("閉じる", action: onClose)
+                    Button(String(localized: L10n.Common.actionClose), action: onClose)
                 }
                 .font(NotePaper.Font.action)
                 .foregroundStyle(NotePaper.ink)

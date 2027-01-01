@@ -3,16 +3,13 @@ import Foundation
 /// 今年の P 活動報告の材料を引く。参加マーク・担当・帳簿・サイリウム・名刺は端末、集計はコア (`yearReport`)。
 @MainActor
 enum YearReportSource {
-    /// 報告 1 年分と、色 (先頭の担当の色)、画像に焼く絵。
-    /// 絵 (ジャケット・写真) は通信を待つので、報告を先に出してから `assets` を後で埋める。
+    /// 報告 1 年分と、色 (先頭の担当の色)、画像に使うブランドの色。
     struct Loaded {
         let report: YearReport
         let years: [Int]
         let accentSeed: String?
         let accentBrand: String?
-        var assets = YearReportShareAssets()
-        /// 絵を読み終えたか (読み終えるまで画像のシェアを待たせる)。
-        var assetsReady = false
+        let assets: YearReportShareAssets
     }
 
     /// 入口に出す年 (12 月は今年・1 月は去年。その年に参加が無ければ出さない)。
@@ -59,13 +56,13 @@ enum YearReportSource {
         let meetings = ((try? await c.producerCards.meetings(cardId: nil)) ?? []).map(\.record)
         let input = YearReportInput(
             year: UInt16(clamping: year), today: JSTDay.today(), name: name, showMarks: showMarks, eventMarks: eventMarks,
-            oshiIdolIds: oshiIds, collectionIncludesStream: CollectionAttendance.includeStream,
-            usesLedger: !expenses.isEmpty, expenses: expenses,
+            oshiIdolIds: oshiIds, usesLedger: !expenses.isEmpty, expenses: expenses,
             glowstickMarks: UserMarkService.shared.glowstickMarks(), cardMeetings: meetings)
         guard let report = try? await coreReport(c.coreSnapshot, input: input) else { return nil }
         let lead = oshiIds.isEmpty ? nil : (try? await c.idolReading.idols(ids: [oshiIds[0]]))?.first
         let brands = lead == nil ? [] : ((try? await c.brandReading.brands()) ?? [])
         let brand = lead.flatMap { idol in brands.first { $0.id == idol.brandId }?.color }
-        return Loaded(report: report, years: await years(), accentSeed: lead?.color, accentBrand: brand)
+        return Loaded(report: report, years: await years(), accentSeed: lead?.color, accentBrand: brand,
+                      assets: YearReportShareAssets(report: report))
     }
 }

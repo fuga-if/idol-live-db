@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/timeline.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="timeline_all_brands">All brands</string>
+    <string name="timeline_empty_message">No concert or song dates have been added for this brand yet.</string>
+    <string name="timeline_empty_title">No data to draw a timeline</string>
+    <string name="timeline_jump_now">Now</string>
+    <string name="timeline_title_brand">%1$s timeline</string>
+    <string name="timeline_zoom_a11y">Zoom level</string>
+    <string name="timeline_zoom_default">Default</string>
+    <string name="timeline_zoom_fit">Fit all</string>
+    <string name="timeline_zoom_in">Zoom in</string>
+</resources>

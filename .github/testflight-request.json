@@ -1,0 +1,6 @@
+{
+  "ref": "ci/live-tabs-on-develop",
+  "internal_only": true,
+  "swift_flags": "LIVE_CLOCK_PREVIEW",
+  "why": "新しいライブの画面を実機で見るための内部テスト専用ビルド。設定 › 開発者向け で今日の日付を変えられる"
+}

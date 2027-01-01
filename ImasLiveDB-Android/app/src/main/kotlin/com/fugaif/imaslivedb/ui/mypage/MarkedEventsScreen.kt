@@ -28,6 +28,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.model.EventWithDateRange
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.DisplayText
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
@@ -36,18 +39,18 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 
 /** 「視聴したライブ」「円盤を持っているライブ」のどちらか。 */
 enum class MarkedEventsKind(
-    val title: String,
+    val title: DisplayText,
     val emptyIcon: ImageVector,
-    val emptyTitle: String,
-    val emptyMessage: String
+    val emptyTitle: DisplayText,
+    val emptyMessage: DisplayText
 ) {
     WATCHED(
-        "視聴したライブ", Icons.Outlined.OndemandVideo, "視聴したライブはまだありません",
-        "公演の画面の「視聴」で記録できます。アーカイブ・円盤・レンタル、見た手段は問いません。"
+        L10n.Produce.watchedTitle, Icons.Outlined.OndemandVideo, L10n.Produce.watchedEmptyTitle,
+        L10n.Produce.watchedEmptyMessage
     ),
     DISC_OWNED(
-        "円盤を持っているライブ", Icons.Outlined.Album, "円盤の記録はまだありません",
-        "ライブの画面の「円盤」で記録できます。"
+        L10n.Produce.discTitle, Icons.Outlined.Album, L10n.Produce.discEmptyTitle,
+        L10n.Produce.discEmptyMessage
     )
 }
 
@@ -74,10 +77,10 @@ fun MarkedEventsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(kind.title) },
+                title = { Text(kind.title.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -90,7 +93,7 @@ fun MarkedEventsScreen(
             Box(Modifier.fillMaxSize().padding(padding)) {
                 ImasFormBackdrop(modifier = Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                        ImasListSection(if (items.isEmpty()) null else "${items.size}件") {
+                        ImasListSection(if (items.isEmpty()) null else L10n.Mypage.itemCount(count = items.size).resolve()) {
                             items.forEach { ew ->
                                 ImasEventRow(
                                     event = ew.event,
@@ -106,8 +109,8 @@ fun MarkedEventsScreen(
                 if (items.isEmpty()) {
                     ImasEmptyState(
                         icon = kind.emptyIcon,
-                        title = kind.emptyTitle,
-                        message = kind.emptyMessage,
+                        title = kind.emptyTitle.resolve(),
+                        message = kind.emptyMessage.resolve(),
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }

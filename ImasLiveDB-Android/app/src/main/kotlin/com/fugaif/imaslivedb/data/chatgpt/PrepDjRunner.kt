@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.chatgpt
 
 import com.fugaif.imaslivedb.data.core.SnapshotStoreProvider
 import com.fugaif.imaslivedb.data.model.JstDay
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.PrepDjPlan
 
 /**
@@ -25,14 +27,14 @@ class PrepDjRunner(
     suspend fun modelPlan(showId: String, order: String, onProgress: (String) -> Unit): PrepDjPlan {
         val today = JstDay.today()
         val request = snapshots.query { store -> store.prepDjRequest(showId, order, today) }
-            ?: throw ChatGptPlanTaskException("この公演の流れは組めません")
+            ?: throw ChatGptPlanTaskException(L10n.Assistant.djUnavailableTitle.text())
         return tasks.run(request, onProgress) { input, items, text ->
             val step = snapshots.query { store -> store.prepDjStep(showId, input, items, text, today) }
             val plan = step.plan
             when {
                 step.nextInput.isNotEmpty() -> ChatGptPlanTaskRunner.Outcome.Next(step.nextInput)
                 plan != null -> ChatGptPlanTaskRunner.Outcome.Finished(plan)
-                else -> throw ChatGptPlanTaskException(step.failureMessage ?: "うまく組めませんでした")
+                else -> throw ChatGptPlanTaskException(step.failureMessage ?: L10n.Errors.chatgptDjFailed.text())
             }
         }
     }

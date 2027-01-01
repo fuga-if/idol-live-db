@@ -4,9 +4,16 @@
     python3 -m unittest discover -s tools/test -p 'test_*.py'
 """
 
+import contextlib
+import io
+import json
 import os
 import sys
+import tempfile
 import unittest
+import urllib.error
+from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import find_unregistered_releases as F  # noqa: E402
@@ -56,6 +63,66 @@ class ExcludeTest(unittest.TestCase):
                      "アニマ・フォルトゥナ (テセウスの少年 Ver.)", "nazonazo [Instrumental]"]:
             self.assertTrue(F.EXCLUDE.search(name), name)
         self.assertFalse(F.EXCLUDE.search("ハピピス♡"))
+
+
+class SongListUnavailableTest(unittest.TestCase):
+    """曲一覧が読めない日も、Apple Music の候補は残す。"""
+
+    TRACK = {"wrapperType": "track", "trackId": 2, "artistId": 9, "trackName": "新しい曲",
+             "artistName": "テスト (CV.テスト)", "collectionName": "新しい曲 - Single",
+             "releaseDate": "2999-01-01T00:00:00Z"}
+
+    def run_main(self, urlopen, tracks):
+        with tempfile.TemporaryDirectory() as root, \
+                tempfile.NamedTemporaryFile("w", suffix=".sql") as f:
+            f.write("CREATE TABLE songs (title TEXT, apple_music_id TEXT, release_date TEXT);"
+                    "CREATE TABLE units (name TEXT);"
+                    "INSERT INTO songs VALUES ('既にある曲', '1', '2026-01-01');")
+            f.flush()
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(F, "ROOT", Path(root)), \
+                    mock.patch.object(F, "lookup", return_value=tracks), \
+                    mock.patch.object(F.itunes, "urlopen", urlopen), \
+                    mock.patch.object(F.time, "sleep"), \
+                    mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+                    mock.patch.object(sys, "argv", ["x", "--json", "--master-sql", f.name]), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = F.main()
+        return code, out.getvalue(), err.getvalue()
+
+    def assert_apple_only(self, result):
+        code, out, err = result
+        self.assertEqual(code, 0)
+        self.assertEqual([c["title"] for c in json.loads(out)], ["新しい曲"])
+        self.assertIn("::warning", err)
+
+    def test_denied_is_a_warning_and_not_retried(self):
+        for status in (401, 403):
+            with self.subTest(status=status):
+                urlopen = mock.Mock(side_effect=urllib.error.HTTPError("u", status, "no", {}, None))
+                self.assert_apple_only(self.run_main(urlopen, [self.TRACK]))
+                self.assertEqual(urlopen.call_count, 1)
+
+    def test_temporary_errors_are_retried_then_warned(self):
+        urlopen = mock.Mock(side_effect=urllib.error.HTTPError("u", 503, "busy", {}, None))
+        self.assert_apple_only(self.run_main(urlopen, [self.TRACK]))
+        self.assertEqual(urlopen.call_count, 3)
+
+    def test_page_without_rows_is_a_warning(self):
+        urlopen = mock.Mock(side_effect=lambda *a, **k: io.BytesIO(b"<html>check</html>"))
+        self.assert_apple_only(self.run_main(urlopen, [self.TRACK]))
+
+    def test_readable_list_has_no_warning(self):
+        urlopen = mock.Mock(side_effect=lambda *a, **k: io.BytesIO(PAGE.encode()))
+        code, out, err = self.run_main(urlopen, [self.TRACK])
+        self.assertEqual(code, 0)
+        self.assertIn("BLACK LIPS", [c["title"] for c in json.loads(out)])
+        self.assertNotIn("::warning", err)
+
+    def test_fails_when_nothing_could_be_checked(self):
+        urlopen = mock.Mock(side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))
+        code, _, _ = self.run_main(urlopen, [])
+        self.assertEqual(code, 1)
 
 
 if __name__ == "__main__":

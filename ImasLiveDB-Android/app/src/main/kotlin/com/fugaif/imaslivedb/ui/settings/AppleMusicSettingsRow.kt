@@ -7,6 +7,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.AppleMusicState
 import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
 
@@ -23,26 +25,26 @@ fun AppleMusicSettingsRow() {
     val state by playback.appleMusicState.collectAsState()
     when (state) {
         AppleMusicState.READY -> ImasNavRow(
-            title = "サインイン済み",
-            subtitle = "曲をフル尺で鳴らし、歌詞を追いかけられます",
+            title = L10n.Mypage.appleMusicSignedIn.resolve(),
+            subtitle = L10n.Mypage.appleMusicSignedInNote.resolve(),
             icon = Icons.Filled.MusicNote,
             showsChevron = false,
         )
         AppleMusicState.SIGNED_OUT -> ImasNavRow(
-            title = "Apple Music にサインイン",
-            subtitle = "サインインするまで、曲は試聴 (30 秒) で鳴ります",
+            title = L10n.Mypage.appleMusicSignIn.resolve(),
+            subtitle = L10n.Mypage.appleMusicSignInNote.resolve(),
             icon = Icons.Filled.MusicNote,
             onClick = playback::signIn,
         )
         AppleMusicState.SIGNING_IN -> ImasNavRow(
-            title = "ブラウザでサインインしています",
-            subtitle = "終えてアプリに戻ると使えるようになります。押すともう一度開きます",
+            title = L10n.Mypage.appleMusicSigningIn.resolve(),
+            subtitle = L10n.Mypage.appleMusicSigningInNote.resolve(),
             icon = Icons.Filled.MusicNote,
             onClick = playback::signIn,
         )
         AppleMusicState.UNAVAILABLE -> ImasNavRow(
-            title = "この端末では使えません",
-            subtitle = "曲は試聴で鳴ります。歌詞はそのまま読めます",
+            title = L10n.Mypage.appleMusicUnavailable.resolve(),
+            subtitle = L10n.Mypage.appleMusicUnavailableNote.resolve(),
             icon = Icons.Filled.MusicNote,
             showsChevron = false,
         )

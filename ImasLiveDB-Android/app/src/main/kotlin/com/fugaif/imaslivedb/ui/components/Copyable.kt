@@ -27,6 +27,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.withTimeoutOrNull
 import com.fugaif.imaslivedb.ui.theme.DS
 
@@ -113,7 +116,7 @@ fun Copyable(
 @Composable
 fun Copyable(
     text: String?,
-    label: String = "コピー",
+    label: String = L10n.Components.copy.resolve(),
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
@@ -149,7 +152,7 @@ private fun Modifier.longPressOnly(onLongPress: () -> Unit): Modifier = this
             }
         }
     }
-    .semantics { onLongClick(label = "コピー") { onLongPress(); true } }
+    .semantics { onLongClick(label = L10n.Components.copy.text()) { onLongPress(); true } }
 
 private fun copyToClipboard(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager

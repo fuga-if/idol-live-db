@@ -34,7 +34,7 @@ struct MasteryScaleSettingsView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(DS.bg.ignoresSafeArea())
-        .navigationTitle("習熟度の段階")
+        .navigationTitle(String(localized: L10n.Mastery.scaleTitle))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard !loaded else { return }
@@ -58,9 +58,9 @@ struct MasteryScaleSettingsView: View {
                 Spacer()
             }
         } header: {
-            Text("プリセット").font(.imasCaption).foregroundStyle(DS.ink2)
+            Text(String(localized: L10n.Mastery.scalePreset)).font(.imasCaption).foregroundStyle(DS.ink2)
         } footer: {
-            Text("どのラベルも 4 文字以内にしておくと、一覧のスワイプで切れずに出ます。")
+            Text(String(localized: L10n.Mastery.scalePresetFooter))
                 .font(.imasCaption2).foregroundStyle(DS.ink3)
         }
         .listRowBackground(DS.surface)
@@ -75,7 +75,7 @@ struct MasteryScaleSettingsView: View {
                 HStack(spacing: DS.sp4) {
                     ImasLevelCell(level: UInt8(i + 1), steps: MasteryScale(labels: labels).steps,
                                  size: 16, fill: MasteryPalette.fill(level:steps:))
-                    TextField("段の名前", text: Binding(
+                    TextField(String(localized: L10n.Mastery.scaleNamePrompt), text: Binding(
                         get: { i < labels.count ? labels[i] : "" },
                         set: { if i < labels.count { labels[i] = $0 } }
                     ))
@@ -91,7 +91,7 @@ struct MasteryScaleSettingsView: View {
                             Image(systemName: "minus.circle.fill").foregroundStyle(DS.danger)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("最上段を削除")
+                        .accessibilityLabel(String(localized: L10n.Mastery.scaleRemoveTopA11y))
                     }
                 }
             }
@@ -100,13 +100,13 @@ struct MasteryScaleSettingsView: View {
                     labels.append("")
                     focused = labels.count - 1
                 } label: {
-                    Label("段を追加", systemImage: "plus.circle").font(.imasSubhead)
+                    Label(String(localized: L10n.Mastery.scaleAdd), systemImage: "plus.circle").font(.imasSubhead)
                 }
             }
         } header: {
-            Text("下から順に積み上がる").font(.imasCaption).foregroundStyle(DS.ink2)
+            Text(String(localized: L10n.Mastery.scaleOrder)).font(.imasCaption).foregroundStyle(DS.ink2)
         } footer: {
-            Text("右の数字はいまその段にある曲数。削除できるのは最上段だけです。")
+            Text(String(localized: L10n.Mastery.scaleFooter))
                 .font(.imasCaption2).foregroundStyle(DS.ink3)
         }
         .listRowBackground(DS.surface)
@@ -142,8 +142,8 @@ struct MasteryScaleSettingsView: View {
             .filter { $0.offset + 1 > Int(newSteps) }
             .reduce(0) { $0 + $1.element }
         guard moving > 0 else { return nil }
-        let dest = trimmed.indices.contains(Int(newSteps) - 1) ? trimmed[Int(newSteps) - 1] : "最上段"
-        return "\(moving) 曲が「\(dest)」に移ります。記録は消えません。"
+        let dest = trimmed.indices.contains(Int(newSteps) - 1) ? trimmed[Int(newSteps) - 1] : String(localized: L10n.Mastery.scaleTop)
+        return String(localized: L10n.Mastery.scaleShrinkWarning(count: moving, level: dest))
     }
 
     private var applySection: some View {
@@ -151,15 +151,15 @@ struct MasteryScaleSettingsView: View {
             Button {
                 apply()
             } label: {
-                Text("この段階にする").font(.imasSubhead.weight(.semibold))
+                Text(String(localized: L10n.Mastery.scaleApply)).font(.imasSubhead.weight(.semibold))
             }
             .disabled(!isValid || !isDirty)
             if isDirty {
-                Button("元に戻す", role: .cancel) { labels = marks.scale.labels }
+                Button(String(localized: L10n.Mastery.scaleRevert), role: .cancel) { labels = marks.scale.labels }
             }
         } footer: {
             if !isValid {
-                Text("空の段と同じ名前の段は置けません。")
+                Text(String(localized: L10n.Mastery.scaleInvalid))
                     .font(.imasCaption2).foregroundStyle(DS.danger)
             }
         }
@@ -172,7 +172,7 @@ struct MasteryScaleSettingsView: View {
         do {
             try marks.setScale(MasteryScale(labels: trimmed))
         } catch {
-            LocalWriteFailure.report(error, action: "習熟度の段階の保存")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Mastery.writeScale))
         }
         labels = marks.scale.labels
     }

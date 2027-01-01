@@ -7,6 +7,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.RoutedLyricsPlayback
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
@@ -23,12 +25,12 @@ fun SpotifyPlaybackAlert() {
     val playback = AppModule.from(context).lyricsPlayback as? RoutedLyricsPlayback ?: return
     val failure by playback.spotifyFailure.collectAsState()
     val current = failure ?: return
-    val title = "Spotify で鳴らせませんでした"
+    val title = L10n.Components.spotifyFailed.resolve()
     if (current == SpotifyFailure.NO_DEVICE) {
         ImasChoiceDialog(
             title = title,
             isPresented = true,
-            options = listOf("open" to "Spotify を開く"),
+            options = listOf("open" to L10n.Components.spotifyOpen.resolve()),
             onPick = {
                 val app = context.packageManager.getLaunchIntentForPackage("com.spotify.music")
                 runCatching {

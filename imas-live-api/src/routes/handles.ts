@@ -6,6 +6,7 @@
 //
 // 書き手のページの解決 (@ID → 書き手、手放した @ID → 今の @ID) は routes/notes.ts の handleWriter。
 
+import { accountDocs } from "./account_doc";
 import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser } from "../users";
@@ -70,9 +71,9 @@ function changeableAt(changedAt: string | null): string | null {
 
 /** /users/me/handle・/handles/:handle。 */
 export const handlesRoutes: readonly Route[] = [
-  { method: "GET", path: "/handles/:handle{[^/]{1,40}}", handler: (ctx, p) => checkHandle(ctx, p.handle) },
+  { method: "GET", path: "/handles/:handle{[^/]{1,40}}", handler: (ctx, p) => checkHandle(ctx, p.handle), doc: accountDocs.checkHandle },
   // method を見る前にログインを確かめる (どの method でも未ログインは 401)。GET / PUT 以外は 404。
-  { method: "ALL", path: "/users/me/handle", handler: guarded(authUser)(myHandle) },
+  { method: "ALL", path: "/users/me/handle", handler: guarded(authUser)(myHandle), docs: { GET: accountDocs.myHandle, PUT: accountDocs.setHandle } },
 ];
 
 async function checkHandle(ctx: RouteContext, rawHandle: string): Promise<Response> {

@@ -83,7 +83,7 @@ struct Idol: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable
         guard let birthday, birthday.hasPrefix("--") else { return birthday }
         let parts = birthday.dropFirst(2).split(separator: "-")
         guard parts.count == 2, let m = Int(parts[0]), let d = Int(parts[1]) else { return birthday }
-        return "\(m)月\(d)日"
+        return String(localized: L10n.Models.birthday(month: monthLabel(month: Int32(m)), day: d))
     }
 
     // MARK: - Associations
@@ -107,5 +107,10 @@ extension Idol {
     /// 判断はコアに置き、ここは呼ぶだけにする。
     var shortName: String {
         idolShortName(name: name, givenName: givenName, nickname: nickname)
+    }
+
+    /// 幅の狭い札に氏名を最後まで出すための行 (1 行か 2 行)。割り方の規則はコア (`idol_name_lines`)。
+    var nameLines: [String] {
+        idolNameLines(name: name, givenName: givenName, nickname: nickname)
     }
 }

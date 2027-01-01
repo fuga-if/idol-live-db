@@ -20,6 +20,8 @@ export type Card = {
   title: string;
   brand?: string | null;
   themeKey?: string;
+  /** ブランド色 (アイドルはメンバーカラー)。お題の共有画像の棒に使う。 */
+  color?: string | null;
   path: string;
   artworkUrl?: string | null;
   eventName?: string;
@@ -85,6 +87,11 @@ function artworkHtml(title: string, url: string | null): string {
   return src
     ? `<span class="artwork artwork--sm"><img src="${esc(src)}" alt="" width="44" height="44" loading="lazy" decoding="async"></span>`
     : `<span class="artwork artwork--sm"><span class="artwork__fallback">${esc(title)}</span></span>`;
+}
+
+/** 票の多い順の票数から順位を付ける。同票は同じ順位で、次は飛ぶ (1, 2, 2, 4)。アプリ (コアの `competition_ranks`) と同じ。 */
+export function competitionRanks(votes: number[]): number[] {
+  return votes.map((v) => votes.indexOf(v) + 1);
 }
 
 /** RankingRow.astro と同じ形の 1 行。順位と票数を伏せるときは rank / votes を null に。 */

@@ -23,6 +23,7 @@
 
 use crate::domain::collection_gap::attended_real_live_shows;
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::tr;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::song_family::SongFamilies;
 use std::cmp::Ordering;
@@ -252,11 +253,11 @@ impl SongListSort {
     /// 画面に出す文言。
     pub fn label(self) -> &'static str {
         match self {
-            Self::TitleKana => "五十音順",
-            Self::ReleaseDate => "リリース日順",
-            Self::PerformanceCount => "披露回数順",
-            Self::CollectedCount => "回収数順",
-            Self::CollectedRate => "回収率順",
+            Self::TitleKana => tr("五十音順"),
+            Self::ReleaseDate => tr("リリース日順"),
+            Self::PerformanceCount => tr("披露回数順"),
+            Self::CollectedCount => tr("回収数順"),
+            Self::CollectedRate => tr("回収率順"),
         }
     }
 
@@ -412,7 +413,7 @@ pub fn filter_song_indexes(snap: &Snapshot, filter: &SongListFilter) -> Vec<u32>
             if !brand_set.is_empty() {
                 // `brand_id IN (...)`: NULL はどの値とも一致しない。
                 // 合同曲は `joint_brand_ids` の側でも当たる (参加ブランド全部の一覧に出す)。
-                if !s.brand_ids().any(|b| brand_set.contains(b)) {
+                if !s.belongs_to_any_brand(&brand_set) {
                     return false;
                 }
             } else if !filter.include_other_brand && s.brand_id.as_deref() == Some("other") {

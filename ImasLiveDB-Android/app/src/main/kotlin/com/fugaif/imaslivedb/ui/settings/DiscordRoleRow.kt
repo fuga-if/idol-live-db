@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import com.fugaif.imaslivedb.data.community.DiscordLinkService
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
 import kotlinx.coroutines.launch
@@ -29,8 +31,8 @@ internal fun DiscordRoleRow() {
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     ImasNavRow(
-        title = if (isLinking) "Discord を開いています" else "Discord のロールを受け取る",
-        subtitle = "編集の協力者のロール",
+        title = if (isLinking) L10n.Produce.discordLinking.resolve() else L10n.Produce.discordLink.resolve(),
+        subtitle = L10n.Produce.discordLinkDetail.resolve(),
         showsChevron = false
     ) {
         if (isLinking) return@ImasNavRow
@@ -46,5 +48,5 @@ internal fun DiscordRoleRow() {
             }
         }
     }
-    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = "Discord と連携できませんでした")
+    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = L10n.Produce.discordLinkFailed.resolve())
 }

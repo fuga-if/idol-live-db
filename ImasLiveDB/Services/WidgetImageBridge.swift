@@ -19,9 +19,9 @@ enum WidgetImageBridge {
         let ids = sources.map { $0.id }
 
         // 名前・色・ブランドは DB から解決 (カタログ = AppIntent のアイドル選択肢に使う)。
-        let idols = (try? database.fetchIdols(ids: ids)) ?? []
+        let idols = (try? database.fetchIdols(ids: ids).withDisplayNames()) ?? []
         let idolById = Dictionary(uniqueKeysWithValues: idols.map { ($0.id, $0) })
-        let brands = (try? database.fetchBrands()) ?? []
+        let brands = (try? database.fetchBrands().withDisplayNames()) ?? []
         let brandById = Dictionary(uniqueKeysWithValues: brands.map { ($0.id, $0) })
 
         // ピッカーで探しやすいよう、ブランド順 → アイドルの sort_order 順に並べる。

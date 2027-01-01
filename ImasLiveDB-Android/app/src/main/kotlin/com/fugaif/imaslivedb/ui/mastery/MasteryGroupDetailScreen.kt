@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.*
 import com.fugaif.imaslivedb.ui.designsystem.*
 import com.fugaif.imaslivedb.ui.theme.*
@@ -73,10 +75,10 @@ fun MasteryGroupDetailScreen(
             TopAppBar(
                 title = { ImasText(group.label, ImasTextRole.ROW_TITLE, maxLines = 1) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) }
                 },
                 actions = {
-                    ImasToolbarButton(Icons.Filled.MoreHoriz, "まとめて変える", onClick = { showBulk = true })
+                    ImasToolbarButton(Icons.Filled.MoreHoriz, L10n.Mastery.groupBulkA11y.resolve(), onClick = { showBulk = true })
                 }
             )
         },
@@ -85,7 +87,7 @@ fun MasteryGroupDetailScreen(
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item {
                 Column {
-                    ImasSectionHeader("このグループの習熟度", tight = true)
+                    ImasSectionHeader(L10n.Mastery.groupSummary.resolve(), tight = true)
                     ImasCard(modifier = Modifier.padding(horizontal = DS.sp5)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -93,9 +95,9 @@ fun MasteryGroupDetailScreen(
                         ) {
                             ImasProgressRing(group.percent.toInt() / 100.0)
                             Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-                                ImasMetric("${group.setCount}", unit = "/ ${group.total}曲", size = ImasNumeralSize.LARGE, emphasized = true)
-                                ImasText("段階を付けた曲", ImasTextRole.NOTE)
-                                ImasText("${scale.label(scale.steps)} ${group.doneCount} 曲", ImasTextRole.EYEBROW, color = DS.ink3)
+                                ImasMetric("${group.setCount}", unit = L10n.Mastery.ofTotalPlain(n = group.total.toInt()).resolve(), size = ImasNumeralSize.LARGE, emphasized = true)
+                                ImasText(L10n.Mastery.setSongs.resolve(), ImasTextRole.NOTE)
+                                ImasText(L10n.Mastery.levelCountPlain(level = scale.label(scale.steps), n = group.doneCount.toInt()).resolve(), ImasTextRole.EYEBROW, color = DS.ink3)
                             }
                         }
                     }
@@ -103,7 +105,7 @@ fun MasteryGroupDetailScreen(
 
                     ImasChipRow {
                         if (heardUnset > 0) {
-                            ImasFilterChip("聴いたのに未設定 $heardUnset", heardOnly, {
+                            ImasFilterChip(L10n.Mastery.heardUnsetCount(count = heardUnset).resolve(), heardOnly, {
                                 heardOnly = !heardOnly
                                 if (heardOnly) levelFilter = null
                             }, icon = Icons.Filled.Check)
@@ -119,9 +121,9 @@ fun MasteryGroupDetailScreen(
                         }
                     }
                     Spacer(Modifier.height(DS.sp4))
-                    ImasSectionHeader("収録曲",
-                        count = if (levelFilter == null && !heardOnly) "${songs.size}曲"
-                                else "${shown.size} / ${songs.size}曲",
+                    ImasSectionHeader(L10n.Mastery.groupSongs.resolve(),
+                        count = if (levelFilter == null && !heardOnly) L10n.Mastery.songCount(count = songs.size).resolve()
+                                else L10n.Mastery.groupShownCount(shown = shown.size, count = songs.size).resolve(),
                         tight = true)
                 }
             }
@@ -192,7 +194,7 @@ private fun SongMasteryRow(
         }
         if (collected) {
             // 現地で聴いた曲。既存の一覧と同じ ✓ の意味で揃える。
-            Icon(Icons.Filled.Check, "現地で聴いた", tint = DS.success, modifier = Modifier.size(14.dp))
+            Icon(Icons.Filled.Check, L10n.Mastery.heardA11y.resolve(), tint = DS.success, modifier = Modifier.size(14.dp))
         }
         // チップだけを別の的にする。最上段では上がらない (連打で記録が飛ばないのはコアの規則)。
         Box(
@@ -237,7 +239,7 @@ private fun BulkSheet(group: MasteryGroup, scale: MasteryScale,
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = DS.bg) {
         Column(Modifier.padding(horizontal = DS.sp5).padding(bottom = DS.sp7)) {
             if (unset > 0) {
-                ImasText("未設定の $unset 曲だけ", ImasTextRole.META)
+                ImasText(L10n.Mastery.groupBulkUnset(count = unset).resolve(), ImasTextRole.META)
                 Spacer(Modifier.height(DS.sp2))
                 ImasChipRow(contentPadding = 0.dp) {
                     for (i in 1..scale.steps.toInt()) {
@@ -247,14 +249,14 @@ private fun BulkSheet(group: MasteryGroup, scale: MasteryScale,
                 }
                 Spacer(Modifier.height(DS.sp5))
             }
-            ImasText("この ${group.total} 曲すべて", ImasTextRole.META)
+            ImasText(L10n.Mastery.groupBulkAll(count = group.total.toInt()).resolve(), ImasTextRole.META)
             Spacer(Modifier.height(DS.sp2))
             ImasChipRow(contentPadding = 0.dp) {
                 for (i in 1..scale.steps.toInt()) {
                     ImasFilterChip(scale.label(i.toUByte()), false,
                         { onPick(MasteryBulkScope.ALL, i.toUByte()) })
                 }
-                ImasFilterChip("未設定に戻す", false, { onPick(MasteryBulkScope.ALL, 0u) })
+                ImasFilterChip(L10n.Mastery.groupBulkClear.resolve(), false, { onPick(MasteryBulkScope.ALL, 0u) })
             }
         }
     }

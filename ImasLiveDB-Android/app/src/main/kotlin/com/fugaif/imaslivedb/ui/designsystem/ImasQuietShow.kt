@@ -76,6 +76,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.imasEnvTheme
@@ -215,7 +218,7 @@ class ImasQuietCrumb(val id: String, val label: String, val onClick: () -> Unit)
 @Composable
 fun ImasQuietBreadcrumb(crumbs: List<ImasQuietCrumb>, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().semantics { contentDescription = "上の階層" },
+        modifier.fillMaxWidth().semantics { contentDescription = L10n.Design.breadcrumbA11y.text() },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -256,7 +259,7 @@ fun ImasQuietTitle(title: String, isFavorite: Boolean, onToggleFavorite: () -> U
                 .size(36.dp)
                 .clip(CircleShape)
                 .background(DS.fill)
-                .clickable(role = Role.Button, onClickLabel = if (isFavorite) "お気に入りを外す" else "お気に入りに入れる") {
+                .clickable(role = Role.Button, onClickLabel = if (isFavorite) L10n.Design.favoriteOffA11y.resolve() else L10n.Design.favoriteOnA11y.resolve()) {
                     haptics.selection()
                     onToggleFavorite()
                 },
@@ -264,7 +267,7 @@ fun ImasQuietTitle(title: String, isFavorite: Boolean, onToggleFavorite: () -> U
         ) {
             Icon(
                 if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                contentDescription = if (isFavorite) "お気に入りを外す" else "お気に入りに入れる",
+                contentDescription = if (isFavorite) L10n.Design.favoriteOffA11y.resolve() else L10n.Design.favoriteOnA11y.resolve(),
                 tint = if (isFavorite) DS.favorite else DS.ink2,
                 modifier = Modifier.size(20.dp)
             )
@@ -534,7 +537,7 @@ fun ImasQuietSongRow(
             }
         }
         if (showsLike) {
-            val likeLabel = if (isLiked) "Good を取り消す" else "この曲が良かった"
+            val likeLabel = if (isLiked) L10n.Design.goodOffA11y.resolve() else L10n.Design.goodOnA11y.resolve()
             Column(
                 Modifier
                     .size(width = 34.dp, height = 48.dp)
@@ -740,7 +743,7 @@ fun ImasQuietStepperRow(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .padding(start = 16.dp, end = 12.dp)
-            .semantics { stateDescription = "$count 本" },
+            .semantics { stateDescription = L10n.Design.penlightCountA11y(count = count).text() },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -770,12 +773,12 @@ fun ImasQuietStepperRow(
                     )
                 }
             }
-            step(Icons.Filled.Remove, "$title を 1 本減らす", enabled = count > 0, dimmed = count == 0, action = onMinus)
+            step(Icons.Filled.Remove, L10n.Design.penlightMinusA11y(title = title).resolve(), enabled = count > 0, dimmed = count == 0, action = onMinus)
             Text(
                 "$count", style = quietStyle(15, FontWeight.SemiBold), color = if (count == 0) DS.ink3 else tint,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(min = 24.dp)
             )
-            step(Icons.Filled.Add, "$title を 1 本足す", enabled = !isAtMax, dimmed = isAtMax, action = onPlus)
+            step(Icons.Filled.Add, L10n.Design.penlightPlusA11y(title = title).resolve(), enabled = !isAtMax, dimmed = isAtMax, action = onPlus)
         }
     }
 }

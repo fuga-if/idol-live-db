@@ -22,6 +22,8 @@ import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.data.model.VenueDirectory
 import com.fugaif.imaslivedb.data.repository.SetlistRowMetaResult
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -102,7 +104,7 @@ data class SetlistUiState(
             for (item in setlist) {
                 val meta = rowMetaByItemId[item.id]
                 if (result.isEmpty() || meta?.startsSection == true) {
-                    result.add(SetlistSection(sectionName = meta?.sectionHeading ?: "本編", items = listOf(item)))
+                    result.add(SetlistSection(sectionName = meta?.sectionHeading ?: L10n.Events.setlistMainSection.text(), items = listOf(item)))
                 } else {
                     val last = result.last()
                     result[result.lastIndex] = last.copy(items = last.items + item)
@@ -294,13 +296,13 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
 
     /** 押して足す色 (コアの `glowstickQuickKind`) を [delta] 本だけ増減する。 */
     fun addQuickGlowstick(setlistItemId: String, delta: Int = 1) = write {
-        localWrite("サイリウムの記録") { marks.addGlowstick(setlistItemId, glowstickQuickKind(), delta) } ?: return@write
+        localWrite(L10n.Events.writeGlowsticks.text()) { marks.addGlowstick(setlistItemId, glowstickQuickKind(), delta) } ?: return@write
         loadGlowsticks()
     }
 
     /** 色ごとの本数をまとめて書く (シートの ✓)。変わった色だけ渡す。 */
     fun setGlowsticks(setlistItemId: String, counts: Map<String, Int>, onSaved: () -> Unit) = write {
-        localWrite("サイリウムの記録") {
+        localWrite(L10n.Events.writeGlowsticks.text()) {
             counts.forEach { (kind, count) -> marks.setGlowstick(setlistItemId, kind, count) }
         } ?: return@write
         loadGlowsticks()
@@ -320,19 +322,19 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
     // 何を書くかはコア (`seenVenueAttendanceType` / `seenRemoteAttendanceType`)。iOS `ShowReportController` と対。
 
     /** 「会場で見た」。座席は空でもよい。配信・LV の形態が付いていても残す (会場で見て配信も見た)。 */
-    fun recordVenue(seat: String, onSaved: () -> Unit = {}) = writeRecord("見た記録", onSaved) {
+    fun recordVenue(seat: String, onSaved: () -> Unit = {}) = writeRecord(L10n.Events.writeSeen.text(), onSaved) {
         val venue = AttendanceType.from(seenVenueAttendanceType()) ?: AttendanceType.LIVE
         marks.setAttendance(UserMark.SHOW, showId, venue, true)
         marks.setSeat(UserMark.SHOW, showId, seat)
     }
 
     /** 座席だけ直す。 */
-    fun saveSeat(seat: String, onSaved: () -> Unit = {}) = writeRecord("座席の記録", onSaved) {
+    fun saveSeat(seat: String, onSaved: () -> Unit = {}) = writeRecord(L10n.Events.writeSeat.text(), onSaved) {
         marks.setSeat(UserMark.SHOW, showId, seat)
     }
 
     /** 「配信・LVで見た」。書く形態はコアが決める。会場の記録から替えるときは現地を外す。 */
-    fun recordRemote(hasStreaming: Boolean?, hasLiveViewing: Boolean?) = writeRecord("見た記録") {
+    fun recordRemote(hasStreaming: Boolean?, hasLiveViewing: Boolean?) = writeRecord(L10n.Events.writeSeen.text()) {
         val remote = AttendanceType.from(seenRemoteAttendanceType(hasStreaming, hasLiveViewing)) ?: AttendanceType.STREAM
         val venue = AttendanceType.from(seenVenueAttendanceType()) ?: AttendanceType.LIVE
         val current = marks.attendedTypes(UserMark.SHOW, showId)
@@ -342,7 +344,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
     }
 
     /** 見た記録を取り消す (参加の形態をすべて外し、視聴済みも外す)。座席と本数は残す。 */
-    fun clearRecord() = writeRecord("見た記録") {
+    fun clearRecord() = writeRecord(L10n.Events.writeSeen.text()) {
         marks.clearAttendance(UserMark.SHOW, showId)
         if (marks.isOn(UserMark.SHOW, showId, UserMark.WATCHED)) marks.setOn(UserMark.SHOW, showId, UserMark.WATCHED, false)
     }

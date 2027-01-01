@@ -65,6 +65,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -78,6 +81,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasDeskDayHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.designsystem.ImasDeskRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasGachaEntryCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
@@ -88,6 +92,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasShortcutTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasTabs
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicket
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicketCountdown
+import com.fugaif.imaslivedb.ui.games.GachaArtStore
 import com.fugaif.imaslivedb.ui.navigation.LocalOpenDestination
 import com.fugaif.imaslivedb.ui.navigation.icon
 import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
@@ -95,6 +100,7 @@ import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
+import uniffi.imas_core.PDeskFilter
 import uniffi.imas_core.PDeskItem
 import uniffi.imas_core.PDeskKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasDeskVideoRow
@@ -117,7 +123,9 @@ data class PDeskNavigation(
     val onPoll: (String) -> Unit,
     val onMyContributions: () -> Unit,
     /** 次のライブ → その公演のセトリを予想タブで。 */
-    val onPredictSetlist: (String) -> Unit
+    val onPredictSetlist: (String) -> Unit,
+    /** 称号ガチャ。 */
+    val onGacha: () -> Unit
 )
 
 /**
@@ -142,17 +150,17 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
         topBar = {
             Column {
             TopAppBar(
-                title = { Text("Pデスク", fontWeight = FontWeight.Bold) },
+                title = { Text(L10n.Produce.title.resolve(), fontWeight = FontWeight.Bold) },
                 // 左上は自分のアイコン (押すと横メニュー)。
                 navigationIcon = { MeTopBarButton() },
                 actions = {
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "Pデスクのメニュー")
+                            Icon(Icons.Filled.MoreVert, contentDescription = L10n.Produce.menuA11y.resolve())
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("すべて既読にする") },
+                                text = { Text(L10n.Produce.readAll.resolve()) },
                                 enabled = state.unreadCount > 0,
                                 onClick = { menuOpen = false; viewModel.markAllRead() }
                             )
@@ -181,6 +189,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                if (state.filter == PDeskFilter.ALL) GachaEntry(nav.onGacha)
                 val desk = state.desk
                 if (desk == null) {
                     ImasLoadingState(Modifier.padding(vertical = DS.Space.section))
@@ -236,7 +245,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
                     val more = desk.moreDays
                     if (more != null && desk.days.isNotEmpty()) {
                         ImasButton(
-                            title = if (state.isLoadingMore) "読み込んでいます" else "もっと前を見る",
+                            title = if (state.isLoadingMore) L10n.Produce.loading.resolve() else L10n.Produce.loadMore.resolve(),
                             onClick = { viewModel.loadMore(more) },
                             role = ImasButtonRole.SECONDARY,
                             size = ImasButtonSize.MEDIUM,
@@ -248,6 +257,20 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
             }
         }
     }
+}
+
+/** いちばん上の称号ガチャの入口。種類を絞っているときは出さない (iOS `PDeskView.gachaEntry`)。 */
+@Composable
+private fun GachaEntry(onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val module = remember(context) { AppModule.from(context) }
+    val points by module.gachaRepository.points.collectAsStateWithLifecycle()
+    val entry by GachaArtStore.entry.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { GachaArtStore.loadEntry(module) }
+    ImasGachaEntryCard(
+        art = remember(entry) { entry.take(8).map(GachaArtStore::art) },
+        isFree = points?.dailyFree ?: false, balance = points?.balance, onClick = onOpen
+    )
 }
 
 /** 画面と同じ寿命の 1 つ (タブの未読の印と同じものを見る)。 */
@@ -286,19 +309,19 @@ private fun BrandMenu(state: PDeskUiState, onToggle: (String) -> Unit, onSet: (L
         ImasDeskBrandFilterLabel(
             brands = chosen.map { ImasDeskBrand(it.id, it.label, it.color) },
             modifier = Modifier.clickable { open = true }
-                .semantics { contentDescription = "ブランドを絞る: " + if (chosen.isEmpty()) "すべて" else chosen.joinToString("、") { it.label } }
+                .semantics { contentDescription = L10n.Produce.deskBrandFilterA11y(brands = if (chosen.isEmpty()) L10n.Produce.filterAllA11y.text() else chosen.joinToString("、") { it.label }).text() }
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             state.brandOptions.forEach { b ->
                 DropdownMenuItem(
                     text = { Text(b.label) },
-                    leadingIcon = { if (b.id in state.brandIds) Icon(Icons.Filled.Check, contentDescription = "選択中") },
+                    leadingIcon = { if (b.id in state.brandIds) Icon(Icons.Filled.Check, contentDescription = L10n.Design.selectedA11y.resolve()) },
                     onClick = { onToggle(b.id) }
                 )
             }
             ImasRowDivider()
-            DropdownMenuItem(text = { Text("すべてのブランド") }, onClick = { open = false; onSet(emptyList()) })
-            DropdownMenuItem(text = { Text("担当ブランドに合わせる") }, onClick = { open = false; onSet(null) })
+            DropdownMenuItem(text = { Text(L10n.Produce.filterAllBrands.resolve()) }, onClick = { open = false; onSet(emptyList()) })
+            DropdownMenuItem(text = { Text(L10n.Produce.filterMyBrands.resolve()) }, onClick = { open = false; onSet(null) })
         }
     }
 }

@@ -16,14 +16,14 @@ struct TagHistoryView: View {
                 ImasInlineLoading()
                     .listRowBackground(Color.clear)
             } else if history.isEmpty {
-                ImasEmptyState(.empty, title: "編集履歴はありません")
+                ImasEmptyState(.empty, title: String(localized: L10n.Tags.historyEmpty))
                     .listRowBackground(Color.clear)
             } else {
                 let times = EditFeedFormat.relativeTimes(history.map { ($0.id, $0.editedAt) })
                 ForEach(history) { entry in
                     ImasRecordRow(
                         systemImage: "pencil",
-                        title: "説明を編集",
+                        title: String(localized: L10n.Tags.historyEdited),
                         subtitle: "\(times[entry.id] ?? "") · \(String(entry.editedBy.prefix(8)))..."
                     ) {
                         // 説明は行数の制限なしで全文 (最大 300 字)。題 (2 行までの ImasRecordRow
@@ -33,7 +33,7 @@ struct TagHistoryView: View {
                                 .font(.imasBody)
                                 .foregroundStyle(DS.ink)
                         } else {
-                            Text("（説明なし）")
+                            Text(String(localized: L10n.Tags.historyNoDescription))
                                 .font(.imasBody)
                                 .foregroundStyle(DS.ink3)
                                 .italic()
@@ -53,7 +53,7 @@ struct TagHistoryView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(DS.bg)
-        .navigationTitle("編集履歴")
+        .navigationTitle(String(localized: L10n.Tags.historyTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadHistory() }
         .trackScreen("tag_history")

@@ -11,11 +11,15 @@ import SwiftUI
 // ImasYearCountUp          数え上がる大きな数
 // ImasYearStubRow          ① 参加した公演の半券の行 (同じライブの DAY はまとめた 1 行)
 // ImasYearStubRoll         ① 半券の行が下から流れてくる束 (入りきらなければその中だけスクロール)
-// ImasYearJacketGrid       回収した曲のジャケットの格子
+// ImasYearHeadline         題と、右に大きな数 (回収した曲・初披露・シェアのページ)
+// ImasYearSongGroups       ② はじめて回収した曲を公演ごとに (同じ盤の曲はジャケット 1 枚にまとめる)
+// ImasYearNameGroups       ③ 初披露を見た曲を公演ごとに (曲名だけ)
+// ImasYearComebackRow      ④ 久しぶりに歌われた曲の 1 行 (何年ぶりか・前はいつか)
+// ImasYearVenueRow         ⑤ 行った会場の 1 行 (公演の数・見たライブ)
+// ImasYearPageScroll       ③〜⑤ の縦に送る入れ物 (読み始めたら知らせる)
 // ImasYearBoardRow         暗い板の上の名前と数の 1 行 (使った金額の費目)
-// ImasJapanTileMap         ③ 都道府県の升の地図 (行った県が順に灯る)
-// ImasJacketFlip           ④ ジャケットが裏返って出てくる
-// ImasYearShareTile        ⑤ シェアする画像を選ぶ格子のます (画像そのものは Views/Share/YearReportShareCard)
+// ImasJapanTileMap         ⑤ 都道府県の升の地図 (行った県が順に灯る)
+// ImasYearShareTile        ⑦ シェアする画像の 1 枚 (画像そのものは Views/Share/YearReportShareCard)
 // ImasYearLedgerSheet      「〈年〉 年のぜんぶ」の明るい紙 (+ ImasYearLedgerHeading / ImasYearLedgerRow)
 // =============================================================================
 
@@ -45,7 +49,7 @@ struct ImasStoryProgress: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("\(count) ページ中 \(index + 1) ページ目")
+        .accessibilityLabel(String(localized: L10n.Design.pageA11y(total: count, page: index + 1)))
     }
 
     private func fill(_ i: Int) -> CGFloat {
@@ -186,44 +190,287 @@ private struct ScrollingReporter: ViewModifier {
     }
 }
 
-/// 回収した曲のジャケットを格子に並べる (5 列、順に表に返る)。
-struct ImasYearJacketGrid: View {
-    struct Item: Identifiable {
-        let id: String
-        let title: String
-        let imageURL: URL?
-    }
-
-    let items: [Item]
-    var seed: String? = nil
-    let animate: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
+/// 物語のページの題。数があれば右に大きく出す (「はじめて回収した曲 …… 228 曲」)。
+struct ImasYearHeadline: View {
+    let title: String
+    var value: Int? = nil
+    var unit: String = ""
+    /// 題の下の 1 行。
+    var note: String? = nil
 
     var body: some View {
-        GeometryReader { geo in
-            let columns = 5
-            let side = (geo.size.width - DS.Space.gap * CGFloat(columns - 1)) / CGFloat(columns)
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(side), spacing: DS.Space.gap), count: columns),
-                      alignment: .leading, spacing: DS.Space.gap) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-                    ImasArtwork(title: item.title, seed: seed, size: side, imageURL: item.imageURL)
-                        .opacity(shown ? 1 : 0)
-                        .scaleEffect(shown ? 1 : 0.6)
-                        .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.7)
-                            .delay(Double(i) * 0.06), value: shown)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(title)
+                    .font(ImasYearReportStyle.title)
+                    .foregroundStyle(DS.boardInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: DS.Space.gap)
+                if let value {
+                    ImasYearCountUp(value: value, font: .imasDisplay(34, weight: .bold), animate: true)
+                    Text(unit).font(.imasCaption.weight(.bold)).foregroundStyle(DS.boardDim)
                 }
             }
+            if let note {
+                Text(note).font(.imasCaption.weight(.bold)).foregroundStyle(DS.boardDim)
+            }
         }
-        .aspectRatio(5 / CGFloat(max(1, (items.count + 4) / 5)), contentMode: .fit)
-        .onAppear { shown = animate || reduceMotion }
-        .onChange(of: animate) { _, on in
-            shown = false
-            if on { DispatchQueue.main.async { shown = true } }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// ② 回収した曲を公演ごとに並べる。
+///
+/// 公演の頭 (ブランドの色の棒・日付・ライブ名・曲の数) の下に、同じ盤の曲はジャケット 1 枚と曲名を全部、
+/// 1 曲だけの盤は小さなジャケットと曲名を 2 列で。曲名は必ず出す (ジャケットだけでは何の曲か読めない)。
+struct ImasYearSongGroups: View {
+    struct Song: Identifiable {
+        let id: String
+        let title: String
+        /// 「初披露」「16 年 1 か月ぶり」。
+        var note: String? = nil
+    }
+
+    struct Album {
+        let imageURL: URL?
+        let songs: [Song]
+    }
+
+    struct Group: Identifiable {
+        let id: String
+        let dateLabel: String
+        let title: String
+        /// 「11 曲」。
+        let countLabel: String
+        let bar: Color
+        /// 2 曲以上の盤が先、1 曲ずつの盤が後。
+        let albums: [Album]
+    }
+
+    let groups: [Group]
+    var seed: String? = nil
+    /// 指で触った (読み始めたので、もう自動でめくらない)。
+    var onTouch: () -> Void = {}
+
+    var body: some View {
+        ScrollView(.vertical) {
+            LazyVStack(alignment: .leading, spacing: DS.Space.section) {
+                ForEach(groups) { group in
+                    VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
+                        heading(group)
+                        ForEach(Array(group.albums.filter { $0.songs.count > 1 }.enumerated()), id: \.offset) { _, album in
+                            shared(album)
+                        }
+                        singles(group.albums.filter { $0.songs.count == 1 })
+                    }
+                }
+            }
+            .padding(.vertical, DS.Space.gap)
+            .padding(.bottom, DS.Space.section)
         }
-        .accessibilityElement()
-        .accessibilityLabel(items.map(\.title).joined(separator: "、"))
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicatorsFlash(onAppear: true)
+        .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in onTouch() })
+    }
+
+    private func heading(_ group: Group) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+            Text(group.dateLabel).font(.imasDisplay(14)).monospacedDigit().foregroundStyle(DS.boardInk).fixedSize()
+            Text(group.title).font(.imasFootnote.weight(.heavy)).foregroundStyle(DS.boardInk).lineLimit(2)
+            Spacer(minLength: DS.Space.gap)
+            Text(group.countLabel).font(.imasCaption.weight(.bold)).foregroundStyle(DS.boardDim).fixedSize()
+        }
+        .padding(.leading, 10)
+        .overlay(alignment: .leading) { Rectangle().fill(group.bar).frame(width: 3.5) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 同じ盤の曲: ジャケット 1 枚と、曲名を全部。
+    private func shared(_ album: Album) -> some View {
+        HStack(alignment: .center, spacing: DS.Space.gapLoose) {
+            ImasArtwork(title: album.songs[0].title, seed: seed, size: 54, imageURL: album.imageURL)
+                .accessibilityHidden(true)
+            FlowLayout(spacing: 14, lineSpacing: 5) {
+                ForEach(album.songs) { song in
+                    Text(song.title).font(.imasFootnote.weight(.bold)).foregroundStyle(DS.boardInk)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// 1 曲だけの盤を 2 列に。
+    private func singles(_ albums: [Album]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.Space.gapLoose, alignment: .topLeading), count: 2),
+                  alignment: .leading, spacing: DS.Space.gap) {
+            ForEach(Array(albums.enumerated()), id: \.offset) { _, album in
+                HStack(alignment: .center, spacing: DS.Space.gap) {
+                    ImasArtwork(title: album.songs[0].title, seed: seed, size: 38, imageURL: album.imageURL)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(album.songs[0].title)
+                            .font(.imasCaption.weight(.bold))
+                            .foregroundStyle(DS.boardInk)
+                            .lineLimit(2)
+                        if let note = album.songs[0].note {
+                            Text(note)
+                                .font(.imasMono(9))
+                                .foregroundStyle(DS.lamp)
+                                .padding(.horizontal, 3)
+                                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(DS.lamp, lineWidth: 1))
+                                .fixedSize()
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+/// 物語のページの縦に送る入れ物。指で送り始めたら `onTouch` を呼ぶ (読み始めたので、もう自動でめくらない)。
+struct ImasYearPageScroll<Content: View>: View {
+    var onTouch: () -> Void = {}
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ScrollView(.vertical) {
+            LazyVStack(alignment: .leading, spacing: 0) { content() }
+                .padding(.bottom, DS.Space.section)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicatorsFlash(onAppear: true)
+        .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in onTouch() })
+    }
+}
+
+/// ③ 曲名を公演ごとに並べる (初披露を見た曲)。公演の頭 (日付・ライブ名・曲の数) の下に、
+/// 曲名をブランドの色の印つきで流し込む。公演の間は細い線で区切る。
+struct ImasYearNameGroups: View {
+    struct Song: Identifiable {
+        let id: String
+        let title: String
+        let mark: Color
+    }
+
+    struct Group: Identifiable {
+        let id: String
+        let dateLabel: String
+        let title: String
+        /// 「11 曲」。
+        let countLabel: String
+        let songs: [Song]
+    }
+
+    let groups: [Group]
+    var onTouch: () -> Void = {}
+
+    var body: some View {
+        ImasYearPageScroll(onTouch: onTouch) {
+            ForEach(groups) { group in
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    heading(group)
+                    FlowLayout(spacing: 10, lineSpacing: 6) {
+                        ForEach(group.songs) { song in
+                            Text(song.title)
+                                .font(.imasSubhead.weight(.bold))
+                                .foregroundStyle(DS.boardInk)
+                                .padding(.leading, 8)
+                                .overlay(alignment: .leading) {
+                                    Rectangle().fill(song.mark).frame(width: 3).padding(.vertical, 2)
+                                }
+                        }
+                    }
+                }
+                .padding(.vertical, DS.Space.gapLoose)
+                .overlay(alignment: .bottom) { ImasYearBoardLine() }
+            }
+        }
+    }
+
+    private func heading(_ group: Group) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+            Text(group.dateLabel).font(.imasDisplay(14)).monospacedDigit().foregroundStyle(DS.boardInk).fixedSize()
+            Text(group.title).font(.imasFootnote.weight(.heavy)).foregroundStyle(DS.boardInk).lineLimit(2)
+            Spacer(minLength: DS.Space.gap)
+            Text(group.countLabel).font(.imasCaption.weight(.bold)).foregroundStyle(DS.boardDim).fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// 暗い板の上の細い線。
+private struct ImasYearBoardLine: View {
+    var body: some View { Rectangle().fill(DS.boardLine).frame(height: 1) }
+}
+
+/// ④ 久しぶりに歌われた曲の 1 行。左に曲名と歌われた公演、右に何年ぶりかと前の年月。
+struct ImasYearComebackRow: View {
+    let title: String
+    let showLabel: String
+    /// 「16 年 1 か月ぶり」。
+    let sinceLabel: String
+    /// 「前は 2010 年 7 月」。
+    let previousLabel: String
+    let bar: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapLoose) {
+                Text(title).font(.imasCallout.weight(.bold)).foregroundStyle(DS.boardInk).lineLimit(2)
+                Spacer(minLength: 0)
+                Text(sinceLabel).font(.imasHeading(19, weight: .heavy)).foregroundStyle(DS.boardInk)
+                    .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapLoose) {
+                Text(showLabel).lineLimit(1)
+                Spacer(minLength: 0)
+                Text(previousLabel).lineLimit(1).layoutPriority(1)
+            }
+            .font(.imasCaption.weight(.semibold))
+            .foregroundStyle(DS.boardDim)
+        }
+        .padding(.leading, 14)
+        .overlay(alignment: .leading) { Rectangle().fill(bar).frame(width: 4) }
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) { ImasYearBoardLine() }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// ⑤ 行った会場の 1 行。左に都道府県、会場の名前の下に見たライブ、右に公演の数。
+struct ImasYearVenueRow: View {
+    /// 「神奈川」。都道府県の分からない会場は空けておく。
+    let prefecture: String?
+    let name: String
+    let showsLabel: String
+    /// 「6公演」。
+    let countLabel: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+            Text(prefecture ?? "")
+                .font(.imasCaption.weight(.bold))
+                .foregroundStyle(DS.boardDim)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 46, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+                    Text(name).font(.imasFootnote.weight(.bold)).foregroundStyle(DS.boardInk).lineLimit(2)
+                    Spacer(minLength: 0)
+                    Text(countLabel).font(.imasFootnote.weight(.heavy)).foregroundStyle(DS.boardInk).fixedSize()
+                }
+                Text(showsLabel).font(.imasCaption2).foregroundStyle(DS.boardDim).lineLimit(1)
+            }
+        }
+        .padding(.vertical, 6)
+        .overlay(alignment: .bottom) { ImasYearBoardLine() }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -244,7 +491,7 @@ struct ImasYearBoardRow: View {
     }
 }
 
-/// ③ 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。
+/// ⑤ 都道府県の升の地図 (JIS コードの位置に升を置く。行った県を初めて行った順に灯す)。
 struct ImasJapanTileMap: View {
     /// 初めて行った順の JIS コード。
     let lit: [Int]
@@ -290,49 +537,19 @@ struct ImasJapanTileMap: View {
             if now { DispatchQueue.main.async { on = true } }
         }
         .accessibilityElement()
-        .accessibilityLabel("行った都道府県の地図 \(lit.count) 都道府県")
+        .accessibilityLabel(String(localized: L10n.Design.prefectureMapA11y(number: lit.count)))
     }
 }
 
-/// ④ ジャケットが裏返って出てくる。
-struct ImasJacketFlip: View {
-    let title: String
-    let imageURL: URL?
-    var seed: String? = nil
-    var side: CGFloat = 180
-    let animate: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var turned = false
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 6)
-                .fill(DS.boardLine)
-                .overlay(Text("?").font(.imasMono(14)).foregroundStyle(DS.boardDim))
-                .opacity(turned ? 0 : 1)
-            ImasArtwork(title: title, seed: seed, size: side, imageURL: imageURL)
-                .opacity(turned ? 1 : 0)
-        }
-        .frame(width: side, height: side)
-        .rotation3DEffect(.degrees(turned ? 0 : 180), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-        .animation(reduceMotion ? nil : .spring(response: 0.9, dampingFraction: 0.7), value: turned)
-        .onAppear { turned = animate || reduceMotion }
-        .onChange(of: animate) { _, now in
-            turned = false
-            if now { DispatchQueue.main.async { turned = true } }
-        }
-        .accessibilityLabel(title)
-    }
-}
-
-/// ⑤ シェアする画像の 1 枚 (選ぶ格子のます)。実寸の画像 (`canvas` の大きさ) を幅に合わせて縮めて見せ、
+/// ⑦ シェアする画像の 1 枚。実寸の画像 (`canvas` の大きさ) を幅に合わせて縮めて見せ、
 /// 右下 (画像の地の暗い所) に選択の印。印を押すと選ぶ / 外す、画像を押すとその 1 枚を大きく開く (1 枚だけ保存・シェア)。
 struct ImasYearShareTile<Card: View>: View {
     let title: String
     let isSelected: Bool
     /// 選べる数に達していて、まだ選んでいない (印を薄くする)。
     var isSelectable: Bool = true
+    /// 印を画像の角に半分はみ出して置く (大きく見せる 1 枚で、右下の文字を隠さない)。
+    var marksCorner = false
     let canvas: CGSize
     let onToggle: () -> Void
     let onOpen: () -> Void
@@ -353,7 +570,7 @@ struct ImasYearShareTile<Card: View>: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title) の画像を開く")
+        .accessibilityLabel(String(localized: L10n.Design.openImageA11y(title: title)))
         .overlay(alignment: .bottomTrailing) {
             Button(action: onToggle) {
                 ImasSelectionMark(isSelected: isSelected, color: DS.boardInk, size: 24)
@@ -362,9 +579,10 @@ struct ImasYearShareTile<Card: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .offset(x: marksCorner ? 12 + DS.Space.gapTight : 0, y: marksCorner ? 12 + DS.Space.gapTight : 0)
             .opacity(isSelectable || isSelected ? 1 : 0.35)
             .accessibilityLabel(title)
-            .accessibilityValue(isSelected ? "選択中" : "未選択")
+            .accessibilityValue(isSelected ? String(localized: L10n.Design.selectedA11y) : String(localized: L10n.Design.unselectedA11y))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
@@ -512,6 +730,8 @@ struct ImasYearReportBoard<Content: View>: View {
         .padding(.horizontal, DS.Space.screen)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(DS.board)
+        // 閉じるなどの記号は tint で塗られる。アプリの墨のままだと、明るい外観の端末で板に沈んで見えない。
+        .tint(DS.boardInk)
         .environment(\.colorScheme, .dark)
     }
 }

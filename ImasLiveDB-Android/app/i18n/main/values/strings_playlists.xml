@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/playlists.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- playlists.add.create: 新しく作って、この曲を足す -->
+    <string name="playlists_add_create">作って足す</string>
+    <!-- playlists.add.title: 画面の題 -->
+    <string name="playlists_add_title">プレイリストに追加</string>
+    <!-- playlists.community.alert_title: 知らせの題 -->
+    <string name="playlists_community_alert_title">みんなのプレイリスト</string>
+    <!-- playlists.community.empty.message: プレイリスト -->
+    <string name="playlists_community_empty_message">自分のプレイリストを開いて、そのほかから公開できます。</string>
+    <!-- playlists.community.empty.title: プレイリスト -->
+    <string name="playlists_community_empty_title">まだ公開されたプレイリストがありません</string>
+    <!-- playlists.community.hide: 運営だけに出る -->
+    <string name="playlists_community_hide">非表示にする (モデレーター)</string>
+    <!-- playlists.community.missing: プレイリスト -->
+    <plurals name="playlists_community_missing">
+        <item quantity="other">この端末にまだ無い %1$,d 曲は表示していません。</item>
+    </plurals>
+    <!-- playlists.community.remove_failed_short: 公開を取り下げられなかった -->
+    <string name="playlists_community_remove_failed_short">取り下げられませんでした。</string>
+    <!-- playlists.community.save_copy: プレイリスト -->
+    <string name="playlists_community_save_copy">自分のプレイリストに保存</string>
+    <!-- playlists.community.save_failed: みんなのプレイリストを自分のものに保存できなかった -->
+    <string name="playlists_community_save_failed">保存できませんでした。</string>
+    <!-- playlists.community.saved: プレイリスト -->
+    <string name="playlists_community_saved">自分のプレイリストに保存しました。</string>
+    <!-- playlists.create.action: プレイリスト -->
+    <string name="playlists_create_action">作る</string>
+    <!-- playlists.create.subtitle: プレイリスト -->
+    <string name="playlists_create_subtitle">名前を付けて作り、曲を検索して足す</string>
+    <!-- playlists.create.title: プレイリスト -->
+    <string name="playlists_create_title">新しいプレイリスト</string>
+    <!-- playlists.detail.add_song: プレイリスト -->
+    <string name="playlists_detail_add_song">曲を足す</string>
+    <!-- playlists.detail.empty.message: プレイリスト -->
+    <string name="playlists_detail_empty_message">曲を検索して足しましょう。曲の詳細や曲一覧の左スワイプからも足せます。</string>
+    <!-- playlists.detail.empty.title: プレイリスト -->
+    <string name="playlists_detail_empty_title">曲がまだありません</string>
+    <!-- playlists.detail.remove.a11y: プレイリストから曲を外すボタンの読み上げ -->
+    <string name="playlists_detail_remove_a11y">外す</string>
+    <!-- playlists.list.hint: プレイリスト -->
+    <string name="playlists_list_hint">曲の詳細・曲一覧の左スワイプ・歌詞プレイヤーからも足せます。</string>
+    <!-- playlists.list.published_count: 自分のプレイリストの行。みんなに公開しているもの -->
+    <string name="playlists_list_published_count">%1$d曲 ・ 公開中</string>
+    <!-- playlists.load_failed: プレイリスト -->
+    <string name="playlists_load_failed">読み込めませんでした</string>
+    <!-- playlists.more: メニューのボタンの読み上げ -->
+    <string name="playlists_more">そのほか</string>
+    <!-- playlists.play: プレイリスト -->
+    <string name="playlists_play">再生</string>
+    <!-- playlists.play.need_subscription: プレイリスト -->
+    <string name="playlists_play_need_subscription">プレイリストの再生には Apple Music の契約が要ります。</string>
+    <!-- playlists.play.skips: プレイリスト -->
+    <plurals name="playlists_play_skips">
+        <item quantity="other">Apple Music で聴けない %1$,d 曲は飛ばします。</item>
+    </plurals>
+    <!-- playlists.publish.action: プレイリスト -->
+    <string name="playlists_publish_action">公開する</string>
+    <!-- playlists.publish.comment_prompt: プレイリスト -->
+    <string name="playlists_publish_comment_prompt">ひとこと (なくてもよい)</string>
+    <!-- playlists.publish.done: プレイリスト -->
+    <string name="playlists_publish_done">公開しました。みんなのプレイリストに数分で並びます。</string>
+    <!-- playlists.publish.failed_short: プレイリストを公開できなかった -->
+    <string name="playlists_publish_failed_short">公開できませんでした。</string>
+    <!-- playlists.publish.message: プレイリスト -->
+    <string name="playlists_publish_message">タイトル・ひとこと・曲の並びが「みんなのプレイリスト」に載ります。名前は出ません。</string>
+    <!-- playlists.publish.need_title: タイトルが空のまま公開しようとした -->
+    <string name="playlists_publish_need_title">タイトルを入れてください。</string>
+    <!-- playlists.publish.sign_in: ログインしていないとき -->
+    <string name="playlists_publish_sign_in">プレイリストの公開にはログインが必要です。</string>
+    <!-- playlists.publish.start: プレイリスト -->
+    <string name="playlists_publish_start">みんなに公開する</string>
+    <!-- playlists.publish.stop: プレイリスト -->
+    <string name="playlists_publish_stop">公開をやめる</string>
+    <!-- playlists.publish.stop_failed_short: 公開をやめられなかった -->
+    <string name="playlists_publish_stop_failed_short">公開をやめられませんでした。</string>
+    <!-- playlists.publish.stopped: 公開をやめたあとの知らせ -->
+    <string name="playlists_publish_stopped">公開をやめました。</string>
+    <!-- playlists.publish.title_prompt: プレイリスト -->
+    <string name="playlists_publish_title_prompt">タイトル (40 文字まで)</string>
+    <!-- playlists.publish.update: プレイリスト -->
+    <string name="playlists_publish_update">公開中の中身を更新する</string>
+    <!-- playlists.publish.update_action: プレイリスト -->
+    <string name="playlists_publish_update_action">更新する</string>
+    <!-- playlists.rename.action: プレイリスト -->
+    <string name="playlists_rename_action">変える</string>
+    <!-- playlists.rename.title: プレイリスト -->
+    <string name="playlists_rename_title">名前を変える</string>
+    <!-- playlists.song.unplayable: Apple Music で聴けない曲の行の印 -->
+    <string name="playlists_song_unplayable">聴けない</string>
+    <!-- playlists.songs: プレイリスト -->
+    <string name="playlists_songs">%1$d曲</string>
+    <!-- playlists.spotify.client_note: プレイリスト -->
+    <string name="playlists_spotify_client_note">自分の Spotify アカウントで作った「アプリ」の Client ID を使います。最初の 1 回だけ設定が要ります。</string>
+    <!-- playlists.spotify.connect: プレイリスト -->
+    <string name="playlists_spotify_connect">Spotify と連携する</string>
+    <!-- playlists.spotify.failed: プレイリスト -->
+    <string name="playlists_spotify_failed">書き出せませんでした</string>
+    <!-- playlists.spotify.missing: プレイリスト -->
+    <string name="playlists_spotify_missing">見つからなかった曲</string>
+    <!-- playlists.spotify.missing_note: プレイリスト -->
+    <string name="playlists_spotify_missing_note">Spotify で配信されていないか、名義が違って見分けられなかった曲です。</string>
+    <!-- playlists.spotify.name: プレイリスト -->
+    <string name="playlists_spotify_name">プレイリスト名</string>
+    <!-- playlists.spotify.open: プレイリスト -->
+    <string name="playlists_spotify_open">Spotify で開く</string>
+    <!-- playlists.spotify.private_note: プレイリスト -->
+    <string name="playlists_spotify_private_note">非公開のプレイリストとして作ります。</string>
+    <!-- playlists.spotify.progress: プレイリスト -->
+    <plurals name="playlists_spotify_progress">
+        <item quantity="other">%1$d / %2$,d 曲</item>
+    </plurals>
+    <!-- playlists.spotify.reconnect: プレイリスト -->
+    <string name="playlists_spotify_reconnect">Spotify にログインし直す</string>
+    <!-- playlists.spotify.searching: プレイリスト -->
+    <string name="playlists_spotify_searching">Spotify で曲を探しています</string>
+    <!-- playlists.spotify.song_count: プレイリスト -->
+    <string name="playlists_spotify_song_count">%1$d 曲</string>
+    <!-- playlists.spotify.songs: 書き出す曲数の行の見出し -->
+    <string name="playlists_spotify_songs">曲</string>
+    <!-- playlists.spotify.title: プレイリスト -->
+    <string name="playlists_spotify_title">Spotify に書き出す</string>
+    <!-- playlists.tab.everyone: 切り替え (自分 / みんな) -->
+    <string name="playlists_tab_everyone">みんな</string>
+    <!-- playlists.tab.mine: 切り替え (自分 / みんな) -->
+    <string name="playlists_tab_mine">自分</string>
+    <!-- playlists.title: プレイリスト -->
+    <string name="playlists_title">プレイリスト</string>
+    <!-- playlists.unit.items: 自分のプレイリストの数の単位 -->
+    <string name="playlists_unit_items">件</string>
+</resources>

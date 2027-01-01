@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// セトリタブの歌唱表 (公演の画面の部品)。行 = 曲、列 = 出演者、歌った所にその曲での色 (ユニット曲はユニットでの色) の丸。
 ///
@@ -16,7 +17,20 @@ struct ImasQuietSingingMatrix: View {
     private static let songColumn: CGFloat = 150
     private static let memberColumn: CGFloat = 30
     private static let rowHeight: CGFloat = 30
-    private static let headerHeight: CGFloat = 96
+    /// 名前と色の線の間。
+    private static let nameGap: CGFloat = 6
+    private static let colorBarHeight: CGFloat = 3
+    /// 見出しの高さの下限 (6 字の名前がちょうど入る)。
+    private static let minimumHeaderHeight: CGFloat = 96
+
+    /// 見出しの高さ。いちばん長い名前が全部入る所まで伸ばす。
+    /// 韓国語の名前は 7 字を超えるものが多く、日本語にも 14 字の名前がある。固定の高さだと頭の字が切れる。
+    static func headerHeight(names: [String]) -> CGFloat {
+        let longest = names.map { VerticalName.height(of: $0) }.max() ?? 0
+        return max(minimumHeaderHeight, longest + nameGap + colorBarHeight)
+    }
+
+    private var headerHeight: CGFloat { Self.headerHeight(names: record.members.map(\.name)) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -40,7 +54,7 @@ struct ImasQuietSingingMatrix: View {
     /// 1 行おきの縞。曲の列と出演者の列にまたがって 1 本に引く (別々に塗ると横スクロールの端で切れて見える)。
     private var stripes: some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: Self.headerHeight + 6)
+            Color.clear.frame(height: headerHeight + 6)
             ForEach(record.rows.indices, id: \.self) { index in
                 (index.isMultiple(of: 2) ? DS.ink.opacity(0.03) : Color.clear).frame(height: Self.rowHeight)
             }
@@ -54,7 +68,7 @@ struct ImasQuietSingingMatrix: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(record.matrixSongHeading)
                 .imasQuiet(12, color: DS.ink3)
-                .frame(height: Self.headerHeight, alignment: .bottomLeading)
+                .frame(height: headerHeight, alignment: .bottomLeading)
                 .padding(.bottom, 6)
                 .padding(.leading, DS.sp4)
             ForEach(record.rows, id: \.itemId) { row in
@@ -98,21 +112,21 @@ struct ImasQuietSingingMatrix: View {
                     AppAnalytics.tap("show_page.singing_matrix.member")
                     withAnimation(.imasStandard) { selected = on ? nil : index }
                 } label: {
-                    VStack(spacing: 6) {
+                    VStack(spacing: Self.nameGap) {
                         VerticalName(text: member.name)
-                            .font(.system(size: 12, weight: on ? .bold : .regular))
+                            .font(.system(size: VerticalName.fontSize, weight: on ? .bold : .regular))
                             .foregroundStyle(nameColor(index: index, member: member))
                         RoundedRectangle(cornerRadius: 1.5)
                             .fill(Color(hexString: member.color?.base, default: DS.ink3))
-                            .frame(width: 14, height: 3)
+                            .frame(width: 14, height: Self.colorBarHeight)
                             .opacity(selected == nil || on ? 1 : 0.3)
                     }
-                    .frame(width: Self.memberColumn, height: Self.headerHeight, alignment: .bottom)
+                    .frame(width: Self.memberColumn, height: headerHeight, alignment: .bottom)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(member.name)
-                .accessibilityValue("\(member.songCount) 曲")
+                .accessibilityValue(String(localized: L10n.Design.songsCountA11y(count: Int(member.songCount))))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -175,18 +189,59 @@ struct ImasQuietSingingMatrix: View {
     }
 }
 
-/// 縦書きの名前 (1 字ずつ縦に積む。長音などは縦向きに回す)。
-private struct VerticalName: View {
+/// 狭い列の見出しに縦に入れる名前 (画面の歌唱表と、共有する画像の歌唱表で使う)。
+///
+/// 日本語・韓国語・中国語は 1 字ずつ縦に積む (長音などは縦向きに回す)。英字の名前は積むと読めず、
+/// 字数も多いので、1 行のまま下から上へ読む向きに倒す。文字の大きさは呼ぶ側の `.font` で決める。
+struct VerticalName: View {
+    /// 積むときの 1 字ぶんの高さ。見出しの高さもこれで数える。
+    static let stackedCharacterHeight: CGFloat = 13
+    /// 画面の歌唱表の字の大きさ。倒した名前の長さは、選んだときの太字で測る。
+    static let fontSize: CGFloat = 12
+
     let text: String
+    var characterHeight: CGFloat = stackedCharacterHeight
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(text.enumerated()), id: \.offset) { _, char in
-                Text(String(char))
-                    .rotationEffect("ー〜～-—–‐(（)）「」…".contains(char) ? .degrees(90) : .zero)
-                    .frame(height: 13)
+        if Self.isSideways(text) {
+            SidewaysLayout {
+                Text(text).lineLimit(1).rotationEffect(.degrees(-90))
             }
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(text.enumerated()), id: \.offset) { _, char in
+                    Text(String(char))
+                        .rotationEffect("ー〜～-—–‐(（)）「」[]【】…".contains(char) ? .degrees(90) : .zero)
+                        .frame(height: characterHeight)
+                }
+            }
+            .fixedSize()
         }
-        .fixedSize()
+    }
+
+    /// 英字で始まり、かな・漢字・ハングルを含まない名前は倒す。
+    static func isSideways(_ name: String) -> Bool {
+        guard let first = name.unicodeScalars.first, first.properties.isAlphabetic else { return false }
+        // 0x2000 からの記号 (’ や Ⅱ) は英字の名前にも入る。
+        return name.unicodeScalars.allSatisfy { $0.value < 0x1100 || (0x2000..<0x2E80).contains($0.value) }
+    }
+
+    /// 画面の歌唱表で、名前が全部入る高さ。
+    static func height(of name: String) -> CGFloat {
+        guard isSideways(name) else { return CGFloat(name.count) * stackedCharacterHeight }
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .bold)
+        return (name as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+    }
+}
+
+/// 90° 倒した 1 つの部品を、倒したあとの縦横で並べる (`rotationEffect` は並べるときの大きさを変えない)。
+private struct SidewaysLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let size = subviews.first?.sizeThatFits(.unspecified) else { return .zero }
+        return CGSize(width: size.height, height: size.width)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: .unspecified)
     }
 }

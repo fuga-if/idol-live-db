@@ -1,0 +1,47 @@
+{
+ "title": "SideM 5 曲の原唱者に、抜けていたアスラン=ベルゼビュートⅡ世を足す",
+ "author": "Claude",
+ "source": "ランティスのリリース情報とバンダイナムコミュージックライブのカタログ (曲ごとの URL は note、2027-01-01 に確認)",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sidem_hallo_freunde",
+   "add_original_singers": [
+    "sidem_アスランbbⅱ世"
+   ],
+   "note": "https://catalog.bandainamcomusiclive.co.jp/release/68231/ (LACM-14756) のアーティスト欄と紹介文に 4 人の 1 人として載っている"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_lets_have",
+   "add_original_singers": [
+    "sidem_アスランbbⅱ世"
+   ],
+   "note": "https://catalog.bandainamcomusiclive.co.jp/release/84654/ (LACM-24764) と https://www.lantis.jp/sidem/releaseinfo/release_LACM-24764.html の「歌：」に 4 人の 1 人として載っている"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_幻想のutopia",
+   "add_original_singers": [
+    "sidem_アスランbbⅱ世"
+   ],
+   "note": "https://catalog.bandainamcomusiclive.co.jp/release/70624/ (LACZ-10139) の曲別の歌唱者 19 人に載っている"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_beyond_the_dream",
+   "add_original_singers": [
+    "sidem_アスランbbⅱ世"
+   ],
+   "note": "https://www.lantis.jp/sidem/releaseinfo/release_LACM-14570.html に「315プロダクション所属の全46人による、全員バージョン」とある。https://catalog.bandainamcomusiclive.co.jp/release/67138/ のフィジカル Ver. の歌唱者にも名前がある"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_dream_journey",
+   "add_original_singers": [
+    "sidem_アスランbbⅱ世"
+   ],
+   "note": "https://www.lantis.jp/sidem/releaseinfo/release_LACZ-10017.html の「歌：」に Café Parade。Café Parade の 5 人にアスランが入ることは https://catalog.bandainamcomusiclive.co.jp/release/72318/"
+  }
+ ]
+}

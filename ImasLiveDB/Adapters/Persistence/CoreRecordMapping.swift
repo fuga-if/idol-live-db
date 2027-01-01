@@ -398,7 +398,8 @@ enum CoreRecordMapping {
             note: record.note,
             streamingDate: record.streamingDate,
             cdReleaseDate: record.cdReleaseDate,
-            firstAppearanceNote: record.firstAppearanceNote
+            firstAppearanceNote: record.firstAppearanceNote,
+            bpm: record.bpm
         )
     }
 

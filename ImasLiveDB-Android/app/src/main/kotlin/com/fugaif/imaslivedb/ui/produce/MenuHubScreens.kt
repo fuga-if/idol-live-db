@@ -17,6 +17,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasPage
 import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
@@ -52,7 +54,7 @@ fun RecordsHubScreen(
     // 前面に来るたびに数え直す (一覧から戻ったとき、付け外しした分も写す)。
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshRecords() }
     val feedback by AppModule.from(LocalContext.current).contributionFeedbackService.feedback.collectAsState()
-    HubScaffold("記録", onBack) {
+    HubScaffold(L10n.Ledger.record.resolve(), onBack) {
         ActivitySection(
             state = state,
             onAttendedClick = onAttendedClick,
@@ -82,7 +84,7 @@ fun ResearchHubScreen(
     onNavigateToCallGuide: () -> Unit,
     onNavigateToLyricCoverage: () -> Unit
 ) {
-    HubScaffold("しらべる", onBack) {
+    HubScaffold(L10n.Produce.explore.resolve(), onBack) {
         ResearchShortcutGroup(
             pickSeed = null,
             onNavigateToStats = onNavigateToStats,

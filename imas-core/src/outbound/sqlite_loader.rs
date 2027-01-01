@@ -23,7 +23,7 @@
 
 use crate::domain::snapshot::{
     Anniversary, Brand, Costume, CostumeWear, Creator, Event, EventRelease, Idol, IdolVoiceActor,
-    SetlistItem, Show, ShowArchiveRow, Snapshot, Song, SongStreamRow, Staff, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
+    SetlistItem, Show, ShowArchiveRow, Snapshot, Song, SongFacetRow, SongStreamRow, Staff, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
 };
 use crate::domain::ticket_sales::ticket_sale_kind_from_raw;
 use rusqlite::{Connection, OpenFlags};
@@ -33,6 +33,15 @@ use crate::domain::snapshot_build::{self, RawTables};
 /// DB から `Snapshot` を組む。索引構築は `domain::snapshot_build` が持つ。
 pub fn load_snapshot(db_path: &str) -> Result<Snapshot, String> {
     Ok(snapshot_build::build(load_raw_tables(db_path)?))
+}
+
+/// 名前を表示する言語の表記にした `Snapshot` を組む。訳の表が無い言語では [`load_snapshot`] と同じ。
+pub fn load_snapshot_in(db_path: &str, language: &str) -> Result<Snapshot, String> {
+    let mut raw = load_raw_tables(db_path)?;
+    let originals = crate::domain::name_translations::translate_names(&mut raw, language);
+    let mut snap = snapshot_build::build(raw);
+    crate::domain::name_translations::add_original_spellings(&mut snap, originals);
+    Ok(snap)
 }
 
 /// DB から生テーブルだけを読む。
@@ -98,6 +107,7 @@ pub fn load_raw_tables(db_path: &str) -> Result<RawTables, String> {
     let ticket_sales = load_ticket_sales(&conn, &event_index_by_id)?;
     let show_archives = load_show_archives(&conn, &show_index_by_id)?;
     let song_streams = load_song_streams(&conn, &song_index_by_id)?;
+    let song_facets = load_song_facets(&conn, &song_index_by_id)?;
     let idol_facets = load_idol_facets(&conn)?;
     let idol_hairstyles = load_idol_hairstyles(&conn)?;
 
@@ -135,6 +145,7 @@ pub fn load_raw_tables(db_path: &str) -> Result<RawTables, String> {
         song_streams,
         idol_facets,
         idol_hairstyles,
+        song_facets,
         song_artists,
         setlist_performers,
         show_cast,
@@ -205,6 +216,8 @@ fn load_songs(conn: &Connection) -> Result<Vec<Song>, String> {
     let streaming = optional_col(&columns, "streaming_date");
     let cd_release = optional_col(&columns, "cd_release_date");
     let first_note = optional_col(&columns, "first_appearance_note");
+    // テンポも同じ扱い。
+    let bpm = optional_col(&columns, "bpm");
     // ユニットの版も同じ扱い。
     let unit_version =
         if columns.contains("unit_version_id") { "unit_version_id" } else { "NULL AS unit_version_id" };
@@ -214,7 +227,7 @@ fn load_songs(conn: &Connection) -> Result<Vec<Song>, String> {
                     composer, lyricist, arranger, cd_series, cd_title, artwork_url, preview_url,
                     apple_music_id, apple_music_album_id, isrc, lyrics_url, parent_song_id,
                     singer_label, unit_name, unit_id, series_group, {jasrac}, {joint}, {collab},
-                    {kamisabi}, {unit_version}, {note}, {streaming}, {cd_release}, {first_note}
+                    {kamisabi}, {unit_version}, {note}, {streaming}, {cd_release}, {first_note}, {bpm}
              FROM songs ORDER BY id"),
         )
         .map_err(|e| e.to_string())?;
@@ -253,6 +266,7 @@ fn load_songs(conn: &Connection) -> Result<Vec<Song>, String> {
                 streaming_date: r.get(29)?,
                 cd_release_date: r.get(30)?,
                 first_appearance_note: r.get(31)?,
+                bpm: r.get(32)?,
             })
         })
         .map_err(|e| e.to_string())?;
@@ -969,6 +983,50 @@ fn load_song_streams(
                 available: available.unwrap_or(0) != 0,
                 checked_at: checked_at.unwrap_or_default(),
             })
+        })
+        .collect())
+}
+
+/// song_facets (曲の項目) をロードする。表が無い DB (この移行より前の Documents DB・古い同梱 DB) では空。
+/// 宙に浮いた song_id の行は落とす。
+fn load_song_facets(
+    conn: &Connection,
+    song_index_by_id: &HashMap<String, u32>,
+) -> Result<Vec<SongFacetRow>, String> {
+    if !table_exists(conn, "song_facets")? {
+        return Ok(Vec::new());
+    }
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, song_id, facet, value, date, origin, source_url, source_note, sort_order
+             FROM song_facets ORDER BY song_id, facet, sort_order, id",
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(1)?,
+                SongFacetRow {
+                    id: r.get(0)?,
+                    song: 0, // 下で song_id から引く
+                    facet: r.get(2)?,
+                    value: r.get(3)?,
+                    date: r.get::<_, Option<String>>(4)?.filter(|d| !d.is_empty()),
+                    origin: r.get::<_, Option<String>>(5)?.unwrap_or_else(|| "official".into()),
+                    source_url: r.get(6)?,
+                    source_note: r.get(7)?,
+                    sort_order: r.get::<_, Option<i64>>(8)?.unwrap_or(0),
+                },
+            ))
+        })
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(song_id, row)| {
+            let &song = song_index_by_id.get(&song_id)?;
+            Some(SongFacetRow { song, ..row })
         })
         .collect())
 }

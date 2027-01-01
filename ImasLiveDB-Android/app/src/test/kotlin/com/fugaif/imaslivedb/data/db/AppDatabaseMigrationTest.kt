@@ -81,8 +81,11 @@ class AppDatabaseMigrationTest {
     /** アイドルのサブ属性の列 (MIGRATION_37_38) を足しても、端末ローカルの行は残る。 */
     @Test fun migrates37ToLatest() = assertMigrates(from = 37)
 
-    /** 直前の版。アイドルの項目・髪型の表 (MIGRATION_38_39) を足しても、端末ローカルの行は残る。 */
+    /** アイドルの項目・髪型の表 (MIGRATION_38_39) を足しても、端末ローカルの行は残る。 */
     @Test fun migrates38ToLatest() = assertMigrates(from = 38)
+
+    /** 直前の版。曲の項目の表 (MIGRATION_43_44) を足しても、端末ローカルの行は残る。 */
+    @Test fun migrates43ToLatest() = assertMigrates(from = 43)
 
     /**
      * 会った記録に中身 (v36) を足す前の記録は、名刺の行の中身で埋める (iOS
@@ -331,7 +334,7 @@ class AppDatabaseMigrationTest {
 
     private companion object {
         /** `@Database(version = …)` と同じ値。版を上げたらここも上げる。 */
-        const val LATEST = 39
+        const val LATEST = 44
 
         /** 家計簿 (expenses) を作った版 (MIGRATION_16_17)。 */
         const val EXPENSES_SINCE = 17

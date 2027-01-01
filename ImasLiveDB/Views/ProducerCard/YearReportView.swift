@@ -3,8 +3,8 @@ import SwiftUI
 /// 今年の P 活動報告。1 年の記録を 1 枚ずつめくって見せる物語 (全画面)。
 ///
 /// 画面の右を押すと次、左で前、長押しで止める。ページは数秒で次へ進み、最後のシェアのページで止まる。
-/// シェアのページは SNS に貼る画像 (1 枚に 1 テーマ) を ✓ で 4 枚まで選んでまとめて投稿する。画像を押すと
-/// その 1 枚を開いて保存・シェアできる。下の「〈年〉 年のぜんぶ」で 1 年の記録を省かず全部見る。
+/// シェアのページは 1 年を 1 枚にまとめた「〈年〉 年のぜんぶ」を大きく出し、最初から選んでおく。ほかの画像は
+/// 下に並べ、✓ で足して 4 枚までまとめて投稿できる。画像を押すとその 1 枚を開いて保存・シェアできる。下の「〈年〉 年のぜんぶ」で 1 年の記録を省かず全部見る。
 /// 中身 (数・題・載せる行・どのページを出すか) はコア (`yearReport`)、部品は DS (`ImasYearReport`)。
 /// 動きを減らす設定では動かさず、最後の形をそのまま出す。
 struct YearReportView: View {
@@ -19,7 +19,7 @@ struct YearReportView: View {
     @State private var progress = 0.0
     /// 長押しの間だけ真 (指を離すと必ず戻る)。
     @GestureState private var holding = false
-    /// 公演の一覧をスクロールしている間 (読んでいる間はページを進めない)。
+    /// 公演の一覧をスクロールしている間・曲や会場の一覧を読み始めた後 (読んでいる間はページを進めない)。
     @State private var scrolling = false
     private var paused: Bool { holding || scrolling }
     @State private var shareError: String?
@@ -59,20 +59,20 @@ struct YearReportView: View {
             } else {
                 topBarClose
                 Spacer()
-                Text("\(year) 年に参加した公演はまだありません").imasYearTitle()
-                Text("公演に参加の印を付けると、1 年の記録がここにまとまります。").imasYearNote()
+                Text(String(localized: L10n.ProducerCard.reportEmptyTitle(year: String(year)))).imasYearTitle()
+                Text(String(localized: L10n.ProducerCard.reportEmptyMessage)).imasYearNote()
                 Spacer()
             }
         }
         .task(id: year) { await load() }
         .task(id: "\(year)-\(index)-\(paused)-\(loaded != nil)") { await tick() }
-        .imasErrorAlert("画像を作れませんでした", message: $shareError)
+        .imasErrorAlert(String(localized: L10n.ProducerCard.reportShareFailed), message: $shareError)
         .sheet(item: $openedCard) { opened in
             if let loaded {
                 ShareCardSheet(title: opened.card.title, screenName: "year_report_card") {
                     ShareCardActionPane(card: { size in
                         YearReportShareCard(report: loaded.report, card: opened.card, assets: loaded.assets, size: size)
-                    }, isPreparingCard: !loaded.assetsReady, shareText: loaded.report.shareText)
+                    }, shareText: loaded.report.shareText, imageScale: opened.card.kind.imageScale)
                 }
             }
         }
@@ -92,14 +92,14 @@ struct YearReportView: View {
                 if loaded.years.count > 1 {
                     Menu {
                         ForEach(loaded.years, id: \.self) { y in
-                            Button("\(String(y)) 年") { year = y }
+                            Button(String(localized: L10n.ProducerCard.reportYear(year: String(y)))) { year = y }
                         }
                     } label: {
-                        Text("\(String(year)) 年 ▾").imasYearImprint()
+                        Text(String(localized: L10n.ProducerCard.reportYearMenu(year: String(year)))).imasYearImprint()
                     }
-                    .accessibilityLabel("ほかの年を開く")
+                    .accessibilityLabel(String(localized: L10n.ProducerCard.reportYearMenuA11y))
                 } else {
-                    Text("\(String(year)) 年").imasYearImprint()
+                    Text(String(localized: L10n.ProducerCard.reportYear(year: String(year)))).imasYearImprint()
                 }
                 Spacer()
                 closeButton
@@ -114,7 +114,7 @@ struct YearReportView: View {
     }
 
     private var closeButton: some View {
-        ImasToolbarButton(systemImage: "xmark", label: "閉じる") { dismiss() }
+        ImasToolbarButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose)) { dismiss() }
     }
 
     // MARK: - ページ
@@ -122,11 +122,9 @@ struct YearReportView: View {
     @ViewBuilder
     private func page(_ page: YearReportPage, loaded: YearReportSource.Loaded) -> some View {
         let r = loaded.report
-        let imprint = String(r.year)
         switch page {
         case .shows:
             VStack(alignment: .leading, spacing: DS.Space.gap) {
-                Text("\(imprint) · 参加公演").imasYearImprint()
                 Text(r.showsTitle).imasYearTitle()
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
                     ImasYearCountUp(value: Int(r.showCount), animate: true)
@@ -141,49 +139,51 @@ struct YearReportView: View {
             }
         case .travel:
             VStack(alignment: .leading, spacing: DS.Space.gap) {
-                Text("\(imprint) · 遠征").imasYearImprint()
                 Text(r.travelTitle).imasYearTitle()
-                ImasJapanTileMap(lit: r.prefectures.map { Int($0.code) }, accent: accent(loaded, onBoard: true),
-                                 animate: true)
-                if let note = r.travelNote {
-                    Text(note).imasYearNote()
+                ImasYearPageScroll(onTouch: { scrolling = true }) {
+                    ImasJapanTileMap(lit: r.prefectures.map { Int($0.code) }, accent: accent(loaded, onBoard: true),
+                                     animate: true)
+                        .frame(maxWidth: 228)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, DS.Space.gapLoose)
+                    ForEach(r.venues, id: \.rank) { venue in
+                        ImasYearVenueRow(prefecture: venue.prefectureLabel, name: venue.name,
+                                         showsLabel: venue.showsLabel, countLabel: venue.countLabel)
+                    }
                 }
             }
-        case .song:
-            VStack(spacing: DS.Space.gapLoose) {
-                Text("\(imprint) · いちばん聴いた曲").imasYearImprint()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let song = r.topSong {
-                    ImasJacketFlip(title: song.title, imageURL: song.artworkUrl.flatMap(URL.safeHTTP(string:)),
-                                   seed: loaded.accentSeed, animate: true)
-                        .padding(.top, DS.Space.gapLoose)
-                    Text("「\(song.title)」 \(song.count) 回").imasYearTitle().multilineTextAlignment(.center)
+        case .debuts:
+            VStack(alignment: .leading, spacing: DS.Space.gap) {
+                ImasYearHeadline(title: r.overview.debutTitle, value: Int(r.debutCount), unit: r.overview.songUnit)
+                ImasYearNameGroups(groups: r.debutGroups.map { nameGroup($0, assets: loaded.assets) },
+                                   onTouch: { scrolling = true })
+            }
+        case .comebacks:
+            VStack(alignment: .leading, spacing: DS.Space.gap) {
+                ImasYearHeadline(title: r.overview.comebackTitle)
+                ImasYearPageScroll(onTouch: { scrolling = true }) {
+                    ForEach(r.comebacks, id: \.songId) { song in
+                        ImasYearComebackRow(title: song.title, showLabel: song.showLabel, sinceLabel: song.sinceLabel,
+                                            previousLabel: song.previousLabel,
+                                            bar: loaded.assets.brandColor(song.brandId))
+                    }
                 }
-                Text(r.songNote).imasYearNote().multilineTextAlignment(.center)
             }
         case .collected:
             VStack(alignment: .leading, spacing: DS.Space.gap) {
-                Text("\(imprint) · 回収").imasYearImprint()
-                Text("はじめて回収した曲").imasYearTitle()
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
-                    ImasYearCountUp(value: Int(r.collectedSongCount), animate: true)
-                    Text("曲").imasYearNote()
-                }
-                ImasYearJacketGrid(
-                    items: r.collectedJackets.map {
-                        .init(id: $0.songId, title: $0.title, imageURL: $0.artworkUrl.flatMap(URL.safeHTTP(string:)))
-                    },
-                    seed: loaded.accentSeed, animate: true)
+                ImasYearHeadline(title: r.collectedTitle, value: Int(r.collectedSongCount),
+                                 unit: r.overview.songUnit, note: r.collectedNote)
+                ImasYearSongGroups(groups: r.collectedGroups.map { songGroup($0, assets: loaded.assets) },
+                                   seed: loaded.accentSeed, onTouch: { scrolling = true })
             }
         case .money:
             VStack(alignment: .leading, spacing: DS.Space.gap) {
-                Text("\(imprint) · 収支").imasYearImprint()
-                Text("使った金額").imasYearTitle()
+                Text(String(localized: L10n.ProducerCard.reportMoneyTitle)).imasYearTitle()
                 if let total = r.expenseTotalLabel {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
                         Text(total).font(ImasYearReportStyle.mid).monospacedDigit().foregroundStyle(DS.boardInk)
                             .lineLimit(1).minimumScaleFactor(0.5)
-                        Text("円").imasYearNote()
+                        Text(String(localized: L10n.ProducerCard.reportYen)).imasYearNote()
                     }
                 }
                 ScrollView {
@@ -200,6 +200,23 @@ struct YearReportView: View {
         }
     }
 
+    private func songGroup(_ group: YearReportCollectedGroup, assets: YearReportShareAssets) -> ImasYearSongGroups.Group {
+        .init(id: group.eventId, dateLabel: group.dateLabel, title: group.title, countLabel: group.countLabel,
+              bar: assets.brandColor(group.brandId),
+              albums: group.jackets.map { jacket in
+                  .init(imageURL: jacket.artworkUrl.flatMap(URL.safeHTTP(string:)),
+                        songs: jacket.songs.map { index in
+                            let song = group.songs[Int(index)]
+                            return .init(id: song.songId, title: song.title, note: song.note)
+                        })
+              })
+    }
+
+    private func nameGroup(_ group: YearReportCollectedGroup, assets: YearReportShareAssets) -> ImasYearNameGroups.Group {
+        .init(id: group.eventId, dateLabel: group.dateLabel, title: group.title, countLabel: group.countLabel,
+              songs: group.songs.map { .init(id: $0.songId, title: $0.title, mark: assets.brandColor($0.brandId)) })
+    }
+
     private func accent(_ loaded: YearReportSource.Loaded, onBoard: Bool) -> Color {
         let ink = ImasMeishiInk.screen(seed: loaded.accentSeed, brand: loaded.accentBrand)
         return onBoard ? (ink.nightAccent ?? DS.boardInk) : ink.accent
@@ -211,43 +228,58 @@ struct YearReportView: View {
         let r = loaded.report
         let limit = Int(r.shareMaxCards)
         return VStack(alignment: .leading, spacing: DS.Space.gap) {
-            Text("\(String(r.year)) · シェア").imasYearImprint()
-            Text("投稿する画像を選ぶ").imasYearTitle()
-            Text("\(limit) 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。").imasYearNote()
+            ImasYearHeadline(title: String(localized: L10n.ProducerCard.reportShareTitle))
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.Space.gapLoose), count: 2),
-                          spacing: DS.Space.gapLoose) {
-                    ForEach(r.shareCards, id: \.kind) { card in
-                        ImasYearShareTile(
-                            title: card.title,
-                            isSelected: selected.contains(card.kind),
-                            isSelectable: selected.count < limit,
-                            canvas: CGSize(width: ShareCard.portrait.width, height: ShareCard.portrait.height),
-                            onToggle: { toggle(card.kind, limit: limit) },
-                            onOpen: { openedCard = OpenedCard(card: card) }
-                        ) {
-                            YearReportShareCard(report: r, card: card, assets: loaded.assets)
-                        }
+                VStack(spacing: DS.Space.gapLoose) {
+                    if let hero = r.shareCards.first {
+                        shareTile(hero, loaded: loaded, limit: limit, marksCorner: true).frame(maxWidth: 300)
                     }
+                    if r.shareCards.count > 1 {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: DS.Space.gapLoose) {
+                                ForEach(r.shareCards.dropFirst(), id: \.kind) { card in
+                                    shareTile(card, loaded: loaded, limit: limit).frame(width: 112)
+                                }
+                            }
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                    }
+                    Button { showsDetail = true } label: {
+                        ImasNavRow(title: r.detailTitle, subtitle: String(localized: L10n.ProducerCard.reportDetailSubtitle), systemImage: "list.bullet")
+                    }
+                    .buttonStyle(.imasRow)
                 }
-                Button { showsDetail = true } label: {
-                    ImasNavRow(title: r.detailTitle, subtitle: "公演・曲・アイドル・会場をすべて並べる", systemImage: "list.bullet")
-                }
-                .buttonStyle(.imasRow)
-                .padding(.top, DS.Space.gapLoose)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, DS.Space.gapTight)
             }
             .scrollIndicators(.hidden)
-            ImasButton(title: !loaded.assetsReady ? "画像を準備中…"
-                           : selected.isEmpty ? "画像を選んでください" : "\(selected.count) 枚をシェア",
-                       systemImage: selected.isEmpty || !loaded.assetsReady ? nil : "square.and.arrow.up",
+            ImasButton(title: selected.isEmpty ? String(localized: L10n.ProducerCard.reportPickImage)
+                           : String(localized: L10n.ProducerCard.reportShareCount(count: selected.count)),
+                       systemImage: selected.isEmpty ? nil : "square.and.arrow.up",
                        role: .primary, size: .large) {
                 shareSelected(loaded)
             }
-            .disabled(selected.isEmpty || !loaded.assetsReady)
+            .disabled(selected.isEmpty)
             .padding(.bottom, DS.Space.gap)
         }
         .onAppear {
-            if selected.isEmpty { selected = Set(r.shareCards.prefix(limit).map(\.kind)) }
+            // 「〈年〉 年のぜんぶ」だけを選んでおく。
+            if selected.isEmpty { selected = Set(r.shareCards.prefix(1).map(\.kind)) }
+        }
+    }
+
+    private func shareTile(_ card: YearShareCard, loaded: YearReportSource.Loaded, limit: Int,
+                           marksCorner: Bool = false) -> some View {
+        ImasYearShareTile(
+            title: card.title,
+            isSelected: selected.contains(card.kind),
+            isSelectable: selected.count < limit,
+            marksCorner: marksCorner,
+            canvas: CGSize(width: ShareCard.portrait.width, height: ShareCard.portrait.height),
+            onToggle: { toggle(card.kind, limit: limit) },
+            onOpen: { openedCard = OpenedCard(card: card) }
+        ) {
+            YearReportShareCard(report: loaded.report, card: card, assets: loaded.assets)
         }
     }
 
@@ -262,10 +294,11 @@ struct YearReportView: View {
     private func shareSelected(_ loaded: YearReportSource.Loaded) {
         let cards = loaded.report.shareCards.filter { selected.contains($0.kind) }
         let images = cards.compactMap { card in
-            ShareCardRenderer.render(YearReportShareCard(report: loaded.report, card: card, assets: loaded.assets))
+            ShareCardRenderer.render(YearReportShareCard(report: loaded.report, card: card, assets: loaded.assets),
+                                     scale: card.kind.imageScale)
         }
         guard images.count == cards.count, !images.isEmpty else {
-            shareError = "もう一度試すか、アプリを再起動してください。"
+            shareError = String(localized: L10n.ProducerCard.imageRetryHint)
             return
         }
         AppAnalytics.tap("year_report.share")
@@ -332,19 +365,11 @@ struct YearReportView: View {
         loaded = next
         selected = []
         isLoading = false
-        if let next {
-            // 色はすぐ、ジャケット・写真は通信を待つので後から入れる (最初のページを待たせない)。
-            let assets = await YearReportShareAssets.load(for: next.report)
-            if loaded?.report.year == next.report.year {
-                loaded?.assets = assets
-                loaded?.assetsReady = true
-            }
-        }
         if next != nil { AppAnalytics.tap("year_report.open") }
         #if DEBUG
         // 撮るためのハーネス (`ProducerCardPreviewHarness` の yearReport)。
         let env = ProcessInfo.processInfo.environment
-        if env["YEAR_REPORT_PAGE"] == "share", let pages = next?.report.pages { index = pages.count - 1 }
+        if let pages = next?.report.pages, let at = pages.firstIndex(where: { "\($0)" == env["YEAR_REPORT_PAGE"] }) { index = at }
         if env["YEAR_REPORT_DETAIL"] == "1" { showsDetail = true }
         if let loaded, let kind = env["YEAR_REPORT_EXPORT"] { Self.exportCards(loaded, only: kind) }
         #endif
@@ -362,7 +387,7 @@ extension YearReportView {
             let name = "\(card.kind)"
             guard kind == "all" || kind == name else { continue }
             let view = YearReportShareCard(report: loaded.report, card: card, assets: loaded.assets)
-            if let data = ShareCardRenderer.render(view)?.pngData() {
+            if let data = ShareCardRenderer.render(view, scale: card.kind.imageScale)?.pngData() {
                 try? data.write(to: dir.appending(path: "\(i + 1)_\(name).png"))
             }
         }

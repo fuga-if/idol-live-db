@@ -28,8 +28,8 @@ struct TagActivityView: View {
                     if trends.isEmpty && rises.isEmpty && events.isEmpty {
                         ImasEmptyState(
                             systemImage: "tag",
-                            title: "まだ動きがありません",
-                            message: selectedDomain == .song ? "曲にタグを付けると、ここに反映されます。" : "アイドルにタグを付けると、ここに反映されます。"
+                            title: String(localized: L10n.Tags.activityEmptyTitle),
+                            message: selectedDomain == .song ? String(localized: L10n.Tags.activityEmptySong) : String(localized: L10n.Tags.activityEmptyIdol)
                         )
                         .padding(.top, DS.sp6)
                     } else {
@@ -40,8 +40,8 @@ struct TagActivityView: View {
                 } else {
                     ImasEmptyState(
                         systemImage: "tag",
-                        title: "まだ動きがありません",
-                        message: "タグを付けると、ここに反映されます。"
+                        title: String(localized: L10n.Tags.activityEmptyTitle),
+                        message: String(localized: L10n.Tags.activityEmptyAny)
                     )
                     .padding(.top, DS.sp6)
                 }
@@ -51,7 +51,7 @@ struct TagActivityView: View {
             .padding(.bottom, DS.sp7)
         }
         .background(DS.bg.ignoresSafeArea())
-        .navigationTitle("タグの動き")
+        .navigationTitle(String(localized: L10n.Nav.destinationTagActivity))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $nextDestination) { dest in
             DetailSheetView(destination: dest)
@@ -63,7 +63,7 @@ struct TagActivityView: View {
     }
 
     private var domainPicker: some View {
-        ImasTabs(labels: ["曲", "アイドル"], selection: $domainTab)
+        ImasTabs(labels: [String(localized: L10n.Tags.activityTabSong), String(localized: L10n.Tags.activityTabIdol)], selection: $domainTab)
     }
 
     // MARK: - 伸びてるタグ
@@ -72,7 +72,7 @@ struct TagActivityView: View {
         Group {
             if !trends.isEmpty {
                 VStack(alignment: .leading, spacing: DS.sp3) {
-                    ImasSectionHeader(title: "伸びてるタグ", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Tags.activityTrending), tight: true)
                     ImasCardList {
                         ForEach(Array(trends.enumerated()), id: \.element.id) { idx, trend in
                             if idx > 0 { ImasRowDivider(inset: DS.sp4) }
@@ -108,8 +108,8 @@ struct TagActivityView: View {
                     trailing: .custom(AnyView(
                         HStack(spacing: DS.Space.gap) {
                             VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
-                                Text("直近\(trend.recentCount)件").imasText(.rowSubtitle, color: DS.ink)
-                                Text("累計\(trend.totalCount)").imasText(.meta)
+                                Text(String(localized: L10n.Tags.activityRecentCount(count: trend.recentCount))).imasText(.rowSubtitle, color: DS.ink)
+                                Text(String(localized: L10n.Tags.activityTotalCount(count: trend.totalCount))).imasText(.meta)
                             }
                             ImasRowChevron()
                         }
@@ -125,7 +125,7 @@ struct TagActivityView: View {
         Group {
             if !rises.isEmpty {
                 VStack(alignment: .leading, spacing: DS.sp3) {
-                    ImasSectionHeader(title: "タグが急増中", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Tags.activityRising), tight: true)
                     ImasCardList {
                         ForEach(Array(rises.enumerated()), id: \.element.id) { idx, rise in
                             if idx > 0 { ImasRowDivider(inset: DS.sp4) }
@@ -144,10 +144,10 @@ struct TagActivityView: View {
             ImasRecordRow(
                 leading: .custom(AnyView(entityLead(domain: rise.domain, entityId: rise.entityId)), width: 40),
                 title: entityName(domain: rise.domain, entityId: rise.entityId),
-                subtitle: "「\(rise.tagName)」",
+                subtitle: String(localized: L10n.Tags.activityRiseName(name: rise.tagName)),
                 trailing: .custom(AnyView(
                     HStack(spacing: DS.Space.gap) {
-                        Label("\(rise.recentCount)件", systemImage: "arrow.up.right")
+                        Label(String(localized: L10n.Tags.activityRiseCount(count: rise.recentCount)), systemImage: "arrow.up.right")
                             .imasText(.badge, color: DS.favorite)
                         ImasRowChevron()
                     }
@@ -164,7 +164,7 @@ struct TagActivityView: View {
         Group {
             if !events.isEmpty {
                 VStack(alignment: .leading, spacing: DS.sp3) {
-                    ImasSectionHeader(title: "最近つけられたタグ", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Tags.activityRecent), tight: true)
                     let times = EditFeedFormat.relativeTimes(events.map { ($0.id, $0.createdAt) })
                     ImasCardList {
                         ForEach(Array(events.enumerated()), id: \.element.id) { idx, event in
@@ -184,7 +184,7 @@ struct TagActivityView: View {
             ImasRecordRow(
                 leading: .custom(AnyView(entityLead(domain: event.domain, entityId: event.entityId)), width: 40),
                 title: entityName(domain: event.domain, entityId: event.entityId),
-                subtitle: "「\(event.tagName)」タグが付きました",
+                subtitle: String(localized: L10n.Tags.activityAttached(name: event.tagName)),
                 trailing: .value(timeLabel)
             )
         }
@@ -214,8 +214,8 @@ struct TagActivityView: View {
 
     private func entityName(domain: TagActivityDomain, entityId: String) -> String {
         switch domain {
-        case .song: return songCache[entityId]?.title ?? "曲を読み込み中"
-        case .idol: return idolCache[entityId]?.name ?? "アイドルを読み込み中"
+        case .song: return songCache[entityId]?.title ?? String(localized: L10n.Tags.activityLoadingSong)
+        case .idol: return idolCache[entityId]?.name ?? String(localized: L10n.Tags.activityLoadingIdol)
         }
     }
 

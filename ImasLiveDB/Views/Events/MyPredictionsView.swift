@@ -33,14 +33,14 @@ struct MyPredictionsView: View {
             } else if !isSignedIn {
                 ImasEmptyState(
                     systemImage: "person.crop.circle.badge.questionmark",
-                    title: "ログインが必要です",
-                    message: "Apple Sign In すると、投票した予想がここにまとまります"
+                    title: String(localized: L10n.Events.predictionSignInTitle),
+                    message: String(localized: L10n.Events.predictionSignInMessage)
                 )
             } else if groups.isEmpty {
                 ImasEmptyState(
                     systemImage: "music.note.list",
-                    title: "まだ予想していません",
-                    message: "未来公演のセトリ予想で投票すると、ここに表示されます"
+                    title: String(localized: L10n.Events.predictionMineEmptyTitle),
+                    message: String(localized: L10n.Events.predictionMineEmptyMessage)
                 )
             } else {
                 List {
@@ -76,7 +76,7 @@ struct MyPredictionsView: View {
                 .imasList()
             }
         }
-        .navigationTitle("マイ予想")
+        .navigationTitle(String(localized: L10n.Events.predictionMine))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheetDestination) { dest in
             DetailSheetView(destination: dest).environment(database)

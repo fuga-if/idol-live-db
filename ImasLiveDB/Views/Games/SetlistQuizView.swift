@@ -52,10 +52,10 @@ struct SetlistQuizView: View {
     }
 
     var body: some View {
-        QuizStageScaffold(title: "セトリ当て", header: header, onClose: { dismiss() }, trailing: {
+        QuizStageScaffold(title: String(localized: L10n.Games.setlistTitle), header: header, onClose: { dismiss() }, trailing: {
             if let result {
                 QuizStageRoundButton(systemImage: isPreparingShare ? "hourglass" : "square.and.arrow.up",
-                                     label: "結果を画像でシェア") { shareResultImage(result) }
+                                     label: String(localized: L10n.Games.shareImageA11y)) { shareResultImage(result) }
             }
         }) {
             content
@@ -97,7 +97,7 @@ struct SetlistQuizView: View {
                 .padding(.top, 4)
             }
         } else {
-            ImasEmptyState(systemImage: "list.number", title: "出題できる公演がありません")
+            ImasEmptyState(systemImage: "list.number", title: String(localized: L10n.Games.setlistEmpty))
         }
     }
 
@@ -105,7 +105,7 @@ struct SetlistQuizView: View {
 
     private func ticket(_ q: SetlistQuizQuestion, _ hint: SetlistQuizHintState) -> some View {
         QuizTicket {
-            QuizTicketTitleBlock(label: "SETLIST", question: "空欄に入る曲は？",
+            QuizTicketTitleBlock(label: "SETLIST", question: String(localized: L10n.Games.setlistQuestion),
                                  value: Int(hint.currentValue), base: Int(hint.baseValue)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(q.eventName)
@@ -144,7 +144,7 @@ struct SetlistQuizView: View {
         let from = Int(hint.visibleFrom), to = Int(hint.visibleTo)
         let visible = q.lines.indices.contains(from) && q.lines.indices.contains(to) ? Array(q.lines[from...to]) : []
         return VStack(alignment: .leading, spacing: 0) {
-            if hint.hiddenBefore > 0 { hiddenRow("前に \(hint.hiddenBefore) 曲") }
+            if hint.hiddenBefore > 0 { hiddenRow(String(localized: L10n.Games.setlistBefore(count: Int(hint.hiddenBefore)))) }
             ForEach(Array(visible.enumerated()), id: \.element.number) { offset, line in
                 let previous = offset + from > 0 ? q.lines[offset + from - 1].section : nil
                 if let label = setlistSectionLabel(raw: line.section),
@@ -154,7 +154,7 @@ struct SetlistQuizView: View {
                 }
                 lineRow(line, reveal: hint.revealAnswer)
             }
-            if hint.hiddenAfter > 0 { hiddenRow("後に \(hint.hiddenAfter) 曲") }
+            if hint.hiddenAfter > 0 { hiddenRow(String(localized: L10n.Games.setlistAfter(count: Int(hint.hiddenAfter)))) }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: hint.visibleFrom)
     }
@@ -183,7 +183,7 @@ struct SetlistQuizView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(QS.stamp, style: StrokeStyle(lineWidth: 2, dash: reveal ? [] : [5, 4])))
-                    .accessibilityLabel(reveal ? line.songTitle : "空欄")
+                    .accessibilityLabel(reveal ? line.songTitle : String(localized: L10n.Games.setlistBlankA11y))
             } else {
                 Text(line.songTitle)
                     .font(QS.text(15, weight: .bold)).foregroundStyle(QS.paperInk)
@@ -196,7 +196,7 @@ struct SetlistQuizView: View {
 
     private func performers(_ q: SetlistQuizQuestion) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("歌唱メンバー").font(QS.text(11, weight: .bold)).foregroundStyle(QS.paperSub)
+            Text(String(localized: L10n.Games.setlistPerformers)).font(QS.text(11, weight: .bold)).foregroundStyle(QS.paperSub)
             Text(q.performers.map(\.name).joined(separator: "、"))
                 .font(QS.text(14, weight: .bold)).foregroundStyle(QS.paperInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -221,17 +221,17 @@ struct SetlistQuizView: View {
 
     private func hintTitle(_ kind: SetlistQuizHintKind) -> String {
         switch kind {
-        case .wider: "前後をもっと見る"
-        case .performers: "歌唱メンバー"
-        case .fiftyFifty: "2択にする"
+        case .wider: String(localized: L10n.Games.setlistHintWider)
+        case .performers: String(localized: L10n.Games.setlistPerformers)
+        case .fiftyFifty: String(localized: L10n.Games.hintFifty)
         }
     }
 
     private func openedValue(_ kind: SetlistQuizHintKind, _ q: SetlistQuizQuestion) -> String {
         switch kind {
-        case .wider: "全\(q.lines.count)曲"
-        case .performers: "\(q.performers.count)人"
-        case .fiftyFifty: "2曲に"
+        case .wider: String(localized: L10n.Games.setlistHintWiderOpen(count: q.lines.count))
+        case .performers: String(localized: L10n.Games.setlistHintPerformersOpen(count: q.performers.count))
+        case .fiftyFifty: String(localized: L10n.Games.setlistHintFiftyOpen)
         }
     }
 
@@ -308,10 +308,10 @@ struct SetlistQuizView: View {
         Task {
             let artworks = await shareArtwork?.value ?? [:]
             isPreparingShare = false
-            QuizShareCard(title: "セトリ当て", result: result, rows: plays.shareRows,
+            QuizShareCard(title: String(localized: L10n.Games.setlistTitle), result: result, rows: plays.shareRows,
                           longestStreak: plays.longestStreak, isNewBest: isNewBest,
                           artworks: Array(artworks.values))
-                .share(text: QuizShareCard.text("セトリ当てクイズ", result))
+                .share(text: QuizShareCard.text(QuizShareGameName.setlistQuiz, result))
         }
     }
 

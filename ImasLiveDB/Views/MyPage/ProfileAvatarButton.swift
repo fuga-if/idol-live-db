@@ -41,7 +41,7 @@ struct ProfileAvatarButton: View {
                 }
         }
         .disabled(isSaving)
-        .accessibilityLabel("プロフィール画像を変える")
+        .accessibilityLabel(String(localized: L10n.Mypage.profileChangeImageA11y))
         .photosPicker(isPresented: $showPicker, selection: $pickerItem, matching: .images)
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }

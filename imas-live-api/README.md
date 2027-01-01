@@ -68,6 +68,22 @@ npx wrangler deploy --dry-run
 npx wrangler dev
 ```
 
+## API の説明 (Swagger UI)
+
+`GET /docs` で Swagger UI を、`GET /openapi.json` でその元の spec を返す (手元なら <http://localhost:8787/docs>)。
+出るのは、ルート表に説明 (`Route.doc`) を書いたルートだけ。「Try it out」は GET だけ使える。
+運営だけの操作は出さない (`/admin/` のルートと、説明に `adminOnly: true` を書いたルート)。
+
+spec はリポジトリの `openapi.json` を同梱している。手で書き換えず、ルートの説明を変えたら作り直す
+(ずれていると `npm test` が落ちる)。
+
+```bash
+npm run openapi
+```
+
+Swagger UI 本体は CDN (jsDelivr) から読む。版は `src/docs.ts` の `SWAGGER_UI_VERSION` で固定してあり、
+上げるときはブラウザで `/docs` を開いて、CSP の違反が出ないことを確かめる。
+
 ## テスト
 
 ```bash
@@ -184,7 +200,7 @@ Cron (scheduled) は掃除だけ:
 
 | Method | Path | 認証 | 概要 |
 |--------|------|------|------|
-| GET | /polls | 任意 | ポール一覧 (`status=past&month=YYYY-MM` で締切が日本時間でその月のものだけ。`sort=ends\|created\|votes` と `order=asc\|desc` で並び替え、省略時は開催中=締切の近い順・終了=新しい順) |
+| GET | /polls | 任意 | ポール一覧 (`status=past&month=YYYY-MM` で締切が日本時間でその月のものだけ。`sort=ends\|created\|votes\|hot` と `order=asc\|desc` で並び替え、省略時は開催中=締切の近い順・終了=新しい順。`hot` (急上昇) は開催中だけで、直近 48 時間に初めて投票した人数 ÷ √(票の合計 + 30) の大きい順。行に `recent_voters` が入る) |
 | GET | /polls/counts | - | 開催中 / 終了のポールの件数 (`active` / `past`) |
 | GET | /polls/months | - | 終了したポールがある月と件数 (新しい月から) |
 | GET | /polls/quota | 必須 | 今日あと何件お題を作れるか (`used` / `limit` / `remaining` / `reset_at`)。枠は使わない |

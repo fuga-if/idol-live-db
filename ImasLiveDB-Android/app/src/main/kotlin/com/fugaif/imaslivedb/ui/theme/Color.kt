@@ -378,6 +378,8 @@ object DS {
         object Face {
             /** 行の先頭・名札。`ImasRowDensity.REGULAR.avatarSize` と同じ。 */
             val row: Dp = 40.dp
+            /** 行の先頭に顔を 3 つ重ねるとき ([com.fugaif.imaslivedb.ui.designsystem.ImasFaceStack])。ジャケの行と同じ幅。 */
+            val stack: Dp = 48.dp
             /** 表彰台の 2・3 位。 */
             val podium: Dp = 52.dp
             /** 表彰台の 1 位。詳細の頭のアイコンと同じ。 */

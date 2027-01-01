@@ -13,7 +13,7 @@ struct LyricSubmissionGuideView: View {
                 }
             })
         }
-        .navigationTitle("投稿ガイドライン")
+        .navigationTitle(String(localized: L10n.Songs.lyricGuideline))
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("lyric_submission_guide")
     }

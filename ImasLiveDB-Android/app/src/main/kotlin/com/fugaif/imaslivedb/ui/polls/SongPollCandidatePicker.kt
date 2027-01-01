@@ -42,6 +42,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.SongWithArtists
 import com.fugaif.imaslivedb.data.model.Vocab
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.BrandFilterChips
 import com.fugaif.imaslivedb.ui.components.BrandFilterItem
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtworkCell
@@ -80,7 +82,7 @@ fun SongPollCandidatePicker(
     remaining: Int,
     restrictedBrandIds: Set<String>? = null,
     /** 上のタイトル (選んだ数が後ろに付く)。 */
-    title: String = "楽曲を選択",
+    title: String = L10n.Polls.pickSongs.resolve(),
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: SongPollCandidatePickerViewModel = viewModel()
@@ -102,24 +104,20 @@ fun SongPollCandidatePicker(
         if (restrictedBrandIds == null) state.brands else state.brands.filter { it.id in restrictedBrandIds }
     }
 
-    LaunchedEffect(query, songwriter, selectedBrandId, selectedSongType, selectedTags) {
+    LaunchedEffect(query, songwriter, selectedBrandId, restrictedBrandIds, selectedSongType, selectedTags) {
         viewModel.search(
             title = query,
             songwriter = songwriter,
-            brandId = selectedBrandId,
+            // 選んでいなければお題のブランドの範囲。合同曲が参加ブランドのお題に出るかはコアが判定する。
+            brandIds = selectedBrandId?.let { setOf(it) } ?: restrictedBrandIds.orEmpty(),
             songType = selectedSongType,
             tagIds = selectedTags.map { it.id }
         )
     }
 
-    // BRAND スコープのお題では複数ブランドがまとめて許可されうる (SongSearchFilter は単一 brandId しか
-    // 絞り込めないため) ので、取得後にスコープ内ブランドだけへさらに絞る。
-    val filtered = remember(state.songs, restrictedBrandIds) {
-        if (restrictedBrandIds == null) state.songs else state.songs.filter { it.song.brandId in restrictedBrandIds }
-    }
-    val grouped = remember(filtered, state.brands) {
+    val grouped = remember(state.songs, state.brands) {
         state.brands.mapNotNull { brand ->
-            val list = filtered.filter { it.song.brandId == brand.id }
+            val list = state.songs.filter { it.song.brandId == brand.id }
             if (list.isEmpty()) null else brand to list
         }
     }
@@ -153,14 +151,14 @@ fun SongPollCandidatePicker(
             Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
                 ImasIconButton(
                     icon = Icons.Filled.FilterList,
-                    label = "詳細検索",
+                    label = L10n.Polls.pickAdvanced.resolve(),
                     size = ImasIconButtonSize.SMALL,
                     style = if (showAdvanced) ImasIconButtonStyle.TINTED else ImasIconButtonStyle.PLAIN,
                     onClick = { showAdvanced = !showAdvanced }
                 )
                 ImasIconButton(
                     icon = if (displayMode == SongPickerDisplayMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                    label = if (displayMode == SongPickerDisplayMode.GRID) "リスト表示" else "グリッド表示",
+                    label = if (displayMode == SongPickerDisplayMode.GRID) L10n.Units.listViewModeListA11y.resolve() else L10n.Units.listViewModeGridA11y.resolve(),
                     size = ImasIconButtonSize.SMALL,
                     style = ImasIconButtonStyle.PLAIN,
                     onClick = {
@@ -178,7 +176,7 @@ fun SongPollCandidatePicker(
             }
 
             ImasSearchField(
-                prompt = "曲名で検索",
+                prompt = L10n.Community.pickerSongPrompt.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -186,10 +184,10 @@ fun SongPollCandidatePicker(
 
             if (showAdvanced) {
                 ImasTextFieldRow(
-                    title = "作詞・作曲・編曲者",
+                    title = L10n.Polls.pickCredits.resolve(),
                     text = songwriter,
                     onTextChange = { songwriter = it },
-                    prompt = "作詞・作曲・編曲者で検索",
+                    prompt = L10n.Polls.pickCreditsPrompt.resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                 )
                 Row(
@@ -207,7 +205,7 @@ fun SongPollCandidatePicker(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ImasFilterChip(
-                        label = if (selectedTags.isEmpty()) "タグで絞り込み" else selectedTags.joinToString(" ＋ ") { it.name },
+                        label = if (selectedTags.isEmpty()) L10n.Songs.filterByTag.resolve() else selectedTags.joinToString(" ＋ ") { it.name },
                         selected = selectedTags.isNotEmpty(),
                         onClick = { showTagFilter = true }
                     )
@@ -217,16 +215,16 @@ fun SongPollCandidatePicker(
             if (overRemaining) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "残り${remaining}曲まで選べます (現在+${newlyAddedCount}曲)",
+                    message = L10n.Polls.pickRemainingSongs(remaining = remaining, added = newlyAddedCount).resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
                 )
             }
 
             if (state.isLoading) {
                 Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) { ImasLoadingState() }
-            } else if (filtered.isEmpty()) {
+            } else if (state.songs.isEmpty()) {
                 Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
-                    ImasEmptyState(ImasEmptyStateKind.NO_RESULTS, title = "該当する曲がありません")
+                    ImasEmptyState(ImasEmptyStateKind.NO_RESULTS, title = L10n.Mastery.groupEmptyTitle.resolve())
                 }
             } else if (displayMode == SongPickerDisplayMode.GRID) {
                 LazyVerticalGrid(

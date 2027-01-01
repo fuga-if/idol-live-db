@@ -29,6 +29,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.lyrics.CallGuideDashboard
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasChip
@@ -75,7 +78,7 @@ data class CallGuideSongRow(
     /** 記録が無い (0) ときは null。1970 年として「56年前」と出さない。 */
     val updatedAtMs: Long?, val updatedBy: String
 ) {
-    val detailLabel: String get() = "${callLines}行・${callCount}コール"
+    val detailLabel: String get() = L10n.CallGuide.rowDetail(lines = callLines, calls = callCount).text()
 }
 
 data class CallGuideEditRow(
@@ -85,9 +88,9 @@ data class CallGuideEditRow(
     /** サーバの summary は監査用の機械文字列なので、表示文言は 4 つの数から組み立てる。 */
     val label: String
         get() = when {
-            countBefore == 0 && countAfter > 0 -> "コールを付けた (${countAfter}件・${linesAfter}行)"
-            countAfter == 0 && countBefore > 0 -> "コールを削除した (${countBefore}件→0)"
-            else -> "コールを更新 (${countBefore}→${countAfter}件)"
+            countBefore == 0 && countAfter > 0 -> L10n.CallGuide.editAdded(count = countAfter, lines = linesAfter).text()
+            countAfter == 0 && countBefore > 0 -> L10n.CallGuide.editRemoved(count = countBefore).text()
+            else -> L10n.CallGuide.editUpdated(before = countBefore, after = countAfter).text()
         }
 }
 
@@ -179,7 +182,7 @@ fun CallGuideDashboardScreen(
     val now = remember(state) { System.currentTimeMillis() }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("コールガイド") }, navigationIcon = { BackOrMeButton(onBack) }) }
+        topBar = { TopAppBar(title = { Text(L10n.Nav.destinationCallGuide.resolve()) }, navigationIcon = { BackOrMeButton(onBack) }) }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             Summary(state, now)
@@ -187,7 +190,7 @@ fun CallGuideDashboardScreen(
                 ImasInlineLoading()
             } else {
                 if (state.loadFailed) {
-                    ImasNotice(kind = ImasNoticeKind.WARNING, message = "コールガイドの情報を取得できませんでした (通信エラー)")
+                    ImasNotice(kind = ImasNoticeKind.WARNING, message = L10n.CallGuide.loadFailedNetwork.resolve())
                 }
                 WithCallsSection(state, now, onOpenSongLyrics)
                 RecentEditsSection(state, now, onOpenSongLyrics)
@@ -201,7 +204,7 @@ fun CallGuideDashboardScreen(
         }
     }
     if (showLogin) {
-        CommunityLoginPromptDialog(message = "コールガイドを書くにはログインが必要です。", onDismiss = { showLogin = false })
+        CommunityLoginPromptDialog(message = L10n.CallGuide.signInMessage.resolve(), onDismiss = { showLogin = false })
     }
 }
 
@@ -209,18 +212,18 @@ fun CallGuideDashboardScreen(
 private fun Summary(state: CallGuideDashboardUiState, now: Long) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasStatGrid(columns = 3) {
-            ImasStatTile(icon = Icons.Filled.Campaign, value = "${state.withCalls.size}", unit = "曲", label = "ガイドあり")
-            ImasStatTile(icon = Icons.Filled.Sell, value = "${state.tag?.tagged ?: 0}", unit = "曲", label = "コール曲タグ")
-            ImasStatTile(icon = Icons.Filled.Edit, value = "${state.tag?.writable ?: 0}", unit = "曲", label = "書き手募集中")
+            ImasStatTile(icon = Icons.Filled.Campaign, value = "${state.withCalls.size}", unit = L10n.Songs.song.resolve(), label = L10n.CallGuide.statWithGuide.resolve())
+            ImasStatTile(icon = Icons.Filled.Sell, value = "${state.tag?.tagged ?: 0}", unit = L10n.Songs.song.resolve(), label = L10n.CallGuide.statTagged.resolve())
+            ImasStatTile(icon = Icons.Filled.Edit, value = "${state.tag?.writable ?: 0}", unit = L10n.Songs.song.resolve(), label = L10n.CallGuide.statWanted.resolve())
         }
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-            MetaText("歌詞の行ごとに「ここでこう叫ぶ」を書き込むのがコールガイドです。歌詞タブから直接付けられます。")
+            MetaText(L10n.CallGuide.about.resolve())
             state.generatedAtMs?.let {
                 // 全端末で共有するキャッシュ (最大 30 分) 越しなので「今」ではない。
-                MetaText("${relativeTime(it, now)}時点の情報です (最大 30 分ほど遅れます)。")
+                MetaText(L10n.CallGuide.asOf(time = relativeTime(it, now)).resolve())
             }
             if (state.droppedCount > 0) {
-                MetaText("${state.droppedCount} 曲は、この端末の曲一覧に出ない曲 (別バージョン等) のため表示していません。")
+                MetaText(L10n.CallGuide.dropped(count = state.droppedCount).resolve())
             }
         }
     }
@@ -229,11 +232,11 @@ private fun Summary(state: CallGuideDashboardUiState, now: Long) {
 @Composable
 private fun WithCallsSection(state: CallGuideDashboardUiState, now: Long, onOpen: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        ImasSectionHeader(title = "コールガイドがある曲 (${state.withCalls.size}曲)", tight = true)
+        ImasSectionHeader(title = L10n.CallGuide.withCallsTitle(count = state.withCalls.size).resolve(), tight = true)
         if (state.withCalls.isEmpty()) {
             ImasEmptyState(
-                icon = Icons.Filled.Mic, title = "まだコールガイドがありません",
-                message = "「コール曲」タグの付いた曲から書き始められます。"
+                icon = Icons.Filled.Mic, title = L10n.CallGuide.withCallsEmptyTitle.resolve(),
+                message = L10n.CallGuide.withCallsEmptyMessage.resolve()
             )
         } else {
             // 相対時刻の言い回しはコア。記録のある行ぶんを 1 回で引く。
@@ -250,7 +253,7 @@ private fun WithCallsSection(state: CallGuideDashboardUiState, now: Long, onOpen
                     ) { onOpen(row.song.id) }
                 }
             }
-            if (state.withCallsTruncated) MetaText("ここに出ているのは、最近更新された 200 曲です。")
+            if (state.withCallsTruncated) MetaText(L10n.CallGuide.withCallsTruncated.resolve())
         }
     }
 }
@@ -258,11 +261,11 @@ private fun WithCallsSection(state: CallGuideDashboardUiState, now: Long, onOpen
 @Composable
 private fun RecentEditsSection(state: CallGuideDashboardUiState, now: Long, onOpen: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        ImasSectionHeader(title = "最近の編集", tight = true)
+        ImasSectionHeader(title = L10n.CallGuide.recentTitle.resolve(), tight = true)
         if (state.recentEdits.isEmpty()) {
             ImasEmptyState(
-                icon = Icons.Filled.Edit, title = "まだ編集がありません",
-                message = "誰かがコールを書き込むと、ここに残ります。"
+                icon = Icons.Filled.Edit, title = L10n.CallGuide.recentEmptyTitle.resolve(),
+                message = L10n.CallGuide.recentEmptyMessage.resolve()
             )
         } else {
             val times = remember(state.recentEdits, now) { relativeTimes(state.recentEdits.map { it.atMs }, now) }
@@ -287,12 +290,13 @@ private fun WantedSection(
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
         // 件数はサーバの内訳から出す (一覧は上限 100 件で打ち切られるため、行数とは一致しない)。
         ImasSectionHeader(
-            title = "コール曲タグが付いているのに未整備" + (tag?.let { " (${it.writable}曲)" } ?: ""), tight = true
+            title = tag?.let { L10n.CallGuide.wantedTitleCount(count = it.writable).resolve() } ?: L10n.CallGuide.wantedTitle.resolve(),
+            tight = true
         )
         if (state.wanted.isEmpty()) {
             ImasEmptyState(
-                icon = Icons.Filled.Verified, title = "未整備の曲はありません",
-                message = "「コール曲」タグが付いた曲は、いまのところ全部書かれています。"
+                icon = Icons.Filled.Verified, title = L10n.CallGuide.wantedEmptyTitle.resolve(),
+                message = L10n.CallGuide.wantedEmptyMessage.resolve()
             )
         } else {
             ImasCardList {
@@ -302,7 +306,7 @@ private fun WantedSection(
                         title = song.title, artworkUrl = song.artworkUrl, brand = song.brandId,
                         trailing = ImasRowTrailing.Custom {
                             ImasChip(
-                                text = if (signedIn) "書く" else "ログインして書く",
+                                text = if (signedIn) L10n.CallGuide.write.resolve() else L10n.CallGuide.signInToWrite.resolve(),
                                 icon = Icons.Filled.Edit, style = ImasChipStyle.SELECTED
                             )
                         },
@@ -314,12 +318,12 @@ private fun WantedSection(
         }
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
             if (tag != null && tag.withoutLyrics > 0) {
-                MetaText("歌詞が未登録の ${tag.withoutLyrics} 曲は、歌詞が入るまで書けません。")
+                MetaText(L10n.CallGuide.wantedWithoutLyrics(count = tag.withoutLyrics).resolve())
             }
-            if (state.wantedTruncated) MetaText("ここに出ているのは、タグの票が多い順に上位 100 件です。")
+            if (state.wantedTruncated) MetaText(L10n.CallGuide.wantedTruncated.resolve())
             if (tag != null) {
                 ImasButton(
-                    title = "「${tag.tagName}」タグを見る", onClick = { onOpenTag(tag.tagId) },
+                    title = L10n.CallGuide.openTag(tag = tag.tagName).resolve(), onClick = { onOpenTag(tag.tagId) },
                     role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL, fillsWidth = false
                 )
             }

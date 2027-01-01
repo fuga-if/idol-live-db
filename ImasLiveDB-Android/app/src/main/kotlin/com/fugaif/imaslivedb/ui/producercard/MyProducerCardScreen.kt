@@ -40,6 +40,9 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardInbox
 import com.fugaif.imaslivedb.data.producercard.ProducerCardMyRecord
 import com.fugaif.imaslivedb.data.producercard.YearReportSource
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -142,9 +145,9 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("P名刺") },
+                title = { Text(L10n.ProducerCard.title.text()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.text()) }
                 },
                 actions = {
                     if (encoded != null) {
@@ -152,7 +155,7 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
                             editImportsFace = false
                             editing = myCard ?: MyProducerCard.empty()
                         }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "名刺を編集")
+                            Icon(Icons.Filled.Edit, contentDescription = L10n.ProducerCard.mineEdit.text())
                         }
                     }
                 }
@@ -181,10 +184,10 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
                     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                         ImasProducerCard(content)
                         if (enc.card.design == CardDesign.CUSTOM) {
-                            ImasNote("自作の画像は名刺ファイルと近くの Android で渡した相手に届きます。QR だけで受け取った人と Web では入場証で見えます。")
+                            ImasNote(L10n.ProducerCard.mineCustomNoteAndroid.text())
                         }
                         if (enc.droppedShows > 0u) {
-                            ImasNote("QR に収めるため、古い参加公演 ${enc.droppedShows} 件を名刺から外しています。")
+                            ImasNote(L10n.ProducerCard.mineDroppedShows(count = enc.droppedShows.toInt()).text())
                         }
                     }
                     ImasProducerCardDetails(content, onOpenLink = { link -> runCatching { uriHandler.openUri(link.url) } })
@@ -192,33 +195,33 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
                     reportEntry?.let { (year, isOffer) ->
                         ImasCard {
                             ImasNavRow(
-                                title = if (isOffer) "$year 年の P 活動報告" else "P 活動報告",
-                                subtitle = if (isOffer) "1 年の現場を、1 枚ずつめくって振り返る" else "参加した年の現場を、1 枚ずつめくって振り返る",
+                                title = if (isOffer) L10n.ProducerCard.reportLinkYear(year = year.toString()).text() else L10n.ProducerCard.reportLink.text(),
+                                subtitle = if (isOffer) L10n.ProducerCard.reportLinkDetail.text() else L10n.ProducerCard.reportLinkDetailPast.text(),
                                 icon = Icons.Filled.AutoStories,
                                 onClick = { reportYear = year }
                             )
                         }
                     }
-                    ImasSection("渡す・しまう") {
+                    ImasSection(L10n.ProducerCard.mineActions.text()) {
                         ImasCardList {
                             ImasNavRow(
-                                title = "交換する", subtitle = "QR を見せる・読む。名刺ファイルでも送れる",
+                                title = L10n.ProducerCard.mineExchange.text(), subtitle = L10n.ProducerCard.mineExchangeDetail.text(),
                                 icon = Icons.Filled.QrCode, position = ImasRowPosition.FIRST,
                                 onClick = { showingExchange = true }
                             )
                             ImasNavRow(
-                                title = "紙に刷る", subtitle = "91×55mm の名刺の表と裏を画像で書き出す",
+                                title = L10n.ProducerCard.printTitle.text(), subtitle = L10n.ProducerCard.minePrintDetail.text(),
                                 icon = Icons.Filled.Print, position = ImasRowPosition.FOLLOWING,
                                 onClick = { showingPrint = true }
                             )
                             ImasNavRow(
-                                title = "SNS に貼る画像", subtitle = "履歴書の様式で、担当・好きな曲・記録を 1 枚に",
+                                title = L10n.ProducerCard.imageTitle.text(), subtitle = L10n.ProducerCard.mineImageDetail.text(),
                                 icon = Icons.AutoMirrored.Filled.Article, position = ImasRowPosition.FOLLOWING,
                                 onClick = onOpenImage
                             )
                             ImasNavRow(
-                                title = "名刺入れ", subtitle = "受け取った名刺を公演ごとに",
-                                icon = Icons.Filled.Inbox, value = "${caseCount}枚",
+                                title = L10n.ProducerCard.caseTitle.text(), subtitle = L10n.ProducerCard.mineCaseDetail.text(),
+                                icon = Icons.Filled.Inbox, value = L10n.ProducerCard.count(count = caseCount).text(),
                                 position = ImasRowPosition.FOLLOWING, onClick = onOpenCardCase
                             )
                         }
@@ -228,9 +231,9 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
                     ImasCard {
                         ImasEmptyState(
                             icon = Icons.Filled.Badge,
-                            title = "まだ P名刺がありません",
-                            message = "名前とひとことを書くと、担当と参加の記録はアプリから自動で入ります。",
-                            actionTitle = "名刺を作る",
+                            title = L10n.ProducerCard.mineEmptyTitle.text(),
+                            message = L10n.ProducerCard.mineEmptyMessage.text(),
+                            actionTitle = L10n.ProducerCard.mineCreate.text(),
                             onAction = {
                                 editImportsFace = false
                                 editing = myCard ?: MyProducerCard.empty()
@@ -240,8 +243,8 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
                     // 自分で作った名刺 (画像・紙に刷った名刺) を持っている人は、そのまま P名刺にできる。
                     ImasCard {
                         ImasNavRow(
-                            title = "持っている名刺を取り込む",
-                            subtitle = "作った名刺の画像や紙の名刺の写真を、そのまま自分の P名刺にします",
+                            title = L10n.ProducerCard.mineImport.text(),
+                            subtitle = L10n.ProducerCard.mineImportDetail.text(),
                             icon = Icons.Filled.Download, subtitleLineLimit = 2,
                             onClick = {
                                 editImportsFace = true
@@ -292,11 +295,11 @@ private fun QrSection(encoded: EncodedProducerCard, own: String, mode: QrMode, o
             options = QrMode.entries,
             selection = mode,
             onSelect = onMode,
-            label = { if (it == QrMode.EXCHANGE) "交換用の QR" else "自分の QR" }
+            label = { if (it == QrMode.EXCHANGE) L10n.ProducerCard.qrExchange.text() else L10n.ProducerCard.qrOwn.text() }
         )
         when (mode) {
-            QrMode.EXCHANGE -> ImasQRCode(text = encoded.url, caption = "アプリで読むと名刺入れに入ります")
-            QrMode.OWN -> ImasQRCode(text = own, caption = cardQrLinkView(own).display, label = "自分の QR コード")
+            QrMode.EXCHANGE -> ImasQRCode(text = encoded.url, caption = L10n.ProducerCard.qrExchangeCaption.resolve())
+            QrMode.OWN -> ImasQRCode(text = own, caption = cardQrLinkView(own).display, label = L10n.ProducerCard.qrOwnCode.resolve())
         }
     }
 }

@@ -79,7 +79,7 @@ final class SortMakerPlayModel {
     private func finish() {
         session.isFinished = true
         // 消えた項目も位置を詰めない (詰めると「前回の1位」が実際の 2 位になる)。
-        session.topNames = state.ranking.prefix(3).map { item($0.item)?.title ?? "（見つかりません）" }
+        session.topNames = state.ranking.prefix(3).map { item($0.item)?.title ?? String(localized: L10n.Sortmaker.missing) }
         SortMakerStore.shared.save(session)
     }
 
@@ -120,7 +120,7 @@ struct SortMakerPlayView: View {
                     Button {
                         showProvisional = true
                     } label: {
-                        Label("いまの順位", systemImage: "list.number")
+                        Label(String(localized: L10n.Sortmaker.playProvisional), systemImage: "list.number")
                     }
                     .disabled(model.state.ranking.isEmpty)
                 }
@@ -133,11 +133,11 @@ struct SortMakerPlayView: View {
                         .padding(DS.sp5)
                 }
                 .background(DS.bg.ignoresSafeArea())
-                    .navigationTitle("いまの順位")
+                    .navigationTitle(String(localized: L10n.Sortmaker.playProvisional))
                     .navigationBarTitleDisplayMode(.inline)
                     .imasSheetToolbar(.read(onClose: { showProvisional = false }))
                     .safeAreaInset(edge: .top) {
-                        ImasNote("ここまでの対戦で並んだ分だけの暫定順位です。")
+                        ImasNote(String(localized: L10n.Sortmaker.playProvisionalNote))
                             .padding(.horizontal, DS.sp5).padding(.top, DS.sp3)
                     }
             }
@@ -196,9 +196,9 @@ struct SortMakerBattleView: View {
     private func battle(visual: CGFloat) -> some View {
         VStack(spacing: DS.sp5) {
             if model.missingCount > 0 {
-                ImasNote("対象のうち \(model.missingCount) 件がデータの更新で見つからなくなりました。気になるときは設定から作り直してください。")
+                ImasNote(String(localized: L10n.Sortmaker.playMissingNote(count: model.missingCount)))
             }
-            Text("どっちが好き？")
+            Text(String(localized: L10n.Sortmaker.playQuestion))
                 .font(.imasTitle2.weight(.bold)).foregroundStyle(DS.ink)
                 .frame(maxWidth: .infinity)
             if let pair = model.state.pair {
@@ -220,9 +220,9 @@ struct SortMakerBattleView: View {
     private var progressHeader: some View {
         VStack(spacing: DS.sp2) {
             HStack(alignment: .firstTextBaseline) {
-                Text("第\(model.round)戦").font(.imasSubhead.weight(.bold)).foregroundStyle(DS.ink)
+                Text(String(localized: L10n.Sortmaker.playRound(count: model.round))).font(.imasSubhead.weight(.bold)).foregroundStyle(DS.ink)
                 Spacer()
-                Text("残り約\(model.shownRemaining)戦 · \(model.shownPercent)%")
+                Text(String(localized: L10n.Sortmaker.playRemaining(count: Int(model.shownRemaining), percent: Int(model.shownPercent))))
                     .font(.imasCaption).foregroundStyle(DS.ink3)
             }
             .monospacedDigit()
@@ -245,18 +245,18 @@ struct SortMakerBattleView: View {
 
     private var bottomBar: some View {
         HStack(spacing: DS.sp3) {
-            ImasButton(title: "1つ戻る", systemImage: "arrow.uturn.backward", role: .secondary, size: .medium, fillsWidth: true) {
+            ImasButton(title: String(localized: L10n.Sortmaker.playUndo), systemImage: "arrow.uturn.backward", role: .secondary, size: .medium, fillsWidth: true) {
                 undoFeedback += 1
                 MusicKitService.shared.stop()
                 withAnimation(.easeInOut(duration: 0.2)) { model.undo() }
             }
             .disabled(!model.canUndo || picked != nil)
 
-            ImasButton(title: "引き分け", systemImage: "equal", role: .secondary, size: .medium, fillsWidth: true) {
+            ImasButton(title: String(localized: L10n.Sortmaker.playTie), systemImage: "equal", role: .secondary, size: .medium, fillsWidth: true) {
                 choose(.tie)
             }
             .disabled(picked != nil)
-            .accessibilityHint("どちらも同じくらい好き")
+            .accessibilityHint(String(localized: L10n.Sortmaker.playTieA11y))
         }
     }
 
@@ -291,7 +291,7 @@ struct SortMakerCard: View {
                 VStack(spacing: DS.sp3) {
                     visual
                     VStack(spacing: DS.sp1) {
-                        Text(item?.title ?? "（見つかりません）")
+                        Text(item?.title ?? String(localized: L10n.Sortmaker.missing))
                             .font(.imasHeadline).foregroundStyle(DS.ink)
                             .multilineTextAlignment(.center)
                             .lineLimit(3)
@@ -313,8 +313,8 @@ struct SortMakerCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.imasPress)
-            .accessibilityLabel(item.map { "\($0.title)\($0.subtitle.map { "、\($0)" } ?? "")" } ?? "不明")
-            .accessibilityHint("こちらが好き")
+            .accessibilityLabel(item.map { "\($0.title)\($0.subtitle.map { "、\($0)" } ?? "")" } ?? String(localized: L10n.Sortmaker.unknownA11y))
+            .accessibilityHint(String(localized: L10n.Sortmaker.playChooseA11y))
 
             previewButton
         }
@@ -336,7 +336,7 @@ struct SortMakerCard: View {
     private var previewButton: some View {
         if case .song(let song) = item, let url = song.previewUrl.flatMap(URL.safeHTTP(string:)) {
             let playing = MusicKitService.shared.isPlaying(songId: song.id)
-            ImasButton(title: playing ? "停止" : "試聴", systemImage: playing ? "stop.fill" : "play.fill",
+            ImasButton(title: playing ? String(localized: L10n.Sortmaker.playPreviewStop) : String(localized: L10n.Sortmaker.playPreview), systemImage: playing ? "stop.fill" : "play.fill",
                       role: .secondary, size: .small) {
                 MusicKitService.shared.togglePreview(url: url, songId: song.id)
             }

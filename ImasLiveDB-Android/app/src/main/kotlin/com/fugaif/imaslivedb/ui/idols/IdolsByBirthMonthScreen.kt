@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardListStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -33,6 +35,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDensity
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
+import uniffi.imas_core.monthLabel
 
 /**
  * 誕生月で絞ったアイドル一覧。アイドル詳細のプロフィール「誕生日」行から開く。
@@ -60,10 +63,10 @@ fun IdolsByBirthMonthScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("${month}月生まれのアイドル", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(L10n.Models.filterTitleIdolsMonth(month = monthLabel(month)).resolve(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -73,12 +76,12 @@ fun IdolsByBirthMonthScreen(
             when {
                 state.isLoading -> ImasLoadingState(modifier = Modifier.fillMaxSize())
                 state.idols.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ImasEmptyState(icon = Icons.Filled.Person, title = "アイドルが見つかりません")
+                    ImasEmptyState(icon = Icons.Filled.Person, title = L10n.Components.filteredNoIdols.resolve())
                 }
                 // iOS `FilteredIdolsView(criterion: .birthMonth)` と同じ中身 (ImasListSummary + ImasIdolRow)。
                 // よみの併記は Android だけの要素 (iOS 版はアイドル名のみ) なので subtitle として残す。
                 else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    ImasListSummary<Unit>(count = state.idols.size, unit = "人")
+                    ImasListSummary<Unit>(count = state.idols.size, unit = L10n.Components.unitPeople.resolve())
                     ImasCardList(items = state.idols, style = ImasCardListStyle.PLAIN, key = { it.id }) { idol ->
                         ImasIdolRow(
                             idol = idol,

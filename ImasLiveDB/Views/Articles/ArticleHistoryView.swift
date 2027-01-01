@@ -19,14 +19,14 @@ struct ArticleHistoryView: View {
             if isLoading && revisions.isEmpty {
                 ImasInlineLoading().listRowBackground(Color.clear)
             } else if failed && revisions.isEmpty {
-                ImasEmptyState(.failed, title: "履歴を読み込めませんでした", actionTitle: "もう一度") {
+                ImasEmptyState(.failed, title: String(localized: L10n.Articles.historyLoadFailed), actionTitle: String(localized: L10n.Articles.loadErrorAction)) {
                     Task { await load(reset: true) }
                 }
                 .listRowBackground(Color.clear)
             } else if revisions.isEmpty {
-                ImasEmptyState(.empty, title: "まだ版がありません").listRowBackground(Color.clear)
+                ImasEmptyState(.empty, title: String(localized: L10n.Articles.historyEmpty)).listRowBackground(Color.clear)
             } else {
-                ImasListSection("版", count: "\(revisions.count)") {
+                ImasListSection(String(localized: L10n.Articles.historySection), count: "\(revisions.count)") {
                     ForEach(Array(revisions.enumerated()), id: \.element.id) { index, rev in
                         NavigationLink {
                             ArticleRevisionView(target: target, revision: rev,
@@ -41,14 +41,14 @@ struct ArticleHistoryView: View {
                         .disabled(rev.hidden)
                     }
                     if nextBefore != nil {
-                        Button("もっと古い版") { Task { await load(reset: false) } }
+                        Button(String(localized: L10n.Articles.historyOlder)) { Task { await load(reset: false) } }
                             .buttonStyle(.imas(.plain, size: .small))
                     }
                 }
             }
         }
         .imasList()
-        .navigationTitle("編集履歴")
+        .navigationTitle(String(localized: L10n.Articles.historyTitle))
         .navigationBarTitleDisplayMode(.inline)
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await load(reset: true) }
@@ -57,8 +57,8 @@ struct ArticleHistoryView: View {
 
     private func row(_ rev: ArticleRevision) -> some View {
         let note: String = {
-            if rev.hidden { return "運営が伏せた版" }
-            if let from = rev.revertedFrom { return "版 \(from) に戻した" }
+            if rev.hidden { return String(localized: L10n.Articles.historyHidden) }
+            if let from = rev.revertedFrom { return String(localized: L10n.Articles.historyReverted(id: Int(from))) }
             return rev.summary ?? ""
         }()
         return ImasRow(title: rev.editorLabel,
@@ -113,7 +113,7 @@ struct ArticleRevisionView: View {
     var body: some View {
         List {
             Section {
-                ImasSegmented(options: [true, false], selection: $showsDiff) { $0 ? "前の版との違い" : "この版の本文" }
+                ImasSegmented(options: [true, false], selection: $showsDiff) { $0 ? String(localized: L10n.Articles.revisionDiff) : String(localized: L10n.Articles.revisionBody) }
                     .imasArticleRow()
             }
             if markdown == nil {
@@ -131,20 +131,20 @@ struct ArticleRevisionView: View {
             if revision.id != currentRevisionId, markdown != nil {
                 Section {
                     VStack(alignment: .leading, spacing: DS.Space.gap) {
-                        Button("この版に戻す") { Task { await revert() } }
+                        Button(String(localized: L10n.Articles.revisionRevert)) { Task { await revert() } }
                             .buttonStyle(.imas(.secondary))
                             .disabled(isReverting)
-                        ImasNote("この版の本文を、新しい版として積みます。今までの版は履歴に残ります。")
+                        ImasNote(String(localized: L10n.Articles.revisionRevertNote))
                     }
                     .imasArticleRow()
                 }
             }
         }
         .imasList()
-        .navigationTitle("\(revision.editorLabel) の版")
+        .navigationTitle(String(localized: L10n.Articles.revisionTitle(editor: revision.editorLabel)))
         .navigationBarTitleDisplayMode(.inline)
-        .imasSavingOverlay(isReverting, label: "戻しています")
-        .imasErrorAlert("戻せませんでした", message: $errorMessage)
+        .imasSavingOverlay(isReverting, label: String(localized: L10n.Articles.revisionReverting))
+        .imasErrorAlert(String(localized: L10n.Articles.revisionFailedTitle), message: $errorMessage)
         .sheet(isPresented: $showsLogin) { LoginToEditSheet() }
         .task { await load() }
     }
@@ -191,11 +191,11 @@ struct ArticleRevisionView: View {
         } catch let f as ArticleFailure {
             outcome = articleSaveOutcome(status: UInt16(clamping: f.status), responseJson: f.body)
         } catch {
-            outcome = .rejected(message: "戻せませんでした。もう一度試してください。")
+            outcome = .rejected(message: String(localized: L10n.Articles.revisionFailedRetry))
         }
         switch outcome {
         case .saved(let a): onReverted(a)
-        case .conflict: errorMessage = "ほかの人が先に書き換えました。履歴を開き直してください。"
+        case .conflict: errorMessage = String(localized: L10n.Articles.revisionFailedConflict)
         case .rejected(let m): errorMessage = m
         }
     }

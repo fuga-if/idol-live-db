@@ -20,7 +20,7 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::domain::snapshot::{
-    Brand, Event, Idol, IdolFacetRow, IdolHairstyleRow, IdolVoiceActor, SetlistItem, Show, Snapshot, Song, Unit,
+    Brand, Event, Idol, IdolFacetRow, IdolHairstyleRow, IdolVoiceActor, SetlistItem, Show, Snapshot, Song, SongFacetRow, Unit,
 };
 use crate::domain::snapshot_build::{build, RawTables};
 
@@ -36,6 +36,7 @@ pub const LOADABLE_TABLES: &[&str] = &[
     "unit_members",
     "songs",
     "song_artists",
+    "song_facets",
     "events",
     "shows",
     "show_cast",
@@ -59,6 +60,7 @@ pub struct MirrorLoader {
     unit_member_colors: Vec<(String, String, String)>,
     songs: Vec<Song>,
     song_artists: Vec<(String, String, Option<String>)>,
+    song_facets: Vec<SongFacetTableRow>,
     events: Vec<Event>,
     shows: Vec<ShowRow>,
     show_cast: Vec<(String, String, Option<String>)>,
@@ -124,6 +126,20 @@ struct HairstyleRow {
     sort_order: Option<i64>,
 }
 
+/// 曲の項目の行。曲は文字列の id のまま持ち、`finish` で添字にする。
+#[derive(serde::Deserialize)]
+struct SongFacetTableRow {
+    id: String,
+    song_id: String,
+    facet: String,
+    value: String,
+    date: Option<String>,
+    origin: Option<String>,
+    source_url: Option<String>,
+    source_note: Option<String>,
+    sort_order: Option<i64>,
+}
+
 #[derive(serde::Deserialize)]
 struct FacetRow {
     id: String,
@@ -166,6 +182,7 @@ impl MirrorLoader {
             "shows" => extend(&mut self.shows, table, rows, &[])?,
             "setlist_items" => extend(&mut self.setlist_items, table, rows, &[])?,
             "idol_voice_actors" => extend(&mut self.voice_actors, table, rows, &[])?,
+            "song_facets" => extend(&mut self.song_facets, table, rows, &[])?,
             "idol_facets" => {
                 let mut parsed: Vec<FacetRow> = Vec::new();
                 extend(&mut parsed, table, rows, &[])?;
@@ -247,6 +264,8 @@ impl MirrorLoader {
         self.setlist_items.sort_by(|a, b| a.id.cmp(&b.id));
         self.voice_actors.sort_by(|a, b| a.id.cmp(&b.id));
         self.song_artists.sort();
+        self.song_facets
+            .sort_by(|a, b| (&a.song_id, &a.facet, a.sort_order, &a.id).cmp(&(&b.song_id, &b.facet, b.sort_order, &b.id)));
         self.setlist_performers.sort();
         self.show_cast.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
         self.unit_members.sort();
@@ -306,6 +325,23 @@ impl MirrorLoader {
                 })
             })
             .collect();
+        let song_facets: Vec<SongFacetRow> = self
+            .song_facets
+            .into_iter()
+            .filter_map(|r| {
+                Some(SongFacetRow {
+                    song: *song_index.get(&r.song_id)?,
+                    id: r.id,
+                    facet: r.facet,
+                    value: r.value,
+                    date: r.date.filter(|d| !d.is_empty()),
+                    origin: r.origin.unwrap_or_else(|| "official".into()),
+                    source_url: r.source_url,
+                    source_note: r.source_note,
+                    sort_order: r.sort_order.unwrap_or(0),
+                })
+            })
+            .collect();
         let mut idol_voice_actors: Vec<IdolVoiceActor> = self
             .voice_actors
             .into_iter()
@@ -356,6 +392,7 @@ impl MirrorLoader {
             show_cast_performers: Vec::new(),
             idol_facets: self.idol_facets,
             idol_hairstyles: self.idol_hairstyles,
+            song_facets,
             song_artists: self.song_artists,
             setlist_performers: self.setlist_performers,
             show_cast: self.show_cast,
@@ -523,6 +560,33 @@ mod tests {
         assert_eq!(a, b);
         assert_eq!(b["categories"]["personality"]["dialect"]["value"], "関西弁");
         assert_eq!(b["categories"]["appearance"]["hair_style"]["values"].as_array().unwrap().len(), 2);
+    }
+
+    /// 曲の項目は曲の添字から引けて、曲の無い行は読み飛ばす。並びは渡した順に依らない。
+    #[test]
+    fn song_facets_are_linked_to_their_song() {
+        let song = |id: &str| serde_json::json!({"id": id, "title": id, "song_type": "original", "is_collab": 0, "has_kamisabi_card": 0});
+        let facet = |id: &str, song: &str, facet: &str, value: &str| {
+            serde_json::json!({"id": id, "song_id": song, "facet": facet, "value": value, "date": null, "origin": "reference", "source_url": null, "source_note": null, "sort_order": 0})
+        };
+        let mut l = MirrorLoader::new();
+        l.add_rows("songs", vec![song("b"), song("a")]).unwrap();
+        l.add_rows(
+            "song_facets",
+            vec![
+                facet("sf_3", "b", "game", "ミリシタ"),
+                facet("sf_2", "b", "anniversary", "ミリシタ 1周年"),
+                facet("sf_1", "gone", "game", "デレステ"),
+            ],
+        )
+        .unwrap();
+        let snap = l.finish();
+        let values = |id: &str| -> Vec<String> {
+            crate::domain::song_facets::facets_of_song(&snap, snap.song_index_by_id[id]).map(|r| r.value.clone()).collect()
+        };
+        assert_eq!(values("b"), ["ミリシタ 1周年", "ミリシタ"]);
+        assert!(values("a").is_empty());
+        assert_eq!(snap.song_facets.len(), 2);
     }
 
     /// 履歴の表が無くても、廃止予定の `voice_actors` の列が現在の声優になる。履歴の行があればそちらが勝つ。

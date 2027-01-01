@@ -16,7 +16,7 @@
 //!
 //! ## 新しい `#[uniffi::export]` は足さない
 //!
-//! FFI 面 (`tests/ffi_surface.rs` の一覧) は不変。ここは lib の中だが uniffi を通らない
+//! FFI 面は増えない。ここは lib の中だが uniffi を通らない
 //! 普通の Rust モジュールなので、iOS/Android のバインディングには一切現れない。
 //!
 //! ## ts-rs の出力先について

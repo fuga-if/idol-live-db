@@ -25,7 +25,7 @@ final class BulkImageImporter {
     func importBrandImagesFromURL(_ urlString: String, database: AppDatabase) async {
         await runImport(
             urlString: urlString,
-            label: "ブランド",
+            label: String(localized: L10n.Models.imageImportBrand),
             run: { _ in
                 let brands = try database.fetchBrands()
                 var nameToId: [String: String] = [:]
@@ -56,7 +56,7 @@ final class BulkImageImporter {
     func importUnitImagesFromURL(_ urlString: String, database: AppDatabase) async {
         await runImport(
             urlString: urlString,
-            label: "ユニット",
+            label: String(localized: L10n.Models.imageImportUnit),
             run: { _ in
                 let units = try database.fetchAllUnits()
                 var nameToId: [String: String] = [:]
@@ -89,7 +89,7 @@ final class BulkImageImporter {
     func importFromURL(_ urlString: String, database: AppDatabase) async {
         await runImport(
             urlString: urlString,
-            label: "アイドル",
+            label: String(localized: L10n.Models.imageImportIdol),
             run: { _ in
                 let idols = try database.fetchIdols()
                 var nameToId: [String: String] = [:]
@@ -119,12 +119,12 @@ final class BulkImageImporter {
             try await imageService.clearAllBrandImages()
             // ライブのバナーも消し、取り込み元の URL も外す (残すと次に開いたときに取り直す)。
             EventBannerService.shared.clearAll()
-            statusMessage = "カスタム画像を全削除しました"
+            statusMessage = String(localized: L10n.Models.imageImportCleared)
             failures = []
             importedCount = 0
             failedCount = 0
         } catch {
-            statusMessage = "削除エラー: \(error.localizedDescription)"
+            statusMessage = String(localized: L10n.Errors.imageImportClearFailed(reason: error.localizedDescription))
         }
     }
 
@@ -152,7 +152,7 @@ final class BulkImageImporter {
         run: @escaping ([String: String]) async throws -> (nameToId: [String: String], save: @MainActor (String, UIImage) async throws -> Void)
     ) async {
         guard let url = URL(string: urlString) else {
-            statusMessage = "無効なURLです"
+            statusMessage = String(localized: L10n.Errors.imageImportBadUrl)
             return
         }
 
@@ -161,12 +161,12 @@ final class BulkImageImporter {
         importedCount = 0
         failedCount = 0
         failures = []
-        statusMessage = "データ取得中..."
+        statusMessage = String(localized: L10n.Models.imageImportFetching)
 
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             guard let mapping = try? JSONDecoder().decode([String: String].self, from: data) else {
-                statusMessage = "JSONの形式が正しくありません"
+                statusMessage = String(localized: L10n.Errors.imageImportBadJson)
                 isImporting = false
                 return
             }
@@ -188,13 +188,13 @@ final class BulkImageImporter {
                 let normalizedKey = Self.normalizeName(key)
                 guard let id = nameToId[key] ?? nameToId[normalizedKey] else {
                     failedCount += 1
-                    failures.append(Failure(key: key, reason: "\(label) ID が見つからない"))
+                    failures.append(Failure(key: key, reason: String(localized: L10n.Errors.imageImportIdMissing(kind: label))))
                     continue
                 }
 
                 guard let imageURL = URL(string: trimmed) else {
                     failedCount += 1
-                    failures.append(Failure(key: key, reason: "URL が不正"))
+                    failures.append(Failure(key: key, reason: String(localized: L10n.Errors.imageImportItemBadUrl)))
                     continue
                 }
 
@@ -207,12 +207,12 @@ final class BulkImageImporter {
                     }
                     guard let image = UIImage(data: imageData) else {
                         failedCount += 1
-                        failures.append(Failure(key: key, reason: "画像デコード失敗"))
+                        failures.append(Failure(key: key, reason: String(localized: L10n.Errors.imageImportDecodeFailed)))
                         continue
                     }
                     try await save(id, image)
                     importedCount += 1
-                    statusMessage = "\(importedCount)/\(total) ダウンロード中..."
+                    statusMessage = String(localized: L10n.Models.imageImportProgress(imported: importedCount, total: total))
                 } catch {
                     failedCount += 1
                     failures.append(Failure(key: key, reason: error.localizedDescription))
@@ -221,9 +221,9 @@ final class BulkImageImporter {
                 try? await Task.sleep(for: .milliseconds(100))
             }
 
-            statusMessage = "完了: \(importedCount)件成功, \(failedCount)件失敗"
+            statusMessage = String(localized: L10n.Models.imageImportFinished(imported: importedCount, failed: failedCount))
         } catch {
-            statusMessage = "エラー: \(error.localizedDescription)"
+            statusMessage = String(localized: L10n.Errors.generic(reason: error.localizedDescription))
         }
 
         isImporting = false

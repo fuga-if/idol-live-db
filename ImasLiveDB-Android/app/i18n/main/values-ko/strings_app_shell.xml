@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/app_shell.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="app_shell_app_name">아이돌 라이브 DB</string>
+    <string name="app_shell_boot_failed_detail">자세한 내용: %1$s</string>
+    <string name="app_shell_boot_failed_message">기기에 저장된 데이터를 여는 중에 문제가 생겼어요. 데이터는 지워지지 않았어요. 다시 시도해도 열리지 않으면 앱을 최신 버전으로 업데이트해 주세요.</string>
+    <string name="app_shell_boot_failed_retry">다시 시도</string>
+    <string name="app_shell_boot_failed_title">데이터를 열지 못했어요</string>
+    <string name="app_shell_boot_load_failed">%1$s\n(자세한 내용: %2$s)</string>
+    <string name="app_shell_boot_unknown">알 수 없음</string>
+    <string name="app_shell_card_file_message">P 명함 파일이 아니거나 손상됐어요. 다시 보내 달라고 해 주세요.</string>
+    <string name="app_shell_card_file_title">명함 파일을 열지 못했어요</string>
+    <string name="app_shell_force_update_message_play">이 버전은 더 이상 쓸 수 없어요. Google Play에서 최신 버전으로 업데이트해 주세요. 기기에 저장된 데이터는 업데이트해도 지워지지 않아요.</string>
+    <string name="app_shell_force_update_open_play">Google Play 열기</string>
+    <string name="app_shell_force_update_title">앱 업데이트가 필요해요</string>
+    <string name="app_shell_link_failed_title">불러오지 못했어요</string>
+    <string name="app_shell_sync_failed_title">데이터를 불러오지 못했어요</string>
+    <string name="app_shell_sync_preparing">데이터 준비 중…</string>
+    <string name="app_shell_sync_progress">%1$s 받는 중… (%2$d/%3$d)</string>
+    <string name="app_shell_tab_bar_add_a11y">%1$s, 탭 바에 추가</string>
+    <string name="app_shell_tab_bar_addable">추가할 수 있는 화면</string>
+    <string name="app_shell_tab_bar_footer_produce">P 데스크는 뺄 수 없어요 (설정과 탭에서 뺀 화면으로 가는 입구가 있기 때문이에요). 뺀 화면은 P 데스크의 ‘기타’에서 열 수 있어요.</string>
+    <string name="app_shell_tab_bar_full">탭 바에는 %1$d개까지 넣을 수 있어요. 추가하려면 먼저 하나를 빼 주세요.</string>
+    <string name="app_shell_tab_bar_move_left_a11y">%1$s, 왼쪽으로</string>
+    <string name="app_shell_tab_bar_move_right_a11y">%1$s, 오른쪽으로</string>
+    <string name="app_shell_tab_bar_remove_a11y">%1$s, 탭 바에서 빼기</string>
+    <string name="app_shell_tab_bar_reset">처음 순서로 되돌리기</string>
+    <string name="app_shell_tab_bar_title">탭 바</string>
+    <string name="app_shell_update_action">업데이트</string>
+    <string name="app_shell_update_later">나중에</string>
+    <string name="app_shell_update_message_play">Google Play에 새 버전이 나왔어요.</string>
+    <string name="app_shell_update_title">새 버전이 있어요</string>
+</resources>

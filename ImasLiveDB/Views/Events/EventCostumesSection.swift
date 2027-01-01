@@ -21,7 +21,7 @@ struct EventCostumesSection: View {
     var body: some View {
         if total > 0 {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                ImasSectionHeader("衣装", count: "\(total) 着", style: .small)
+                ImasSectionHeader(String(localized: L10n.Events.costumeHeader), count: String(localized: L10n.Events.costumeCount(count: total)), style: .small)
                     .padding(.horizontal, DS.Space.screen)
                 ImasCardList {
                     ForEach(Array(costumes.shared.enumerated()), id: \.element.costume.id) { index, entry in
@@ -30,7 +30,7 @@ struct EventCostumesSection: View {
                     }
                     if !costumes.individual.isEmpty {
                         if !costumes.shared.isEmpty { ImasRowDivider(inset: DS.Space.screen) }
-                        ImasDisclosureRow(title: "個別衣装", count: "\(costumes.individual.count) 着",
+                        ImasDisclosureRow(title: String(localized: L10n.Events.costumeIndividual), count: String(localized: L10n.Events.costumeCount(count: costumes.individual.count)),
                                          isExpanded: $individualExpanded)
                         if individualExpanded {
                             ForEach(costumes.individual, id: \.costume.id) { entry in

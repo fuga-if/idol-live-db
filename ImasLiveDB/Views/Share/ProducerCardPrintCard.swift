@@ -133,7 +133,7 @@ struct ProducerCardPrintBack: View {
     /// QR にする中身 (交換用の名刺の URL か、自分の QR の URL)。
     let url: String
     /// QR の横に刷る案内 (「読み取るとアプリの名刺入れに入ります…」)。
-    var note: String = "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。"
+    var note: String = String(localized: L10n.Events.shareCardPrintNote)
     var showCount: UInt32? = nil
     var songCount: UInt32? = nil
     /// 「2026.10.06 時点」(コアの `CardFace.issuedLabel`)。

@@ -5,6 +5,8 @@
 //! 画面のランキングを読み直さずに自分の票を足し引きした並びをここで決める。
 //! (タグ詳細の応答はエッジと端末で数分キャッシュされるので、読み直すと付けたものが出てこない。)
 
+use crate::domain::display_language::{tr, trf};
+
 /// タグを付ける対象の種類。数え方 (曲・人・組) を決める。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TagTargetKind {
@@ -17,18 +19,18 @@ impl TagTargetKind {
     /// 数えるときの助数詞。タグ詳細のランキングの見出しと同じ (曲・人・組)。
     pub fn counter(self) -> &'static str {
         match self {
-            TagTargetKind::Song => "曲",
-            TagTargetKind::Idol => "人",
-            TagTargetKind::Unit => "組",
+            TagTargetKind::Song => tr("曲"),
+            TagTargetKind::Idol => tr("人"),
+            TagTargetKind::Unit => tr("組"),
         }
     }
 
     /// 「選んだ〇〇」の〇〇。
     fn noun(self) -> &'static str {
         match self {
-            TagTargetKind::Song => "曲",
-            TagTargetKind::Idol => "アイドル",
-            TagTargetKind::Unit => "ユニット",
+            TagTargetKind::Song => tr("曲"),
+            TagTargetKind::Idol => tr("アイドル"),
+            TagTargetKind::Unit => tr("ユニット"),
         }
     }
 }
@@ -61,23 +63,23 @@ pub fn attach_summary(kind: TagTargetKind, attached: u32, already: u32, failed: 
     if attached == 0 {
         if failed > 0 {
             return TagAttachSummary {
-                message: "付けられませんでした。通信を確かめて、少し待ってからもう一度お試しください".into(),
+                message: tr("付けられませんでした。通信を確かめて、少し待ってからもう一度お試しください").into(),
                 undoable: false,
                 is_error: true,
             };
         }
         return TagAttachSummary {
-            message: format!("選んだ{}にはもう付けてあります", kind.noun()),
+            message: trf("選んだ{target}にはもう付けてあります", &[("target", &kind.noun())]),
             undoable: false,
             is_error: false,
         };
     }
-    let mut message = format!("{attached}{c}に付けました");
+    let mut message = trf("{n}{unit}に付けました", &[("n", &attached), ("unit", &c)]);
     if already > 0 {
-        message.push_str(&format!("・{already}{c}は付け済み"));
+        message.push_str(&trf("・{n}{unit}は付け済み", &[("n", &already), ("unit", &c)]));
     }
     if failed > 0 {
-        message.push_str(&format!("・{failed}{c}は失敗"));
+        message.push_str(&trf("・{n}{unit}は失敗", &[("n", &failed), ("unit", &c)]));
     }
     TagAttachSummary { message, undoable: true, is_error: false }
 }
@@ -86,10 +88,10 @@ pub fn attach_summary(kind: TagTargetKind, attached: u32, already: u32, failed: 
 pub fn detach_summary(kind: TagTargetKind, detached: u32, failed: u32) -> TagAttachSummary {
     let c = kind.counter();
     if failed == 0 {
-        return TagAttachSummary { message: format!("{detached}{c}から外しました"), undoable: false, is_error: false };
+        return TagAttachSummary { message: trf("{n}{unit}から外しました", &[("n", &detached), ("unit", &c)]), undoable: false, is_error: false };
     }
     TagAttachSummary {
-        message: format!("{failed}{c}は外せませんでした。少し待ってから、その{}の画面で外してください", kind.noun()),
+        message: trf("{n}{unit}は外せませんでした。少し待ってから、その{target}の画面で外してください", &[("n", &failed), ("unit", &c), ("target", &kind.noun())]),
         undoable: false,
         is_error: true,
     }

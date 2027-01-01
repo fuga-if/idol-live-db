@@ -1,0 +1,30 @@
+{
+ "title": "ノクチル単独公演の一般販売・星井美希 ANIMONIUM 2027 の観覧事前登録",
+ "author": "claude (daily-data-crawl 2026-12-24)",
+ "source": [
+  "https://idolmaster-official.jp/news/01_20689",
+  "https://idolmaster-official.jp/news/01_20687"
+ ],
+ "ticket_sales": [
+  {
+   "event_id": "ev_283_production_live_performance_noctchill",
+   "kind": "first_come",
+   "name": "一般販売（先着）",
+   "starts_at": "2026-12-27 12:00",
+   "ends_at": "2027-01-08 23:59",
+   "url": "https://asobiticket2.asobistore.jp/receptions/ffdd1017-f620-4ebd-8de7-ade7231eb949",
+   "note": "「現地チケット 全席指定」のみの販売。お一人様1公演につき2枚まで(複数公演申込可)。予定枚数に達し次第終了。2026年12月31日0:00以降はクレジットカード支払いのみ。",
+   "source_url": "https://idolmaster-official.jp/news/01_20689",
+   "sort_order": 4
+  },
+  {
+   "event_id": "ev_miki_hoshii_solo_showcase_the_future_spotlight_in_animonium_2027",
+   "kind": "first_come",
+   "name": "観覧の事前登録（先着）",
+   "starts_at": "2026-12-25 14:00",
+   "note": "観覧無料。別途、2027年2月14日(日)のANIMONIUM 2027入場チケットが必要(登録時にチケット情報を入力)。受付開始と同時にANIMONIUM公式SNSでGoogleフォームのURLを公開。定員に達し次第終了。空席がある場合に限り当日に観覧整理券を配布する場合あり。",
+   "source_url": "https://idolmaster-official.jp/news/01_20687",
+   "sort_order": 0
+  }
+ ]
+}

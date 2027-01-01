@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.eventShortName
 
@@ -48,7 +50,7 @@ object AppPreferences {
      * 中 (1.0) を境に縮小・拡大の両方向へ振れる。
      */
     val textScaleOptions = listOf(0.7f, 0.85f, 1.0f, 1.15f, 1.3f)
-    val textScaleLabels = listOf("極小", "小", "中", "大", "特大")
+    val textScaleLabels: List<String> get() = listOf(L10n.Mypage.textSizeXs.text(), L10n.Mypage.textSizeS.text(), L10n.Mypage.textSizeM.text(), L10n.Mypage.textSizeL.text(), L10n.Mypage.textSizeXl.text())
 
     private var prefs: SharedPreferences? = null
 
@@ -64,7 +66,8 @@ object AppPreferences {
     private var oshiIdolIdState by mutableStateOf("")
     private var oshiColorHexState by mutableStateOf("")
     private var performerNameRawState by mutableStateOf(PerformerNamePref.defaultRaw)
-    private var masteryLabelsState by mutableStateOf(MasteryScale.defaultLabels)
+    /** 利用者が決めた段の名前。null なら既定 (表示中の言語で出す)。 */
+    private var masteryLabelsState by mutableStateOf<List<String>?>(null)
     private var tabBarOrderState by mutableStateOf("")
     private var eventBannerCardsState by mutableStateOf(false)
 
@@ -119,7 +122,6 @@ object AppPreferences {
         masteryLabelsState = p.getString(KEY_MASTERY_LABELS, null)
             ?.split(LABEL_SEPARATOR)?.filter { it.isNotBlank() }
             ?.takeIf { it.isNotEmpty() }
-            ?: MasteryScale.defaultLabels
         tabBarOrderState = p.getString(KEY_TAB_BAR_ORDER, "").orEmpty()
         eventBannerCardsState = p.getBoolean(KEY_EVENTS_BANNER_CARDS, false)
 
@@ -136,7 +138,7 @@ object AppPreferences {
     }
 
     /** 習熟度の段階。保存は序数なので、ここを変えても付けた記録は壊れない。 */
-    val masteryScale: MasteryScale get() = MasteryScale(masteryLabelsState)
+    val masteryScale: MasteryScale get() = MasteryScale(masteryLabelsState ?: MasteryScale.defaultLabels)
 
     fun setMasteryLabels(value: List<String>) {
         val cleaned = value.map { it.trim() }.filter { it.isNotEmpty() }.take(8)

@@ -15,11 +15,18 @@
 //! [`SongSearchQuery::from_json`] はどちらの形も読む (旧い形は [`SongSearchQuery::from_legacy`]
 //! で読み替える)。
 
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::show_indexes_at_venue;
 use crate::domain::event_naming::event_short_name;
 use crate::domain::snapshot::{split_csv, Snapshot};
+use crate::domain::song_facet_search::{
+    facet_chip, range_label, role_names, singer_count, FacetProbe, RangeUnit, SongFacetCondition, TopicProbe,
+};
+use crate::domain::song_topics::{self, SongTagVotes, TaggedSongs};
 use crate::domain::song_profile;
+use crate::domain::song_tempo::tempo_overlaps;
 use crate::domain::song_list_queries::{
     collected_counts_by_song, family_performance_counts, is_hidden_variant, SongListSort, SongQuery,
 };
@@ -59,11 +66,11 @@ impl SongTypeFilter {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Solo => "ソロ",
-            Self::Unit => "ユニット",
-            Self::All => "全体曲",
-            Self::Cover => "カバー",
-            Self::TieIn => "タイアップ",
+            Self::Solo => tr("ソロ"),
+            Self::Unit => tr("ユニット"),
+            Self::All => tr("全体曲"),
+            Self::Cover => tr("カバー"),
+            Self::TieIn => tr("タイアップ"),
         }
     }
 
@@ -119,9 +126,9 @@ pub enum StreamingState {
 impl StreamingState {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Any => "すべて",
-            Self::Available => "配信中",
-            Self::Unreleased => "未解禁",
+            Self::Any => tr("すべて"),
+            Self::Available => tr("配信中"),
+            Self::Unreleased => tr("未解禁"),
         }
     }
 }
@@ -195,9 +202,9 @@ impl DateRange {
         let t = self.to.as_deref().map(display_date);
         match (f, t) {
             (Some(a), Some(b)) if a == b => a,
-            (Some(a), Some(b)) => format!("{a}〜{b}"),
-            (Some(a), None) => format!("{a}〜"),
-            (None, Some(b)) => format!("〜{b}"),
+            (Some(a), Some(b)) => trf("{from}〜{to}", &[("from", &a), ("to", &b)]),
+            (Some(a), None) => trf("{from}〜", &[("from", &a)]),
+            (None, Some(b)) => trf("〜{to}", &[("to", &b)]),
             (None, None) => String::new(),
         }
     }
@@ -368,6 +375,15 @@ pub struct SongSearchQuery {
     /// ほかで選ばれた曲 (「ChatGPTに聞く」の答えを楽曲一覧に戻すとき)。無ければ絞らない。
     #[uniffi(default = None)]
     pub picked: Option<PickedSongs>,
+    /// 曲の項目 (周年・アニメ・収録ゲームなど)。当てかたは [`crate::domain::song_facet_search`]。
+    #[uniffi(default = [])]
+    pub facets: Vec<SongFacetCondition>,
+    /// テンポ (BPM)。途中で変わる曲は、どれか 1 つでも入れば当たる。
+    #[uniffi(default = None)]
+    pub bpm: Option<CountRange>,
+    /// もともと歌っている人数。
+    #[uniffi(default = None)]
+    pub singer_count: Option<CountRange>,
 }
 
 /// ほかで選ばれた曲の集まり。札には `label` を出す。
@@ -454,7 +470,14 @@ impl SongSearchQuery {
         if let Some(live) = non_empty(&q.live_name) {
             let needle = FoldedNeedle::new(live);
             let lives: Vec<String> =
-                snap.events.iter().filter(|e| needle.matches(&e.name)).map(|e| e.id.clone()).collect();
+                snap
+                    .events
+                    .iter()
+                    .filter(|e| {
+                        needle.matches(&e.name) || needle.matches_opt(snap.original_names.get(NameKind::Event, &e.id))
+                    })
+                    .map(|e| e.id.clone())
+                    .collect();
             out.performed.push(PerformedCondition {
                 // 1 件も当たらなければ、当たらない id を置いて 0 件にする (条件が消えて全件に戻らないように)。
                 lives: if lives.is_empty() { vec![String::new()] } else { lives },
@@ -510,6 +533,9 @@ impl SongSearchQuery {
             hidden: self.hidden.clone(),
             sort: if add.sort.key.is_empty() { self.sort.clone() } else { add.sort.clone() },
             picked: add.picked.clone().or_else(|| self.picked.clone()),
+            facets: extend(&self.facets, &add.facets),
+            bpm: add.bpm.clone().or_else(|| self.bpm.clone()),
+            singer_count: add.singer_count.clone().or_else(|| self.singer_count.clone()),
         }
     }
 
@@ -573,6 +599,10 @@ pub struct SongSearchContext {
     /// 回収数・回収率の並びに使う、参加した公演・ライブ。
     pub attended_show_ids: Vec<String>,
     pub attended_event_ids: Vec<String>,
+    /// 雰囲気・ジャンル・季節や題材の条件に要るタグ (`song_topics::needed_tag_ids`) が付いた曲と人数。
+    /// 何人からを当たりにするかはコアが決めるので、付いた曲は全部渡す。
+    #[uniffi(default = None)]
+    pub tag_votes: Option<Vec<SongTagVotes>>,
 }
 
 // ---------------------------------------------------------------------------
@@ -610,8 +640,8 @@ impl SongSearchSort {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::ReleaseDate => "リリース順",
-            Self::FirstPerformance => "初披露の新しい順",
+            Self::ReleaseDate => tr("リリース順"),
+            Self::FirstPerformance => tr("初披露の新しい順"),
             other => other.list_sort().expect("初披露以外は SongListSort にある").label(),
         }
     }
@@ -796,6 +826,20 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
     let profile = if words.is_empty() { &[][..] } else { song_profile::profile_search(snap) };
     let mut word_hits: HashMap<u32, (bool, usize)> = HashMap::new();
 
+    let facets = FacetProbe::new(&q.facets);
+    let tagged = TaggedSongs::new(ctx.tag_votes.as_deref());
+    let topics = facets.topics(snap, tagged.as_ref());
+    // 「夏」「青春」だけを打ったときの、曲名の語が値の言い方でもあるもの。
+    let topic_words: Vec<Option<TopicProbe>> = q
+        .words
+        .iter()
+        .filter(|w| !w.trim().is_empty())
+        .map(|w| {
+            let (facet, value) = song_topics::topic_of_word(w)?;
+            Some(TopicProbe::new(snap, &SongFacetCondition::new(facet, value), tagged.as_ref()))
+        })
+        .collect();
+
     let picked: Option<HashMap<&str, usize>> =
         q.picked.as_ref().map(|p| p.song_ids.iter().enumerate().map(|(n, id)| (id.as_str(), n)).collect());
 
@@ -810,17 +854,34 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         }
         // 曲名で探しているときは別バージョンも出す。名前で探した人は
         // 「GO MY WAY!! (REM@STER-A)」も同じ曲として探している (一覧を眺めるときだけ隠す)。
-        if !q.hidden.include_remixes && words.is_empty() && is_hidden_variant(s) {
+        // 項目で探しているときも、その版だけの項目 (「M@STER VERSION がアニメで流れた」) があれば出す。
+        if !q.hidden.include_remixes && words.is_empty() && facets.is_empty() && is_hidden_variant(s) {
             continue;
         }
-        if !brands.is_empty() {
-            if !s.brand_ids().any(|b| brands.contains(b)) {
+        if !facets.accepts(snap, i as u32)
+            || topics.iter().any(|t| t.is_known() && !t.matches(snap, i as u32, tagged.as_ref()))
+        {
+            continue;
+        }
+        if q.bpm.as_ref().is_some_and(|r| !tempo_overlaps(s.bpm.as_deref(), r.min, r.max)) {
+            continue;
+        }
+        if let Some(range) = &q.singer_count {
+            let n = singer_count(snap, i as u32);
+            if n == 0 || range.min.is_some_and(|m| n < m) || range.max.is_some_and(|m| n > m) {
                 continue;
             }
-        } else if !q.hidden.include_other_brand && s.brand_id.as_deref() == Some("other") {
+        }
+        if !brands.is_empty() {
+            if !s.belongs_to_any_brand(&brands) {
+                continue;
+            }
+        } else if !q.hidden.include_other_brand && facets.is_empty() && s.brand_id.as_deref() == Some("other") {
+            // 項目で当たったカバーは出す (「松田聖子のカバー」「デレステの曲」)。
             continue;
         }
-        if q.hidden.exclude_live_only {
+        // 項目で当たった曲は、カタログの情報が無くても出す (ライブで歌われたカバーの「原曲の歌手」など)。
+        if q.hidden.exclude_live_only && facets.is_empty() {
             let has_meta = [&s.apple_music_id, &s.release_date, &s.cd_title, &s.cd_series, &s.composer, &s.lyricist, &s.arranger]
                 .iter()
                 .any(|v| non_empty(v).is_some());
@@ -832,12 +893,19 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
             continue;
         }
         if !words.is_empty() {
-            let in_title = |w: &FoldedNeedle| snap.song_search[i].matches(w.as_bytes());
-            let n = words.iter().filter(|w| in_title(w) || profile[i].matches(w.as_bytes())).count();
+            // 役目の名前 (「校歌」) は曲名と同じに扱う。曲名に「校歌」と付く別の曲があっても隠れない。
+            let roles: Vec<FoldedNeedle> = role_names(snap, i as u32).map(FoldedNeedle::new).collect();
+            let in_title = |(w, topic): (&FoldedNeedle, &Option<TopicProbe>)| {
+                snap.song_search[i].matches(w.as_bytes())
+                    || roles.iter().any(|r| r.as_bytes() == w.as_bytes())
+                    || topic.as_ref().is_some_and(|t| t.matches(snap, i as u32, tagged.as_ref()))
+            };
+            let pairs = || words.iter().zip(&topic_words);
+            let n = pairs().filter(|p| in_title(*p) || profile[i].matches(p.0.as_bytes())).count();
             if n == 0 {
                 continue;
             }
-            word_hits.insert(i as u32, (words.iter().all(in_title), n));
+            word_hits.insert(i as u32, (pairs().all(in_title), n));
         }
         if !singer_idols.is_empty() {
             let ok = singer_idols.iter().any(|(idol, unit, role)| {
@@ -1024,7 +1092,7 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
                 (matched.get(&song).and_then(|m| first_time_note(snap, m)), None)
             } else if matched.contains_key(&song) || sort == SongSearchSort::PerformanceCount {
                 let n = count_of(song);
-                (Some(format!("{n} 回")), Some(n))
+                (Some(trf("{n} 回", &[("n", &n)])), Some(n))
             } else {
                 (None, None)
             };
@@ -1045,7 +1113,10 @@ fn first_time_note(snap: &Snapshot, items: &[u32]) -> Option<String> {
         .map(|&t| &snap.shows[snap.setlist_items[t as usize].show as usize])
         .min_by(|a, b| a.date.cmp(&b.date).then(a.sort_order.cmp(&b.sort_order)))?;
     let event = &snap.events[show.event as usize];
-    Some(format!("初披露 {} {}", display_date(&show.date), event_short_name(&event.name)))
+    Some(trf(
+        "初披露 {date} {event}",
+        &[("date", &display_date(&show.date)), ("event", &event_short_name(&event.name))],
+    ))
 }
 
 /// `2025-03-30` → `2025.03.30`。
@@ -1072,8 +1143,9 @@ pub struct SearchChip {
 }
 
 impl SearchChip {
-    pub(crate) fn new(key: impl Into<String>, kind: &str, name: impl Into<String>) -> Self {
-        Self { key: key.into(), kind: kind.to_string(), name: name.into(), detail: None, from_text: false }
+    /// `kind` は日本語で渡す (ここで表示言語にする)。`name` は呼び出し側が表示言語にしておく。
+    pub(crate) fn new(key: impl Into<String>, kind: &'static str, name: impl Into<String>) -> Self {
+        Self { key: key.into(), kind: tr(kind).to_string(), name: name.into(), detail: None, from_text: false }
     }
 }
 
@@ -1117,14 +1189,14 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
             out.push(SearchChip::new(format!("performed:{n}:when"), "年", w.label()));
         }
         if p.joint {
-            out.push(SearchChip::new(format!("performed:{n}:joint"), "ライブ", "合同"));
+            out.push(SearchChip::new(format!("performed:{n}:joint"), "ライブ", tr("合同")));
         }
         if p.first_time {
-            out.push(SearchChip::new(format!("performed:{n}:first_time"), "", "初披露"));
+            out.push(SearchChip::new(format!("performed:{n}:first_time"), "", tr("初披露")));
         }
     }
     for c in &q.creators {
-        out.push(SearchChip::new(format!("creator:{}:{}", creator_role_key(c.role), c.name), c.role.label(), c.name.clone()));
+        out.push(SearchChip::new(format!("creator:{}:{}", creator_role_key(c.role), c.name), c.role.label(), display_name(NameKind::Creator, &c.name)));
     }
     for cd in &q.cd_series {
         out.push(SearchChip::new(format!("cd:{cd}"), "CD", crate::domain::cd_series_picker::cd_display_name(cd)));
@@ -1138,6 +1210,16 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
     for t in &q.song_types {
         out.push(SearchChip::new(format!("type:{}", t.key()), "曲タイプ", t.label()));
     }
+    for c in &q.facets {
+        let (kind, name) = facet_chip(c);
+        out.push(SearchChip::new(format!("facet:{}:{}", c.facet, c.value), kind, name));
+    }
+    if let Some(r) = &q.singer_count {
+        out.push(SearchChip::new("singer_count", "歌唱人数", range_label(r, RangeUnit::People)));
+    }
+    if let Some(r) = &q.bpm {
+        out.push(SearchChip::new("bpm", "BPM", range_label(r, RangeUnit::Plain)));
+    }
     if q.streaming.state != StreamingState::Any {
         out.push(SearchChip::new("streaming", "サブスク", q.streaming.state.label()));
     }
@@ -1146,10 +1228,11 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
     }
     if let Some(r) = &q.performed_count {
         let label = match (r.min, r.max) {
-            (Some(a), Some(b)) if a == b => format!("{a} 回"),
-            (Some(a), Some(b)) => format!("{a}〜{b} 回"),
-            (Some(a), None) => format!("{a} 回以上"),
-            (None, Some(b)) => format!("{b} 回以下"),
+            (Some(0), Some(0)) => tr("なし").to_string(),
+            (Some(a), Some(b)) if a == b => trf("{n} 回", &[("n", &a)]),
+            (Some(a), Some(b)) => trf("{min}〜{max} 回", &[("min", &a), ("max", &b)]),
+            (Some(a), None) => trf("{n} 回以上", &[("n", &a)]),
+            (None, Some(b)) => trf("{n} 回以下", &[("n", &b)]),
             (None, None) => String::new(),
         };
         if !label.is_empty() {
@@ -1160,34 +1243,34 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
         out.push(SearchChip::new("lyrics", "歌詞", l));
     }
     match q.mine.collected {
-        Some(true) => out.push(SearchChip::new("mine:collected", "マイマーク", "回収済み")),
-        Some(false) => out.push(SearchChip::new("mine:collected", "マイマーク", "未回収")),
+        Some(true) => out.push(SearchChip::new("mine:collected", "マイマーク", tr("回収済み"))),
+        Some(false) => out.push(SearchChip::new("mine:collected", "マイマーク", tr("未回収"))),
         None => {}
     }
     if q.mine.favorite {
-        out.push(SearchChip::new("mine:favorite", "マイマーク", "お気に入り"));
+        out.push(SearchChip::new("mine:favorite", "マイマーク", tr("お気に入り")));
     }
     if q.mine.note {
-        out.push(SearchChip::new("mine:note", "マイマーク", "メモあり"));
+        out.push(SearchChip::new("mine:note", "マイマーク", tr("メモあり")));
     }
     if q.mine.my_pick {
-        out.push(SearchChip::new("mine:my_pick", "マイマーク", "担当"));
+        out.push(SearchChip::new("mine:my_pick", "マイマーク", tr("担当")));
     }
     for t in &q.mine.tags {
         out.push(SearchChip::new(format!("tag:{t}"), "タグ", t.clone()));
     }
     for (key, on, label) in [
-        ("has:call_guide", q.has.call_guide, "コールガイド"),
-        ("has:lyric_timing", q.has.lyric_timing, "歌詞タイミング"),
-        ("has:parts", q.has.parts, "パート分け"),
-        ("has:lyrics", q.has.lyrics, "歌詞"),
+        ("has:call_guide", q.has.call_guide, tr("コールガイド")),
+        ("has:lyric_timing", q.has.lyric_timing, tr("歌詞タイミング")),
+        ("has:parts", q.has.parts, tr("パート分け")),
+        ("has:lyrics", q.has.lyrics, tr("歌詞")),
     ] {
         if on {
             out.push(SearchChip::new(key, "あり", label));
         }
     }
     if q.hidden.kamisabi_only {
-        out.push(SearchChip::new("kamisabi", "", "KAMISABI 収録"));
+        out.push(SearchChip::new("kamisabi", "", tr("KAMISABI 収録")));
     }
     out
 }
@@ -1237,6 +1320,9 @@ pub fn remove_chip(q: &SongSearchQuery, key: &str) -> SongSearchQuery {
         q.series_groups.retain(|c| *c != g);
     } else if let Some(t) = rest("type:") {
         q.song_types.retain(|c| c.key() != t);
+    } else if let Some(tail) = rest("facet:") {
+        let (facet, value) = tail.split_once(':').unwrap_or((tail.as_str(), ""));
+        q.facets.retain(|c| !(c.facet == facet && c.value == value));
     } else if let Some(s) = rest("service:") {
         q.streaming.services.retain(|c| c.key() != s);
     } else if let Some(t) = rest("tag:") {
@@ -1246,6 +1332,8 @@ pub fn remove_chip(q: &SongSearchQuery, key: &str) -> SongSearchQuery {
             "released" => q.released = None,
             "streaming" => q.streaming.state = StreamingState::Any,
             "performed_count" => q.performed_count = None,
+            "bpm" => q.bpm = None,
+            "singer_count" => q.singer_count = None,
             "lyrics" => q.lyrics = None,
             "mine:collected" => q.mine.collected = None,
             "mine:favorite" => q.mine.favorite = false,

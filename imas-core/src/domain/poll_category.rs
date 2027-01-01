@@ -7,6 +7,7 @@
 //! 値 (`wire`) は API の `polls.category` と同じ (imas-live-api migrations/0058_poll_category.sql)。
 //! ここが並びと名前の正本。サーバは値を確かめるだけ。
 
+use crate::domain::display_language::tr;
 use crate::domain::poll_result_card::PollCardTarget;
 
 /// カテゴリ 1 つの言葉。
@@ -58,8 +59,8 @@ fn table(target: PollCardTarget) -> &'static [(&'static str, &'static str, &'sta
     }
 }
 
-fn option((wire, label, imprint, hint): (&str, &str, &str, &str)) -> PollCategoryOption {
-    PollCategoryOption { wire: wire.into(), label: label.into(), imprint: imprint.into(), hint: hint.into() }
+fn option((wire, label, imprint, hint): (&str, &'static str, &str, &'static str)) -> PollCategoryOption {
+    PollCategoryOption { wire: wire.into(), label: tr(label).into(), imprint: imprint.into(), hint: tr(hint).into() }
 }
 
 /// その種類のお題で選べるカテゴリ (作る画面と一覧の絞り込みの並び)。

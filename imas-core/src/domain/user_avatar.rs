@@ -5,6 +5,8 @@
 
 use unicode_segmentation::UnicodeSegmentation;
 
+use crate::domain::display_language::tr;
+
 /// 上げる正方形の一辺 (px)。
 pub const USER_AVATAR_EDGE: u32 = 512;
 /// 縮めた JPEG の品質。
@@ -32,9 +34,9 @@ pub fn user_avatar_accepts_url(url: &str) -> bool {
 /// 「画像を外す」の確かめの文。いま出ているものが上げた画像か Google の写真かで、外したあとが違う。
 pub fn user_avatar_remove_confirm(current_url: &str) -> String {
     if user_avatar_is_uploaded(current_url) {
-        "上げた画像を外しますか？（Google でログインしている人は Google の写真に戻ります）".into()
+        tr("上げた画像を外しますか？（Google でログインしている人は Google の写真に戻ります）").into()
     } else {
-        "Google の写真を外して、頭文字の表示にしますか？".into()
+        tr("Google の写真を外して、頭文字の表示にしますか？").into()
     }
 }
 
@@ -69,7 +71,7 @@ pub fn user_display_name_shown(name: Option<&str>, handle: Option<&str>) -> Stri
         Some(n) if !n.is_empty() && !user_display_name_is_email(n) => n.to_string(),
         _ => match handle.map(str::trim) {
             Some(h) if !h.is_empty() => format!("@{h}"),
-            _ => "プロデューサー".into(),
+            _ => tr("プロデューサー").into(),
         },
     }
 }
@@ -147,29 +149,29 @@ pub struct UserAvatarTexts {
 
 pub fn user_avatar_texts() -> UserAvatarTexts {
     UserAvatarTexts {
-        crop_title: "画像を切り抜く".into(),
-        crop_hint: "動かして丸の中に収めてください。2 本の指で大きさを変えられます。".into(),
-        choose: "画像を選ぶ".into(),
-        remove: "画像を外す".into(),
-        remove_confirm: "プロフィール画像を外しますか？".into(),
-        uploading: "画像を上げています".into(),
-        failed_title: "画像を変えられませんでした".into(),
-        guideline: "ブログの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。".into(),
+        crop_title: tr("画像を切り抜く").into(),
+        crop_hint: tr("動かして丸の中に収めてください。2 本の指で大きさを変えられます。").into(),
+        choose: tr("画像を選ぶ").into(),
+        remove: tr("画像を外す").into(),
+        remove_confirm: tr("プロフィール画像を外しますか？").into(),
+        uploading: tr("画像を上げています").into(),
+        failed_title: tr("画像を変えられませんでした").into(),
+        guideline: tr("ブログの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。").into(),
     }
 }
 
 /// プロフィール画像の変更・削除が断られたときの 1 行 (`status` 0 は届かなかった)。
 pub fn user_avatar_rejection_message(status: u16, _response_json: &str) -> String {
     match status {
-        0 => "通信できませんでした。電波のよいところでもう一度試してください。".into(),
-        401 => "プロフィール画像を変えるにはサインインが要ります。".into(),
-        403 => "このアカウントではプロフィール画像を変えられません。".into(),
-        413 => "画像が大きすぎます（1 MB まで）。".into(),
-        415 => "使える画像は JPEG・PNG・WebP だけです。".into(),
-        429 => "今日はこれ以上プロフィール画像を変えられません。明日また試してください。".into(),
-        400 => "画像を読めませんでした。別の画像で試してください。".into(),
-        503 => "いまはプロフィール画像を変えられません。時間をおいて試してください。".into(),
-        _ => "プロフィール画像を変えられませんでした。もう一度試してください。".into(),
+        0 => tr("通信できませんでした。電波のよいところでもう一度試してください。").into(),
+        401 => tr("プロフィール画像を変えるにはサインインが要ります。").into(),
+        403 => tr("このアカウントではプロフィール画像を変えられません。").into(),
+        413 => tr("画像が大きすぎます（1 MB まで）。").into(),
+        415 => tr("使える画像は JPEG・PNG・WebP だけです。").into(),
+        429 => tr("今日はこれ以上プロフィール画像を変えられません。明日また試してください。").into(),
+        400 => tr("画像を読めませんでした。別の画像で試してください。").into(),
+        503 => tr("いまはプロフィール画像を変えられません。時間をおいて試してください。").into(),
+        _ => tr("プロフィール画像を変えられませんでした。もう一度試してください。").into(),
     }
 }
 

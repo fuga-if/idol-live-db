@@ -20,10 +20,10 @@ struct TagListView: View {
     @State private var layout: TagListLayout = .flat
 
     private let categories: [(value: String, label: String)] = [
-        ("", "全て"), ("mood", "ムード"), ("scene", "シーン"), ("special", "特別"), ("free", "フリー")
+        ("", String(localized: L10n.Tags.listCategoryAll)), ("mood", String(localized: L10n.Tags.listCategoryMood)), ("scene", String(localized: L10n.Tags.listCategoryScene)), ("special", String(localized: L10n.Tags.listCategorySpecial)), ("free", String(localized: L10n.Tags.listCategoryFree))
     ]
     private let sortOptions: [(value: String, label: String)] = [
-        ("popular", "人気"), ("recent", "新着"), ("name", "名前")
+        ("popular", String(localized: L10n.Tags.listSortPopular)), ("recent", String(localized: L10n.Tags.listSortRecent)), ("name", String(localized: L10n.Tags.listSortName))
     ]
 
     private var activeFilterCount: Int {
@@ -48,7 +48,7 @@ struct TagListView: View {
         NavigationStack(path: $navPath) {
             List {
                 Section {
-                    ImasNameFilterField(prompt: "タグ名で絞り込み", text: $nameFilter)
+                    ImasNameFilterField(prompt: String(localized: L10n.Tags.listNameFilter), text: $nameFilter)
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
                 }
                 .listRowBackground(Color.clear)
@@ -64,8 +64,8 @@ struct TagListView: View {
                 } else if filteredTags.isEmpty {
                     ImasEmptyState(
                         systemImage: nameFilter.isEmpty ? "tag" : "line.3.horizontal.decrease",
-                        title: nameFilter.isEmpty ? "タグはまだありません" : "絞り込み結果がありません",
-                        message: nameFilter.isEmpty ? nil : "「\(nameFilter)」に一致するタグがありません"
+                        title: nameFilter.isEmpty ? String(localized: L10n.Tags.listEmptyTitle) : String(localized: L10n.Tags.listNoMatchTitle),
+                        message: nameFilter.isEmpty ? nil : String(localized: L10n.Tags.listNoMatchMessage(query: nameFilter))
                     )
                     .listRowBackground(Color.clear)
                 } else if layout == .byCategory {
@@ -85,11 +85,11 @@ struct TagListView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(DS.bg)
-            .navigationTitle("タグ")
+            .navigationTitle(String(localized: L10n.Tags.listTitle))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: DS.sp3) {
-                        ImasToolbarButton(systemImage: "text.book.closed", label: "用語辞典") {
+                        ImasToolbarButton(systemImage: "text.book.closed", label: String(localized: L10n.Articles.glossaryTitle)) {
                             AppAnalytics.tap("tag_list.glossary")
                             showsGlossary = true
                         }
@@ -100,7 +100,7 @@ struct TagListView: View {
                         // 未サインイン時は押しても汎用エラーになりログイン導線も出ないため、
                         // PollListView と同様にボタン自体を出し分ける。
                         if AuthService.shared.isSignedIn {
-                            ImasToolbarButton(systemImage: "plus", label: "タグを作成") {
+                            ImasToolbarButton(systemImage: "plus", label: String(localized: L10n.Tags.listCreate)) {
                                 AppAnalytics.tap("tag_list.create")
                                 showCreateSheet = true
                             }
@@ -108,7 +108,7 @@ struct TagListView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    Picker("並び順", selection: $selectedSort) {
+                    Picker(String(localized: L10n.Tags.listSort), selection: $selectedSort) {
                         ForEach(sortOptions, id: \.value) { opt in
                             Text(opt.label).tag(opt.value)
                         }
@@ -190,12 +190,12 @@ struct TagRowView: View {
                             ImasBadge(text: TagCategoryOptions.label(for: cat.rawValue, in: .song), kind: .neutral)
                         }
                         if let uses = tag.totalUses, uses > 0 {
-                            Text("\(uses)曲").imasText(.meta)
+                            Text(String(localized: L10n.Tags.listUses(count: uses))).imasText(.meta)
                         }
                     }
                 )),
                 density: .compact,
-                titleAccessibilityLabel: "タグ: \(tag.name)"
+                titleAccessibilityLabel: String(localized: L10n.Tags.listRowA11y(name: tag.name))
             )
         }
     }

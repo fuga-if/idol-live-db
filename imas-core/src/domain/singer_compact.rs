@@ -22,7 +22,9 @@
 //!
 //! どれにも当たらなければそのまま返す (ソロ・少人数の曲は今の見え方のまま)。
 
+use crate::domain::name_translations::display_punctuation;
 use crate::domain::display_join::join_capped;
+use crate::domain::display_language::tr;
 
 /// この人数から名前の列挙を畳む。5 人までのユニット曲はこれまでどおり全員の名前を出す。
 pub const COMPACT_FROM: usize = 6;
@@ -112,6 +114,10 @@ fn is_ascii_name(s: &str) -> bool {
 
 /// 1 行に出す歌唱者表記。畳む必要が無ければ元の値 (前後の空白だけ落とす) を返す。
 pub fn compact_singer_label(label: &str) -> String {
+    display_punctuation(compact(label))
+}
+
+fn compact(label: &str) -> String {
     let label = label.trim();
     // 少人数の表記 (`Altessimo（都築圭、神楽麗）`) は畳まない。今ある名前を消さないため、
     // 畳むのは名前が [`COMPACT_FROM`] 人以上並ぶ (= 行を埋める) ときだけ。
@@ -153,7 +159,7 @@ pub fn compact_singer_label(label: &str) -> String {
 
 /// 4. 名前の列を畳む。[`COMPACT_FROM`] 人未満なら `None` (呼ぶ側は今の並べ方のまま出す)。
 pub fn cap_names<S: AsRef<str>>(names: &[S]) -> Option<String> {
-    cap_names_with(names, SEPARATOR)
+    cap_names_with(names, tr(SEPARATOR))
 }
 
 /// [`cap_names`] の区切り違い。セトリ行は公式のセトリ画像に合わせて `／` で並べる。

@@ -13,21 +13,22 @@ import com.fugaif.imaslivedb.data.edit.EditApi
 import com.fugaif.imaslivedb.data.edit.putClearable
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.launch
 import uniffi.imas_core.venueModeOptions
 
 /** 出演形態。iOS `ShowEditView.performerTypes` と同じ 4 択 (空 = 未指定)。 */
-private val PERFORMER_TYPES = listOf(
-    "" to "未指定",
-    "character" to "character",
-    "cast" to "cast",
-    "mixed" to "mixed",
-    // MV 上映会など、誰も歌わない公演 (披露回数に数えない)。
-    "screening" to "screening"
-)
-
-/** 会場の形態の選択肢 (保存値と文言は imas-core)。 */
-private val VENUE_MODES = venueModeOptions().map { it.raw to it.label }
+private val PERFORMER_TYPES: List<Pair<String, String>>
+    get() = listOf(
+        "" to L10n.Events.editUnset.text(),
+        "character" to "character",
+        "cast" to "cast",
+        "mixed" to "mixed",
+        // MV 上映会など、誰も歌わない公演 (披露回数に数えない)。
+        "screening" to "screening"
+    )
 
 /**
  * 公演 (Show) の新規作成 / 編集。iOS `ShowEditView` の移植。
@@ -44,6 +45,20 @@ fun ShowEditScreen(
     original: Show? = null,
     eventId: String,
     suggestedSortOrder: Int = 0,
+    onDismiss: () -> Unit,
+    onSaved: (String) -> Unit
+) {
+    val master = original?.let { shown ->
+        rememberMasterRow(shown, shown.id) { db, id -> db.showDao().masterShowsByIds(listOf(id)).firstOrNull() } ?: return
+    }
+    ShowEditForm(master, eventId, suggestedSortOrder, onDismiss, onSaved)
+}
+
+@Composable
+private fun ShowEditForm(
+    original: Show?,
+    eventId: String,
+    suggestedSortOrder: Int,
     onDismiss: () -> Unit,
     onSaved: (String) -> Unit
 ) {
@@ -66,6 +81,9 @@ fun ShowEditScreen(
     var requestedIssueUrl by remember { mutableStateOf<String?>(null) }
     var requestSent by remember { mutableStateOf(false) }
 
+    // 会場の形態の選択肢 (保存値と文言は imas-core)。
+    val venueModes = remember { venueModeOptions().map { it.raw to it.label } }
+
     fun save() {
         // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
         if (isSaving) return
@@ -73,10 +91,10 @@ fun ShowEditScreen(
         val trimmedDate = date.trim()
         // iOS ShowEditView.save() と同条件: 公演名と日付が必須、日付は YYYY-MM-DD。
         if (trimmedName.isEmpty() || trimmedDate.isEmpty()) {
-            errorMessage = "公演名と日付は必須です"; return
+            errorMessage = L10n.Events.editNeedShowFields.text(); return
         }
         if (!isValidShowDate(trimmedDate)) {
-            errorMessage = "日付は YYYY-MM-DD 形式で入力してください"; return
+            errorMessage = L10n.Events.editBadDate.text(); return
         }
 
         val fields = mutableMapOf<String, Any?>(
@@ -135,22 +153,22 @@ fun ShowEditScreen(
     }
 
     MasterEditScaffold(
-        title = if (isCreate) "公演を追加" else "公演編集",
+        title = if (isCreate) L10n.Events.menuAddShow.resolve() else L10n.Events.editShowUpdate.resolve(),
         canSave = name.trim().isNotEmpty() && date.trim().isNotEmpty(),
         isSaving = isSaving,
         onCancel = onDismiss,
         onSave = { save() }
     ) {
-        EditSection("基本情報") {
+        EditSection(L10n.Events.editBasic.resolve()) {
             if (original != null) EditReadonlyRow("ID", original.id)
-            EditTextField("公演名", name, { name = it })
-            EditTextField("日付 (YYYY-MM-DD)", date, { date = it })
-            EditTextField("会場", venue, { venue = it })
-            EditTextField("会場所在地", venueCity, { venueCity = it })
-            EditTextField("開演時刻 (HH:mm)", startTime, { startTime = it })
-            EditStepperRow("並び順", sortOrder, 0..999) { sortOrder = it }
-            EditDropdownField("出演形態", PERFORMER_TYPES, performerType) { performerType = it }
-            EditDropdownField("会場の形態", VENUE_MODES, venueMode) { venueMode = it }
+            EditTextField(L10n.Events.editShowName.resolve(), name, { name = it })
+            EditTextField(L10n.Events.editShowDate.resolve(), date, { date = it })
+            EditTextField(L10n.Events.infoVenue.resolve(), venue, { venue = it })
+            EditTextField(L10n.Events.editVenueCity.resolve(), venueCity, { venueCity = it })
+            EditTextField(L10n.Events.editStartTime.resolve(), startTime, { startTime = it })
+            EditStepperRow(L10n.Events.editSortOrder.resolve(), sortOrder, 0..999) { sortOrder = it }
+            EditDropdownField(L10n.Events.editPerformerType.resolve(), PERFORMER_TYPES, performerType) { performerType = it }
+            EditDropdownField(L10n.Events.editVenueMode.resolve(), venueModes, venueMode) { venueMode = it }
         }
     }
 

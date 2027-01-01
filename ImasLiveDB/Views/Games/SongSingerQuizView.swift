@@ -75,10 +75,10 @@ struct SongSingerQuizView: View {
     }
 
     var body: some View {
-        QuizStageScaffold(title: "ソロ曲クイズ", header: header, onClose: { dismiss() }, trailing: {
+        QuizStageScaffold(title: String(localized: L10n.Games.soloTitle), header: header, onClose: { dismiss() }, trailing: {
             if let result {
                 QuizStageRoundButton(systemImage: isPreparingShare ? "hourglass" : "square.and.arrow.up",
-                                     label: "結果を画像でシェア") { shareResultImage(result) }
+                                     label: String(localized: L10n.Games.shareImageA11y)) { shareResultImage(result) }
             }
         }) {
             content
@@ -117,7 +117,7 @@ struct SongSingerQuizView: View {
                 .padding(.top, DS.sp2)
             }
         } else {
-            ImasEmptyState(systemImage: "music.note", title: "出題できるソロ曲が不足しています")
+            ImasEmptyState(systemImage: "music.note", title: String(localized: L10n.Games.soloEmpty))
         }
     }
 
@@ -127,7 +127,7 @@ struct SongSingerQuizView: View {
     private func ticket(_ song: Song, question q: SongSingerQuizQuestion) -> some View {
         let answer = singers.indices.contains(Int(q.answer)) ? singers[Int(q.answer)] : nil
         return QuizTicket {
-            QuizTicketTitleBlock(label: "SOLO SONG", question: "この曲を歌っているのは？",
+            QuizTicketTitleBlock(label: "SOLO SONG", question: String(localized: L10n.Games.soloQuestion),
                                  value: Int(hint.currentValue), base: Int(hint.baseValue)) {
                 HStack(alignment: .center, spacing: 14) {
                     if hint.showArtwork {
@@ -161,8 +161,8 @@ struct SongSingerQuizView: View {
             case .cd: QuizTicketHintTile(title: title, phase: .open(value: song.cdTitle ?? "—"))
             case .brand: QuizTicketHintTile(title: title, phase: .open(value: answer.flatMap { brandNames[$0.brandId] } ?? "—"))
             case .color: QuizTicketHintTile(title: title, phase: .openSwatch(hex: answer?.color ?? "", label: answer?.color ?? ""))
-            case .artwork: QuizTicketHintTile(title: title, phase: .open(value: "表示中"))
-            case .preview: QuizTicketHintTile(title: title, phase: .open(value: "再生中"))
+            case .artwork: QuizTicketHintTile(title: title, phase: .open(value: String(localized: L10n.Games.hintShown)))
+            case .preview: QuizTicketHintTile(title: title, phase: .open(value: String(localized: L10n.Games.hintPlaying)))
             }
         } else if let option = hint.hints.first(where: { $0.kind == kind }) {
             QuizTicketHintTile(title: title, phase: option.locked ? .locked(cost: Int(option.cost))
@@ -172,11 +172,11 @@ struct SongSingerQuizView: View {
 
     private func hintTitle(_ kind: SongQuizHintKind) -> String {
         switch kind {
-        case .cd: "収録CD"
-        case .brand: "ブランド"
-        case .color: "イメージカラー"
-        case .artwork: "ジャケット"
-        case .preview: "試聴"
+        case .cd: String(localized: L10n.Games.soloHintCd)
+        case .brand: String(localized: L10n.Games.soloHintBrand)
+        case .color: String(localized: L10n.Games.soloHintColor)
+        case .artwork: String(localized: L10n.Games.soloHintArtwork)
+        case .preview: String(localized: L10n.Games.soloHintPreview)
         }
     }
 
@@ -279,10 +279,10 @@ struct SongSingerQuizView: View {
         Task {
             let artworks = await shareArtwork?.value ?? [:]
             isPreparingShare = false
-            QuizShareCard(title: "ソロ曲クイズ", result: result, rows: plays.shareRows,
+            QuizShareCard(title: String(localized: L10n.Games.soloTitle), result: result, rows: plays.shareRows,
                           longestStreak: plays.longestStreak, isNewBest: isNewBest,
                           artworks: Array(artworks.values))
-                .share(text: QuizShareCard.text("ソロ曲クイズ", result))
+                .share(text: QuizShareCard.text(QuizShareGameName.songSingerQuiz, result))
         }
     }
 

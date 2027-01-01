@@ -30,6 +30,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCandidateCount
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoice
@@ -58,10 +61,24 @@ import uniffi.imas_core.quizBrandIdsEncode
 // =============================================================================
 
 /** 曲当ての遊び方 (保存値)。コアの `SongGuessMode` と 1:1。name は保存値なので変えない。 */
-enum class SongGuessModeSetting(val label: String, val blurb: String, val icon: ImageVector) {
-    STANDARD("10回まで", "10回のうちに当てる", Icons.Filled.Numbers),
-    UNLIMITED("回数なし", "当たるまで何回でも", Icons.Filled.AllInclusive),
-    TIMED("30秒", "1回30秒。切れたら適当な曲で答える", Icons.Filled.Timer);
+enum class SongGuessModeSetting(val icon: ImageVector) {
+    STANDARD(Icons.Filled.Numbers),
+    UNLIMITED(Icons.Filled.AllInclusive),
+    TIMED(Icons.Filled.Timer);
+
+    val label: String
+        get() = when (this) {
+            STANDARD -> L10n.Games.songModeStandard.text()
+            UNLIMITED -> L10n.Games.songModeUnlimited.text()
+            TIMED -> L10n.Games.songModeTimed.text()
+        }
+
+    val blurb: String
+        get() = when (this) {
+            STANDARD -> L10n.Games.songModeStandardNote.text()
+            UNLIMITED -> L10n.Games.songModeUnlimitedNote.text()
+            TIMED -> L10n.Games.songModeTimedNote.text()
+        }
 
     val core: SongGuessMode
         get() = when (this) {
@@ -78,7 +95,7 @@ enum class SongGuessModeSetting(val label: String, val blurb: String, val icon: 
 /** 着想元のクイズ。製作者の了承を得て、遊び方を参考に作り直した。設定画面と結果画面に必ず出す。 */
 object SongGuessCredit {
     const val TITLE = "アイマス楽曲当てクイズ"
-    const val AUTHOR = "famiellie さん"
+    const val AUTHOR = "famiellie"
     const val URL = "https://famiellie.github.io/imas-song-quiz/"
 
     fun open(context: Context) {
@@ -173,18 +190,18 @@ fun SongGuessSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("曲当て", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Games.songTitle.resolve(), fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             ImasSetupHeader(
                 icon = Icons.Filled.Checklist,
-                title = "曲当て",
-                message = "曲名で答えると、正解と合っている項目が点灯します。ブランド・歌唱・初出年・作曲・作詞から当てよう"
+                title = L10n.Games.songTitle.resolve(),
+                message = L10n.Games.songLead.resolve()
             )
-            ImasSection(title = "遊び方", style = ImasSectionHeaderStyle.SMALL) {
+            ImasSection(title = L10n.Games.setupHowToPlay.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasChoiceCards(
                     choices = SongGuessModeSetting.entries.map {
                         ImasChoice(value = it, title = it.label, subtitle = it.blurb, icon = it.icon)
@@ -197,25 +214,25 @@ fun SongGuessSetupScreen(
             QuizSetupBrandSection(
                 brands = state.brands, selectedBrandIds = state.selectedBrandIds,
                 onToggle = { viewModel.toggleBrand(it) }, onClearAll = { viewModel.clearBrands() },
-                footer = "正解に選ぶ曲のブランド · 答えるときは全曲から選べます"
+                footer = L10n.Games.songBrandsFooter.resolve()
             )
             ImasCandidateCount(
-                count = state.songCount, unit = "曲", label = "出題候補",
-                note = "カバー・リミックスは出しません",
-                isLoading = state.isEstimating, loadingText = "候補を計算中…"
+                count = state.songCount, unit = L10n.Games.unitSongs.resolve(), label = L10n.Games.setupPool.resolve(),
+                note = L10n.Games.songPoolNote.resolve(),
+                isLoading = state.isEstimating, loadingText = L10n.Games.setupCounting.resolve()
             )
             if (!state.isEstimating && !state.canStart) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "このブランドには出題できる曲がありません。ブランドの選択を増やしてください。"
+                    message = L10n.Games.songNeedMore.resolve()
                 )
             }
-            QuizPrimaryButton(title = "スタート", enabled = state.canStart) { onStart(state.selectedBrandIds, state.mode) }
-            ImasSection(title = "着想元", style = ImasSectionHeaderStyle.SMALL) {
+            QuizPrimaryButton(title = L10n.Games.setupStart.resolve(), enabled = state.canStart) { onStart(state.selectedBrandIds, state.mode) }
+            ImasSection(title = L10n.Games.songCredit.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasCardList {
                     ImasNavRow(
                         title = SongGuessCredit.TITLE,
-                        subtitle = "${SongGuessCredit.AUTHOR}のクイズを参考に作りました",
+                        subtitle = L10n.Games.songCreditNote(name = SongGuessCredit.AUTHOR).resolve(),
                         icon = Icons.Filled.Explore,
                         subtitleLineLimit = 2,
                         onClick = { SongGuessCredit.open(context) }

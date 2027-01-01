@@ -19,6 +19,14 @@ enum SortMakerItem: Identifiable, Hashable {
         }
     }
 
+    /// 題名を行で決めて最後まで見せるときの行。アイドルの氏名だけ (曲名は 1 行で、入らない分は省略する)。
+    var titleLines: [String]? {
+        switch self {
+        case .song: return nil
+        case .idol(let i): return i.nameLines
+        }
+    }
+
     /// 曲は歌唱名義、アイドルは CV。
     @MainActor
     var subtitle: String? {
@@ -64,10 +72,10 @@ enum SortMakerSongType: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .any: return "すべて"
-        case .solo: return "ソロ曲"
-        case .unit: return "ユニット曲"
-        case .all: return "全体曲"
+        case .any: return String(localized: L10n.Sortmaker.typeAny)
+        case .solo: return String(localized: L10n.Sortmaker.typeSolo)
+        case .unit: return String(localized: L10n.Sortmaker.typeUnit)
+        case .all: return String(localized: L10n.Sortmaker.typeAll)
         }
     }
 }

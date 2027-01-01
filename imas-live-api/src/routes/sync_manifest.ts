@@ -17,6 +17,7 @@
 //
 // 端末にも人にも依らない値なので、エッジで全端末に共有する (index.ts の Cache API)。
 
+import { startupDocs } from "./startup_doc";
 import { cloudKitLatestModifiedAt } from "../cloudkit";
 import type { Route } from "../routing";
 import type { RouteContext } from "./context";
@@ -30,14 +31,15 @@ export const SYNC_RECORD_TYPES = [
   "Brand", "Creator", "Idol", "IdolFacet", "IdolHairstyle", "Event", "ImasUnit",
   "Venue", "VenueName", "VenueHall", "IdolBrand", "Show", "UnitVersion", "Song",
   "UnitMember", "SongArtist", "ShowCast", "SetlistItem", "SetlistPerformer",
-  "Costume", "CostumeWear", "ShowTicket", "TicketSale", "SongStream", "SongVideo",
+  "Costume", "CostumeWear", "ShowTicket", "TicketSale", "SongStream", "SongFacet",
+  "SongVideo",
 ] as const;
 
 /** エッジで共有する秒数。変更が端末に見え始めるまでの遅れの上限になる。 */
 const MANIFEST_MAX_AGE_SECONDS = 60;
 
 export const syncManifestRoutes: readonly Route[] = [
-  { method: "GET", path: "/sync/manifest", handler: (ctx) => handleSyncManifest(ctx) },
+  { method: "GET", path: "/sync/manifest", handler: (ctx) => handleSyncManifest(ctx), doc: startupDocs.syncManifest },
 ];
 
 async function handleSyncManifest(ctx: RouteContext): Promise<Response> {

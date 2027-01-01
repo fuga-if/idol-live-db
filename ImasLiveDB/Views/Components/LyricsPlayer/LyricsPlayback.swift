@@ -81,7 +81,7 @@ enum LyricLikeAction {
         do {
             try marks.toggleLyricLike(songId: songId, lineId: lineId)
         } catch {
-            LocalWriteFailure.report(error, action: "ここ好きの記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Songs.writeLike))
             return nil
         }
         guard AuthService.shared.isSignedIn else { return nil }

@@ -277,9 +277,9 @@ extension AppDatabase {
                     id: row["show_id"],
                     eventId: row["event_id"],
                     date: date,
-                    label: showDisplayTitle(eventName: row["event_name"] ?? "",
-                                            showName: row["show_name"] ?? "", date: date),
-                    venue: row["venue"],
+                    label: showDisplayTitle(eventName: displayName(.event, row["event_name"] ?? ""),
+                                            showName: displayName(.show, row["show_name"] ?? ""), date: date),
+                    venue: (row["venue"] as String?).map { displayName(.venue, $0) },
                     brandId: row["brand_id"]
                 )
                 out[info.id] = info

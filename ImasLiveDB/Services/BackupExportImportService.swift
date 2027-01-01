@@ -35,11 +35,11 @@ enum BackupError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .malformedFile:
-            return "ファイルの形式が正しくありません"
+            return String(localized: L10n.Errors.backupMalformed)
         case .checksumMismatch:
-            return "データが破損しています"
+            return String(localized: L10n.Errors.backupChecksum)
         case .unsupportedSchemaVersion(let v):
-            return "対応していないバックアップ形式です (schemaVersion: \(v))"
+            return String(localized: L10n.Errors.backupSchemaVersion(version: v))
         }
     }
 }

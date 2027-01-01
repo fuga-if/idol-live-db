@@ -14,6 +14,8 @@ import com.fugaif.imaslivedb.data.edit.putClearable
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.data.model.Vocab
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
@@ -83,6 +85,13 @@ fun TicketSaleEditScreen(
     var requestedIssueUrl by remember { mutableStateOf<String?>(null) }
     var requestSent by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+
+    // 渡された行の名前は表示言語の表記のことがある。送るのは DB の表記なので読み直す。
+    LaunchedEffect(key) {
+        if (original == null || name != original.name) return@LaunchedEffect
+        val master = runCatching { AppModule.from(context).database.showTicketDao().masterSaleName(original.id) }.getOrNull()
+        if (master != null && name == original.name) name = master
+    }
 
     LaunchedEffect(eventId) {
         shows = runCatching { AppModule.from(context).eventRepository.fetchShows(eventId) }.getOrDefault(emptyList())
@@ -209,23 +218,23 @@ fun TicketSaleEditScreen(
     }
 
     MasterEditScaffold(
-        title = if (isCreate) "受付を追加" else "受付を編集",
+        title = if (isCreate) L10n.Events.infoSalesAdd.resolve() else L10n.Events.saleEditUpdate.resolve(),
         canSave = name.trim().isNotEmpty() && sourceUrl.trim().isNotEmpty(),
         isSaving = isSaving,
         onCancel = onDismiss,
         onSave = { save() }
     ) {
-        EditSection("基本情報") {
+        EditSection(L10n.Events.editBasic.resolve()) {
             if (original != null) EditReadonlyRow("ID", original.id)
-            EditDropdownField("種別", kindOptions, kindRaw) { kindRaw = it }
-            EditTextField("受付名 (例: 先行抽選)", name, { name = it })
+            EditDropdownField(L10n.Events.editKind.resolve(), kindOptions, kindRaw) { kindRaw = it }
+            EditTextField(L10n.Events.saleEditNameField.resolve(), name, { name = it })
         }
         EditSection(
-            "対象公演",
-            footer = "選択が無ければ全公演が対象になります。"
+            L10n.Events.saleEditShows.resolve(),
+            footer = L10n.Events.saleEditAllShowsFooter.resolve()
         ) {
             if (shows.isEmpty()) {
-                ImasNote("この公演の一覧を読み込めませんでした")
+                ImasNote(L10n.Events.saleEditShowsFailed.resolve())
             } else {
                 shows.forEach { show ->
                     ImasSelectableRow(
@@ -243,25 +252,25 @@ fun TicketSaleEditScreen(
             }
         }
         EditSection(
-            "日程",
-            footer = "YYYY-MM-DD または YYYY-MM-DD HH:MM で入力してください。"
+            L10n.Events.saleEditDates.resolve(),
+            footer = L10n.Events.saleEditDatesFormat.resolve()
         ) {
-            EditTextField("受付開始", startsAt, { startsAt = it })
-            EditTextField("申込締切", endsAt, { endsAt = it })
-            EditTextField("当落発表 (抽選のみ)", resultAt, { resultAt = it })
+            EditTextField(L10n.Events.saleEditStarts.resolve(), startsAt, { startsAt = it })
+            EditTextField(L10n.Events.saleEditEnds.resolve(), endsAt, { endsAt = it })
+            EditTextField(L10n.Events.saleEditResultField.resolve(), resultAt, { resultAt = it })
         }
-        EditSection("リンク") {
-            EditTextField("申込 URL", url, { url = it })
-            EditTextField("出典 URL (必須)", sourceUrl, { sourceUrl = it })
-            EditTextField("メモ", note, { note = it }, singleLine = false, minLines = 2)
+        EditSection(L10n.Design.cardLinks.resolve()) {
+            EditTextField(L10n.Events.saleEditUrl.resolve(), url, { url = it })
+            EditTextField(L10n.Events.saleEditSourceUrl.resolve(), sourceUrl, { sourceUrl = it })
+            EditTextField(L10n.Components.note.resolve(), note, { note = it }, singleLine = false, minLines = 2)
         }
-        EditSection("並び順") {
-            EditStepperRow("並び順", sortOrder, 0..999) { sortOrder = it }
+        EditSection(L10n.Events.editSortOrder.resolve()) {
+            EditStepperRow(L10n.Events.editSortOrder.resolve(), sortOrder, 0..999) { sortOrder = it }
         }
         if (!isCreate) {
-            EditSection("削除") {
+            EditSection(L10n.Community.opDelete.resolve()) {
                 ImasActionRow(
-                    title = "この受付を削除",
+                    title = L10n.Events.saleEditDelete.resolve(),
                     onClick = { showDeleteConfirm = true },
                     kind = ImasActionRowKind.DESTRUCTIVE
                 )
@@ -276,11 +285,11 @@ fun TicketSaleEditScreen(
     }
 
     ImasConfirmDestructive(
-        title = "受付を削除しますか？",
+        title = L10n.Events.saleEditDeleteAskTitle.resolve(),
         isPresented = showDeleteConfirm,
         onDismiss = { showDeleteConfirm = false },
         onConfirm = { delete() },
-        actionTitle = "削除",
-        message = "この操作は取り消せません。"
+        actionTitle = L10n.Community.opDelete.resolve(),
+        message = L10n.Events.saleEditDeleteAskMessage.resolve()
     )
 }

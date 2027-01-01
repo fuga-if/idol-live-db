@@ -4,6 +4,7 @@
 //! 通信は端末がする (サーバを持たない)。ここは、どの ID を使うか・どこを読むか・返ってきた中身を
 //! どう分けるか・アイコンの画像の URL をどの大きさにするか、の規則だけを持つ。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::producer_card::{CardLink, CardLinkKind};
 
 /// 公開のプロフィール API の在り処 (ID を後ろに付ける)。ここ 1 か所だけに書く。
@@ -89,15 +90,13 @@ pub fn x_avatar_lookup_message(lookup: &XAvatarLookup, handle: &str) -> Option<S
     let text = match lookup {
         XAvatarLookup::Found { .. } => return None,
         XAvatarLookup::NotFound => {
-            format!("@{handle} のアカウントが見つかりませんでした。写真から選んでください。")
+            trf("@{handle} のアカウントが見つかりませんでした。写真から選んでください。", &[("handle", &handle)])
         }
         XAvatarLookup::Protected => {
-            format!(
-                "@{handle} は鍵アカウントなので、アイコンを取れません。写真から選んでください。"
-            )
+            trf("@{handle} は鍵アカウントなので、アイコンを取れません。写真から選んでください。", &[("handle", &handle)])
         }
         XAvatarLookup::Unavailable => {
-            "X のアイコンを取れませんでした。時間をおいてもう一度試すか、写真から選んでください。"
+            tr("X のアイコンを取れませんでした。時間をおいてもう一度試すか、写真から選んでください。")
                 .to_string()
         }
     };

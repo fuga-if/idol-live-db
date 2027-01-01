@@ -27,6 +27,9 @@ import com.fugaif.imaslivedb.data.games.TierListBoard
 import com.fugaif.imaslivedb.di.AppModule
 import uniffi.imas_core.tierListAssignFromRanking
 import androidx.compose.ui.platform.LocalContext
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -81,10 +84,10 @@ fun SortMakerResultScreen(
     ) {
         Column {
             ImasText(
-                "あなたの${if (subject == SortMakerSubject.SONG) "好きな曲" else "好きなアイドル"}ランキング",
+                (if (subject == SortMakerSubject.SONG) L10n.Sortmaker.resultSongTitle else L10n.Sortmaker.resultIdolTitle).resolve(),
                 ImasTextRole.SECTION_TITLE
             )
-            ImasText("${state.session.scopeLabel} · ${state.coreState.answered}戦で決定", ImasTextRole.META)
+            ImasText(L10n.Sortmaker.resultSummary(scope = state.session.scopeLabel, count = state.coreState.answered.toInt()).text(), ImasTextRole.META)
         }
 
         Podium(rows) { onItemClick(it) }
@@ -112,14 +115,14 @@ fun SortMakerResultScreen(
     }
 
     ImasConfirmDestructive(
-        title = "この結果を消して、同じ対象でやり直しますか？",
+        title = L10n.Sortmaker.resultRestartConfirm.text(),
         isPresented = confirmRestart,
         onDismiss = { confirmRestart = false },
         onConfirm = {
             AppModule.from(context).sortMakerStore.clear(subject)
             onPlayAgain()
         },
-        actionTitle = "設定に戻ってやり直す"
+        actionTitle = L10n.Sortmaker.resultRestart.text()
     )
 }
 
@@ -165,7 +168,7 @@ private fun Actions(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3), modifier = Modifier.padding(top = DS.sp3)) {
         ImasButton(
-            title = "結果をシェア",
+            title = L10n.Sortmaker.resultShare.resolve(),
             onClick = onShare,
             icon = Icons.Filled.Share,
             role = ImasButtonRole.PRIMARY,
@@ -173,7 +176,7 @@ private fun Actions(
             fillsWidth = true
         )
         ImasButton(
-            title = "この順位でティアー表をつくる",
+            title = L10n.Sortmaker.resultToTier.resolve(),
             onClick = onMakeTierList,
             icon = Icons.Filled.Layers,
             role = ImasButtonRole.SECONDARY,
@@ -182,7 +185,7 @@ private fun Actions(
         )
         // 半幅の Row だと「最後の1戦をやり直す」が 360dp 幅の端末で切れるため、縦に積んで全幅にする。
         ImasButton(
-            title = "最後の1戦をやり直す",
+            title = L10n.Sortmaker.resultUndoLast.resolve(),
             onClick = onUndoLast,
             icon = Icons.AutoMirrored.Filled.Undo,
             role = ImasButtonRole.SECONDARY,
@@ -191,7 +194,7 @@ private fun Actions(
             enabled = canUndo
         )
         ImasButton(
-            title = "もう一度",
+            title = L10n.Sortmaker.resultAgain.resolve(),
             onClick = onPlayAgain,
             icon = Icons.Filled.Refresh,
             role = ImasButtonRole.SECONDARY,

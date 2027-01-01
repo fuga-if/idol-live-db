@@ -18,14 +18,20 @@ import {
   cardKeys,
   createPage,
   fetchCards,
+  listApiPath as pollListApiPath,
   listPage as pollListPage,
+  listPath as pollListPath,
   matchPoll,
+  matchPollImage,
   matchSegments,
   parseCardsQuery,
   pollPage,
+  pollShare,
+  shareCardKeys,
   type Card,
   type CardCache,
   type PollComments,
+  type PollBrand,
   type PollDetail,
   type PollRoute,
   type PollRow,
@@ -429,14 +435,17 @@ function unavailable(env: Env): Promise<Response> {
 async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   if (url.pathname === "/polls/cards.json") return pollCardsJson(url, env, ctx);
+  const img = matchPollImage(url.pathname);
+  if (img) return pollImage(img.id, img.kind, url, env, ctx);
   const seg = matchSegments(url.pathname);
   if (seg) return pollSegmentsJson(seg, url, env, ctx);
   const route = matchPoll(url.pathname, url.searchParams);
   if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
   if (!route) return notFound(env, 404);
+  if (route.kind === "jump") return Response.redirect(`${url.origin}/polls/${route.id}/`, 302);
   const cache = (caches as unknown as CacheStorage).default;
-  // 一覧は ?status=past だけを鍵に入れる (ほかのクエリで鍵を増やさない)。
-  const keyUrl = route.kind === "list" ? `${url.origin}/polls/${route.past ? "?status=past" : ""}` : `${url.origin}${url.pathname}`;
+  // 一覧は終了と 4 つの並びだけを鍵に入れる (ほかのクエリで鍵を増やさない)。
+  const keyUrl = route.kind === "list" ? `${url.origin}${pollListPath(route.past, route.feed)}` : `${url.origin}${url.pathname}`;
   const key = new Request(keyUrl, { method: "GET" });
   const hit = await cache.match(key);
   if (hit) return hit;
@@ -451,11 +460,11 @@ async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
   try {
     if (route.kind === "create") return shell(env, createPage(Date.now(), await createDays(env)), 200, "website", true, POLLS_FRAME);
     if (route.kind === "list") {
-      const r = await api<PollRow[]>(env, `/polls?kinds=v2&limit=100${route.past ? "&status=past" : ""}`);
+      const r = await api<PollRow[]>(env, pollListApiPath(route.past, route.feed));
       if (typeof r === "number") return pollsUnavailable(env);
       const keys = r.flatMap((p) => (p.top_entity_id ? cardKeys(p.target_type, p.top_entity_id) : []));
       const cards = await fetchCards(read, keys);
-      return shell(env, pollListPage(r, cards, route.past, Date.now()), 200, "website", true, POLLS_FRAME);
+      return shell(env, pollListPage(r, cards, route.past, Date.now(), route.feed), 200, "website", true, POLLS_FRAME);
     }
     const id = encodeURIComponent(route.id);
     const [r, comments, texts] = await Promise.all([
@@ -483,6 +492,73 @@ async function createDays(env: Env): Promise<number[] | undefined> {
     return Array.isArray(days) && days.every((d) => Number.isInteger(d)) ? (days as number[]) : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * お題の共有画像。/polls/<id>/og.png はリンクのカード (ページの og:image)、/polls/<id>/share.png は
+ * アプリのシェアが投稿に付ける縦長 (poll-og.ts)。票が動くので短く置く: カードは版 (1 時間ごと) 付きなら
+ * 1 時間、縦長はアプリが開くたびに今の票を出したいので 1 分。組めなかったら (書体が読めない等)
+ * カードはサイト共通の画像へ回し、縦長は 503 (アプリは本文だけでシェアする)。
+ */
+async function pollImage(id: string, kind: "card" | "post", url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = (caches as unknown as CacheStorage).default;
+  const v = url.searchParams.get("v");
+  const versioned = kind === "card" && !!v && /^\d{1,12}$/.test(v);
+  const file = kind === "card" ? "og.png" : "share.png";
+  const key = new Request(`${url.origin}/polls/${id}/${file}${versioned ? `?v=${v}` : ""}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const fail = () => (kind === "card" ? Response.redirect(`${url.origin}/og/default.png`, 302) : new Response("Unavailable", { status: 503, headers: { "Cache-Control": "no-store" } }));
+  let r: PollDetail | number;
+  try {
+    r = await api<PollDetail>(env, `/polls/${encodeURIComponent(id)}?kinds=v2`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") {
+    if (r === 404) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+    return fail();
+  }
+  let png: Uint8Array;
+  try {
+    const read = (path: string) => env.API.fetch(`${API}${path}`);
+    const drawsStamps = ["idol", "pair"].includes(r.poll.target_type);
+    const [cards, brands, marks] = await Promise.all([fetchCards(read, shareCardKeys(r)), pollBrands(env), drawsStamps ? idolMarks(env) : {}]);
+    const { renderPollImage } = await import("./og-render");
+    png = await renderPollImage(pollShare(r, cards, brands, Date.now(), marks), kind, env.ASSETS, SITE_ORIGIN);
+  } catch {
+    return fail();
+  }
+  const res = new Response(png as Uint8Array<ArrayBuffer>, {
+    headers: {
+      "Content-Type": "image/png",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": `public, max-age=${kind === "post" ? 60 : versioned ? 3600 : 300}`,
+    },
+  });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** ブランドの短い名前と色 (imas-core が出す /poll-pick/brands.json)。読めなければ空 (帯はスタンプの赤、名前なし)。 */
+async function pollBrands(env: Env): Promise<PollBrand[]> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/poll-pick/brands.json`));
+    return res.ok ? (((await res.json()) as { brands?: PollBrand[] }).brands ?? []) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** アイドルの判子の略称 (id → 「瑞希」。imas-core が出す /poll-pick/idol-marks.json)。読めなければ空 (名前をそのまま刷る)。 */
+async function idolMarks(env: Env): Promise<Record<string, string>> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/poll-pick/idol-marks.json`));
+    const { idols = [] } = res.ok ? ((await res.json()) as { idols?: { id: string; mark: string }[] }) : {};
+    return Object.fromEntries(idols.map((i) => [i.id, i.mark]));
+  } catch {
+    return {};
   }
 }
 

@@ -24,6 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -142,7 +145,7 @@ fun ImasDeskVideoRow(
 fun ImasReadMarker(modifier: Modifier = Modifier) {
     Box(
         modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = 6.dp).height(1.dp).background(DS.ink3)
-            .semantics { contentDescription = "ここから既読" }
+            .semantics { contentDescription = L10n.Design.readDividerA11y.text() }
     )
 }
 
@@ -188,7 +191,7 @@ fun ImasDeskBrandFilterLabel(brands: List<ImasDeskBrand>, modifier: Modifier = M
             androidx.compose.material.icons.Icons.Filled.FilterList, contentDescription = null, tint = DS.ink2, modifier = Modifier.size(16.dp)
         )
         if (brands.isEmpty()) {
-            ImasText("すべてのブランド", ImasTextRole.META, color = DS.ink2)
+            ImasText(L10n.Design.allBrands.resolve(), ImasTextRole.META, color = DS.ink2)
         } else {
             brands.forEach { b ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {

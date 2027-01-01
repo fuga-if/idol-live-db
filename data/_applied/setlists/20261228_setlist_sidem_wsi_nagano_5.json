@@ -1,0 +1,366 @@
+{
+ "title": "315 Production presents F＠NTASTIC BATTLE FES ～Wanna step in～ 長野公演 DAY1 夜公演 のセトリ",
+ "author": "claude (daily-data-crawl 2026-12-28)",
+ "source": [
+  "https://idolmaster-official.jp/news/01_20675 (公式のセットリスト告知)",
+  "https://x.com/SideM_official/status/2137148990122815563 (公式セットリスト画像。曲名と曲順)",
+  "derived:歌唱者は画像に無い。ユニット曲・ソロ曲は登録済みの原唱者、NAME US ZENITH! と SUPREME STARS !!! は出演者 24 人全員、PRIDE STAR はボーカルバトルのソロ 9 人 (前回「Who goes first」の Gather Round! と同じ形)。画像のダンスバトル・ビジュアルバトルは曲名が無いため行にしていない"
+ ],
+ "show_id": "sh_315_production_presents_f@ntastic_battle_fes_~wanna_step_in~_5",
+ "all_performers": [
+  "sidem_アスランbbⅱ世",
+  "sidem_ピエール",
+  "sidem_伊集院北斗",
+  "sidem_卯月巻緒",
+  "sidem_天ヶ瀬冬馬",
+  "sidem_天峰秀",
+  "sidem_姫野かのん",
+  "sidem_山下次郎",
+  "sidem_岡村直央",
+  "sidem_御手洗翔太",
+  "sidem_東雲荘一郎",
+  "sidem_橘志狼",
+  "sidem_水嶋咲",
+  "sidem_渡辺みのり",
+  "sidem_眉見鋭心",
+  "sidem_硲道夫",
+  "sidem_神楽麗",
+  "sidem_神谷幸広",
+  "sidem_舞田類",
+  "sidem_花園百々人",
+  "sidem_蒼井享介",
+  "sidem_蒼井悠介",
+  "sidem_都築圭",
+  "sidem_鷹城恭二"
+ ],
+ "songs": [
+  {
+   "position": 1,
+   "song_id": "sidem_gloria_moment",
+   "performers": [
+    "sidem_伊集院北斗",
+    "sidem_天ヶ瀬冬馬",
+    "sidem_御手洗翔太"
+   ],
+   "unit_name": "Jupiter"
+  },
+  {
+   "position": 2,
+   "song_id": "sidem_tones_destiny",
+   "performers": [
+    "sidem_神楽麗",
+    "sidem_都築圭"
+   ],
+   "unit_name": "Altessimo"
+  },
+  {
+   "position": 3,
+   "song_id": "sidem_スマイルエンゲージ",
+   "performers": [
+    "sidem_ピエール",
+    "sidem_渡辺みのり",
+    "sidem_鷹城恭二"
+   ],
+   "unit_name": "Beit"
+  },
+  {
+   "position": 4,
+   "song_id": "sidem_yell_of_delight",
+   "performers": [
+    "sidem_蒼井享介",
+    "sidem_蒼井悠介"
+   ],
+   "unit_name": "W"
+  },
+  {
+   "position": 5,
+   "song_id": "sidem_delicious_delivery",
+   "performers": [
+    "sidem_アスランbbⅱ世",
+    "sidem_卯月巻緒",
+    "sidem_東雲荘一郎",
+    "sidem_水嶋咲",
+    "sidem_神谷幸広"
+   ],
+   "unit_name": "Café Parade"
+  },
+  {
+   "position": 6,
+   "song_id": "sidem_もふデビうぉんてっど",
+   "performers": [
+    "sidem_姫野かのん",
+    "sidem_岡村直央",
+    "sidem_橘志狼"
+   ],
+   "unit_name": "もふもふえん"
+  },
+  {
+   "position": 7,
+   "song_id": "sidem_dance_in_the_school",
+   "performers": [
+    "sidem_山下次郎",
+    "sidem_硲道夫",
+    "sidem_舞田類"
+   ],
+   "unit_name": "S.E.M"
+  },
+  {
+   "position": 8,
+   "song_id": "sidem_were_the_one",
+   "performers": [
+    "sidem_天峰秀",
+    "sidem_眉見鋭心",
+    "sidem_花園百々人"
+   ],
+   "unit_name": "C.FIRST"
+  },
+  {
+   "position": 9,
+   "song_id": "sidem_platinum_mask",
+   "performers": [
+    "sidem_ピエール",
+    "sidem_渡辺みのり",
+    "sidem_鷹城恭二"
+   ],
+   "unit_name": "Beit"
+  },
+  {
+   "position": 10,
+   "song_id": "sidem_magic_of_princess",
+   "performers": [
+    "sidem_ピエール",
+    "sidem_渡辺みのり",
+    "sidem_鷹城恭二"
+   ],
+   "unit_name": "Beit"
+  },
+  {
+   "position": 11,
+   "song_id": "sidem_trust_me_now",
+   "performers": [
+    "sidem_天峰秀",
+    "sidem_眉見鋭心",
+    "sidem_花園百々人"
+   ],
+   "unit_name": "C.FIRST"
+  },
+  {
+   "position": 12,
+   "song_id": "sidem_来来美食",
+   "performers": [
+    "sidem_天峰秀",
+    "sidem_眉見鋭心",
+    "sidem_花園百々人"
+   ],
+   "unit_name": "C.FIRST"
+  },
+  {
+   "position": 13,
+   "song_id": "sidem_super_kick_rap",
+   "performers": [
+    "sidem_蒼井享介",
+    "sidem_蒼井悠介"
+   ],
+   "unit_name": "W"
+  },
+  {
+   "position": 14,
+   "song_id": "sidem_play_for_fun-tasy",
+   "performers": [
+    "sidem_蒼井享介",
+    "sidem_蒼井悠介"
+   ],
+   "unit_name": "W"
+  },
+  {
+   "position": 15,
+   "song_id": "sidem_もっふいんざぼっくす",
+   "performers": [
+    "sidem_姫野かのん",
+    "sidem_岡村直央",
+    "sidem_橘志狼"
+   ],
+   "unit_name": "もふもふえん"
+  },
+  {
+   "position": 16,
+   "song_id": "sidem_そだてったいむかぷせる",
+   "performers": [
+    "sidem_姫野かのん",
+    "sidem_岡村直央",
+    "sidem_橘志狼"
+   ],
+   "unit_name": "もふもふえん"
+  },
+  {
+   "position": 17,
+   "song_id": "sidem_stay_tuned_orbit",
+   "performers": [
+    "sidem_伊集院北斗",
+    "sidem_天ヶ瀬冬馬",
+    "sidem_御手洗翔太"
+   ],
+   "unit_name": "Jupiter"
+  },
+  {
+   "position": 18,
+   "song_id": "sidem_運命光年",
+   "performers": [
+    "sidem_伊集院北斗",
+    "sidem_天ヶ瀬冬馬",
+    "sidem_御手洗翔太"
+   ],
+   "unit_name": "Jupiter"
+  },
+  {
+   "position": 19,
+   "song_id": "sidem_from_teacher_to_future",
+   "performers": [
+    "sidem_山下次郎",
+    "sidem_硲道夫",
+    "sidem_舞田類"
+   ],
+   "unit_name": "S.E.M"
+  },
+  {
+   "position": 20,
+   "song_id": "sidem_eterniteen_age",
+   "performers": [
+    "sidem_山下次郎",
+    "sidem_硲道夫",
+    "sidem_舞田類"
+   ],
+   "unit_name": "S.E.M"
+  },
+  {
+   "position": 21,
+   "song_id": "sidem_infinite_octave",
+   "performers": [
+    "sidem_神楽麗",
+    "sidem_都築圭"
+   ],
+   "unit_name": "Altessimo"
+  },
+  {
+   "position": 22,
+   "song_id": "sidem_ディソナンスエデン",
+   "performers": [
+    "sidem_神楽麗",
+    "sidem_都築圭"
+   ],
+   "unit_name": "Altessimo"
+  },
+  {
+   "position": 23,
+   "song_id": "sidem_reversed_masquerade",
+   "performers": [
+    "sidem_アスランbbⅱ世",
+    "sidem_卯月巻緒",
+    "sidem_東雲荘一郎",
+    "sidem_水嶋咲",
+    "sidem_神谷幸広"
+   ],
+   "unit_name": "Café Parade"
+  },
+  {
+   "position": 24,
+   "song_id": "sidem_dear_you_cheers",
+   "performers": [
+    "sidem_アスランbbⅱ世",
+    "sidem_卯月巻緒",
+    "sidem_東雲荘一郎",
+    "sidem_水嶋咲",
+    "sidem_神谷幸広"
+   ],
+   "unit_name": "Café Parade"
+  },
+  {
+   "position": 25,
+   "song_id": "sidem_happyhappyミーティング",
+   "performers": [
+    "sidem_天ヶ瀬冬馬"
+   ]
+  },
+  {
+   "position": 26,
+   "song_id": "sidem_resonate_blessing",
+   "performers": [
+    "sidem_都築圭"
+   ]
+  },
+  {
+   "position": 27,
+   "song_id": "sidem_カラフルシンメトリー",
+   "performers": [
+    "sidem_渡辺みのり"
+   ]
+  },
+  {
+   "position": 28,
+   "song_id": "sidem_hot_inspiration世界のテッペンyeah",
+   "performers": [
+    "sidem_蒼井悠介"
+   ]
+  },
+  {
+   "position": 29,
+   "song_id": "sidem_piece_montee",
+   "performers": [
+    "sidem_東雲荘一郎"
+   ]
+  },
+  {
+   "position": 30,
+   "song_id": "sidem_我が混沌のサバトマリアージュ",
+   "performers": [
+    "sidem_アスランbbⅱ世"
+   ]
+  },
+  {
+   "position": 31,
+   "song_id": "sidem_ほっぷすてっぷハイしーぷ",
+   "performers": [
+    "sidem_岡村直央"
+   ]
+  },
+  {
+   "position": 32,
+   "song_id": "sidem_fireworks_-wanna_be_a_star-",
+   "performers": [
+    "sidem_山下次郎"
+   ]
+  },
+  {
+   "position": 33,
+   "song_id": "sidem_go_next",
+   "performers": [
+    "sidem_天峰秀"
+   ]
+  },
+  {
+   "position": 34,
+   "song_id": "sidem_pride_star",
+   "performers": [
+    "sidem_アスランbbⅱ世",
+    "sidem_天ヶ瀬冬馬",
+    "sidem_天峰秀",
+    "sidem_山下次郎",
+    "sidem_岡村直央",
+    "sidem_東雲荘一郎",
+    "sidem_渡辺みのり",
+    "sidem_蒼井悠介",
+    "sidem_都築圭"
+   ]
+  },
+  {
+   "position": 35,
+   "song_id": "sidem_name_us_zenith",
+   "performers": "all"
+  },
+  {
+   "position": 36,
+   "song_id": "sidem_supreme_stars_",
+   "performers": "all"
+  }
+ ]
+}

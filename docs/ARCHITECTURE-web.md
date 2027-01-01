@@ -76,7 +76,7 @@
 
 - **INV-1** `web/src/**/*.ts|astro` に「どのレコードを出すか / どう並べるか / どう畳むか / どんな色にするか」を決める式が 1 つも無い。TS がやってよいのは *JSON のフィールドを HTML の要素に置く* ことだけ。
 - **INV-2** `web-export` bin にもビジネスルールを書かない。bin がやってよいのは (a) domain 関数を呼ぶ / (b) 返り値を serde 構造体に詰め替える / (c) 文字列整形 (hex 化・URL セグメント化) の 3 つだけ。判断が要るものは domain に `pub fn` を足してから呼ぶ。
-- **INV-3** 新しい `#[uniffi::export]` を追加しない (`imas-core/tests/ffi_surface.rs` の一覧は不変)。
+- **INV-3** Web のために新しい `#[uniffi::export]` を追加しない。
 - **INV-4** `imas-core/Cargo.toml` の rusqlite の `target cfg` 2 ブロック (Apple = system / それ以外 = bundled) は 1 文字も触らない。
 - **INV-5** `imas-live-api/`, `ImasLiveDB/`, `ImasLiveDB-Android/` のファイルを変更しない (`imas-text-fold/**` を CI の `paths` に加える 3 ワークフローの 1 行だけが例外)。
   - **例外 (2026-12):** ノートとお題のために `imas-live-api/` の Web 向けの口 (`WebReader` で読める道 `WEB_READABLE` と、それが読む読み取り専用の口) を足すこと。アプリが使う口の形は変えない。
@@ -227,15 +227,21 @@ cd web && npm run preview
 
 `develop` への push (`web/**` / `imas-core/**` / `imas-text-fold/**` / `db/master.sql` の変更)、PR (ビルド検証のみ)、毎日 20:00 UTC (= JST 05:00) の schedule、`workflow_dispatch` で起動する。手順:
 
-1. `bash tools/build_db.sh` (同梱 `master.sqlite` を作る。imas-core の既存テスト流儀に合わせる)
-2. `cargo test --locked --features web-export` (web-export の DTO・URL・テーマ・検索索引アクセサのテスト一式)
-3. `web/src/lib/schema/*.ts` が存在することの確認 → `git diff --exit-code -- web/src/lib/schema` (スキーマのドリフト検査)
-4. `cargo run --release --locked --features web-export --bin web-export -- --sql ../db/master.sql --out ../web/data` (JSON 生成)
-5. `wasm-pack build` (`web/wasm/imas-fold-wasm/`)
-6. `npm ci` → `npm run check` (型検査) → `npm test` (fold パリティ・フィクスチャ型検査) → `npm run build` (astro build + `check-limits.mjs`)
-7. `deploy` ジョブ (environment `cloudflare`) が `web/dist` を受け取り、secrets (`CLOUDFLARE_DEPLOY_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`) が両方あれば `npx wrangler deploy`。無ければ `::notice::` を出してスキップする (PR では deploy ジョブ自体が走らない)。
+`rust-tests` ジョブ (`build` と並べて走る):
 
-`concurrency` で同一 ref の重複実行をキャンセルし、`timeout-minutes: 45` で長時間化を打ち切る。cargo キャッシュは `imas-core/target` と `web/wasm/imas-fold-wasm/target` の両方を対象にする。
+1. `bash tools/build_db.sh` (同梱 `master.sqlite` を作る。imas-core の既存テスト流儀に合わせる)
+2. `cargo test --locked --features web-export` (web-export の DTO・URL・テーマ・検索索引アクセサのテスト一式) と `imas-query-wasm` のテスト
+3. `web/src/lib/schema/*.ts` が存在することの確認 → `git diff --exit-code -- web/src/lib/schema` (スキーマのドリフト検査)
+
+`build` ジョブ:
+
+1. `npm ci` → `npm run export` (`db/master.sql` から JSON 生成)
+2. `npm run wasm` (`wasm-pack build`。`web/wasm/imas-fold-wasm/` と `imas-query-wasm/`)
+3. `npm run check` (型検査) → `npm run build` (astro build + `check-limits.mjs`) → `npm test` (fold パリティ・フィクスチャ型検査・`dist` の検査)
+
+`deploy` ジョブ (environment `cloudflare`) は、上の 2 つが両方通ったときだけ動く。`web/dist` を受け取り、secrets (`CLOUDFLARE_DEPLOY_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`) が両方あれば `npx wrangler deploy`。無ければ `::notice::` を出してスキップする (PR では deploy ジョブ自体が走らない)。
+
+`concurrency` で同一 ref の重複実行をキャンセルし、`timeout-minutes: 45` で長時間化を打ち切る。cargo キャッシュは `rust-tests` (debug) と `build` (release と wasm) で分け、鍵に rustc の版を入れる。
 
 既存の 3 ワークフロー (`core-guard.yml` / `ios-guard.yml` / `android-guard.yml`) は **`paths` に `imas-text-fold/**` を 1 行足しただけ**で、それ以外の変更は一切していない (`imas-text-fold` 抽出がアプリ側のビルドに波及していないかを既存 CI でも検知するため)。
 
@@ -431,6 +437,7 @@ D1 (コミュニティ表) のすべてに反映済み (経緯は git 履歴 `22
 - **合同曲は参加ブランド全部の一覧に出す** (2026-09-07): VOY@GER・なんどでも笑おう・POPLINKS TUNE!!!!!
   のようなシリーズ横断の曲は `songs.joint_brand_ids` (カンマ区切り、events と同じ形) と
   `songs.is_collab` を持ち、`Song::belongs_to_brand` が `brand_id` と合わせて見る。
+  シリーズ全体の合同曲は主ブランドを持たない (`brand_id = 'joint'`、`snapshot::JOINT_BRAND_ID`)。色はニュートラルで、参加ブランドは 765AS も含めて `joint_brand_ids` に書く。
   行と曲ページには「合同曲」の札 (`content::SONG_COLLAB_LABEL`)、曲ページには参加ブランドの札。
   **原唱者のブランドが割れていても合同とは限らない** — ML の曲に 765AS の面々が居るのも、
   876 の曲に秋月涼が居るのも在籍の重なりで、合同ではない (機械的に導くと取り違える)。

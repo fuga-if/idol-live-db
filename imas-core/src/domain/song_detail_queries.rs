@@ -26,9 +26,11 @@
 //! - SQL が未規定だった同順位の並びは添字や名前で決定化する (プラットフォーム間で
 //!   同一結果を返すのが共有コアの目的なので、非決定性は残さない)。
 
+use crate::domain::name_translations::NameKind;
 use crate::domain::credit_names::{canonical_credit_key, split_credits};
 use crate::domain::date_display::year_range;
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Snapshot, Song};
 use crate::domain::text_search_index::FoldedNeedle;
 use std::cmp::Reverse;
@@ -80,6 +82,8 @@ pub struct SongDetailRecord {
     pub cd_release_date: Option<String>,
     /// 初出が何だったかの補足。同上。
     pub first_appearance_note: Option<String>,
+    /// テンポ (JSON の配列。読み方は [`crate::domain::song_tempo`])。
+    pub bpm: Option<String>,
     /// 参加ブランド (`brand_id` が先頭、続いて `joint_brand_ids`)。画面で割らない。
     pub brand_ids: Vec<String>,
 }
@@ -118,6 +122,7 @@ impl From<&Song> for SongDetailRecord {
             streaming_date: s.streaming_date.clone(),
             cd_release_date: s.cd_release_date.clone(),
             first_appearance_note: s.first_appearance_note.clone(),
+            bpm: s.bpm.clone(),
             brand_ids: s.brand_ids().map(str::to_string).collect(),
         }
     }
@@ -263,7 +268,7 @@ pub fn search_songs(snap: &Snapshot, query: &str, limit: u32) -> Vec<SongDetailR
     let exact: Vec<SongDetailRecord> = snap
         .songs
         .iter()
-        .filter(|s| s.title == trimmed)
+        .filter(|s| s.title == trimmed || snap.original_names.get(NameKind::Song, &s.id) == Some(trimmed))
         .map(SongDetailRecord::from)
         .collect();
     if !exact.is_empty() {
@@ -458,7 +463,7 @@ pub fn songs_by_creator(snap: &Snapshot, name: &str) -> Vec<SongWithRolesRecord>
         .into_iter()
         .filter_map(|i| {
             let s = &snap.songs[i as usize];
-            let roles: Vec<String> = [("作曲", &s.composer), ("作詞", &s.lyricist), ("編曲", &s.arranger)]
+            let roles: Vec<String> = [(tr("作曲"), &s.composer), (tr("作詞"), &s.lyricist), (tr("編曲"), &s.arranger)]
                 .into_iter()
                 .filter(|(_, field)| names_person(field))
                 .map(|(label, _)| label.to_string())
@@ -621,7 +626,7 @@ pub const FIRST_PERFORMANCE_LABEL: &str = "初披露";
 
 /// 何回目かの言い方 (1 は初披露)。
 pub fn performance_ordinal_label(ordinal: u32) -> String {
-    if ordinal <= 1 { FIRST_PERFORMANCE_LABEL.to_string() } else { format!("{ordinal} 回目") }
+    if ordinal <= 1 { tr(FIRST_PERFORMANCE_LABEL).to_string() } else { trf("{ordinal} 回目", &[("ordinal", &ordinal)]) }
 }
 
 /// CD シリーズ別アルバム一覧 (fetchAlbumsAsync)。MIN(release_date) 降順。
@@ -646,7 +651,7 @@ pub fn album_summaries(
 
     for song in &snap.songs {
         let Some(series) = non_empty(&song.cd_series) else { continue };
-        if !brand_matches(&brand_set, &song.brand_id) {
+        if !brand_matches(&brand_set, song) {
             continue;
         }
         if !needle.as_ref().is_none_or(|n| n.matches(series)) {
@@ -732,7 +737,7 @@ pub fn series_summaries(
 
     for song in &snap.songs {
         let Some(group) = non_empty(&song.series_group) else { continue };
-        if !brand_matches(&brand_set, &song.brand_id) {
+        if !brand_matches(&brand_set, song) {
             continue;
         }
         if !needle.as_ref().is_none_or(|n| n.matches(group)) {
@@ -788,7 +793,7 @@ pub fn series_group_names(snap: &Snapshot, brand_ids: &[String]) -> Vec<String> 
     let mut counts: HashMap<&str, u32> = HashMap::new();
     for song in &snap.songs {
         let Some(group) = non_empty(&song.series_group) else { continue };
-        if !brand_matches(&brand_set, &song.brand_id) {
+        if !brand_matches(&brand_set, song) {
             continue;
         }
         *counts.entry(group).or_insert(0) += 1;
@@ -842,11 +847,11 @@ fn to_brand_set(brand_ids: &[String]) -> Option<HashSet<&str>> {
     }
 }
 
-/// `brand_id IN (...)` の判定。NULL はどの IN にも一致しない (SQL と同じ)。
-fn brand_matches(set: &Option<HashSet<&str>>, brand_id: &Option<String>) -> bool {
+/// 選んだブランドの曲か。合同曲は参加ブランドのどれでも当たる (曲一覧と同じ規則)。
+fn brand_matches(set: &Option<HashSet<&str>>, song: &Song) -> bool {
     match set {
         None => true,
-        Some(s) => brand_id.as_deref().is_some_and(|b| s.contains(b)),
+        Some(s) => song.belongs_to_any_brand(s),
     }
 }
 
@@ -920,6 +925,7 @@ mod tests {
             streaming_date: row.get_unwrap("streaming_date"),
             cd_release_date: row.get_unwrap("cd_release_date"),
             first_appearance_note: row.get_unwrap("first_appearance_note"),
+            bpm: row.get_unwrap("bpm"),
             brand_ids: row
                 .get_unwrap::<_, Option<String>>("brand_id")
                 .into_iter()
@@ -1756,8 +1762,7 @@ mod tests {
             );
             let mut args: Vec<String> = Vec::new();
             if !brands.is_empty() {
-                sql.push_str(&format!(" AND brand_id IN ({})", placeholders(brands.len())));
-                args.extend(brand_vec.iter().cloned());
+                sql.push_str(&brand_condition(&brand_vec));
             }
             if let Some(q) = query {
                 sql.push_str(" AND cd_series LIKE ? ESCAPE '\\'");
@@ -1844,8 +1849,7 @@ mod tests {
             );
             let mut args: Vec<String> = Vec::new();
             if !brands.is_empty() {
-                sql.push_str(&format!(" AND brand_id IN ({})", placeholders(brands.len())));
-                args.extend(brand_vec.iter().cloned());
+                sql.push_str(&brand_condition(&brand_vec));
             }
             if let Some(q) = query {
                 sql.push_str(" AND series_group LIKE ? ESCAPE '\\'");
@@ -1937,6 +1941,16 @@ mod tests {
         stmt.query_map([group], |r| r.get(0)).unwrap().map(Result::unwrap).collect()
     }
 
+    /// ブランド絞りの SQL。合同曲はカンマ区切りの joint_brand_ids 側でも当たる
+    /// (本体の `Song::belongs_to_brand` と同じ規則を SQL でも書く)。
+    fn brand_condition(brands: &[String]) -> String {
+        let any: Vec<String> = brands
+            .iter()
+            .map(|b| format!("brand_id = '{b}' OR (',' || IFNULL(joint_brand_ids, '') || ',') LIKE '%,{b},%'"))
+            .collect();
+        format!(" AND ({})", any.join(" OR "))
+    }
+
     /// 照合 7: fetchSeriesGroupsAsync。曲数降順 (同数タイは SQL 未規定 → 名前昇順に
     /// 正規化して照合) を全件 / ブランド絞りで突き合わせる。
     #[test]
@@ -1949,13 +1963,13 @@ mod tests {
                   WHERE series_group IS NOT NULL AND series_group <> ''",
             );
             if !brands.is_empty() {
-                sql.push_str(&format!(" AND brand_id IN ({})", placeholders(brands.len())));
+                sql.push_str(&brand_condition(&brands));
             }
             sql.push_str(" GROUP BY series_group ORDER BY cnt DESC, series_group");
 
             let mut stmt = db.prepare(&sql).unwrap();
             let expected: Vec<String> = stmt
-                .query_map(rusqlite::params_from_iter(brands.iter()), |r| r.get(0))
+                .query_map([], |r| r.get(0))
                 .unwrap()
                 .map(Result::unwrap)
                 .collect();

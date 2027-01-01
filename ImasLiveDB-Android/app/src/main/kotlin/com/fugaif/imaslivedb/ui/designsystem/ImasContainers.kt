@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasBackdrop
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
@@ -111,7 +113,7 @@ fun ImasSectionHeader(
     tight: Boolean = false,
     onSeeAll: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    seeAllTitle: String = "すべて見る",
+    seeAllTitle: String = L10n.Design.seeAll.resolve(),
     style: ImasSectionHeaderStyle = if (tight) ImasSectionHeaderStyle.SMALL else ImasSectionHeaderStyle.LARGE,
     imprint: String? = null,
     seed: String? = null,
@@ -220,7 +222,7 @@ fun ImasSection(
     style: ImasSectionHeaderStyle = ImasSectionHeaderStyle.LARGE,
     footer: String? = null,
     seeAll: (() -> Unit)? = null,
-    seeAllTitle: String = "すべて見る",
+    seeAllTitle: String = L10n.Design.seeAll.resolve(),
     actionTitle: String? = null,
     actionIcon: ImageVector? = null,
     onAction: (() -> Unit)? = null,

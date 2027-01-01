@@ -103,6 +103,9 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import uniffi.imas_core.TicketSaleStage
 import com.fugaif.imaslivedb.data.local.localWrite
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.ui.schedule.weekdayShortName
 import java.time.Instant
 import uniffi.imas_core.ticketApplicationChoices
 import uniffi.imas_core.ticketApplicationLabel
@@ -130,8 +133,8 @@ internal fun LazyListScope.castSection(
         item {
             ImasEmptyState(
                 icon = Icons.Filled.Groups,
-                title = "出演情報がありません",
-                message = "セトリ・出演者が登録されると表示されます",
+                title = L10n.Events.pageNoCastTitle.resolve(),
+                message = L10n.Events.pageNoCastMessage.resolve(),
                 seed = seed, brand = brand
             )
         }
@@ -144,12 +147,12 @@ internal fun LazyListScope.castSection(
         item {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasSectionHeader(
-                    title = "主演",
-                    count = if (attendance.leadIdols.size > 1) "${attendance.leadIdols.size}名" else null,
+                    title = L10n.Events.castLead.resolve(),
+                    count = if (attendance.leadIdols.size > 1) L10n.Events.castCount(count = attendance.leadIdols.size).resolve() else null,
                     tight = true
                 )
                 RoleSection(
-                    attendance, attendance.leadByShow, attendance.leadIdols, ImasBadgeKind.LEAD, "主演", seed, brand, focusShowId, onIdolClick,
+                    attendance, attendance.leadByShow, attendance.leadIdols, ImasBadgeKind.LEAD, L10n.Events.castLead.resolve(), seed, brand, focusShowId, onIdolClick,
                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                 )
             }
@@ -159,12 +162,12 @@ internal fun LazyListScope.castSection(
         item {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasSectionHeader(
-                    title = "ゲスト",
-                    count = if (attendance.guestIdols.size > 1) "${attendance.guestIdols.size}名" else null,
+                    title = L10n.Events.castGuest.resolve(),
+                    count = if (attendance.guestIdols.size > 1) L10n.Events.castCount(count = attendance.guestIdols.size).resolve() else null,
                     tight = true
                 )
                 RoleSection(
-                    attendance, attendance.guestByShow, attendance.guestIdols, ImasBadgeKind.GUEST, "ゲスト", seed, brand, focusShowId, onIdolClick,
+                    attendance, attendance.guestByShow, attendance.guestIdols, ImasBadgeKind.GUEST, L10n.Events.castGuest.resolve(), seed, brand, focusShowId, onIdolClick,
                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                 )
             }
@@ -176,6 +179,7 @@ internal fun LazyListScope.castSection(
     // 出演者の塊。複数日は日付ごと (DAY の見出し)、単日は「出演」、最後に「欠席」。
     // 塊の切り方・並びはコア (attendance_groups)。日付ごとの塊だけ、主演・ゲストと同じ
     // DAY の見出し (札 + 日付 + 公演名) にして人数を添える。
+    val present = attendance.presentIdols.mapTo(mutableSetOf()) { it.id }
     val groups = if (focusShowId != null && attendance.shows.size > 1) {
         attendance.groups.filter { it.showId == null || it.showId == focusShowId }
     } else {
@@ -192,15 +196,15 @@ internal fun LazyListScope.castSection(
                     horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
                 ) {
                     DayHeader(index, show, Modifier.weight(1f, fill = true))
-                    ImasText("${group.idols.size}名", role = ImasTextRole.META)
+                    ImasText(L10n.Events.castCount(count = group.idols.size).resolve(), role = ImasTextRole.META)
                 }
             } else {
-                ImasSectionHeader(title = group.label, count = "${group.idols.size}名", tight = true)
+                ImasSectionHeader(title = group.label, count = L10n.Events.castCount(count = group.idols.size).resolve(), tight = true)
             }
             ImasCard(modifier = Modifier.padding(horizontal = DS.Space.screen)) {
                 AvatarGrid(
                     idols = group.idols, chipKind = null, chipText = null, seed = seed, brand = brand,
-                    onClick = onIdolClick, dim = { group.label == "欠席" }
+                    onClick = onIdolClick, dim = { idol -> idol.id !in present }
                 )
             }
         }
@@ -262,8 +266,7 @@ private fun DayHeader(index: Int, show: Show, modifier: Modifier = Modifier) {
 /** "2026-09-19" → "9/19(土)"。パース不能なら null。 */
 private fun shortDate(ymd: String): String? {
     val date = runCatching { LocalDate.parse(ymd) }.getOrNull() ?: return null
-    val wd = listOf("月", "火", "水", "木", "金", "土", "日")[date.dayOfWeek.value - 1]
-    return "${date.monthValue}/${date.dayOfMonth}(${wd})"
+    return "${date.monthValue}/${date.dayOfMonth}(${weekdayShortName(date.dayOfWeek)})"
 }
 
 @Composable
@@ -272,8 +275,8 @@ private fun FullAttendanceBanner(attendance: EventAttendance, modifier: Modifier
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = DS.warning, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(DS.Space.gap))
-            ImasText("全員集合！", role = ImasTextRole.CARD_TITLE, modifier = Modifier.weight(1f))
-            ImasText("${attendance.brandIdols.size}/${attendance.brandIdols.size} 名", role = ImasTextRole.NOTE)
+            ImasText(L10n.Events.castFull.resolve(), role = ImasTextRole.CARD_TITLE, modifier = Modifier.weight(1f))
+            ImasText(L10n.Events.castRatio(present = attendance.brandIdols.size, all = attendance.brandIdols.size).resolve(), role = ImasTextRole.NOTE)
         }
     }
 }
@@ -346,7 +349,7 @@ internal fun LazyListScope.infoSection(
     if (discOn != null) {
         item(key = "disc") {
             ImasCardList(modifier = Modifier.padding(horizontal = DS.Space.screen)) {
-                ImasToggleRow(title = "このライブの円盤を持っている", isOn = discOn, onCheckedChange = onDiscChange, icon = Icons.Filled.Album)
+                ImasToggleRow(title = L10n.Events.infoOwnsDisc.resolve(), isOn = discOn, onCheckedChange = onDiscChange, icon = Icons.Filled.Album)
             }
         }
     }
@@ -358,10 +361,10 @@ internal fun LazyListScope.infoSection(
 @Composable
 private fun StatsGrid(stats: EventStats, seed: String?, brand: String?) {
     ImasStatGrid(modifier = Modifier.padding(horizontal = DS.Space.screen), columns = 2) {
-        ImasStatTile(Icons.Filled.Mic, "${stats.showCount}", "公演", seed = seed, brand = brand)
-        ImasStatTile(Icons.Filled.LibraryMusic, "${stats.totalSongs}", "曲（延べ）", seed = seed, brand = brand)
-        ImasStatTile(Icons.Filled.MusicNote, "${stats.uniqueSongs}", "ユニーク曲", seed = seed, brand = brand)
-        ImasStatTile(Icons.Filled.Groups, "${stats.castCount}", "キャスト", seed = seed, brand = brand)
+        ImasStatTile(Icons.Filled.Mic, "${stats.showCount}", L10n.Community.recordShow.resolve(), seed = seed, brand = brand)
+        ImasStatTile(Icons.Filled.LibraryMusic, "${stats.totalSongs}", L10n.Events.infoTotalSongs.resolve(), seed = seed, brand = brand)
+        ImasStatTile(Icons.Filled.MusicNote, "${stats.uniqueSongs}", L10n.Events.infoUniqueSongs.resolve(), seed = seed, brand = brand)
+        ImasStatTile(Icons.Filled.Groups, "${stats.castCount}", L10n.Events.infoCast.resolve(), seed = seed, brand = brand)
     }
 }
 
@@ -377,7 +380,7 @@ private fun TicketInfoSection(state: EventDetailUiState, seed: String?, brand: S
     val hasAny = state.ticketSales.isNotEmpty() || safeHttp(state.ticketUrl) != null
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
         // ImasSectionHeader は左右の余白を自分で持つので、追加の padding は付けない (二重になる)。
-        ImasSectionHeader(title = "チケット受付", tight = true)
+        ImasSectionHeader(title = L10n.Events.infoSales.resolve(), tight = true)
         ImasCardList(modifier = Modifier.padding(horizontal = DS.Space.screen)) {
             var shown = false
             state.ticketSales.forEach { sale ->
@@ -397,7 +400,7 @@ private fun TicketInfoSection(state: EventDetailUiState, seed: String?, brand: S
             }
             if (!hasAny) {
                 ImasNote(
-                    "チケット受付は未登録です",
+                    L10n.Events.infoSalesEmpty.resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowVCompact)
                 )
             }
@@ -415,7 +418,7 @@ private fun TicketUrlRow(url: String, seed: String?, brand: String?, onClick: ()
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)
     ) {
         Icon(Icons.Filled.ConfirmationNumber, contentDescription = null, tint = t.accent, modifier = Modifier.size(16.dp))
-        ImasText("公式チケットページを開く", role = ImasTextRole.ROW_LABEL, color = t.accent)
+        ImasText(L10n.Events.infoOpenOfficialTicket.resolve(), role = ImasTextRole.ROW_LABEL, color = t.accent)
     }
 }
 
@@ -450,7 +453,7 @@ private fun TicketSaleRow(
             ImasText(sale.showLabels.joinToString(" / "), role = ImasTextRole.META)
         }
         sale.periodLabel?.let { ImasText(it, role = ImasTextRole.NOTE) }
-        sale.resultLabel?.let { ImasText("当落発表 $it", role = ImasTextRole.NOTE) }
+        sale.resultLabel?.let { ImasText(L10n.Events.infoLotteryResult(date = it).resolve(), role = ImasTextRole.NOTE) }
         safeHttp(sale.url)?.let { url ->
             Row(
                 modifier = Modifier.imasRowPress(onClick = { uriHandler.openUri(url) }),
@@ -458,7 +461,7 @@ private fun TicketSaleRow(
                 horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
             ) {
                 Icon(Icons.Filled.ConfirmationNumber, contentDescription = null, tint = t.accent, modifier = Modifier.size(14.dp))
-                ImasText("申込ページを開く", role = ImasTextRole.NOTE, color = t.accent)
+                ImasText(L10n.Events.infoOpenSale.resolve(), role = ImasTextRole.NOTE, color = t.accent)
             }
         }
         TicketApplicationMenu(sale, application, t.accent, onSetApplication)
@@ -487,7 +490,7 @@ private fun TicketApplicationMenu(
             horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
         ) {
             Icon(Icons.Filled.ConfirmationNumber, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
-            ImasText(if (current == null) "申込を記録" else "記録を変える", role = ImasTextRole.NOTE, color = accent)
+            ImasText(if (current == null) L10n.Events.infoRecordAdd.resolve() else L10n.Events.infoRecordChange.resolve(), role = ImasTextRole.NOTE, color = accent)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEach { choice ->
@@ -501,7 +504,7 @@ private fun TicketApplicationMenu(
             }
             if (current != null) {
                 DropdownMenuItem(
-                    text = { Text("記録を外す", color = DS.danger) },
+                    text = { Text(L10n.Events.infoRecordRemove.resolve(), color = DS.danger) },
                     onClick = { open = false; onSet(null) }
                 )
             }
@@ -540,7 +543,7 @@ private fun MetaSection(
             // brand_id がまだ解決できていない間は押せない普通の行にしておく
             // (押せる見た目だけ出して何も起きない方が悪い)。
             ImasLabeledRow(
-                key = "ブランド", value = name, seed = seed, brand = brand,
+                key = L10n.Events.infoBrand.resolve(), value = name, seed = seed, brand = brand,
                 tappable = brandId != null,
                 onClick = brandId?.let { id -> { onFilteredEventsClick(EventFilterKind.BRAND, id) } }
             )
@@ -549,7 +552,7 @@ private fun MetaSection(
         firstShowYear(state)?.let { year ->
             if (shown) ImasRowDivider(inset = DS.Space.rowH)
             ImasLabeledRow(
-                key = "年度", value = "${year}年", seed = seed, brand = brand,
+                key = L10n.Events.infoYear.resolve(), value = L10n.Events.infoYearValue(year = year.toString()).resolve(), seed = seed, brand = brand,
                 tappable = true,
                 onClick = { onFilteredEventsClick(EventFilterKind.YEAR, year.toString()) }
             )
@@ -585,7 +588,7 @@ internal fun VenueDateCard(
         val venueLabel = venues.displayName(show) ?: show.venue
         if (!venueLabel.isNullOrEmpty()) {
             ImasLabeledRow(
-                key = "会場", value = venueLabel, brand = brandId,
+                key = L10n.Events.infoVenue.resolve(), value = venueLabel, brand = brandId,
                 tappable = venueId != null,
                 onClick = venueId?.let { id -> { onFilteredShowsClick(ShowFilterKind.VENUE, id) } }
             )
@@ -594,18 +597,18 @@ internal fun VenueDateCard(
         // キャパが分かる会場では規模も出す (ホール指定があればホール側を優先)。
         venues.capacity(show)?.let { cap ->
             if (shown) ImasRowDivider(inset = DS.Space.rowH)
-            ImasLabeledRow(key = "キャパ", value = "%,d人".format(cap), mono = true, brand = brandId)
+            ImasLabeledRow(key = L10n.Events.infoCapacity.resolve(), value = L10n.Events.infoCapacityValue(count = "%,d".format(cap)).resolve(), mono = true, brand = brandId)
             shown = true
         }
         show.streamPlatform?.takeIf { it.isNotBlank() }?.let { stream ->
             if (shown) ImasRowDivider(inset = DS.Space.rowH)
-            ImasLabeledRow(key = "配信", value = stream, brand = brandId)
+            ImasLabeledRow(key = L10n.Events.infoStream.resolve(), value = stream, brand = brandId)
             shown = true
         }
         if (show.date.isNotEmpty()) {
             if (shown) ImasRowDivider(inset = DS.Space.rowH)
             ImasLabeledRow(
-                key = "日付", value = show.date, brand = brandId, tappable = true,
+                key = L10n.Events.infoDate.resolve(), value = show.date, brand = brandId, tappable = true,
                 onClick = { onFilteredShowsClick(ShowFilterKind.DATE, show.date) }
             )
         }
@@ -627,14 +630,14 @@ internal fun ShowTicketPrices(tickets: List<ShowTicket>) {
             if (banded) {
                 add(ImasPriceRow(
                     id = "range-${range.kind}", label = ticketKindLabel(range.kind), amount = range.label,
-                    note = if (range.hasEstimate) "推定含む" else null
+                    note = if (range.hasEstimate) L10n.Events.infoPriceEstimated.resolve() else null
                 ))
             }
             ticketsForKind(coreTickets, range.kind).forEach { ticket ->
                 add(ImasPriceRow(
                     id = ticket.id,
                     label = if (banded) {
-                        if (ticket.isEstimate) "${ticket.name} (推定)" else ticket.name
+                        if (ticket.isEstimate) L10n.Events.infoTicketEstimated(name = ticket.name).resolve() else ticket.name
                     } else {
                         "${ticketKindLabel(range.kind)}・${ticket.name}"
                     },
@@ -649,7 +652,7 @@ internal fun ShowTicketPrices(tickets: List<ShowTicket>) {
         Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen),
         verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
     ) {
-        ImasText("チケット", role = ImasTextRole.SECTION_LABEL)
+        ImasText(L10n.Events.editTicket.resolve(), role = ImasTextRole.SECTION_LABEL)
         ImasPriceList(rows = rows)
     }
 }

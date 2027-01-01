@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipInputField
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipStyle
@@ -68,12 +70,13 @@ fun PersonalTagsSection(
                     tint = ImasTextRole.NOTE.color,
                     modifier = Modifier.size(with(LocalDensity.current) { 13.sp.toDp() })
                 )
-                Text("マイタグ", style = ImasTextRole.CARD_TITLE.style, color = DS.ink)
+                Text(L10n.Units.detailPersonalTagsHeader.resolve(), style = ImasTextRole.CARD_TITLE.style, color = DS.ink)
             }
-            Text("自分だけに表示されます (コミュニティには公開されません)", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+            Text(L10n.Units.detailPersonalTagsCaption.resolve(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
         }
+        val removeLabel = L10n.Units.detailPersonalTagsActionRemove.resolve()
         if (tags.isEmpty()) {
-            Text("マイタグはまだありません", style = ImasTextRole.NOTE.style, color = DS.ink3)
+            Text(L10n.Units.detailPersonalTagsEmpty.resolve(), style = ImasTextRole.NOTE.style, color = DS.ink3)
         } else {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(DS.sp3),
@@ -86,25 +89,25 @@ fun PersonalTagsSection(
                         style = ImasChipStyle.NEUTRAL,
                         modifier = Modifier
                             .semantics {
-                                customActions = listOf(CustomAccessibilityAction("マイタグを削除") { onRemove(name); true })
+                                customActions = listOf(CustomAccessibilityAction(removeLabel) { onRemove(name); true })
                             }
                             .combinedClickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
                                 onClick = {},
-                                onLongClickLabel = "マイタグを削除",
+                                onLongClickLabel = removeLabel,
                                 onLongClick = { onRemove(name) }
                             )
                     )
                 }
             }
-            Text("長押しで削除", style = ImasTextRole.META.style, color = ImasTextRole.META.color)
+            Text(L10n.Units.detailPersonalTagsRemoveHint.resolve(), style = ImasTextRole.META.style, color = ImasTextRole.META.color)
         }
         ImasChipInputField(
             text = input,
             onTextChange = { input = it },
-            prompt = "マイタグを追加 (例: 聞いた)",
-            submitAccessibilityLabel = "マイタグを追加",
+            prompt = L10n.Units.detailPersonalTagsPlaceholder.resolve(),
+            submitAccessibilityLabel = L10n.Units.detailPersonalTagsAddA11y.resolve(),
             onSubmit = { add() },
             limit = 30,
             isEnabled = canAdd

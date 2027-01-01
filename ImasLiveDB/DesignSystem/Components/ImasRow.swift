@@ -132,6 +132,8 @@ struct ImasRow<Detail: View>: View {
     var selection: ImasRowSelection? = nil
     /// 先頭の前に立てる色の帯。
     var leadBar: ImasRowLeadBar? = nil
+    /// 先頭の前に置く順位。先頭 (顔・ジャケ) と並べて出せる。
+    var rank: Int? = nil
     var trailing: ImasRowTrailing = .none
     var density: ImasRowDensity = .regular
     var emphasis: ImasRowEmphasis = .normal
@@ -169,6 +171,10 @@ struct ImasRow<Detail: View>: View {
                     ImasLeadBar(seed: leadBar.seed, brand: leadBar.brand, rainbow: leadBar.rainbow)
                         .frame(height: leadBarHeight)
                 }
+                if let rank {
+                    // 数字の左右の空きを詰めて、題の幅を残す。
+                    ImasRankNumber(rank: rank).padding(.horizontal, -DS.Space.gapTight)
+                }
                 leadingView
                 textColumn
                     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
@@ -185,7 +191,8 @@ struct ImasRow<Detail: View>: View {
             if position == .following {
                 let markWidth: CGFloat = selection == nil ? 0 : 24 + DS.Space.rowGap
                 let barWidth: CGFloat = leadBar == nil ? 0 : DS.Size.leadBar + DS.Space.rowGap
-                ImasRowDivider(inset: DS.Space.rowH + markWidth + barWidth + leadingWidth
+                let rankWidth: CGFloat = rank == nil ? 0 : ImasRankNumber.width - DS.Space.gapTight * 2 + DS.Space.rowGap
+                ImasRowDivider(inset: DS.Space.rowH + markWidth + barWidth + rankWidth + leadingWidth
                                + (leadingWidth > 0 ? DS.Space.rowGap : 0))
             }
         }
@@ -274,7 +281,7 @@ struct ImasRow<Detail: View>: View {
             .frame(width: portraitLeadingWidth)
         case let .cardFace(url, oshi):
             ZStack(alignment: .bottomTrailing) {
-                ImasCardFace(front: url, label: "名刺の画像")
+                ImasCardFace(front: url, label: String(localized: L10n.Design.cardImageA11y))
                     .frame(width: density.avatarSize * 1.7)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, density.avatarSize * 0.2)
@@ -430,8 +437,11 @@ struct ImasRankNumber: View {
         Text("\(rank)")
             .font(Font.imasScaled(20, weight: .heavy).width(.compressed).monospacedDigit())
             .foregroundStyle(rank <= 3 ? DS.ink : DS.ink3)
+            // 100 位からは 3 桁になるので、折り返さずに縮める。
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .frame(width: Self.width)
-            .accessibilityLabel("\(rank)位")
+            .accessibilityLabel(String(localized: L10n.Design.rankA11y(rank: rank)))
     }
 }
 
@@ -533,7 +543,7 @@ struct ImasValueRow: View {
             if position == .following { ImasRowDivider(inset: DS.Space.rowH) }
         }
         .listRowInsets(EdgeInsets())
-        .imasCopyable(copyable ? [CopyItem("\(key)をコピー", value, key: "labeled_row")] : [])
+        .imasCopyable(copyable ? [CopyItem(String(localized: L10n.Design.copyItem(item: key)), value, key: "labeled_row")] : [])
 
         if showsToggle {
             row.onTapGesture { withAnimation(.imasStandard) { expanded.toggle() } }
@@ -582,6 +592,8 @@ struct ImasNavRow: View {
     var seed: String? = nil
     var brand: String? = nil
     var value: String? = nil
+    /// 値の色。目を引きたいとき (今日の無料など) だけ替える。
+    var valueColor: Color = DS.ink2
     /// 押してから外へ飛ぶまでの待ち。矢印をくるくるに替える。
     var isLoading: Bool = false
     /// 矢印を描くか。`NavigationLink` の中など、OS 側が既に矢印を出す場所では `false` にする
@@ -600,7 +612,7 @@ struct ImasNavRow: View {
             trailing: .custom(AnyView(
                 HStack(spacing: DS.Space.gap) {
                     if let value {
-                        Text(value).imasText(.value, color: DS.ink2).lineLimit(1)
+                        Text(value).imasText(.value, color: valueColor).lineLimit(1)
                     }
                     if isLoading {
                         ProgressView().controlSize(.small)
@@ -845,9 +857,9 @@ enum ImasMarkKind {
 
     func accessibilityLabel(isOn: Bool) -> String {
         switch self {
-        case .pick: return isOn ? "担当から外す" : "担当にする"
-        case .favorite: return isOn ? "お気に入りから外す" : "お気に入りにする"
-        case .owned: return isOn ? "所有から外す" : "所有を記録"
+        case .pick: return isOn ? String(localized: L10n.Design.markPickOffA11y) : String(localized: L10n.Design.markPickOnA11y)
+        case .favorite: return isOn ? String(localized: L10n.Design.markFavoriteOffA11y) : String(localized: L10n.Design.markFavoriteOnA11y)
+        case .owned: return isOn ? String(localized: L10n.Design.markOwnedOffA11y) : String(localized: L10n.Design.markOwnedOnA11y)
         }
     }
 }
@@ -888,7 +900,7 @@ struct ImasMarkButton: View {
         .buttonStyle(.borderless)
         .sensoryFeedback(.impact(weight: .light), trigger: isOn)
         .accessibilityLabel(kind.accessibilityLabel(isOn: isOn))
-        .accessibilityValue(count.map { "\($0) 人" } ?? "")
+        .accessibilityValue(count.map { String(localized: L10n.Design.peopleA11y(count: $0)) } ?? "")
     }
 
     private func onColor(_ t: ImasTheme) -> Color {

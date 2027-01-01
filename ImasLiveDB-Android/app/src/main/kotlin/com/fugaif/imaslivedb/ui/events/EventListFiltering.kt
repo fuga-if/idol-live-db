@@ -31,7 +31,7 @@ fun filterEvents(
  *
  * 本体は imas-core の domain/event_grouping.rs。今後/開催済みの境界判定・部分日付
  * ("YYYY" 等) の桁合わせ・「日程未定」を末尾に置く規則・グループ内の時系列整列も
- * そちらに記載。ここは firstDate の射影を 1 回の FFI に渡し、返った index 列で
+ * そちらに記載。ここは firstDate / lastDate の射影を 1 回の FFI に渡し、返った index 列で
  * 表示用の [YearGroup] を組み立てるだけ (件数によらず 1 呼び出し)。
  *
  * `todayKey` に既定値を持たせないのは呼び出し側に JST を強制するため
@@ -42,7 +42,7 @@ fun groupEventsByYear(
     upcoming: Boolean,
     todayKey: String
 ): List<YearGroup> =
-    groupEventIndicesByYear(events.map { it.firstDate }, upcoming, todayKey)
+    groupEventIndicesByYear(events.map { it.firstDate }, events.map { it.lastDate }, upcoming, todayKey)
         .map { group -> YearGroup(year = group.year, events = group.indices.map { events[it.toInt()] }) }
 
 /**

@@ -165,12 +165,12 @@ struct KaraokeModeView: View {
             Spacer(minLength: 0)
             if hasParts {
                 ImasIconButton(systemImage: mine.isEmpty ? "person.2" : "person.2.fill",
-                               label: "歌うパートを選ぶ", size: .small, style: .glass) {
+                               label: String(localized: L10n.Songs.karaokePickPart), size: .small, style: .glass) {
                     AppAnalytics.tap("karaoke.open_parts")
                     showsParts = true
                 }
             }
-            ImasIconButton(systemImage: "xmark", label: "カラオケモードを閉じる", size: .small, style: .glass) {
+            ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Songs.karaokeClose), size: .small, style: .glass) {
                 dismiss()
             }
         }
@@ -178,7 +178,7 @@ struct KaraokeModeView: View {
 
     private var headerSubtitle: String? {
         let names = cast.names(mine)
-        return names.isEmpty ? artistLine : "あなた: " + names.joined(separator: "・")
+        return names.isEmpty ? artistLine : String(localized: L10n.Songs.karaokeYou(names: names.joined(separator: "・")))
     }
 
     // MARK: - ① 合わせる
@@ -205,7 +205,7 @@ struct KaraokeModeView: View {
                 if let status = listenStatus {
                     ImasKaraokeStatus(systemImage: status.symbol, text: status.text)
                 }
-                ImasKaraokeTapPad(title: "歌い出しでタップ", subtitle: "選んだ行が始まった瞬間に") {
+                ImasKaraokeTapPad(title: String(localized: L10n.Songs.karaokeTapTitle), subtitle: String(localized: L10n.Songs.karaokeTapSubtitle)) {
                     guard let line = lyrics.lines.first(where: { $0.id == anchorLineId }),
                           let start = line.startMs else { return }
                     AppAnalytics.tap("karaoke.tap_sync")
@@ -226,7 +226,7 @@ struct KaraokeModeView: View {
             if isAnchor || !ids.isEmpty {
                 ImasKaraokeSingerLabel(names: cast.names(ids), colors: cast.colors(ids),
                                        isMine: karaokeIsMine(singers: line.allSingers, mine: mine),
-                                       pin: isAnchor ? "この行で合わせる" : nil)
+                                       pin: isAnchor ? String(localized: L10n.Songs.karaokePin) : nil)
             }
             ImasPlayerLyricLine(text: lyricOverlaySplit(text: line.text).main.isEmpty ? line.text : lyricOverlaySplit(text: line.text).main,
                                 isCurrent: isAnchor, isMarker: line.kind == .marker, seed: seed)
@@ -237,7 +237,7 @@ struct KaraokeModeView: View {
             anchorLineId = line.id
         }
         .accessibilityAddTraits(isAnchor ? .isSelected : [])
-        .accessibilityHint(line.startMs == nil ? "" : "この行で合わせる")
+        .accessibilityHint(line.startMs == nil ? "" : String(localized: L10n.Songs.karaokePin))
     }
 
     // MARK: - ② 歌っている
@@ -276,13 +276,13 @@ struct KaraokeModeView: View {
                     AppAnalytics.tap("karaoke.nudge")
                     clock.nudge(w > 0 ? 100 : -100)
                     nudgePulse += 1
-                    flash = (ImasKaraokeOffsetBadge.label(clock.nudgeMs) + "ずらしました", Date().addingTimeInterval(2))
+                    flash = (String(localized: L10n.Songs.karaokeNudged(offset: ImasKaraokeOffsetBadge.label(clock.nudgeMs))), Date().addingTimeInterval(2))
                 }
         )
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: DS.sp2) {
                 footer
-                Text("行をタップ: いまこの行 ／ 左右スワイプ: 0.1秒ずらす")
+                Text(String(localized: L10n.Songs.karaokeHint))
                     .imasText(.micro, color: DS.ink3)
             }
             .padding(.horizontal, DS.sp4)
@@ -316,10 +316,10 @@ struct KaraokeModeView: View {
                 clock.tap(lineStartMs: start)
                 followPausedUntil = .distantPast
                 syncPulse += 1
-                flash = (clock.lastChange == .rateFixed ? "この行に合わせて、速さも直しました" : "この行に合わせました",
+                flash = (clock.lastChange == .rateFixed ? String(localized: L10n.Songs.karaokeSyncedRate) : String(localized: L10n.Songs.karaokeSynced),
                          Date().addingTimeInterval(2))
             }
-            .accessibilityHint(line.startMs == nil ? "" : "いまこの行として合わせ直す")
+            .accessibilityHint(line.startMs == nil ? "" : String(localized: L10n.Songs.karaokeResyncA11y))
         }
     }
 
@@ -384,7 +384,7 @@ struct KaraokeModeView: View {
     private var footer: some View {
         HStack(spacing: DS.sp3) {
             ImasIconButton(systemImage: clock.isPaused ? "play.fill" : "pause.fill",
-                           label: clock.isPaused ? "続ける" : "止める", size: .small, style: .glass) {
+                           label: clock.isPaused ? String(localized: L10n.Songs.karaokeResume) : String(localized: L10n.Songs.karaokePause), size: .small, style: .glass) {
                 AppAnalytics.tap("karaoke.toggle_pause")
                 if clock.isPaused { clock.resume() } else { clock.pause() }
             }
@@ -397,12 +397,12 @@ struct KaraokeModeView: View {
             Spacer(minLength: 0)
             if !allCalls.isEmpty {
                 ImasIconButton(systemImage: callHapticsSymbol,
-                               label: callHaptics ? "コールで震わせる: オン" : "コールで震わせる: オフ",
+                               label: callHaptics ? String(localized: L10n.Songs.playerHapticsOn) : String(localized: L10n.Songs.playerHapticsOff),
                                size: .small, style: .glass) {
                     callHaptics.toggle()
                 }
             }
-            ImasIconButton(systemImage: "arrow.counterclockwise", label: "はじめから合わせ直す",
+            ImasIconButton(systemImage: "arrow.counterclockwise", label: String(localized: L10n.Songs.karaokeReset),
                            size: .small, style: .glass) {
                 AppAnalytics.tap("karaoke.reset")
                 clock.reset()
@@ -428,7 +428,7 @@ struct KaraokeModeView: View {
 
     private var footerStatus: Status? {
         if let flash, flash.until > Date() { return Status(symbol: "hand.tap", text: flash.text) }
-        if clock.isPaused { return Status(symbol: "pause", text: "止めています") }
+        if clock.isPaused { return Status(symbol: "pause", text: String(localized: L10n.Songs.karaokePaused)) }
         return listenStatus
     }
 
@@ -436,14 +436,14 @@ struct KaraokeModeView: View {
     private var listenStatus: Status? {
         switch listener.state {
         case .idle: return nil
-        case .listening: return Status(symbol: "mic", text: clock.isSynced ? "聞いて直しています" : "耳で合わせています")
+        case .listening: return Status(symbol: "mic", text: clock.isSynced ? String(localized: L10n.Songs.karaokeListenFixing) : String(localized: L10n.Songs.karaokeListening))
         case .matched:
-            return clock.isSynced ? Status(symbol: "waveform", text: "耳で合わせました")
-                : Status(symbol: "mic", text: "耳で合わせています")
-        case .otherSong: return Status(symbol: "mic", text: "別の曲が聞こえます")
-        case .notFound: return Status(symbol: "mic", text: clock.isSynced ? "聞き取れませんでした" : "まだ聞き取れません")
-        case .denied: return Status(symbol: "mic.slash", text: "マイクが使えないので、タップで合わせます")
-        case .unavailable: return Status(symbol: "mic.slash", text: "耳では合わせられません。タップで合わせます")
+            return clock.isSynced ? Status(symbol: "waveform", text: String(localized: L10n.Songs.karaokeListenDone))
+                : Status(symbol: "mic", text: String(localized: L10n.Songs.karaokeListening))
+        case .otherSong: return Status(symbol: "mic", text: String(localized: L10n.Songs.karaokeListenOther))
+        case .notFound: return Status(symbol: "mic", text: clock.isSynced ? String(localized: L10n.Songs.karaokeListenFailed) : String(localized: L10n.Songs.karaokeListenNotYet))
+        case .denied: return Status(symbol: "mic.slash", text: String(localized: L10n.Songs.karaokeListenDenied))
+        case .unavailable: return Status(symbol: "mic.slash", text: String(localized: L10n.Songs.karaokeListenUnavailable))
         }
     }
 
@@ -501,7 +501,7 @@ struct KaraokePartSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ImasNote("選んだ人の行に「あなた」が付き、歌い出しの前に秒数を数えます。")
+                    ImasNote(String(localized: L10n.Songs.karaokePartsNote))
                 }
                 Section {
                     ForEach(cast.artists) { idol in
@@ -510,7 +510,7 @@ struct KaraokePartSheet: View {
                             AppAnalytics.tap("karaoke.toggle_part")
                             mine = isOn ? mine.filter { $0 != idol.id } : cast.ordered(mine + [idol.id])
                         } label: {
-                            ImasRow(title: idol.name, subtitle: "\(lineCount(idol.id))行",
+                            ImasRow(title: idol.name, subtitle: String(localized: L10n.Songs.karaokePartLines(count: lineCount(idol.id))),
                                     leading: .avatar(label: idol.shortName, seed: idol.color,
                                                      imageURL: CustomImageService.shared.imageURL(for: idol.id)),
                                     trailing: .custom(AnyView(ImasSelectionMark(isSelected: isOn, seed: idol.color))),
@@ -523,11 +523,11 @@ struct KaraokePartSheet: View {
             }
             .listStyle(.plain)
             .imasForm()
-            .navigationTitle("誰のパートを歌う?")
+            .navigationTitle(String(localized: L10n.Songs.karaokePartsTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ImasIconButton(systemImage: "xmark", label: "閉じる", size: .small, style: .plain) { dismiss() }
+                    ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose), size: .small, style: .plain) { dismiss() }
                 }
             }
         }

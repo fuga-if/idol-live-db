@@ -13,6 +13,9 @@ import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.model.PersonalTag
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.DisplayText
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,8 +35,11 @@ data class UnitDetailUiState(
     /** 個人用タグ (端末ローカルのみ、サーバーには送信しない)。 */
     val personalTags: List<PersonalTag> = emptyList(),
     val isLoading: Boolean = true,
-    /** 直近ロードの失敗メッセージ。null なら未失敗 (成功 or 未ロード)。iOS UnitDetailViewModel.loadError 相当。 */
-    val loadError: String? = null
+    /**
+     * 直近ロードの失敗メッセージ。null なら未失敗 (成功 or 未ロード)。iOS UnitDetailViewModel.loadError 相当。
+     * 解決済みの String ではなく文言の値で持ち、画面で resolve() する (言語を切り替えても前の言語が残らない)。
+     */
+    val loadError: DisplayText? = null
 )
 
 class UnitDetailViewModel(app: Application, private val unitId: String) : AndroidViewModel(app) {
@@ -57,7 +63,7 @@ class UnitDetailViewModel(app: Application, private val unitId: String) : Androi
             try {
                 val unit = unitRepo.fetchUnit(unitId)
                 if (unit == null) {
-                    _uiState.value = _uiState.value.copy(isLoading = false, loadError = "ユニットが見つかりませんでした。")
+                    _uiState.value = _uiState.value.copy(isLoading = false, loadError = L10n.Units.detailNotFoundMessage)
                     return@launch
                 }
                 val members = unitRepo.fetchUnitMembers(unitId)
@@ -76,7 +82,7 @@ class UnitDetailViewModel(app: Application, private val unitId: String) : Androi
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    loadError = "読み込みに失敗しました。通信状況を確認してもう一度お試しください。"
+                    loadError = L10n.Units.detailLoadErrorMessage
                 )
             }
         }
@@ -109,7 +115,7 @@ class UnitDetailViewModel(app: Application, private val unitId: String) : Androi
     /** 個人用タグを追加。サーバーには送信しない。足せたときだけ [onAdded] (入力欄を空にする)。 */
     fun addPersonalTag(name: String, onAdded: () -> Unit) {
         viewModelScope.launch {
-            localWrite("マイタグの追加") { personalTagRepo.addTag(PersonalTag.UNIT, unitId, name) }
+            localWrite(L10n.Models.writeAddTag.text()) { personalTagRepo.addTag(PersonalTag.UNIT, unitId, name) }
                 ?: return@launch
             onAdded()
             loadPersonalTags()
@@ -119,7 +125,7 @@ class UnitDetailViewModel(app: Application, private val unitId: String) : Androi
     /** 個人用タグを削除。 */
     fun removePersonalTag(name: String) {
         viewModelScope.launch {
-            localWrite("マイタグの削除") { personalTagRepo.removeTag(PersonalTag.UNIT, unitId, name) }
+            localWrite(L10n.Models.writeRemoveTag.text()) { personalTagRepo.removeTag(PersonalTag.UNIT, unitId, name) }
             loadPersonalTags()
         }
     }

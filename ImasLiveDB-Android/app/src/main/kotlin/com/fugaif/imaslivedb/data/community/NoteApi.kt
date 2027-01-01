@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.community
 
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -223,7 +225,7 @@ class NoteApi(private val http: WorkerHttpClient) {
                 id = id, kind = n.optString("kind"), title = n.optString("title"), preview = n.str("preview"),
                 showIds = shows(n), likeCount = n.optInt("likeCount").coerceAtLeast(0),
                 publishedAt = n.optString("publishedAt"),
-                author = Author(author?.str("name") ?: "匿名", author?.str("handle"), author?.str("avatarUrl")),
+                author = Author(author?.str("name") ?: L10n.Models.authorAnonymous.text(), author?.str("handle"), author?.str("avatarUrl")),
                 status = n.str("status")
             )
         }

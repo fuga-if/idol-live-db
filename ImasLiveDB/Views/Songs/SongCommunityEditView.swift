@@ -75,27 +75,27 @@ struct VideoEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection("動画 URL", footer: "YouTube の watch / youtu.be / shorts / embed URL に対応。") {
+                ImasListSection(String(localized: L10n.Songs.videoUrl), footer: String(localized: L10n.Songs.videoUrlFooter)) {
                     ImasTextFieldRow(title: "YouTube URL", text: $youtubeUrl, keyboard: .URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
 
-                ImasListSection("補足", footer: "どの公演の映像かなどの補足。メモ \(note.count)/\(Self.maxNote) 文字") {
-                    ImasTextFieldRow(title: "動画タイトル", text: $videoTitle, prompt: "任意")
-                    ImasTextAreaRow(text: $note, prompt: "メモ (任意)", limit: Self.maxNote)
+                ImasListSection(String(localized: L10n.Songs.note), footer: String(localized: L10n.Songs.videoNoteFooter(count: note.count, max: Self.maxNote))) {
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.videoTitle), text: $videoTitle, prompt: String(localized: L10n.Common.optional))
+                    ImasTextAreaRow(text: $note, prompt: String(localized: L10n.Songs.videoNote), limit: Self.maxNote)
                 }
             }
             .imasForm()
-            .navigationTitle(mode.isCreate ? "参考動画を投稿" : "参考動画を編集")
+            .navigationTitle(mode.isCreate ? String(localized: L10n.Songs.videoPost) : String(localized: L10n.Songs.videoEdit))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(
                 canSave: !isSaving && isValid,
                 onCancel: { clearDraft(); dismiss() },
                 onSave: { AppAnalytics.tap("video_edit.save"); Task { await save() } }
             ))
-            .imasSavingOverlay(isSaving, label: "保存中")
-            .imasErrorAlert("エラー", message: $errorMessage)
+            .imasSavingOverlay(isSaving, label: String(localized: L10n.Common.statusSaving))
+            .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .trackScreen("video_edit")
         }
         .onAppear { restoreDraft() }
@@ -147,15 +147,15 @@ struct VideoEditView: View {
 
     private func save() async {
         guard Self.isYouTubeURL(trimmedUrl) else {
-            errorMessage = "YouTube の URL を入力してください"
+            errorMessage = String(localized: L10n.Songs.videoNeedUrl)
             return
         }
         guard trimmedTitle.count <= Self.maxTitle else {
-            errorMessage = "タイトルは \(Self.maxTitle) 文字以内で入力してください"
+            errorMessage = String(localized: L10n.Songs.videoTitleTooLong(max: Self.maxTitle))
             return
         }
         guard trimmedNote.count <= Self.maxNote else {
-            errorMessage = "メモは \(Self.maxNote) 文字以内で入力してください"
+            errorMessage = String(localized: L10n.Songs.videoNoteTooLong(max: Self.maxNote))
             return
         }
 
@@ -182,7 +182,7 @@ struct VideoEditView: View {
         do {
             let resp = try await EditService.shared.submit(
                 ops: [op],
-                summary: mode.isCreate ? "参考動画を追加" : "参考動画を編集"
+                summary: mode.isCreate ? String(localized: L10n.Songs.videoAdd) : String(localized: L10n.Songs.videoEdit)
             )
             let resolvedId = resp.primaryRecordName(fallback: mode.original?.id)
                 ?? "ytref_\(UUID().uuidString.lowercased())"
@@ -212,10 +212,10 @@ struct VideoEditView: View {
 private func friendlyEditError(_ error: Error) -> String {
     switch error {
     case APIClientError.notAuthorized:
-        return "認証の有効期限が切れています。再度サインインしてください。"
+        return String(localized: L10n.Common.errorSessionExpired)
     case APIClientError.rateLimited:
-        return "投稿が多すぎます。しばらく待ってからお試しください。"
+        return String(localized: L10n.Common.errorTooManyPosts)
     default:
-        return "保存に失敗しました: \(error.localizedDescription)"
+        return String(localized: L10n.Common.errorSaveFailed(reason: error.localizedDescription))
     }
 }

@@ -1,0 +1,73 @@
+{
+ "title": "vα-liv PRODUCER MEETING 2024 昼公演のセットリスト (issue #586)",
+ "author": "daily-data-crawl",
+ "source": "https://idolmaster-official.jp/news/01_12831 (公式セットリスト画像 Daytime/昼公演)",
+ "show_id": "sh_project_imas_valiv_producer_meeting_2024_from_now_on_1",
+ "all_performers": [
+  "876_灯里愛夏",
+  "876_上水流宇宙",
+  "876_サラ_レトラ_オリヴェイラ_ウタガワ"
+ ],
+ "songs": [
+  {
+   "position": 1,
+   "song_id": "876_リローディング",
+   "performers": [
+    "876_灯里愛夏",
+    "876_上水流宇宙",
+    "876_サラ_レトラ_オリヴェイラ_ウタガワ"
+   ]
+  },
+  {
+   "position": 2,
+   "song_id": "other_焼ケ鮭",
+   "performers": [
+    "876_サラ_レトラ_オリヴェイラ_ウタガワ"
+   ]
+  },
+  {
+   "position": 3,
+   "song_id": "ml_スペードのq",
+   "performers": [
+    "876_灯里愛夏"
+   ]
+  },
+  {
+   "position": 4,
+   "song_id": "765as_next_life",
+   "performers": [
+    "876_上水流宇宙"
+   ]
+  },
+  {
+   "position": 5,
+   "song_id": "876_ともすれば中略アイドル",
+   "performers": [
+    "876_灯里愛夏"
+   ]
+  },
+  {
+   "position": 6,
+   "song_id": "876_公転周期",
+   "performers": [
+    "876_上水流宇宙"
+   ]
+  },
+  {
+   "position": 7,
+   "song_id": "876_群青イニシエーション",
+   "performers": [
+    "876_サラ_レトラ_オリヴェイラ_ウタガワ"
+   ]
+  },
+  {
+   "position": 8,
+   "song_id": "876_ハッピース",
+   "performers": [
+    "876_灯里愛夏",
+    "876_上水流宇宙",
+    "876_サラ_レトラ_オリヴェイラ_ウタガワ"
+   ]
+  }
+ ]
+}

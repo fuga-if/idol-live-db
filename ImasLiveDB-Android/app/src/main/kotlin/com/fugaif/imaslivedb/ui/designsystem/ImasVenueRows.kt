@@ -78,6 +78,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.CopyItem
 import com.fugaif.imaslivedb.ui.components.Copyable
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -495,7 +498,7 @@ fun ImasTicketStack(items: List<ImasTicketStackItem>, modifier: Modifier = Modif
             }
             .semantics {
                 if (count > 1) {
-                    customActions = listOf(CustomAccessibilityAction("次のチケット") { move(1); true })
+                    customActions = listOf(CustomAccessibilityAction(L10n.Design.ticketNextA11y.text()) { move(1); true })
                 }
             },
         contentAlignment = Alignment.BottomCenter
@@ -625,7 +628,7 @@ fun ImasIdolHeader(
                             color = DS.ink2,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable(onClickLabel = "このブランドのアイドルを見る", onClick = onImprintTap)
+                            modifier = Modifier.clickable(onClickLabel = L10n.Design.brandOpenIdolsA11y.resolve(), onClick = onImprintTap)
                         )
                     } else {
                         Text(imprint, style = ImasTextRole.IMPRINT.style, color = DS.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -671,8 +674,8 @@ private fun PickColumn(isPick: Boolean, color: Color, onClick: () -> Unit) {
         Modifier
             .width(64.dp)
             .fillMaxHeight()
-            .imasPress(onClickLabel = if (isPick) "担当解除" else "担当に追加", onClick = onClick)
-            .clearAndSetSemantics { contentDescription = if (isPick) "担当解除" else "担当に追加" },
+            .imasPress(onClickLabel = if (isPick) L10n.Design.markPickReleaseA11y.resolve() else L10n.Design.markPickAddA11y.resolve(), onClick = onClick)
+            .clearAndSetSemantics { contentDescription = if (isPick) L10n.Design.markPickReleaseA11y.text() else L10n.Design.markPickAddA11y.text() },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
     ) {
@@ -684,7 +687,7 @@ private fun PickColumn(isPick: Boolean, color: Color, onClick: () -> Unit) {
                 .size(with(LocalDensity.current) { 22.sp.toDp() })
                 .scale(bounce.value)
         )
-        Text("担当", style = ImasType.text(11.sp, FontWeight.ExtraBold), color = tint, maxLines = 1)
+        Text(L10n.Common.myPick.resolve(), style = ImasType.text(11.sp, FontWeight.ExtraBold), color = tint, maxLines = 1)
     }
 }
 
@@ -716,7 +719,7 @@ fun ImasIdolCell(
     val t = imasThemeForBrand(seed, brand)
     val band = if (t.isNeutral) DS.sys else t.accent
     val shape = RoundedCornerShape(10.dp)
-    val spoken = listOfNotNull(name, if (isPick) "担当" else null, metric).joinToString("、")
+    val spoken = listOfNotNull(name, if (isPick) L10n.Common.myPick.resolve() else null, metric).joinToString("、")
     Box(
         modifier
             .imasSurface(shape)
@@ -921,7 +924,7 @@ fun ImasBrandPicker(
     onSelectionChange: (Set<String>) -> Unit,
     modifier: Modifier = Modifier,
     includesAll: Boolean = true,
-    allLabel: String = "すべて",
+    allLabel: String = L10n.Design.all.resolve(),
     allowsMultiple: Boolean = true
 ) {
     fun toggle(id: String) {

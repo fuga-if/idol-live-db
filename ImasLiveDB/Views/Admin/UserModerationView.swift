@@ -26,6 +26,7 @@ struct UserModerationView: View {
     /// サーバ権威の表示名 (GET /admin/users/:id/edits の user.displayName)。
     @State private var serverDisplayName: String?
     @State private var isLoading = false
+    @State private var isLoadingMore = false
     @State private var loadError: String?
 
     // revert フロー
@@ -240,6 +241,13 @@ struct UserModerationView: View {
                         subtitle: times[edit.id] ?? "",
                         badges: edit.reverted ? [ImasBadgeSpec(text: "差戻し済み", kind: .negative)] : []
                     )
+                    // 最後の行が見えたら続きを読む (1 回 50 件。前は 50 件で切れていた)。
+                    .task(id: edit.id) {
+                        if edit.id == edits.last?.id { await loadMoreEdits() }
+                    }
+                }
+                if isLoadingMore {
+                    ImasInlineLoading()
                 }
             }
         }
@@ -264,7 +272,7 @@ struct UserModerationView: View {
         loadError = nil
         defer { isLoading = false }
         do {
-            let page = try await AdminModerationService.shared.userEdits(userId: userId, offset: 0, limit: 50)
+            let page = try await AdminModerationService.shared.userEdits(userId: userId, offset: 0, limit: Self.editsPageSize)
             edits = page.edits
             total = page.total
             serverDisplayName = page.user?.displayName
@@ -275,6 +283,26 @@ struct UserModerationView: View {
             Logger.community.error("admin_user_edits_failed: \(error.localizedDescription)")
         }
     }
+
+    /// 2 ページ目以降。失敗しても一覧は残し、次に最後の行が見えたときにまた読む。
+    private func loadMoreEdits() async {
+        guard !isLoading, !isLoadingMore, edits.count < total else { return }
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+        do {
+            let page = try await AdminModerationService.shared.userEdits(
+                userId: userId, offset: edits.count, limit: Self.editsPageSize)
+            let known = Set(edits.map(\.id))
+            edits += page.edits.filter { !known.contains($0.id) }
+            total = page.total
+            // 件数が残っているのに空が返ったら、それ以上は読まない (同じ所を読み続けない)。
+            if page.edits.isEmpty { total = edits.count }
+        } catch {
+            Logger.community.error("admin_user_edits_more_failed: \(error.localizedDescription)")
+        }
+    }
+
+    private static let editsPageSize = 50
 
     private func runPreview() async {
         guard !isPreviewing else { return }

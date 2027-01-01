@@ -93,7 +93,7 @@ struct ImasPerforation: View {
 /// 右の半券の「あと 37 DAYS」。紙はダークでも明るい。押すとその公演へ。
 struct ImasTicket: View {
     struct Countdown: Equatable {
-        var prefix: String = "あと"
+        var prefix: String = String(localized: L10n.Design.countdownPrefix)
         let value: String
         var unit: String = "DAYS"
     }

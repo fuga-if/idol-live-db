@@ -258,7 +258,7 @@ pub(crate) fn setlist_display_options() -> Vec<SetlistDisplayOptionDto> {
 /// 「DB の行そのまま」なので、DB に置いてよいが配ってはいけない列
 /// (試聴音源・歌詞の在り処) がそのまま混ざる。行型に列が増えたときは、
 /// ここを見て配ってよいかを決める。
-fn shippable_tables(mut raw: RawTables) -> RawTables {
+fn shippable_tables(ctx: &Ctx, mut raw: RawTables) -> RawTables {
     raw.songs = raw.songs.into_iter().map(shippable_song).collect();
     // チケット受付はブラウザに配らない (画面はサーバ生成の TicketInfo/TicketSaleItem を見る。
     // 生テーブルまで渡すと、正データ (event_page の TicketInfo) と二重に存在してズレても
@@ -267,7 +267,30 @@ fn shippable_tables(mut raw: RawTables) -> RawTables {
     // アイドルの項目は公開データ API (`/facts`) の入力で、ブラウザには要らない。
     raw.idol_facets = Vec::new();
     raw.idol_hairstyles = Vec::new();
+    // 曲の項目は楽曲検索 (wasm) が読む。検索に要る欄だけを配る (出典の URL が行の大半を占める)。
+    raw.song_facets = raw.song_facets.into_iter().map(shippable_song_facet).collect();
+    // ブラウザはタグをサーバに聞けない (`domain::community`) ので、雰囲気などのうちタグで決まる分は
+    // 行の形で足して配る。
+    let tagged = crate::domain::song_topics::rows_from_tags(ctx.community, ctx.snap, &raw.song_facets);
+    raw.song_facets.extend(tagged);
     raw
+}
+
+/// 配ってよい形の song_facets 1 行。**全カラムを分解して組み直す** (理由は [`shippable_song`])。
+fn shippable_song_facet(row: crate::domain::snapshot::SongFacetRow) -> crate::domain::snapshot::SongFacetRow {
+    use crate::domain::snapshot::SongFacetRow;
+    let SongFacetRow {
+        id: _,
+        song,
+        facet,
+        value,
+        date,
+        origin: _,
+        source_url: _,
+        source_note: _,
+        sort_order,
+    } = row;
+    SongFacetRow { song, facet, value, date, sort_order, ..SongFacetRow::default() }
 }
 
 /// 配ってよい形の songs 1 行。
@@ -313,6 +336,7 @@ fn shippable_song(song: crate::domain::snapshot::Song) -> crate::domain::snapsho
         streaming_date,
         cd_release_date,
         first_appearance_note,
+        bpm,
     } = song;
     Song {
         id,
@@ -351,6 +375,8 @@ fn shippable_song(song: crate::domain::snapshot::Song) -> crate::domain::snapsho
         streaming_date,
         cd_release_date,
         first_appearance_note,
+        // テンポ。楽曲検索 (「BPM180以上」) が読む。
+        bpm,
     }
 }
 
@@ -497,7 +523,7 @@ fn write_all(
     }
 
     // 生テーブル。ブラウザ (wasm) が Snapshot を組み直すための素材。
-    w.write_json("snapshot/tables.json", &shippable_tables(raw_tables))?;
+    w.write_json("snapshot/tables.json", &shippable_tables(ctx, raw_tables))?;
 
     // P名刺ページ (`/p/`) 用の台帳。名刺の中身は wasm が読み解くので、ここは
     // id → 名前・色・URL の台帳だけ (ページ自体はルート台帳に載せない。中身が

@@ -73,7 +73,7 @@ struct TicketExpensePromptModifier: ViewModifier {
         let option = options.first { $0.id == showId }
         enqueue(TicketExpensePromptRequest(
             showId: showId,
-            showLabel: option?.label ?? "この公演",
+            showLabel: option?.label ?? String(localized: L10n.Ledger.ticketThisShow),
             eventId: option?.eventId,
             date: option?.date ?? "",
             kind: prompt.kind,
@@ -115,7 +115,7 @@ struct TicketExpensePromptModifier: ViewModifier {
         do {
             try await ledgerWriting.save(expense)
         } catch {
-            LocalWriteFailure.report(error, action: "チケット代の記録")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Ledger.writeTicket))
         }
     }
 }
@@ -147,14 +147,14 @@ private struct TicketExpenseSheet: View {
             ImasFormPage {
                 VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                     Text(request.showLabel).imasText(.sectionTitle)
-                    Text("\(ticketKindLabel(kind: request.kind))で参加").imasText(.note)
+                    Text(String(localized: L10n.Ledger.ticketAttendedAs(kind: ticketKindLabel(kind: request.kind)))).imasText(.note)
                 }
 
                 ImasFormCard {
                     ForEach(request.tickets, id: \.id) { candidate in
                         ImasSelectableRow(
                             title: candidate.name,
-                            subtitle: candidate.isEstimate ? "推定" : nil,
+                            subtitle: candidate.isEstimate ? String(localized: L10n.Ledger.ticketEstimate) : nil,
                             trailing: .custom(AnyView(
                                 Text(formatYen(amount: candidate.price))
                                     .imasText(.value, color: DS.ink2)
@@ -170,11 +170,11 @@ private struct TicketExpenseSheet: View {
                 }
 
                 ImasFormCard {
-                    ImasFormAmount(label: "記録する金額", imprint: "AMOUNT", systemImage: "yensign.circle", amount: $amount)
+                    ImasFormAmount(label: String(localized: L10n.Ledger.ticketAmount), imprint: "AMOUNT", systemImage: "yensign.circle", amount: $amount)
                 }
-                ImasNote("手数料や先行の差額を含めたいときは、ここで直してください。")
+                ImasNote(String(localized: L10n.Ledger.ticketNote))
             }
-            .navigationTitle("チケット代を記録")
+            .navigationTitle(String(localized: L10n.Ledger.ticketTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.prompt(
                 canRecord: (amount ?? 0) > 0,

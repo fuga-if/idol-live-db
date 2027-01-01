@@ -284,6 +284,8 @@ fn search_songs(snap: &Snapshot, args: &Value, today_key: &str) -> Result<Value,
     }
     if read.query.uses_user_marks() {
         out.put("note", "回収・お気に入りなど利用者の記録の条件はここでは見ない (アプリの画面で絞る)");
+    } else if !crate::domain::song_topics::needed_tag_ids(&read.query).is_empty() {
+        out.put("note", "雰囲気・ジャンル・季節や題材のうち、みんなのタグで決まる分はここでは見ない (アプリの画面で絞る)");
     }
     out.put("near", hits.first().is_some_and(|h| h.near));
     out.capped(
@@ -528,6 +530,7 @@ fn get_song(snap: &Snapshot, args: &Value) -> Result<Value, ToolError> {
     o.opt("streaming_date", song.streaming_date.as_deref());
     o.opt("cd_release_date", song.cd_release_date.as_deref());
     o.opt("first_appearance_note", song.first_appearance_note.as_deref());
+    o.opt("bpm", song.bpm.as_deref());
     // 歌詞本文はここから返さない (JASRAC の許諾が「D1 に置きダウンロードさせない」形)。
     // 作品コードの有無までが扱える範囲。
     o.put("has_jasrac_code", song.jasrac_code.is_some());

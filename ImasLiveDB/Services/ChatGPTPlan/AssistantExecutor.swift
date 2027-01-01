@@ -43,20 +43,20 @@ enum AssistantExecutor {
         let container = AppContainer.shared
         switch action {
         case .setAttendance(let showId, let attendance, let on):
-            guard let type = AttendanceType(rawValue: attendance) else { throw Failure(message: "参加の種類が分かりません") }
+            guard let type = AttendanceType(rawValue: attendance) else { throw Failure(message: String(localized: L10n.Errors.assistantAttendanceType)) }
             try marks.setAttendance(entity: .show, id: showId, type: type, on: on)
         case .setFavoriteSong(let songId, let on):
             try marks.setBool(.favorite, entity: .song, id: songId, value: on)
         case .setMyPick(let idolId, let on):
             try marks.setBool(.myPick, entity: .idol, id: idolId, value: on)
         case .setNote(let entity, let id, let text):
-            guard let entity = UserMarkEntity(rawValue: entity) else { throw Failure(message: "メモを書けない対象です") }
+            guard let entity = UserMarkEntity(rawValue: entity) else { throw Failure(message: String(localized: L10n.Errors.assistantNoteTarget)) }
             try marks.setNote(entity: entity, id: id, text: text.isEmpty ? nil : text)
         case .setSeat(let showId, let text):
             try marks.setSeat(entity: .show, id: showId, text: text.isEmpty ? nil : text)
         case .addPersonalTag(let entity, let id, let name):
             guard PersonalTagService.shared.addTag(entityType: entity, entityId: id, name: name) else {
-                throw Failure(message: "タグを付けられませんでした (同じ名前のタグがあるかもしれません)")
+                throw Failure(message: String(localized: L10n.Errors.assistantTag))
             }
         case .removePersonalTag(let entity, let id, let name):
             PersonalTagService.shared.removeTag(entityType: entity, entityId: id, name: name)
@@ -80,7 +80,7 @@ enum AssistantExecutor {
         case .playSongs(let songIds):
             let songs = try await orderedSongs(songIds)
             guard await PlaylistPlayback.play(songs) else {
-                throw Failure(message: "続けて流すには Apple Music の契約か Spotify の連携が要ります")
+                throw Failure(message: String(localized: L10n.Errors.assistantPlayback))
             }
         case .setOwnedRelease(let releaseId, let on):
             try marks.setBool(.owned, entity: .release, id: releaseId, value: on)
@@ -91,10 +91,10 @@ enum AssistantExecutor {
         case .addToCalendar(let showId):
             guard let show = try await container.showReading.show(id: showId),
                   let event = try await container.eventReading.event(id: show.eventId) else {
-                throw Failure(message: "公演が見つかりませんでした")
+                throw Failure(message: String(localized: L10n.Errors.assistantShowMissing))
             }
             if case .permissionDenied = try await CalendarExportService.shared.exportShow(show, event: event) {
-                throw Failure(message: "カレンダーへの追加が許可されていません。設定アプリで許可してください")
+                throw Failure(message: String(localized: L10n.Errors.assistantCalendarDenied))
             }
         case .setNotification(let kind, let on):
             // 保存先は設定画面のスイッチと同じ鍵。予約の組み直しも同じ口。
@@ -106,7 +106,7 @@ enum AssistantExecutor {
             case "events": tab = .events
             case "songs": tab = .songs
             case "idols": tab = .idols
-            default: throw Failure(message: "開く先が見つかりませんでした")
+            default: throw Failure(message: String(localized: L10n.Errors.assistantDestinationMissing))
             }
             CrossTabSearch.shared.hand(query, to: tab)
             return .list
@@ -115,7 +115,7 @@ enum AssistantExecutor {
             // 直した結果をその場で見せる。
             return .screen(.producerCard)
         case .openScreen(let screen):
-            guard let screen = Screen(rawValue: screen) else { throw Failure(message: "開く先が見つかりませんでした") }
+            guard let screen = Screen(rawValue: screen) else { throw Failure(message: String(localized: L10n.Errors.assistantDestinationMissing)) }
             return .screen(screen)
         case .predictSong(let showId, let songId, let on):
             if on {
@@ -141,7 +141,7 @@ enum AssistantExecutor {
 
     private static func destination(entity: String, id: String, section: String) async throws -> DetailDestination {
         let container = AppContainer.shared
-        let missing = Failure(message: "開く先が見つかりませんでした")
+        let missing = Failure(message: String(localized: L10n.Errors.assistantDestinationMissing))
         switch entity {
         case "song":
             guard let song = try await orderedSongs([id]).first else { throw missing }

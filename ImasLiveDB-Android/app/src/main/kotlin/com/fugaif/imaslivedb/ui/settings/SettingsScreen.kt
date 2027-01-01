@@ -86,6 +86,9 @@ import com.fugaif.imaslivedb.data.notification.NotificationPrefs
 import com.fugaif.imaslivedb.data.notification.NotificationScheduler
 import com.fugaif.imaslivedb.data.sync.CloudKitSyncEngine
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasTextInputDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
@@ -152,12 +155,12 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 // 「自分」の画面 (iOS MyPageView)。プロデュースの右上の自分のアイコン・ほかのタブの歯車から開く。
-                title = { Text(if (scope == SettingsScope.SETTINGS) "設定" else "自分") },
+                title = { Text(if (scope == SettingsScope.SETTINGS) L10n.Mypage.settings.resolve() else L10n.Mypage.me.resolve()) },
                 navigationIcon = {
                     // スケジュール・プロデュースから push して開くので、戻る先があれば矢印を出す。
                     // 無いとジェスチャーの「戻る」を知らない人は抜けられない。
                     onBack?.let { back ->
-                        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
+                        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) }
                     }
                 }
             )
@@ -188,14 +191,14 @@ fun SettingsScreen(
                     if (authState.isSignedIn) {
                         item { ProfileSection(accountViewModel) }
                         item {
-                            ImasListSection("公開の設定") {
+                            ImasListSection(L10n.Mypage.privacyTitle.resolve()) {
                                 AccountSection(AccountPart.PUBLIC, { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }, accountViewModel)
                             }
                         }
                     }
                     if (scope == SettingsScope.ALL) item { OshiSection(state.pickIdols, onOpenIdol, onOpenProducerCard) }
                     item {
-                        ImasListSection("アカウント") {
+                        ImasListSection(L10n.Mypage.accountTitle.resolve()) {
                             AccountSection(AccountPart.ACCOUNT, { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }, accountViewModel)
                         }
                     }
@@ -240,9 +243,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
 
                 // フィルタ設定
                 item {
-                    ImasListSection("フィルタ設定") {
+                    ImasListSection(L10n.Mypage.settingsFilter.resolve()) {
                         ImasNavRow(
-                            title = "担当ブランド",
+                            title = L10n.Mypage.brandRolesTitle.resolve(),
                             icon = Icons.Filled.RadioButtonChecked,
                             showsChevron = false
                         ) { openInfo(SettingsInfoScreen.BRAND_ROLES) }
@@ -255,7 +258,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
                 }
 
                 // 表示 (文字サイズ・ライブ名の省略)
-                item { ImasListSection("表示") { DisplaySettingsSection() } }
+                item { ImasListSection(L10n.Mypage.settingsDisplay.resolve()) { DisplaySettingsSection() } }
 
                 // 下のタブバー (載せる画面と並び)
                 item { TabBarSettingsSection() }
@@ -263,37 +266,35 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
                 // 習熟度の段階 (ラベルの好みは人によるので触れるようにする)
                 item {
                     ImasListSection(
-                        "習熟度",
-                        footer = "下から順に積み上がります。段を減らすと、その段の曲は 1 つ下に移ります (記録は消えません)。" +
-                            "どのラベルも 4 文字以内にしておくと一覧で切れません。"
+                        L10n.Mypage.masteryTitle.resolve(),
+                        footer = L10n.Mypage.masteryNoteLabels.resolve()
                     ) { MasteryScaleSection() }
                 }
 
                 // 披露回収の対象
                 item {
                     ImasListSection(
-                        "披露回収",
-                        footer = "回収はリアルライブ (ライブ/フェス) の現地参加のみが対象です。" +
-                            "配信でしか観られない方は、配信参加も回収に含められます。"
+                        L10n.Mypage.collectionTitle.resolve(),
+                        footer = L10n.Mypage.collectionNoteSpaced.resolve()
                     ) { CollectionSettingsSection() }
                 }
 
                 // テーマ (担当カラー)
                 item {
                     ImasListSection(
-                        "テーマ",
-                        footer = "ON にすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。"
+                        L10n.Mypage.themeTitle.resolve(),
+                        footer = L10n.Mypage.themeNoteSpaced.resolve()
                     ) { OshiThemeSection(viewModel, state) }
                 }
 
                 // 通知
-                item { ImasListSection("通知") { NotificationSection() } }
+                item { ImasListSection(L10n.Mypage.notificationTitle.resolve()) { NotificationSection() } }
 
                 // データ
                 item {
-                    ImasListSection("データ") {
-                        ImasValueRow(key = "スキーマバージョン", value = state.schemaVersion)
-                        ImasValueRow(key = "データバージョン", value = state.dataVersion)
+                    ImasListSection(L10n.Mypage.dataTitle.resolve()) {
+                        ImasValueRow(key = L10n.Mypage.dataSchemaVersion.resolve(), value = state.schemaVersion)
+                        ImasValueRow(key = L10n.Mypage.dataVersion.resolve(), value = state.dataVersion)
                         DataSyncSection()
                     }
                 }
@@ -301,28 +302,27 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
                 // バックアップ
                 item {
                     ImasListSection(
-                        "バックアップ",
-                        footer = "機種変更やアプリの再インストール時に、お気に入り・担当・投票履歴を引き継げます"
+                        L10n.Mypage.backupTitle.resolve(),
+                        footer = L10n.Mypage.backupNoteShort.resolve()
                     ) { BackupSection() }
                 }
 
                 // キャラクター画像 (端末ローカル)
                 item {
                     ImasListSection(
-                        "キャラクター画像",
-                        footer = "「名前 → 画像URL」の JSON を指定すると、アイコン画像をまとめて取り込めます。" +
-                            "画像はこの端末の中だけに保存され、サーバーには送信されません。"
+                        L10n.Mypage.imageImportSection.resolve(),
+                        footer = L10n.Mypage.imageImportSectionNote.resolve()
                     ) { ImageImportSection() }
                 }
 
                 // データ統計
                 state.databaseStats?.let { stats ->
                     item {
-                        ImasListSection("データ統計") {
-                            ImasValueRow(key = "楽曲数", value = "${stats.songCount}曲")
-                            ImasValueRow(key = "アイドル数", value = "${stats.idolCount}人")
-                            ImasValueRow(key = "イベント数", value = "${stats.eventCount}件")
-                            ImasValueRow(key = "公演数", value = "${stats.showCount}公演")
+                        ImasListSection(L10n.Mypage.statsTitle.resolve()) {
+                            ImasValueRow(key = L10n.Mypage.statsSongs.resolve(), value = L10n.Mypage.songCount(count = stats.songCount).resolve())
+                            ImasValueRow(key = L10n.Mypage.statsIdols.resolve(), value = L10n.Mypage.peopleCount(count = stats.idolCount).resolve())
+                            ImasValueRow(key = L10n.Mypage.statsEvents.resolve(), value = L10n.Mypage.itemCount(count = stats.eventCount).resolve())
+                            ImasValueRow(key = L10n.Mypage.statsShows.resolve(), value = L10n.Mypage.showCount(count = stats.showCount).resolve())
                         }
                     }
                 }
@@ -334,42 +334,42 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
                     } catch (_: PackageManager.NameNotFoundException) {
                         null
                     }
-                    ImasListSection("クレジット") {
+                    ImasListSection(L10n.Mypage.aboutCredits.resolve()) {
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
                             verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
                         ) {
-                            CreditText("本アプリは株式会社バンダイナムコエンターテインメント様とは一切関係のない非公式ファンメイドアプリです。")
-                            CreditText("アイドルのプロフィール(CV/カラー等): im@sparql (https://sparql.crssnky.xyz/imas/)")
-                            CreditText("楽曲・ライブ等のデータ参照元: アイマスDB (https://imas-db.jp/)")
-                            CreditText("楽曲・ライブセトリのデータ参照元: music765plus (https://music765plus.com/)")
-                            CreditText("アイドルのイメージカラー: imas-palette (https://github.com/arrow2nd/imas-palette)")
-                            CreditText("※各情報源のデータは独自に集計・整形して利用しています")
+                            CreditText(L10n.Mypage.creditUnofficial.resolve())
+                            CreditSource(L10n.Mypage.creditSourceProfile.resolve(), "im@sparql (https://sparql.crssnky.xyz/imas/)")
+                            CreditSource(L10n.Help.aboutSourceSongLive.resolve(), "アイマスDB (https://imas-db.jp/)")
+                            CreditSource(L10n.Help.aboutSourceSetlist.resolve(), "music765plus (https://music765plus.com/)")
+                            CreditSource(L10n.Help.aboutSourceColor.resolve(), "imas-palette (https://github.com/arrow2nd/imas-palette)")
+                            CreditText(L10n.Mypage.creditDataNote.resolve())
                         }
-                        version?.let { ImasValueRow(key = "アプリバージョン", value = it) }
+                        version?.let { ImasValueRow(key = L10n.Mypage.aboutVersion.resolve(), value = it) }
                     }
                 }
 
                 // 歌詞の許諾マークと許諾番号。許諾条件で掲示が要る (許諾期間中は掲載し続ける)。
                 item {
-                    ImasListSection("ライセンス情報") {
+                    ImasListSection(L10n.Help.aboutLicense.resolve()) {
                         com.fugaif.imaslivedb.ui.components.LyricsLicenseAboutNotice()
                     }
                 }
 
                 // アプリ情報
                 item {
-                    ImasListSection("アプリ情報") {
-                        ImasNavRow(title = "使い方") { openInfo(SettingsInfoScreen.HELP) }
-                        ImasNavRow(title = "お知らせ") { openInfo(SettingsInfoScreen.INBOX) }
-                        ImasNavRow(title = "プライバシーポリシー") { openInfo(SettingsInfoScreen.PRIVACY) }
-                        ImasNavRow(title = "利用規約") { openInfo(SettingsInfoScreen.TERMS) }
-                        ImasNavRow(title = "サポート") { openInfo(SettingsInfoScreen.SUPPORT) }
-                        ImasNavRow(title = "オープンソースライセンス") { openInfo(SettingsInfoScreen.LICENSES) }
-                        ImasNavRow(title = "開発をサポートする") {
+                    ImasListSection(L10n.Mypage.aboutSection.resolve()) {
+                        ImasNavRow(title = L10n.Mypage.howToTitle.resolve()) { openInfo(SettingsInfoScreen.HELP) }
+                        ImasNavRow(title = L10n.Mypage.inboxTitle.resolve()) { openInfo(SettingsInfoScreen.INBOX) }
+                        ImasNavRow(title = L10n.Mypage.aboutPrivacy.resolve()) { openInfo(SettingsInfoScreen.PRIVACY) }
+                        ImasNavRow(title = L10n.Mypage.aboutTerms.resolve()) { openInfo(SettingsInfoScreen.TERMS) }
+                        ImasNavRow(title = L10n.Mypage.aboutSupport.resolve()) { openInfo(SettingsInfoScreen.SUPPORT) }
+                        ImasNavRow(title = L10n.Help.ossTitle.resolve()) { openInfo(SettingsInfoScreen.LICENSES) }
+                        ImasNavRow(title = L10n.Help.aboutDonate.resolve()) {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/fugaapp")))
                         }
-                        ImasNavRow(title = "アプリを評価する") {
+                        ImasNavRow(title = L10n.Help.aboutRate.resolve()) {
                             val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")).apply {
                                 setPackage("com.android.vending")
                             }
@@ -388,7 +388,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
                 }
 
                 // 開発者
-                item { ImasListSection("開発者", footer = "非公式のファンメイドアプリです。データの誤りや要望は GitHub Issue からお知らせください。") { DeveloperSection() } }
+                item { ImasListSection(L10n.Help.aboutDeveloper.resolve(), footer = L10n.Mypage.developerNote.resolve()) { DeveloperSection() } }
             }
         }
     }
@@ -434,12 +434,12 @@ private fun DefaultBrandPicker(
 ) {
     val selection = selectedBrandId.ifEmpty { null }
     ImasMenuRow(
-        title = "デフォルトブランド",
+        title = L10n.Mypage.settingsDefaultBrand.resolve(),
         icon = Icons.Filled.GridView,
         options = listOf(null) + brands.map { it.id },
         selection = selection,
         onSelect = onBrandSelected,
-        label = { id -> id?.let { bid -> brands.firstOrNull { it.id == bid }?.shortName ?: bid } ?: "すべて" }
+        label = { id -> id?.let { bid -> brands.firstOrNull { it.id == bid }?.shortName ?: bid } ?: L10n.Mypage.all.text() }
     )
 }
 
@@ -460,10 +460,10 @@ private fun DataSyncSection() {
 
     ImasRow(
         title = when (val s = state) {
-            is CloudKitSyncEngine.SyncState.Idle -> "待機中"
-            is CloudKitSyncEngine.SyncState.Syncing -> "同期中 (${s.step}/${s.total}) ${s.label}"
-            is CloudKitSyncEngine.SyncState.Completed -> "完了 (${s.fetched}件)"
-            is CloudKitSyncEngine.SyncState.Error -> "失敗: ${s.message}"
+            is CloudKitSyncEngine.SyncState.Idle -> L10n.Models.syncIdle.resolve()
+            is CloudKitSyncEngine.SyncState.Syncing -> L10n.Mypage.syncRunning(step = s.step, total = s.total, name = s.label).resolve()
+            is CloudKitSyncEngine.SyncState.Completed -> L10n.Mypage.syncDone(count = s.fetched).resolve()
+            is CloudKitSyncEngine.SyncState.Error -> L10n.Models.reseedFailed(detail = s.message).resolve()
         },
         titleRole = ImasTextRole.ROW_LABEL,
         titleLineLimit = Int.MAX_VALUE,
@@ -471,8 +471,8 @@ private fun DataSyncSection() {
             ImasRowTrailing.Custom { CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = DS.sys) }
         } else ImasRowTrailing.None
     )
-    ImasActionRow(title = "差分更新", icon = Icons.Filled.CloudSync, isLoading = syncing, onClick = { engine.requestSync() })
-    ImasActionRow(title = "全データ同期", icon = Icons.Filled.CloudSync, isLoading = syncing, onClick = { engine.requestFullSync() })
+    ImasActionRow(title = L10n.Mypage.syncIncremental.resolve(), icon = Icons.Filled.CloudSync, isLoading = syncing, onClick = { engine.requestSync() })
+    ImasActionRow(title = L10n.Mypage.syncFull.resolve(), icon = Icons.Filled.CloudSync, isLoading = syncing, onClick = { engine.requestFullSync() })
 }
 
 /**
@@ -489,8 +489,8 @@ internal fun WriterHandleRow(handle: String?) {
     LaunchedEffect(reloadKey) { changeableAt = service.loadMine()?.changeableAt }
     val note = uniffi.imas_core.writerHandleChangeNote(changeableAt, System.currentTimeMillis() / 1000)
     ImasNavRow(
-        title = if (handle == null) "書き手の ID を決める" else "書き手の ID を変える",
-        subtitle = if (handle == null) "ブログの書き手のページの住所になります" else note.text,
+        title = if (handle == null) L10n.Songs.writerTitle.resolve() else L10n.Songs.writerTitleChange.resolve(),
+        subtitle = if (handle == null) L10n.Mypage.profileHandleNote.resolve() else note.text,
         icon = Icons.Filled.AlternateEmail,
         value = handle?.let { "@$it" },
         subtitleLineLimit = 2,
@@ -523,25 +523,25 @@ private fun MePage(modifier: Modifier, accountViewModel: AccountViewModel, onOpe
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 com.fugaif.imaslivedb.ui.designsystem.ImasPass(
                     leftImprint = "PRODUCER",
-                    rightImprint = "ログイン中",
+                    rightImprint = L10n.Mypage.accountSignedIn.resolve(),
                     // 表示名が空・メールの形なら @ID か「プロデューサー」(コア)。
                     title = uniffi.imas_core.userDisplayNameShown(authState.displayName, authState.writerHandle),
                     subtitle = authState.writerHandle?.let { "@$it" },
                     trailing = { ProfileAvatarButton(size = 60.dp) }
                 )
                 com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
-                    ImasNavRow(title = "プロフィールを編集", subtitle = "画像・表示名・書き手の ID", icon = Icons.Filled.Edit) {
+                    ImasNavRow(title = L10n.Mypage.profileEdit.resolve(), subtitle = L10n.Mypage.profileEditNote.resolve(), icon = Icons.Filled.Edit) {
                         accountViewModel.startEditingName()
                         editing = true
                     }
                 }
             }
-            com.fugaif.imaslivedb.ui.designsystem.ImasSection("公開の設定") {
+            com.fugaif.imaslivedb.ui.designsystem.ImasSection(L10n.Mypage.privacyTitle.resolve()) {
                 com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
                     AccountSection(AccountPart.PUBLIC, onOpenVoterAttributes, accountViewModel)
                 }
             }
-            com.fugaif.imaslivedb.ui.designsystem.ImasSection("アカウント") {
+            com.fugaif.imaslivedb.ui.designsystem.ImasSection(L10n.Mypage.accountTitle.resolve()) {
                 com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
                     AccountSection(AccountPart.ACCOUNT, onOpenVoterAttributes, accountViewModel)
                     DiscordRoleRow()
@@ -583,8 +583,8 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
         part == AccountPart.PUBLIC && authState.isSignedIn -> {
             // 奥付の掲載。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
             ImasToggleRow(
-                title = "公演ページに名前を載せる",
-                subtitle = "セトリを入れた公演の末尾に出ます",
+                title = L10n.Mypage.privacyCredit.resolve(),
+                subtitle = L10n.Mypage.privacyCreditNote.resolve(),
                 isOn = authState.creditOptIn,
                 enabled = !isSavingCredit,
                 onCheckedChange = { isOn ->
@@ -593,31 +593,31 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
                         try {
                             feedbackService.setCreditOptIn(isOn)
                         } catch (e: Exception) {
-                            creditError = e.message ?: "設定を変更できませんでした"
+                            creditError = e.message ?: L10n.Mypage.privacyFailed.text()
                         } finally {
                             isSavingCredit = false
                         }
                     }
                 }
             )
-            ImasErrorAlert(creditError, onDismiss = { creditError = null }, title = "設定を変更できませんでした")
+            ImasErrorAlert(creditError, onDismiss = { creditError = null }, title = L10n.Mypage.privacyFailed.resolve())
             ImasNavRow(
-                title = "投票に添える属性",
-                subtitle = "答えた属性をすべての票に添えます",
+                title = L10n.Mypage.privacyVoter.resolve(),
+                subtitle = L10n.Mypage.privacyVoterNote.resolve(),
                 showsChevron = false,
                 onClick = onOpenVoterAttributes
             )
             authState.writerHandle?.let { handle ->
-                ImasNavRow(title = "書き手のページを見る", subtitle = "ほかの人から見えるブログの一覧") {
+                ImasNavRow(title = L10n.Mypage.privacyWriterPage.resolve(), subtitle = L10n.Mypage.privacyWriterPageNote.resolve()) {
                     runCatching { uriHandler.openUri(uniffi.imas_core.writerHandlePageUrl(handle)) }
                 }
             }
         }
         part == AccountPart.ACCOUNT && authState.isSignedIn -> {
             // Android のログインは Google だけ。ログアウトは普通の行 (赤くしない)。
-            ImasValueRow(key = "ログイン", value = "Google")
+            ImasValueRow(key = L10n.Mypage.accountMethod.resolve(), value = "Google")
             ImasNavRow(
-                title = "ログアウト",
+                title = L10n.Mypage.accountLogout.resolve(),
                 showsChevron = false,
                 onClick = viewModel::signOut
             )
@@ -630,13 +630,13 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
             ) {
                 com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar(monogram = null, size = 60.dp)
                 Text(
-                    "投票 (お題) にはログインが必要です",
+                    L10n.Mypage.accountSignInVoteNote.resolve(),
                     style = ImasTextRole.NOTE.style,
                     color = ImasTextRole.NOTE.color,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 ImasButton(
-                    title = "Googleでログイン",
+                    title = L10n.Mypage.accountSignInGoogle.resolve(),
                     onClick = { scope.launch { authService.signInWithFeedback(context) } },
                     role = ImasButtonRole.PRIMARY,
                     size = ImasButtonSize.LARGE,
@@ -647,7 +647,7 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
         part == AccountPart.DELETE -> {
             // いちばん下に離して小さく。
             Text(
-                if (state.isDeleting) "削除中..." else "アカウントを削除",
+                if (state.isDeleting) L10n.Mypage.deleteAccountRunning.resolve() else L10n.Mypage.deleteAccountOpen.resolve(),
                 style = ImasTextRole.NOTE.style.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
                 color = ImasTextRole.NOTE.color,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -659,21 +659,21 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
             if (showDeleteConfirm) {
                 AlertDialog(
                     onDismissRequest = { showDeleteConfirm = false },
-                    title = { Text("アカウントを削除しますか?") },
-                    text = { Text("サーバー上のあなたの編集・Good・投票・ユーザー情報がすべて削除され、サインアウトされます。この操作は取り消せません。") },
+                    title = { Text(L10n.Mypage.deleteAccountTitle.resolve()) },
+                    text = { Text(L10n.Mypage.deleteAccountMessageVote.resolve()) },
                     confirmButton = {
                         TextButton(onClick = {
                             showDeleteConfirm = false
                             viewModel.deleteAccount()
-                        }) { Text("削除する", color = DS.danger) }
+                        }) { Text(L10n.Mypage.deleteAccountConfirm.resolve(), color = DS.danger) }
                     },
-                    dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("キャンセル") } }
+                    dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(L10n.Common.actionCancel.resolve()) } }
                 )
             }
             state.deleteError?.let { message ->
                 AlertDialog(
                     onDismissRequest = viewModel::dismissDeleteError,
-                    title = { Text("削除に失敗しました") },
+                    title = { Text(L10n.Mypage.deleteAccountFailed.resolve()) },
                     text = { Text(message) },
                     confirmButton = { TextButton(onClick = viewModel::dismissDeleteError) { Text("OK") } }
                 )
@@ -706,11 +706,11 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
 
     ImageImportTarget.entries.forEach { target ->
         ImasActionRow(
-            title = "${target.label}画像をインポート",
+            title = L10n.Mypage.imageImportImportTarget(target = target.label).resolve(),
             icon = Icons.Filled.PhotoLibrary,
             isLoading = state.isImporting,
             onClick = { urlTarget = target; urlText = "" },
-            secondaryLabel = "型紙",
+            secondaryLabel = L10n.Mypage.imageImportTemplate.resolve(),
             onSecondaryClick = {
                 templateTarget = target
                 saveTemplateLauncher.launch(target.templateFileName)
@@ -737,7 +737,7 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
     if (state.failures.isNotEmpty()) {
         Column(Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapTight)) {
             Text(
-                "失敗内訳 (${state.failures.size} 件)",
+                L10n.Mypage.imageImportFailures(count = state.failures.size).resolve(),
                 style = ImasType.text(12.sp, androidx.compose.ui.text.font.FontWeight.SemiBold),
                 color = DS.warning
             )
@@ -745,13 +745,13 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
                 Text("${failure.key}: ${failure.reason}", style = ImasTextRole.META.style, color = ImasTextRole.META.color)
             }
             if (state.failures.size > MAX_SHOWN_FAILURES) {
-                Text("ほか ${state.failures.size - MAX_SHOWN_FAILURES} 件", style = ImasTextRole.META.style, color = ImasTextRole.META.color)
+                Text(L10n.Mypage.imageImportMoreFailures(count = state.failures.size - MAX_SHOWN_FAILURES).resolve(), style = ImasTextRole.META.style, color = ImasTextRole.META.color)
             }
         }
     }
 
     ImasActionRow(
-        title = "カスタム画像をすべて削除",
+        title = L10n.Mypage.imageImportClearAll.resolve(),
         kind = ImasActionRowKind.DESTRUCTIVE,
         isLoading = state.isImporting,
         onClick = { showClearConfirm = true }
@@ -760,18 +760,18 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
     urlTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { urlTarget = null },
-            title = { Text("${target.label}画像の一括インポート") },
+            title = { Text(L10n.Mypage.imageImportImportTargetTitle(target = target.label).resolve()) },
             text = {
                 Column {
                     Text(
-                        "{ \"名前\": \"画像URL\" } 形式の JSON を置いた URL を入力してください。",
+                        L10n.Mypage.imageImportUrlMessage.resolve(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         value = urlText,
                         onValueChange = { urlText = it },
-                        label = { Text("JSON の URL") },
+                        label = { Text(L10n.Mypage.imageImportUrl.resolve()) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = DS.Space.gap)
                     )
@@ -784,24 +784,24 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
                         urlTarget = null
                     },
                     enabled = urlText.isNotBlank()
-                ) { Text("インポート") }
+                ) { Text(L10n.Mypage.imageImportAction.resolve()) }
             },
-            dismissButton = { TextButton(onClick = { urlTarget = null }) { Text("キャンセル") } }
+            dismissButton = { TextButton(onClick = { urlTarget = null }) { Text(L10n.Common.actionCancel.resolve()) } }
         )
     }
 
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            title = { Text("カスタム画像をすべて削除") },
-            text = { Text("取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。") },
+            title = { Text(L10n.Mypage.imageImportClearAll.resolve()) },
+            text = { Text(L10n.Mypage.imageImportClearAllMessage.resolve()) },
             confirmButton = {
                 TextButton(onClick = {
                     showClearConfirm = false
                     viewModel.clearAll()
-                }) { Text("削除", color = DS.danger) }
+                }) { Text(L10n.Design.delete.resolve(), color = DS.danger) }
             },
-            dismissButton = { TextButton(onClick = { showClearConfirm = false }) { Text("キャンセル") } }
+            dismissButton = { TextButton(onClick = { showClearConfirm = false }) { Text(L10n.Common.actionCancel.resolve()) } }
         )
     }
 }
@@ -816,7 +816,7 @@ private fun EventBannerImportRows(viewModel: ImageImportViewModel) {
     var showDialog by remember { mutableStateOf(false) }
 
     ImasActionRow(
-        title = "ライブのバナーを読み込む",
+        title = L10n.Mypage.bannerOpen.resolve(),
         icon = Icons.Filled.PhotoLibrary,
         isLoading = banner.isSyncing,
         onClick = { showDialog = true }
@@ -825,7 +825,7 @@ private fun EventBannerImportRows(viewModel: ImageImportViewModel) {
         Column(Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapTight)) {
             Text(bannerStatusLine(banner), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
             Text(
-                "アプリを開いたとき、1 日 1 回この URL が読み直され、新しいライブの分が足されます。画像はこの端末にだけ保存されます。",
+                L10n.Mypage.bannerNote.resolve(),
                 style = ImasTextRole.META.style,
                 color = ImasTextRole.META.color
             )
@@ -833,27 +833,27 @@ private fun EventBannerImportRows(viewModel: ImageImportViewModel) {
     }
     if (showDialog) {
         ImasTextInputDialog(
-            title = "ライブのバナー",
-            confirmLabel = "読み込む",
+            title = L10n.Mypage.bannerTitle.resolve(),
+            confirmLabel = L10n.Mypage.bannerLoad.resolve(),
             onDismiss = { showDialog = false },
             onConfirm = {
                 showDialog = false
                 viewModel.setBannerSource(it)
             },
             initialValue = banner.sourceUrl,
-            label = "JSON の URL"
+            label = L10n.Mypage.imageImportUrl.resolve()
         )
     }
 }
 
 /** 「180 件・12/21 9:12 に読み込み」。読み込み中や失敗のときはその知らせ。 */
 private fun bannerStatusLine(banner: com.fugaif.imaslivedb.data.image.EventBannerStore.State): String {
-    if (banner.isSyncing) return "読み込み中…"
-    val parts = mutableListOf(banner.statusMessage.ifEmpty { "${banner.entries.size} 件" })
+    if (banner.isSyncing) return L10n.Mypage.bannerLoading.text()
+    val parts = mutableListOf(banner.statusMessage.ifEmpty { L10n.Mypage.bannerCount(count = banner.entries.size).text() })
     if (banner.lastSyncAtMillis > 0) {
         val text = java.text.SimpleDateFormat("M/d H:mm", java.util.Locale.JAPAN)
             .format(java.util.Date(banner.lastSyncAtMillis))
-        parts += "$text に読み込み"
+        parts += L10n.Mypage.bannerLoadedAt(time = text).text()
     }
     return parts.joinToString("・")
 }
@@ -865,6 +865,9 @@ private const val MAX_SHOWN_FAILURES = 20
 private fun CreditText(text: String) {
     Text(text = text, style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
 }
+
+@Composable
+private fun CreditSource(label: String, source: String) = CreditText("$label: $source")
 
 /**
  * 引き継ぎコード (サーバー経由) + ファイルエクスポート/インポート (SAF) の両方でお気に入り/担当/
@@ -893,7 +896,7 @@ private fun BackupSection(viewModel: BackupViewModel = viewModel()) {
 
     // 引き継ぎコード発行
     ImasActionRow(
-        title = if (state.isCreatingCode) "発行中..." else "引き継ぎコードを発行する",
+        title = if (state.isCreatingCode) L10n.Mypage.backupCreatingCode.resolve() else L10n.Mypage.backupCreateCode.resolve(),
         icon = Icons.Filled.FileUpload,
         isLoading = state.isCreatingCode,
         onClick = { viewModel.createTransferCode() }
@@ -918,7 +921,7 @@ private fun BackupSection(viewModel: BackupViewModel = viewModel()) {
         ) {
             Text(result.code, style = ImasType.heading(28.sp, androidx.compose.ui.text.font.FontWeight.Bold), color = DS.ink)
             Text(
-                "長押しでコピー・24時間有効・1回のみ使用可能です",
+                L10n.Mypage.backupCodeNote.resolve(),
                 style = ImasTextRole.NOTE.style,
                 color = ImasTextRole.NOTE.color,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -932,11 +935,11 @@ private fun BackupSection(viewModel: BackupViewModel = viewModel()) {
             value = state.codeInput,
             onValueChange = viewModel::setCodeInput,
             singleLine = true,
-            label = { Text("引き継ぎコード") },
+            label = { Text(L10n.Mypage.backupCode.resolve()) },
             modifier = Modifier.fillMaxWidth()
         )
         ImasButton(
-            title = if (state.isRestoringCode) "復元中..." else "引き継ぎコードで復元する",
+            title = if (state.isRestoringCode) L10n.Mypage.backupRestoring.resolve() else L10n.Mypage.backupRestoreCode.resolve(),
             onClick = { viewModel.restoreFromTransferCode(restoreDeviceId) },
             role = ImasButtonRole.SECONDARY,
             isLoading = state.isRestoringCode,
@@ -948,20 +951,20 @@ private fun BackupSection(viewModel: BackupViewModel = viewModel()) {
 
     // ファイルエクスポート/インポート
     ImasActionRow(
-        title = if (state.isExporting) "書き出し中..." else "ファイルに保存する",
+        title = if (state.isExporting) L10n.Mypage.backupExporting.resolve() else L10n.Mypage.backupSaveFile.resolve(),
         icon = Icons.Filled.Backup,
         isLoading = state.isExporting,
         onClick = { exportLauncher.launch("imas-live-backup.json") }
     )
     ImasActionRow(
-        title = if (state.isImportingFile) "読み込み中..." else "ファイルから復元する",
+        title = if (state.isImportingFile) L10n.Mypage.loading.resolve() else L10n.Mypage.backupRestoreFile.resolve(),
         icon = Icons.Filled.FileDownload,
         isLoading = state.isImportingFile,
         onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
     )
 
     ImasToggleRow(
-        title = "復元時に端末IDも引き継ぐ (上級者向け・通常はオフ)",
+        title = L10n.Mypage.backupRestoreDeviceIdOff.resolve(),
         isOn = restoreDeviceId,
         onCheckedChange = { restoreDeviceId = it }
     )
@@ -969,7 +972,7 @@ private fun BackupSection(viewModel: BackupViewModel = viewModel()) {
     state.transferError?.let { message ->
         AlertDialog(
             onDismissRequest = viewModel::dismissTransferError,
-            title = { Text("発行に失敗しました") },
+            title = { Text(L10n.Mypage.backupIssueFailed.resolve()) },
             text = { Text(message) },
             confirmButton = { TextButton(onClick = viewModel::dismissTransferError) { Text("OK") } }
         )
@@ -978,7 +981,7 @@ private fun BackupSection(viewModel: BackupViewModel = viewModel()) {
     state.importSummary?.let { summary ->
         AlertDialog(
             onDismissRequest = viewModel::dismissImportResult,
-            title = { Text("復元が完了しました") },
+            title = { Text(L10n.Mypage.backupRestoreDone.resolve()) },
             text = { Text(summary) },
             confirmButton = { TextButton(onClick = viewModel::dismissImportResult) { Text("OK") } }
         )
@@ -987,7 +990,7 @@ private fun BackupSection(viewModel: BackupViewModel = viewModel()) {
     state.importError?.let { message ->
         AlertDialog(
             onDismissRequest = viewModel::dismissImportError,
-            title = { Text("復元に失敗しました") },
+            title = { Text(L10n.Mypage.backupRestoreFailed.resolve()) },
             text = { Text(message) },
             confirmButton = { TextButton(onClick = viewModel::dismissImportError) { Text("OK") } }
         )
@@ -1034,7 +1037,7 @@ private fun NotificationSection() {
 
     if (!enabled) {
         ImasActionRow(
-            title = "通知を許可する",
+            title = L10n.Mypage.notificationAllow.resolve(),
             icon = Icons.Filled.NotificationsActive,
             onClick = {
                 // Android 13+ はランタイム権限のダイアログ。ただし 2 回拒否済みだと
@@ -1049,20 +1052,20 @@ private fun NotificationSection() {
         )
         if (permissionDenied) {
             Box(Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)) {
-                Text("通知が拒否されています。システムの通知設定から許可してください。", style = ImasTextRole.NOTE.style, color = DS.warning)
+                Text(L10n.Mypage.notificationDeniedSystem.resolve(), style = ImasTextRole.NOTE.style, color = DS.warning)
             }
-            ImasNavRow(title = "システムの通知設定を開く") {
+            ImasNavRow(title = L10n.Mypage.notificationOpenSystem.resolve()) {
                 context.startActivity(appNotificationSettingsIntent(context))
             }
         }
         return
     }
 
-    NotificationToggleRow("担当アイドルの誕生日", prefs, NotificationCategory.OSHI_BIRTHDAY, scope)
-    NotificationToggleRow("ライブ1週間前", prefs, NotificationCategory.LIVE_WEEK, scope)
-    NotificationToggleRow("チケット締切・当落通知", prefs, NotificationCategory.TICKET, scope)
-    NotificationToggleRow("月曜が近いことを知らせる (日曜 20:00)", prefs, NotificationCategory.MONDAY, scope)
-    ImasNote("お気に入りまたは参加マークしたイベントにライブ前・チケット通知を送ります。")
+    NotificationToggleRow(L10n.Mypage.notificationBirthday.resolve(), prefs, NotificationCategory.OSHI_BIRTHDAY, scope)
+    NotificationToggleRow(L10n.Mypage.notificationLiveWeek.resolve(), prefs, NotificationCategory.LIVE_WEEK, scope)
+    NotificationToggleRow(L10n.Mypage.notificationTicket.resolve(), prefs, NotificationCategory.TICKET, scope)
+    NotificationToggleRow(L10n.Mypage.notificationMonday.resolve(), prefs, NotificationCategory.MONDAY, scope)
+    ImasNote(L10n.Mypage.notificationNote.resolve())
 }
 
 @Composable
@@ -1129,9 +1132,9 @@ private fun AppHeader() {
             modifier = Modifier.size(56.dp).clip(RoundedCornerShape(DS.rAppIcon))
         )
         Column {
-            Text("アイドルライブDB", style = ImasTextRole.CARD_TITLE.style, color = ImasTextRole.CARD_TITLE.color)
+            Text(L10n.AppShell.appName.resolve(), style = ImasTextRole.CARD_TITLE.style, color = ImasTextRole.CARD_TITLE.color)
             Text(
-                if (versionCode != null) "バージョン $versionName (Build $versionCode)" else "バージョン $versionName",
+                if (versionCode != null) L10n.Mypage.aboutVersionBuild(version = versionName, build = versionCode.toString()).resolve() else L10n.Mypage.aboutVersionName(version = versionName).resolve(),
                 style = ImasTextRole.META.style,
                 color = ImasTextRole.META.color
             )
@@ -1155,7 +1158,7 @@ private fun DisplaySettingsSection() {
         Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapTight),
         verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
     ) {
-        Text("文字サイズ", style = ImasTextRole.ROW_LABEL.style, color = ImasTextRole.ROW_LABEL.color)
+        Text(L10n.Mypage.textSizeTitle.resolve(), style = ImasTextRole.ROW_LABEL.style, color = ImasTextRole.ROW_LABEL.color)
         ImasSegmented(
             labels = AppPreferences.textScaleLabels,
             // 保存値が選択肢に無い (将来値を足した/減らした) 場合は「中」に倒す。
@@ -1167,18 +1170,18 @@ private fun DisplaySettingsSection() {
         // プレビュー: この設定画面の文字自体も倍率が効くので、実データ風の文字で
         // 「一覧がどう見えるか」を確かめられるようにする。
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight), modifier = Modifier.padding(top = DS.Space.gapTight)) {
-            Text("プレビュー", style = ImasTextRole.ROW_SUBTITLE.style, color = ImasTextRole.ROW_SUBTITLE.color)
+            Text(L10n.Mypage.textSizePreview.resolve(), style = ImasTextRole.ROW_SUBTITLE.style, color = ImasTextRole.ROW_SUBTITLE.color)
             Text("Timeless Shooting Star", style = ImasTextRole.ROW_TITLE.style, color = ImasTextRole.ROW_TITLE.color)
-            Text("ストレイライト ・ 全員", style = ImasTextRole.ROW_SUBTITLE.style, color = ImasTextRole.ROW_SUBTITLE.color)
+            Text(L10n.Mypage.textSizeSample.resolve(), style = ImasTextRole.ROW_SUBTITLE.style, color = ImasTextRole.ROW_SUBTITLE.color)
         }
-        Text("OS のフォントサイズ設定に掛け合わせた倍率です。", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+        Text(L10n.Mypage.textSizeNote.resolve(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
     }
 
     Column(
         Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapTight),
         verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
     ) {
-        Text("セトリの歌唱者", style = ImasTextRole.ROW_LABEL.style, color = ImasTextRole.ROW_LABEL.color)
+        Text(L10n.Mypage.settingsPerformerName.resolve(), style = ImasTextRole.ROW_LABEL.style, color = ImasTextRole.ROW_LABEL.color)
         // 選択肢はコアが出す (順も文言もアプリ 1 本)。
         val options = PerformerNamePref.options
         ImasSegmented(
@@ -1197,15 +1200,15 @@ private fun DisplaySettingsSection() {
     }
 
     ImasToggleRow(
-        title = "ライブ一覧をバナーで並べる",
-        subtitle = "バナーを読み込んだライブだけ、バナー付きのカードで出ます",
+        title = L10n.Mypage.settingsBannerCards.resolve(),
+        subtitle = L10n.Mypage.settingsBannerCardsNote.resolve(),
         subtitleLineLimit = 2,
         isOn = AppPreferences.eventBannerCards,
         onCheckedChange = { AppPreferences.setEventBannerCards(it) }
     )
 
     ImasToggleRow(
-        title = "ライブ名を省略表示",
+        title = L10n.Mypage.settingsShortEventName.resolve(),
         isOn = AppPreferences.abbreviateEventNames,
         onCheckedChange = { AppPreferences.setAbbreviateEventNames(it) }
     )
@@ -1224,7 +1227,7 @@ private fun DisplaySettingsSection() {
 private fun CollectionSettingsSection() {
     val context = LocalContext.current
     ImasToggleRow(
-        title = "配信参加も回収に含める",
+        title = L10n.Mypage.collectionIncludeStream.resolve(),
         isOn = AppPreferences.includeStreamInCollection,
         onCheckedChange = { AppPreferences.setIncludeStreamInCollection(context, it) }
     )
@@ -1235,7 +1238,7 @@ private fun CollectionSettingsSection() {
 @Composable
 private fun OshiThemeSection(viewModel: SettingsViewModel, state: SettingsUiState) {
     ImasToggleRow(
-        title = "担当の色をテーマに使う",
+        title = L10n.Mypage.themeUseOshi.resolve(),
         icon = Icons.Filled.Palette,
         isOn = AppPreferences.useOshiColor,
         onCheckedChange = {
@@ -1247,11 +1250,11 @@ private fun OshiThemeSection(viewModel: SettingsViewModel, state: SettingsUiStat
 
     if (AppPreferences.useOshiColor) {
         if (state.pickIdols.isEmpty()) {
-            ImasNote("アイドル詳細で担当 (推し) に設定すると、ここで色を選べます。")
+            ImasNote(L10n.Mypage.themeNoOshiSpaced.resolve())
         } else {
             val selected = state.pickIdols.find { it.id == AppPreferences.oshiIdolId }
             ImasMenuRow(
-                title = "テーマにする担当",
+                title = L10n.Mypage.themePick.resolve(),
                 options = state.pickIdols,
                 selection = selected ?: state.pickIdols.first(),
                 onSelect = {
@@ -1269,7 +1272,7 @@ private fun OshiThemeSection(viewModel: SettingsViewModel, state: SettingsUiStat
 @Composable
 private fun DeveloperSection() {
     val context = LocalContext.current
-    ImasValueRow(key = "開発", value = "fuga-if")
+    ImasValueRow(key = L10n.Mypage.developerLabel.resolve(), value = "fuga-if")
     ImasNavRow(title = "GitHub (fuga-if)") {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/fuga-if")))
     }
@@ -1315,14 +1318,14 @@ private fun MasteryScaleSection() {
     }
 
     pendingShrink?.let { (next, moving) ->
-        val dest = next.getOrNull(next.size.coerceIn(1, 8) - 1) ?: "最上段"
+        val dest = next.getOrNull(next.size.coerceIn(1, 8) - 1) ?: L10n.Mastery.scaleTop.resolve()
         ImasConfirmDestructive(
-            title = "段階を減らしますか？",
+            title = L10n.Mypage.masteryShrinkTitle.resolve(),
             isPresented = true,
             onDismiss = { pendingShrink = null },
             onConfirm = { commit(next) },
-            actionTitle = "この段階にする",
-            message = "$moving 曲が「$dest」に移ります。記録は消えません。",
+            actionTitle = L10n.Mastery.scaleApply.resolve(),
+            message = L10n.Mastery.scaleShrinkWarning(count = moving, level = dest).resolve(),
         )
     }
 
@@ -1359,13 +1362,13 @@ private fun MasteryScaleSection() {
                 if (index == labels.lastIndex && labels.size > 1) {
                     TextButton(onClick = {
                         request(labels.dropLast(1))
-                    }) { Text("削除") }
+                    }) { Text(L10n.Design.delete.resolve()) }
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             if (labels.size < 8) {
-                TextButton(onClick = { labels = labels + "" }) { Text("段を追加") }
+                TextButton(onClick = { labels = labels + "" }) { Text(L10n.Mastery.scaleAdd.resolve()) }
             }
             Box(Modifier.weight(1f))
             TextButton(
@@ -1373,7 +1376,7 @@ private fun MasteryScaleSection() {
                 enabled = labels.all { it.isNotBlank() } &&
                     labels.map { it.trim() }.toSet().size == labels.size &&
                     labels != AppPreferences.masteryScale.labels,
-            ) { Text("この段階にする") }
+            ) { Text(L10n.Mastery.scaleApply.resolve()) }
         }
     }
 }

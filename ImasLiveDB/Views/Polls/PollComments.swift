@@ -36,7 +36,7 @@ private struct PollCommentRowCell: View {
             let info = row.comment.entityId.flatMap(entity)
             ImasCommentRow(
                 author: row.comment.authorName,
-                entityName: row.comment.entityId == nil || !showsEntity ? nil : (info?.name ?? "投票先"),
+                entityName: row.comment.entityId == nil || !showsEntity ? nil : (info?.name ?? String(localized: L10n.Polls.commentVotedFor)),
                 seed: info?.seed, brand: info?.brand,
                 time: row.timeLabel, text: row.comment.body, badge: row.badge,
                 likeCount: Int(row.comment.likeCount), liked: row.liked, canLike: row.canLike,
@@ -213,7 +213,7 @@ struct PollCommentsListView: View {
         let view = vm.section(limit: nil, signedIn: signedIn, votedNames: votedNames)
         List {
             ImasListSummary(
-                count: Int(vm.total), unit: "件",
+                count: Int(vm.total), unit: String(localized: L10n.Polls.unitItems),
                 sortOptions: Self.sortOptions.map(\.sort),
                 sortSelection: Binding(get: { vm.sort }, set: { sort in Task { await vm.setSort(sort, signedIn: signedIn) } }),
                 sortLabel: { sort in Self.sortOptions.first { $0.sort == sort }?.label ?? "" }
@@ -270,13 +270,13 @@ private struct PollCommentActions: ViewModifier {
                 if comment.authorPublicId != nil {
                     Button(commentTexts.hideAuthor) { vm.hide(comment, wholeAuthor: true) }
                 }
-                Button("キャンセル", role: .cancel) {}
+                Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             }
             .imasConfirmDestructive(commentTexts.deleteConfirmTitle, isPresented: $vm.isConfirmingWithdraw,
                                     actionTitle: commentTexts.swipeDelete, message: commentTexts.deleteConfirmMessage) {
                 Task { await vm.withdraw() }
             }
-            .imasErrorAlert("できませんでした", message: $vm.errorMessage)
+            .imasErrorAlert(String(localized: L10n.Polls.errorFailed), message: $vm.errorMessage)
             .task { if !vm.didLoad { await vm.load(signedIn: signedIn) } }
             .onChange(of: signedIn) { Task { await vm.load(signedIn: signedIn) } }
     }
@@ -306,7 +306,7 @@ struct PollCommentComposeSheet: View {
                 }
                 if let id = vm.draftEntityId {
                     HStack(spacing: DS.Space.gap) {
-                        ImasBadge(text: entity(id)?.name ?? "投票先", kind: .neutral)
+                        ImasBadge(text: entity(id)?.name ?? String(localized: L10n.Polls.commentVotedFor), kind: .neutral)
                         Text(commentTexts.composeAsVoter).imasText(.rowSubtitle)
                     }
                 }
@@ -322,7 +322,7 @@ struct PollCommentComposeSheet: View {
             .imasSheetToolbar(.submit(canSubmit: draft.canSend, isSubmitting: vm.isSending,
                                       onCancel: { dismiss() },
                                       onSubmit: { Task { if await vm.send() { dismiss() } } }))
-            .imasErrorAlert("送れませんでした", message: $vm.errorMessage)
+            .imasErrorAlert(String(localized: L10n.Polls.commentSendFailed), message: $vm.errorMessage)
         }
         .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(vm.isSending)
@@ -362,7 +362,7 @@ struct PollCommentReportSheet: View {
             .navigationTitle(commentTexts.reportTitle)
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
-            .imasErrorAlert("通報できませんでした", message: Binding(get: { vm.errorMessage }, set: { vm.errorMessage = $0 }))
+            .imasErrorAlert(String(localized: L10n.Polls.commentReportFailed), message: Binding(get: { vm.errorMessage }, set: { vm.errorMessage = $0 }))
         }
         .presentationDetents([.medium, .large])
     }

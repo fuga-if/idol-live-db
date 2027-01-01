@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.navigation
 
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.AppDestination
 
 sealed class NavRoutes(val route: String) {
@@ -295,6 +296,12 @@ sealed class NavRoutes(val route: String) {
     /** 称号ガチャ (iOS `GachaView`)。演出と結果は同じ画面の上に全面で出す。 */
     data object GamesGacha : NavRoutes("games_gacha")
     data object GamesGachaTitles : NavRoutes("games_gacha_titles")
+    /** そのガチャで出る称号 (iOS `GachaContentsView`)。 */
+    data object GamesGachaContents : NavRoutes("games_gacha_contents/{brand}/{name}") {
+        private const val ALL = "all"
+        fun createRoute(brand: String?, name: String) = "games_gacha_contents/${brand ?: ALL}/${android.net.Uri.encode(name)}"
+        fun brand(arg: String?): String? = arg?.takeIf { it != ALL }
+    }
     /** P名刺に付ける称号を選ぶ (iOS `GachaTitlePickerView`)。 */
     data object GachaTitlePicker : NavRoutes("gacha_title_picker")
     data class GamesSongGuess(val brandIds: String, val mode: String) : NavRoutes("games_songguess/{brandIds}/{mode}") {
@@ -327,12 +334,15 @@ fun decodeGameBrandIds(raw: String?): Set<String> =
     if (raw.isNullOrEmpty() || raw == "all") emptySet() else raw.split(",").filter { it.isNotEmpty() }.toSet()
 
 // Top-level tab routes (iOS の確定 IA に合わせる: スケジュール/ライブ/楽曲/アイドル/プロデュース)
-enum class TopLevelTab(val route: String, val label: String) {
-    Schedule("tab_schedule", "スケジュール"),
-    Events("tab_events", "ライブ"),
-    Songs("tab_songs", "楽曲"),
-    Idols("tab_idols", "アイドル"),
-    Produce("tab_produce", "Pデスク");
+enum class TopLevelTab(val route: String) {
+    Schedule("tab_schedule"),
+    Events("tab_events"),
+    Songs("tab_songs"),
+    Idols("tab_idols"),
+    Produce("tab_produce");
+
+    /** 表示する名前 (下のタブバーと同じ)。 */
+    val label: String get() = destination.displayLabel.text()
 
     /** タブとしての行き先 (並びと文言はコアの `appNavigationSections` が持つ)。 */
     val destination: AppDestination

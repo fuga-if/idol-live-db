@@ -15,6 +15,11 @@
 //!
 //! 骨組みは母音を落とすので緩い。だから当てるのは**カナだけで打った語**だけで、相手も名前の
 //! 英字の語だけ (日本語の名前どうしは文字で照らせる)。何件に当たったら取るかは呼ぶ側が決める。
+//!
+//! 母音で始まる英字の語 (`EMBER` `ILLUMINATION`) は、カタカナでも母音で始まる (エンバー・
+//! イルミネーション)。だからその語に当てる切れは、カナでも母音の字 (ア行・ヤ行・ワ) の直後から
+//! 始まっていなければならない。これが無いと「ミリシタ」が「ミ + リシタ」で `EMBER LAST` の
+//! 略し方に当たる。
 
 use crate::domain::text_search_index::MatchTier;
 
@@ -39,11 +44,20 @@ struct Word {
     sounds: Vec<Sound>,
     skippable: bool,
     letters: usize,
+    /// 母音の字で始まる語か (`ember` `illumination`)。
+    vowel_head: bool,
 }
 
 /// 打った語の骨組み。カナだけの語でなければ `None` (当てない)。
 #[derive(Debug, Clone)]
-pub struct PhoneticNeedle(Option<Vec<Sound>>);
+pub struct PhoneticNeedle(Option<NeedleSounds>);
+
+#[derive(Debug, Clone)]
+struct NeedleSounds {
+    sounds: Vec<Sound>,
+    /// 音ごとに、その音の前 (1 つ前の音との間) に母音の字があったか (「エン」の N は真、「ミ」の N は偽)。
+    vowel_before: Vec<bool>,
+}
 
 impl PhoneticNeedle {
     /// 畳む前の打った語から。カナ (と長音) だけで、骨組みが [`MIN_RUN_SOUNDS`] 音以上のときだけ。
@@ -52,8 +66,22 @@ impl PhoneticNeedle {
         if folded.is_empty() || !folded.chars().all(is_kana) {
             return Self(None);
         }
-        let sounds: Vec<Sound> = folded.chars().flat_map(kana_sounds).collect();
-        Self((distinct_len(&sounds) >= MIN_RUN_SOUNDS).then_some(sounds))
+        let mut sounds: Vec<Sound> = Vec::new();
+        let mut vowel_before: Vec<bool> = Vec::new();
+        let mut vowel = false;
+        for c in folded.chars() {
+            let s = kana_sounds(c);
+            if s.is_empty() {
+                vowel |= is_vowel_kana(c);
+                continue;
+            }
+            for (k, x) in s.into_iter().enumerate() {
+                sounds.push(x);
+                vowel_before.push(k == 0 && vowel);
+            }
+            vowel = false;
+        }
+        Self((distinct_len(&sounds) >= MIN_RUN_SOUNDS).then_some(NeedleSounds { sounds, vowel_before }))
     }
 
     pub fn is_some(&self) -> bool {
@@ -72,6 +100,7 @@ impl PhoneticName {
                     sounds: english_sounds(&lower),
                     skippable: SKIPPABLE.contains(&lower.as_str()),
                     letters: lower.len(),
+                    vowel_head: lower.starts_with(['a', 'e', 'i', 'o', 'u']),
                 })
             })
             .collect();
@@ -81,16 +110,18 @@ impl PhoneticName {
     /// 打った読みがこの名前に当たるか。名前の英字の語を全部読み切っていれば `Exact`
     /// (「スターライトマスター」→ `STARLIGHT MASTER`)、語の頭から当たれば `Prefix`。
     pub fn tier(&self, needle: &PhoneticNeedle) -> Option<MatchTier> {
-        let n = needle.0.as_deref()?;
+        let nd = needle.0.as_ref()?;
+        let n = nd.sounds.as_slice();
         let all_english = !self.words.is_empty() && self.words.iter().all(Option::is_some);
         if all_english {
             let joined: Vec<Sound> = self.words.iter().flatten().flat_map(|w| w.sounds.iter().copied()).collect();
-            if matched_len(&joined, n) == Some(joined.len()) {
+            let head_ok = self.words.first().and_then(Option::as_ref).is_some_and(|w| starts_alike(w, nd, 0));
+            if head_ok && matched_len(&joined, n) == Some(joined.len()) {
                 return Some(MatchTier::Exact);
             }
         }
         self.starts()
-            .any(|w| self.run_from(w, n) || self.abbreviation_from(w, n))
+            .any(|w| self.run_from(w, nd) || self.abbreviation_from(w, nd))
             .then_some(MatchTier::Prefix)
     }
 
@@ -103,7 +134,8 @@ impl PhoneticName {
     }
 
     /// 語 `w` から続けて (語をまたいでよい) 骨組みが前から一致するか。
-    fn run_from(&self, w: usize, needle: &[Sound]) -> bool {
+    fn run_from(&self, w: usize, nd: &NeedleSounds) -> bool {
+        let needle = nd.sounds.as_slice();
         let mut joined: Vec<Sound> = Vec::new();
         for word in &self.words[w..] {
             match word {
@@ -111,39 +143,45 @@ impl PhoneticName {
                 None => break,
             }
         }
-        if joined.is_empty() || self.words[w].as_ref().is_none_or(|x| x.sounds.is_empty()) {
-            return false;
+        match self.words[w].as_ref() {
+            Some(x) if !joined.is_empty() && !x.sounds.is_empty() && starts_alike(x, nd, 0) => consumes_all(&joined, needle),
+            _ => false,
         }
-        consumes_all(&joined, needle)
     }
 
     /// 語 `w` から、続く語の頭を 1 音以上ずつつないで打った形か (語は 2 つ以上)。
-    fn abbreviation_from(&self, w: usize, needle: &[Sound]) -> bool {
+    fn abbreviation_from(&self, w: usize, nd: &NeedleSounds) -> bool {
         // (語の位置, 打った骨組みの位置, 使った語の数) を前から辿る。
-        fn go(words: &[Option<Word>], w: usize, needle: &[Sound], at: usize, used: usize) -> bool {
+        fn go(words: &[Option<Word>], w: usize, nd: &NeedleSounds, at: usize, used: usize) -> bool {
+            let needle = nd.sounds.as_slice();
             if at == needle.len() {
                 return used >= 2;
             }
             let Some(Some(word)) = words.get(w) else { return false };
             // 飛ばせる語は飛ばしてよい (頭で飛ばさない)。
-            if word.skippable && used > 0 && go(words, w + 1, needle, at, used) {
+            if word.skippable && used > 0 && go(words, w + 1, nd, at, used) {
                 return true;
             }
-            if word.sounds.is_empty() {
+            if word.sounds.is_empty() || !starts_alike(word, nd, at) {
                 return false;
             }
             // この語の頭に、打った骨組みの at から何音か当てる (重なった音は 1 つと見る)。
             for take in 1..=needle.len() - at {
                 if prefix_matches(&word.sounds, &needle[at..at + take])
-                    && go(words, w + 1, needle, at + take, used + 1)
+                    && go(words, w + 1, nd, at + take, used + 1)
                 {
                     return true;
                 }
             }
             false
         }
-        go(&self.words, w, needle, 0, 0)
+        go(&self.words, w, nd, 0, 0)
     }
+}
+
+/// 打った骨組みの `at` から当てる切れが、語の頭と同じく母音で始まるか (母音で始まる語だけ見る)。
+fn starts_alike(word: &Word, nd: &NeedleSounds, at: usize) -> bool {
+    !word.vowel_head || nd.vowel_before.get(at).copied().unwrap_or(false)
 }
 
 /// `needle` を全部使い切って、`target` の頭と一致するか (同じ音が続くのは 1 つと見る)。
@@ -208,6 +246,11 @@ pub fn split_words(name: &str) -> Vec<&str> {
         .map(|w| w.trim_matches('\''))
         .filter(|w| !w.is_empty())
         .collect()
+}
+
+/// 母音・半母音の字 (畳んだ後のひらがな。小書きの字は前の字の一部なので数えない)。
+fn is_vowel_kana(c: char) -> bool {
+    matches!(c, 'あ' | 'い' | 'う' | 'え' | 'お' | 'や' | 'ゆ' | 'よ' | 'わ' | 'を')
 }
 
 fn is_kana(c: char) -> bool {
@@ -324,6 +367,9 @@ mod tests {
             ("MILLION ANIMATION THE@TER", "ミリオンアニメ"),
             ("COLORFUL FE@THERS", "カラフルフェザーズ"),
             ("BRILLI@NT WING", "ブリリアントウイング"),
+            ("EMBER LAST", "エンバーラスト"),
+            ("ILLUMINATION STARS", "イルミネーションスターズ"),
+            ("ALSTROEMERIA", "アルストロメリア"),
         ] {
             assert!(hits(name, typed), "{typed} → {name}");
         }
@@ -352,6 +398,8 @@ mod tests {
         assert!(!hits("PJ: REFRAC7IONS", "refrac"));
         // 日本語の語は骨組みで照らさない。
         assert!(!hits("ガールズ・イン・ザ・フロンティア", "ガールズ"));
+        // 母音で始まる語には、母音で始まらない切れを当てない (「ミ + リシタ」で EMBER LAST にしない)。
+        assert!(!hits("EMBER LAST", "ミリシタ"));
     }
 
     #[test]

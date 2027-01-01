@@ -26,6 +26,7 @@ import com.fugaif.imaslivedb.data.model.Costume
 import com.fugaif.imaslivedb.data.model.CostumeWear
 import com.fugaif.imaslivedb.data.model.Creator
 import com.fugaif.imaslivedb.data.model.ShowTicket
+import com.fugaif.imaslivedb.data.model.SongFacet
 import com.fugaif.imaslivedb.data.model.SongStream
 import com.fugaif.imaslivedb.data.model.TicketSale
 import com.fugaif.imaslivedb.data.model.UnitVersion
@@ -65,6 +66,7 @@ interface SyncDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertShowTickets(rows: List<ShowTicket>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertTicketSales(rows: List<TicketSale>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertSongStreams(rows: List<SongStream>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertSongFacets(rows: List<SongFacet>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertIdolFacets(rows: List<IdolFacet>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertIdolHairstyle(row: IdolHairstyle)
@@ -113,6 +115,7 @@ interface SyncDao {
     @Query("DELETE FROM costume_wears WHERE id IN (:ids)") suspend fun deleteCostumeWears(ids: List<String>)
     @Query("DELETE FROM show_tickets WHERE id IN (:ids)") suspend fun deleteShowTickets(ids: List<String>)
     @Query("DELETE FROM ticket_sales WHERE id IN (:ids)") suspend fun deleteTicketSales(ids: List<String>)
+    @Query("DELETE FROM song_facets WHERE id IN (:ids)") suspend fun deleteSongFacets(ids: List<String>)
     @Query("DELETE FROM idol_facets WHERE id IN (:ids)") suspend fun deleteIdolFacets(ids: List<String>)
     @Query("DELETE FROM idol_hairstyles WHERE id IN (:ids)") suspend fun deleteIdolHairstyles(ids: List<String>)
 
@@ -164,6 +167,7 @@ interface SyncDao {
     @Query("SELECT id FROM costume_wears") suspend fun costumeWearIds(): List<String>
     @Query("SELECT id FROM show_tickets") suspend fun showTicketIds(): List<String>
     @Query("SELECT id FROM ticket_sales") suspend fun ticketSaleIds(): List<String>
+    @Query("SELECT id FROM song_facets") suspend fun songFacetIds(): List<String>
     @Query("SELECT id FROM idol_facets") suspend fun idolFacetIds(): List<String>
     @Query("SELECT id FROM idol_hairstyles") suspend fun idolHairstyleIds(): List<String>
 }

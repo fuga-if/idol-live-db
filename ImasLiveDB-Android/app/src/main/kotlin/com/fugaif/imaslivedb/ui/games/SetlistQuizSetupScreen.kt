@@ -22,6 +22,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCandidateCount
 import com.fugaif.imaslivedb.ui.designsystem.ImasNotice
 import com.fugaif.imaslivedb.ui.designsystem.ImasNoticeKind
@@ -125,33 +128,33 @@ fun SetlistQuizSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("セトリ当て", fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
+                title = { Text(L10n.Games.setlistTitle.resolve(), fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
             )
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             ImasSetupHeader(
                 icon = Icons.Filled.FormatListNumbered,
-                title = "セトリ当て",
-                message = "公演のセトリの空欄に入る曲を 4 択で当てよう"
+                title = L10n.Games.setlistTitle.resolve(),
+                message = L10n.Games.setlistLead.resolve()
             )
             QuizSetupBrandSection(
                 brands = state.brands, selectedBrandIds = state.selectedBrandIds,
                 onToggle = { viewModel.toggleBrand(it) }, onClearAll = { viewModel.clearBrands() }
             )
             ImasCandidateCount(
-                count = state.showCount, unit = "公演", label = "出題候補",
-                note = "セトリが 6 曲以上ある公演から出します",
-                isLoading = state.isEstimating, loadingText = "候補を計算中…"
+                count = state.showCount, unit = L10n.Games.unitShows.resolve(), label = L10n.Games.setupPool.resolve(),
+                note = L10n.Games.setlistPoolNote.resolve(),
+                isLoading = state.isEstimating, loadingText = L10n.Games.setupCounting.resolve()
             )
             if (!state.isEstimating && !state.canStart) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "このブランドには出題できる公演がありません。ブランドの選択を増やしてください。"
+                    message = L10n.Games.setlistNeedMore.resolve()
                 )
             }
-            QuizPrimaryButton(title = "スタート", enabled = state.canStart) { onStart(state.selectedBrandIds) }
+            QuizPrimaryButton(title = L10n.Games.setupStart.resolve(), enabled = state.canStart) { onStart(state.selectedBrandIds) }
         }
     }
 }

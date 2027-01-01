@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.CastShowRow
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardListStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -74,7 +76,7 @@ fun IdolSongHistoryScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -86,17 +88,17 @@ fun IdolSongHistoryScreen(
                 state.history.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     ImasEmptyState(
                         icon = Icons.Filled.Mic,
-                        title = "披露履歴がありません",
+                        title = L10n.Idols.songHistoryEmptyTitle.resolve(),
                         message = listOfNotNull(idol?.name, song?.title)
                             .takeIf { it.size == 2 }
-                            ?.let { "${it[0]} による「${it[1]}」の披露記録はありません" },
+                            ?.let { L10n.Idols.songHistoryEmptyMessage(name = it[0], title = it[1]).resolve() },
                         seed = idol?.color, brand = idol?.brandId
                     )
                 }
                 // iOS `IdolSongHistoryView` と同じく半券の行 (`ImasShowRow`)。日付は半券の左に出るので
                 // 副題からは外す (下段に重複させない)。題は Android の今の表示名設定 (eventDisplayName) のまま。
                 else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    ImasSectionHeader(title = "披露履歴", count = "${state.history.size}", tight = true)
+                    ImasSectionHeader(title = L10n.Idols.songHistoryTitle.resolve(), count = "${state.history.size}", tight = true)
                     // 年ごとに区切る (半券の日付は月日だけなので、年は見出しで示す)。区切り方はコア。
                     val yearGroups = remember(state.history) { groupIndicesByYearDesc(state.history.map { it.date }) }
                     yearGroups.forEach { group ->

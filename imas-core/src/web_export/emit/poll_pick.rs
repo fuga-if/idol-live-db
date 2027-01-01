@@ -7,7 +7,8 @@
 //!   `events_with_first_date(None, false, true, None)`)。
 //! - 公演: 全件、新しい順。公演名・ライブ名・会場で引く。
 //! - 披露: 曲を選んでから、その曲を歌った公演を選ぶ (`performances.json`)。
-//! - ブランドの短い名前 (`brands.json`)。締切後の担当別の結果の区分の名前に使う。
+//! - ブランドの短い名前と色 (`brands.json`)。締切後の担当別の結果の区分の名前と、お題の共有画像の帯に使う。
+//! - アイドルの判子の略称 (`idol-marks.json`)。お題のリンクの画像に使う (アプリの判子と同じ名前)。
 //! - お題のページの決まった言葉 (`texts.json`。コメントの節)。Worker が静的アセットとして読む。
 //!
 //! 照合の綴りはコアの [`TextSearchIndex`] の畳み済みフィールドをそのまま配る (検索索引と同じ。
@@ -201,6 +202,7 @@ pub fn files(ctx: &Ctx) -> Vec<PickFile> {
         json: serde_json::to_string(&setlists(ctx, &order)).unwrap_or_default(),
     });
     out.push(PickFile { file: "brands.json".to_string(), json: serde_json::to_string(&brands(ctx)).unwrap_or_default() });
+    out.push(PickFile { file: "idol-marks.json".to_string(), json: serde_json::to_string(&idol_marks(ctx)).unwrap_or_default() });
     out.push(PickFile { file: "texts.json".to_string(), json: serde_json::to_string(&texts()).unwrap_or_default() });
     out.push(PickFile { file: "create.json".to_string(), json: serde_json::to_string(&create_form(ctx)).unwrap_or_default() });
     out
@@ -272,8 +274,16 @@ pub fn brands(ctx: &Ctx) -> PollPickBrands {
             .snap
             .brands
             .iter()
-            .map(|b| PollPickBrand { brand_id: b.id.clone(), short_name: b.short_name.clone() })
+            .map(|b| PollPickBrand { brand_id: b.id.clone(), short_name: b.short_name.clone(), color: b.color.clone() })
             .collect(),
+    }
+}
+
+/// アイドルの判子の略称 (アプリの判子と同じ `Idol::short_name`)。
+pub fn idol_marks(ctx: &Ctx) -> PollIdolMarks {
+    PollIdolMarks {
+        schema_version: SCHEMA_VERSION,
+        idols: ctx.snap.idols.iter().map(|i| PollIdolMark { id: i.id.clone(), mark: i.short_name().to_string() }).collect(),
     }
 }
 
@@ -294,6 +304,16 @@ mod tests {
     fn hits(idx: &PollPickIndex, query: &str) -> Vec<String> {
         let needle = String::from_utf8(prepare_needle(query)).unwrap();
         idx.rows.iter().filter(|r| r.f.contains(&needle)).map(|r| r.i.clone()).collect()
+    }
+
+    #[test]
+    fn 判子の略称は下の名前で全員分ある() {
+        with_ctx(|ctx| {
+            let marks = idol_marks(ctx);
+            assert_eq!(marks.idols.len(), ctx.snap.idols.len());
+            assert!(marks.idols.iter().all(|m| !m.mark.is_empty()));
+            assert!(marks.idols.iter().any(|m| m.id == "sidem_天峰秀" && m.mark == "秀"));
+        });
     }
 
     #[test]

@@ -29,19 +29,19 @@ struct IntroPartyGameView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                QuizStageRoundButton(systemImage: "xmark", label: "対戦を終了") {
+                QuizStageRoundButton(systemImage: "xmark", label: String(localized: L10n.Introdon.partyQuitA11y)) {
                     showExitAlert = true
                 }
             }
         }
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .alert("対戦を終了しますか？", isPresented: $showExitAlert) {
-            Button("終了", role: .destructive) {
+        .alert(String(localized: L10n.Introdon.partyQuitConfirm), isPresented: $showExitAlert) {
+            Button(String(localized: L10n.Introdon.gameQuit), role: .destructive) {
                 session.stopPlayback()
                 session.reset()
                 dismiss()
             }
-            Button("キャンセル", role: .cancel) {}
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
         }
         .onChange(of: session.phase) { _, newValue in
             if newValue == .revealed { scheduleNext() }
@@ -84,7 +84,7 @@ struct IntroPartyGameView: View {
 
             case .buzzed:
                 QS.bg
-                Text("相手が回答中…")
+                Text(String(localized: L10n.Introdon.partyOpponentAnswering))
                     .font(QS.text(15, weight: .bold))
                     .foregroundStyle(QS.faint)
                     .rotationEffect(.degrees(rotation))
@@ -121,14 +121,14 @@ struct IntroPartyGameView: View {
                 Text("OUT").font(QS.text(16, weight: .black)).foregroundStyle(QS.ink.opacity(0.4))
             } else {
                 Text(player.name).font(.imasScaled(40, weight: .black)).foregroundStyle(QS.ink)
-                Text("タップで早押し！").font(QS.text(14, weight: .bold)).foregroundStyle(QS.ink.opacity(0.85))
+                Text(String(localized: L10n.Introdon.partyBuzz)).font(QS.text(14, weight: .bold)).foregroundStyle(QS.ink.opacity(0.85))
             }
         }
     }
 
     private func answerChoices(for index: Int) -> some View {
         VStack(spacing: DS.sp3) {
-            Text("\(session.players[index].name) 回答中").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
+            Text(String(localized: L10n.Introdon.partyAnswering(name: session.players[index].name))).font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
             if let q = session.currentQuestion {
                 QuizStageChoiceGrid(choices: q.choices.map { QuizStageChoice(id: $0, title: $0) }, columns: 2,
                                 showsLetters: false) { choice in
@@ -153,11 +153,11 @@ struct IntroPartyGameView: View {
             VStack(spacing: DS.sp2) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.imasScaled(28, weight: .bold)).foregroundStyle(DS.success)
-                Text("正解！ +1").font(QS.text(16, weight: .black)).foregroundStyle(DS.success)
+                Text(String(localized: L10n.Introdon.partyCorrectPoint)).font(QS.text(16, weight: .black)).foregroundStyle(DS.success)
             }
         } else if let q = session.currentQuestion {
             VStack(spacing: DS.sp2) {
-                Text("正解").font(QS.text(11, weight: .bold)).foregroundStyle(QS.faint)
+                Text(String(localized: L10n.Introdon.partyAnswer)).font(QS.text(11, weight: .bold)).foregroundStyle(QS.faint)
                 Text(q.title).font(QS.text(15, weight: .bold)).foregroundStyle(QS.ink)
                     .multilineTextAlignment(.center).lineLimit(2)
             }
@@ -183,13 +183,13 @@ struct IntroPartyGameView: View {
                 switch session.phase {
                 case .revealed:
                     let isLast = session.currentIndex + 1 >= session.totalRounds
-                    QuizStagePrimaryButton(title: isLast ? "結果を見る" : "次のラウンドへ", compact: true) {
+                    QuizStagePrimaryButton(title: isLast ? String(localized: L10n.Introdon.partySeeResult) : String(localized: L10n.Introdon.partyNextRound), compact: true) {
                         autoNextTask?.cancel()
                         Task { await session.nextRound() }
                     }
 
                 case .buzzed:
-                    Text("早押し成立！回答してください").font(QS.text(12, weight: .semibold)).foregroundStyle(QS.ink)
+                    Text(String(localized: L10n.Introdon.partyBuzzed)).font(QS.text(12, weight: .semibold)).foregroundStyle(QS.ink)
 
                 default:
                     HStack(spacing: DS.sp4) {
@@ -207,8 +207,8 @@ struct IntroPartyGameView: View {
         ImasStagePlaybackControl(
             isPlaying: session.isPlayingIntro,
             style: .circle,
-            pausedLabel: "頭から再生",
-            accessibilityHintText: "タップで頭から再生します。長押しの間は流し続けます",
+            pausedLabel: String(localized: L10n.Introdon.partyPlayFromStart),
+            accessibilityHintText: String(localized: L10n.Introdon.partyPlayA11y),
             onTap: { Task { await session.replayIntro() } },
             onHoldBegin: { session.continueIntroHeld() },
             onHoldEnd: { session.pauseHeldIntro() }
@@ -216,7 +216,7 @@ struct IntroPartyGameView: View {
     }
 
     private var giveUpButton: some View {
-        ImasButton(title: "わからない", role: .secondary, size: .small) {
+        ImasButton(title: String(localized: L10n.Introdon.partyGiveUp), role: .secondary, size: .small) {
             AppAnalytics.tap("intro_party.giveup")
             session.giveUp()
         }
@@ -227,7 +227,7 @@ struct IntroPartyGameView: View {
     private var loadingOverlay: some View {
         VStack(spacing: DS.sp5) {
             ImasInlineLoading(tint: QS.dim)
-            Text("問題を生成中...").font(QS.text(14, weight: .semibold)).foregroundStyle(QS.dim)
+            Text(String(localized: L10n.Introdon.loading)).font(QS.text(14, weight: .semibold)).foregroundStyle(QS.dim)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -235,14 +235,14 @@ struct IntroPartyGameView: View {
     private var finishedOverlay: some View {
         ImasStageVersusResult(
             winnerColorHex: session.winner.map { session.players[$0].colorHex },
-            headline: session.winner.map { "\(session.players[$0].name) の勝ち！" } ?? "引き分け",
+            headline: session.winner.map { String(localized: L10n.Introdon.partyWinner(name: session.players[$0].name)) } ?? String(localized: L10n.Introdon.partyDraw),
             players: (.init(name: session.players[0].name, colorHex: session.players[0].colorHex, score: session.scores[0]),
                      .init(name: session.players[1].name, colorHex: session.players[1].colorHex, score: session.scores[1]))
         ) {
-            ImasButton(title: "もう一度", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Introdon.partyAgain), role: .primary, size: .large) {
                 Task { try? await session.generateQuestions(database: database) }
             }
-            ImasButton(title: "退出", role: .secondary, size: .large) {
+            ImasButton(title: String(localized: L10n.Introdon.partyLeave), role: .secondary, size: .large) {
                 session.reset()
                 dismiss()
             }

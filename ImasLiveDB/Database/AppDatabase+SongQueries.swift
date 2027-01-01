@@ -33,7 +33,19 @@ extension AppDatabase {
                                  arguments: StatementArguments(ids))
     }
 
+    /// セトリの行の DB の値 (行の id → 行)。直す画面が、表示言語の表記で書き戻さないために読む。
+    func fetchMasterSetlistItems(showId: String) throws -> [String: SetlistItem] {
+        try dbQueue.read { db in
+            let rows = try SetlistItem.filter(Column("show_id") == showId).fetchAll(db)
+            return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        }
+    }
+
     /// 公演取得（ID指定）
+    func fetchTicketSale(id: String) throws -> TicketSaleRecord? {
+        try dbQueue.read { db in try TicketSaleRecord.fetchOne(db, key: id) }
+    }
+
     func fetchShow(id: String) throws -> Show? {
         try dbQueue.read { db in try Self.fetchShowQuery(db, id: id) }
     }

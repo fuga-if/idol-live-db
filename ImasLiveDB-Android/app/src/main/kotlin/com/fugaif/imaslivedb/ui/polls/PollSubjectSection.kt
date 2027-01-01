@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -41,7 +43,7 @@ fun PollSubjectSection(
     subjects: List<CommunityApi.PollSubject>,
     onOpenPoll: (String) -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "このお題",
+    title: String = L10n.Polls.subjectTitle.resolve(),
     createTarget: PollCardTarget? = null
 ) {
     val context = LocalContext.current
@@ -63,20 +65,24 @@ fun PollSubjectSection(
     ImasSection(
         title = title,
         modifier = modifier,
-        count = if (polls.isEmpty()) null else "${polls.size}件",
+        count = if (polls.isEmpty()) null else L10n.Polls.subjectCount(count = polls.size).resolve(),
         style = ImasSectionHeaderStyle.LARGE,
-        actionTitle = "お題",
+        actionTitle = L10n.Polls.subjectActionCreate.resolve(),
         actionIcon = Icons.Filled.Add,
         onAction = { if (authState.isSignedIn) showCreate = true else needsSignIn = true }
     ) {
         Column {
             if (needsSignIn && !authState.isSignedIn) {
-                ImasSignInPrompt(message = "お題を作るにはログインが必要です", modifier = Modifier.padding(bottom = DS.Space.gap))
+                ImasSignInPrompt(message = L10n.Polls.subjectSignIn.resolve(), modifier = Modifier.padding(bottom = DS.Space.gap))
             }
             if (!didLoad) {
                 ImasInlineLoading()
             } else if (polls.isEmpty()) {
-                ImasEmptyState(Icons.Filled.HowToVote, "まだお題がありません", "「＋ お題」から最初のお題を作れます。")
+                ImasEmptyState(
+                    Icons.Filled.HowToVote,
+                    L10n.Polls.subjectEmptyTitle.resolve(),
+                    L10n.Polls.subjectEmptyMessage.resolve()
+                )
             } else {
                 ImasCardList {
                     polls.forEachIndexed { index, card ->

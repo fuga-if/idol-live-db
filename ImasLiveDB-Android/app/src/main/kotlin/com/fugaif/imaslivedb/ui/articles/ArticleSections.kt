@@ -1,7 +1,9 @@
 package com.fugaif.imaslivedb.ui.articles
 
 import androidx.compose.ui.unit.Dp
-import uniffi.imas_core.articleEmptyTitle
+import com.fugaif.imaslivedb.i18n.DisplayText
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.background
@@ -127,24 +129,29 @@ fun ArticleSections(model: ArticleModel, title: String, inset: Dp = DS.Space.scr
                 ) { kind, id, text -> navigator?.open(kind, id, text) }
                 Column(Modifier.padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        ImasButton("記事を編集", onClick = { startEditing() }, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
+                        ImasButton(L10n.Articles.bodyActionEdit.resolve(), onClick = { startEditing() }, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
                         ImasButton(
-                            "編集履歴",
+                            L10n.Articles.bodyActionHistory.resolve(),
                             onClick = { showsHistory = true },
                             icon = Icons.Filled.History,
                             role = ImasButtonRole.PLAIN,
                             size = ImasButtonSize.SMALL
                         )
                     }
-                    ImasNote("${article.revisionCount} 版・${article.editorCount} 人が書いています。他のサイトからの写しは載せません。")
+                    ImasNote(
+                        L10n.Articles.bodyCredit(
+                            revisions = article.revisionCount.toInt(),
+                            editors = article.editorCount.toInt()
+                        ).resolve()
+                    )
                 }
                 LinkSections(model, linkNames) { e, name -> navigator?.open(e.targetType, e.targetId, name) }
             }
             model.failed -> ImasListSection {
                 ImasEmptyState(
                     ImasEmptyStateKind.FAILED,
-                    title = "記事を読み込めませんでした",
-                    actionTitle = "もう一度",
+                    title = L10n.Articles.loadErrorTitle.resolve(),
+                    actionTitle = L10n.Articles.loadErrorAction.resolve(),
                     onAction = { scope.launch { model.load() } }
                 )
             }
@@ -152,13 +159,13 @@ fun ArticleSections(model: ArticleModel, title: String, inset: Dp = DS.Space.scr
                 ImasListSection {
                     ImasEmptyState(
                         icon = Icons.AutoMirrored.Outlined.Article,
-                        title = articleEmptyTitle(model.target.targetType),
-                        message = "最初の一文を書いてみませんか。",
-                        actionTitle = "最初に書く",
+                        title = articleEmptyTitleText(model.target.targetType).resolve(),
+                        message = L10n.Articles.emptyMessage.resolve(),
+                        actionTitle = L10n.Articles.emptyAction.resolve(),
                         onAction = { startEditing() }
                     )
                 }
-                ImasNote("書くにはユーザー登録が要ります。", Modifier.padding(horizontal = inset))
+                ImasNote(L10n.Articles.emptySignUpNote.resolve(), Modifier.padding(horizontal = inset))
                 LinkSections(model, linkNames) { e, name -> navigator?.open(e.targetType, e.targetId, name) }
             }
         }
@@ -187,6 +194,16 @@ fun ArticleSections(model: ArticleModel, title: String, inset: Dp = DS.Space.scr
     }
 }
 
+/** 記事が無いときの見出し。日本語はコアの `articleEmptyTitle` と同じ (iOS の CoreLabelParityTests が見る)。 */
+private fun articleEmptyTitleText(targetType: String): DisplayText = when (targetType) {
+    "song" -> L10n.Articles.emptyTitleSong
+    "idol" -> L10n.Articles.emptyTitleIdol
+    "unit" -> L10n.Articles.emptyTitleUnit
+    "event" -> L10n.Articles.emptyTitleEvent
+    "song_tag", "idol_tag", "unit_tag" -> L10n.Articles.emptyTitleTag
+    else -> L10n.Articles.emptyTitleTerm
+}
+
 @Composable
 private fun LinkSections(
     model: ArticleModel,
@@ -195,12 +212,12 @@ private fun LinkSections(
 ) {
     val links = model.links ?: return
     if (links.linkedFrom.isNotEmpty()) {
-        ImasListSection(title = "ここにリンクしている記事", count = "${links.linkedFrom.size}") {
+        ImasListSection(title = L10n.Articles.linksLinkedFrom.resolve(), count = "${links.linkedFrom.size}") {
             links.linkedFrom.forEach { LinkRow(it, names, onOpen) }
         }
     }
     if (links.related.isNotEmpty()) {
-        ImasListSection(title = "同じ言葉につながる記事", count = "${links.related.size}") {
+        ImasListSection(title = L10n.Articles.linksRelated.resolve(), count = "${links.related.size}") {
             links.related.forEach { LinkRow(it, names, onOpen) }
         }
     }
@@ -227,7 +244,7 @@ fun ArticleScreen(targetType: String, targetId: String, title: String, onBack: (
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -266,7 +283,7 @@ fun ArticleReadingSection(
 ) {
     val model = rememberArticleModel(targetType, targetId)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-        Box(Modifier.padding(horizontal = inset)) { ImasSectionHeader("読みもの") }
+        Box(Modifier.padding(horizontal = inset)) { ImasSectionHeader(L10n.Articles.readingHeader.resolve()) }
         ArticleSections(model, title, inset)
     }
 }
