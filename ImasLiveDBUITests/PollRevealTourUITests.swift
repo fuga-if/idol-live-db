@@ -107,7 +107,8 @@ final class PollRevealTourUITests: XCTestCase {
         for (lang, region) in [("en", "en_US"), ("ko", "ko_KR")] {
             launch("reveal", lang: lang, region: region); snap("\(lang) reveal")
             launch("create", lang: lang, region: region)
-            for _ in 0..<2 { app.swipeUp(); Thread.sleep(forTimeInterval: 1) }
+            let after = button(["After you vote", "After voting", "투표한 뒤", "투표한 후", "투표 후"])
+            for _ in 0..<9 where !(after.exists && after.isHittable) { app.swipeUp(); Thread.sleep(forTimeInterval: 0.8) }
             snap("\(lang) create")
         }
     }
@@ -116,7 +117,8 @@ final class PollRevealTourUITests: XCTestCase {
         let big = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
         launch("reveal", args: big); snap("large reveal")
         launch("create", args: big)
-        for _ in 0..<3 { app.swipeUp(); Thread.sleep(forTimeInterval: 1) }
+        let after = button(["投票したあと"])
+        for _ in 0..<16 where !(after.exists && after.isHittable) { app.swipeUp(); Thread.sleep(forTimeInterval: 0.8) }
         snap("large create")
     }
 }
