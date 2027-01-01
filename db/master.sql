@@ -116779,6 +116779,7 @@ INSERT INTO "song_artists" VALUES('sidem_bet_your_intuition','sidem_蒼井享介
 INSERT INTO "song_artists" VALUES('sidem_beyond_the_dream','765as_天海春香','performer');
 INSERT INTO "song_artists" VALUES('sidem_beyond_the_dream','876_灯里愛夏','performer');
 INSERT INTO "song_artists" VALUES('sidem_beyond_the_dream','ml_松田亜利沙','performer');
+INSERT INTO "song_artists" VALUES('sidem_beyond_the_dream','sidem_アスランbbⅱ世','original');
 INSERT INTO "song_artists" VALUES('sidem_beyond_the_dream','sidem_アスランbbⅱ世','performer');
 INSERT INTO "song_artists" VALUES('sidem_beyond_the_dream','sidem_ピエール','original');
 INSERT INTO "song_artists" VALUES('sidem_beyond_the_dream','sidem_ピエール','performer');
@@ -117080,6 +117081,7 @@ INSERT INTO "song_artists" VALUES('sidem_dramatic_nonfiction','sidem_桜庭薫',
 INSERT INTO "song_artists" VALUES('sidem_dramatic_nonfiction','sidem_桜庭薫','performer');
 INSERT INTO "song_artists" VALUES('sidem_dramatic_nonfiction','sidem_硲道夫','performer');
 INSERT INTO "song_artists" VALUES('sidem_dramatic_nonfiction','sidem_舞田類','performer');
+INSERT INTO "song_artists" VALUES('sidem_dream_journey','sidem_アスランbbⅱ世','original');
 INSERT INTO "song_artists" VALUES('sidem_dream_journey','sidem_アスランbbⅱ世','performer');
 INSERT INTO "song_artists" VALUES('sidem_dream_journey','sidem_ピエール','original');
 INSERT INTO "song_artists" VALUES('sidem_dream_journey','sidem_ピエール','performer');
@@ -117474,6 +117476,7 @@ INSERT INTO "song_artists" VALUES('sidem_growingroovin','sidem_蒼井享介','or
 INSERT INTO "song_artists" VALUES('sidem_growingroovin','sidem_蒼井享介','performer');
 INSERT INTO "song_artists" VALUES('sidem_growingroovin','sidem_蒼井悠介','original');
 INSERT INTO "song_artists" VALUES('sidem_growingroovin','sidem_蒼井悠介','performer');
+INSERT INTO "song_artists" VALUES('sidem_hallo_freunde','sidem_アスランbbⅱ世','original');
 INSERT INTO "song_artists" VALUES('sidem_hallo_freunde','sidem_アスランbbⅱ世','performer');
 INSERT INTO "song_artists" VALUES('sidem_hallo_freunde','sidem_伊集院北斗','original');
 INSERT INTO "song_artists" VALUES('sidem_hallo_freunde','sidem_伊集院北斗','performer');
@@ -117688,6 +117691,7 @@ INSERT INTO "song_artists" VALUES('sidem_lets_go','sidem_秋山隼人','original
 INSERT INTO "song_artists" VALUES('sidem_lets_go','sidem_秋山隼人','performer');
 INSERT INTO "song_artists" VALUES('sidem_lets_go','sidem_紅井朱雀','original');
 INSERT INTO "song_artists" VALUES('sidem_lets_go','sidem_紅井朱雀','performer');
+INSERT INTO "song_artists" VALUES('sidem_lets_have','sidem_アスランbbⅱ世','original');
 INSERT INTO "song_artists" VALUES('sidem_lets_have','sidem_アスランbbⅱ世','performer');
 INSERT INTO "song_artists" VALUES('sidem_lets_have','sidem_渡辺みのり','original');
 INSERT INTO "song_artists" VALUES('sidem_lets_have','sidem_渡辺みのり','performer');
@@ -119294,6 +119298,7 @@ INSERT INTO "song_artists" VALUES('sidem_宵闇のイリュージョン','sidem_
 INSERT INTO "song_artists" VALUES('sidem_宵闇のイリュージョン','sidem_舞田類','performer');
 INSERT INTO "song_artists" VALUES('sidem_宵闇のイリュージョン','sidem_華村翔真','performer');
 INSERT INTO "song_artists" VALUES('sidem_宵闇のイリュージョン','sidem_葛之葉雨彦','performer');
+INSERT INTO "song_artists" VALUES('sidem_幻想のutopia','sidem_アスランbbⅱ世','original');
 INSERT INTO "song_artists" VALUES('sidem_幻想のutopia','sidem_アスランbbⅱ世','performer');
 INSERT INTO "song_artists" VALUES('sidem_幻想のutopia','sidem_ピエール','original');
 INSERT INTO "song_artists" VALUES('sidem_幻想のutopia','sidem_ピエール','performer');

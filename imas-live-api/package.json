@@ -11,9 +11,11 @@
     "test:quick": "vitest run --coverage.enabled=false",
     "test:parity": "node test/parity/prepare.mjs && PARITY=1 vitest run",
     "test:watch": "vitest --coverage.enabled=false",
+    "openapi": "vitest run --coverage.enabled=false --project node test/openapi.node.test.ts -u",
     "cf-typegen": "wrangler types",
     "wasm": "node wasm/build.mjs",
     "predeploy": "npm run wasm",
+    "preopenapi": "npm run wasm",
     "pretypecheck": "npm run wasm",
     "pretest": "npm run wasm",
     "pretest:quick": "npm run wasm",
@@ -30,6 +32,7 @@
     "wrangler": "^4.171.0"
   },
   "dependencies": {
+    "@hono/swagger-ui": "^0.6.3",
     "hono": "^4.13.23",
     "valibot": "^1.5.0"
   },
