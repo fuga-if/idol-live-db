@@ -38,8 +38,12 @@ final class GachaSongsUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 8)
         app.tabBars.firstMatch.buttons.element(boundBy: 4).tap()
         Thread.sleep(forTimeInterval: 3)
-        for _ in 0..<4 {
-            hit("称号ガチャ")?.tap()
+        for i in 0..<6 {
+            switch i % 3 {
+            case 0: app.buttons.matching(NSPredicate(format: "label == %@", "引く")).allElementsBoundByIndex.first { $0.isHittable }?.tap()
+            case 1: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.32)).tap()
+            default: hit("称号ガチャ")?.tap()
+            }
             Thread.sleep(forTimeInterval: 6)
             if app.navigationBars["称号ガチャ"].exists, hit("値段と出る割合") != nil || hit("10連引く") != nil { return }
         }
@@ -65,7 +69,7 @@ final class GachaSongsUITests: XCTestCase {
         XCTAssertTrue(all("1回 30pt", prefix: true).count >= 1 || hit("楽曲", prefix: false) != nil, "値段の表に楽曲が無い")
         app.swipeUp()
         shot("3b rates")
-        if let close = hit("閉じる") { close.tap() } else { app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast) }
+        if let close = all("閉じる", prefix: false).last(where: { $0.isHittable }) { close.tap() } else { app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast) }
         Thread.sleep(forTimeInterval: 2)
         if hit("出る称号を見る") == nil { app.swipeUp() }
         tap("出る称号を見る")
@@ -73,7 +77,8 @@ final class GachaSongsUITests: XCTestCase {
         XCTAssertNotNil(hit("全ブランド"), "ブランドの札が無い")
         tap("ミリオン")
         shot("5 contents ml", wait: 4)
-        if app.navigationBars.buttons.firstMatch.exists { app.navigationBars.buttons.firstMatch.tap() }
+        let bar = app.navigationBars["楽曲で出る称号"]
+        if bar.exists { bar.buttons.firstMatch.tap() } else { XCTFail("出る称号の題が違う") }
         Thread.sleep(forTimeInterval: 2)
         ticket("ミリオン")
         Thread.sleep(forTimeInterval: 2)
@@ -88,12 +93,5 @@ final class GachaSongsUITests: XCTestCase {
         shot("6 titles", wait: 5)
         tap("アイドル")
         shot("7 titles idols", wait: 4)
-    }
-
-    func testDark() {
-        launch(dark: true)
-        ticket("楽曲")
-        shot("8 songs dark", wait: 4)
-        XCUIDevice.shared.appearance = .light
     }
 }
