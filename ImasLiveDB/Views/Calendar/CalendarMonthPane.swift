@@ -16,7 +16,7 @@ struct CalendarMonthPane: View {
 
     @Environment(AppDatabase.self) private var database
     @State private var model = CalendarAgendaModel()
-    @State private var visible = VisibleDays()
+    @State private var follow = AgendaFollow()
     /// 一覧を送って替わった月 (このときは一覧を動かし直さない)。
     @State private var monthFromScroll: Date?
     @State private var picker: AgendaPicker?
@@ -95,13 +95,14 @@ struct CalendarMonthPane: View {
     }
 
     private func advance(_ delta: Int) {
+        // 送りの余勢で、月が元へ引き戻されないようにする。
+        follow.isUserScrolling = false
         visibleMonth = CalendarDay.adding(delta, .month, to: CalendarDay.monthStart(visibleMonth))
     }
 
     // MARK: - 一覧の位置
 
     private func reload() async {
-        visible.mute()
         await model.load(kinds: kinds, month: visibleMonth)
     }
 
@@ -115,18 +116,24 @@ struct CalendarMonthPane: View {
 
     @discardableResult
     private func scroll(to day: String, proxy: ScrollViewProxy) async -> String? {
-        visible.mute()
+        follow.isUserScrolling = false
+        follow.request += 1
+        let mine = follow.request
         guard let target = await model.reveal(day) else { return nil }
-        // 足した行が一覧に入ってから動かす。
-        try? await Task.sleep(for: .milliseconds(60))
-        visible.mute()
-        withAnimation(.imasStandard) { proxy.scrollTo(model.scrollId(of: target), anchor: .top) }
+        // 足した行が一覧に入ってから動かす。遠くまで動きながら送ると途中で止まるので、動きは付けず、
+        // 行の高さが決まったあとにもう一度合わせる。
+        for delay in [60, 180] {
+            try? await Task.sleep(for: .milliseconds(delay))
+            // 続けて月を送ったら、後から押した方だけを通す。
+            guard !follow.isUserScrolling, mine == follow.request else { return nil }
+            proxy.scrollTo(model.scrollId(of: target), anchor: .top)
+        }
         return target
     }
 
-    /// 見えているいちばん上の日に、上の月を合わせる。
-    private func followScroll() {
-        guard let day = visible.topDayAfterScroll else { return }
+    /// いちばん上に来た行の日に、上の月を合わせる (人が送っているときだけ)。
+    private func reached(_ day: String) {
+        guard follow.isUserScrolling else { return }
         show(monthOf: day)
     }
 
@@ -149,13 +156,8 @@ struct CalendarMonthPane: View {
             ForEach(model.entries) { entry in
                 row(entry)
                     .agendaListRow()
-                    .onAppear {
-                        visible.appear(entry.day)
-                        followScroll()
-                    }
-                    .onDisappear {
-                        visible.disappear(entry.day)
-                        followScroll()
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                        if follow.isAtTop(frame) { reached(entry.day) }
                     }
             }
             if model.isLoaded, model.hasMore {
@@ -168,6 +170,8 @@ struct CalendarMonthPane: View {
         }
         .imasList()
         .environment(\.defaultMinListRowHeight, 0)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { follow.top = $0 }
+        .modifier(NoticesUserScroll { follow.isUserScrolling = true })
         .refreshable {
             await onRefresh()
             await reload()
@@ -229,36 +233,39 @@ struct CalendarModeSwitch: View {
     var body: some View {
         ImasSegmented(labels: [String(localized: L10n.Calendar.modeMonth), String(localized: L10n.Calendar.modeWeek)],
                       selection: $displayMode)
-            .frame(width: width)
+            .frame(width: min(width, 120))
     }
 }
 
-// MARK: - 見えている日
+// MARK: - 送った月を追う
 
-/// 一覧で見えている日を数えておく置き場。描き直しを起こさないよう、観測の対象にしない。
+/// 予定の一覧の上端と、人が送っているかの置き場。描き直しを起こさないよう、観測の対象にしない。
 @MainActor
-private final class VisibleDays {
-    private var counts: [String: Int] = [:]
-    private var mutedUntil = Date.distantPast
-    private var didScroll = false
+private final class AgendaFollow {
+    /// 一覧の上端 (画面の中の位置)。
+    var top: CGFloat = 0
+    /// 人が一覧を送っている (日付や月送りで動かしたら、次に指で送るまで false)。
+    var isUserScrolling = false
+    /// 動かす頼みの通し番号。
+    var request = 0
 
     nonisolated init() {}
 
-    /// 読み直しや、こちらから動かすあいだは、月を追いかけない。
-    func mute() { mutedUntil = Date().addingTimeInterval(1) }
+    func isAtTop(_ frame: CGRect) -> Bool { frame.minY <= top + 1 && frame.maxY > top + 1 }
+}
 
-    func appear(_ day: String) { counts[day, default: 0] += 1 }
+/// 指で一覧を送り始めたことを知らせる。
+private struct NoticesUserScroll: ViewModifier {
+    let onScroll: () -> Void
 
-    func disappear(_ day: String) {
-        counts[day, default: 1] -= 1
-        if counts[day] ?? 0 <= 0 { counts[day] = nil }
-        if Date() > mutedUntil { didScroll = true }
-    }
-
-    /// 人が送ったあとの、いちばん上の日。
-    var topDayAfterScroll: String? {
-        guard didScroll, Date() > mutedUntil else { return nil }
-        return counts.keys.min()
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollPhaseChange { _, phase in
+                if phase == .interacting { onScroll() }
+            }
+        } else {
+            content.simultaneousGesture(DragGesture(minimumDistance: 24).onChanged { _ in onScroll() })
+        }
     }
 }
 
