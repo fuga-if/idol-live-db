@@ -37,7 +37,7 @@ import uniffi.imas_core.YearShareCardKind
 // =============================================================================
 // P 活動報告の SNS に貼る画像 (4:5 = 1080×1350px)。iOS `YearReportShareCard.swift` の移植。
 //
-// 先頭の「〈年〉 年のぜんぶ」と「はじめて回収した曲」は、紙いっぱいに公演と曲名を並べる
+// 「〈年〉 年のぜんぶ」と曲の 3 枚 (回収・初披露・久しぶり) は、紙いっぱいに公演と曲名を並べる
 // (YearReportListCards.kt)。ここにあるのは遠征・折った UO・使った金額の 1 枚: 暗い地に紙のチケット、
 // 上にその年に参加したブランドの色の帯、見出しと大きな数の下に切り欠きと点線、その下に短い一覧。
 // 見出し・数・行はコア (`yearReport` の `shareCards` と各一覧)。ここは並べるだけ。
@@ -54,7 +54,7 @@ class YearReportShareAssets(report: YearReport) {
         report.cardShows.forEach { it.brandId?.let(::add) }
         report.collectedSongs.forEach { it.brandId?.let(::add) }
         report.overview.debuts.forEach { it.brandId?.let(::add) }
-        report.overview.comebacks.forEach { it.brandId?.let(::add) }
+        report.comebacks.forEach { it.brandId?.let(::add) }
     }.mapNotNull { id -> BrandColors.hex(id)?.let { id to hexToColor(it) } }.toMap()
 
     fun brandColor(id: String?): Color = id?.let { brandColors[it] } ?: YearShareInk.sub
@@ -94,7 +94,9 @@ fun YearReportShareCard(
 ) {
     when (card.kind) {
         YearShareCardKind.OVERVIEW -> YearOverviewCard(report, assets, modifier)
-        YearShareCardKind.COLLECTED -> YearCollectedCard(report, assets, modifier)
+        YearShareCardKind.COLLECTED -> YearSongNamesCard(report, card, report.collectedGroups, assets, modifier)
+        YearShareCardKind.DEBUTS -> YearSongNamesCard(report, card, report.debutGroups, assets, modifier)
+        YearShareCardKind.COMEBACKS -> YearComebackCard(report, card, assets, modifier)
         YearShareCardKind.TRAVEL, YearShareCardKind.GLOWSTICKS, YearShareCardKind.MONEY ->
             YearNumberCard(report, card, assets, modifier, size)
     }
@@ -183,7 +185,8 @@ private fun ListBody(report: YearReport, card: YearShareCard) {
             )
         }
         YearShareCardKind.TRAVEL -> TileMap(report)
-        YearShareCardKind.OVERVIEW, YearShareCardKind.COLLECTED -> Unit
+        YearShareCardKind.OVERVIEW, YearShareCardKind.COLLECTED,
+        YearShareCardKind.DEBUTS, YearShareCardKind.COMEBACKS -> Unit
     }
 }
 
@@ -286,6 +289,6 @@ fun YearShareTicket(
     }
 }
 
-/** 焼く倍率。曲名を小さい字で全部並べる「はじめて回収した曲」だけ、広げて読めるよう 4 倍 (2160×2700px)。 */
+/** 焼く倍率。曲名を小さい字で全部並べる 2 枚 (回収・初披露) だけ、広げて読めるよう 4 倍 (2160×2700px)。 */
 val YearShareCardKind.imageScale: Float
-    get() = if (this == YearShareCardKind.COLLECTED) 4f else SHARE_CARD_SCALE
+    get() = if (this == YearShareCardKind.COLLECTED || this == YearShareCardKind.DEBUTS) 4f else SHARE_CARD_SCALE
