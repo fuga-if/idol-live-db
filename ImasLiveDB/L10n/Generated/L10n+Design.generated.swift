@@ -824,6 +824,10 @@ extension L10n {
         static func previewPeakValueA11y(percent: Int) -> LocalizedStringResource {
             LocalizedStringResource("design.preview_peak.value.a11y", defaultValue: "おすすめは \(String(percent))% の位置", table: "Design", bundle: L10n.bundle)
         }
+        /// 並びから外す — 再生画面の「次の曲」の行の、外すボタン
+        static var queueRemoveA11y: LocalizedStringResource {
+            LocalizedStringResource("design.queue_remove.a11y", defaultValue: "並びから外す", table: "Design", bundle: L10n.bundle)
+        }
         /// 出題できる候補 — クイズの設定で、条件に合う曲の数の見出し
         static var quizSetupCandidates: LocalizedStringResource {
             LocalizedStringResource("design.quiz_setup.candidates", defaultValue: "出題できる候補", table: "Design", bundle: L10n.bundle)

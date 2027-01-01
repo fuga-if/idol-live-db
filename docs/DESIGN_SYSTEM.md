@@ -188,6 +188,24 @@
 **バナー** (利用者が取り込んだ画像だけ。無いライブを基準に組み、空の枠は出さない): `ImasEventBanner` (大きく 1 枚)、`ImasEventBannerThumb` (行の右端に 76・スケジュールは 68)、
 `ImasEventBannerCard` (設定「ライブ一覧をバナーで並べる」。離したカードで、下はブランド色の縦線・題・期間。バナーの無いライブも同じ形で、バナーの部分だけが無い)。1200:630 のまま切らない。
 
+### 2.13 曲の詳細 `SongSheetContent` (頭と歌詞)
+見本と仕様は `docs/design/screen-polish/` §4。
+
+- 頭は `ImasSongHead` (ジャケ 112・種類とブランド・曲名 22・歌った人) → `ImasButton(size: .bar)` の `再生` と `ImasActionTile` (記号だけ、高さ 46) → `ImasFactLine` (披露・回収・最後を文字の 1 行で。0 のものは出さない)。掲示板やますは使わない。
+- タブは上に貼り付く。頭が流れたら、ナビバーに `ImasCompactTitle` (ジャケ 28 と曲名) と再生・一時停止を出す。
+- 歌詞の上は 1 段だけ: 左に `ImasFillButton` (再生画面で見る・カラオケ)、右端に `ImasMenuGlyph` の鉛筆。読む歌詞はカードに入れず地に置く (字 18・行の高さ 30)。いまの行は `.imasLyricPlayingRow`。
+- 歌う人の名前は、替わったところと区切りの直後だけ (`lyricPartNameCues`)。編集中は全部の行。
+
+### 2.14 再生画面 `PlayerView` (全画面)
+歌詞がある曲もない曲も試聴も 1 つの画面。頭と下の操作は共通で、真ん中だけを 歌詞 / ジャケット / 次の曲 で替える (選び方はコアの `playerPageForSong`・`playerPageAfterTap`)。
+
+- **頭** `ImasPlayerHead`: ジャケ 44・曲名 16・歌手名・お気に入り・閉じる。ほかのボタンを足さない。ジャケットの表示では閉じるだけ。
+- **歌詞**: `ImasPlayerLyricLine` などに `look: .player` を渡す (24 太字・行の高さ 35)。今の行は**濃さだけ**で示す。大きさを変えると折り返しと見た目の幅がずれる。28 と縮尺はカラオケ (`.karaoke`) だけ。
+- **ジャケット** `ImasPlayerJacket`: 326 まで。下に今の行とコールを 1 つだけ。歌詞が無いと分かった曲だけ「歌詞はまだありません」(読み込み中・取れなかったときは何も言わない)。
+- **次の曲** `ImasPlayerTrack`: どの行を押してもその曲へ。外す・動かすは Apple Music だけ。読み上げには「上へ」「下へ」「外す」。
+- **下**: 区切りの段 `ImasPlayerSection` (歌詞のときだけ) → `ImasLikeHeatSeekBar` (`loop` でくり返しの範囲を差し色に) → `ImasPlayerTimes` → 前・10 秒戻す・再生 (`ImasIconButton(size: .hero)` 64)・10 秒進める・次 → `ImasPlayerSwitch` 5 つ。押せない切り替えは薄くし、場所は動かさない。
+- 再生中の欄の下の端に `ImasPositionLine` (高さ 2)。
+
 ---
 
 ## 3. 区画

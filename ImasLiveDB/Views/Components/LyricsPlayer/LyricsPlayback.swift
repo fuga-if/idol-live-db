@@ -9,6 +9,8 @@ struct LyricsPlayback {
     var isFullLoaded = false
     /// この曲がフル尺で鳴っているか。
     var isPlaying = false
+    /// 30 秒の試聴で鳴らしているか (位置は切り出した音源の中。歌詞とは突き合わせない)。
+    var isPreview = false
     /// 今の再生位置 (ms)。フル再生でなければ nil。周期で読む。
     var positionMs: () -> Int? = { nil }
     /// 記録のためにこの曲のフル再生を始める。始められなければ false (未契約など)。
@@ -32,6 +34,35 @@ struct LyricsPlayback {
 }
 
 extension LyricsPlayback {
+    /// いま鳴っているもの (フル尺でも試聴でも) をそのまま操作する繋ぎ。再生画面で使う。
+    /// - Parameter startFull: 止まっていたときに鳴らし直す。
+    @MainActor
+    static func nowPlaying(startFull: @escaping () async -> Bool) -> LyricsPlayback {
+        let player = MusicKitService.shared
+        return LyricsPlayback(
+            isFullLoaded: player.isFullPlayback && player.nowPlayingSongId != nil,
+            isPlaying: player.isPlaying,
+            isPreview: !player.isFullPlayback && player.nowPlayingSongId != nil,
+            positionMs: { player.playbackPositionMs },
+            startFull: startFull,
+            durationMs: { player.playbackDurationMs },
+            seek: { player.seekPlayback(toMs: $0) },
+            playFrom: { ms in
+                if player.nowPlayingSongId == nil {
+                    guard await startFull() else { return }
+                } else if !player.isPlaying {
+                    player.resume()
+                }
+                player.seekPlayback(toMs: ms)
+            },
+            togglePlay: { if player.isPlaying { player.pause() } else { player.resume() } },
+            hasQueue: player.hasQueue,
+            canSkipNext: player.canSkipToNext,
+            skipNext: { player.skipToNext() },
+            skipPrevious: { player.skipToPrevious() }
+        )
+    }
+
     /// フル再生 (`MusicKitService`。Apple Music か Spotify) で鳴らす繋ぎ。歌詞タブと再生中バーで同じものを使う。
     ///
     /// - Parameter startFull: この曲のフル再生を始める。始められなければ false。

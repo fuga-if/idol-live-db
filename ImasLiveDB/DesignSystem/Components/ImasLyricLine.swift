@@ -135,6 +135,8 @@ struct ImasLikeHeatSeekBar: View {
     /// おすすめ地点 (0〜1)。
     let peak: Double?
     let seed: String?
+    /// くり返している範囲 (0〜1)。差し色で敷く。
+    var loop: ClosedRange<Double>? = nil
     /// なぞって位置を選べるか。縦にスクロールする面の中ではタップだけにする
     /// (なぞりを受けると、スクロールの途中で指が乗ったときに飛んでしまう)。
     var allowsScrub = false
@@ -151,8 +153,17 @@ struct ImasLikeHeatSeekBar: View {
         GeometryReader { geo in
             let width = geo.size.width
             ZStack(alignment: .bottomLeading) {
+                if let loop {
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(t.accent.opacity(0.22))
+                        .frame(width: max(2, width * (loop.upperBound - loop.lowerBound)), height: height)
+                        .offset(x: width * loop.lowerBound)
+                }
                 if levels.isEmpty {
                     Rectangle().fill(DS.sep).frame(height: 2)
+                    if let progress = shownProgress {
+                        Rectangle().fill(t.accent).frame(width: width * max(0, min(1, progress)), height: 2)
+                    }
                 } else {
                     HStack(alignment: .bottom, spacing: 1) {
                         ForEach(levels.indices, id: \.self) { i in
@@ -202,6 +213,24 @@ struct ImasLikeHeatSeekBar: View {
 
 // MARK: - 歌詞プレイヤーの 1 行
 
+/// 流れる歌詞の見せ方。
+enum ImasPlayerLook {
+    /// 再生画面。字は 24、行の高さ 35。今の行は濃さだけで示す (大きさを変えると、折り返しの位置と
+    /// 見た目の幅がずれる)。
+    case player
+    /// カラオケ。字は 28、今の行でない行を縮める。
+    case karaoke
+
+    var size: CGFloat { self == .player ? 24 : 28 }
+    var markerSize: CGFloat { self == .player ? 14 : 17 }
+    var asideSize: CGFloat { self == .player ? 18 : 20 }
+    var weight: Font.Weight { self == .player ? .bold : .heavy }
+    var lineSpacing: CGFloat { self == .player ? 6 : 4 }
+    /// 今の行でない行の、歌う人の色の線の濃さ。再生画面では今の行だけに引く (場所は取っておく)。
+    var restingPartAlpha: CGFloat { self == .player ? 0 : 0.45 }
+    var restingScale: CGFloat { self == .player ? 1 : 0.86 }
+}
+
 /// 歌詞プレイヤーの 1 行。今の行は大きく墨で、それ以外は小さく薄く (Apple Music の歌詞と同じ読ませ方)。
 /// 大きさは文字の大きさではなく縮尺で変える — 行の折り返しが変わると、今の行が替わるたびに
 /// 全体が跳ねるため。光らせない・ぼかさない。
@@ -216,6 +245,7 @@ struct ImasPlayerLyricLine: View {
     var echoes: [Echo] = []
     /// 歌う人の色の線 (字の下に引く)。あれば CoreText で描く。
     var parts: [ImasRubyText.PartMark] = []
+    var look: ImasPlayerLook = .karaoke
     let seed: String?
     @Environment(\.colorScheme) private var scheme
 
@@ -245,14 +275,14 @@ struct ImasPlayerLyricLine: View {
                 // 振り仮名は親字の上に乗せる (Text では組めないので UILabel)。
                 ImasRubyLabel(attributed: ImasRubyText.attributed(
                     text,
-                    font: isMarker ? Font.imasScaledUIFont(17, weight: .bold, proportional: true)
-                                   : Font.imasScaledUIFont(28, weight: .heavy, proportional: true),
-                    color: UIColor(color), lineSpacing: 4,
-                    asideFont: Font.imasScaledUIFont(isMarker ? 14 : 20, weight: .bold, proportional: true),
+                    font: isMarker ? Font.imasScaledUIFont(look.markerSize, weight: .bold, proportional: true)
+                                   : Font.imasScaledUIFont(look.size, weight: look.weight, proportional: true),
+                    color: UIColor(color), lineSpacing: look.lineSpacing,
+                    asideFont: Font.imasScaledUIFont(isMarker ? 14 : look.asideSize, weight: .bold, proportional: true),
                     asideColor: UIColor(color).withAlphaComponent(0.6),
                     // 今の行でないときは、歌う人の色も地の字と同じく控えめにする。
                     parts: isCurrent ? parts : parts.map { .init(start: $0.start, end: $0.end,
-                                                                 colors: $0.colors.map { $0.withAlphaComponent(0.45) }) }) { k in
+                                                                 colors: $0.colors.map { $0.withAlphaComponent(look.restingPartAlpha) }) }) { k in
                         guard marks[k] != nil else { return [:] }
                         return [
                             NSAttributedString.Key(kCTUnderlineStyleAttributeName as String): CTUnderlineStyle.thick.rawValue,
@@ -262,18 +292,18 @@ struct ImasPlayerLyricLine: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 // 括弧で書いた脇の字 (被せ・歌わない字) は一段小さく薄く。
-                Text(echoMarked(ImasRubyText.asideAttributed(text, asideFont: .imasHeading(isMarker ? 14 : 20, weight: .bold),
+                Text(echoMarked(ImasRubyText.asideAttributed(text, asideFont: .imasHeading(isMarker ? 14 : look.asideSize, weight: .bold),
                                                              asideColor: color.opacity(0.6)),
                                 accent: accent))
-                    .font(isMarker ? .imasHeading(17, weight: .bold) : .imasHeading(28, weight: .heavy))
+                    .font(isMarker ? .imasHeading(look.markerSize, weight: .bold) : .imasHeading(look.size, weight: look.weight))
                     .foregroundStyle(color)
-                    .lineSpacing(4)
+                    .lineSpacing(look.lineSpacing)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if isLiked { ImasLyricLikeMark(seed: seed) }
         }
-        .scaleEffect(isCurrent ? 1 : 0.86, anchor: .leading)
+        .scaleEffect(isCurrent ? 1 : look.restingScale, anchor: .leading)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: isCurrent)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
@@ -464,6 +494,13 @@ struct ImasPlayerCallLine: View {
     /// コールの色 (強調度ごと。`CallEmphasis.color(accent:)`)。
     let color: Color
     let isActive: Bool
+    /// 再生画面では大きさを変えず (18)、濃さだけで示す。
+    var look: ImasPlayerLook = .karaoke
+
+    private var font: Font {
+        if look == .player { return .imasHeading(18, weight: .bold) }
+        return isActive ? .imasHeading(24, weight: .heavy) : .imasHeading(15, weight: .bold)
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.sp2) {
@@ -472,12 +509,12 @@ struct ImasPlayerCallLine: View {
                 .foregroundStyle(DS.ink3)
                 .frame(width: 16, alignment: .trailing)
             Text(text)
-                .font(isActive ? .imasHeading(24, weight: .heavy) : .imasHeading(15, weight: .bold))
+                .font(font)
                 .foregroundStyle(isActive ? color : color.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.leading, DS.sp3)
+        .padding(.leading, look == .player ? 0 : DS.sp3)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isActive)
         .accessibilityLabel(String(localized: L10n.Design.callA11y(text: text)))
         .accessibilityAddTraits(isActive ? .isSelected : [])
@@ -490,6 +527,7 @@ struct ImasPlayerOverlayLine: View {
     let isCurrent: Bool
     /// 被せの中で、歌詞と同じ文字を一緒に叫ぶところ (同時コール)。メインの行と同じく下線で印を付ける。
     var echoes: [ImasPlayerLyricLine.Echo] = []
+    var look: ImasPlayerLook = .karaoke
     let seed: String?
 
     var body: some View {
@@ -500,7 +538,7 @@ struct ImasPlayerOverlayLine: View {
                 .frame(width: 2)
             // ⚠️ ここに `.textSelection(.enabled)` / `.imasCopyable` を足さないこと。
             Text(ImasPlayerLyricLine.echoMarked(AttributedString(text), echoes: echoes, accent: t.accent))
-                .font(.imasHeading(19, weight: .bold))
+                .font(.imasHeading(look == .player ? 18 : 19, weight: .bold))
                 .foregroundStyle(isCurrent ? DS.ink2 : DS.ink3)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -544,9 +582,14 @@ struct ImasPartBreakMark: View {
 struct ImasPartNames: View {
     /// 歌う人のひと続きごとの名前。行の途中で歌う人が変わるときは 2 つ以上 (「→」でつなぐ)。
     let groups: [[String]]
+    /// 再生画面の大きい歌詞に添えるとき (13)。
+    var inPlayer = false
 
-    init(names: [String]) { self.groups = [names] }
-    init(groups: [[String]]) { self.groups = groups }
+    init(names: [String], inPlayer: Bool = false) { self.init(groups: [names], inPlayer: inPlayer) }
+    init(groups: [[String]], inPlayer: Bool = false) {
+        self.groups = groups
+        self.inPlayer = inPlayer
+    }
 
     private func spoken(_ groups: [[String]]) -> String {
         groups.map { $0.joined(separator: "、") }.joined(separator: String(localized: L10n.Design.partThenA11y))
@@ -555,8 +598,10 @@ struct ImasPartNames: View {
     var body: some View {
         let shown = groups.filter { !$0.isEmpty }
         if !shown.isEmpty {
-            Text(shown.map { $0.joined(separator: "・") }.joined(separator: " → "))
-                .imasText(.meta, color: DS.ink2)
+            let text = Text(shown.map { $0.joined(separator: "・") }.joined(separator: " → "))
+            Group {
+                if inPlayer { text.imasQuiet(13, .medium, lineHeight: 18, color: DS.ink2) } else { text.imasText(.meta, color: DS.ink2) }
+            }
                 .lineLimit(2)
                 .accessibilityLabel(String(localized: L10n.Design.partNamesA11y(names: spoken(shown))))
         }
@@ -593,6 +638,14 @@ enum ImasRubyText {
             for k in Int(span.start)..<min(Int(span.end), out.count) { out[k] = true }
         }
         return out
+    }
+
+    /// 振り仮名の読みと記号を外した文字。1 行だけ見せる所 (再生中の欄・ジャケットの下) で使う。
+    static func plain(_ text: String) -> String {
+        let (roles, readings) = roles(text)
+        guard !readings.isEmpty else { return text }
+        let kept = zip(text.unicodeScalars, roles).filter { if case .text = $0.1 { true } else { false } }.map(\.0)
+        return String(String.UnicodeScalarView(kept))
     }
 
     /// 振り仮名の無い行の Text 用。脇の字だけ一段小さく薄くする。

@@ -37,3 +37,9 @@ pub fn play_queue_move(len: u32, current: Option<u32>, from: u32, to: u32) -> Op
 pub fn play_queue_remove(len: u32, current: Option<u32>, at: u32) -> Option<PlayQueueOrder> {
     d::remove(len, current, at)
 }
+
+/// 曲が替わったとき、その曲が並びの何番目か (同じ曲が 2 回あれば、今の位置に近い方)。
+#[uniffi::export]
+pub fn play_queue_locate(ids: Vec<String>, current: Option<u32>, song_id: String) -> Option<u32> {
+    d::locate(&ids, current, &song_id)
+}

@@ -123,6 +123,7 @@ pub mod pending_favorites;
 pub mod performance_stats;
 pub mod play_counts;
 pub mod play_queue;
+pub mod player_page;
 pub mod prep_dj;
 pub mod recents;
 pub mod schema_apply;

@@ -181,9 +181,23 @@ struct ImasIconButton: View {
         case small
         /// 44 の丸。画面の中の独立した操作。
         case regular
+        /// 64 の丸。再生画面の再生・一時停止だけ。
+        case hero
 
-        var diameter: CGFloat { self == .small ? 32 : 44 }
-        var iconFont: Font { self == .small ? .imasScaled(13, weight: .semibold) : .imasScaled(16, weight: .semibold) }
+        var diameter: CGFloat {
+            switch self {
+            case .small: return 32
+            case .regular: return 44
+            case .hero: return 64
+            }
+        }
+        var iconFont: Font {
+            switch self {
+            case .small: return .imasScaled(13, weight: .semibold)
+            case .regular: return .imasScaled(16, weight: .semibold)
+            case .hero: return .imasScaled(26, weight: .semibold)
+            }
+        }
     }
 
     enum Style {
@@ -207,6 +221,8 @@ struct ImasIconButton: View {
     /// 押してから終わるまで記号をくるくるに替える (削除中など)。
     var isLoading: Bool = false
     let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         #if compiler(>=6.2)
@@ -266,6 +282,7 @@ struct ImasIconButton: View {
             .contentShape(Circle())
         }
         .buttonStyle(.imasPress)
+        .opacity(isEnabled ? 1 : 0.35)
         .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
         .allowsHitTesting(!isLoading)
         .accessibilityLabel(label)

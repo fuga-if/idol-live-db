@@ -1436,6 +1436,10 @@ extension L10n {
         static var playerBarLyricsA11y: LocalizedStringResource {
             LocalizedStringResource("songs.player.bar_lyrics.a11y", defaultValue: "歌詞プレイヤーを開く。下に払うと閉じる", table: "Songs", bundle: L10n.bundle)
         }
+        /// 再生画面を開く。下に払うと閉じる — 再生中の欄の読み上げの補足
+        static var playerBarOpenA11y: LocalizedStringResource {
+            LocalizedStringResource("songs.player.bar_open.a11y", defaultValue: "再生画面を開く。下に払うと閉じる", table: "Songs", bundle: L10n.bundle)
+        }
         /// 10 秒進める — 曲の詳細
         static var playerForward10: LocalizedStringResource {
             LocalizedStringResource("songs.player.forward_10", defaultValue: "10 秒進める", table: "Songs", bundle: L10n.bundle)
@@ -1443,6 +1447,10 @@ extension L10n {
         /// 5 秒進める — 曲の詳細
         static var playerForward5: LocalizedStringResource {
             LocalizedStringResource("songs.player.forward_5", defaultValue: "5 秒進める", table: "Songs", bundle: L10n.bundle)
+        }
+        /// コールで震わせる — 再生画面のその他のメニュー
+        static var playerHaptics: LocalizedStringResource {
+            LocalizedStringResource("songs.player.haptics", defaultValue: "コールで震わせる", table: "Songs", bundle: L10n.bundle)
         }
         /// コールで震わせる: オフ — 曲の詳細
         static var playerHapticsOff: LocalizedStringResource {
@@ -1468,6 +1476,26 @@ extension L10n {
         static var playerNoTiming: LocalizedStringResource {
             LocalizedStringResource("songs.player.no_timing", defaultValue: "この曲はまだ行の時刻が記録されていないので、追従できません。", table: "Songs", bundle: L10n.bundle)
         }
+        /// 曲の詳細を開く — 再生画面のその他のメニュー
+        static var playerOpenSong: LocalizedStringResource {
+            LocalizedStringResource("songs.player.open_song", defaultValue: "曲の詳細を開く", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 歌詞 — 再生画面の切り替え
+        static var playerPageLyrics: LocalizedStringResource {
+            LocalizedStringResource("songs.player.page_lyrics", defaultValue: "歌詞", table: "Songs", bundle: L10n.bundle)
+        }
+        /// その他 — 再生画面の切り替え。メニューを開く
+        static var playerPageMore: LocalizedStringResource {
+            LocalizedStringResource("songs.player.page_more", defaultValue: "その他", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 小窓 — 再生画面の切り替え。ピクチャ・イン・ピクチャ
+        static var playerPagePip: LocalizedStringResource {
+            LocalizedStringResource("songs.player.page_pip", defaultValue: "小窓", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 次の曲 — 再生画面の切り替え
+        static var playerPageQueue: LocalizedStringResource {
+            LocalizedStringResource("songs.player.page_queue", defaultValue: "次の曲", table: "Songs", bundle: L10n.bundle)
+        }
         /// 一時停止 — 曲の詳細
         static var playerPause: LocalizedStringResource {
             LocalizedStringResource("songs.player.pause", defaultValue: "一時停止", table: "Songs", bundle: L10n.bundle)
@@ -1484,9 +1512,21 @@ extension L10n {
         static var playerPlay: LocalizedStringResource {
             LocalizedStringResource("songs.player.play", defaultValue: "再生", table: "Songs", bundle: L10n.bundle)
         }
+        /// 試聴 — 残り時間の前に添える印。30 秒の試聴のとき
+        static var playerPreviewMark: LocalizedStringResource {
+            LocalizedStringResource("songs.player.preview_mark", defaultValue: "試聴", table: "Songs", bundle: L10n.bundle)
+        }
         /// 前の曲 — 曲の詳細
         static var playerPrevious: LocalizedStringResource {
             LocalizedStringResource("songs.player.previous", defaultValue: "前の曲", table: "Songs", bundle: L10n.bundle)
+        }
+        /// くり返す — いまの区切り (サビなど) をくり返すボタン
+        static var playerRepeat: LocalizedStringResource {
+            LocalizedStringResource("songs.player.repeat", defaultValue: "くり返す", table: "Songs", bundle: L10n.bundle)
+        }
+        /// くり返し中 — 区切りをくり返している間のボタン
+        static var playerRepeating: LocalizedStringResource {
+            LocalizedStringResource("songs.player.repeating", defaultValue: "くり返し中", table: "Songs", bundle: L10n.bundle)
         }
         /// 停止 — 曲の詳細
         static var playerStop: LocalizedStringResource {
@@ -1515,6 +1555,22 @@ extension L10n {
         /// 終わったら似た曲を続けて流します — 曲の詳細
         static var queueAutoplayOnNote: LocalizedStringResource {
             LocalizedStringResource("songs.queue.autoplay_on_note", defaultValue: "終わったら似た曲を続けて流します", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 似た曲を続けて流す — 次に流れる曲のいちばん上の切り替え
+        static var queueAutoplaySimilar: LocalizedStringResource {
+            LocalizedStringResource("songs.queue.autoplay_similar", defaultValue: "似た曲を続けて流す", table: "Songs", bundle: L10n.bundle)
+        }
+        /// このあとの曲はありません。 — 次に流れる曲が無いとき
+        static var queueEmpty: LocalizedStringResource {
+            LocalizedStringResource("songs.queue.empty", defaultValue: "このあとの曲はありません。", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 下へ — 次に流れる曲の行の操作
+        static var queueMoveDownA11y: LocalizedStringResource {
+            LocalizedStringResource("songs.queue.move_down.a11y", defaultValue: "下へ", table: "Songs", bundle: L10n.bundle)
+        }
+        /// 上へ — 次に流れる曲の行の操作
+        static var queueMoveUpA11y: LocalizedStringResource {
+            LocalizedStringResource("songs.queue.move_up.a11y", defaultValue: "上へ", table: "Songs", bundle: L10n.bundle)
         }
         /// この曲へ送る — 読み上げ
         static var queueSkipToA11y: LocalizedStringResource {

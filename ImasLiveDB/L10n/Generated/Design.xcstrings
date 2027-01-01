@@ -5299,6 +5299,30 @@
         }
       }
     },
+    "design.queue_remove.a11y" : {
+      "comment" : "再生画面の「次の曲」の行の、外すボタン (i18n/catalog/design.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from queue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並びから外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기열에서 빼기"
+          }
+        }
+      }
+    },
     "design.quiz_setup.candidates" : {
       "comment" : "クイズの設定で、条件に合う曲の数の見出し (i18n/catalog/design.json)",
       "extractionState" : "manual",

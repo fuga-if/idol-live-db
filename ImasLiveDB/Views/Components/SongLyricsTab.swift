@@ -73,8 +73,6 @@ struct SongLyricsTab: View {
     @State private var showsPlayer = false
     /// カラオケモードを開いている。
     @State private var showsKaraoke = false
-    /// 開いたプレイヤーが、いま鳴っている曲に付いていく方か (プレイリストの途中で開いたとき)。
-    @State private var playerFollowsQueue = false
     /// 行の区切りを編集している (くっつける / 切り離す)。
     @State private var isEditingStructure = false
     /// 非 nil = この行の文字を直すシートを開いている。
@@ -120,10 +118,7 @@ struct SongLyricsTab: View {
         .task(id: SessionKey(playback: MusicKitService.shared.playbackKey, lyrics: vm.lyrics,
                              artists: vm.originalArtists.map(\.id))) {
             guard let lyrics = vm.lyrics else { return }
-            LyricsSession.shared.register(.init(
-                song: song, seed: seed, artistLine: vm.artistLine(for: song),
-                artworkURL: vm.artworkInfo?.artworkURL ?? song.artworkUrl.flatMap(URL.init(string:)),
-                lyrics: lyrics, cast: partCast))
+            LyricsSession.shared.register(sessionEntry(lyrics))
         }
         .sheet(item: $lineEditTarget) { line in
             LyricLineEditSheet(songId: song.id, line: line, onSaved: reload)
@@ -173,21 +168,15 @@ struct SongLyricsTab: View {
             }
         }
         .fullScreenCover(isPresented: $showsPlayer) {
-            if playerFollowsQueue {
-                // 曲を順に鳴らしている最中は、曲送りで替わった曲にも付いていく方を開く。
-                NowPlayingLyricsPlayerView { nowSong in
-                    showsPlayer = false
-                    if nowSong.id == song.id, let lyrics = vm.lyrics { Task { await beginRecording(lyrics) } }
-                }
-            } else if let lyrics = vm.lyrics {
-                LyricsPlayerView(song: song, seed: seed, artistLine: vm.artistLine(for: song),
-                                 artworkURL: vm.artworkInfo?.artworkURL ?? song.artworkUrl.flatMap(URL.init(string:)),
-                                 lyrics: lyrics, playback: playback, likeCounts: $likeCounts,
-                                 onEditTimings: {
-                                     showsPlayer = false
-                                     Task { await beginRecording(lyrics) }
-                                 },
-                                 cast: partCast)
+            if let lyrics = vm.lyrics {
+                // この曲を出して鳴らす。曲送りで替わったら、鳴っている曲に付いていく。
+                PlayerView(
+                    opening: .init(entry: sessionEntry(lyrics), playback: playback),
+                    likeCounts: $likeCounts,
+                    onEditTimings: { nowSong in
+                        showsPlayer = false
+                        if nowSong.id == song.id { Task { await beginRecording(lyrics) } }
+                    })
             }
         }
         .fullScreenCover(isPresented: $showsKaraoke) {
@@ -213,6 +202,13 @@ struct SongLyricsTab: View {
         .onChange(of: vm.lyrics) { _, lyrics in beginDebugEditingIfNeeded(lyrics) }
         .onAppear { beginDebugEditingIfNeeded(vm.lyrics) }
         #endif
+    }
+
+    /// 再生中の欄と再生画面に渡す、この曲の 1 枚。
+    private func sessionEntry(_ lyrics: Lyrics) -> LyricsSession.Entry {
+        .init(song: song, seed: seed, artistLine: vm.artistLine(for: song),
+              artworkURL: vm.artworkInfo?.artworkURL ?? song.artworkUrl.flatMap(URL.init(string:)),
+              lyrics: lyrics, cast: partCast)
     }
 
     #if DEBUG
@@ -496,8 +492,6 @@ struct SongLyricsTab: View {
         HStack(spacing: DS.sp3) {
             ImasFillButton(systemImage: "quote.bubble", title: String(localized: L10n.Songs.lyricsTabOpenPlayer)) {
                 AppAnalytics.tap("lyrics_player.open")
-                playerFollowsQueue = MusicKitService.shared.hasQueue
-                    && MusicKitService.shared.nowPlayingSongId == song.id
                 showsPlayer = true
             }
             // カラオケは行の時刻がある曲だけ (時刻が無いと合わせる先が無い)。

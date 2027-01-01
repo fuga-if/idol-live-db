@@ -3683,6 +3683,15 @@
       ],
       "zh-Hans": "打开歌词播放器。向下轻扫可关闭"
     },
+    "player.bar_open.a11y": {
+      "en": "Opens the player. Swipe down to close",
+      "ja": "再生画面を開く。下に払うと閉じる",
+      "ko": "재생 화면을 열어요. 아래로 쓸면 닫혀요",
+      "note": "再生中の欄の読み上げの補足",
+      "platforms": [
+        "ios"
+      ]
+    },
     "player.forward_10": {
       "en": "Forward 10 seconds",
       "ja": "10 秒進める",
@@ -3696,6 +3705,15 @@
       "ko": "5초 앞으로",
       "note": "曲の詳細",
       "zh-Hans": "前进5秒"
+    },
+    "player.haptics": {
+      "en": "Vibrate on calls",
+      "ja": "コールで震わせる",
+      "ko": "콜에 맞춰 진동",
+      "note": "再生画面のその他のメニュー",
+      "platforms": [
+        "ios"
+      ]
     },
     "player.haptics_off": {
       "en": "Vibrate on calls: Off",
@@ -3739,6 +3757,51 @@
       "note": "曲の詳細",
       "zh-Hans": "这首歌还没有记录每行的时间，无法同步滚动。"
     },
+    "player.open_song": {
+      "en": "Open song details",
+      "ja": "曲の詳細を開く",
+      "ko": "곡 상세 열기",
+      "note": "再生画面のその他のメニュー",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_lyrics": {
+      "en": "Lyrics",
+      "ja": "歌詞",
+      "ko": "가사",
+      "note": "再生画面の切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_more": {
+      "en": "More",
+      "ja": "その他",
+      "ko": "더보기",
+      "note": "再生画面の切り替え。メニューを開く",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_pip": {
+      "en": "PiP",
+      "ja": "小窓",
+      "ko": "작은 창",
+      "note": "再生画面の切り替え。ピクチャ・イン・ピクチャ",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_queue": {
+      "en": "Up next",
+      "ja": "次の曲",
+      "ko": "다음 곡",
+      "note": "再生画面の切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
     "player.pause": {
       "en": "Pause",
       "ja": "一時停止",
@@ -3770,12 +3833,39 @@
       "note": "曲の詳細",
       "zh-Hans": "播放"
     },
+    "player.preview_mark": {
+      "en": "Preview",
+      "ja": "試聴",
+      "ko": "미리 듣기",
+      "note": "残り時間の前に添える印。30 秒の試聴のとき",
+      "platforms": [
+        "ios"
+      ]
+    },
     "player.previous": {
       "en": "Previous song",
       "ja": "前の曲",
       "ko": "이전 곡",
       "note": "曲の詳細",
       "zh-Hans": "上一首"
+    },
+    "player.repeat": {
+      "en": "Repeat",
+      "ja": "くり返す",
+      "ko": "반복",
+      "note": "いまの区切り (サビなど) をくり返すボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.repeating": {
+      "en": "Repeating",
+      "ja": "くり返し中",
+      "ko": "반복 중",
+      "note": "区切りをくり返している間のボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "player.spotify_sign_in_again": {
       "en": "Sign in to Spotify again",
@@ -3835,6 +3925,42 @@
       "ko": "끝나면 비슷한 곡을 이어서 재생해요",
       "note": "曲の詳細",
       "zh-Hans": "播完后继续播放相似的歌曲"
+    },
+    "queue.autoplay_similar": {
+      "en": "Keep playing similar songs",
+      "ja": "似た曲を続けて流す",
+      "ko": "비슷한 곡 이어서 재생",
+      "note": "次に流れる曲のいちばん上の切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "queue.empty": {
+      "en": "No songs after this.",
+      "ja": "このあとの曲はありません。",
+      "ko": "이다음 곡이 없어요.",
+      "note": "次に流れる曲が無いとき",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "queue.move_down.a11y": {
+      "en": "Move down",
+      "ja": "下へ",
+      "ko": "아래로",
+      "note": "次に流れる曲の行の操作",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "queue.move_up.a11y": {
+      "en": "Move up",
+      "ja": "上へ",
+      "ko": "위로",
+      "note": "次に流れる曲の行の操作",
+      "platforms": [
+        "ios"
+      ]
     },
     "queue.skip_to.a11y": {
       "en": "Skip to this song",

@@ -78,6 +78,15 @@ pub fn remove(len: u32, current: Option<u32>, at: u32) -> Option<PlayQueueOrder>
     Some(with_current((0..len).filter(|&i| i != at).collect(), current))
 }
 
+/// 曲が替わったとき、その曲が並びの何番目か。同じ曲が 2 回入っていたら、今の位置にいちばん近い方
+/// (同じ近さなら後ろ。曲はふつう後ろへ進む)。今の位置そのものは選ばない (替わったと分かっているため)。
+/// ほかに無ければ今の位置のまま (1 曲をくり返した)。
+pub fn locate(ids: &[String], current: Option<u32>, song_id: &str) -> Option<u32> {
+    let found = || ids.iter().enumerate().filter(|(_, id)| *id == song_id).map(|(i, _)| i as u32);
+    let Some(now) = current else { return found().next() };
+    found().filter(|&i| i != now).min_by_key(|&i| (i.abs_diff(now), i < now)).or_else(|| found().next())
+}
+
 fn with_current(order: Vec<u32>, current: Option<u32>) -> PlayQueueOrder {
     let current = current.and_then(|c| order.iter().position(|&i| i == c)).map(|i| i as u32);
     PlayQueueOrder { order, current }
@@ -150,5 +159,17 @@ mod tests {
         assert_eq!(reorder(4, Some(0), 4, 1), None);
         assert_eq!(reorder(4, Some(0), 1, 1), None);
         assert_eq!(remove(0, None, 0), None);
+    }
+
+    #[test]
+    fn 替わった曲の位置は_今にいちばん近い方() {
+        let list = ids(&["a", "b", "c", "b", "d", "b"]);
+        assert_eq!(locate(&list, Some(2), "b"), Some(3));
+        assert_eq!(locate(&list, Some(3), "b"), Some(5));
+        assert_eq!(locate(&list, Some(5), "b"), Some(3));
+        assert_eq!(locate(&list, Some(4), "c"), Some(2));
+        assert_eq!(locate(&list, None, "b"), Some(1));
+        assert_eq!(locate(&list, Some(0), "a"), Some(0));
+        assert_eq!(locate(&list, Some(0), "z"), None);
     }
 }

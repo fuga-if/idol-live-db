@@ -10,7 +10,7 @@ import SwiftUI
 
 enum DesignCatalogPage: String, CaseIterable, Identifiable {
     case venue, venueRows, application, buttons, chips, rows, rows2, sections, heroSong, heroIdol, heroIdolColor, idolProfile, hub, hubColor,
-         feedback, setlist, list, form, setup, community, stage, karaoke, lyricShare
+         feedback, setlist, list, form, setup, community, stage, player, karaoke, lyricShare
 
     var id: String { rawValue }
 
@@ -37,6 +37,7 @@ enum DesignCatalogPage: String, CaseIterable, Identifiable {
         case .setup: return "ゲームの設定・読みもの"
         case .community: return "コミュニティ (タグ・記録)"
         case .stage: return "あそぶ (ステージ)"
+        case .player: return "曲の頭と再生画面"
         case .karaoke: return "カラオケモード"
         case .lyricShare: return "歌詞の共有 (選んだ行・帯)"
         }
@@ -80,6 +81,7 @@ struct DesignCatalogPageView: View {
             case .setup: SetupPage()
             case .community: CommunityPage()
             case .stage: StagePage()
+            case .player: PlayerPartsPage()
             case .karaoke: KaraokePage()
             case .lyricShare: LyricSharePage()
             }
@@ -1216,6 +1218,67 @@ private struct LyricSharePage: View {
                 }
             }
         }
+    }
+}
+
+private struct PlayerPartsPage: View {
+    @State private var isLooping = false
+    @State private var isLiked = false
+    @State private var isFavorite = true
+
+    var body: some View {
+        ImasPage {
+            ImasSection("曲の詳細の頭", style: .small, footer: "ImasSongHead・ImasActionTile・ImasFactLine。") {
+                VStack(alignment: .leading, spacing: DS.sp4) {
+                    ImasSongHead(eyebrow: "オリジナル ・ 765", title: "見本の曲") {
+                        ImasArtwork(title: "見本の曲", seed: Sample.haruka, size: 112)
+                    } facts: {
+                        Text("春香、千早").imasQuiet(14, color: DS.ink2)
+                    }
+                    HStack(spacing: DS.sp3) {
+                        ImasButton(title: "再生", systemImage: "play.fill", size: .bar, fillsWidth: true) {}
+                        ImasActionTile(systemImage: isFavorite ? "star.fill" : "star", label: "お気に入り",
+                                       isOn: isFavorite, onColor: DS.favorite, count: 12) { isFavorite.toggle() }
+                        ImasActionTile(systemImage: "text.badge.plus", label: "プレイリストに追加") {}
+                    }
+                    ImasFactLine(facts: [.init(label: "披露", value: "29回"), .init(label: "回収", value: "7回")])
+                }
+            }
+            ImasSection("再生画面の頭", style: .small, footer: "ImasPlayerHead。ほかのボタンを足さない。") {
+                ImasPlayerHead(title: "見本の曲", subtitle: "春香、千早") {
+                    ImasArtwork(title: "見本の曲", seed: Sample.haruka, size: 44)
+                } trailing: {
+                    ImasMarkButton(kind: .favorite, isOn: true) {}
+                    ImasIconButton(systemImage: "chevron.down", label: "閉じる", style: .plain) {}
+                }
+            }
+            ImasSection("流れる歌詞", style: .small, footer: "look: .player。今の行は濃さだけで示す。") {
+                VStack(alignment: .leading, spacing: DS.sp5) {
+                    ImasPlayerLyricLine(text: "見本の行です 1", isCurrent: true, look: .player, seed: Sample.haruka)
+                    ImasPlayerCallLine(marker: "↳", text: "Hi! Hi!", color: DS.ink, isActive: true, look: .player)
+                    ImasPlayerLyricLine(text: "見本の行です 2", isCurrent: false, look: .player, seed: Sample.haruka)
+                }
+            }
+            ImasSection("下の操作", style: .small, footer: "ImasPlayerSection・ImasLikeHeatSeekBar・ImasPlayerTimes・ImasPlayerSwitch。") {
+                VStack(spacing: DS.sp3) {
+                    ImasPlayerSection(name: "サビ", isLooping: isLooping, loopTitle: isLooping ? "くり返し中" : "くり返す",
+                                      isLiked: isLiked, likeLabel: "ここ好き", canLike: true,
+                                      onLoop: { isLooping.toggle() }, onLike: { isLiked.toggle() })
+                    ImasLikeHeatSeekBar(levels: (0..<60).map { Float(($0 * 7) % 10) / 10 }, progress: 0.42, peak: 0.5,
+                                        seed: Sample.haruka, loop: isLooping ? 0.38...0.55 : nil) { _ in }
+                    ImasPlayerTimes(positionMs: 102_000, durationMs: 243_000)
+                    HStack(alignment: .top, spacing: 0) {
+                        ImasPlayerSwitch(systemImage: "quote.bubble", title: "歌詞", isOn: true)
+                        ImasPlayerSwitch(systemImage: "list.bullet", title: "次の曲")
+                        ImasPlayerSwitch(systemImage: "music.mic", title: "カラオケ").disabled(true)
+                    }
+                }
+            }
+            ImasSection("次の曲", style: .small, footer: "ImasPlayerTrack。") {
+                ImasPlayerTrack(title: "見本の曲 2", subtitle: "美希", seed: Sample.miki, onRemove: {})
+            }
+        }
+        .imasTheme(seed: Sample.haruka)
     }
 }
 

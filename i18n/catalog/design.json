@@ -2338,6 +2338,15 @@
       ],
       "zh-Hans": "推荐位置在{percent}%处"
     },
+    "queue_remove.a11y": {
+      "en": "Remove from queue",
+      "ja": "並びから外す",
+      "ko": "대기열에서 빼기",
+      "note": "再生画面の「次の曲」の行の、外すボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
     "quiz_setup.candidates": {
       "en": "Question pool",
       "ja": "出題できる候補",

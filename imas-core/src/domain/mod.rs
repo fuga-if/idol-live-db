@@ -105,6 +105,7 @@ pub mod performer_label;
 pub mod personas;
 pub mod play_counts;
 pub mod play_queue;
+pub mod player_page;
 pub mod prep_dj;
 pub mod daily_poll_post;
 pub mod poll_result_card;
