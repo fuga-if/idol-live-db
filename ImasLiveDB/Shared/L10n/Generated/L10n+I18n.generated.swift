@@ -6,7 +6,7 @@ extension L10n {
     enum I18n {
         /// ja — 実際に解決された表示言語のコード。訳文ではなく言語コードを入れる (DisplayLocale がこれを読む)
         static var languageTag: LocalizedStringResource {
-            LocalizedStringResource("i18n.language_tag", defaultValue: "ja", table: "I18n", bundle: L10n.bundle)
+            LocalizedStringResource("i18n.language_tag", defaultValue: "ja", table: "I18n", locale: L10n.locale, bundle: L10n.bundle)
         }
     }
 }

@@ -77,6 +77,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSwipeAction
 import com.fugaif.imaslivedb.ui.designsystem.ImasSwipeKind
 import com.fugaif.imaslivedb.ui.theme.DS
 import kotlinx.coroutines.launch
+import com.fugaif.imaslivedb.i18n.PerLanguage
 import uniffi.imas_core.PollComment
 import uniffi.imas_core.PollCommentEntityName
 import uniffi.imas_core.PollCommentEntryKind
@@ -103,7 +104,8 @@ import uniffi.imas_core.pollCommentTexts
 /** ひとことの札と帯に使う投票先 (端末のマスタで引いたもの)。 */
 data class PollCommentEntityInfo(val name: String, val seed: String? = null, val brand: String? = null)
 
-private val commentTexts by lazy { pollCommentTexts() }
+private val commentTexts get() = commentTextsByLanguage.value
+private val commentTextsByLanguage = PerLanguage { pollCommentTexts() }
 
 // MARK: - 1 行
 

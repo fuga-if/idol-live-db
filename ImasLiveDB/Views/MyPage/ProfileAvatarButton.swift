@@ -6,7 +6,8 @@ import SwiftUI
 struct ProfileAvatarButton: View {
     var size: CGFloat = 80
 
-    private static let texts = userAvatarTexts()
+    private static var texts: UserAvatarTexts { textsByLanguage.value }
+    private static let textsByLanguage = PerLanguage { userAvatarTexts() }
     @State private var showPicker = false
     @State private var pickerItem: PhotosPickerItem?
     @State private var crop: AvatarCropTarget?

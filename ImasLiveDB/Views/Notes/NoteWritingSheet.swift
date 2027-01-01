@@ -72,7 +72,8 @@ struct NoteWritingSheet: View {
     /// 画像を上げている間の進み具合 (0〜1)。上げていなければ nil。
     @State private var uploadProgress: Double?
     @State private var uploadError: String?
-    private static let imageTexts = noteImageTexts()
+    private static var imageTexts: NoteImageTexts { imageTextsByLanguage.value }
+    private static let imageTextsByLanguage = PerLanguage { noteImageTexts() }
 
     private enum SaveState: Equatable {
         case idle, saving, saved, failed

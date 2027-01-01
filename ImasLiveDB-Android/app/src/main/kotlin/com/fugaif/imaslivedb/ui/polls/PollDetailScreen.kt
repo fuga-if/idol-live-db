@@ -100,6 +100,7 @@ import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
+import com.fugaif.imaslivedb.i18n.PerLanguage
 import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollBrandEntryInput
 import uniffi.imas_core.PollCardTarget
@@ -1081,7 +1082,8 @@ private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onO
     }
 }
 
-private val ratingTexts = pollRatingTexts()
+private val ratingTexts get() = ratingTextsByLanguage.value
+private val ratingTextsByLanguage = PerLanguage { pollRatingTexts() }
 
 /** 頭の下の Good / Bad (数は出さない)。運営にだけ件数の一行 (iOS `PollDetailView.ratingRow`)。 */
 @Composable

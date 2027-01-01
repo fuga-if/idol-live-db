@@ -129,6 +129,13 @@
     <string name="mypage_inbox_open_widget_how_to">See how to use widgets</string>
     <string name="mypage_inbox_title">News</string>
     <string name="mypage_item_count">%1$d total</string>
+    <string name="mypage_language_back">Back to %1$s</string>
+    <string name="mypage_language_changed">Switched to %1$s</string>
+    <string name="mypage_language_device">Match device settings</string>
+    <string name="mypage_language_device_now">Currently %1$s</string>
+    <string name="mypage_language_device_short">Device settings</string>
+    <string name="mypage_language_note">Text shown by your device, such as permission requests, stays in your device language.</string>
+    <string name="mypage_language_title">Language</string>
     <string name="mypage_loading">Loading…</string>
     <string name="mypage_mastery_note_labels">Levels build up from the bottom. If you remove a level, its songs move down 1 level (no records are deleted). Keep labels short so they aren\'t cut off in the list.</string>
     <string name="mypage_mastery_shrink_title">Remove levels?</string>

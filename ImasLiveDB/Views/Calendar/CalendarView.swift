@@ -406,7 +406,7 @@ struct CalendarView: View {
 
     private var selectedDayHeader: some View {
         let isToday = calendar.isDate(selectedDate, inSameDayAs: today)
-        let dateText = selectedDate.formatted(.dateTime.month().day().weekday(.short))
+        let dateText = selectedDate.displayFormatted(.dateTime.month().day().weekday(.short))
         let suffix = isToday ? String(localized: L10n.Calendar.todaySuffix) : ""
         let countText = String(localized: L10n.Calendar.count(count: selectedDayEntries.count))
         // 「何の日？」は選んだ日と同じ月日の過去の記念日・ライブ・リリース (既定の選択日は今日)。

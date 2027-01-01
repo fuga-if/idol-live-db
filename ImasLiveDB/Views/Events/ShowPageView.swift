@@ -627,7 +627,8 @@ struct ShowPageView: View {
         }
     }
 
-    private static let pagerTexts = songPagerTexts()
+    private static var pagerTexts: SongPagerTexts { pagerTextsByLanguage.value }
+    private static let pagerTextsByLanguage = PerLanguage { songPagerTexts() }
 
     private static func rowScrollId(_ item: SetlistRow) -> String { "song_\(item.id)" }
 

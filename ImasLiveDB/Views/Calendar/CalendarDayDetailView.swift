@@ -175,7 +175,7 @@ struct DayEntryRow: View {
     private func personalRow(event: PersonalCalendarEvent) -> some View {
         let timeText = event.isAllDay
             ? String(localized: L10n.Calendar.allDay)
-            : "\(event.start.formatted(date: .omitted, time: .shortened)) 〜 \(event.end.formatted(date: .omitted, time: .shortened))"
+            : "\(event.start.displayFormatted(date: .omitted, time: .shortened)) 〜 \(event.end.displayFormatted(date: .omitted, time: .shortened))"
         return rowShell(
             leading: .icon("calendar", tone: .themed, seed: ColorMath.hexString(from: event.color)),
             title: event.title,
@@ -359,7 +359,7 @@ struct CalendarDayDetailView: View {
     private var dayHeader: some View {
         HStack(alignment: .center, spacing: DS.sp4) {
             VStack(alignment: .leading, spacing: DS.sp1) {
-                Text(selectedDate.formatted(.dateTime.year().month(.wide).day()))
+                Text(selectedDate.displayFormatted(.dateTime.year().month(.wide).day()))
                     .font(.imasTitle3.weight(.bold))
                     .foregroundStyle(DS.ink)
                 if !entries.isEmpty {
