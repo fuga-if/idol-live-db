@@ -48,6 +48,8 @@ export interface Route {
   handler: RouteHandler;
   /** API の説明 (OpenAPI の spec の元)。無いルートは spec に出ないだけで、動きは変わらない。 */
   doc?: RouteDoc;
+  /** method ごとの説明。1 つの行で複数の method を受けるルート ("ALL" と method の配列) はこちらに書く。 */
+  docs?: Readonly<Partial<Record<Method, RouteDoc>>>;
 }
 
 /**
@@ -105,7 +107,7 @@ export type GuardedHandler = RouteHandler & { steps: readonly Step<object>[] };
 export type Gate = (ctx: RouteContext) => Promise<Response | null>;
 
 /** パターンから `{正規表現}` を取り除く (中の `[^/]` や `{1,40}` で区切りを誤らないように)。 */
-function stripParamRegex(pattern: string): string {
+export function stripParamRegex(pattern: string): string {
   let out = "";
   let depth = 0;
   for (const ch of pattern) {

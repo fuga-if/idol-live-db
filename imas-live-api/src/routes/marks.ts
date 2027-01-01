@@ -10,6 +10,7 @@
 // 規則 (何を送るか・受けた行を書くか・時刻の形) はコアの domain::mark_sync。ここは置き場だけ。
 // 表は migrations/0070_account_marks.sql。本人だけが読み書きでき、応答はキャッシュさせない。
 
+import { accountDocs } from "./account_doc";
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import type { Route } from "../routing";
@@ -74,7 +75,7 @@ export async function accountKey(uid: string): Promise<string> {
 
 // POST 以外は 405 (このパスだけ、method 違いを 404 ではなく 405 で返してきた)。
 export const marksRoutes: readonly Route[] = [
-  { method: "ALL", path: "/me/marks/sync", handler: (ctx) => handleMarks(ctx) },
+  { method: "ALL", path: "/me/marks/sync", handler: (ctx) => handleMarks(ctx), docs: { POST: accountDocs.syncMarks } },
 ];
 
 async function handleMarks(ctx: RouteContext): Promise<Response> {

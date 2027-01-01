@@ -9,6 +9,7 @@
 // ⚠️ ルート本文は index.ts から移動しただけで、SQL もレスポンス JSON のキーも
 //    ステータスコードも変えていない。審査済みリリース版が本番のこの API を叩いている。
 
+import { communityDocs } from "./community_doc";
 import { commitIpRateLimit, type IpRateCheck } from "../rate_limit";
 import { parsePositiveInt } from "../validation";
 import { guarded, type Route } from "../routing";
@@ -75,12 +76,12 @@ export async function fetchPenlightVotes(
  * /favorites/* と /penlight/*。
  */
 export const deviceAggregatesRoutes: readonly Route[] = [
-  { method: "POST", path: "/favorites/toggle", handler: guarded(deviceWrite)(postFavoriteToggle) },
-  { method: "GET", path: "/favorites/ranking", handler: (ctx) => getFavoriteRanking(ctx) },
-  { method: "GET", path: "/penlight/palette", handler: (ctx) => getPenlightPalette(ctx) },
-  { method: "POST", path: "/penlight/vote", handler: guarded(deviceWrite)(postPenlightVote) },
-  { method: "DELETE", path: "/penlight/vote", handler: guarded(deviceWrite)(deletePenlightVote) },
-  { method: "GET", path: "/penlight/votes/:songId", handler: guarded(pathParam("songId", "song_id"))(getPenlightVotes) },
+  { method: "POST", path: "/favorites/toggle", handler: guarded(deviceWrite)(postFavoriteToggle), doc: communityDocs.toggleFavorite },
+  { method: "GET", path: "/favorites/ranking", handler: (ctx) => getFavoriteRanking(ctx), doc: communityDocs.favoriteRanking },
+  { method: "GET", path: "/penlight/palette", handler: (ctx) => getPenlightPalette(ctx), doc: communityDocs.penlightPalette },
+  { method: "POST", path: "/penlight/vote", handler: guarded(deviceWrite)(postPenlightVote), doc: communityDocs.votePenlight },
+  { method: "DELETE", path: "/penlight/vote", handler: guarded(deviceWrite)(deletePenlightVote), doc: communityDocs.unvotePenlight },
+  { method: "GET", path: "/penlight/votes/:songId", handler: guarded(pathParam("songId", "song_id"))(getPenlightVotes), doc: communityDocs.penlightVotes },
 ];
 
 // ----------------------------------------------------------------

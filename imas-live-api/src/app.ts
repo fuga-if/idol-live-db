@@ -49,6 +49,7 @@ import { songDetailRoutes } from "./routes/song_detail";
 import { transferRoutes } from "./routes/transfer";
 import { discordRoutes } from "./routes/discord";
 import { contributionFeedbackRoutes } from "./routes/contribution_feedback";
+import { startupDocs } from "./routes/startup_doc";
 
 // ---------------------------------------------------------------------------
 // ルート
@@ -178,7 +179,7 @@ function handleRoot(ctx: RouteContext): Response {
   });
 }
 
-const rootRoutes: readonly Route[] = [{ method: "ALL", path: "/", handler: handleRoot }];
+const rootRoutes: readonly Route[] = [{ method: "ALL", path: "/", handler: handleRoot, docs: { GET: startupDocs.root } }];
 
 /**
  * ルートを上から順に試す。最初に応答を返したものがそのまま応答になり、どれも応答しなければ 404。

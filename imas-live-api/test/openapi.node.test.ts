@@ -2,6 +2,7 @@
 // ルートの説明を変えたら `npx vitest run test/openapi.node.test.ts -u` で openapi.json を書き直す。
 
 import { describe, expect, it } from "vitest";
+import { routeTable } from "../src/app";
 import type { Route } from "../src/routing";
 import { buildSpec, checkResponse } from "./support/openapi";
 
@@ -27,6 +28,17 @@ describe("OpenAPI の spec", () => {
     expect(list.security).toEqual([{}, { session: [] }]);
   });
 
+  it("どのルートにも説明がある", () => {
+    const missing = routeTable
+      .filter((r) => {
+        if (r.method === "ALL") return Object.keys(r.docs ?? {}).length === 0;
+        return [r.method].flat().some((m) => !r.docs?.[m] && !r.doc);
+      })
+      .map((r) => `${[r.method].flat().join("・")} ${r.path}`);
+    // 足りないときは、ルート表の行に doc (method が複数か "ALL" なら docs) を書く。
+    expect(missing).toEqual([]);
+  });
+
   it("説明の無いルートは spec に出ない", async () => {
     const routes: Route[] = [
       { method: "GET", path: "/a", handler: () => null, doc: { summary: "a", tags: [], responses: { 200: { description: "ok" } } } },
@@ -47,8 +59,8 @@ describe("応答と説明の突き合わせ (callJson が毎回呼ぶ)", () => {
     );
   });
 
-  it("説明の無いルートと、書いていないステータスは見ない", async () => {
-    await expect(checkResponse("GET", "/minimum-version", 200, { anything: 1 })).resolves.toBeUndefined();
+  it("ルート表に無いパスと、書いていないステータスは見ない", async () => {
+    await expect(checkResponse("GET", "/no-such-route", 200, { anything: 1 })).resolves.toBeUndefined();
     await expect(checkResponse("GET", "/me/predictions/count", 500, { anything: 1 })).resolves.toBeUndefined();
   });
 

@@ -162,11 +162,31 @@ final class LayoutAuditUITests: XCTestCase {
             }
         }
         collect()
-        for _ in 0..<maxSwipes {
+        // 下まで来たら送るのをやめる。遅れて読み込む画面を途中で切らないよう、2 回続けて動かなかったときだけ。
+        var last = visiblePixels()
+        var still = 0
+        var swipes = 0
+        while swipes < maxSwipes, still < 2 {
             app.swipeUp(velocity: .slow)
+            swipes += 1
             collect()
+            let now = visiblePixels()
+            still = (now != nil && now == last) ? still + 1 : 0
+            last = now
         }
+        print("LAYOUT-AUDIT 送った回数: \(screen) \(swipes)/\(maxSwipes)")
         return found
+    }
+
+    /// 画面が動いたかを比べるための画素。時計 (上端) とスクロールバー (右端) は、送らなくても変わるので除く。
+    /// 動く絵がある画面では毎回違う値になり、上限まで送る (見落とす側には倒れない)。
+    private func visiblePixels() -> Data? {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return nil }
+        let top = image.height / 12
+        let right = image.width / 24
+        let area = CGRect(x: 0, y: top, width: image.width - right, height: image.height - top)
+        guard let cropped = image.cropping(to: area) else { return nil }
+        return UIImage(cgImage: cropped).pngData()
     }
 
     /// タブを開く。下へ送るとタブバーが畳まれて押せなくなる (iOS 26) ので、押せるまで上へ戻してから押す。

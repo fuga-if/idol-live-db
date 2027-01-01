@@ -8,6 +8,7 @@
 // `attrs` (P歴の区分・担当ブランド) はこれまでどおりアプリがコアで作る。ここは入れ物と検証だけ。
 // どの属性も任意。10 人に満たない区分を伏せるのは集計の側 (poll_segments.ts)。
 
+import { accountDocs } from "./account_doc";
 import { getAuthUser } from "../auth";
 import { AGES, GENDERS } from "../poll_segments";
 import { checkRateLimit } from "../rate_limit";
@@ -68,7 +69,7 @@ function readStored(text: string | null | undefined): StoredVoterAttributes | nu
 
 /** /users/me/voter-attributes (GET・PUT)。 */
 export const voterAttributesRoutes: readonly Route[] = [
-  { method: ["GET", "PUT"], path: "/users/me/voter-attributes", handler: (ctx) => handleVoterAttributes(ctx) },
+  { method: ["GET", "PUT"], path: "/users/me/voter-attributes", handler: (ctx) => handleVoterAttributes(ctx), docs: { GET: accountDocs.voterAttributes, PUT: accountDocs.setVoterAttributes } },
 ];
 
 async function handleVoterAttributes(ctx: RouteContext): Promise<Response | null> {
