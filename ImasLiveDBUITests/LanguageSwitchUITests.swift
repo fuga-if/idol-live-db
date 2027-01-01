@@ -56,7 +56,9 @@ final class LanguageSwitchUITests: XCTestCase {
     }
 
     private func openLanguage() {
-        let menus = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "メニュー", "메뉴"))
+        // 「メニューを閉じる」(伏せの面) を拾わないよう、前方一致は使わない。
+        let menus = app.buttons.matching(NSPredicate(
+            format: "label IN %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", ["メニュー", "메뉴"], "メニュー (", "메뉴 ("))
         XCTAssertTrue(menus.firstMatch.waitForExistence(timeout: 30), "横メニューの入口が無い")
         // 横メニューの中身は、閉じている間も画面の左の外に居る。出てくるまで、押せる入口のあるタブを探して押す。
         let settings = app.buttons.matching(NSPredicate(format: "label IN %@", ["設定", "설정"])).firstMatch
