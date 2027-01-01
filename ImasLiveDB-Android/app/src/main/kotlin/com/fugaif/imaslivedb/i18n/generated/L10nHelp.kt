@@ -144,9 +144,9 @@ object L10nHelp {
     val ledgerLinkDetail: DisplayText get() = DisplayText.Res(R.string.help_ledger_link_detail)
     /** 公演に紐づける — できることの題 */
     val ledgerLinkLabel: DisplayText get() = DisplayText.Res(R.string.help_ledger_link_label)
-    /** 収支はサーバーに送らず、端末の中だけに保存します。 — 使い方の説明 */
+    /** 収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。 — 使い方の説明 */
     val ledgerLocalDetail: DisplayText get() = DisplayText.Res(R.string.help_ledger_local_detail)
-    /** 端末の中だけに保存 — できることの題 */
+    /** 端末の中に保存 — できることの題 */
     val ledgerLocalLabel: DisplayText get() = DisplayText.Res(R.string.help_ledger_local_label)
     /** 日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。 — 使い方の説明 */
     val ledgerOpenDetail: DisplayText get() = DisplayText.Res(R.string.help_ledger_open_detail)

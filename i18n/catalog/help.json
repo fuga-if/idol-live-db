@@ -800,18 +800,18 @@
       "zh-Hans": "关联到场次"
     },
     "ledger.local.detail": {
-      "en": "Your expenses are never sent to a server. They're saved only on your device.",
-      "ja": "収支はサーバーに送らず、端末の中だけに保存します。",
-      "ko": "가계부는 서버로 보내지 않고 기기에만 저장해요.",
+      "en": "Your expenses are saved on your device. They leave it only when you issue a transfer code or ask ChatGPT about them.",
+      "ja": "収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。",
+      "ko": "가계부는 기기에 저장해요. 이전 코드를 발급하거나 ChatGPT에 가계부를 물어볼 때만 기기 밖으로 보내요.",
       "note": "使い方の説明",
-      "zh-Hans": "收支不会发送到服务器，仅保存在设备上。"
+      "zh-Hans": "收支保存在设备上。仅在生成引继码或向ChatGPT询问收支时，才会发送到设备之外。"
     },
     "ledger.local.label": {
-      "en": "Saved only on your device",
-      "ja": "端末の中だけに保存",
-      "ko": "기기에만 저장",
+      "en": "Saved on your device",
+      "ja": "端末の中に保存",
+      "ko": "기기에 저장",
       "note": "できることの題",
-      "zh-Hans": "仅保存在设备上"
+      "zh-Hans": "保存在设备上"
     },
     "ledger.open.detail": {
       "en": "Record the date, amount, and category (tickets, transport, lodging, merch, in-game purchases, etc.). You can see monthly and yearly totals and a breakdown by category.",

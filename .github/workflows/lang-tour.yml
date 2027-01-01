@@ -44,7 +44,7 @@ jobs:
         id: core
         run: |
           set -euo pipefail
-          KEY="$( { git rev-parse HEAD:imas-core HEAD:imas-text-fold HEAD:imas-article HEAD:data/personas \
+          KEY="$( { git rev-parse HEAD:imas-core HEAD:imas-text-fold HEAD:imas-article HEAD:data/personas HEAD:i18n/names HEAD:i18n/core \
                       HEAD:imas-data-api/schema.sql HEAD:imas-live-api/src HEAD:tools/apply_data.py
                     rustc -V; xcodebuild -version; } | shasum -a 256 | cut -c1-24 )"
           echo "key=ios-sim-core-$KEY" >> "$GITHUB_OUTPUT"
@@ -147,10 +147,9 @@ jobs:
       # シミュレータの初期化とアプリの起動が重なり、テストホストが
       # 「Early unexpected exit, operation never finished bootstrapping」で落ちることがある。
       # runner は開発機より遅いぶんこの窓が広い。
+      # 起動はビルドの裏で進め、テストの前 (Wait for the simulator) で終わるのを待つ。
       - name: Boot the simulator first
-        run: |
-          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
-          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+        run: xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
 
       # 署名はアドホック ("-") にする。runner に Apple Developer の証明書は無いので
       # DEVELOPMENT_TEAM を空にして自動プロビジョニングを止める。
@@ -182,6 +181,9 @@ jobs:
             }
           tail -3 build.log
           du -sh "$RUNNER_TEMP/compile-cache" || true
+
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
 
       - name: Tour in Korean
         run: |

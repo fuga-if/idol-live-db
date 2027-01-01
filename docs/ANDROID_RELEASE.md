@@ -118,3 +118,18 @@ Play への上げは `tools/play_release.py` (Android Publisher API v3) で行�
 - versionCode 29 は別の worktree で作った 2.12.2 (色が入る前・未提出) が使っているので飛ばした。
 - `checkCoreBindings` を通り、`testDebugUnitTest` 268 件緑、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表、同梱 seed に unit_members.color 28 行 (data_version 146) を確かめた。
 - `--track internal --status completed` で内部テストに置いた。本番は 2.12.1 (28) のまま。次の Android リリースは versionCode 31 以上。
+
+## 2027-01-01: 2.14.0 (versionCode 31)
+
+- 119a3649 からビルド (iOS の Build 87 と同じコミット)。称号ガチャ・韓国語・公演とセトリを 1 つの画面に・楽曲の検索の作り直しなど。
+- 共有コアは専用の worktree と専用の target で作り直した (他の worktree のビルドと共有しない)。
+- `checkCoreBindings` を通り、`testDebugUnitTest` 293 件緑、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表・ガチャの会場の動画と音・韓国語の文言の同梱を確かめた。
+  AAB の sha256 は `5d9cbe82d4e49e905613a17cadc26e4c78e88307b22d0cbe94e3b08ce73eaa97`。
+- 本番に下書きで置いたあと、Play の generatedApks の universal APK で確かめた: 同梱 .so 14 個すべて p_align 16384・`zipalign -c -P 16` 合格、
+  dex が呼ぶ uniffi 記号 2149 個が両 ABI の .so に全部ある、Play 署名鍵で署名。
+- Play が配る APK には自動の保護 (`com.pairip.licensecheck`) が入り、Play ストアの無いエミュレータでは確認画面で止まる (2.13.0 も同じ)。
+  画面の確認は、同じ AAB から `packageReleaseUniversalApk` で作った APK を 16KB ページのエミュレータ (Android 16) で動かして行った
+  (起動・公演・楽曲の検索・ガチャ・韓国語表示、クラッシュ 0 件)。Play の APK そのものの画面は未確認。
+- dex の記号を正規表現で拾うときは頭に `\b` を付けない。文字列の直前の長さバイトが英数字に当たると取りこぼす (2149 個が 1082 個に見えた)。
+- データ セーフティの申告はオーナーが足りない種類を足し、1/1 12:37 に審査へ送った。そのあとオーナーの依頼で `promote` (completed、全員向け)。
+  Google の審査・ストアへの反映の完了は別途確認が必要。次の Android リリースは versionCode 32 以上。

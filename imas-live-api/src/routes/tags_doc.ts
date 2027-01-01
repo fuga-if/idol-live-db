@@ -24,13 +24,29 @@ const Tag = v.object({
 const notFound = { description: "タグが無い (消したタグを含む)", schema: ErrorBody };
 const ipLimited = { description: "IP の枠が尽きた、または日次の上限", schema: ErrorBody };
 
+/** 対象に付いたタグ (曲詳細の束ねにも載る)。 */
+export const EntityTags = v.object({
+  tags: v.array(
+    v.object({
+      id: v.string(),
+      name: v.string(),
+      color: v.nullable(v.string()),
+      category: v.nullable(v.string()),
+      vote_count: v.number(),
+    })
+  ),
+  my_tag_ids: v.array(v.string()),
+});
+/** 似ている曲の 1 行 (曲詳細の束ねにも載る)。 */
+export const SimilarSongRow = v.object({ song_id: v.string(), shared_tags: v.number(), vote_score: v.number(), score: v.number() });
+
 export function tagDocs(pool: TagPool) {
   const what = NAME[pool.listKey];
   const tags = [`${what}のタグ`];
   const key = pool.entityKey;
   const similarRow =
     pool.listKey === "songs"
-      ? v.object({ song_id: v.string(), shared_tags: v.number(), vote_score: v.number(), score: v.number() })
+      ? SimilarSongRow
       : v.object({ [key]: v.string(), shared_tags: v.number(), score: v.number() });
   return {
     create: {
@@ -114,6 +130,7 @@ export function tagDocs(pool: TagPool) {
     },
     remove: {
       summary: `${what}のタグを消す (運営だけ)`,
+      adminOnly: true,
       description: "status を removed にするだけで、付いた記録は残す。消し済みでも同じ応答。",
       tags,
       responses: {
@@ -177,21 +194,7 @@ export function tagDocs(pool: TagPool) {
       description: "票数の多い順。X-Device-Id を付けると、その端末が付けたタグの id も返す。",
       tags,
       responses: {
-        200: {
-          description: "タグの一覧",
-          schema: v.object({
-            tags: v.array(
-              v.object({
-                id: v.string(),
-                name: v.string(),
-                color: v.nullable(v.string()),
-                category: v.nullable(v.string()),
-                vote_count: v.number(),
-              })
-            ),
-            my_tag_ids: v.array(v.string()),
-          }),
-        },
+        200: { description: "タグの一覧", schema: EntityTags },
         400: errors.badRequest,
       },
     },

@@ -1538,13 +1538,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "収支はサーバーに送らず、端末の中だけに保存します。"
+            "value" : "収支は端末の中に保存します。引き継ぎコードを発行したときと、ChatGPTに収支を聞いたときだけ、端末の外に送ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가계부는 서버로 보내지 않고 기기에만 저장해요."
+            "value" : "가계부는 기기에 저장해요. 이전 코드를 발급하거나 ChatGPT에 가계부를 물어볼 때만 기기 밖으로 보내요."
           }
         }
       }
@@ -1556,13 +1556,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "端末の中だけに保存"
+            "value" : "端末の中に保存"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기기에만 저장"
+            "value" : "기기에 저장"
           }
         }
       }

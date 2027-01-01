@@ -15,6 +15,7 @@
 // 締め出しが届くまでの遅れは、この max-age とアプリの取り直し間隔の和が上限。
 // パスと応答の鍵の綴りは imas-core のテスト (`api_route_uses_the_same_path_and_keys`) が見張る。
 
+import { startupDocs } from "./startup_doc";
 import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 
@@ -22,7 +23,7 @@ import type { RouteContext } from "./context";
 const MINIMUM_VERSION_MAX_AGE_SECONDS = 300;
 
 export const minimumVersionRoutes: readonly Route[] = [
-  { method: "GET", path: "/minimum-version", handler: (ctx) => handleMinimumVersion(ctx) },
+  { method: "GET", path: "/minimum-version", handler: (ctx) => handleMinimumVersion(ctx), doc: startupDocs.minimumVersion },
 ];
 
 async function handleMinimumVersion(ctx: RouteContext): Promise<Response> {

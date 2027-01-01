@@ -6,6 +6,7 @@
 //
 // トークンの検証そのものは auth.ts。ここは HTTP の入口だけ。
 
+import { accountDocs } from "./account_doc";
 import {
   verifyAppleToken, verifyGoogleToken, signSessionToken,
   verifySessionTokenForRefresh, peekJwtIssuer, isRevokedSession,
@@ -22,9 +23,9 @@ import { clientIp } from "./guards";
 
 /** /auth/login・/auth/refresh・/auth/me。 */
 export const authRoutes: readonly Route[] = [
-  { method: "POST", path: "/auth/login", handler: (ctx) => postLogin(ctx) },
-  { method: "POST", path: "/auth/refresh", handler: (ctx) => postRefresh(ctx) },
-  { method: "GET", path: "/auth/me", handler: guarded(authUser)(getMe) },
+  { method: "POST", path: "/auth/login", handler: (ctx) => postLogin(ctx), doc: accountDocs.login },
+  { method: "POST", path: "/auth/refresh", handler: (ctx) => postRefresh(ctx), doc: accountDocs.refresh },
+  { method: "GET", path: "/auth/me", handler: guarded(authUser)(getMe), doc: accountDocs.me },
 ];
 
 // ----------------------------------------------------------------
