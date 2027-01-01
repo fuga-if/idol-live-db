@@ -184,14 +184,10 @@ object L10nDesign {
     val gachaAgain: DisplayText get() = DisplayText.Res(R.string.design_gacha_again)
     /** もう{count}連 — ガチャをもう 10 連引くボタン — 引数: count (count) */
     fun gachaAgainCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.design_gacha_again_count, count, listOf(count))
-    /** {title} {rarity} — 称号の一覧の行の読み上げ (名刺に付けていないとき) — 引数: title (string), rarity (string) */
-    fun gachaRowA11y(title: String, rarity: String): DisplayText = DisplayText.Res(R.string.design_gacha_row_a11y, listOf(title, rarity))
     /** 名刺に付ける — 称号を名刺に付けるボタン */
     val gachaWear: DisplayText get() = DisplayText.Res(R.string.design_gacha_wear)
     /** 名刺 — 名刺に付けている称号の札 */
     val gachaWorn: DisplayText get() = DisplayText.Res(R.string.design_gacha_worn)
-    /** {title} {rarity} 名刺に付けている — 称号の行の読み上げ。rarity は SR など — 引数: title (string), rarity (string) */
-    fun gachaWornRowA11y(title: String, rarity: String): DisplayText = DisplayText.Res(R.string.design_gacha_worn_row_a11y, listOf(title, rarity))
     /** Good を取り消す — 公演の曲に付けた Good */
     val goodOffA11y: DisplayText get() = DisplayText.Res(R.string.design_good_off_a11y)
     /** この曲が良かった — 公演の曲に Good を付ける */

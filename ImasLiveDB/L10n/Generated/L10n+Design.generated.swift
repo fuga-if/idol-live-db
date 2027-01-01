@@ -340,10 +340,6 @@ extension L10n {
         static var gachaWorn: LocalizedStringResource {
             LocalizedStringResource("design.gacha.worn", defaultValue: "名刺", table: "Design", bundle: L10n.bundle)
         }
-        /// {title} {rarity} 名刺に付けている — 称号の行の読み上げ。rarity は SR など — 引数: title (string), rarity (string)
-        static func gachaWornRowA11y(title: String, rarity: String) -> LocalizedStringResource {
-            LocalizedStringResource("design.gacha.worn_row.a11y", defaultValue: "\(title) \(rarity) 名刺に付けている", table: "Design", bundle: L10n.bundle)
-        }
         /// Good を取り消す — 公演の曲に付けた Good
         static var goodOffA11y: LocalizedStringResource {
             LocalizedStringResource("design.good.off.a11y", defaultValue: "Good を取り消す", table: "Design", bundle: L10n.bundle)

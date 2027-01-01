@@ -11,6 +11,7 @@ import {
   rarityAfterRepeat,
   rollRarities,
   rollRarity,
+  RARITIES,
   stageOf,
   type Rarity,
 } from "../src/routes/gacha";
@@ -206,7 +207,7 @@ describe("称号ガチャ", () => {
       today: 0,
       dailyCap: 100,
       firstDrawFree: false,
-      cost: { all: 20, brand: 30 },
+      cost: { all: 20, brand: 30, song: 30 },
       dailyFree: { count: 10, available: true },
       picks: [],
     });
@@ -255,6 +256,46 @@ describe("称号ガチャ", () => {
     expect(ml.body.draw).toMatchObject({ cost: 300, balance: 0 });
     for (const item of ml.body.items) expect(item.brandId).toBe("ml");
     expect(await pointBalance(env.DB, A)).toBe(0);
+  });
+
+  it("楽曲のガチャは、全ブランドの曲だけが出て 1 回 30pt。10 連の無料は無い", async () => {
+    expect((await draw(A, { count: 10, brand: "song" })).body).toMatchObject({ error: "not_enough_points", cost: 300 });
+    await give(A, 30 * 31);
+    expect((await draw(A, { count: 1, brand: "song" })).body.draw).toMatchObject({ cost: 30, balance: 900 });
+    const brands = new Set<string>();
+    for (let i = 0; i < 3; i++) {
+      const r = await draw(A, { count: 10, brand: "song" });
+      expect(r.status).toBe(201);
+      expect(r.body.draw.cost).toBe(300);
+      expect(new Set(r.body.items.map((x: { id: string }) => x.id)).size).toBe(10);
+      expect(r.body.items.some((x: { rarity: Rarity }) => RARITIES.indexOf(x.rarity) >= RARITIES.indexOf("SR"))).toBe(true);
+      for (const item of r.body.items) {
+        expect(item.kind).toBe("song");
+        expect(["ml_rem", "ml_ver", "ml_mr"]).not.toContain(item.id);
+        brands.add(item.brandId);
+      }
+    }
+    expect([...brands].sort()).toEqual(["cg", "ml"]);
+    // ALL の無料の 10 連は、残ったまま。
+    expect((await draw(A, { count: 10 })).body.draw.cost).toBe(0);
+  });
+
+  it("楽曲のガチャで UR がもう一度出たら、SSR は曲から選ぶ", async () => {
+    await give(A, 300);
+    for (const b of ["ml", "cg"]) for (let i = 0; i < 25; i++) await own(A, "song", `${b}_s${i}`, "UR");
+    await exec("UPDATE gacha_titles SET rarity = 'N' WHERE uid = ? AND item_id = 'ml_s0'", A);
+    const r = await draw(A, { count: 10, brand: "song" });
+    expect(r.status).toBe(201);
+    const points = (await callJson("GET", "/me/points", { headers: await bearer(A) })).body;
+    expect(points.picks.length).toBeGreaterThanOrEqual(9);
+    expect(points.picks.every((p: { brand: string; kind: string }) => p.brand === "song" && p.kind === "song")).toBe(true);
+    const choose = async (kind: string, id: string) =>
+      callJson("POST", "/gacha/pick", { headers: await bearer(A), body: { pickId: points.picks[0].id, kind, id } });
+    // 楽曲のガチャに入っていないものは選べない。
+    expect((await choose("idol", "ml_最上静香")).status).toBe(404);
+    const got = await choose("song", "ml_s0");
+    expect(got.status).toBe(201);
+    expect(got.body.item).toMatchObject({ kind: "song", id: "ml_s0", rarity: "SSR" });
   });
 
   it("出ないもの: Ver. の曲・曲の無いユニット・出演部分のライブ", async () => {

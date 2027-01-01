@@ -318,7 +318,8 @@ private class Stage(val width: Float, val height: Float, private val single: Boo
 @Composable
 fun GachaShow(
     result: GachaDrawResult,
-    brandSelected: Boolean,
+    /** 引いたガチャ (null は ALL)。 */
+    brand: String?,
     startAtResult: Boolean,
     onResult: () -> Unit,
     onClose: (GachaDrawButton?) -> Unit,
@@ -534,7 +535,7 @@ fun GachaShow(
                         if (items.any { i -> picks.any { it.id == i.pickId } }) {
                             QuizStagePrimaryButton(L10n.Gacha.pickTitle.text(), Modifier.fillMaxWidth()) { showsPick = true }
                         }
-                        val again = repo.drawButtons(brandSelected).firstOrNull { it.count.toInt() == items.size }
+                        val again = repo.drawButtons(brand).firstOrNull { it.count.toInt() == items.size }
                         Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                             if (state.isSingle && again != null) {
                                 ImasGachaDrawButtons(listOf(again), Modifier.weight(1f), ImasGachaSurface.STAGE, again = true) { close(it) }

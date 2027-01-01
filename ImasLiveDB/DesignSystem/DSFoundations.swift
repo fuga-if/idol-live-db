@@ -345,6 +345,36 @@ extension View {
     }
 }
 
+// MARK: - 送る向き
+
+private struct ImasScrollDirectionModifier: ViewModifier {
+    /// 向きが変わったとみなす動き。指の揺れで出たり消えたりしないようにする。
+    private static let slack: CGFloat = 24
+    /// 先頭からこれより上では隠さない (上端のはね返りも含む)。
+    private static let top: CGFloat = 60
+
+    /// 描き直しに関わらない覚え書き。
+    private final class Anchor { var y: CGFloat = 0 }
+
+    let space: String
+    @Binding var hidden: Bool
+    @State private var anchor = Anchor()
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGFloat.self) { -$0.frame(in: .named(space)).minY } action: { y in
+            if y < Self.top {
+                anchor.y = y
+                if hidden { hidden = false }
+            } else if hidden {
+                // 隠れている間は、いちばん下まで来た所から測る。
+                if y > anchor.y { anchor.y = y } else if y < anchor.y - Self.slack { anchor.y = y; hidden = false }
+            } else {
+                if y < anchor.y { anchor.y = y } else if y > anchor.y + Self.slack { anchor.y = y; hidden = true }
+            }
+        }
+    }
+}
+
 // MARK: - タブを切り替えたときのスクロール
 
 extension View {
@@ -353,5 +383,11 @@ extension View {
     /// 流れていればタブの見出しまで戻す判断に使う ([space] はスクロール面の名前付き座標空間)。
     func imasTracksScrolledPast(in space: String, _ passed: Binding<Bool>) -> some View {
         onGeometryChange(for: Bool.self) { $0.frame(in: .named(space)).minY < -1 } action: { passed.wrappedValue = $0 }
+    }
+
+    /// 下へ送ると true、上へ戻すか先頭に来ると false。一覧の上の絞り込みを、見ている間だけ隠すのに使う。
+    /// 中身の全体に付ける ([space] はスクロール面の名前付き座標空間)。
+    func imasHidesOnScrollDown(in space: String, _ hidden: Binding<Bool>) -> some View {
+        modifier(ImasScrollDirectionModifier(space: space, hidden: hidden))
     }
 }

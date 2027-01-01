@@ -81,6 +81,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -825,11 +826,10 @@ fun ProducerCardEditorSheet(
                                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                                 containerColor = DS.bg
                             ) {
-                                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
+                                // 一覧が自分で送るので、外側では送らない。
+                                Column(Modifier.fillMaxSize()) {
                                     ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { pickingTitle = false }))
-                                    Box(Modifier.padding(horizontal = DS.Space.screen)) {
-                                        com.fugaif.imaslivedb.ui.games.GachaTitlePickerContent(onDone = { pickingTitle = false })
-                                    }
+                                    com.fugaif.imaslivedb.ui.games.GachaTitlePickerContent(onDone = { pickingTitle = false }, modifier = Modifier.weight(1f))
                                 }
                             }
                         }

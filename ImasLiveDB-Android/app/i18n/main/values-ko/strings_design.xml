@@ -94,10 +94,8 @@
     <plurals name="design_gacha_again_count">
         <item quantity="other">%1$,d연차 더</item>
     </plurals>
-    <string name="design_gacha_row_a11y">%1$s %2$s</string>
     <string name="design_gacha_wear">명함에 달기</string>
     <string name="design_gacha_worn">명함</string>
-    <string name="design_gacha_worn_row_a11y">%1$s %2$s 명함에 달려 있음</string>
     <string name="design_good_off_a11y">Good 취소</string>
     <string name="design_good_on_a11y">이 곡이 좋았어요</string>
     <string name="design_guess_answer_is">정답 곡은…</string>
