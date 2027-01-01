@@ -96,6 +96,10 @@ extension L10n {
         static var poolBrand: LocalizedStringResource {
             LocalizedStringResource("gacha.pool.brand", defaultValue: "ブランド", table: "Gacha", bundle: L10n.bundle)
         }
+        /// 楽曲 — 値段の表の、楽曲のガチャの行
+        static var poolSongs: LocalizedStringResource {
+            LocalizedStringResource("gacha.pool.songs", defaultValue: "楽曲", table: "Gacha", bundle: L10n.bundle)
+        }
         /// 値段 — 称号ガチャ
         static var ratesCost: LocalizedStringResource {
             LocalizedStringResource("gacha.rates.cost", defaultValue: "値段", table: "Gacha", bundle: L10n.bundle)

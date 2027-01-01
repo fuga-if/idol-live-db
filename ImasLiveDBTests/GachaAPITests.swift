@@ -15,16 +15,29 @@ final class GachaAPITests: XCTestCase {
         XCTAssertEqual(p.balance, 326)
         XCTAssertNil(p.dailyFree)
         XCTAssertNil(p.picks)
+        // 楽曲のガチャを知らないサーバー。
+        XCTAssertNil(p.cost.song)
     }
 
     func testReadsPointsWithDailyFreeAndPicks() throws {
         let p = try decode(GachaPointsResponse.self, """
-        {"balance":0,"today":0,"dailyCap":100,"dailyFree":{"count":10,"available":true},"cost":{"all":20,"brand":30},"rules":[],
+        {"balance":0,"today":0,"dailyCap":100,"dailyFree":{"count":10,"available":true},"cost":{"all":20,"brand":30,"song":30},"rules":[],
          "picks":[{"id":"p1","brand":null,"kind":"song","itemId":"ml_thank_you","title":"Thank You!"}]}
         """)
         XCTAssertEqual(p.dailyFree?.count, 10)
         XCTAssertEqual(p.dailyFree?.available, true)
         XCTAssertEqual(p.picks?.map(\.id), ["p1"])
+        XCTAssertEqual(p.cost.song, 30)
+    }
+
+    /// 毎日 0pt の 10 連は ALL だけ。楽曲とブランドは、残っていても値段のまま。
+    func testOnlyAllHasTheDailyFreeTen() {
+        func prices(_ brand: String?) -> [UInt32] {
+            gachaDrawButtons(cost: gachaDefaultCost(), brand: brand, dailyFree: true, balance: 0).map(\.price)
+        }
+        XCTAssertEqual(prices(nil), [20, 0])
+        XCTAssertEqual(prices(gachaSongsId()), [30, 300])
+        XCTAssertEqual(prices("ml"), [30, 300])
     }
 
     func testReadsDrawWithoutPromotedFromAndPickId() throws {

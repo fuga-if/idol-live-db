@@ -1,6 +1,6 @@
 //! 称号ガチャに何が入っていて、どこまで集めたか。
 //!
-//! ガチャ画面の横に並ぶ券 (ALL と各ブランド)・「出る称号」の一覧・「好きなSSRを選ぶ」の候補を、
+//! ガチャ画面の横に並ぶ券 (ALL・楽曲・各ブランド)・「出る称号」の一覧・「好きなSSRを選ぶ」の候補を、
 //! 手元のマスタと、サーバーから受け取った持っている称号 (`titles[]`) から作る。
 //!
 //! コンプリートは、レア度に関係なく、そのガチャのもの (曲・アイドル・ユニット・公演) を 1 つずつ持っていること。
@@ -11,8 +11,10 @@ use std::collections::HashMap;
 
 use crate::domain::gacha::{
     idol_brand_prefix, is_original_title, GachaItemKind, GachaRarity, GachaTitleInput, GACHA_BRANDS,
-    GACHA_EXCLUDED_BRAND,
+    GACHA_EXCLUDED_BRAND, GACHA_SONGS,
 };
+use crate::domain::display_language::tr;
+use crate::domain::gacha_titles::GachaTitleBrand;
 use crate::domain::snapshot::Snapshot;
 
 /// ガチャに入っているもの 1 つ。
@@ -40,10 +42,17 @@ pub struct GachaKindProgress {
     pub total: u32,
 }
 
+/// 集めた数の、レア度ごとの内訳。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct GachaRarityCount {
+    pub rarity: GachaRarity,
+    pub count: u32,
+}
+
 /// 横に並ぶ券 1 枚。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct GachaTicket {
-    /// None は ALL。
+    /// None は ALL。楽曲は [`GACHA_SONGS`]。
     pub brand: Option<String>,
     pub name: String,
     pub color: Option<String>,
@@ -55,6 +64,10 @@ pub struct GachaTicket {
     pub ur_remaining: u32,
     /// 入っているものが無い種類は出さない。
     pub kinds: Vec<GachaKindProgress>,
+    /// 楽曲の券だけ。種類が 1 つなので、種類の代わりに UR からのレア度の内訳を見せる。ほかの券は空。
+    pub rarities: Vec<GachaRarityCount>,
+    /// 楽曲の券だけ。「出る称号」で、種類の代わりに絞り込めるブランド。ほかの券は空。
+    pub brands: Vec<GachaTitleBrand>,
     /// 券に並べる絵 (ジャケットとアイコン)。12 個。少なければその数だけ。
     pub art: Vec<GachaEntry>,
 }
@@ -79,9 +92,12 @@ pub struct GachaPickSheet {
 ///
 /// サーバーの `loadPool` と同じ絞り方 (曲は Ver.・Remix・REM@STER を除く、アイドルは選べるブランドの
 /// id の頭のもの、ユニットは曲のあるもの、ライブは「〜出演部分」を除く)。
-/// Other は ALL にも入れない。ブランドの無いものは ALL に入る。
+/// Other は ALL にも入れない。ブランドの無いものは ALL に入る。楽曲 ([`GACHA_SONGS`]) は、ALL に入っている曲だけ。
 pub fn pool_indexes(snap: &Snapshot, brand: Option<&str>, kind: GachaItemKind) -> Vec<usize> {
     let brand = brand.filter(|b| !b.is_empty());
+    if brand == Some(GACHA_SONGS) {
+        return if kind == GachaItemKind::Song { pool_indexes(snap, None, kind) } else { Vec::new() };
+    }
     let brand_ok = |b: Option<&str>| b != Some(GACHA_EXCLUDED_BRAND) && (brand.is_none() || b == brand);
     match kind {
         GachaItemKind::Song => (0..snap.songs.len())
@@ -207,11 +223,11 @@ fn shuffle_key(seed: u32, id: &str) -> u64 {
 const ART_SLOTS: usize = 12;
 const ART_IDOL_SLOTS: [usize; 3] = [2, 7, 8];
 
-/// 券に並べる絵。ALL はブランドを順に回して選ぶ。アイドルが足りない場所にはジャケットを置く。
+/// 券に並べる絵。ALL と楽曲はブランドを順に回して選ぶ。アイドルが足りない場所にはジャケットを置く。
 fn art(snap: &Snapshot, owned: &Owned, brand: Option<&str>, songs: &[usize], idols: &[usize], seed: u32) -> Vec<GachaEntry> {
     let brands: Vec<Option<&str>> = match brand {
-        Some(b) => vec![Some(b)],
-        None => GACHA_BRANDS.iter().map(|b| Some(*b)).collect(),
+        Some(b) if b != GACHA_SONGS => vec![Some(b)],
+        _ => GACHA_BRANDS.iter().map(|b| Some(*b)).collect(),
     };
     // ブランドごとに、その日の順に並べた列。
     let queues = |idx: &[usize], kind: GachaItemKind| -> Vec<Vec<usize>> {
@@ -258,50 +274,84 @@ fn art(snap: &Snapshot, owned: &Owned, brand: Option<&str>, songs: &[usize], ido
     out
 }
 
-/// 横に並ぶ券 (ALL → 各ブランド)。`seed` は日付などの、絵を選ぶ種。
+/// 楽曲の券の色 (どのブランドの色とも重ならない藍)。
+const SONGS_COLOR: &str = "#3B3A8C";
+
+/// 横に並ぶ券 (ALL → 楽曲 → 各ブランド)。`seed` は日付などの、絵を選ぶ種。
 pub fn tickets(snap: &Snapshot, titles: &[GachaTitleInput], seed: u32) -> Vec<GachaTicket> {
     let owned = Owned::new(titles);
-    std::iter::once(None)
+    [None, Some(GACHA_SONGS)]
+        .into_iter()
         .chain(GACHA_BRANDS.iter().map(|b| Some(*b)))
         .map(|brand| {
             let pools = GachaItemKind::ALL.map(|k| pool_indexes(snap, brand, k));
-            let mut ur = 0u32;
+            let is_songs = brand == Some(GACHA_SONGS);
+            let mut held: Vec<GachaRarity> = Vec::new();
             let kinds: Vec<GachaKindProgress> = GachaItemKind::ALL
                 .iter()
                 .zip(&pools)
                 .map(|(&kind, idx)| {
-                    let rarities: Vec<GachaRarity> =
-                        idx.iter().filter_map(|&i| owned.rarity(kind, id_at(snap, kind, i))).collect();
-                    ur += rarities.iter().filter(|r| **r == GachaRarity::Ur).count() as u32;
-                    GachaKindProgress { kind, label: kind.label().into(), owned: rarities.len() as u32, total: idx.len() as u32 }
+                    let before = held.len();
+                    held.extend(idx.iter().filter_map(|&i| owned.rarity(kind, id_at(snap, kind, i))));
+                    GachaKindProgress {
+                        kind,
+                        label: kind.label().into(),
+                        owned: (held.len() - before) as u32,
+                        total: idx.len() as u32,
+                    }
                 })
                 .filter(|k| k.total > 0)
                 .collect();
             let (have, total) = kinds.iter().fold((0, 0), |(o, t), k| (o + k.owned, t + k.total));
+            let count = |r: GachaRarity| held.iter().filter(|h| **h == r).count() as u32;
             let master = brand.and_then(|b| snap.brand_index_by_id.get(b)).map(|&i| &snap.brands[i as usize]);
             GachaTicket {
                 brand: brand.map(Into::into),
                 name: match brand {
                     None => "ALL".into(),
+                    Some(GACHA_SONGS) => tr("楽曲").into(),
                     Some(b) => master.map(|m| m.short_name.clone()).unwrap_or_else(|| b.into()),
                 },
-                color: master.and_then(|m| m.color.clone()),
+                color: if is_songs { Some(SONGS_COLOR.into()) } else { master.and_then(|m| m.color.clone()) },
                 owned: have,
                 total,
                 remaining: total - have,
-                ur_remaining: total - ur,
+                ur_remaining: total - count(GachaRarity::Ur),
                 art: art(snap, &owned, brand, &pools[0], &pools[1], seed),
+                rarities: if is_songs {
+                    GachaRarity::ALL.iter().rev().map(|&rarity| GachaRarityCount { rarity, count: count(rarity) }).collect()
+                } else {
+                    Vec::new()
+                },
+                brands: if is_songs { brand_options(snap, |b| pools[0].iter().any(|&i| snap.songs[i].brand_id.as_deref() == Some(b))) } else { Vec::new() },
                 kinds,
             }
         })
         .collect()
 }
 
-/// 「出る称号」の一覧 (1 種類ぶん)。
+/// 絞り込みに並べるブランド (券の順)。`has` は、そのブランドのものがあるか。
+pub(crate) fn brand_options(snap: &Snapshot, has: impl Fn(&str) -> bool) -> Vec<GachaTitleBrand> {
+    GACHA_BRANDS
+        .iter()
+        .filter(|b| has(b))
+        .map(|b| {
+            let master = snap.brand_index_by_id.get(*b).map(|&i| &snap.brands[i as usize]);
+            GachaTitleBrand {
+                id: (*b).into(),
+                name: master.map(|m| m.short_name.clone()).unwrap_or_else(|| (*b).into()),
+                color: master.and_then(|m| m.color.clone()),
+            }
+        })
+        .collect()
+}
+
+/// 「出る称号」の一覧 (1 種類ぶん)。`within` は、楽曲の券の中で絞り込むブランド (None は全部)。
 pub fn contents(
     snap: &Snapshot,
     brand: Option<&str>,
     kind: GachaItemKind,
+    within: Option<&str>,
     filter: GachaOwnedFilter,
     titles: &[GachaTitleInput],
 ) -> Vec<GachaEntry> {
@@ -309,6 +359,7 @@ pub fn contents(
     sorted(snap, pool_indexes(snap, brand, kind), kind)
         .into_iter()
         .map(|i| owned_entry(snap, &owned, kind, i))
+        .filter(|e| within.is_none() || e.brand_id.as_deref() == within)
         .filter(|e| match filter {
             GachaOwnedFilter::All => true,
             GachaOwnedFilter::Owned => e.rarity.is_some(),
@@ -357,7 +408,7 @@ mod tests {
     fn everything(brand: Option<&str>, rarity: &str) -> Vec<GachaTitleInput> {
         GachaItemKind::ALL
             .iter()
-            .flat_map(|&k| contents(bundle_snapshot(), brand, k, GachaOwnedFilter::All, &[]))
+            .flat_map(|&k| contents(bundle_snapshot(), brand, k, None, GachaOwnedFilter::All, &[]))
             .map(|e| title(&e, rarity))
             .collect()
     }
@@ -366,21 +417,44 @@ mod tests {
     fn tickets_are_all_then_brands_and_count_up_to_complete() {
         let snap = bundle_snapshot();
         let t = tickets(snap, &[], 1);
-        assert_eq!(t.len(), 9);
+        assert_eq!(t.len(), 10);
         assert_eq!((t[0].brand.as_deref(), t[0].name.as_str()), (None, "ALL"));
-        assert_eq!(t[1].brand.as_deref(), Some("765as"));
+        assert_eq!((t[1].brand.as_deref(), t[1].name.as_str()), (Some(GACHA_SONGS), "楽曲"));
+        assert_eq!(t[2].brand.as_deref(), Some("765as"));
         for t in &t {
             assert_eq!((t.owned, t.remaining, t.ur_remaining), (0, t.total, t.total), "{}", t.name);
             assert_eq!(t.total, pool_count(snap, t.brand.as_deref()).total);
             assert!(t.kinds.iter().all(|k| k.total > 0));
         }
         // ALL には、どのブランドにも入らないもの (合同の曲など) も入るが、Other は入らない。
-        assert!(t[0].total >= t[1..].iter().map(|t| t.total).sum::<u32>());
+        assert!(t[0].total >= t[2..].iter().map(|t| t.total).sum::<u32>());
 
         let ml = tickets(snap, &everything(Some("ml"), "N"), 1).into_iter().find(|t| t.brand.as_deref() == Some("ml")).unwrap();
         assert_eq!((ml.remaining, ml.ur_remaining), (0, ml.total));
         let ml = tickets(snap, &everything(Some("ml"), "UR"), 1).into_iter().find(|t| t.brand.as_deref() == Some("ml")).unwrap();
         assert_eq!(ml.ur_remaining, 0);
+    }
+
+    #[test]
+    fn songs_ticket_has_every_song_of_all_and_nothing_else() {
+        let snap = bundle_snapshot();
+        let songs = contents(snap, None, GachaItemKind::Song, None, GachaOwnedFilter::All, &[]);
+        // 楽曲の券で出た曲も、ALL やブランドの券で出た曲も、どちらの数にも入る。
+        let have = vec![title(&songs[0], "UR"), title(&songs[1], "N"), title(&songs[2], "N")];
+        let t = tickets(snap, &have, 1);
+        let (all, s) = (&t[0], &t[1]);
+        assert_eq!((s.total, s.owned, s.ur_remaining), (songs.len() as u32, 3, songs.len() as u32 - 1));
+        assert_eq!(all.owned, 3);
+        assert_eq!(s.kinds.iter().map(|k| k.kind).collect::<Vec<_>>(), vec![GachaItemKind::Song]);
+        assert_eq!(s.rarities.iter().map(|r| (r.rarity.label(), r.count)).collect::<Vec<_>>(), vec![("UR", 1), ("SSR", 0), ("SR", 0), ("R", 0), ("N", 2)]);
+        assert!(s.art.iter().all(|e| e.kind == GachaItemKind::Song));
+        assert!(s.art.iter().filter_map(|e| e.brand_id.as_deref()).collect::<std::collections::HashSet<_>>().len() >= 5);
+        assert!(s.brands.iter().any(|b| b.id == "ml") && s.brands.iter().all(|b| b.id != "other"));
+        assert!(t.iter().filter(|t| t.brand.as_deref() != Some(GACHA_SONGS)).all(|t| t.rarities.is_empty() && t.brands.is_empty()));
+        let ml = contents(snap, Some(GACHA_SONGS), GachaItemKind::Song, Some("ml"), GachaOwnedFilter::All, &[]);
+        assert_eq!(ml, contents(snap, Some("ml"), GachaItemKind::Song, None, GachaOwnedFilter::All, &[]));
+        assert!(contents(snap, Some(GACHA_SONGS), GachaItemKind::Idol, None, GachaOwnedFilter::All, &[]).is_empty());
+        assert!(pick_sheet(snap, Some(GACHA_SONGS), &have).entries.iter().all(|e| e.kind == GachaItemKind::Song));
     }
 
     #[test]
@@ -392,7 +466,7 @@ mod tests {
             t.contains("ver.") || t.contains("remix") || t.contains("rem@ster")
         };
         for brand in [None, Some("765as"), Some("cg"), Some("ml"), Some("gakuen")] {
-            let songs = contents(snap, brand, GachaItemKind::Song, GachaOwnedFilter::All, &[]);
+            let songs = contents(snap, brand, GachaItemKind::Song, None, GachaOwnedFilter::All, &[]);
             assert!(!songs.is_empty());
             assert_eq!(songs.iter().filter(|e| never(&e.title)).map(|e| e.title.as_str()).collect::<Vec<_>>(), Vec::<&str>::new(), "{brand:?}");
         }
@@ -417,15 +491,15 @@ mod tests {
     #[test]
     fn contents_mark_what_is_owned() {
         let snap = bundle_snapshot();
-        let songs = contents(snap, Some("ml"), GachaItemKind::Song, GachaOwnedFilter::All, &[]);
+        let songs = contents(snap, Some("ml"), GachaItemKind::Song, None, GachaOwnedFilter::All, &[]);
         assert!(songs.iter().all(|e| e.rarity.is_none() && e.brand_id.as_deref() == Some("ml")));
         // 前の版で引いた分は、同じものがレア度ごとに分かれていることがある。上のレア度で見せる。
         let have = vec![title(&songs[0], "SR"), title(&songs[0], "N")];
-        let owned = contents(snap, Some("ml"), GachaItemKind::Song, GachaOwnedFilter::Owned, &have);
+        let owned = contents(snap, Some("ml"), GachaItemKind::Song, None, GachaOwnedFilter::Owned, &have);
         assert_eq!(owned.iter().map(|e| (e.id.as_str(), e.rarity)).collect::<Vec<_>>(), vec![(songs[0].id.as_str(), Some(GachaRarity::Sr))]);
-        let missing = contents(snap, Some("ml"), GachaItemKind::Song, GachaOwnedFilter::Missing, &have);
+        let missing = contents(snap, Some("ml"), GachaItemKind::Song, None, GachaOwnedFilter::Missing, &have);
         assert_eq!(missing.len(), songs.len() - 1);
-        let idols = contents(snap, Some("ml"), GachaItemKind::Idol, GachaOwnedFilter::All, &[]);
+        let idols = contents(snap, Some("ml"), GachaItemKind::Idol, None, GachaOwnedFilter::All, &[]);
         assert_eq!(idols.len() as u32, pool_count(snap, Some("ml")).idols);
     }
 
@@ -434,7 +508,7 @@ mod tests {
         let snap = bundle_snapshot();
         let is_other = |e: &GachaEntry| e.brand_id.as_deref() == Some("other");
         for kind in GachaItemKind::ALL {
-            assert!(!contents(snap, None, kind, GachaOwnedFilter::All, &[]).iter().any(is_other));
+            assert!(!contents(snap, None, kind, None, GachaOwnedFilter::All, &[]).iter().any(is_other));
         }
         assert!(!pick_sheet(snap, None, &[]).entries.iter().any(is_other));
         // 外す前に引いた Other の称号は、数にも中身にも入らない。
@@ -444,7 +518,7 @@ mod tests {
             first_drawn_at: None,
         };
         assert_eq!(tickets(snap, std::slice::from_ref(&old), 1)[0], tickets(snap, &[], 1)[0]);
-        assert!(contents(snap, None, GachaItemKind::Song, GachaOwnedFilter::Owned, &[old]).is_empty());
+        assert!(contents(snap, None, GachaItemKind::Song, None, GachaOwnedFilter::Owned, &[old]).is_empty());
     }
 
     #[test]

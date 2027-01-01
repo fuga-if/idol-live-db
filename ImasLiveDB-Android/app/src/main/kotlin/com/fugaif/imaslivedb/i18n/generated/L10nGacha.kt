@@ -54,6 +54,8 @@ object L10nGacha {
     val pointsTitle: DisplayText get() = DisplayText.Res(R.string.gacha_points_title)
     /** ブランド — 見出し */
     val poolBrand: DisplayText get() = DisplayText.Res(R.string.gacha_pool_brand)
+    /** 楽曲 — 値段の表の、楽曲のガチャの行 */
+    val poolSongs: DisplayText get() = DisplayText.Res(R.string.gacha_pool_songs)
     /** 値段 — 称号ガチャ */
     val ratesCost: DisplayText get() = DisplayText.Res(R.string.gacha_rates_cost)
     /** 1回 {one}pt　10連 {ten}pt — 1 回と 10 回の値段 — 引数: one (int), ten (int) */

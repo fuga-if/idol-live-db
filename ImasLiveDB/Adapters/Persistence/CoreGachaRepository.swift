@@ -8,8 +8,8 @@ struct CoreGachaRepository: GachaReading {
         try await snapshot.withStore { try $0.gachaTickets(titles: titles, seed: seed) }
     }
 
-    func contents(brand: String?, kind: GachaItemKind, filter: GachaOwnedFilter, titles: [GachaTitleInput]) async throws -> [GachaEntry] {
-        try await snapshot.withStore { try $0.gachaContents(brand: brand, kind: kind, filter: filter, titles: titles) }
+    func contents(brand: String?, kind: GachaItemKind, within: String?, filter: GachaOwnedFilter, titles: [GachaTitleInput]) async throws -> [GachaEntry] {
+        try await snapshot.withStore { try $0.gachaContents(brand: brand, kind: kind, within: within, filter: filter, titles: titles) }
     }
 
     func pickSheet(brand: String?, titles: [GachaTitleInput]) async throws -> GachaPickSheet {

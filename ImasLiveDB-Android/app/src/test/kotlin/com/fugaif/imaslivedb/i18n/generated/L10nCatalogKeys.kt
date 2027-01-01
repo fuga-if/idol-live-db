@@ -1197,6 +1197,7 @@ object L10nCatalogKeys {
         L10nCatalogSample("gacha.pick.title_ur", "gacha_pick_title_ur", listOf("ja", "en", "ko"), "", { L10n.Gacha.pickTitleUr }, mapOf("ja" to "URにするSSRを選ぶ", "en" to "Choose an SSR to upgrade to UR", "ko" to "UR로 올릴 SSR 고르기")),
         L10nCatalogSample("gacha.points.title", "gacha_points_title", listOf("ja", "en", "ko"), "", { L10n.Gacha.pointsTitle }, mapOf("ja" to "ポイントがつくこと", "en" to "Ways to earn points", "ko" to "포인트 얻는 방법")),
         L10nCatalogSample("gacha.pool.brand", "gacha_pool_brand", listOf("ja", "en", "ko"), "", { L10n.Gacha.poolBrand }, mapOf("ja" to "ブランド", "en" to "Brand", "ko" to "브랜드")),
+        L10nCatalogSample("gacha.pool.songs", "gacha_pool_songs", listOf("ja", "en", "ko"), "", { L10n.Gacha.poolSongs }, mapOf("ja" to "楽曲", "en" to "Songs", "ko" to "곡")),
         L10nCatalogSample("gacha.rates.cost", "gacha_rates_cost", listOf("ja", "en", "ko"), "", { L10n.Gacha.ratesCost }, mapOf("ja" to "値段", "en" to "Price", "ko" to "가격")),
         L10nCatalogSample("gacha.rates.cost_value", "gacha_rates_cost_value", listOf("ja", "en", "ko"), "one=2026, ten=2026", { L10n.Gacha.ratesCostValue(one = 2026, ten = 2026) }, mapOf("ja" to "1回 2026pt　10連 2026pt", "en" to "1 draw 2026 pt · 10 draws 2026 pt", "ko" to "1회 2026pt　10연차 2026pt")),
         L10nCatalogSample("gacha.rates.kinds", "gacha_rates_kinds", listOf("ja", "en", "ko"), "name=かな カナ1", { L10n.Gacha.ratesKinds(name = "かな カナ1") }, mapOf("ja" to "かな カナ1で出るもの", "en" to "What you can get in かな カナ1", "ko" to "かな カナ1에서 나오는 것")),

@@ -3,7 +3,7 @@ import Foundation
 // 称号ガチャの API (imas-live-api/src/routes/gacha.ts)。
 //
 //   GET  /me/points   残高・今日ついた点・上限・値段・今日の 10 連が無料か・選べる SSR の残り・ポイントがつくこと
-//   POST /gacha/draw  { count: 1 | 10, brand? } → 201 { draw, effect, items } / 409 not_enough_points・all_ur
+//   POST /gacha/draw  { count: 1 | 10, brand? } (brand は "ml" など。楽曲のガチャは "song") → 201 { draw, effect, items } / 409 not_enough_points・all_ur
 //   POST /gacha/pick  { pickId, kind, id } → 201 { item, picks }  UR がもう一度出たとき、好きな SSR をもらう
 //   GET  /me/titles   持っている称号と付けている称号
 //   PUT  /me/title    付ける { kind, id, rarity } / 外す { kind: null }
@@ -11,7 +11,8 @@ import Foundation
 // 見せ方 (値段のボタン・演出の時間割・称号の並べ方) はコア (domain::gacha) が決める。ここは運ぶだけ。
 
 struct GachaPointsResponse: Decodable, Sendable {
-    struct Cost: Decodable, Sendable { let all: Int; let brand: Int }
+    /// `song` は楽曲のガチャ。まだ知らないサーバーは返さない。
+    struct Cost: Decodable, Sendable { let all: Int; let brand: Int; var song: Int? = nil }
     struct Rule: Decodable, Sendable { let kind: String; let points: Int }
     struct DailyFree: Decodable, Sendable { let count: Int; var available: Bool }
     var balance: Int

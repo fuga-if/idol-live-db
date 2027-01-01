@@ -136,7 +136,7 @@ fun ImasGachaTicketCard(ticket: GachaTicket, art: List<ImasGachaArt>, modifier: 
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 4.dp)) {
             if (isComplete) CompleteRow(ticket) else RemainingRows(ticket)
             ProgressBar(ticket, isComplete, Modifier.padding(top = 8.dp, bottom = 12.dp))
-            KindCounts(ticket)
+            if (ticket.rarities.isEmpty()) KindCounts(ticket) else RarityCounts(ticket)
         }
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 10.dp)) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(DS.sep))
@@ -235,6 +235,19 @@ private fun KindCounts(ticket: GachaTicket) {
                     Text("${k.owned}", style = QS.num(17), color = DS.ink, modifier = Modifier.alignByBaseline())
                     Text("/${k.total.grouped()}", style = QS.num(12), color = DS.ink2, modifier = Modifier.alignByBaseline())
                 }
+            }
+        }
+    }
+}
+
+/** 種類が 1 つの券 (楽曲) は、種類の代わりにレア度ごとの数。 */
+@Composable
+private fun RarityCounts(ticket: GachaTicket) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        ticket.rarities.forEach { r ->
+            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                Text(gachaRarityLabel(r.rarity), style = QS.text(12), color = DS.ink2, maxLines = 1)
+                Text(r.count.grouped(), style = QS.num(17), color = DS.ink, maxLines = 1)
             }
         }
     }

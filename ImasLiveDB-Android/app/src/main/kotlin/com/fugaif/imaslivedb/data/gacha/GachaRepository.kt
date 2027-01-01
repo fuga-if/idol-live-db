@@ -34,7 +34,7 @@ import java.time.ZoneId
 // 称号ガチャの API (imas-live-api/src/routes/gacha.ts) と状態。iOS `GachaAPI` + `GachaStore` の移植。
 //
 //   GET  /me/points   残高・今日ついた点・上限・値段・今日の 10 連が無料か・選べる SSR の残り・ポイントがつくこと
-//   POST /gacha/draw  { count: 1 | 10, brand? } → 201 { draw, effect, items } / 409 not_enough_points・all_ur
+//   POST /gacha/draw  { count: 1 | 10, brand? } (brand は "ml" など。楽曲のガチャは "song") → 201 { draw, effect, items } / 409 not_enough_points・all_ur
 //   POST /gacha/pick  { pickId, kind, id } → 201 { item, picks }  UR がもう一度出たとき、好きな SSR をもらう
 //   GET  /me/titles   持っている称号と付けている称号
 //   PUT  /me/title    付ける { kind, id, rarity } / 外す { kind: null }
@@ -50,6 +50,8 @@ data class GachaPoints(
     val dailyFree: Boolean,
     val costAll: Int,
     val costBrand: Int,
+    /** 楽曲のガチャ。まだ知らないサーバーなら null。 */
+    val costSong: Int?,
     val rules: List<Pair<String, Int>>
 )
 
@@ -131,15 +133,16 @@ class GachaRepository(private val http: WorkerHttpClient, private val prefs: Sha
     class DrawFailure(message: String) : Exception(message)
 
     val cost: GachaCost
-        get() = _points.value?.let { GachaCost(it.costAll.toUInt(), it.costBrand.toUInt()) } ?: gachaDefaultCost()
+        get() = _points.value?.let { GachaCost(it.costAll.toUInt(), it.costBrand.toUInt(), it.costSong?.toUInt()) } ?: gachaDefaultCost()
 
-    fun drawButtons(brandSelected: Boolean): List<GachaDrawButton> {
+    /** 引くボタン。[brand] null は ALL。 */
+    fun drawButtons(brand: String?): List<GachaDrawButton> {
         // 見本では、続けて引く流れを見られるよう残高がある扱いにする。
         if (com.fugaif.imaslivedb.BuildConfig.DEBUG && com.fugaif.imaslivedb.ui.games.GachaDemo.mode != null) {
-            return gachaDrawButtons(cost, brandSelected, false, 9999u)
+            return gachaDrawButtons(cost, brand, false, 9999u)
         }
         val p = _points.value
-        return gachaDrawButtons(cost, brandSelected, p?.dailyFree ?: false, (p?.balance ?: 0).coerceAtLeast(0).toUInt())
+        return gachaDrawButtons(cost, brand, p?.dailyFree ?: false, (p?.balance ?: 0).coerceAtLeast(0).toUInt())
     }
 
     fun pointsSheet(): GachaPointsSheet {
@@ -291,6 +294,7 @@ class GachaRepository(private val http: WorkerHttpClient, private val prefs: Sha
             dailyFree = j.optJSONObject("dailyFree")?.optBoolean("available") ?: false,
             costAll = cost?.optInt("all", 20) ?: 20,
             costBrand = cost?.optInt("brand", 30) ?: 30,
+            costSong = cost?.takeIf { it.has("song") }?.optInt("song"),
             rules = j.optJSONArray("rules").objects().map { it.optString("kind") to it.optInt("points") }
         )
     }

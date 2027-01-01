@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import uniffi.imas_core.gachaSongsId
 
 /** 称号ガチャの応答の読み取り。毎日の無料・選べる SSR・昇格を知らない前のサーバーの応答でも読めること (iOS `GachaAPITests`)。 */
 @RunWith(RobolectricTestRunner::class)
@@ -44,6 +45,8 @@ class GachaRepositoryTest {
         assertEquals(326, points.balance)
         assertNull(points.dailyFreeCount)
         assertFalse(points.dailyFree)
+        // 楽曲のガチャを知らないサーバー。
+        assertNull(repo.cost.song)
         assertTrue(repo.picks.value.isEmpty())
 
         val item = repo.draw(1, null).items.single()
@@ -56,13 +59,17 @@ class GachaRepositoryTest {
     @Test
     fun readsDailyFreeAndPicks() = runBlocking {
         val repo = repository(
-            points = """{"balance":0,"today":0,"dailyCap":100,"dailyFree":{"count":10,"available":true},"cost":{"all":20,"brand":30},"rules":[],
+            points = """{"balance":0,"today":0,"dailyCap":100,"dailyFree":{"count":10,"available":true},"cost":{"all":20,"brand":30,"song":30},"rules":[],
                 "picks":[{"id":"p1","brand":null,"kind":"song","itemId":"ml_thank_you","title":"Thank You!"}]}"""
         )
         repo.refresh()
         assertTrue(repo.points.value!!.dailyFree)
         assertEquals(listOf("p1"), repo.picks.value.map { it.id })
         assertNull(repo.picks.value.single().brand)
+        // 毎日 0pt の 10 連は ALL だけ。楽曲とブランドは、残っていても値段のまま。
+        assertEquals(listOf(20, 0), repo.drawButtons(null).map { it.price.toInt() })
+        assertEquals(listOf(30, 300), repo.drawButtons(gachaSongsId()).map { it.price.toInt() })
+        assertEquals(listOf(30, 300), repo.drawButtons("ml").map { it.price.toInt() })
     }
 
     /** はじめて出た日は、もう一度出て上がっても変わらない。知らない前の応答では null。 */

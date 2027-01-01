@@ -12,8 +12,8 @@ use std::collections::{HashMap, HashSet};
 use chrono::{DateTime, NaiveDate};
 
 use crate::domain::display_language::{tr, trf};
-use crate::domain::gacha::{GachaItemKind, GachaRarity, GachaTitleInput, GACHA_BRANDS};
-use crate::domain::gacha_collection::{entry, id_at, pool_indexes, GachaEntry};
+use crate::domain::gacha::{GachaItemKind, GachaRarity, GachaTitleInput};
+use crate::domain::gacha_collection::{brand_options, entry, id_at, pool_indexes, GachaEntry};
 use crate::domain::jst_day::jst;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::text_search_index::prepare_needle;
@@ -60,7 +60,7 @@ pub struct GachaTitleTab {
     pub count: u32,
 }
 
-/// 絞り込めるブランド (1 つでも持っているもの)。
+/// 絞り込めるブランド。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct GachaTitleBrand {
     pub id: String,
@@ -197,18 +197,7 @@ fn section(id: impl Into<String>, label: impl Into<String>, entries: Vec<GachaTi
 pub fn title_shelf(snap: &Snapshot, titles: &[GachaTitleInput], q: &GachaTitleQuery) -> GachaTitleShelf {
     let all = held(snap, titles);
     let shows_tools = all.len() > TOOLS_OVER;
-    let brands = GACHA_BRANDS
-        .iter()
-        .filter(|b| all.iter().any(|h| h.entry.brand_id.as_deref() == Some(**b)))
-        .map(|b| {
-            let master = snap.brand_index_by_id.get(*b).map(|&i| &snap.brands[i as usize]);
-            GachaTitleBrand {
-                id: (*b).into(),
-                name: master.map(|m| m.short_name.clone()).unwrap_or_else(|| (*b).into()),
-                color: master.and_then(|m| m.color.clone()),
-            }
-        })
-        .collect();
+    let brands = brand_options(snap, |b| all.iter().any(|h| h.entry.brand_id.as_deref() == Some(b)));
 
     let text = q.text.trim();
     if !text.is_empty() {

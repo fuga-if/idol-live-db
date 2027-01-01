@@ -25,6 +25,7 @@
     <string name="gacha_pick_title_ur">Choose an SSR to upgrade to UR</string>
     <string name="gacha_points_title">Ways to earn points</string>
     <string name="gacha_pool_brand">Brand</string>
+    <string name="gacha_pool_songs">Songs</string>
     <string name="gacha_rates_cost">Price</string>
     <string name="gacha_rates_cost_value">1 draw %1$d pt · 10 draws %2$d pt</string>
     <string name="gacha_rates_kinds">What you can get in %1$s</string>

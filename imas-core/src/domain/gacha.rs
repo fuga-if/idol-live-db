@@ -4,7 +4,7 @@
 //! (`imas-live-api/src/routes/gacha.ts`)。ここはその結果を **どう見せるか** だけを決める:
 //!
 //! - 当たる候補の数 (サーバーの `pickCards` と同じ絞り方を手元のマスタで数える)
-//! - 値段のボタン (ALL 20pt・ブランドを選ぶ 30pt・ALL の 10 連は 1 日 1 回 無料)
+//! - 値段のボタン (ALL 20pt・ブランドか楽曲に絞る 30pt・ALL の 10 連は 1 日 1 回 無料)
 //! - 値段と出る割合・ポイントがつくことの表
 //! - 演出の時間割と光の色は [`crate::domain::gacha_show`]
 //! - 集めた称号の並べ方
@@ -20,6 +20,9 @@ pub const GACHA_BRANDS: [&str; 8] = ["765as", "cg", "ml", "sidem", "sc", "gakuen
 
 /// ALL にも入れないブランド (カバー曲や、アイマス以外のフェス)。サーバーの `EXCLUDED_BRAND` と同じ。
 pub const GACHA_EXCLUDED_BRAND: &str = "other";
+
+/// 楽曲のガチャ (ALL に入っている曲だけ)。ブランドの id と同じ所に入れる。サーバーの `SONG_POOL` と同じ。
+pub const GACHA_SONGS: &str = "song";
 
 /// 1 日にたまるポイントの上限の既定値 (サーバーの `DAILY_CAP`)。表示はサーバーの値を優先する。
 pub const GACHA_DAILY_CAP: u32 = 100;
@@ -229,11 +232,13 @@ pub fn item_detail(snap: &Snapshot, kind: GachaItemKind, id: &str) -> Option<Str
 pub struct GachaCost {
     pub all: u32,
     pub brand: u32,
+    /// 楽曲のガチャ。None は、サーバーがまだ楽曲のガチャを知らない (券を出さない)。
+    pub song: Option<u32>,
 }
 
 impl Default for GachaCost {
     fn default() -> Self {
-        Self { all: 20, brand: 30 }
+        Self { all: 20, brand: 30, song: Some(30) }
     }
 }
 
@@ -250,20 +255,25 @@ pub struct GachaDrawButton {
     pub affordable: bool,
 }
 
-/// 引く値段。ALL の 10 連は 1 日 1 回 無料 (`daily_free` は今日まだ使っていないか)。
-pub fn draw_price(cost: GachaCost, brand_selected: bool, count: u32, daily_free: bool) -> u32 {
-    if daily_free && count == 10 && !brand_selected {
+/// 引く値段。`brand` は None なら ALL。ALL の 10 連は 1 日 1 回 無料 (`daily_free` は今日まだ使っていないか)。
+pub fn draw_price(cost: GachaCost, brand: Option<&str>, count: u32, daily_free: bool) -> u32 {
+    if daily_free && count == 10 && brand.is_none() {
         return 0;
     }
-    count * if brand_selected { cost.brand } else { cost.all }
+    count
+        * match brand {
+            None => cost.all,
+            Some(GACHA_SONGS) => cost.song.unwrap_or(cost.brand),
+            Some(_) => cost.brand,
+        }
 }
 
 /// 1 回引く・10 連引くのボタン。
-pub fn draw_buttons(cost: GachaCost, brand_selected: bool, daily_free: bool, balance: u32) -> Vec<GachaDrawButton> {
+pub fn draw_buttons(cost: GachaCost, brand: Option<&str>, daily_free: bool, balance: u32) -> Vec<GachaDrawButton> {
     [1u32, 10]
         .into_iter()
         .map(|count| {
-            let price = draw_price(cost, brand_selected, count, daily_free);
+            let price = draw_price(cost, brand, count, daily_free);
             GachaDrawButton {
                 count,
                 title: if count == 10 { tr("10連引く").into() } else { trf("{count}回引く", &[("count", &count)]) },
@@ -276,9 +286,11 @@ pub fn draw_buttons(cost: GachaCost, brand_selected: bool, daily_free: bool, bal
 }
 
 /// 引くボタンの上の一言。`complete` は、そのガチャの称号をひと通り集めたか。
-pub fn draw_note(complete: bool) -> String {
+pub fn draw_note(brand: Option<&str>, complete: bool) -> String {
     if complete {
         tr("10連で SR以上が1つ入る").into()
+    } else if brand == Some(GACHA_SONGS) {
+        tr("10連で SR以上が1つ、持っていない曲が3つ入る").into()
     } else {
         tr("10連で SR以上が1つ、持っていない称号が3つ入る").into()
     }
@@ -500,12 +512,14 @@ mod tests {
     #[test]
     fn only_the_daily_ten_of_all_is_free() {
         let c = GachaCost::default();
-        assert_eq!(draw_price(c, false, 10, true), 0);
-        assert_eq!(draw_price(c, false, 1, true), 20);
-        assert_eq!(draw_price(c, false, 10, false), 200);
-        assert_eq!(draw_price(c, true, 10, true), 300);
-        assert_eq!(draw_price(c, true, 1, false), 30);
-        let b = draw_buttons(c, false, true, 0);
+        assert_eq!(draw_price(c, None, 10, true), 0);
+        assert_eq!(draw_price(c, None, 1, true), 20);
+        assert_eq!(draw_price(c, None, 10, false), 200);
+        assert_eq!(draw_price(c, Some("ml"), 10, true), 300);
+        assert_eq!(draw_price(c, Some("ml"), 1, false), 30);
+        assert_eq!(draw_price(c, Some(GACHA_SONGS), 10, true), 300);
+        assert_eq!(draw_price(GachaCost { song: Some(40), ..c }, Some(GACHA_SONGS), 1, true), 40);
+        let b = draw_buttons(c, None, true, 0);
         assert_eq!((b[0].title.as_str(), b[0].price_label.as_str(), b[0].affordable), ("1回引く", "20pt", false));
         assert_eq!((b[1].title.as_str(), b[1].price_label.as_str(), b[1].affordable), ("10連引く", "今日は無料", true));
     }
@@ -530,6 +544,10 @@ mod tests {
         let s = rates_sheet(Some(&GachaPoolCount { songs: 19, idols: 1, units: 0, events: 2, total: 22 }));
         assert_eq!(s.kinds.iter().map(|k| k.rate.as_str()).collect::<Vec<_>>(), vec!["70%", "20%", "10%"]);
         assert_eq!(rates_sheet(None).kinds[0].each, None);
+        // 楽曲のガチャは、曲だけで 100%。
+        let s = rates_sheet(Some(&GachaPoolCount { songs: 2188, idols: 0, units: 0, events: 0, total: 2188 }));
+        assert_eq!(s.kinds.len(), 1);
+        assert_eq!((s.kinds[0].rate.as_str(), s.kinds[0].each.as_deref()), ("100%", Some("1つあたり 0.046%")));
     }
 
     #[test]

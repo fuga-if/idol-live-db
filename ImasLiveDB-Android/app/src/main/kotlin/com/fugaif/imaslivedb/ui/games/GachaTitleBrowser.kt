@@ -64,6 +64,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import kotlinx.coroutines.launch
 import uniffi.imas_core.GachaItemKind
+import uniffi.imas_core.GachaTitleBrand
 import uniffi.imas_core.GachaTitleEntry
 import uniffi.imas_core.GachaTitleOrder
 import uniffi.imas_core.GachaTitleQuery
@@ -129,6 +130,19 @@ fun GachaTitleBrowser(
     }
 }
 
+/** ブランドの札 (1 段で横に送る)。[selected] null は全ブランド。 */
+@Composable
+internal fun GachaBrandChips(brands: List<GachaTitleBrand>, selected: String?, modifier: Modifier = Modifier, onSelect: (String?) -> Unit) {
+    Box(modifier) {
+        ImasChipRow(contentPadding = DS.sp6) {
+            ImasFilterChip(label = L10n.Gacha.titlesAllBrands.resolve(), selected = selected == null, onClick = { onSelect(null) })
+            brands.forEach { b ->
+                ImasFilterChip(label = b.name, selected = selected == b.id, onClick = { onSelect(if (selected == b.id) null else b.id) }, brand = b.id)
+            }
+        }
+    }
+}
+
 /** ブランドと並べ方。 */
 @Composable
 private fun TitleFilters(
@@ -136,14 +150,7 @@ private fun TitleFilters(
 ) {
     Column(Modifier.fillMaxWidth().background(DS.bg).padding(vertical = DS.sp3), verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
         if (shelf.showsTools) {
-            ImasChipRow(contentPadding = DS.sp6) {
-                ImasFilterChip(label = L10n.Gacha.titlesAllBrands.resolve(), selected = brand == null, onClick = { onBrand(null) })
-                shelf.brands.forEach { b ->
-                    ImasFilterChip(
-                        label = b.name, selected = brand == b.id, onClick = { onBrand(if (brand == b.id) null else b.id) }, brand = b.id
-                    )
-                }
-            }
+            GachaBrandChips(shelf.brands, brand, onSelect = onBrand)
         }
         ImasSegmented(
             options = listOf(GachaTitleOrder.RARITY, GachaTitleOrder.NEWEST), selection = order, onSelect = onOrder,

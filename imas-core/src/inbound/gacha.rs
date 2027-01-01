@@ -24,20 +24,21 @@ use crate::inbound::snapshot_store::{SnapshotError, SnapshotStore};
 
 #[uniffi::export]
 impl SnapshotStore {
-    /// 横に並ぶ券 (ALL → 各ブランド)。`seed` は絵を選ぶ種 (日付を渡すと、日ごとに変わる)。
+    /// 横に並ぶ券 (ALL → 楽曲 → 各ブランド)。`seed` は絵を選ぶ種 (日付を渡すと、日ごとに変わる)。
     pub fn gacha_tickets(&self, titles: Vec<GachaTitleInput>, seed: u32) -> Result<Vec<GachaTicket>, SnapshotError> {
         Ok(gc::tickets(&*self.current()?, &titles, seed))
     }
 
-    /// 出る称号の一覧 (1 種類ぶん)。`brand` None は ALL。
+    /// 出る称号の一覧 (1 種類ぶん)。`brand` None は ALL。`within` は楽曲の券の中で絞り込むブランド。
     pub fn gacha_contents(
         &self,
         brand: Option<String>,
         kind: g::GachaItemKind,
+        within: Option<String>,
         filter: GachaOwnedFilter,
         titles: Vec<GachaTitleInput>,
     ) -> Result<Vec<GachaEntry>, SnapshotError> {
-        Ok(gc::contents(&*self.current()?, brand.as_deref(), kind, filter, &titles))
+        Ok(gc::contents(&*self.current()?, brand.as_deref(), kind, within.as_deref(), filter, &titles))
     }
 
     /// 「好きなSSRを選ぶ」の候補。`brand` は引いたガチャ (None は ALL)。
@@ -68,16 +69,22 @@ pub fn gacha_brand_ids() -> Vec<String> {
     g::GACHA_BRANDS.iter().map(|s| s.to_string()).collect()
 }
 
-/// 1 回引く・10 連引くのボタン。`daily_free` は ALL の 10 連の無料を今日まだ使っていないか。
+/// 楽曲のガチャを表す `brand` の値。
 #[uniffi::export]
-pub fn gacha_draw_buttons(cost: GachaCost, brand_selected: bool, daily_free: bool, balance: u32) -> Vec<GachaDrawButton> {
-    g::draw_buttons(cost, brand_selected, daily_free, balance)
+pub fn gacha_songs_id() -> String {
+    g::GACHA_SONGS.into()
 }
 
-/// 引くボタンの上の一言。
+/// 1 回引く・10 連引くのボタン。`brand` は None なら ALL。`daily_free` は ALL の 10 連の無料を今日まだ使っていないか。
 #[uniffi::export]
-pub fn gacha_draw_note(complete: bool) -> String {
-    g::draw_note(complete)
+pub fn gacha_draw_buttons(cost: GachaCost, brand: Option<String>, daily_free: bool, balance: u32) -> Vec<GachaDrawButton> {
+    g::draw_buttons(cost, brand.as_deref(), daily_free, balance)
+}
+
+/// 引くボタンの上の一言。`brand` は None なら ALL。
+#[uniffi::export]
+pub fn gacha_draw_note(brand: Option<String>, complete: bool) -> String {
+    g::draw_note(brand.as_deref(), complete)
 }
 
 /// アプリを開いたときの帯を見せるか。日付は日本時間 (`2026-12-27`)。

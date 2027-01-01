@@ -216,6 +216,13 @@
       "note": "見出し",
       "zh-Hans": "企划"
     },
+    "pool.songs": {
+      "en": "Songs",
+      "ja": "楽曲",
+      "ko": "곡",
+      "note": "値段の表の、楽曲のガチャの行",
+      "zh-Hans": "歌曲"
+    },
     "rates.cost": {
       "en": "Price",
       "ja": "値段",

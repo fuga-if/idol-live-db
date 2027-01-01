@@ -572,10 +572,12 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   値段・中身・コンプリートまでの残り・称号の並べ方はコア (`domain/gacha.rs`・`domain/gacha_collection.rs`)、引く・当たり・演出の色はサーバー (`routes/gacha.ts`)。
 - **箔** `ImasGachaFoil` は N 紙・R 銀・SR 金・SSR ホロ・UR 黒い紙に金。**縞で描く** (ぼかしたグラデーション・光は使わない、§1)。
   `ImasGachaRarityChip` (SSR の札)・`ImasGachaKindTag` (SONG / IDOL / UNIT / LIVE)・`ImasGachaNewBadge`。
-- **ガチャ画面** ALL と各ブランドの券 `ImasGachaTicketCard` が横に並び、送るとそのガチャになる。券の上がブランドの色の面に絵 12 枚、
+- **ガチャ画面** ALL・楽曲・各ブランドの券 `ImasGachaTicketCard` が横に並び、送るとそのガチャになる。券の上がブランドの色の面に絵 12 枚、
   切り取り線の下が「コンプリートまで あと N」・持っている数・棒・種類ごとの数・「出る称号を見る」。集め終えたら「コンプリート」と「全部URまであと N」(棒は金)。
   上の切り替えは `ImasGachaTabs` (下線)、右上は `ImasGachaBalance` (押すと ポイントがつくこと)、下に `ImasGachaLink` 2 つ (値段と出る割合・集めた称号)、
   `ImasGachaDrawButtons` (1回引く=枠・10連引く=墨の塗り、無料の日は値段が金。ステージでは「もう1回」)。
+  楽曲の券 (全ブランドの曲だけ) は種類が 1 つなので、種類ごとの数の代わりにレア度ごとの数を出し、「出る称号」は種類のタブの代わりにブランドの札で絞る。
+  サーバーの `cost.song` が無い間は、楽曲の券を出さない。
 - **値段と出る割合** `ImasGachaRateRow` (レア度の行)・`ImasGachaKindRateRow` (種類と 1 つあたり・もう一度出たらの行)。
 - **出る称号・好きなSSRを選ぶ** `ImasGachaKindTabs` (種類と 84/459)、格子のセル `ImasGachaEntryCell` (持っていないものは破線の枠に名前。アイドルは丸)、
   もう一度出た UR の `ImasGachaAgainPlate`。

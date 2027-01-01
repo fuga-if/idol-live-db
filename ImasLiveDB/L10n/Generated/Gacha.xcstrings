@@ -553,6 +553,30 @@
         }
       }
     },
+    "gacha.pool.songs" : {
+      "comment" : "値段の表の、楽曲のガチャの行 (i18n/catalog/gacha.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
     "gacha.rates.cost" : {
       "comment" : "称号ガチャ (i18n/catalog/gacha.json)",
       "extractionState" : "manual",

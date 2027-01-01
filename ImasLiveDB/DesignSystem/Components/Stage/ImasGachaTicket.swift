@@ -2,7 +2,7 @@ import SwiftUI
 
 // 称号ガチャの画面と入口の部品 (docs/DESIGN_SYSTEM.md §6.23)。見た目の正本はキャンバス「称号ガチャの入口と画面」。
 //
-// - 横に並ぶ券 (ALL と各ブランド)。上がブランドの色の面に絵 12 枚、切り取り線の下がコンプリートまでの残り。
+// - 横に並ぶ券 (ALL・楽曲・各ブランド)。上がブランドの色の面に絵 12 枚、切り取り線の下がコンプリートまでの残り。
 // - 出る称号・好きなSSRを選ぶ の格子のセル。
 // - 入口 (Pデスクの上・開いたときの帯)。
 
@@ -40,7 +40,7 @@ struct ImasGachaTicketCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 if isComplete { completeRow } else { remainingRows }
                 bar.padding(.top, 8).padding(.bottom, 12)
-                counts
+                if ticket.rarities.isEmpty { counts } else { rarityCounts }
             }
             .padding(.horizontal, 20).padding(.top, 4)
             contentsRow
@@ -140,6 +140,21 @@ struct ImasGachaTicketCard: View {
                         Text("\(k.owned)").font(QS.num(17)).foregroundStyle(DS.ink)
                         Text("/\(k.total.formatted())").font(QS.num(12)).foregroundStyle(DS.ink2)
                     }
+                }
+                .lineLimit(1)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    /// 種類が 1 つの券 (楽曲) は、種類の代わりにレア度ごとの数。
+    private var rarityCounts: some View {
+        HStack(alignment: .top) {
+            ForEach(Array(ticket.rarities.enumerated()), id: \.offset) { i, r in
+                if i > 0 { Spacer(minLength: 6) }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(gachaRarityLabel(rarity: r.rarity)).font(QS.text(12)).foregroundStyle(DS.ink2)
+                    Text(r.count.formatted()).font(QS.num(17)).foregroundStyle(DS.ink)
                 }
                 .lineLimit(1)
                 .accessibilityElement(children: .combine)

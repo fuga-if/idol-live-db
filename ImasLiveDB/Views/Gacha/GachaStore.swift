@@ -61,17 +61,18 @@ final class GachaStore {
     var titleInputs: [GachaTitleInput] { titles.map(\.coreInput) }
 
     var cost: GachaCost {
-        points.map { GachaCost(all: UInt32(clamping: $0.cost.all), brand: UInt32(clamping: $0.cost.brand)) }
+        points.map { GachaCost(all: UInt32(clamping: $0.cost.all), brand: UInt32(clamping: $0.cost.brand), song: $0.cost.song.map(UInt32.init(clamping:))) }
             ?? gachaDefaultCost()
     }
 
     var dailyCap: Int { points?.dailyCap ?? 100 }
 
-    func drawButtons(brandSelected: Bool) -> [GachaDrawButton] {
+    /// 引くボタン。`brand` nil は ALL。
+    func drawButtons(brand: String?) -> [GachaDrawButton] {
         #if DEBUG
-        if GachaDemo.mode != nil { return gachaDrawButtons(cost: cost, brandSelected: brandSelected, dailyFree: false, balance: 9999) }
+        if GachaDemo.mode != nil { return gachaDrawButtons(cost: cost, brand: brand, dailyFree: false, balance: 9999) }
         #endif
-        return gachaDrawButtons(cost: cost, brandSelected: brandSelected,
+        return gachaDrawButtons(cost: cost, brand: brand,
                          dailyFree: dailyFree,
                          balance: UInt32(clamping: points?.balance ?? 0))
     }

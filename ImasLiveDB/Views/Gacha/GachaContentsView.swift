@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// 出る称号。そのガチャに入っている曲・アイドル・ユニット・公演を並べ、持っているものにはレア度を付ける。
+/// 楽曲の券は曲だけなので、種類の代わりにブランドで絞り込む。
 /// 並びと絞り込みはコア (domain::gacha_collection)。
 struct GachaContentsView: View {
     let brand: String?
@@ -10,14 +11,24 @@ struct GachaContentsView: View {
     @State private var arts = GachaArtStore.shared
     @State private var kind: GachaItemKind = .song
     @State private var filter: GachaOwnedFilter = .all
-    @State private var progress: [GachaKindProgress] = []
+    /// 楽曲の券の中で選んでいるブランド (空は全部)。
+    @State private var within: Set<String> = []
+    @State private var ticket: GachaTicket?
     @State private var entries: [GachaEntry]?
     @State private var showsRates = false
 
+    private var isSongs: Bool { brand == gachaSongsId() }
+
     var body: some View {
         VStack(spacing: 0) {
-            ImasGachaKindTabs(options: progress.map { .init(kind: $0.kind, label: $0.label, count: "\($0.owned)/\($0.total)") },
-                              selection: $kind)
+            if isSongs {
+                ImasBrandPicker(options: (ticket?.brands ?? []).map { .init(id: $0.id, label: $0.name, color: $0.color) }, selection: $within,
+                                allLabel: String(localized: L10n.Gacha.titlesAllBrands), allowsMultiple: false, layout: .row)
+                    .padding(.top, DS.sp3)
+            } else {
+                ImasGachaKindTabs(options: (ticket?.kinds ?? []).map { .init(kind: $0.kind, label: $0.label, count: "\($0.owned)/\($0.total)") },
+                                  selection: $kind)
+            }
             HStack {
                 ImasSegmented(options: [GachaOwnedFilter.all, .owned, .missing], selection: $filter, label: label)
                     .frame(maxWidth: 220)
@@ -42,7 +53,7 @@ struct GachaContentsView: View {
                         GachaEntryGrid(kind: kind, entries: entries, arts: arts)
                             .padding(.horizontal, DS.sp6).padding(.top, DS.sp3).padding(.bottom, DS.sp8)
                     }
-                    .id(kind)
+                    .id(Face(kind: kind, within: within))
                 }
             } else {
                 ImasLoadingState().frame(maxHeight: .infinity)
@@ -51,19 +62,29 @@ struct GachaContentsView: View {
         .background(DS.bg.ignoresSafeArea())
         .navigationTitle(String(localized: L10n.Gacha.contentsTitle(name: name)))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // 種類のタブが無いので、持っている数はここに出す。
+            if let ticket, isSongs {
+                ToolbarItem(placement: .primaryAction) {
+                    Text("\(ticket.owned.formatted())/\(ticket.total.formatted())").font(QS.num(15)).foregroundStyle(DS.ink2)
+                        .fixedSize()
+                }
+            }
+        }
         .sheet(isPresented: $showsRates) { GachaRatesSheetView(cost: store.cost, brand: brand, name: name) }
         .task {
             await arts.load()
             let tickets = (try? await AppContainer.shared.gachaReading.tickets(titles: store.titleInputs, seed: 0)) ?? []
-            progress = tickets.first { $0.brand == brand }?.kinds ?? []
+            ticket = tickets.first { $0.brand == brand }
         }
-        .task(id: Query(kind: kind, filter: filter)) {
-            entries = (try? await AppContainer.shared.gachaReading.contents(brand: brand, kind: kind, filter: filter, titles: store.titleInputs)) ?? []
+        .task(id: Query(face: Face(kind: kind, within: within), filter: filter)) {
+            entries = (try? await AppContainer.shared.gachaReading.contents(brand: brand, kind: kind, within: within.first, filter: filter, titles: store.titleInputs)) ?? []
         }
         .trackScreen("gacha_contents")
     }
 
-    private struct Query: Hashable { let kind: GachaItemKind; let filter: GachaOwnedFilter }
+    private struct Face: Hashable { let kind: GachaItemKind; let within: Set<String> }
+    private struct Query: Hashable { let face: Face; let filter: GachaOwnedFilter }
 
     private func label(_ f: GachaOwnedFilter) -> String {
         switch f {

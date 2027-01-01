@@ -49,6 +49,8 @@
     <string name="gacha_points_title">ポイントがつくこと</string>
     <!-- gacha.pool.brand: 見出し -->
     <string name="gacha_pool_brand">ブランド</string>
+    <!-- gacha.pool.songs: 値段の表の、楽曲のガチャの行 -->
+    <string name="gacha_pool_songs">楽曲</string>
     <!-- gacha.rates.cost: 称号ガチャ -->
     <string name="gacha_rates_cost">値段</string>
     <!-- gacha.rates.cost_value: 1 回と 10 回の値段 -->
