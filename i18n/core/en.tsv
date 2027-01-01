@@ -16,6 +16,7 @@ ja	en	note
 0本に戻す	Reset to 0	
 1 曲目	Opener	
 10代	Teens	
+10連で SR以上が1つ、持っていない曲が3つ入る	10 draws include 1 SR or higher and 3 new songs	称号ガチャ
 10連で SR以上が1つ、持っていない称号が3つ入る	10 draws include 1 SR or higher and 3 new titles	称号ガチャ
 10連で SR以上が1つ、持っていない称号が3つ入る。	10 draws include 1 SR or higher and 3 new titles.	称号ガチャ
 10連で SR以上が1つ入る	10 draws include 1 SR or higher	称号ガチャ
@@ -29,10 +30,12 @@ ja	en	note
 20代	20s	
 2日で{n}人	{n} {n:person|people} in 2 days	
 30代	30s	
+30日以内	Past 30 days	集めた称号
 3人から通報されたコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。	Comments reported by 3 people are hidden automatically, and our team reviews them. The other person isn't told who reported them.	
 3年以上歌われていない	Not performed in over 3 years	
 40代	40s	
 50代以上	50s+	
+7日以内	Past 7 days	集めた称号
 @{handle} のアカウントが見つかりませんでした。写真から選んでください。	Couldn't find the account @{handle}. Pick from your photos.	
 @{handle} は鍵アカウントなので、アイコンを取れません。写真から選んでください。	@{handle} is a private account, so its icon isn't available. Pick from your photos.	
 ALLの10連は毎日1回無料。0時に戻る。	10 draws on ALL are free once a day. Resets at midnight (JST).	称号ガチャ
@@ -194,10 +197,12 @@ iTunes Store で買う	Buy on iTunes Store
 {name}のP名刺.{ext}	{name} Producer card.{ext}	
 {name}の{subtitle}	{name} · {subtitle}	
 {name}のお題	Polls for {name}	
+{name}のユニット	{name}'s units	集めた称号
 {name}の受付が {date}{time} まで	{name}: apply by {date}{time}	
 {name}の同期に失敗: {reason}	Couldn't sync {name}: {reason}	
 {name}の当落発表 {date}{time}	{name}: lottery results {date}{time}	
 {name}の曲	{name}'s song	
+{name}の曲とユニット	{name}'s songs and units	集めた称号
 {name}の色	{name}'s color	
 {note}{rest}	{note} {rest}	
 {n} ライブ	{n} {n:concert|concerts}	
@@ -419,6 +424,7 @@ iTunes Store で買う	Buy on iTunes Store
 そのほか	Other	
 その他	Other	
 その他の髪飾り	Other hair accessories	
+それより前	Earlier	集めた称号
 たった今	Just now	
 できたアプリの画面 (Settings → Basic Information) にある Client ID をコピーして、下の欄に貼ります。Client secret は使いません。	Copy the Client ID from your app's page (Settings → Basic Information) and paste it below. The Client secret isn't used.	
 ときどき	Sometimes	
@@ -1081,6 +1087,8 @@ iTunes Store で買う	Buy on iTunes Store
 担当を大きく	Large idol image	
 担当ブランド	My brands	
 担当色	My idol's color	
+持っていない	Not owned	集めた称号
+持っている	Owned	集めた称号
 持っている円盤から外す	Remove from Blu-ray/DVDs I own	
 持っている円盤に入れる	Add to Blu-ray/DVDs I own	
 挿入歌	Insert song	曲の検索の札 (曲の項目)

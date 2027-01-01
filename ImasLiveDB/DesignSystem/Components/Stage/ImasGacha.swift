@@ -556,61 +556,6 @@ struct ImasGachaResultRow: View {
     }
 }
 
-// MARK: - 称号の一覧
-
-/// レア度 1 つ分の称号の束 (紙の札に行を並べる)。
-struct ImasGachaTitleGroupCard: View {
-    let group: GachaTitleGroup
-    let onSelect: (GachaTitleRow) -> Void
-
-    var body: some View {
-        let p = GachaInk.paper(group.rarity)
-        VStack(spacing: 0) {
-            ImasGachaFoil(rarity: group.rarity).frame(height: 6)
-            HStack(spacing: 8) {
-                ImasGachaRarityChip(rarity: group.rarity)
-                Text("\(group.rows.count)").font(QS.num(15, weight: .bold)).foregroundStyle(p.sub)
-                Spacer()
-            }
-            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 6)
-            ForEach(Array(group.rows.enumerated()), id: \.offset) { i, row in
-                if i > 0 {
-                    Rectangle().fill(group.rarity == .ur ? QS.rowLine : QS.paperLine).frame(height: 1).padding(.leading, 16)
-                }
-                Button { onSelect(row) } label: {
-                    HStack(spacing: 10) {
-                        Rectangle().fill(Color(hexString: row.color, default: QS.faint)).frame(width: 4, height: 22)
-                        Text(row.title).font(QS.text(15, weight: row.isWorn ? .bold : .regular))
-                            .foregroundStyle(p.ink).lineLimit(1)
-                        Spacer(minLength: 4)
-                        if row.isWorn {
-                            Text(String(localized: L10n.Design.gachaWorn)).font(QS.text(11, weight: .bold)).foregroundStyle(QS.paper)
-                                .padding(.horizontal, 6).padding(.vertical, 1)
-                                .background(QS.paperInk, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                        }
-                        if let dup = row.dupLabel { Text(dup).font(QS.text(12)).foregroundStyle(p.sub) }
-                        ImasGachaKindTag(text: row.kindTag, color: p.sub)
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(row.isWorn
-                    ? String(localized: L10n.Design.gachaWornRowA11y(title: row.title, rarity: gachaRarityLabel(rarity: row.rarity)))
-                    : "\(row.title) \(gachaRarityLabel(rarity: row.rarity))")
-            }
-            Spacer().frame(height: 6)
-        }
-        .background(p.bg)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(GachaInk.edge(group.rarity) ?? DS.line, lineWidth: 1)
-        }
-    }
-}
-
 // MARK: - 合図の文字
 
 /// 「タップで開演」。合図の色で予告する (虹は 1 字ずつ違う色)。
