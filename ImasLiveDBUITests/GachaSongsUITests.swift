@@ -22,6 +22,12 @@ final class GachaSongsUITests: XCTestCase {
         e.tap()
     }
 
+    /// 券の上の切り替え (下のタブバーにも「楽曲」がある)。
+    private func ticket(_ name: String) {
+        guard let e = all(name, prefix: false).first(where: { $0.isHittable && $0.frame.minY < 260 }) else { XCTFail("券の \(name) が無い"); return }
+        e.tap()
+    }
+
     private func launch(dark: Bool = false) {
         XCUIDevice.shared.appearance = dark ? .dark : .light
         app = XCUIApplication()
@@ -32,8 +38,12 @@ final class GachaSongsUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 8)
         app.tabBars.firstMatch.buttons.element(boundBy: 4).tap()
         Thread.sleep(forTimeInterval: 3)
-        tap("称号ガチャ")
-        Thread.sleep(forTimeInterval: 6)
+        for _ in 0..<4 {
+            hit("称号ガチャ")?.tap()
+            Thread.sleep(forTimeInterval: 6)
+            if app.navigationBars["称号ガチャ"].exists, hit("値段と出る割合") != nil || hit("10連引く") != nil { return }
+        }
+        XCTFail("ガチャ画面が開かない")
     }
 
     private func label(of prefix: String) -> String {
@@ -45,7 +55,7 @@ final class GachaSongsUITests: XCTestCase {
         shot("1 all", wait: 4)
         XCTAssertTrue(label(of: "10連引く").contains("今日は無料"), "ALL の10連: \(label(of: "10連引く"))")
         XCTAssertTrue(label(of: "1回引く").contains("20pt"), "ALL の1回: \(label(of: "1回引く"))")
-        tap("楽曲", prefix: false)
+        ticket("楽曲")
         shot("2 songs", wait: 4)
         XCTAssertTrue(label(of: "10連引く").contains("300pt"), "楽曲の10連: \(label(of: "10連引く"))")
         XCTAssertTrue(label(of: "1回引く").contains("30pt"), "楽曲の1回: \(label(of: "1回引く"))")
@@ -63,9 +73,9 @@ final class GachaSongsUITests: XCTestCase {
         XCTAssertNotNil(hit("全ブランド"), "ブランドの札が無い")
         tap("ミリオン")
         shot("5 contents ml", wait: 4)
-        app.navigationBars.buttons.firstMatch.tap()
+        if app.navigationBars.buttons.firstMatch.exists { app.navigationBars.buttons.firstMatch.tap() }
         Thread.sleep(forTimeInterval: 2)
-        tap("ミリオン", prefix: false)
+        ticket("ミリオン")
         Thread.sleep(forTimeInterval: 2)
         XCTAssertTrue(label(of: "10連引く").contains("300pt"), "ミリオンの10連: \(label(of: "10連引く"))")
     }
@@ -82,7 +92,7 @@ final class GachaSongsUITests: XCTestCase {
 
     func testDark() {
         launch(dark: true)
-        tap("楽曲", prefix: false)
+        ticket("楽曲")
         shot("8 songs dark", wait: 4)
         XCUIDevice.shared.appearance = .light
     }

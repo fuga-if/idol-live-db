@@ -204,13 +204,7 @@ jobs:
           mkdir -p shots small
           xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots || true
           cp tour.log shots/
-          python3 .github/shots.py make
-      - name: Pictures 1
-        run: python3 .github/shots.py put 0
-      - name: Pictures 2
-        run: python3 .github/shots.py put 1
-      - name: Pictures 3
-        run: python3 .github/shots.py put 2
+          python3 .github/shots.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tour
