@@ -96,6 +96,10 @@ extension L10n {
         static var poolBrand: LocalizedStringResource {
             LocalizedStringResource("gacha.pool.brand", defaultValue: "ブランド", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// 楽曲 — 値段の表の、楽曲のガチャの行
+        static var poolSongs: LocalizedStringResource {
+            LocalizedStringResource("gacha.pool.songs", defaultValue: "楽曲", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 値段 — 称号ガチャ
         static var ratesCost: LocalizedStringResource {
             LocalizedStringResource("gacha.rates.cost", defaultValue: "値段", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
@@ -184,6 +188,10 @@ extension L10n {
         static var title: LocalizedStringResource {
             LocalizedStringResource("gacha.title", defaultValue: "称号ガチャ", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// 全ブランド — ブランドの札の先頭。絞り込まない
+        static var titlesAllBrands: LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.all_brands", defaultValue: "全ブランド", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// やめる — 何もせず閉じる
         static var titlesCancel: LocalizedStringResource {
             LocalizedStringResource("gacha.titles.cancel", defaultValue: "やめる", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
@@ -191,6 +199,10 @@ extension L10n {
         /// 集めた称号 — 称号ガチャ
         static var titlesCollected: LocalizedStringResource {
             LocalizedStringResource("gacha.titles.collected", defaultValue: "集めた称号", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// {count}枚 — その称号が出た回数 — 引数: count (count)
+        static func titlesCopies(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.copies", defaultValue: "\(count)枚", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// まだ称号がありません — 称号ガチャ
         static var titlesEmpty: LocalizedStringResource {
@@ -200,9 +212,33 @@ extension L10n {
         static var titlesEmptyNote: LocalizedStringResource {
             LocalizedStringResource("gacha.titles.empty_note", defaultValue: "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// {rarity} へ — 右端の、レア度へ飛ぶ印の読み上げ — 引数: rarity (string)
+        static func titlesJumpA11y(rarity: String) -> LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.jump_a11y", defaultValue: "\(rarity) へ", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// まだ持っていません — 探して出た、持っていない称号を押したとき
+        static var titlesMissing: LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.missing", defaultValue: "まだ持っていません", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 付けない — 名刺に称号を付けない
         static var titlesNone: LocalizedStringResource {
             LocalizedStringResource("gacha.titles.none", defaultValue: "付けない", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 見つかりません — 名前で探して、1つも当たらなかったとき
+        static var titlesNotFound: LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.not_found", defaultValue: "見つかりません", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 新しい順 — 並べ方の切り替え。はじめて出た日の新しい順
+        static var titlesOrderNewest: LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.order_newest", defaultValue: "新しい順", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// レア度順 — 並べ方の切り替え。英語は短く
+        static var titlesOrderRarity: LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.order_rarity", defaultValue: "レア度順", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 曲名・アイドル名 — 集めた称号の検索欄に薄く出す字
+        static var titlesSearch: LocalizedStringResource {
+            LocalizedStringResource("gacha.titles.search", defaultValue: "曲名・アイドル名", table: "Gacha", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 名刺から外す — 称号ガチャ
         static var titlesTakeOff: LocalizedStringResource {

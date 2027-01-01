@@ -389,7 +389,7 @@ struct GachaShowView: View {
     }
 
     private var footer: some View {
-        let buttons = store.drawButtons(brandSelected: brand != nil)
+        let buttons = store.drawButtons(brand: brand)
         let again = buttons.first { Int($0.count) == items.count }
         return VStack(spacing: DS.sp3) {
             // UR がもう一度出た分。選ぶ前に閉じても、ガチャの画面から選べる。

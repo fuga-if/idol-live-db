@@ -2,7 +2,7 @@ import SwiftUI
 
 // 称号ガチャの画面と入口の部品 (docs/DESIGN_SYSTEM.md §6.23)。見た目の正本はキャンバス「称号ガチャの入口と画面」。
 //
-// - 横に並ぶ券 (ALL と各ブランド)。上がブランドの色の面に絵 12 枚、切り取り線の下がコンプリートまでの残り。
+// - 横に並ぶ券 (ALL・楽曲・各ブランド)。上がブランドの色の面に絵 12 枚、切り取り線の下がコンプリートまでの残り。
 // - 出る称号・好きなSSRを選ぶ の格子のセル。
 // - 入口 (Pデスクの上・開いたときの帯)。
 
@@ -40,7 +40,7 @@ struct ImasGachaTicketCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 if isComplete { completeRow } else { remainingRows }
                 bar.padding(.top, 8).padding(.bottom, 12)
-                counts
+                if ticket.rarities.isEmpty { counts } else { rarityCounts }
             }
             .padding(.horizontal, 20).padding(.top, 4)
             contentsRow
@@ -147,6 +147,21 @@ struct ImasGachaTicketCard: View {
         }
     }
 
+    /// 種類が 1 つの券 (楽曲) は、種類の代わりにレア度ごとの数。
+    private var rarityCounts: some View {
+        HStack(alignment: .top) {
+            ForEach(Array(ticket.rarities.enumerated()), id: \.offset) { i, r in
+                if i > 0 { Spacer(minLength: 6) }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(gachaRarityLabel(rarity: r.rarity)).font(QS.text(12)).foregroundStyle(DS.ink2)
+                    Text(r.count.formatted()).font(QS.num(17)).foregroundStyle(DS.ink)
+                }
+                .lineLimit(1)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
     private var contentsRow: some View {
         Button(action: onContents) {
             HStack {
@@ -204,9 +219,11 @@ struct ImasGachaTabs: View {
 }
 
 /// 種類の切り替え (名前と、持っている数/全部の数)。
-struct ImasGachaKindTabs: View {
+///
+/// `Kind` は `GachaItemKind`。集めた称号は先頭に「すべて」(nil) があるので `GachaItemKind?`。
+struct ImasGachaKindTabs<Kind: Hashable>: View {
     struct Option: Identifiable {
-        let kind: GachaItemKind
+        let kind: Kind
         let label: String
         /// 「84/459」。候補を選ぶ画面では、選べる数。
         let count: String
@@ -214,7 +231,7 @@ struct ImasGachaKindTabs: View {
     }
 
     let options: [Option]
-    @Binding var selection: GachaItemKind
+    @Binding var selection: Kind
 
     var body: some View {
         HStack(spacing: 0) {
@@ -246,6 +263,14 @@ struct ImasGachaKindTabs: View {
 
 // MARK: - 格子のセル
 
+/// 格子の列の最小の幅。電話でアイドルの丸 4 列・ジャケットなど 3 列 (広い画面では列が増える)。
+enum ImasGachaGridSize {
+    /// `besideJump`: 右端にレア度へ飛ぶ印を並べるとき。その分だけ狭くして、列の数を変えない。
+    static func minimum(isIdol: Bool, besideJump: Bool = false) -> CGFloat {
+        isIdol ? (besideJump ? 62 : 72) : (besideJump ? 88 : 100)
+    }
+}
+
 /// 出る称号・好きなSSRを選ぶ の 1 つ。持っていないものは破線の枠に名前。
 struct ImasGachaEntryCell: View {
     let kind: GachaItemKind
@@ -253,6 +278,8 @@ struct ImasGachaEntryCell: View {
     let rarity: GachaRarity?
     let art: ImasGachaArt
     var isSelected = false
+    /// 絵の右上に重ねる印 (「付けている」「メイン」「サブ」)。
+    var mark: String? = nil
 
     private var isRound: Bool { kind == .idol }
     private var shape: AnyShape {
@@ -266,6 +293,14 @@ struct ImasGachaEntryCell: View {
                     if let rarity {
                         ImasGachaRarityChip(rarity: rarity, size: isRound ? 10 : 11)
                             .padding(isRound ? 0 : 5).offset(y: isRound ? 5 : 0)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if let mark {
+                        Text(mark).font(QS.text(11, weight: .bold)).foregroundStyle(DS.onSys)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(DS.sys, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            .padding(isRound ? 0 : 4)
                     }
                 }
                 .overlay {
@@ -282,6 +317,7 @@ struct ImasGachaEntryCell: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rarity.map { String(localized: L10n.Gacha.contentsOwnedA11y(title: title, rarity: gachaRarityLabel(rarity: $0))) }
             ?? String(localized: L10n.Gacha.contentsMissingA11y(title: title)))
+        .accessibilityValue(mark ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -316,6 +352,83 @@ struct ImasGachaAgainPlate: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
         .background(DS.board, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - 集めた称号
+
+/// 集めた称号の区切りの見出し (レア度の札か「今日」と、その数)。上に貼り付くので、地を敷く。
+struct ImasGachaTitleSectionHeader: View {
+    let rarity: GachaRarity?
+    let label: String
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let rarity {
+                ImasGachaRarityChip(rarity: rarity)
+            } else {
+                Text(label).font(.imasHeading(14, weight: .bold)).foregroundStyle(DS.ink).lineLimit(1)
+            }
+            Text("\(count)").font(QS.num(15, weight: .bold)).foregroundStyle(DS.ink2)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 36)
+        .background(DS.bg)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// 右端に縦に並べる、レア度へ飛ぶ印。
+struct ImasGachaRarityJump: View {
+    static let width: CGFloat = 38
+
+    let rarities: [GachaRarity]
+    let onJump: (GachaRarity) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(rarities, id: \.self) { r in
+                Button { onJump(r) } label: {
+                    ImasGachaRarityChip(rarity: r, size: 11)
+                        .frame(width: Self.width, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: L10n.Gacha.titlesJumpA11y(rarity: gachaRarityLabel(rarity: r))))
+            }
+        }
+        .background(DS.surface.opacity(0.94), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(DS.sep, lineWidth: 1) }
+    }
+}
+
+/// 集めた称号を 1 つ押したときに、下から出す中身 (絵・名前・レア度・枚数)。
+struct ImasGachaTitleSummary: View {
+    let title: String
+    let rarity: GachaRarity?
+    let art: ImasGachaArt
+    /// 「ミリオン・出演 115公演」。
+    let detail: String?
+    /// 「2枚」「まだ持っていません」。
+    let note: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ImasGachaArtView(art: art, size: 84)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    if let rarity { ImasGachaRarityChip(rarity: rarity) }
+                    Text(note).font(QS.text(13)).foregroundStyle(DS.ink2)
+                }
+                Text(title).font(.imasHeading(18, weight: .bold)).foregroundStyle(DS.ink)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                if let detail { Text(detail).font(QS.text(13)).foregroundStyle(DS.ink2).lineLimit(2) }
+            }
+            Spacer(minLength: 0)
+        }
         .accessibilityElement(children: .combine)
     }
 }

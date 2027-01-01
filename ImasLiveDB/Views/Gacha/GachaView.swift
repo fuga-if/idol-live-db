@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 称号ガチャ。Pポイントで引き、曲・アイドル・ユニット・公演の称号が当たる。
 ///
-/// 見た目の正本はキャンバス「称号ガチャの入口と画面」。ALL と各ブランドの券が横に並び、送るとそのガチャになる。
+/// 見た目の正本はキャンバス「称号ガチャの入口と画面」。ALL・楽曲・各ブランドの券が横に並び、送るとそのガチャになる。
 /// 中身・コンプリートまでの残り・値段のボタンはコア (domain::gacha / gacha_collection)。引く・当たりはサーバー。
 struct GachaView: View {
     /// シートで開いたときの × 。押して入ったときは戻るボタンがあるので nil。
@@ -145,9 +145,9 @@ struct GachaView: View {
     private var bottom: some View {
         if auth.isSignedIn {
             VStack(spacing: DS.sp3) {
-                Text(gachaDrawNote(complete: ticket?.remaining == 0)).imasText(.meta, color: DS.ink2)
+                Text(gachaDrawNote(brand: ticket?.brand, complete: ticket?.remaining == 0)).imasText(.meta, color: DS.ink2)
                     .multilineTextAlignment(.center)
-                ImasGachaDrawButtons(buttons: store.drawButtons(brandSelected: ticket?.brand != nil),
+                ImasGachaDrawButtons(buttons: store.drawButtons(brand: ticket?.brand),
                                      disabled: isDrawing || store.points == nil || ticket?.urRemaining == 0) { b in
                     Task { await draw(b, brand: ticket?.brand) }
                 }
@@ -161,7 +161,8 @@ struct GachaView: View {
 
     private func count() async {
         if let t = try? await AppContainer.shared.gachaReading.tickets(titles: store.titleInputs, seed: GachaArtStore.seed) {
-            tickets = t
+            // 楽曲のガチャをまだ知らないサーバーなら、楽曲の券は出さない。
+            tickets = store.cost.song == nil ? t.filter { $0.brand != gachaSongsId() } : t
         }
     }
 
@@ -169,7 +170,7 @@ struct GachaView: View {
         guard !isDrawing else { return }
         isDrawing = true
         defer { isDrawing = false }
-        AppAnalytics.tap("gacha.draw_\(button.count)\(brand == nil ? "" : "_brand")")
+        AppAnalytics.tap("gacha.draw_\(button.count)\(brand.map { $0 == gachaSongsId() ? "_song" : "_brand" } ?? "")")
         if let r = await store.draw(count: Int(button.count), brand: brand) {
             show = GachaShowRequest(response: r, brand: brand, id: show?.id ?? UUID())
         } else {
@@ -205,6 +206,10 @@ struct GachaRatesSheetView: View {
                     ImasCardList {
                         ImasValueRow(key: "ALL", value: price(cost.all), monospaced: true)
                         ImasRowDivider()
+                        if let song = cost.song {
+                            ImasValueRow(key: String(localized: L10n.Gacha.poolSongs), value: price(song), monospaced: true)
+                            ImasRowDivider()
+                        }
                         ImasValueRow(key: String(localized: L10n.Gacha.poolBrand), value: price(cost.brand), monospaced: true)
                     }
                 }
