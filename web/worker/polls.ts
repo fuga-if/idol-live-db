@@ -183,6 +183,7 @@ export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: Po
     endsAt: p.ends_at,
     open: isOpen(p.status, p.ends_at, nowMs),
     hidden,
+    revealOnVote: !!p.reveal_on_vote,
     entries,
     entryCount: voted.length,
     totalVotes: p.total_votes,

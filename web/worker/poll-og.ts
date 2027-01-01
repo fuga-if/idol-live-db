@@ -11,7 +11,7 @@
 //
 // SVG の中では字の幅を測れないので、幅は LINE Seed JP の字幅を多めに見積もって決める (はみ出さない側)。
 
-import { competitionRanks } from "../src/lib/poll-view";
+import { competitionRanks, hiddenNote } from "../src/lib/poll-view";
 
 export const POLL_FONT = "LINE Seed JP";
 
@@ -46,6 +46,8 @@ export type PollShare = {
   open: boolean;
   /** 締切まで順位と票数を伏せている (API の votes_hidden)。 */
   hidden: boolean;
+  /** 伏せていても、投票した人には見えるお題 (API の reveal_on_vote)。一行の言葉だけが変わる。 */
+  revealOnVote?: boolean;
   /** 票の多い順の候補 (名前を引けたものだけ)。 */
   entries: PollShareEntry[];
   /** 票の入った候補の数 (「ほか N 件」の元)。 */
@@ -283,7 +285,7 @@ export function footLabel(p: PollShare, shown: number): string {
   return s;
 }
 
-export const HIDDEN_NOTE = "締切まで順位と票数は伏せています。";
+export const HIDDEN_NOTE = hiddenNote(false);
 export const EMPTY_NOTE = "まだ票がありません。";
 
 // ---------------------------------------------------------------------------
@@ -507,7 +509,7 @@ export function pollCardSvg(share: PollShare): string {
   const rw = R - rx;
   let shown = 0;
   if (p.hidden || !p.entries.length) {
-    const lines = wrapSeed(p.hidden ? HIDDEN_NOTE : EMPTY_NOTE, 400, 34, "b", 2);
+    const lines = wrapSeed(p.hidden ? hiddenNote(!!p.revealOnVote) : EMPTY_NOTE, 400, 34, "b", 2);
     svg += rect(rx, 160, rw, 280, white(0.07), 16);
     lines.forEach((l, i) => (svg += text(rx + rw / 2, 312 - (lines.length - 1) * 25 + i * 50, l, 34, "b", white(0.82), "middle")));
   } else {
@@ -566,7 +568,7 @@ export function pollPostSvg(share: PollShare, logo?: string): { svg: string; hei
   y += 44;
   let shown = 0;
   if (p.hidden || !p.entries.length) {
-    body += rect(L, y, w, 180, white(0.07), 18) + text(POST_W / 2, y + 102, p.hidden ? HIDDEN_NOTE : EMPTY_NOTE, 32, "b", white(0.82), "middle");
+    body += rect(L, y, w, 180, white(0.07), 18) + text(POST_W / 2, y + 102, p.hidden ? hiddenNote(!!p.revealOnVote) : EMPTY_NOTE, 32, "b", white(0.82), "middle");
     y += 180;
   } else {
     // 表彰台はカードと同じ部品を幅いっぱいまで広げる。題と説明が長いお題は、下に収まる大きさまで縮める。

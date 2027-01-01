@@ -115,6 +115,9 @@ describe("リンクのカード (2:1)", () => {
     expect(words(hidden)).toContain(HIDDEN_NOTE);
     expect(hidden).not.toContain(">1<");
     expect(hidden).not.toContain("合計");
+    // 投票したら見えるお題は、投票すると見えることを書く。
+    const reveal = pollCardSvg(share({ hidden: true, revealOnVote: true, entries: [], entryCount: 0 }));
+    expect(words(reveal)).toContain("投票すると、途中の票数と順位が見えます。");
     expect(words(pollCardSvg(share({ entries: [], entryCount: 0 })))).toContain(EMPTY_NOTE);
   });
 
