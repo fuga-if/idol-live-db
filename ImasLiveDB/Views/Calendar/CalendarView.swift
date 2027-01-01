@@ -18,12 +18,8 @@ struct CalendarView: View {
     /// 0 = 月表示, 1 = 週表示
     @AppStorage("calendar_display_mode") private var displayMode = 0
 
-    @State private var selectedDate: Date = Calendar.current.startOfDay(for: Date())
-    @State private var visibleMonth: Date = {
-        let cal = Calendar.current
-        let comps = cal.dateComponents([.year, .month], from: Date())
-        return cal.date(from: comps) ?? Date()
-    }()
+    @State private var selectedDate: Date = CalendarDay.calendar.startOfDay(for: LiveClock.now)
+    @State private var visibleMonth: Date = CalendarDay.monthStart(LiveClock.now)
     @State private var allEntriesByDate: [Date: [CalendarEntry]] = [:]
     /// 端末カレンダー由来のマイ予定 (DB エントリとは別管理、表示時にマージ)
     @State private var personalEntriesByDate: [Date: [CalendarEntry]] = [:]
@@ -349,7 +345,7 @@ struct CalendarView: View {
 
     /// 指定日が属する月の 1 日 0:00。
     private func monthStart(of date: Date) -> Date {
-        calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
+        CalendarDay.monthStart(date)
     }
 
     private func monthGridInterval(for month: Date) -> DateInterval {
