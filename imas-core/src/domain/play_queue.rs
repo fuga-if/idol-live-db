@@ -46,6 +46,52 @@ pub fn move_song(ids: &[String], from: u32, to: u32) -> Vec<String> {
     out
 }
 
+// 再生の並びの「外す・動かす」。プレイヤーの並びと画面の並びを、同じ答えで一緒に変える。
+// 曲は ID でなく**位置**で指す (同じ曲が 2 回入っている並びで、別の方を動かさないため)。
+
+/// 並べ替えたあとの並び。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PlayQueueOrder {
+    /// 新しい並び。中身は元の位置。
+    pub order: Vec<u32>,
+    /// 今流れている曲の、新しい位置。
+    pub current: Option<u32>,
+}
+
+/// `from` の曲を `to` の位置へ動かす (`to` は動かし終わったあとの位置)。
+/// 今の曲か、範囲の外か、同じ位置なら `None`。
+pub fn reorder(len: u32, current: Option<u32>, from: u32, to: u32) -> Option<PlayQueueOrder> {
+    if from >= len || to >= len || from == to || current == Some(from) {
+        return None;
+    }
+    let mut order: Vec<u32> = (0..len).collect();
+    let item = order.remove(from as usize);
+    order.insert(to as usize, item);
+    Some(with_current(order, current))
+}
+
+/// `at` の曲を並びから外す。今の曲か、範囲の外なら `None`。
+pub fn remove(len: u32, current: Option<u32>, at: u32) -> Option<PlayQueueOrder> {
+    if at >= len || current == Some(at) {
+        return None;
+    }
+    Some(with_current((0..len).filter(|&i| i != at).collect(), current))
+}
+
+/// 曲が替わったとき、その曲が並びの何番目か。同じ曲が 2 回入っていたら、今の位置にいちばん近い方
+/// (同じ近さなら後ろ。曲はふつう後ろへ進む)。今の位置そのものは選ばない (替わったと分かっているため)。
+/// ほかに無ければ今の位置のまま (1 曲をくり返した)。
+pub fn locate(ids: &[String], current: Option<u32>, song_id: &str) -> Option<u32> {
+    let found = || ids.iter().enumerate().filter(|(_, id)| *id == song_id).map(|(i, _)| i as u32);
+    let Some(now) = current else { return found().next() };
+    found().filter(|&i| i != now).min_by_key(|&i| (i.abs_diff(now), i < now)).or_else(|| found().next())
+}
+
+fn with_current(order: Vec<u32>, current: Option<u32>) -> PlayQueueOrder {
+    let current = current.and_then(|c| order.iter().position(|&i| i == c)).map(|i| i as u32);
+    PlayQueueOrder { order, current }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,5 +126,50 @@ mod tests {
         assert_eq!(move_song(&ids(&["a", "b", "c"]), 0, 2), ids(&["b", "c", "a"]));
         assert_eq!(move_song(&ids(&["a", "b", "c"]), 2, 0), ids(&["c", "a", "b"]));
         assert_eq!(move_song(&ids(&["a", "b"]), 5, 0), ids(&["a", "b"]));
+    }
+
+    fn applied(songs: &[&str], result: Option<PlayQueueOrder>) -> (String, Option<u32>) {
+        let r = result.unwrap();
+        (r.order.iter().map(|&i| songs[i as usize]).collect(), r.current)
+    }
+
+    #[test]
+    fn 同じ曲が2回入った並びでも_指した方だけが動く() {
+        let songs = ["a", "b", "c", "b"];
+        // 後ろの b を、今の曲 (1 番目の b) の次へ。
+        assert_eq!(applied(&songs, reorder(4, Some(1), 3, 2)), ("abbc".into(), Some(1)));
+        assert_eq!(reorder(4, Some(1), 3, 2).unwrap().order, vec![0, 1, 3, 2]);
+        assert_eq!(applied(&songs, remove(4, Some(1), 3)), ("abc".into(), Some(1)));
+    }
+
+    #[test]
+    fn 今の曲をまたいで動かす_前の曲を外すと_今の位置がずれる() {
+        let songs = ["a", "b", "c", "d"];
+        assert_eq!(applied(&songs, reorder(4, Some(2), 0, 3)), ("bcda".into(), Some(1)));
+        assert_eq!(applied(&songs, reorder(4, Some(1), 3, 0)), ("dabc".into(), Some(2)));
+        assert_eq!(applied(&songs, remove(4, Some(2), 0)), ("bcd".into(), Some(1)));
+        assert_eq!(applied(&songs, remove(4, None, 0)), ("bcd".into(), None));
+    }
+
+    #[test]
+    fn 今の曲と範囲の外は_動かさない() {
+        assert_eq!(reorder(4, Some(2), 2, 0), None);
+        assert_eq!(remove(4, Some(2), 2), None);
+        assert_eq!(reorder(4, Some(0), 1, 4), None);
+        assert_eq!(reorder(4, Some(0), 4, 1), None);
+        assert_eq!(reorder(4, Some(0), 1, 1), None);
+        assert_eq!(remove(0, None, 0), None);
+    }
+
+    #[test]
+    fn 替わった曲の位置は_今にいちばん近い方() {
+        let list = ids(&["a", "b", "c", "b", "d", "b"]);
+        assert_eq!(locate(&list, Some(2), "b"), Some(3));
+        assert_eq!(locate(&list, Some(3), "b"), Some(5));
+        assert_eq!(locate(&list, Some(5), "b"), Some(3));
+        assert_eq!(locate(&list, Some(4), "c"), Some(2));
+        assert_eq!(locate(&list, None, "b"), Some(1));
+        assert_eq!(locate(&list, Some(0), "a"), Some(0));
+        assert_eq!(locate(&list, Some(0), "z"), None);
     }
 }

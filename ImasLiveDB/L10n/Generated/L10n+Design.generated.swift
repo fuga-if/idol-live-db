@@ -820,6 +820,10 @@ extension L10n {
         static func previewPeakValueA11y(percent: Int) -> LocalizedStringResource {
             LocalizedStringResource("design.preview_peak.value.a11y", defaultValue: "おすすめは \(String(percent))% の位置", table: "Design", bundle: L10n.bundle)
         }
+        /// 並びから外す — 再生画面の「次の曲」の行の、外すボタン
+        static var queueRemoveA11y: LocalizedStringResource {
+            LocalizedStringResource("design.queue_remove.a11y", defaultValue: "並びから外す", table: "Design", bundle: L10n.bundle)
+        }
         /// 出題できる候補 — クイズの設定で、条件に合う曲の数の見出し
         static var quizSetupCandidates: LocalizedStringResource {
             LocalizedStringResource("design.quiz_setup.candidates", defaultValue: "出題できる候補", table: "Design", bundle: L10n.bundle)
@@ -839,6 +843,10 @@ extension L10n {
         /// すべて見る — 見出しの右のリンク
         static var seeAll: LocalizedStringResource {
             LocalizedStringResource("design.see_all", defaultValue: "すべて見る", table: "Design", bundle: L10n.bundle)
+        }
+        /// 見た公演 {shows} — 会場の履歴の行の読み上げ — 引数: shows (core)
+        static func seenShowsA11y(shows: String) -> LocalizedStringResource {
+            LocalizedStringResource("design.seen_shows.a11y", defaultValue: "見た公演 \(shows)", table: "Design", bundle: L10n.bundle)
         }
         /// 選択中 — 共通の部品
         static var selectedA11y: LocalizedStringResource {
@@ -1039,6 +1047,10 @@ extension L10n {
         /// この動画はアプリ内で再生できません。YouTube で開く — 共通の部品
         static var videoUnavailableA11y: LocalizedStringResource {
             LocalizedStringResource("design.video.unavailable.a11y", defaultValue: "この動画はアプリ内で再生できません。YouTube で開く", table: "Design", bundle: L10n.bundle)
+        }
+        /// 年へ移動 — ライブ一覧の右の年の帯の読み上げ
+        static var yearStripA11y: LocalizedStringResource {
+            LocalizedStringResource("design.year_strip.a11y", defaultValue: "年へ移動", table: "Design", bundle: L10n.bundle)
         }
     }
 }

@@ -2293,6 +2293,30 @@
         }
       }
     },
+    "events.list.all" : {
+      "comment" : "開催済みの切り替え (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
     "events.list.collapse" : {
       "comment" : "広げた一覧を戻す行 (i18n/catalog/events.json)",
       "extractionState" : "manual",
@@ -2313,6 +2337,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "접기"
+          }
+        }
+      }
+    },
+    "events.list.days_unit" : {
+      "comment" : "次の参加予定までの日数の単位。数字は隣に大きく出る (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일"
+          }
+        }
+      }
+    },
+    "events.list.days_unit.one" : {
+      "comment" : "次の参加予定まで 1 日のときの単位 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일"
           }
         }
       }
@@ -2385,6 +2457,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다른 접수"
+          }
+        }
+      }
+    },
+    "events.list.next_planned" : {
+      "comment" : "ライブ一覧の頭の行 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next show"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の参加予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 참가 예정"
           }
         }
       }
@@ -2485,6 +2581,30 @@
         }
       }
     },
+    "events.list.result_due" : {
+      "comment" : "受付の行の右。1 行目が日付 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nLottery results"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n当落発表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n추첨 결과 발표"
+          }
+        }
+      }
+    },
     "events.list.search_empty.action" : {
       "comment" : "打った語を消すボタン (i18n/catalog/events.json)",
       "extractionState" : "manual",
@@ -2577,6 +2697,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "라이브 이름·공연장"
+          }
+        }
+      }
+    },
+    "events.list.seen" : {
+      "comment" : "開催済みの切り替え (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seen"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見た公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본 공연"
+          }
+        }
+      }
+    },
+    "events.list.today" : {
+      "comment" : "ライブ一覧のタブ。公演のある日だけ出る (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日開催"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 개최"
+          }
+        }
+      }
+    },
+    "events.list.today_empty" : {
+      "comment" : "本日開催のタブを絞った結果が 0 件 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つかりませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾지 못했어요"
           }
         }
       }
@@ -7677,6 +7869,294 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "events.today.after" : {
+      "comment" : "本日開催の見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the show"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見終わったら"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다 본 뒤에"
+          }
+        }
+      }
+    },
+    "events.today.cast" : {
+      "comment" : "本日開催の見出し (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연"
+          }
+        }
+      }
+    },
+    "events.today.map" : {
+      "comment" : "会場の行の副題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Maps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地図で開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지도에서 열기"
+          }
+        }
+      }
+    },
+    "events.today.map.a11y" : {
+      "comment" : "会場の行の読み上げの補足 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Maps app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地図アプリで開きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지도 앱에서 열려요"
+          }
+        }
+      }
+    },
+    "events.today.open_show" : {
+      "comment" : "本日開催のセトリの下 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open show page"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演の画面で見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 화면에서 보기"
+          }
+        }
+      }
+    },
+    "events.today.predict_detail" : {
+      "comment" : "セトリを予想する、の行の副題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See everyone's predictions too"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんなの予想も見られます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 분들의 예상도 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "events.today.record.none" : {
+      "comment" : "どこで見ましたか、の選択肢 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Didn't see it"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見ていない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안 봤음"
+          }
+        }
+      }
+    },
+    "events.today.record.remote" : {
+      "comment" : "どこで見ましたか、の選択肢。LV はライブビューイング (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream / LV"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配信・LV"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스트리밍·LV"
+          }
+        }
+      }
+    },
+    "events.today.record.venue" : {
+      "comment" : "どこで見ましたか、の選択肢 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会場"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연장"
+          }
+        }
+      }
+    },
+    "events.today.report" : {
+      "comment" : "本日開催の行 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a concert report"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加レポを書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 후기 쓰기"
+          }
+        }
+      }
+    },
+    "events.today.report_detail" : {
+      "comment" : "参加レポを書く、の行の副題 (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your seat and glow sticks cracked too"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "席と、折ったサイリウムも残せます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좌석과 꺾은 사이리움도 남길 수 있어요"
+          }
+        }
+      }
+    },
+    "events.today.reveal" : {
+      "comment" : "参加予定なので隠している曲名を出すボタン (i18n/catalog/events.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show titles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명 보기"
           }
         }
       }

@@ -267,8 +267,30 @@ enum ImasGachaArt {
     /// 設定した写真か判子。マスタに居なければ名前の判子。
     case idol(Idol?, label: String, color: String?)
     case unit(Unit?)
-    /// 初日の日付 (画像が無いので、ライブの一覧と同じ半券の日付)。
-    case event(ImasStubDate?)
+    /// 初日の日付 (画像が無いので、半券の日付)。
+    case event(ImasGachaDate?)
+}
+
+/// 半券の日付 (上に月、大きく日、下に曜日)。組み方はコア (`ticketStubDate`)。
+/// ライブの一覧の日付欄 (`ImasStubDate`) は 2 段なので、3 段で出す札はこちらを使う。
+struct ImasGachaDate: Hashable {
+    let top: String
+    let big: String
+    let bottom: String
+    let weekdayColor: Color
+
+    /// `yyyy-MM-dd` (年月だけ・年だけも可) から。
+    init(_ date: String) {
+        let stub = ticketStubDate(date: date)
+        top = stub.top
+        big = stub.big
+        bottom = stub.bottom
+        switch stub.weekdayKind {
+        case .saturday: weekdayColor = DS.saturday
+        case .sunday: weekdayColor = DS.sunday
+        case .weekday, .unknown: weekdayColor = DS.ink2
+        }
+    }
 }
 
 struct ImasGachaArtView: View {
@@ -292,7 +314,7 @@ struct ImasGachaArtView: View {
         }
     }
 
-    private func stub(_ date: ImasStubDate?) -> some View {
+    private func stub(_ date: ImasGachaDate?) -> some View {
         let shape = RoundedRectangle(cornerRadius: min(10, max(3, size * 0.08)), style: .continuous)
         return VStack(spacing: size * 0.02) {
             if let date {
