@@ -83,6 +83,9 @@
     <plurals name="polls_list_month_count">
         <item quantity="other">%1$,d건</item>
     </plurals>
+    <plurals name="polls_list_month_count_or_more">
+        <item quantity="other">%1$,d건 이상</item>
+    </plurals>
     <string name="polls_list_my_pick">담당 관련 주제</string>
     <string name="polls_list_screen_title">투표·예상</string>
     <string name="polls_list_tab_active">진행 중</string>
@@ -90,6 +93,9 @@
     <string name="polls_list_total_votes_plain">총 %1$d표</string>
     <string name="polls_list_winner">1위 %1$s</string>
     <string name="polls_list_winner_votes">1위 %1$s · %2$d표</string>
+    <string name="polls_list_x_post">결과 X 게시</string>
+    <string name="polls_list_x_post_done">게시함</string>
+    <string name="polls_list_x_post_none">아직 게시 안 함</string>
     <string name="polls_live_all_events">모든 라이브</string>
     <string name="polls_live_all_shows">모든 공연</string>
     <string name="polls_live_attended_events">참가한 라이브</string>
@@ -118,6 +124,9 @@
     <string name="polls_result_share_image_a11y">%1$s 이미지</string>
     <string name="polls_result_share_preparing">이미지 준비 중…</string>
     <string name="polls_result_share_voted_for">· %1$s 투표</string>
+    <string name="polls_result_share_x_mark">X에 게시함으로 표시</string>
+    <string name="polls_result_share_x_mark_failed">게시 표시를 바꾸지 못했어요</string>
+    <string name="polls_result_share_x_marked">X에 게시함</string>
     <string name="polls_scope_brand">브랜드 한정</string>
     <plurals name="polls_scope_brands">
         <item quantity="other">브랜드 한정×%1$,d</item>

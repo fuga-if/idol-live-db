@@ -215,10 +215,10 @@ mod tests {
         let r = lyric_coverage(snap, &[]);
         assert_eq!((r.published, r.coverage), (0, 0.0));
         assert!(r.eligible > 0);
-        let order: Vec<&str> = snap
-            .brand_order
+        let song_brands = snap.song_brands();
+        let order: Vec<&str> = song_brands
             .iter()
-            .map(|&b| snap.brands[b as usize].id.as_str())
+            .map(|b| b.id.as_str())
             .filter(|id| r.brands.iter().any(|b| b.brand_id == *id))
             .collect();
         let got: Vec<&str> = r.brands.iter().map(|b| b.brand_id.as_str()).collect();

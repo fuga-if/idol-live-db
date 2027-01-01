@@ -525,6 +525,8 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     /// 運営にだけ返る Good / Bad の件数 (詳細だけ)。
     var goodCount: Int? = nil
     var badCount: Int? = nil
+    /// 結果を公式の X に投稿した日時。運営にだけ返る。まだ・運営でない・古いサーバは nil。
+    var xPostedAt: Date? = nil
     /// 自分が最初に入れた候補の entity_id。順位を伏せたお題の行の絵に使う (本人にだけ返る)。未投票・匿名・古いサーバは nil。
     var myFirstEntityId: String? = nil
     /// 直近 48 時間に初めて投票した人数。急上昇の並びで読んだときだけ入る。
@@ -701,7 +703,30 @@ struct PollCreateQuota: Codable, Equatable, Sendable {
 struct PollMonthSection: Identifiable, Sendable {
     var id: String { month.month }
     let month: PollMonth
-    let polls: [Poll]
+    var polls: [Poll]
+    /// その月にまだ読んでいない続きがあるか (直前のページが満杯だった)。
+    var hasMore = false
+}
+
+/// 終了したお題を、結果を公式の X に投稿したかで絞る (運営だけ)。
+enum PollXPostFilter: CaseIterable, Hashable, Sendable {
+    case all, notPosted, posted
+
+    var label: String {
+        switch self {
+        case .all: return String(localized: L10n.Polls.listFilterAll)
+        case .notPosted: return String(localized: L10n.Polls.listXPostNone)
+        case .posted: return String(localized: L10n.Polls.listXPostDone)
+        }
+    }
+
+    func includes(_ poll: Poll) -> Bool {
+        switch self {
+        case .all: return true
+        case .notPosted: return poll.xPostedAt == nil
+        case .posted: return poll.xPostedAt != nil
+        }
+    }
 }
 
 /// ある曲/アイドルが終了お題で取った順位 (詳細バッジ用)。

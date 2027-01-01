@@ -26,6 +26,10 @@ struct IdolDetailView: View {
     @State private var segment = 0
     /// プロフィールの「見た目」で選んでいる版 (基本 / セカンドヘア …) の添字。
     @State private var lookVersion = 0
+    /// ライブで歌った曲: まだ生で聴いていない曲だけを出しているか・全部開いているか。
+    @State private var songsFilter: LiveSongsFilter = .all
+    @State private var showsAllLiveSongs = false
+    @State private var showsMoreUpcoming = false
     /// 楽曲タブの小タブ (節) の選択。節の heading を選択値に使う (節ごとに一意)。
     @State private var selectedSongSection: String?
     /// コミュニティタブ: このアイドルに付いたタグ (自分が付けたタグ含む)。
@@ -42,6 +46,8 @@ struct IdolDetailView: View {
 
     @Environment(\.colorScheme) private var scheme
 
+    private enum LiveSongsFilter: Hashable { case all, uncollected }
+
     // MARK: - Theme / derived
 
     private var seed: String? { idol.color }
@@ -49,11 +55,10 @@ struct IdolDetailView: View {
 
     private var isPick: Bool { markService.bool(.myPick, entity: .idol, id: idol.id) }
 
-    /// 出演履歴のうち今日以降で最も近い公演 (= 次の出演)。無ければ nil。
-    /// 選び方 (日付の精度を揃えて今日以降か・同じ日なら先の方) はコアの `next_show_index`。
+    /// 次の出演 (選ぶのはコア)。無ければ nil。
     private var nextShow: CastShowRow? {
-        let shows = vm.castShows
-        return nextShowIndex(dates: shows.map(\.date), todayKey: JSTDay.today()).map { shows[Int($0)] }
+        guard let id = vm.liveBoard?.nextShowId else { return nil }
+        return vm.castShows.first { $0.showId == id }
     }
 
     /// 子遷移の単一窓口。sheet 内 (navigate 非 nil) は共有 path に push、standalone は自前 sheet。
@@ -146,47 +151,55 @@ struct IdolDetailView: View {
     private var heroHeader: some View {
         VStack(spacing: DS.Space.gap) {
             heroView
-            UserMarkBar(entity: .idol, entityId: idol.id, kinds: [.favorite, .note], seed: seed, brand: brandColor)
+            UserMarkBar(entity: .idol, entityId: idol.id, kinds: [.myPick, .favorite, .note], seed: seed, brand: brandColor)
                 .padding(.horizontal, DS.Space.screen)
         }
         .padding(.bottom, DS.Space.gap)
         .background(DS.bg)
     }
 
-    /// よみ・CV・誕生日 (誕生日の整形はコア `idolProfileRowsFromSource` の行を借りる。
+    /// CV と誕生日 (誕生日の整形はコア `idolProfileRowsFromSource` の行を借りる。
     /// 見出し文字列ではなく、誕生日の行だけが持つ構造上の action (`filterByBirthMonth`) で拾う)。
-    private var heroSubtitle: String? {
+    private var heroFacts: String? {
         let birthday = profileRowModels.first {
             if case .filterByBirthMonth = $0.action { return true }
             return false
         }?.value
-        let parts = [idol.nameKana, VoiceActorDirectory.shared.current(for: idol.id).map { "CV \($0)" }, birthday]
+        let parts = [VoiceActorDirectory.shared.current(for: idol.id).map { "CV \($0)" }, birthday]
             .compactMap { $0 }.filter { !$0.isEmpty }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joined(separator: " ・ ")
+    }
+
+    /// ブランド › ユニット。ユニットは 1 つに決まる人だけ (決め方はコア)。
+    private var heroCrumbs: [ImasQuietBreadcrumb.Crumb] {
+        var crumbs: [ImasQuietBreadcrumb.Crumb] = []
+        if let brand = vm.brand {
+            crumbs.append(.init(id: "brand", label: brand.shortName) {
+                go(.filteredIdols(.brand(id: brand.id, label: brand.shortName)))
+            })
+        }
+        if let unit = vm.homeUnit {
+            crumbs.append(.init(id: "unit", label: unit.name) { go(.unit(unit)) })
+        }
+        return crumbs
     }
 
     private var heroView: some View {
-        ImasIdolHeader(
-            imprint: vm.brand?.shortName ?? "",
-            onImprintTap: vm.brand.map { brand in { go(.filteredIdols(.brand(id: brand.id, label: brand.shortName))) } },
+        ImasIdolHead(
+            crumbs: heroCrumbs,
             name: idol.name,
-            subtitle: heroSubtitle,
+            kana: idol.nameKana,
+            facts: heroFacts,
             seed: seed,
             brand: brandColor,
             iconLabel: idol.shortName,
             imageURL: imageService.imageURL(for: idol.id),
             isPick: isPick,
-            onTogglePick: togglePick,
             copyItems: [
                 CopyItem(String(localized: L10n.Idols.copyName), idol.name, key: "idol_name"),
                 CopyItem(String(localized: L10n.Idols.copyKana), idol.nameKana, key: "kana"),
                 CopyItem(String(localized: L10n.Idols.copyCv), VoiceActorDirectory.shared.current(for: idol.id), key: "voice_actor"),
-            ],
-            // 読み込みが終わるまでは出さない (0 / 0 の瞬間表示を防ぐ)。
-            stats: vm.hasLoadedDetails ? [
-                ImasBoard.Cell(value: "\(vm.castShows.count)", label: String(localized: L10n.Idols.statsAppearances)),
-                ImasBoard.Cell(value: "\(vm.performedSongs.count)", label: String(localized: L10n.Idols.statsSongs)),
-            ] : []
+            ]
         ) {
             // PhotosPicker の label は Sendable の closure なので、MainActor の値は先に取り出して渡す。
             let badgeSeed = seed
@@ -194,17 +207,6 @@ struct IdolDetailView: View {
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
                 ImasIconBadge(systemImage: "camera.fill", label: String(localized: L10n.Idols.pickPhotoA11y), seed: badgeSeed, brand: badgeBrand)
             }
-        }
-        .padding(.horizontal, DS.Space.screen)
-        .padding(.top, DS.Space.gapLoose)
-    }
-
-    /// 担当の切り替え。
-    private func togglePick() {
-        do {
-            try markService.toggle(.myPick, entity: .idol, id: idol.id)
-        } catch {
-            LocalWriteFailure.report(error, action: String(localized: L10n.Idols.writeMyPick))
         }
     }
 
@@ -235,49 +237,13 @@ struct IdolDetailView: View {
 
     // MARK: - ライブ
 
-    @ViewBuilder
     private var liveBody: some View {
-        LazyVStack(spacing: DS.sp6) {
-            if let next = nextShow {
-                upcomingCard(next).padding(.horizontal, DS.sp5)
-            }
-
-            if !vm.performedSongs.isEmpty {
-                VStack(spacing: DS.sp3) {
-                    ImasSectionHeader(title: String(localized: L10n.Idols.liveSongs), count: "\(vm.performedSongs.count)", tight: true)
-                    ImasCardList {
-                        ForEach(Array(vm.performedSongs.enumerated()), id: \.element.id) { idx, item in
-                            if idx > 0 { ImasRowDivider(inset: 66) }
-                            songRow(
-                                song: item.song,
-                                detailLabel: item.song.unitName ?? "",
-                                performCount: item.performCount
-                            ) {
-                                go(.idolSongHistory(idol, item.song))
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, DS.sp5)
-            }
-
-            if !vm.castShows.isEmpty {
-                VStack(alignment: .leading, spacing: DS.sp3) {
-                    ImasSectionHeader(title: String(localized: L10n.Idols.history), count: "\(vm.castShows.count)", tight: true)
-                    ForEach(castShowYearGroups, id: \.year) { group in
-                        ImasDateHeader(big: group.year, imprint: String(localized: L10n.Idols.historyCount(count: group.rows.count)))
-                        ImasCardList {
-                            ForEach(Array(group.rows.enumerated()), id: \.offset) { idx, row in
-                                if idx > 0 { ImasRowDivider(inset: DS.sp4) }
-                                eventRow(row)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, DS.sp5)
-            }
-
-            if vm.performedSongs.isEmpty && vm.castShows.isEmpty && nextShow == nil {
+        LazyVStack(spacing: DS.sp7) {
+            upcomingSection
+            if !vm.performedSongs.isEmpty { liveSongsSection }
+            pastSection
+            // 読み込みが終わるまでは「ありません」と言わない。
+            if vm.hasLoadedDetails, vm.performedSongs.isEmpty, vm.castShows.isEmpty {
                 ImasEmptyState(
                     systemImage: "music.mic",
                     title: String(localized: L10n.Idols.liveEmptyTitle),
@@ -288,6 +254,99 @@ struct IdolDetailView: View {
             }
         }
         .padding(.top, DS.sp4)
+        // 公演の画面で参加を付けて戻ってきたときに、見た印と参加予定を出し直す。
+        .task { if vm.hasLoadedDetails { await vm.loadLiveBoard(idolId: idol.id) } }
+    }
+
+    /// 次の出演は紙のチケット、そのあとは近い順に 3 行。残りは開いて見る。
+    @ViewBuilder
+    private var upcomingSection: some View {
+        let rows = vm.liveBoard?.upcoming ?? []
+        let shown = showsMoreUpcoming ? rows : Array(rows.prefix(Self.upcomingShown))
+        if nextShow != nil || !rows.isEmpty {
+            VStack(spacing: DS.sp4) {
+                if let next = nextShow {
+                    upcomingCard(next).padding(.horizontal, ImasQuiet.groupInset)
+                }
+                if !rows.isEmpty { liveGroup(rows: shown) }
+                if rows.count > Self.upcomingShown {
+                    ImasDisclosureRow(title: String(localized: L10n.Idols.liveMoreUpcoming),
+                                      count: "\(rows.count - Self.upcomingShown)", isExpanded: $showsMoreUpcoming)
+                        .padding(.horizontal, ImasQuiet.headInset)
+                }
+            }
+        }
+    }
+
+    private static let upcomingShown = 3
+    private static let liveSongsShown = 6
+
+    /// ライブで歌った曲。回数の多い順に 6 曲まで出し、あとはその場で開く。
+    private var liveSongsSection: some View {
+        let songs = songsFilter == .all ? vm.performedSongs
+            : vm.performedSongs.filter { !markService.bool(.collected, entity: .song, id: $0.song.id) }
+        let shown = showsAllLiveSongs ? songs : Array(songs.prefix(Self.liveSongsShown))
+        return VStack(alignment: .leading, spacing: ImasQuiet.captionGap) {
+            HStack(spacing: 0) {
+                ImasQuietSectionHeader(String(localized: L10n.Idols.liveSung), trailing: Text("\(songs.count)"))
+                ImasSegmented(options: [LiveSongsFilter.all, .uncollected], selection: $songsFilter, seed: seed, brand: brandColor) {
+                    $0 == .all ? String(localized: L10n.Design.all) : String(localized: L10n.Songs.filterUncollected)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.trailing, DS.sp4)
+            }
+            if songs.isEmpty {
+                Text(String(localized: L10n.Idols.liveUncollectedEmpty)).imasQuiet(15, color: DS.ink2)
+                    .padding(.horizontal, ImasQuiet.captionInset)
+                    .padding(.vertical, DS.sp4)
+            } else {
+                ImasCardList {
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { idx, item in
+                        if idx > 0 { ImasRowDivider(inset: 66) }
+                        songRow(song: item.song, detailLabel: item.song.unitName ?? "", performCount: item.performCount) {
+                            go(.idolSongHistory(idol, item.song))
+                        }
+                    }
+                }
+                .padding(.horizontal, ImasQuiet.groupInset)
+                if songs.count > shown.count {
+                    ImasButton(title: String(localized: L10n.Design.seeAll), role: .plain, size: .small, fillsWidth: true) {
+                        withAnimation(.imasStandard) { showsAllLiveSongs = true }
+                    }
+                }
+            }
+        }
+    }
+
+    /// 出演したライブ。年の見出しごと。最初の見出しに「出演したライブ」と公演の数を添える。
+    @ViewBuilder
+    private var pastSection: some View {
+        if let board = vm.liveBoard {
+            ForEach(Array(board.years.enumerated()), id: \.element.year) { index, year in
+                liveGroup(
+                    heading: index == 0 ? "\(String(localized: L10n.Idols.livePast))　\(year.year)" : year.year,
+                    trailing: index == 0 ? Text(String(localized: L10n.Idols.livePastShows(count: Int(board.pastCount)))) : nil,
+                    rows: year.rows)
+            }
+        }
+    }
+
+    /// ライブの行。主演・ゲストの札を添える (一部の公演だけならその公演も)。
+    private func liveGroup(heading: String? = nil, trailing: Text? = nil, rows: [IdolLiveRow]) -> some View {
+        let roles = Dictionary(rows.map { ($0.live.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return LiveBoardGroup(heading: heading, trailing: trailing, rows: rows.map(\.live), badges: { row in
+            guard let entry = roles[row.id], let role = entry.role else { return [] }
+            let label = role == .lead ? String(localized: L10n.Events.castLead) : String(localized: L10n.Events.castGuest)
+            return [ImasBadgeSpec(text: [entry.roleShows, label].compactMap { $0 }.joined(separator: " "),
+                                  kind: role == .lead ? .lead : .guest)]
+        }, onOpen: openShow)
+    }
+
+    private func openShow(_ showId: String) {
+        AppAnalytics.tap("idol_detail.live")
+        Task {
+            if let show = try? await AppContainer.shared.showReading.show(id: showId) { go(.show(show)) }
+        }
     }
 
     /// 次の出演。紙のチケットで見せる。
@@ -300,13 +359,7 @@ struct IdolDetailView: View {
             meta: [row.venue, row.showName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
             seed: seed,
             brand: brandColor
-        ) {
-            Task {
-                if let show = try? await AppContainer.shared.showReading.show(id: row.showId) {
-                    go(.show(show))
-                }
-            }
-        }
+        ) { openShow(row.showId) }
     }
 
     // MARK: - 楽曲
@@ -818,44 +871,16 @@ struct IdolDetailView: View {
                 leadBar: ImasRowLeadBar(seed: seed, brand: brandColor),
                 density: .compact
             ) {
-                if collected || performCount != nil {
+                if let performCount {
                     HStack(spacing: DS.Space.gap) {
-                        if collected { ImasBadge(text: String(localized: L10n.Idols.collected), kind: .positive) }
-                        if let performCount { ImasMetric(value: "\(performCount)", unit: String(localized: L10n.Songs.timesUnit), size: .small) }
+                        ImasMetric(value: "\(performCount)", unit: String(localized: L10n.Songs.timesUnit), size: .small)
+                        // 聴いていない曲でも幅を取る (回数の位置がそろうように)。
+                        ImasCheckSlot(isOn: collected, label: String(localized: L10n.Idols.collected))
                     }
+                } else if collected {
+                    ImasBadge(text: String(localized: L10n.Idols.collected), kind: .positive)
                 }
             }
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// 出演履歴を年ごとの塊に (新しい年が先)。見出しと並びはコアの `group_indices_by_year_desc`
-    /// (ライブ一覧 `FilteredShowsView` と同じ規則)。
-    private var castShowYearGroups: [(year: String, rows: [CastShowRow])] {
-        groupIndicesByYearDesc(dates: vm.castShows.map(\.date)).map { group in
-            (year: group.label, rows: group.indices.map { vm.castShows[Int($0)] })
-        }
-    }
-
-    /// 出演履歴。半券の行 (左に日付、右にライブ名・会場・公演名)。主演/ゲストは札で添える。
-    private func eventRow(_ row: CastShowRow) -> some View {
-        Button {
-            Task {
-                if let show = try? await AppContainer.shared.showReading.show(id: row.showId) {
-                    go(.show(show))
-                }
-            }
-        } label: {
-            ImasStubRow(
-                date: ImasStubDate(row.date),
-                title: eventDisplayName(row.eventName),
-                subtitle: [row.venue, row.showName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
-                seed: seed,
-                brand: brandColor,
-                badges: row.isLead ? [ImasBadgeSpec(text: String(localized: L10n.Events.castLead), kind: .lead)]
-                    : row.isGuest ? [ImasBadgeSpec(text: String(localized: L10n.Events.castGuest), kind: .guest)] : [],
-                spokenDate: spokenDate(date: row.date)
-            )
         }
         .buttonStyle(.plain)
     }

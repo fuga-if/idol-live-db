@@ -148,6 +148,11 @@ pub(crate) fn venue_label(snap: &Snapshot, shows: &[u32]) -> Option<String> {
     (!names.is_empty()).then(|| names.join(tr("・")))
 }
 
+/// 行の会場。レグの名前を会場名にしたときは、題に出ているので繰り返さない。
+pub(crate) fn place_label(snap: &Snapshot, leg: &EventLeg, shows: &[u32]) -> Option<String> {
+    venue_label(snap, shows).filter(|v| leg.name.as_deref() != Some(v))
+}
+
 /// レグの区分。`live_day` は [`live_day_key`]。
 ///
 /// 終わったかどうかの判断は [`event_is_upcoming`] (年別の一覧と同じ規則) に任せる。
@@ -365,7 +370,7 @@ fn list_row(snap: &Snapshot, leg: &EventLeg, tab: LiveTab, marks: &MarkIndex, no
         leg_name: leg.name.clone(),
         date,
         period: range_with_weekday(dates.first().copied(), last),
-        venue: venue_label(snap, &leg.shows),
+        venue: place_label(snap, leg, &leg.shows),
         status: if tab == LiveTab::Upcoming { event_row_status(snap, leg, marks, now, live_day) } else { None },
         seen,
         seen_caption: caption,
@@ -732,6 +737,9 @@ mod tests {
             vec![],
         );
         assert_eq!(names(&snap), vec![Some("愛知県芸術劇場".into()), Some("日本工学院アリーナ".into())]);
+        // 題に出した会場名は、会場の行で繰り返さない。
+        let legs = event_legs(&snap, 0);
+        assert_eq!(place_label(&snap, &legs[0], &legs[0].shows), None);
     }
 
     /// 会場が同じなら、週をまたいでも 1 行。続いた日なら会場が違っても 1 行。

@@ -159,6 +159,10 @@
     <plurals name="polls_list_month_count">
         <item quantity="other">%1$,d 件</item>
     </plurals>
+    <!-- polls.list.month_count_or_more: 終了したお題の月の件数。絞り込み中で、その月にまだ読んでいない続きがあるとき -->
+    <plurals name="polls_list_month_count_or_more">
+        <item quantity="other">%1$,d 件以上</item>
+    </plurals>
     <!-- polls.list.my_pick: 担当アイドルが主役のお題 -->
     <string name="polls_list_my_pick">担当のお題</string>
     <!-- polls.list.screen_title: 投票とセトリ予想をまとめた画面の題 -->
@@ -173,6 +177,12 @@
     <string name="polls_list_winner">1位 %1$s</string>
     <!-- polls.list.winner_votes: みんなの投票 -->
     <string name="polls_list_winner_votes">1位 %1$s · %2$d票</string>
+    <!-- polls.list.x_post: 運営だけに出る絞り込みの見出し。終了したお題の結果を公式の X に投稿したか -->
+    <string name="polls_list_x_post">結果のX投稿</string>
+    <!-- polls.list.x_post_done: 運営だけに出る絞り込み -->
+    <string name="polls_list_x_post_done">投稿済み</string>
+    <!-- polls.list.x_post_none: 運営だけに出る絞り込み -->
+    <string name="polls_list_x_post_none">まだ投稿していない</string>
     <!-- polls.live.all_events: みんなの投票 -->
     <string name="polls_live_all_events">すべてのライブ</string>
     <!-- polls.live.all_shows: みんなの投票 -->
@@ -229,6 +239,12 @@
     <string name="polls_result_share_preparing">画像を準備中…</string>
     <!-- polls.result_share.voted_for: 結果の画像に載るコメントの、書いた人の投票先 -->
     <string name="polls_result_share_voted_for">・ %1$sに投票</string>
+    <!-- polls.result_share.x_mark: 運営だけに出るチェック。結果のシェアの画面で、公式の X に投稿したら付ける -->
+    <string name="polls_result_share_x_mark">Xに投稿済みにする</string>
+    <!-- polls.result_share.x_mark_failed: 運営だけに出る。通信に失敗したとき -->
+    <string name="polls_result_share_x_mark_failed">投稿済みのチェックを変えられませんでした</string>
+    <!-- polls.result_share.x_marked: 運営だけに出るチェックが付いたとき。下に付けた日時が続く -->
+    <string name="polls_result_share_x_marked">Xに投稿済み</string>
     <!-- polls.scope.brand: 候補の範囲・一覧の札 -->
     <string name="polls_scope_brand">ブランド限定</string>
     <!-- polls.scope.brands: みんなの投票 -->

@@ -345,10 +345,14 @@ mod tests {
 
     // ---- 元 SQL の写経 (これが等価性の基準) ----
 
+    /// ブランドの並びの最後に、合同曲があれば「合同」が 1 行付く (`Snapshot::song_brands`)。
     fn sql_brand_song_counts(db: &Connection) -> Vec<BrandSongCountRecord> {
         db.prepare(
             "SELECT b.id, b.short_name, b.color, COUNT(s.id) AS song_count
-             FROM brands b LEFT JOIN songs s ON b.id = s.brand_id AND s.parent_song_id IS NULL
+             FROM (SELECT id, short_name, color, sort_order FROM brands
+                   UNION ALL SELECT 'joint', '合同', NULL, 1 << 30
+                   WHERE EXISTS (SELECT 1 FROM songs WHERE brand_id = 'joint')) b
+             LEFT JOIN songs s ON b.id = s.brand_id AND s.parent_song_id IS NULL
              GROUP BY b.id ORDER BY b.sort_order",
         )
         .unwrap()

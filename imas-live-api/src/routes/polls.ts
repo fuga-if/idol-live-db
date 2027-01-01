@@ -132,6 +132,8 @@ const PollRow = v.object({
   recent_voters: v.nullable(v.number()),
   top_entity_id: v.nullable(v.string()),
   top_vote_count: v.nullable(v.number()),
+  /** 結果を公式の X に投稿した日時 (epoch 秒)。運営にだけ、投稿済みのお題にだけ入る。 */
+  x_posted_at: v.optional(v.number()),
 });
 const VoteResult = v.object({ entity_id: v.string(), vote_count: v.number(), my_vote_count: v.number() });
 const notFound = { description: "お題が無い (隠した・消したお題も、見せない人には無いのと同じ)", schema: errors.badRequest.schema };
@@ -258,6 +260,8 @@ const docs = {
             my_rating: v.nullable(v.picklist(["good", "bad"])),
             /** 運営にだけ返す。 */
             good_count: v.optional(v.number()),
+            /** 結果を公式の X に投稿した日時 (epoch 秒)。運営にだけ返り、まだなら null。 */
+            x_posted_at: v.optional(v.nullable(v.number())),
           }),
           entries: v.array(v.object({ entity_id: v.string(), vote_count: v.number(), has_user_voted: v.boolean() })),
           my_vote_count: v.number(),
@@ -496,7 +500,7 @@ async function getPolls(ctx: RouteContext, { user: authUser }: { user: AuthUser 
   const shared = await cachedShared(ctx, sharedKey, () =>
     fetchPollListShared(env.DB, isActive, monthMatch ? monthParam! : null, sort, limit, offset, v2, categoryParam)
   );
-  return json(await personalizePollRows(env.DB, shared, uid));
+  return json(await personalizePollRows(env, shared, uid));
 }
 
 // ----------------------------------------------------------------
@@ -531,7 +535,7 @@ async function getPollSubjects(ctx: RouteContext, { user: authUser }: { user: Au
   const shared = await cachedShared(ctx, sharedKey, () =>
     fetchPollSubjectsShared(env.DB, normalized.map((k) => [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)]), statusParam === "all", v2)
   );
-  return json(await personalizePollRows(env.DB, shared, uid));
+  return json(await personalizePollRows(env, shared, uid));
 }
 
 // ----------------------------------------------------------------
@@ -711,10 +715,11 @@ async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: 
   const tally =
     uid !== "" && (isAllowlistedAdmin(env, uid) || myVoteRow?.is_admin === 1)
       ? await env.DB.prepare(
-          `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count`
+          `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count,
+                  (SELECT CAST(strftime('%s', x_posted_at) AS INTEGER) FROM polls WHERE id = ?1) AS x_posted_at`
         )
           .bind(pollId)
-          .first<{ good_count: number }>()
+          .first<{ good_count: number; x_posted_at: number | null }>()
       : null;
 
   // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
@@ -742,8 +747,8 @@ async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: 
       reported_by_me: myVoteRow?.reported === 1,
       // 自分の good / bad (bad は通報と同じ)。付けていなければ null。
       my_rating: myRating,
-      // 運営にだけ。good の件数 (bad の件数は返さない)。
-      ...(tally ? { good_count: tally.good_count } : {}),
+      // 運営にだけ。good の件数 (bad の件数は返さない) と、結果を X に投稿した日時 (まだなら null)。
+      ...(tally ? { good_count: tally.good_count, x_posted_at: tally.x_posted_at } : {}),
       created_at: poll.created_at,
       ends_at: poll.ends_at,
       status: poll.status,
@@ -1196,26 +1201,33 @@ async function cachedShared(ctx: RouteContext, key: Request, fetcher: () => Prom
 }
 
 /** 共有部分に人ごとの値 (自分の票数・自分のお題か) を足し、伏せるお題の 1 位を消す。 */
-async function personalizePollRows(db: D1Database, shared: any[], uid: string): Promise<any[]> {
+async function personalizePollRows(env: RouteContext["env"], shared: any[], uid: string): Promise<any[]> {
   // 自分の票数: ページのお題だけを (poll_id, user_id) の索引で数える。未ログインは 0。
   const myVotes = new Map<string, { count: number; first: string }>();
   const reported = new Set<string>();
+  // 結果を公式の X に投稿した日時。運営にだけ返す (共有のキャッシュには入れない)。
+  const xPosted = new Map<string, number>();
   if (uid !== "" && shared.length > 0) {
     // お題の id は JSON の配列 1 つで渡す。D1 は 1 つの文に値を 100 個までしか結べず、
     // 月の一覧 (最大 100 件) で id を 1 つずつ結ぶと自分の uid と合わせて 101 個になり 500 になる。
     const ids = JSON.stringify(shared.map((r) => r.id));
     // 自分の票数と、自分が通報したお題 (アプリは一覧から外して出す。ページの数は変えない)。
-    const { results: mine } = await db.prepare(
+    const { results: mine } = await env.DB.prepare(
       // entity_id は MIN(voted_at) の行の値になる (SQLite は MIN / MAX が 1 つなら、ほかの列をその行から取る)。
-      `SELECT poll_id, COUNT(*) AS c, entity_id AS first_entity_id, MIN(voted_at) AS first_at, 0 AS reported FROM poll_votes
+      `SELECT poll_id, COUNT(*) AS c, entity_id AS first_entity_id, MIN(voted_at) AS first_at, 0 AS reported, NULL AS x_posted_at FROM poll_votes
         WHERE user_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))
         GROUP BY poll_id
        UNION ALL
-       SELECT poll_id, 0 AS c, NULL AS first_entity_id, NULL AS first_at, 1 AS reported FROM poll_reports
-        WHERE reporter_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))`
-    ).bind(uid, ids).all<any>();
+       SELECT poll_id, 0 AS c, NULL AS first_entity_id, NULL AS first_at, 1 AS reported, NULL AS x_posted_at FROM poll_reports
+        WHERE reporter_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))
+       UNION ALL
+       SELECT id, 0, NULL, NULL, 0, CAST(strftime('%s', x_posted_at) AS INTEGER) FROM polls
+        WHERE (?3 = 1 OR (SELECT is_admin FROM users WHERE id = ?1) = 1)
+          AND id IN (SELECT value FROM json_each(?2)) AND x_posted_at IS NOT NULL`
+    ).bind(uid, ids, isAllowlistedAdmin(env, uid) ? 1 : 0).all<any>();
     for (const m of mine) {
-      if (m.reported === 1) reported.add(m.poll_id);
+      if (m.x_posted_at != null) xPosted.set(m.poll_id, m.x_posted_at);
+      else if (m.reported === 1) reported.add(m.poll_id);
       else myVotes.set(m.poll_id, { count: m.c, first: m.first_entity_id });
     }
   }
@@ -1229,6 +1241,7 @@ async function personalizePollRows(db: D1Database, shared: any[], uid: string): 
       my_vote_count: myVotes.get(r.id)?.count ?? 0,
       my_first_entity_id: myVotes.get(r.id)?.first ?? null,
       reported_by_me: reported.has(r.id),
+      ...(xPosted.has(r.id) ? { x_posted_at: xPosted.get(r.id) } : {}),
       // 開催中に順位を伏せるお題は 1 位も出さない。
       ...(hidden ? { top_entity_id: null, top_vote_count: null, entry_count: null } : {}),
     };

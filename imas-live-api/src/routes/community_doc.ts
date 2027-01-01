@@ -548,6 +548,22 @@ export const communityDocs = {
       404: noPoll,
     },
   },
+  markPollXPosted: {
+    summary: "お題の結果を X に投稿した印を付ける・外す (運営だけ)",
+    tags: ADMIN,
+    auth: "required",
+    body: v.object({ posted: v.boolean() }),
+    responses: {
+      200: {
+        description: "今の印。x_posted_at は投稿済みにした日時 (epoch 秒)、外したら null",
+        schema: v.object({ id: v.string(), x_posted_at: v.nullable(v.number()) }),
+      },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      403: errors.adminOnly,
+      404: noPoll,
+    },
+  },
   points: {
     summary: "自分の P ポイントと、ポイントのつき方",
     tags: GACHA,

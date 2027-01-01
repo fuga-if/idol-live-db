@@ -7,6 +7,7 @@ import SwiftUI
 ///     xcrun simctl launch <udid> com.fugaif.ImasLiveDB
 ///
 /// mode: list / active / ended / hidden / reveal (投票したら見えるお題。票を取り消すと伏せた画面) / pair / live / brands / create / createBlank (種類未選択で開いた作成画面)
+/// `POLL_PREVIEW_ADMIN=1`: 運営だけの表示 (結果を X に投稿した印と絞り込み) を出す。
 /// `POLL_PREVIEW_AUTOSHARE=1`: 詳細を開いたらシェアのシートを開く (brands で全体 + ブランド別の画像)。
 struct PollPreviewHarness: View {
     enum Mode: String {
@@ -15,6 +16,10 @@ struct PollPreviewHarness: View {
 
     static var envMode: Mode? {
         ProcessInfo.processInfo.environment["POLL_PREVIEW"].flatMap(Mode.init(rawValue:))
+    }
+
+    static var forcesAdmin: Bool {
+        envMode != nil && ProcessInfo.processInfo.environment["POLL_PREVIEW_ADMIN"] == "1"
     }
 
     /// `POLL_PREVIEW_AUTOPICK=<entity id>`: 詳細を開いたら「候補を足す」の選ぶ画面を開き、その id を選んで閉じる。
@@ -108,7 +113,12 @@ struct PollPreviewHarness: View {
             case .hidden: PollDetailView(pollId: "hidden", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
             case .reveal: PollDetailView(pollId: "reveal", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
             case .pair: PollDetailView(pollId: "pair", voting: voting)
-            case .live: PollDetailView(pollId: "live", voting: voting)
+            case .live:
+                // 続くライブの行の面が、コメントの所で切れて見えるか。
+                PollDetailView(pollId: "live", voting: voting,
+                               commenting: SamplePollCommenting(hideEntity: false, entities: [
+                                   "gakuen_ハッピーミルフィーユ": SamplePollVoting.eventId,
+                               ]))
             case .brands: PollDetailView(pollId: "brands", voting: voting, commenting: SamplePollCommenting(hideEntity: false))
             case .create:
                 PollCreateSheet(initialSubject: PollSubject(kind: .show, id: SamplePollVoting.showId),
@@ -149,8 +159,18 @@ final class SamplePollVoting: CommunityVoting {
 
     /// `reveal` のお題に入れた票 (投票すると票数が見え、全部取り消すと伏せるのを手元で試せる)。
     private var revealVotes: Set<String> = ["gakuen_花海咲季"]
+    /// 結果を X に投稿した印 (お題の id → 日時)。
+    private var xPosted: [String: Date] = ["ended": Date().addingTimeInterval(-3600)]
 
     private var polls: [Poll] {
+        samples.map {
+            var poll = $0
+            poll.xPostedAt = xPosted[poll.id]
+            return poll
+        }
+    }
+
+    private var samples: [Poll] {
         [
             poll("active", "咲季に歌ってほしい曲は？", .song, subject: PollSubject(kind: .idol, id: "gakuen_花海咲季"),
                  top: "gakuen_ハッピーミルフィーユ", total: 128, mine: 1, category: "favorite",
@@ -219,8 +239,8 @@ final class SamplePollVoting: CommunityVoting {
         case .deadline: return open.sorted { $0.endsAt < $1.endsAt }
         }
     }
-    func pollMonths() async throws -> [PollMonth] { [PollMonth(month: "2026-11", label: "2026.11", count: 1)] }
-    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
+    func pollMonths() async throws -> [PollMonth] { [PollMonth(month: "2026-11", label: "2026.11", count: 2)] }
+    func pastPolls(month: String, offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
         polls.filter { !$0.isActive && (category == nil || $0.category == category) }
     }
     func pollCounts() async throws -> PollCounts {
@@ -268,6 +288,10 @@ final class SamplePollVoting: CommunityVoting {
     func deletePoll(id: String) async throws {}
     func ratePoll(id: String, rating: PollRating?) async throws {}
     func moderatePoll(id: String, status: String) async throws {}
+    func setPollXPosted(id: String, posted: Bool) async throws -> Date? {
+        xPosted[id] = posted ? Date() : nil
+        return xPosted[id]
+    }
     func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] { [polls[0]] }
     func pollSegmentsJSON(id: String) async throws -> String {
         let k = { (song: String) in pollPerformanceKey(showId: Self.showId, songId: song) }
@@ -288,11 +312,16 @@ final class SamplePollVoting: CommunityVoting {
 /// 見た目確認用のコメント。禁止語「にわか」を書くと 422 で断る。
 final class SamplePollCommenting: PollCommenting, @unchecked Sendable {
     let hideEntity: Bool
-    init(hideEntity: Bool) { self.hideEntity = hideEntity }
+    /// 見本の投票先 (曲) を別の候補に差し替える (ライブのお題で使う)。空なら曲のまま。
+    let entities: [String: String]
+    init(hideEntity: Bool, entities: [String: String] = [:]) {
+        self.hideEntity = hideEntity
+        self.entities = entities
+    }
 
     private func comment(_ id: String, _ name: String, _ entity: String, _ body: String, likes: Int,
                          status: String = "published", minutes: Int, author: String) -> String {
-        let e = hideEntity ? "null" : "\"\(entity)\""
+        let e = hideEntity ? "null" : "\"\(entities[entity] ?? entity)\""
         let at = Int(Date().timeIntervalSince1970) - minutes * 60
         return """
         {"id":"\(id)","body":"\(body)","entityId":\(e),"author":{"name":"\(name)","publicId":"\(author)"},        "likeCount":\(likes),"status":"\(status)","createdAt":\(at),"edited":false}
@@ -319,7 +348,7 @@ final class SamplePollCommenting: PollCommenting, @unchecked Sendable {
                 ("gakuen_ハッピーミルフィーユ", 3, comment("c1", "はるかP", "gakuen_ハッピーミルフィーユ", "咲季の真っすぐな声にいちばん合う。サビで一気に景色が開ける", likes: 31, minutes: 120, author: "u1")),
                 ("gakuen_roar", 2, comment("c2", "しまむー推し", "gakuen_roar", "イントロだけで泣ける。ライブで聴いてほしい", likes: 18, minutes: 300, author: "u2")),
                 ("gakuen_め", 1, comment("c4", "みらい", "gakuen_め", "落ちサビの息づかいが好き", likes: 9, minutes: 1500, author: "u4")),
-            ].map { #"{"entityId":"\#($0.0)","total":\#($0.1),"comments":[\#($0.2)]}"# }
+            ].map { #"{"entityId":"\#(entities[$0.0] ?? $0.0)","total":\#($0.1),"comments":[\#($0.2)]}"# }
             return #"{"hidden":false,"groups":[\#(groups.joined(separator: ","))]}"#
         case ("GET", _):
             return #"{"comment":null,"likedIds":["c1"],"reportedIds":[],"votedEntityIds":["gakuen_ハッピーミルフィーユ"],"canWrite":"ok"}"#

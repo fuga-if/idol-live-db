@@ -15,8 +15,9 @@ protocol CommunityVoting: Sendable {
     func activePolls(offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll]
     /// 終了したお題がある月 (新しい月から)。
     func pollMonths() async throws -> [PollMonth]
-    /// 締切がその月 (日本時間、"YYYY-MM") の終了したお題を `sort` の並びで。
-    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll]
+    /// 締切がその月 (日本時間、"YYYY-MM") の終了したお題を `sort` の並びで `offset` から `limit` 件
+    /// (サーバの上限は 100。1 か月に 100 件を超えることがある)。
+    func pastPolls(month: String, offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll]
     /// 開催中 / 終了のお題の件数 (一覧の頭に出す総数)。
     func pollCounts() async throws -> PollCounts
     /// お題詳細 (ランキング + 自分の投票数)。
@@ -61,4 +62,6 @@ protocol CommunityVoting: Sendable {
     func ratePoll(id: String, rating: PollRating?) async throws
     /// 運営がお題の状態を変える (`PUT /admin/polls/:id`。戻す = "active")。
     func moderatePoll(id: String, status: String) async throws
+    /// 運営が「結果を公式の X に投稿した」印を付ける・外す (`PUT /admin/polls/:id/x-posted`)。付いた日時を返す (外したら nil)。
+    func setPollXPosted(id: String, posted: Bool) async throws -> Date?
 }

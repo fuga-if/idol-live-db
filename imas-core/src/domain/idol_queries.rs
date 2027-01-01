@@ -420,6 +420,22 @@ pub fn idol_units(snap: &Snapshot, idol_id: &str) -> Vec<IdolUnitRecord> {
         .collect()
 }
 
+/// 所属ユニットのうち、その人の「いつものユニット」と言えるもの (アイドルの頭の `シャイニーカラーズ › ノクチル`)。
+///
+/// 同じブランドの 2〜8 人で、持ち曲が 10 曲以上あるユニットがちょうど 1 つのときだけ。
+/// 曲ごとに組むユニットが並ぶブランド (765・シンデレラ・ミリオン) では、どれか 1 つを選べないので返さない。
+pub fn idol_home_unit(snap: &Snapshot, idol_id: &str) -> Option<String> {
+    let &ii = snap.idol_index_by_id.get(idol_id)?;
+    let brand = snap.idols[ii as usize].brand_id.as_deref()?;
+    let mut homes = snap.units_by_idol[ii as usize].iter().filter(|&&u| {
+        snap.units[u as usize].brand_id == brand
+            && (2..=8).contains(&snap.members_by_unit[u as usize].len())
+            && snap.songs_by_unit[u as usize].len() >= 10
+    });
+    let home = homes.next()?;
+    homes.next().is_none().then(|| snap.units[*home as usize].id.clone())
+}
+
 /// 出演公演一覧 (fetchIdolShows)。セトリ歌唱 (setlist_performers) と出演者表
 /// (show_cast) の和集合 — セトリ未登録の公演でも出演履歴を拾う。
 ///
@@ -436,20 +452,7 @@ pub fn idol_units(snap: &Snapshot, idol_id: &str) -> Vec<IdolUnitRecord> {
 /// 未知の idol_id は空 (SQL の 0 行と同じ)。
 pub fn idol_shows(snap: &Snapshot, idol_id: &str) -> Vec<IdolShowRecord> {
     let Some(&ii) = snap.idol_index_by_id.get(idol_id) else { return vec![] };
-    let mut show_set: HashSet<u32> = snap.performed_items_by_idol[ii as usize]
-        .iter()
-        .map(|&item| snap.setlist_items[item as usize].show)
-        .collect();
-    show_set.extend(snap.cast_shows_by_idol[ii as usize].iter().copied());
-    let mut show_indexes: Vec<u32> = show_set.into_iter().collect();
-    show_indexes.sort_by(|&a, &b| {
-        let (sa, sb) = (&snap.shows[a as usize], &snap.shows[b as usize]);
-        sb.date
-            .cmp(&sa.date)
-            .then_with(|| sa.sort_order.cmp(&sb.sort_order))
-            .then_with(|| a.cmp(&b))
-    });
-    show_indexes
+    idol_show_indexes(snap, ii)
         .into_iter()
         .map(|si| {
             let sh = &snap.shows[si as usize];
@@ -465,6 +468,24 @@ pub fn idol_shows(snap: &Snapshot, idol_id: &str) -> Vec<IdolShowRecord> {
             }
         })
         .collect()
+}
+
+/// アイドルの出た公演 (出演者に入っているか、セトリで歌っている)。新しい順。
+pub(crate) fn idol_show_indexes(snap: &Snapshot, ii: u32) -> Vec<u32> {
+    let mut show_set: HashSet<u32> = snap.performed_items_by_idol[ii as usize]
+        .iter()
+        .map(|&item| snap.setlist_items[item as usize].show)
+        .collect();
+    show_set.extend(snap.cast_shows_by_idol[ii as usize].iter().copied());
+    let mut show_indexes: Vec<u32> = show_set.into_iter().collect();
+    show_indexes.sort_by(|&a, &b| {
+        let (sa, sb) = (&snap.shows[a as usize], &snap.shows[b as usize]);
+        sb.date
+            .cmp(&sa.date)
+            .then_with(|| sa.sort_order.cmp(&sb.sort_order))
+            .then_with(|| a.cmp(&b))
+    });
+    show_indexes
 }
 
 /// 全ブランド (表示順・fetchBrands)。
@@ -1287,6 +1308,21 @@ mod tests {
             .collect();
         assert_eq!(sql_brands, got_brands);
         assert!(got_brands.len() >= 5, "ブランド数={}", got_brands.len());
+    }
+
+    /// いつものユニットは、1 つに決まる人だけ。
+    #[test]
+    fn idol_home_unit_is_given_only_when_there_is_one() {
+        let (snap, _conn) = load();
+        let home = |name: &str| {
+            let idol = snap.idols.iter().find(|i| i.name == name).unwrap();
+            idol_home_unit(snap, &idol.id).map(|id| snap.units[snap.unit_index_by_id[&id] as usize].name.clone())
+        };
+        assert_eq!(home("浅倉透").as_deref(), Some("ノクチル"));
+        assert_eq!(home("天道輝").as_deref(), Some("DRAMATIC STARS"));
+        assert_eq!(home("天海春香"), None);
+        assert_eq!(home("島村卯月"), None);
+        assert_eq!(idol_home_unit(snap, "zzz"), None);
     }
 
     /// 照合 7: idol_units が元 SQL と全アイドルで一致する。

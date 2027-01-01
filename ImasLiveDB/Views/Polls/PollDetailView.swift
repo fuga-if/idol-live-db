@@ -104,7 +104,9 @@ struct PollDetailView: View {
                                    candidates[e.entityId]?.brandId.map { PollEntryBrand(entityId: e.entityId, brandId: $0) }
                                },
                                brands: brands,
-                               loadComment: { [comments] in await comments.shareComment() })
+                               loadComment: { [comments] in await comments.shareComment() },
+                               // 投稿したかを付けるのは運営だけ、終わったお題だけ。
+                               setXPosted: PollAdmin.isAdmin && !detail.poll.isActive ? { [vm] in await vm.setXPosted($0) } : nil)
             }
         }
         .sheet(isPresented: $showVoteShare) {

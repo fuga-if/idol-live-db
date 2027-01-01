@@ -48,6 +48,21 @@ class PollV2Test {
     }
 
     @Test
+    fun xPostedMarkIsSentAndRead() = runBlocking {
+        val transport = FakeWorkerTransport { request ->
+            when {
+                request.body.toString().contains("true") -> WorkerResponse(200, """{"id":"p1","x_posted_at":1798435500}""")
+                request.body.toString().contains("false") -> WorkerResponse(200, """{"id":"p1","x_posted_at":null}""")
+                else -> WorkerResponse(403, """{"error":"Forbidden"}""")
+            }
+        }
+        val a = api(transport)
+        assertEquals(CommunityApi.PollXPosted(1_798_435_500_000), a.setPollXPosted("p1", true))
+        assertEquals(CommunityApi.PollXPosted(null), a.setPollXPosted("p1", false))
+        assertTrue(transport.requests.all { it.method == "PUT" && it.url.endsWith("/admin/polls/p1/x-posted") })
+    }
+
+    @Test
     fun voteBodyCarriesAttrsAsObject() = runBlocking {
         val transport = FakeWorkerTransport { WorkerResponse(200, """{"entity_id":"a|b","vote_count":1,"my_vote_count":1}""") }
         api(transport).votePoll("p1", "a|b", """{"gender":"female","brands":["283"]}""")

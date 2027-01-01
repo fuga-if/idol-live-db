@@ -9,7 +9,6 @@ import SwiftUI
 // ImasPass         入場証 (担当・アカウント)。上の帯が実体の色、ストラップの穴、名前を大きく。
 // ImasTicketStack  参加予定のチケットの束。いちばん上を大きく、後ろの 2 枚は端だけ見せる。
 //                  横に払って次のチケットへ。
-// ImasIdolHeader   アイドル詳細の頭。名札 (色の帯・名前・担当) と電光掲示板を 1 枚につなげる。
 // ImasIdolCell     アイドルの名札 (格子の 1 つ)。上の帯が担当色。担当は帯と枠が点く。
 // ImasBrandCell    ブランドの判子 48 (読み込んだロゴ、無ければ紙の白 + ブランド色の輪と略称) + 名前。
 // ImasBrandPicker  ブランドを選ぶ。判子の格子 (ゲームの設定・絞り込み) か、ピッカーの頭のチップ 1 段。
@@ -443,121 +442,6 @@ struct ImasTicketStack: View {
         .padding(.bottom, CGFloat(2 - depth) * 20)
         .shadow(color: .black.opacity(0.05), radius: 6, y: 3)
         .accessibilityHidden(true)
-    }
-}
-
-// MARK: - アイドル詳細の頭
-
-/// アイドル詳細の頭。名札 (色の帯・アイコン・名前・よみと CV・担当の印) と、その下につなげた電光掲示板。
-/// アイコンはいつも出す (写真があれば写真、無ければ判子)。右下には写真を選ぶ口 (`ImasIconBadge`) などを重ねる。
-struct ImasIdolHeader<IconAccessory: View>: View {
-    /// 名札の上の印字 (ブランド名)。
-    var imprint: String
-    /// 印字を押したとき (ブランドで絞ったアイドル一覧へ)。nil なら押せない。
-    var onImprintTap: (() -> Void)? = nil
-    let name: String
-    var subtitle: String? = nil
-    var seed: String? = nil
-    var brand: String? = nil
-    /// 判子に入れる短い名前。nil なら `name`。
-    var iconLabel: String? = nil
-    var imageURL: URL? = nil
-    let isPick: Bool
-    var onTogglePick: (() -> Void)? = nil
-    /// 名前を長押ししたときのコピー (名前・よみ・CV)。
-    var copyItems: [CopyItem] = []
-    var stats: [ImasBoard.Cell] = []
-    /// アイコンの右下に重ねるもの (写真を選ぶ口)。
-    @ViewBuilder var iconAccessory: IconAccessory
-
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let t = ImasTheme.derive(seed: seed, brand: brand, scheme: scheme)
-        let color = t.isNeutral ? DS.ink : t.penlight
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Rectangle().fill(t.isNeutral ? DS.sys : t.accent).frame(width: 8)
-                HStack(spacing: DS.Space.gapLoose) {
-                    ImasAvatar(label: iconLabel ?? name, seed: seed, brand: brand, size: 72, isPick: isPick,
-                               imageURL: imageURL)
-                        .overlay(alignment: .bottomTrailing) { iconAccessory }
-                    VStack(alignment: .leading, spacing: 4) {
-                        imprintView
-                        Text(name).font(.imasHeading(28, weight: .heavy)).foregroundStyle(DS.ink)
-                            .lineLimit(2).minimumScaleFactor(0.7)
-                            .imasCopyable(copyItems)
-                        if let subtitle {
-                            // 1 行に入らないときは「 · 」の区切りで行を分ける (日付の途中で折り返さない)。
-                            ViewThatFits(in: .horizontal) {
-                                Text(subtitle).lineLimit(1)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    ForEach(Array(subtitle.components(separatedBy: " · ").enumerated()), id: \.offset) { _, part in
-                                        Text(part).lineLimit(1).minimumScaleFactor(0.8)
-                                    }
-                                }
-                            }
-                            .font(.imasCaption).foregroundStyle(DS.ink2)
-                        }
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 14)
-                Spacer(minLength: 0)
-                if let onTogglePick {
-                    ImasPerforation(axis: .vertical, color: DS.perforation).padding(.vertical, 12)
-                    Button(action: onTogglePick) {
-                        VStack(spacing: 4) {
-                            Image(systemName: isPick ? "heart.fill" : "heart")
-                                .font(.imasScaled(20, weight: isPick ? .semibold : .regular))
-                                .symbolEffect(.bounce, value: isPick)
-                            Text(String(localized: L10n.Common.myPick)).font(.imasCaption2.weight(.heavy))
-                        }
-                        .foregroundStyle(isPick ? color : DS.ink3)
-                        .frame(width: 64)
-                        .frame(maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.imasPress)
-                    .sensoryFeedback(.impact(weight: .medium), trigger: isPick)
-                    .accessibilityLabel(isPick ? String(localized: L10n.Design.markPickOffA11y) : String(localized: L10n.Design.markPickOnA11y))
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .background(DS.surface)
-            if !stats.isEmpty {
-                // 電光掲示板は角の丸い板なので、名札と接する上の角は板の色で埋めて四角くつなげる。
-                ImasBoard(cells: stats)
-                    .background(DS.board)
-                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: DS.rCard, bottomTrailingRadius: DS.rCard,
-                                                      style: .continuous))
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
-        .imasSurfaceEdge(cornerRadius: DS.rCard)
-    }
-
-    @ViewBuilder private var imprintView: some View {
-        if let onImprintTap {
-            Button(action: onImprintTap) {
-                Text(imprint).imasText(.imprint, color: DS.ink2).lineLimit(1)
-            }
-            .buttonStyle(.imasPress)
-            .accessibilityHint(String(localized: L10n.Design.brandOpenIdolsA11y))
-        } else {
-            Text(imprint).imasText(.imprint, color: DS.ink3).lineLimit(1)
-        }
-    }
-}
-
-extension ImasIdolHeader where IconAccessory == EmptyView {
-    init(imprint: String, onImprintTap: (() -> Void)? = nil, name: String, subtitle: String? = nil,
-         seed: String? = nil, brand: String? = nil, iconLabel: String? = nil, imageURL: URL? = nil,
-         isPick: Bool, onTogglePick: (() -> Void)? = nil, copyItems: [CopyItem] = [],
-         stats: [ImasBoard.Cell] = []) {
-        self.init(imprint: imprint, onImprintTap: onImprintTap, name: name, subtitle: subtitle, seed: seed,
-                  brand: brand, iconLabel: iconLabel, imageURL: imageURL, isPick: isPick,
-                  onTogglePick: onTogglePick, copyItems: copyItems, stats: stats) { EmptyView() }
     }
 }
 

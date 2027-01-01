@@ -158,6 +158,8 @@ object L10nPolls {
     val listLater: DisplayText get() = DisplayText.Res(R.string.polls_list_later)
     /** {count} 件 — みんなの投票 — 引数: count (count) */
     fun listMonthCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.polls_list_month_count, count, listOf(count))
+    /** {count} 件以上 — 終了したお題の月の件数。絞り込み中で、その月にまだ読んでいない続きがあるとき — 引数: count (count) */
+    fun listMonthCountOrMore(count: Int): DisplayText = DisplayText.Plural(R.plurals.polls_list_month_count_or_more, count, listOf(count))
     /** 担当のお題 — 担当アイドルが主役のお題 */
     val listMyPick: DisplayText get() = DisplayText.Res(R.string.polls_list_my_pick)
     /** 投票・予想 — 投票とセトリ予想をまとめた画面の題 */
@@ -172,6 +174,12 @@ object L10nPolls {
     fun listWinner(name: String): DisplayText = DisplayText.Res(R.string.polls_list_winner, listOf(name))
     /** 1位 {name} · {votes}票 — みんなの投票 — 引数: name (string), votes (int) */
     fun listWinnerVotes(name: String, votes: Int): DisplayText = DisplayText.Res(R.string.polls_list_winner_votes, listOf(name, votes))
+    /** 結果のX投稿 — 運営だけに出る絞り込みの見出し。終了したお題の結果を公式の X に投稿したか */
+    val listXPost: DisplayText get() = DisplayText.Res(R.string.polls_list_x_post)
+    /** 投稿済み — 運営だけに出る絞り込み */
+    val listXPostDone: DisplayText get() = DisplayText.Res(R.string.polls_list_x_post_done)
+    /** まだ投稿していない — 運営だけに出る絞り込み */
+    val listXPostNone: DisplayText get() = DisplayText.Res(R.string.polls_list_x_post_none)
     /** すべてのライブ — みんなの投票 */
     val liveAllEvents: DisplayText get() = DisplayText.Res(R.string.polls_live_all_events)
     /** すべての公演 — みんなの投票 */
@@ -228,6 +236,12 @@ object L10nPolls {
     val resultSharePreparing: DisplayText get() = DisplayText.Res(R.string.polls_result_share_preparing)
     /** ・ {name}に投票 — 結果の画像に載るコメントの、書いた人の投票先 — 引数: name (string) */
     fun resultShareVotedFor(name: String): DisplayText = DisplayText.Res(R.string.polls_result_share_voted_for, listOf(name))
+    /** Xに投稿済みにする — 運営だけに出るチェック。結果のシェアの画面で、公式の X に投稿したら付ける */
+    val resultShareXMark: DisplayText get() = DisplayText.Res(R.string.polls_result_share_x_mark)
+    /** 投稿済みのチェックを変えられませんでした — 運営だけに出る。通信に失敗したとき */
+    val resultShareXMarkFailed: DisplayText get() = DisplayText.Res(R.string.polls_result_share_x_mark_failed)
+    /** Xに投稿済み — 運営だけに出るチェックが付いたとき。下に付けた日時が続く */
+    val resultShareXMarked: DisplayText get() = DisplayText.Res(R.string.polls_result_share_x_marked)
     /** ブランド限定 — 候補の範囲・一覧の札 */
     val scopeBrand: DisplayText get() = DisplayText.Res(R.string.polls_scope_brand)
     /** ブランド限定×{count} — みんなの投票 — 引数: count (count) */

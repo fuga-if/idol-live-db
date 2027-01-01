@@ -935,7 +935,8 @@ mod tests {
                         .split(',')
                         .map(str::to_string),
                 )
-                .filter(|b| !b.is_empty())
+                // 合同曲の区分 `joint` は参加ブランドではない。
+                .filter(|b| !b.is_empty() && b != "joint")
                 .collect(),
         }
     }

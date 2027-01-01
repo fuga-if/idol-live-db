@@ -2161,6 +2161,84 @@
         }
       }
     },
+    "polls.list.month_count_or_more" : {
+      "comment" : "終了したお題の月の件数。絞り込み中で、その月にまだ読んでいない続きがあるとき (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg+ topic"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg+ topics"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 件以上"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건 이상"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "polls.list.my_pick" : {
       "comment" : "担当アイドルが主役のお題 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -2355,6 +2433,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1위 %1$@ · %2$@표"
+          }
+        }
+      }
+    },
+    "polls.list.x_post" : {
+      "comment" : "運営だけに出る絞り込みの見出し。終了したお題の結果を公式の X に投稿したか (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Results on X"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果のX投稿"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과 X 게시"
+          }
+        }
+      }
+    },
+    "polls.list.x_post_done" : {
+      "comment" : "運営だけに出る絞り込み (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posted"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게시함"
+          }
+        }
+      }
+    },
+    "polls.list.x_post_none" : {
+      "comment" : "運営だけに出る絞り込み (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not posted yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ投稿していない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 게시 안 함"
           }
         }
       }
@@ -2883,6 +3033,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· %1$@ 투표"
+          }
+        }
+      }
+    },
+    "polls.result_share.x_mark" : {
+      "comment" : "運営だけに出るチェック。結果のシェアの画面で、公式の X に投稿したら付ける (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as posted to X"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xに投稿済みにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X에 게시함으로 표시"
+          }
+        }
+      }
+    },
+    "polls.result_share.x_mark_failed" : {
+      "comment" : "運営だけに出る。通信に失敗したとき (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't update the posted check"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿済みのチェックを変えられませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게시 표시를 바꾸지 못했어요"
+          }
+        }
+      }
+    },
+    "polls.result_share.x_marked" : {
+      "comment" : "運営だけに出るチェックが付いたとき。下に付けた日時が続く (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posted to X"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xに投稿済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X에 게시함"
           }
         }
       }

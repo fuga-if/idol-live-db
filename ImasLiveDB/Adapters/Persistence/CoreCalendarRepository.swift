@@ -37,6 +37,47 @@ struct CoreCalendarRepository: CalendarReading {
         }
     }
 
+    func agenda(_ query: CalendarAgendaQuery, nowEpochSeconds: Int64) async throws -> CalendarAgendaDigest {
+        try await snapshot.withStore { store in
+            let days = try store.calendarAgenda(query: query, nowEpochSeconds: nowEpochSeconds)
+            var songIds: [String] = [], idolIds: [String] = [], eventIds: Set<String> = [], showIds: [String] = []
+            var needsStaff = false, needsAnniversaries = false
+            for row in days.flatMap(\.rows) {
+                switch row {
+                case let .show(eventId, _, _, _, shows, _, _):
+                    eventIds.insert(eventId)
+                    showIds += shows.map(\.showId)
+                case .ticket: break
+                case let .release(ids): songIds += ids
+                case .anniversary: needsAnniversaries = true
+                case let .birthdays(ids, staffIds):
+                    idolIds += ids
+                    needsStaff = needsStaff || !staffIds.isEmpty
+                }
+            }
+            var digest = CalendarAgendaDigest(days: days)
+            digest.songs = Self.byId(try CoreRecordMapping.songs(store: store, orderedIds: songIds), \.id)
+            digest.idols = Self.byId(try CoreRecordMapping.idols(store: store, orderedIds: idolIds), \.id)
+            digest.events = Self.byId(
+                try eventIds.compactMap { try store.eventRecord(id: $0).map(CoreRecordMapping.event(from:)) }, \.id)
+            digest.shows = Self.byId(
+                try showIds.compactMap { try store.showRecord(id: $0).map(CoreRecordMapping.show(from:)) }, \.id)
+            if needsStaff { digest.staff = try await allStaff() }
+            if needsAnniversaries { digest.anniversaries = try await allAnniversaries() }
+            return digest
+        }
+    }
+
+    func dayMarks(_ query: CalendarAgendaQuery, nowEpochSeconds: Int64) async throws -> [CalendarDayMark] {
+        try await snapshot.withStore { store in
+            try store.calendarDayMarks(query: query, nowEpochSeconds: nowEpochSeconds)
+        }
+    }
+
+    private static func byId<Item>(_ items: [Item], _ id: KeyPath<Item, String>) -> [String: Item] {
+        Dictionary(items.map { ($0[keyPath: id], $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
     func onThisDay(_ date: Date) async throws -> OnThisDayDigest {
         try await snapshot.withStore { store in
             let day = try store.onThisDay(day: Self.dayFormatter.string(from: date))
@@ -165,15 +206,21 @@ struct CoreCalendarRepository: CalendarReading {
     /// 表示範囲にスタッフ誕生日が 1 件も無い月が大半なので、その場合は DB を触らない。
     private func staffById(records: [CalendarEntryRecord]) async throws -> [String: Staff] {
         guard records.contains(where: { if case .staffBirthday = $0 { return true } else { return false } }) else { return [:] }
-        let rows = try await database.dbQueue.read { db in try Staff.fetchAll(db) }.withDisplayNames()
-        return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return try await allStaff()
+    }
+
+    private func allStaff() async throws -> [String: Staff] {
+        Self.byId(try await database.dbQueue.read { db in try Staff.fetchAll(db) }.withDisplayNames(), \.id)
     }
 
     /// 記念日も同様にスナップショット対象外。該当が無ければ DB を触らない。
     private func anniversariesById(records: [CalendarEntryRecord]) async throws -> [String: Anniversary] {
         guard records.contains(where: { if case .anniversary = $0 { return true } else { return false } }) else { return [:] }
-        let rows = try await database.dbQueue.read { db in try Anniversary.fetchAll(db) }.withDisplayNames()
-        return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return try await allAnniversaries()
+    }
+
+    private func allAnniversaries() async throws -> [String: Anniversary] {
+        Self.byId(try await database.dbQueue.read { db in try Anniversary.fetchAll(db) }.withDisplayNames(), \.id)
     }
 
     /// core に渡す表示範囲の日付文字列。JST 固定なのは海外渡航中に日付がずれないため

@@ -328,6 +328,10 @@ extension L10n {
         static func listMonthCount(count: Int) -> LocalizedStringResource {
             LocalizedStringResource("polls.list.month_count", defaultValue: "\(count) 件", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// {count} 件以上 — 終了したお題の月の件数。絞り込み中で、その月にまだ読んでいない続きがあるとき — 引数: count (count)
+        static func listMonthCountOrMore(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("polls.list.month_count_or_more", defaultValue: "\(count) 件以上", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 担当のお題 — 担当アイドルが主役のお題
         static var listMyPick: LocalizedStringResource {
             LocalizedStringResource("polls.list.my_pick", defaultValue: "担当のお題", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
@@ -351,6 +355,18 @@ extension L10n {
         /// 1位 {name} · {votes}票 — みんなの投票 — 引数: name (string), votes (int)
         static func listWinnerVotes(name: String, votes: Int) -> LocalizedStringResource {
             LocalizedStringResource("polls.list.winner_votes", defaultValue: "1位 \(name) · \(String(votes))票", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 結果のX投稿 — 運営だけに出る絞り込みの見出し。終了したお題の結果を公式の X に投稿したか
+        static var listXPost: LocalizedStringResource {
+            LocalizedStringResource("polls.list.x_post", defaultValue: "結果のX投稿", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 投稿済み — 運営だけに出る絞り込み
+        static var listXPostDone: LocalizedStringResource {
+            LocalizedStringResource("polls.list.x_post_done", defaultValue: "投稿済み", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// まだ投稿していない — 運営だけに出る絞り込み
+        static var listXPostNone: LocalizedStringResource {
+            LocalizedStringResource("polls.list.x_post_none", defaultValue: "まだ投稿していない", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// すべてのライブ — みんなの投票
         static var liveAllEvents: LocalizedStringResource {
@@ -439,6 +455,18 @@ extension L10n {
         /// ・ {name}に投票 — 結果の画像に載るコメントの、書いた人の投票先 — 引数: name (string)
         static func resultShareVotedFor(name: String) -> LocalizedStringResource {
             LocalizedStringResource("polls.result_share.voted_for", defaultValue: "・ \(name)に投票", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// Xに投稿済みにする — 運営だけに出るチェック。結果のシェアの画面で、公式の X に投稿したら付ける
+        static var resultShareXMark: LocalizedStringResource {
+            LocalizedStringResource("polls.result_share.x_mark", defaultValue: "Xに投稿済みにする", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 投稿済みのチェックを変えられませんでした — 運営だけに出る。通信に失敗したとき
+        static var resultShareXMarkFailed: LocalizedStringResource {
+            LocalizedStringResource("polls.result_share.x_mark_failed", defaultValue: "投稿済みのチェックを変えられませんでした", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// Xに投稿済み — 運営だけに出るチェックが付いたとき。下に付けた日時が続く
+        static var resultShareXMarked: LocalizedStringResource {
+            LocalizedStringResource("polls.result_share.x_marked", defaultValue: "Xに投稿済み", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// ブランド限定 — 候補の範囲・一覧の札
         static var scopeBrand: LocalizedStringResource {
