@@ -18,10 +18,25 @@ final class LanguageLeftoverUITests: XCTestCase {
 
     private func shot(_ name: String) {
         Thread.sleep(forTimeInterval: 1)
+        // 部品の種類・文字・枠をログに書き出す (重なり・はみ出しを文字で確かめる)。
+        if let root = try? app.snapshot() {
+            print("DUMP-BEGIN\t\(name)\t\(root.frame)")
+            dump(root, depth: 0, bounds: root.frame)
+            print("DUMP-END\t\(name)")
+        }
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name
         a.lifetime = .keepAlways
         add(a)
+    }
+
+    private func dump(_ node: XCUIElementSnapshot, depth: Int, bounds: CGRect) {
+        let f = node.frame
+        if f.intersects(bounds), !node.label.isEmpty || [.cell, .collectionView, .navigationBar, .tabBar, .sheet].contains(node.elementType) {
+            let text = node.label.split(whereSeparator: \.isNewline).joined(separator: " / ").prefix(90)
+            print("DUMP\t\(depth)\t\(node.elementType.rawValue)\t\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width)),\(Int(f.height))\t\(node.isSelected ? "*" : "")\(text)")
+        }
+        for child in node.children { dump(child, depth: depth + 1, bounds: bounds) }
     }
 
     private func tap(_ labels: [String]) -> Bool {
@@ -37,11 +52,31 @@ final class LanguageLeftoverUITests: XCTestCase {
         for i in 0..<swipes { app.swipeUp(); shot("\(name) \(i + 1)") }
     }
 
+    private func song(_ lang: String, _ args: [String] = []) {
+        let big = args.isEmpty ? "" : " 大きい文字"
+        launch(lang, ["SONG_DETAIL_PREVIEW": "765as_蒼い鳥"], args)
+        sweep("\(lang) 曲\(big)", 1)
+        if tap(["歌詞", "Lyrics", "가사"]) { sweep("\(lang) 歌詞タブ\(big)", 2) }
+        if tap(["披露履歴", "Performances", "공연 기록"]) { sweep("\(lang) 披露履歴\(big)", 2) }
+    }
+
+    private func player(_ lang: String, _ args: [String] = []) {
+        let big = args.isEmpty ? "" : " 大きい文字"
+        launch(lang, ["PLAYER_SHOT": "lyrics"], args)
+        shot("\(lang) 再生 歌詞\(big)")
+        if tap(["くり返す", "Repeat", "반복"]) { shot("\(lang) 再生 くり返し中\(big)") }
+        if tap(["次に流れる曲", "Up next", "다음에 재생할 곡"]) { shot("\(lang) 再生 次の曲\(big)") }
+        if tap(["歌詞", "Lyrics", "가사"]), tap(["歌詞", "Lyrics", "가사"]) { shot("\(lang) 再生 ジャケット\(big)") }
+        if tap(["その他", "More", "더보기"]) { shot("\(lang) 再生 その他\(big)") }
+    }
+
     private func schedule(_ lang: String, _ args: [String] = []) {
         let big = args.isEmpty ? "" : " 大きい文字"
         // 年末は誕生日と公演、締切の時期は受付が並ぶ。
         launch(lang, ["INITIAL_TAB": "0", "LIVE_NOW": "2026-12-24 12:00"], args + ["-calendar_show_birthdays", "1"])
         shot("\(lang) スケジュール\(big)")
+        if args.isEmpty, tap(["次の月", "Next month", "다음 달"]) { shot("\(lang) スケジュール 次の月") }
+        if args.isEmpty, tap(["前の月", "Previous month", "이전 달"]) { shot("\(lang) スケジュール 戻す") }
         let list = app.collectionViews.firstMatch
         if list.exists { list.swipeUp(); shot("\(lang) スケジュール 送る\(big)"); list.swipeUp(); list.swipeUp(); shot("\(lang) スケジュール 翌月\(big)") }
         guard args.isEmpty else { return }
@@ -61,16 +96,21 @@ final class LanguageLeftoverUITests: XCTestCase {
 
     private static let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
 
-    func testScheduleJa() { schedule("ja") }
-    func testScheduleEn() { schedule("en") }
-    func testScheduleKo() { schedule("ko") }
+    func testSchedule1() { schedule("ja") }
+    func testSchedule2() { schedule("en") }
     func testScheduleLarge() { schedule("ja", Self.large) }
     func testScheduleWeek() {
         launch("ja", ["INITIAL_TAB": "0", "LIVE_NOW": "2026-12-24 12:00"], ["-calendar_display_mode", "1"])
         shot("ja スケジュール 週")
     }
-    func testIdolJa() { idol("ja", "浅倉透") }
-    func testIdolJa2() { idol("ja", "天海春香") }
-    func testIdolEn() { idol("en", "浅倉透") }
-    func testIdolLarge() { idol("ja", "浅倉透", Self.large) }
+    func testIdol() { idol("ja", "浅倉透") }
+    func testSong() { song("ja") }
+    func testPlayer() { player("ja") }
+    func testLive() {
+        launch("ja", ["INITIAL_TAB": "1", "LIVE_NOW": "2026-11-07 22:00"])
+        sweep("ja 本日開催", 2)
+        launch("ja", ["INITIAL_TAB": "1"])
+        if tap(["今後の予定"]) { sweep("ja 今後の予定", 1) }
+        if tap(["開催済み"]) { sweep("ja 開催済み", 1) }
+    }
 }
