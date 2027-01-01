@@ -822,7 +822,7 @@ extension L10n {
         }
         /// 並びから外す — 再生画面の「次の曲」の行の、外すボタン
         static var queueRemoveA11y: LocalizedStringResource {
-            LocalizedStringResource("design.queue_remove.a11y", defaultValue: "並びから外す", table: "Design", bundle: L10n.bundle)
+            LocalizedStringResource("design.queue_remove.a11y", defaultValue: "並びから外す", table: "Design", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 出題できる候補 — クイズの設定で、条件に合う曲の数の見出し
         static var quizSetupCandidates: LocalizedStringResource {
@@ -846,7 +846,7 @@ extension L10n {
         }
         /// 見た公演 {shows} — 会場の履歴の行の読み上げ — 引数: shows (core)
         static func seenShowsA11y(shows: String) -> LocalizedStringResource {
-            LocalizedStringResource("design.seen_shows.a11y", defaultValue: "見た公演 \(shows)", table: "Design", bundle: L10n.bundle)
+            LocalizedStringResource("design.seen_shows.a11y", defaultValue: "見た公演 \(shows)", table: "Design", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 選択中 — 共通の部品
         static var selectedA11y: LocalizedStringResource {
@@ -1050,7 +1050,7 @@ extension L10n {
         }
         /// 年へ移動 — ライブ一覧の右の年の帯の読み上げ
         static var yearStripA11y: LocalizedStringResource {
-            LocalizedStringResource("design.year_strip.a11y", defaultValue: "年へ移動", table: "Design", bundle: L10n.bundle)
+            LocalizedStringResource("design.year_strip.a11y", defaultValue: "年へ移動", table: "Design", locale: L10n.locale, bundle: L10n.bundle)
         }
     }
 }

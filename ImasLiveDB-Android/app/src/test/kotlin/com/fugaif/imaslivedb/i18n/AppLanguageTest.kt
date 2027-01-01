@@ -41,7 +41,7 @@ class AppLanguageTest {
 
     /** Android 13 以上: OS の「アプリの言語」に入る。 */
     @Test
-    @Config(sdk = [34], application = Application::class)
+    @Config(application = Application::class)
     fun usesSystemAppLanguageFromAndroid13() {
         assertNull(AppLanguage.choice(app))
         AppLanguage.save(app, "ko")

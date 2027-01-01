@@ -334,7 +334,7 @@ extension L10n {
         }
         /// すべて — 開催済みの切り替え
         static var listAll: LocalizedStringResource {
-            LocalizedStringResource("events.list.all", defaultValue: "すべて", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.all", defaultValue: "すべて", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 畳む — 広げた一覧を戻す行
         static var listCollapse: LocalizedStringResource {
@@ -342,11 +342,11 @@ extension L10n {
         }
         /// 日 — 次の参加予定までの日数の単位。数字は隣に大きく出る
         static var listDaysUnit: LocalizedStringResource {
-            LocalizedStringResource("events.list.days_unit", defaultValue: "日", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.days_unit", defaultValue: "日", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 日 — 次の参加予定まで 1 日のときの単位
         static var listDaysUnitOne: LocalizedStringResource {
-            LocalizedStringResource("events.list.days_unit.one", defaultValue: "日", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.days_unit.one", defaultValue: "日", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// フィルタ条件に合うライブが見つかりませんでした。 — ライブの一覧
         static var listFilterEmptyMessage: LocalizedStringResource {
@@ -362,7 +362,7 @@ extension L10n {
         }
         /// 次の参加予定 — ライブ一覧の頭の行
         static var listNextPlanned: LocalizedStringResource {
-            LocalizedStringResource("events.list.next_planned", defaultValue: "次の参加予定", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.next_planned", defaultValue: "次の参加予定", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 受付中のチケット — 見出し
         static var listOpenSales: LocalizedStringResource {
@@ -382,7 +382,7 @@ extension L10n {
         }
         /// {date}\n当落発表 — 受付の行の右。1 行目が日付 — 引数: date (core)
         static func listResultDue(date: String) -> LocalizedStringResource {
-            LocalizedStringResource("events.list.result_due", defaultValue: "\(date)\n当落発表", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.result_due", defaultValue: "\(date)\n当落発表", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 絞り込みを解除 — 打った語を消すボタン
         static var listSearchEmptyAction: LocalizedStringResource {
@@ -402,15 +402,15 @@ extension L10n {
         }
         /// 見た公演 — 開催済みの切り替え
         static var listSeen: LocalizedStringResource {
-            LocalizedStringResource("events.list.seen", defaultValue: "見た公演", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.seen", defaultValue: "見た公演", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 本日開催 — ライブ一覧のタブ。公演のある日だけ出る
         static var listToday: LocalizedStringResource {
-            LocalizedStringResource("events.list.today", defaultValue: "本日開催", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.today", defaultValue: "本日開催", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 見つかりませんでした — 本日開催のタブを絞った結果が 0 件
         static var listTodayEmpty: LocalizedStringResource {
-            LocalizedStringResource("events.list.today_empty", defaultValue: "見つかりませんでした", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.list.today_empty", defaultValue: "見つかりませんでした", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 今後の予定 — ライブの一覧の切り替え
         static var listUpcoming: LocalizedStringResource {
@@ -1174,51 +1174,51 @@ extension L10n {
         }
         /// 見終わったら — 本日開催の見出し
         static var todayAfter: LocalizedStringResource {
-            LocalizedStringResource("events.today.after", defaultValue: "見終わったら", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.after", defaultValue: "見終わったら", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 出演 — 本日開催の見出し
         static var todayCast: LocalizedStringResource {
-            LocalizedStringResource("events.today.cast", defaultValue: "出演", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.cast", defaultValue: "出演", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 地図で開く — 会場の行の副題
         static var todayMap: LocalizedStringResource {
-            LocalizedStringResource("events.today.map", defaultValue: "地図で開く", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.map", defaultValue: "地図で開く", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 地図アプリで開きます — 会場の行の読み上げの補足
         static var todayMapA11y: LocalizedStringResource {
-            LocalizedStringResource("events.today.map.a11y", defaultValue: "地図アプリで開きます", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.map.a11y", defaultValue: "地図アプリで開きます", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 公演の画面で見る — 本日開催のセトリの下
         static var todayOpenShow: LocalizedStringResource {
-            LocalizedStringResource("events.today.open_show", defaultValue: "公演の画面で見る", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.open_show", defaultValue: "公演の画面で見る", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// みんなの予想も見られます — セトリを予想する、の行の副題
         static var todayPredictDetail: LocalizedStringResource {
-            LocalizedStringResource("events.today.predict_detail", defaultValue: "みんなの予想も見られます", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.predict_detail", defaultValue: "みんなの予想も見られます", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 見ていない — どこで見ましたか、の選択肢
         static var todayRecordNone: LocalizedStringResource {
-            LocalizedStringResource("events.today.record.none", defaultValue: "見ていない", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.record.none", defaultValue: "見ていない", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 配信・LV — どこで見ましたか、の選択肢。LV はライブビューイング
         static var todayRecordRemote: LocalizedStringResource {
-            LocalizedStringResource("events.today.record.remote", defaultValue: "配信・LV", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.record.remote", defaultValue: "配信・LV", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 会場 — どこで見ましたか、の選択肢
         static var todayRecordVenue: LocalizedStringResource {
-            LocalizedStringResource("events.today.record.venue", defaultValue: "会場", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.record.venue", defaultValue: "会場", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 参加レポを書く — 本日開催の行
         static var todayReport: LocalizedStringResource {
-            LocalizedStringResource("events.today.report", defaultValue: "参加レポを書く", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.report", defaultValue: "参加レポを書く", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 席と、折ったサイリウムも残せます — 参加レポを書く、の行の副題
         static var todayReportDetail: LocalizedStringResource {
-            LocalizedStringResource("events.today.report_detail", defaultValue: "席と、折ったサイリウムも残せます", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.report_detail", defaultValue: "席と、折ったサイリウムも残せます", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 曲名を見る — 参加予定なので隠している曲名を出すボタン
         static var todayReveal: LocalizedStringResource {
-            LocalizedStringResource("events.today.reveal", defaultValue: "曲名を見る", table: "Events", bundle: L10n.bundle)
+            LocalizedStringResource("events.today.reveal", defaultValue: "曲名を見る", table: "Events", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 参加の記録 — 保存に失敗したときの「〇〇に失敗しました」に入る名前
         static var writeAttendance: LocalizedStringResource {
