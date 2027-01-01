@@ -205,13 +205,17 @@ jobs:
             mkdir -p "shots/$1-export"; cp "$D"/Documents/year_report_exports/* "shots/$1-export/" || true
           }
           JA="-AppleLanguages (ja) -AppleLocale ja_JP"
+          EN="-AppleLanguages (en) -AppleLocale en_US"
+          KO="-AppleLanguages (ko) -AppleLocale ko_KR"
           shoot share-60 60 0 share 0 "$JA" 60
           shoot debuts-60 60 0 debuts 0 "$JA"
           shoot comebacks-60 60 0 comebacks 0 "$JA"
           shoot travel-60 60 0 travel 0 "$JA"
-          shoot travel-2 2 0 travel 0 "$JA"
-          shoot debuts-stream 5 1 debuts 0 "$JA"
-          shoot comebacks-ko 60 0 comebacks 0 "-AppleLanguages (ko) -AppleLocale ko_KR"
+          shoot travel-ko 60 0 travel 0 "$KO"
+          shoot share-en 60 0 share 0 "$EN" 60
+          shoot debuts-en 60 0 debuts 0 "$EN"
+          shoot comebacks-en 60 0 comebacks 0 "$EN"
+          shoot travel-en 60 0 travel 0 "$EN"
       - name: Print shots
         run: |
           show() { # 元 名前 長辺
@@ -219,7 +223,7 @@ jobs:
             echo "SHOT-BEGIN $2"; base64 -i "/tmp/$2.jpg" | fold -w 4000; echo; echo "SHOT-END"
           }
           for f in shots/*.png; do show "$f" "$(basename "$f" .png)" 1300; done
-          for d in share-60; do for f in shots/$d-export/[34]_*.png; do
+          for d in share-60 share-en; do for f in shots/$d-export/[34]_*.png; do
             show "$f" "${d}__$(basename "$f" .png)" 1350; done; done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
