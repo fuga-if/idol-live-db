@@ -12,7 +12,7 @@ enum AppLanguageChoice {
     /// UserDefaults はスレッドから安全に呼べる (Sendable の印が無いだけ)。
     private nonisolated(unsafe) static let defaults = UserDefaults(suiteName: WidgetShared.appGroupId)
 
-    /// 言語のタグ ("ja" / "ko")。次の版で外した言語が残っていても、訳が無ければ基準言語で出る。
+    /// 言語のタグ ("ja" / "ko")。次の版で外した言語が残っていても、訳が無ければ端末の設定と同じ言語で出る。
     static var current: String? { defaults?.string(forKey: key) }
 
     static func set(_ tag: String?) {

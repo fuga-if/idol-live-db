@@ -17,9 +17,11 @@ final class AppLanguageChoiceTests: XCTestCase {
         XCTAssertEqual(choosing("ko") { DisplayLocale.current.languageTag }, "ko")
     }
 
-    func test訳の無い言語は基準言語で出る() {
-        XCTAssertEqual(choosing("fr") { String(localized: L10n.Common.actionClose) }, "閉じる")
-        XCTAssertEqual(choosing("fr") { DisplayLocale.current.languageTag }, "ja")
+    /// 次の版で外した言語が保存に残っていても、端末の設定と同じ言語で出る (文言のキーや空は出ない)。
+    func test訳の無い言語は端末の設定と同じになる() {
+        XCTAssertEqual(choosing("fr") { String(localized: L10n.Common.actionClose) },
+                       choosing(nil) { String(localized: L10n.Common.actionClose) })
+        XCTAssertEqual(choosing("fr") { DisplayLocale.current.languageTag }, choosing(nil) { DisplayLocale.current.languageTag })
     }
 
     func test日付は選んだ言語で書き地域は端末のまま() {
