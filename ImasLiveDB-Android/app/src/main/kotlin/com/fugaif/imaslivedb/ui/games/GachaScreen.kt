@@ -89,6 +89,7 @@ import uniffi.imas_core.GachaDrawButton
 import uniffi.imas_core.GachaTicket
 import uniffi.imas_core.gachaDrawNote
 import uniffi.imas_core.gachaRatesSheet
+import uniffi.imas_core.gachaSongsId
 
 // =============================================================================
 // 称号ガチャ。iOS `GachaView` の移植。Pポイントで引き、曲・アイドル・ユニット・公演の称号が当たる。
@@ -134,7 +135,10 @@ class GachaViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun count() {
         val titles = repo.titles.value.map { it.coreInput }
-        runCatching { module.snapshotStoreProvider.query { it.gachaTickets(titles, GachaArtStore.seed) } }.getOrNull()?.let { _tickets.value = it }
+        runCatching { module.snapshotStoreProvider.query { it.gachaTickets(titles, GachaArtStore.seed) } }.getOrNull()?.let { all ->
+            // 楽曲のガチャをまだ知らないサーバーなら、楽曲の券は出さない。
+            _tickets.value = if (repo.cost.song == null) all.filter { it.brand != gachaSongsId() } else all
+        }
     }
 
     fun draw(button: GachaDrawButton, brand: String?) {
@@ -215,9 +219,9 @@ fun GachaScreen(
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = DS.sp6, end = DS.sp6, top = DS.sp3, bottom = DS.sp4)
                 ) {
                     if (authState.isSignedIn) {
-                        Text(gachaDrawNote(ticket.remaining == 0u), style = ImasTextRole.META.style, color = DS.ink2, textAlign = TextAlign.Center)
+                        Text(gachaDrawNote(ticket.brand, ticket.remaining == 0u), style = ImasTextRole.META.style, color = DS.ink2, textAlign = TextAlign.Center)
                         ImasGachaDrawButtons(
-                            buttons = remember(points, ticket.brand) { viewModel.repo.drawButtons(ticket.brand != null) },
+                            buttons = remember(points, ticket.brand) { viewModel.repo.drawButtons(ticket.brand) },
                             disabled = drawing || points == null || ticket.urRemaining == 0u,
                             modifier = Modifier.fillMaxWidth(),
                             onDraw = { viewModel.draw(it, ticket.brand) }
@@ -271,7 +275,7 @@ fun GachaScreen(
             key(request) {
                 GachaShow(
                     result = request.result,
-                    brandSelected = request.brand != null,
+                    brand = request.brand,
                     onClose = { viewModel.closeShow(it) },
                     // 詳細や称号の一覧から戻ると、この画面ごと作り直される。リザルトまで見ていたらリザルトから出す。
                     startAtResult = viewModel.resultSeen,
@@ -330,6 +334,10 @@ fun GachaRatesSheet(repo: GachaRepository, brand: String?, name: String, onClose
         ImasSection(title = L10n.Gacha.ratesCost.resolve(), style = ImasSectionHeaderStyle.SMALL, footer = sheet.priceNote) {
             ImasCardList {
                 ImasValueRow(key = "ALL", value = L10n.Gacha.ratesCostValue(one = cost.all.toInt(), ten = cost.all.toInt() * 10).resolve(), monospaced = true)
+                cost.song?.toInt()?.let { song ->
+                    ImasRowDivider()
+                    ImasValueRow(key = L10n.Gacha.poolSongs.resolve(), value = L10n.Gacha.ratesCostValue(one = song, ten = song * 10).resolve(), monospaced = true)
+                }
                 ImasRowDivider()
                 ImasValueRow(key = L10n.Gacha.poolBrand.resolve(), value = L10n.Gacha.ratesCostValue(one = cost.brand.toInt(), ten = cost.brand.toInt() * 10).resolve(), monospaced = true)
             }

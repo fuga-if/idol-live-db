@@ -96,10 +96,8 @@
         <item quantity="one">Draw %1$,d more</item>
         <item quantity="other">Draw %1$,d more</item>
     </plurals>
-    <string name="design_gacha_row_a11y">%1$s, %2$s</string>
     <string name="design_gacha_wear">Put on card</string>
     <string name="design_gacha_worn">On card</string>
-    <string name="design_gacha_worn_row_a11y">%1$s, %2$s, on your card</string>
     <string name="design_good_off_a11y">Remove Good</string>
     <string name="design_good_on_a11y">Mark this song as Good</string>
     <string name="design_guess_answer_is">The answer is…</string>

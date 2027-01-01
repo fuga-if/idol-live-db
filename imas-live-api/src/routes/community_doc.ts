@@ -77,7 +77,7 @@ const PollStatus = v.picklist(["active", "hidden", "removed"]);
 const ItemKind = v.picklist(["song", "idol", "unit", "event"]);
 const Rarity = v.picklist(["N", "R", "SR", "SSR", "UR"]);
 const Stage = v.picklist(["white", "gold", "rainbow"]);
-const Brand = v.picklist(["765as", "876", "961", "cg", "ml", "sidem", "sc", "gakuen"]);
+const GachaPool = v.picklist(["765as", "876", "961", "cg", "ml", "sidem", "sc", "gakuen", "song"]);
 const DrawnItem = v.object({
   kind: ItemKind,
   id: v.string(),
@@ -531,7 +531,7 @@ export const communityDocs = {
           dailyCap: v.number(),
           /** 前の版のアプリ向け。いつも false。 */
           firstDrawFree: v.boolean(),
-          cost: v.object({ all: v.number(), brand: v.number() }),
+          cost: v.object({ all: v.number(), brand: v.number(), song: v.number() }),
           dailyFree: v.object({ count: v.number(), available: v.boolean() }),
           picks: v.array(Pick),
           rules: v.array(v.object({ kind: v.string(), points: v.number(), dailyCap: v.nullable(v.number()) })),
@@ -542,10 +542,10 @@ export const communityDocs = {
   },
   draw: {
     summary: "称号ガチャを引く",
-    description: "brand を省くと全ブランド。全ブランドの 10 連は 1 日 1 回無料。",
+    description: "brand を省くと全ブランド。song は全ブランドの曲だけ。全ブランドの 10 連は 1 日 1 回無料。",
     tags: GACHA,
     auth: "required",
-    body: v.object({ count: v.picklist([1, 10]), brand: v.optional(v.nullable(Brand)) }),
+    body: v.object({ count: v.picklist([1, 10]), brand: v.optional(v.nullable(GachaPool)) }),
     responses: {
       201: {
         description: "引いた",

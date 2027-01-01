@@ -572,20 +572,28 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   値段・中身・コンプリートまでの残り・称号の並べ方はコア (`domain/gacha.rs`・`domain/gacha_collection.rs`)、引く・当たり・演出の色はサーバー (`routes/gacha.ts`)。
 - **箔** `ImasGachaFoil` は N 紙・R 銀・SR 金・SSR ホロ・UR 黒い紙に金。**縞で描く** (ぼかしたグラデーション・光は使わない、§1)。
   `ImasGachaRarityChip` (SSR の札)・`ImasGachaKindTag` (SONG / IDOL / UNIT / LIVE)・`ImasGachaNewBadge`。
-- **ガチャ画面** ALL と各ブランドの券 `ImasGachaTicketCard` が横に並び、送るとそのガチャになる。券の上がブランドの色の面に絵 12 枚、
+- **ガチャ画面** ALL・楽曲・各ブランドの券 `ImasGachaTicketCard` が横に並び、送るとそのガチャになる。券の上がブランドの色の面に絵 12 枚、
   切り取り線の下が「コンプリートまで あと N」・持っている数・棒・種類ごとの数・「出る称号を見る」。集め終えたら「コンプリート」と「全部URまであと N」(棒は金)。
   上の切り替えは `ImasGachaTabs` (下線)、右上は `ImasGachaBalance` (押すと ポイントがつくこと)、下に `ImasGachaLink` 2 つ (値段と出る割合・集めた称号)、
   `ImasGachaDrawButtons` (1回引く=枠・10連引く=墨の塗り、無料の日は値段が金。ステージでは「もう1回」)。
+  楽曲の券 (全ブランドの曲だけ) は種類が 1 つなので、種類ごとの数の代わりにレア度ごとの数を出し、「出る称号」は種類のタブの代わりにブランドの札で絞る。
+  サーバーの `cost.song` が無い間は、楽曲の券を出さない。
 - **値段と出る割合** `ImasGachaRateRow` (レア度の行)・`ImasGachaKindRateRow` (種類と 1 つあたり・もう一度出たらの行)。
 - **出る称号・好きなSSRを選ぶ** `ImasGachaKindTabs` (種類と 84/459)、格子のセル `ImasGachaEntryCell` (持っていないものは破線の枠に名前。アイドルは丸)、
   もう一度出た UR の `ImasGachaAgainPlate`。
+- **集めた称号** 「出る称号」と同じ種類のタブと格子に、検索欄・ブランドの札 (1 段で横に送る)・「レア度順 / 新しい順」を足す。
+  区切りの見出し `ImasGachaTitleSectionHeader` (レア度の札か「今日」と数。上に貼り付く)、右端の `ImasGachaRarityJump` (レア度へ飛ぶ)、
+  押したときに下から出す `ImasGachaTitleSummary`。付けているものは絵の右上に印 (`mark`)。
+  30 個までは検索・ブランド・タブを出さない。下へ送っている間はブランドと並べ方を隠す。大きなドロップダウンは使わない。
+  名前で探すと「持っている」「○○の曲とユニット」「持っていない」の順。並べ方はコア (`domain/gacha_titles.rs`)、
+  画面は `GachaTitleBrowser` 1 つで、付ける称号を選ぶ画面も同じものを使う。見た目の正本は「集めた称号の画面」の案 A。
 - **もう一度出たら** 同じ称号は 1 段上がる。1 枚ずつの場面で上がった瞬間に `ImasGachaRankUp` (「昇格」と前後のレア度)。説明の文は付けない。
 - **入口** Pデスクの上の `ImasGachaEntryCard` (絵の列・名前・「毎日10連無料！」・持っている pt)、横メニューの行、
   開いたときタブバーの上に出す `ImasGachaBand` (無料が残っている日に 1 回だけ)。無料を使った後は「毎日10連無料！」を消す。
 - **札の絵** `ImasGachaArtView`: 曲=ジャケット (無ければブランドの色の面に曲名)・アイドル=写真か判子・ユニット=丸いアイコン・ライブ=初日の半券の日付。ほかの画面と同じ部品を使う。
 - **結果** `ImasGachaBoard` (吊りモニターに出す札。いちばんの当たりと 1 回の結果)、`ImasGachaResultRow` (10 回の 1 行)、
   `ImasGachaResultBar` (1 回: 試聴の帯 `ImasGachaPreviewBar`・切り取り線・「名刺に付ける」)。札と行は押すと詳細が開く (印は右端の矢印だけ)。
-  1 枚ずつの場面の札は押せない (タップは「次へ」)。称号の一覧は `ImasGachaTitleGroupCard` (レア度ごとの紙)。
+  1 枚ずつの場面の札は押せない (タップは「次へ」)。
 - **会場 (演出)** 3D で描いた動画 (`Resources/GachaVenue`) に、コアが決めた色を掛けて描く (iOS `GachaVenueView` = Metal、Android `GachaVenueRenderer` = GLES)。
   動画には色も札も焼き込まない。時間割・光・柱の色・鳴らす音・タップの受け方はコアの `GachaShowScript` (`domain/gacha_show.rs`)。作り方は `design/gacha3d/v2/README.md`。
   人の影と説明文は出さない。合図の文字 `ImasGachaCueText` は合図の色 (虹は 1 字ずつ違う色)。
