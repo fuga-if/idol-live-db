@@ -217,7 +217,8 @@ struct PlayerView: View {
             }
             .disabled(!hasLyrics)
             Button { select(.queue) } label: {
-                ImasPlayerSwitch(systemImage: "list.bullet", title: String(localized: L10n.Songs.playerPageQueue), isOn: page == .queue)
+                ImasPlayerSwitch(systemImage: "list.bullet", title: String(localized: L10n.Songs.playerPageQueue),
+                                 label: String(localized: L10n.Songs.queueTitle), isOn: page == .queue)
             }
             .disabled(!playback.isFullLoaded)
             Button {
@@ -229,7 +230,9 @@ struct PlayerView: View {
             .disabled(!hasTiming)
             Button { pip.toggle() } label: {
                 ImasPlayerSwitch(systemImage: pip.isActive ? "pip.exit" : "pip.enter",
-                                 title: String(localized: L10n.Songs.playerPagePip), isOn: pip.isActive)
+                                 title: String(localized: L10n.Songs.playerPagePip),
+                                 label: pip.isActive ? String(localized: L10n.Songs.playerPipStop) : String(localized: L10n.Songs.playerPipStart),
+                                 isOn: pip.isActive)
             }
             .disabled(!(hasTiming && playback.isFullLoaded && LyricsPictureInPicture.isSupported))
             Menu { moreMenu(item) } label: {
