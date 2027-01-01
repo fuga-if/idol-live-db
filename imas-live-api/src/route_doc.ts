@@ -1,6 +1,7 @@
 // route_doc.ts — ルート表に添える API の説明 (OpenAPI の spec の元)。
 //
-// spec はテストで作る (test/openapi.node.test.ts が openapi.json に書き出し、ずれていたら落ちる)。
+// spec は `npm run openapi` で作り、openapi.json に書き出す (openapi/spec.ts)。
+// ずれていたら test/openapi.node.test.ts が落ちる。
 // 本番の Worker は spec を作らないので、ここで使うのは valibot のスキーマだけ。
 // spec を作る hono-openapi と @valibot/to-json-schema は devDependencies にあり、バンドルに入らない。
 //
@@ -27,6 +28,11 @@ export interface RouteDoc {
   description?: string;
   /** spec の tags。画面や機能のまとまり。 */
   tags: readonly string[];
+  /**
+   * 運営だけが使える操作。公開する spec (openapi.json と /docs) に出さない。応答の照合はほかと同じに行う。
+   * /admin/ のルートは、これを書かなくても出ない。
+   */
+  adminOnly?: true;
   /**
    * ログインの要否。前段 (steps.ts の authUser・optionalUser) で確かめるルートには書かない。
    * operator は、ログインか運用者トークン (X-Push-Token) のどちらか。
