@@ -178,13 +178,19 @@ impl SnapshotStore {
         Ok(queries::idol_shows(&snap, &idol_id))
     }
 
-    /// 全ブランド (sort_order 順)。SQL 時代の fetchBrands 相当。
+    /// アイドル・クイズ・担当などで使うブランド (sort_order 順)。SQL 時代の fetchBrands 相当。
     pub fn brand_records(&self) -> Result<Vec<BrandRecord>, SnapshotError> {
         let snap = self.current()?;
         Ok(queries::brand_records(&snap))
     }
 
-    /// 曲の画面で使うブランド (全ブランド + 合同曲の「合同」)。
+    /// ライブとユニットの画面で使うブランド (`brand_records` + 「アイマス他」)。
+    pub fn event_brand_records(&self) -> Result<Vec<BrandRecord>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(queries::event_brand_records(&snap))
+    }
+
+    /// 曲の画面で使うブランド (`event_brand_records` + 合同曲の「合同」)。
     pub fn song_brand_records(&self) -> Result<Vec<BrandRecord>, SnapshotError> {
         let snap = self.current()?;
         Ok(queries::song_brand_records(&snap))

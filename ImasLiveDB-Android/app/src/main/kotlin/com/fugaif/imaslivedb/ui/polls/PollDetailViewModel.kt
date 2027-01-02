@@ -142,7 +142,8 @@ class PollDetailViewModel internal constructor(
         AppModule.from(app).localPollVoteLog,
         { ids, target -> PollCandidateResolver(AppModule.from(app)).resolve(ids, target) },
         { PollCandidateResolver(AppModule.from(app)).resolveSubject(it) },
-        { AppModule.from(app).statsRepository.fetchBrands() },
+        // 候補は曲にもライブにもなる (ブランド別の見出しに「合同」「アイマス他」が要る)。
+        { AppModule.from(app).statsRepository.fetchSongBrands() },
         { VoterAttributesStore.payload(app) }
     )
 

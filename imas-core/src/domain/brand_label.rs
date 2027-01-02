@@ -25,7 +25,10 @@ pub fn brand_stamp_text(brand_id: &str, short_name: &str) -> String {
         "sc" => tr("シャニ"),
         "gakuen" => tr("学マス"),
         "valv" => tr("ヴィ"),
-        "other" => tr("他"),
+        "imas" => tr("他"),
+        // 「Other」を「アイマス他」と「カバー・外部」に分ける前のマスタでは、この区分が「他」。
+        "other" if short_name == "Other" || short_name == tr("その他") => tr("他"),
+        "other" => tr("外"),
         _ => return short_name.chars().take(2).collect(),
     };
     fixed.to_string()
@@ -55,6 +58,13 @@ mod tests {
         assert_eq!(brand_stamp_text("sc", "シャイニーカラーズ"), "シャニ");
         assert_eq!(brand_stamp_text("cg", "シンデレラ"), "デレ");
         assert_eq!(brand_stamp_text("765as", "765AS"), "765");
+    }
+
+    #[test]
+    fn other_stamp_follows_the_split() {
+        assert_eq!(brand_stamp_text("other", "Other"), "他");
+        assert_eq!(brand_stamp_text("imas", "アイマス他"), "他");
+        assert_eq!(brand_stamp_text("other", "カバー・外部"), "外");
     }
 
     #[test]

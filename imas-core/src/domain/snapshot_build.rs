@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::domain::search_slang;
 use crate::domain::snapshot::{
+    inside_brand, INSIDE_BRAND_ID, OUTSIDE_BRAND_ID,
     Anniversary, Brand, BrandMemberLink, Costume, CostumeWear, Creator, Event, EventRelease, Idol,
     IdolBrandLink, IdolSongLink,
     IdolVoiceActor, SetlistItem, Show, ShowCastLink, ShowCastPerformer, Snapshot, Song, SongArtistLink, Staff,
@@ -96,11 +97,11 @@ pub fn build(raw: RawTables) -> Snapshot {
         idols,
         events,
         units,
-        brands,
+        mut brands,
         creators,
         venues,
         staff,
-        anniversaries,
+        mut anniversaries,
         meta,
         shows,
         setlist_items,
@@ -122,8 +123,26 @@ pub fn build(raw: RawTables) -> Snapshot {
         show_cast_performers,
         unit_members,
         unit_member_colors,
-        idol_brands,
+        mut idol_brands,
     } = raw;
+
+    // 「アイマス他」を使う行があるときだけ、その区分を足す (`INSIDE_BRAND_ID` の doc)。
+    let has_inside = songs.iter().any(|s| s.brand_id.as_deref() == Some(INSIDE_BRAND_ID))
+        || events.iter().any(|e| e.brand_id.as_deref() == Some(INSIDE_BRAND_ID))
+        || units.iter().any(|u| u.brand_id == INSIDE_BRAND_ID);
+    if has_inside && !brands.iter().any(|b| b.id == INSIDE_BRAND_ID) {
+        brands.push(inside_brand());
+        // 記念日は `brands` への外部キーがあって「アイマス他」を書けないので、マスタでは `other` のまま。
+        // 中身はどれもアイマスの節目 (ゼノグラシア・ポップリンクスなど) なので読み替える。
+        for a in &mut anniversaries {
+            if a.brand_id == OUTSIDE_BRAND_ID {
+                a.brand_id = INSIDE_BRAND_ID.to_string();
+            }
+        }
+        // 主ブランドがほかにあるアイドルの `other` は、分ける前の寄せ集めの名残り。
+        // 残すと美希や冬馬のページに「カバー・外部」と出る。
+        idol_brands.retain(|(_, brand, primary)| brand != OUTSIDE_BRAND_ID || primary.unwrap_or(0) != 0);
+    }
 
     let song_index_by_id: HashMap<String, u32> =
         songs.iter().enumerate().map(|(i, s)| (s.id.clone(), i as u32)).collect();
@@ -910,6 +929,45 @@ mod playback_tests {
 
     fn idx(s: &Snapshot, id: &str) -> u32 {
         s.setlist_items.iter().position(|it| it.id == id).unwrap() as u32
+    }
+
+    /// 「Other」を分けたあとのマスタの形: 曲とライブが `imas`、brands の行は `other` だけ。
+    fn split_raw() -> RawTables {
+        let brand = |id: &str, name: &str, sort_order| Brand {
+            id: id.into(),
+            name: name.into(),
+            short_name: name.into(),
+            color: None,
+            sort_order,
+            icon_url: None,
+        };
+        let mut raw = snap_raw();
+        raw.brands = vec![brand("gakuen", "学マス", 8), brand("other", "カバー・外部", 99)];
+        raw.songs[0].brand_id = Some(INSIDE_BRAND_ID.into());
+        raw.songs.push(Song { id: "voyger".into(), brand_id: Some("joint".into()), ..Song::default() });
+        raw.anniversaries = vec![Anniversary { id: "xeno".into(), brand_id: OUTSIDE_BRAND_ID.into(), label: "ゼノグラシア".into(), date: "2007-04-02".into(), kind: "anime_start".into(), sort_order: 0 }];
+        raw
+    }
+
+    #[test]
+    fn アイマス他は学マスの次でカバー外部は最後() {
+        use crate::domain::idol_queries::{brand_records, event_brand_records, song_brand_records};
+        let s = build(split_raw());
+        let ids = |r: Vec<crate::domain::idol_queries::BrandRecord>| r.into_iter().map(|b| b.id).collect::<Vec<_>>();
+        assert_eq!(ids(song_brand_records(&s)), ["gakuen", "imas", "joint", "other"]);
+        assert_eq!(ids(event_brand_records(&s)), ["gakuen", "imas", "other"]);
+        assert_eq!(ids(brand_records(&s)), ["gakuen", "other"], "アイドルやクイズの並びには出さない");
+        assert_eq!(s.brand_short_name(Some("imas")), Some("アイマス他"));
+        assert_eq!(s.anniversaries[0].brand_id, "imas");
+    }
+
+    #[test]
+    fn 使う行が無ければアイマス他は出ない() {
+        let mut raw = split_raw();
+        raw.songs[0].brand_id = None;
+        let s = build(raw);
+        assert!(s.brand("imas").is_none());
+        assert_eq!(s.anniversaries[0].brand_id, "other");
     }
 
     #[test]

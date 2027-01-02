@@ -1211,7 +1211,7 @@ fn brand_list_item(ctx: &Ctx, brand_id: &str) -> Option<BrandListItem> {
         preview_display: join_parts([
             Some(format!("ライブ {}", counts.events)),
             Some(format!("楽曲 {}", counts.songs)),
-            Some(format!("アイドル {}", counts.idols)),
+            (counts.idols > 0).then(|| format!("アイドル {}", counts.idols)),
             Some(format!("ユニット {}", counts.units)),
         ])
         .unwrap_or_default(),

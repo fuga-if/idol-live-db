@@ -258,15 +258,16 @@ pub fn texts() -> PollWebTexts {
     }
 }
 
-/// ブランドの短い名前。並びはブランドの表の順 (アプリの担当別の区分と同じ名前の素)。
+/// ブランドの短い名前 (アプリの担当別の区分と同じ名前の素)。候補に曲もライブも来るので、
+/// 「アイマス他」と「合同」も入れる (無いとブランド別の見出しが id のまま出る)。
 pub fn brands(ctx: &Ctx) -> PollPickBrands {
     PollPickBrands {
         schema_version: SCHEMA_VERSION,
         brands: ctx
             .snap
-            .brands
-            .iter()
-            .map(|b| PollPickBrand { brand_id: b.id.clone(), short_name: b.short_name.clone(), color: b.color.clone() })
+            .song_brands()
+            .into_iter()
+            .map(|b| PollPickBrand { brand_id: b.id, short_name: b.short_name, color: b.color })
             .collect(),
     }
 }

@@ -30,13 +30,15 @@ class StatsRepository(
     private val snapshots: SnapshotStoreProvider
 ) {
 
+    /** アイドル・クイズ・担当などで使うブランド。アイドルの居ない「アイマス他」は入らない。 */
     suspend fun fetchBrands(): List<Brand> =
         snapshots.query { store -> store.brandRecords().map { it.toBrand() } }
 
-    /**
-     * 曲の画面で使うブランド。全ブランドの最後に、シリーズ全体の合同曲 (VOY@GER など) の「合同」を足したもの。
-     * アイドル・ライブ・クイズの並びには [fetchBrands] を使う。
-     */
+    /** ライブとユニットの画面で使うブランド。[fetchBrands] に「アイマス他」を足したもの。 */
+    suspend fun fetchEventBrands(): List<Brand> =
+        snapshots.query { store -> store.eventBrandRecords().map { it.toBrand() } }
+
+    /** 曲の画面で使うブランド。[fetchEventBrands] に、シリーズ全体の合同曲 (VOY@GER など) の「合同」を足したもの。 */
     suspend fun fetchSongBrands(): List<Brand> =
         snapshots.query { store -> store.songBrandRecords().map { it.toBrand() } }
 

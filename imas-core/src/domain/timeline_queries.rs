@@ -600,8 +600,10 @@ mod tests {
         let c = bundle_conn();
         let colors = sql_brand_colors(&c);
         let (filter_sql, args) = brand_filter("brand_id", brand_id);
+        // 「Other」を分けたあとは、`other` の記念日を「アイマス他」(色なし) と読む (snapshot_build)。
         let sql = format!(
-            "SELECT id, brand_id, label, date, kind
+            "SELECT id, CASE WHEN brand_id = 'other' AND EXISTS (SELECT 1 FROM songs WHERE brand_id = 'imas')
+                             THEN 'imas' ELSE brand_id END AS brand_id, label, date, kind
              FROM anniversaries
              WHERE IFNULL(date,'') != '' AND kind != 'anime_episode'{filter_sql}
              ORDER BY date"

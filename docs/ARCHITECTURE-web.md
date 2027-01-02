@@ -154,6 +154,7 @@ https://imas-live-web.tokata3011.workers.dev/
 - 危険文字・長すぎる id (`MAX_SEGMENT_BYTES` = **240 バイト**超) だけ `<安全な先頭 N 文字>-<fnv1a64 の先頭 8 hex>` にフォールバックする部分適用。**現在値は 2 件** (venues の `/` を含む id のみ・`unsafe=2 tooLong=0`)。上限を 200 から 240 に上げたのは、実データ最長 206 バイトのライブ 3 本を読める URL に戻すため (206 バイトの id が Astro のビルドと Cloudflare の配信の両方を通ることは実測済み)。フォールバック件数は**理由別に** Rust テストで固定してあり、危険 id が増えたら CI が気付く。
 - **`other` ブランド (ラブライブ等の合同ライブ楽曲・アイドル)** はページとしては掲載するが検索エンジンには載せない: `/brands/other/`・`/idols/brand/other/`・`other` 所属のアイドル/ユニット/曲の詳細ページは `<meta name="robots" content="noindex,follow">`。それ以外は `index,follow`。非公式ファンサイトが他フランチャイズ名で検索流入を取りに行かないための判断で、`SeoBlock.robots` として Rust 側が決め、Astro は `<meta>` と sitemap のフィルタに写すだけ (INV-1 のとおり判断は TS に置かない)。
 - `/songs/brand/other/` の一覧ページ自体は作らない (`SongListFilter` の既定 `include_other_brand=false` と矛盾するため)。`other` の曲は検索と個別ページからのみ到達する。
+- **「Other」は 2 つに分けた** (2027-01-02、データの切り替えは対応版アプリの公開後): `other` は「カバー・外部」として上のまま隠し、アイドルマスターだがどのブランドにも入らないもの (KR・ゼノグラシア・シリーズ全体の催し) は「アイマス他」(`imas`、`snapshot::INSIDE_BRAND_ID`) に置く。こちらは既定の一覧に出し、ブランドのページも `index,follow`。アイドルは居ないので `/idols/brand/imas/` は作らない。
 
 ### Universal Links (現状と今後)
 

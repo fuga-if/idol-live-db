@@ -4280,19 +4280,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show “Other”"
+            "value" : "Show “Covers & Guests”"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「その他」を表示"
+            "value" : "「カバー・外部」を表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘기타’ 표시"
+            "value" : "‘커버·외부’ 표시"
           }
         }
       }
@@ -4304,19 +4304,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Covers sung only on singing streams, etc. Hidden by default"
+            "value" : "Covers and songs from other series. Hidden by default"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歌枠で歌っただけのカバー等。既定では隠しています"
+            "value" : "カバーや、共演した作品の曲。既定では隠しています"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "노래 방송에서만 부른 커버 등이에요. 기본값은 숨김"
+            "value" : "커버곡과 함께 공연한 작품의 곡이에요. 기본값은 숨김"
           }
         }
       }

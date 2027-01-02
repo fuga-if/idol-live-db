@@ -50,7 +50,7 @@ class UnitListViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun load() {
         viewModelScope.launch {
-            val brands = statsRepo.fetchBrands()
+            val brands = statsRepo.fetchEventBrands()
             val units = repo.fetchAllUnitsForList()
             _uiState.value = _uiState.value.copy(brands = brands, units = units, isLoading = false)
         }

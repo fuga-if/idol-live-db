@@ -35,7 +35,7 @@ final class UnitDetailViewModel {
         do {
             async let m = unitReading.unitMembers(unitId: unit.id)
             async let s = unitReading.unitSongs(unitId: unit.id)
-            async let b = brandReading.brands()
+            async let b = brandReading.eventBrands()
             async let c = unitReading.callMatrix(unitId: unit.id)
             let (loadedMembers, loadedSongs, brands, matrix) = try await (m, s, b, c)
             members = loadedMembers

@@ -35,7 +35,7 @@
 
 use crate::domain::name_translations::display_profile;
 use crate::domain::display_language::{tr, trf};
-use crate::domain::snapshot::{Brand, Idol, Snapshot};
+use crate::domain::snapshot::{Brand, Idol, Snapshot, INSIDE_BRAND_ID};
 use std::collections::{HashMap, HashSet};
 use crate::domain::screen_composition::IdolProfileInput;
 use crate::domain::text_search_index::FoldedNeedle;
@@ -662,13 +662,21 @@ fn handedness_label(handedness: &str) -> String {
     }
 }
 
+/// アイドル・クイズ・担当などの並びに使うブランド。アイドルの居ない「アイマス他」は入らない。
+///
 /// `ORDER BY sort_order` は brand_order に前計算済み (同値は添字で決定的)。
 pub fn brand_records(snap: &Snapshot) -> Vec<BrandRecord> {
+    event_brand_records(snap).into_iter().filter(|b| b.id != INSIDE_BRAND_ID).collect()
+}
+
+/// ライブとユニットの画面で使うブランド。[`brand_records`] に「アイマス他」を足したもの
+/// (使うライブ・ユニット・曲がマスタに無ければ同じ並び)。
+pub fn event_brand_records(snap: &Snapshot) -> Vec<BrandRecord> {
     snap.brand_order.iter().map(|&b| brand_record(snap.brands[b as usize].clone())).collect()
 }
 
-/// 曲の画面で使うブランド。[`brand_records`] の最後に、シリーズ全体の合同曲の「合同」を足したもの。
-/// アイドル・ライブ・クイズなどの並びには [`brand_records`] を使う (「合同」のアイドルは居ない)。
+/// 曲の画面で使うブランド。[`event_brand_records`] に、シリーズ全体の合同曲の「合同」を足したもの。
+/// アイドル・クイズなどの並びには [`brand_records`] を使う (「合同」のアイドルは居ない)。
 pub fn song_brand_records(snap: &Snapshot) -> Vec<BrandRecord> {
     snap.song_brands().into_iter().map(brand_record).collect()
 }
@@ -931,7 +939,11 @@ mod tests {
         let mut stmt = conn
             .prepare(
                 "SELECT DISTINCT i.id FROM idols i JOIN idol_brands ib ON i.id = ib.idol_id
-                 WHERE ib.brand_id = ?1 AND i.is_external = 0 ORDER BY i.sort_order",
+                 WHERE ib.brand_id = ?1 AND i.is_external = 0
+                   -- 「Other」を分けたあとは、主ブランドがほかにある人の other を使わない (snapshot_build)。
+                   AND (ib.is_primary = 1 OR ib.brand_id != 'other'
+                        OR NOT EXISTS (SELECT 1 FROM songs WHERE brand_id = 'imas'))
+                 ORDER BY i.sort_order",
             )
             .unwrap();
         let mut nonempty = 0usize;

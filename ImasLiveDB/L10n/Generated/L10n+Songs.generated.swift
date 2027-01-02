@@ -680,13 +680,13 @@ extension L10n {
         static var filterService: LocalizedStringResource {
             LocalizedStringResource("songs.filter.service", defaultValue: "サービス", table: "Songs", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// 「その他」を表示 — 楽曲の画面
+        /// 「カバー・外部」を表示 — 楽曲の画面
         static var filterShowOther: LocalizedStringResource {
-            LocalizedStringResource("songs.filter.show_other", defaultValue: "「その他」を表示", table: "Songs", locale: L10n.locale, bundle: L10n.bundle)
+            LocalizedStringResource("songs.filter.show_other", defaultValue: "「カバー・外部」を表示", table: "Songs", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// 歌枠で歌っただけのカバー等。既定では隠しています — 楽曲の画面
+        /// カバーや、共演した作品の曲。既定では隠しています — 楽曲の画面
         static var filterShowOtherNote: LocalizedStringResource {
-            LocalizedStringResource("songs.filter.show_other_note", defaultValue: "歌枠で歌っただけのカバー等。既定では隠しています", table: "Songs", locale: L10n.locale, bundle: L10n.bundle)
+            LocalizedStringResource("songs.filter.show_other_note", defaultValue: "カバーや、共演した作品の曲。既定では隠しています", table: "Songs", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 歌唱 — 楽曲の画面
         static var filterSinger: LocalizedStringResource {

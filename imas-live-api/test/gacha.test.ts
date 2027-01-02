@@ -366,7 +366,7 @@ describe("称号ガチャ", () => {
     expect((await draw(A, { count: 10 })).status).toBe(201);
   });
 
-  it("Other は ALL からも出ず、選べもしない。ブランドの無いものは出る", async () => {
+  it("Other とアイマス他は ALL からも出ず、選べもしない。ブランドの無いものは出る", async () => {
     const put = (kind: string, id: string, body: unknown) =>
       env.MASTER_DB!.prepare("INSERT INTO docs (kind, id, body) VALUES (?, ?, ?)").bind(kind, id, JSON.stringify(body));
     await env.MASTER_DB!.batch([
@@ -374,6 +374,11 @@ describe("称号ガチャ", () => {
       put("card", "unit:ユニットO", { kind: "unit", title: "ユニットO", brand: "Other", themeKey: "brand:other" }),
       put("unit", "ユニットO", { brand: { id: "other" }, song_count: 3 }),
       put("card", "event:ev_o", { kind: "event", title: "ほかのフェス", brand: "Other", themeKey: "brand:other" }),
+      // 「Other」から分けた「アイマス他」も同じ扱い。
+      put("card", "song:i_s", { kind: "song", title: "KR の曲", brand: "アイマス他", themeKey: "brand:imas" }),
+      put("card", "unit:ユニットI", { kind: "unit", title: "ユニットI", brand: "アイマス他", themeKey: "brand:imas" }),
+      put("unit", "ユニットI", { brand: { id: "imas" }, song_count: 3 }),
+      put("card", "event:ev_i", { kind: "event", title: "シリーズの催し", brand: "アイマス他", themeKey: "brand:imas" }),
       put("card", "song:n_s", { kind: "song", title: "ブランドの無い曲", brand: null, themeKey: "neutral" }),
     ]);
     // Other 以外を全部 UR にすると、残りは Other だけ。
@@ -384,7 +389,7 @@ describe("称号ガチャ", () => {
     await own(A, "song", "o_s", "SR");
     const res = await draw(A, { count: 10 });
     expect(res.status).toBe(201);
-    for (const i of res.body.items as { id: string }[]) expect(["o_s", "ユニットO", "ev_o"]).not.toContain(i.id);
+    for (const i of res.body.items as { id: string }[]) expect(["o_s", "ユニットO", "ev_o", "i_s", "ユニットI", "ev_i"]).not.toContain(i.id);
 
     await exec("UPDATE gacha_titles SET rarity = 'UR' WHERE uid = ? AND item_id = 'n_s'", A);
     await give(A, 200);

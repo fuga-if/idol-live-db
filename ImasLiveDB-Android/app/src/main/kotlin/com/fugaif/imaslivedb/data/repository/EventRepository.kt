@@ -219,7 +219,7 @@ class EventRepository(
 
     /** ヒーロー配色に使うブランド情報 (color hex)。 */
     suspend fun fetchBrand(brandId: String): Brand? =
-        snapshots.query { store -> store.brandRecords().firstOrNull { it.id == brandId }?.toBrand() }
+        snapshots.query { store -> store.eventBrandRecords().firstOrNull { it.id == brandId }?.toBrand() }
 
     // コアは (date, sort_order) 順 (iOS と同じ並び)。
     suspend fun fetchShows(eventId: String): List<Show> =

@@ -177,9 +177,41 @@ pub fn joint_brand() -> Brand {
         name: tr("合同曲").to_string(),
         short_name: tr("合同").to_string(),
         color: None,
-        sort_order: 100,
+        // アイマス他 (90) の次、カバー・外部 (`brands` の 99) の前。
+        sort_order: 95,
         icon_url: None,
     }
+}
+
+/// 「カバー・外部」の区分 (カバー曲・ほかの作品の曲・ほかの作品が主役の催し)。`brands` 表に行がある。
+pub const OUTSIDE_BRAND_ID: &str = "other";
+
+/// 「アイマス他」の区分。アイドルマスターだが、どのブランドにも入らないもの
+/// (.KR・ゼノグラシア・シリーズ全体の催しなど)。
+///
+/// 前は [`OUTSIDE_BRAND_ID`] に一緒に入っていて、既定の一覧で隠れていた。こちらは隠さない。
+/// **`brands` 表に行は無い** ([`JOINT_BRAND_ID`] と同じ)。合同と違ってライブとユニットもこの区分に
+/// なるので、使う行が 1 つでもあれば [`build`](crate::domain::snapshot_build::build) が
+/// [`inside_brand`] を [`Snapshot::brands`] に足す。アイドルは居ないので、アイドルの並びと
+/// クイズ・担当ブランドが使う `brand_records` には入れない。
+pub const INSIDE_BRAND_ID: &str = "imas";
+
+/// 「アイマス他」の区分を、ブランドと同じ形で。
+pub fn inside_brand() -> Brand {
+    Brand {
+        id: INSIDE_BRAND_ID.to_string(),
+        name: tr("アイマス他").to_string(),
+        short_name: tr("アイマス他").to_string(),
+        color: None,
+        // 学マスなどのブランドの次。
+        sort_order: 90,
+        icon_url: None,
+    }
+}
+
+/// 1 つのブランドではなく寄せ集めの区分か。ブランドを選ぶ遊びやお題・担当ブランドには出さない。
+pub fn is_mixed_brand(brand_id: &str) -> bool {
+    brand_id == OUTSIDE_BRAND_ID || brand_id == INSIDE_BRAND_ID
 }
 
 impl Song {
@@ -1125,15 +1157,19 @@ impl Snapshot {
         self.brand_index_by_id.get(id).map(|&i| &self.brands[i as usize])
     }
 
-    /// 曲を主ブランドごとに数えるときの並び。ブランドの表示順に、合同曲があれば最後に
+    /// 曲を主ブランドごとに数えるときの並び。ブランドの表示順に、合同曲があれば
     /// [`joint_brand`] を足す (足さないと、内訳の合計が全体の曲数に合わなくなる)。
+    /// 並びは …学マス・アイマス他・合同・カバー・外部。
     pub fn song_brands(&self) -> Vec<Brand> {
         let has_joint = self.songs.iter().any(|s| s.brand_id.as_deref() == Some(JOINT_BRAND_ID));
-        self.brand_order
+        let mut brands: Vec<Brand> = self
+            .brand_order
             .iter()
             .map(|&b| self.brands[b as usize].clone())
             .chain(has_joint.then(joint_brand))
-            .collect()
+            .collect();
+        brands.sort_by_key(|b| b.sort_order);
+        brands
     }
 
     pub fn venue(&self, id: &str) -> Option<&Venue> {

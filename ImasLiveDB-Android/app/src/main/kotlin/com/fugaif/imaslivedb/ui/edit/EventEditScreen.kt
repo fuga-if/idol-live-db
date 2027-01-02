@@ -91,7 +91,7 @@ private fun EventEditForm(
     }
 
     LaunchedEffect(Unit) {
-        brands = runCatching { AppModule.from(context).statsRepository.fetchBrands() }.getOrDefault(emptyList())
+        brands = runCatching { AppModule.from(context).statsRepository.fetchEventBrands() }.getOrDefault(emptyList())
     }
     val brandOptions = remember(brands) { listOf("" to L10n.Events.editUnset.text()) + brands.map { it.id to it.name } }
 

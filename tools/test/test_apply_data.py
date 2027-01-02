@@ -748,6 +748,11 @@ class JointSongTest(unittest.TestCase):
         self.assertEqual(len(check("t", "joint", None, 0)), 2)
         self.assertEqual(len(check("t", "joint", "765as,joint", 1)), 1, "joint は参加ブランドではない")
 
+    def test_inside_brand_is_only_for_songs_events_and_units(self):
+        self.assertIn("imas", apply_data.VALID_SONG_BRANDS)
+        self.assertIn("imas", apply_data.VALID_EVENT_BRANDS)
+        self.assertNotIn("imas", apply_data.VALID_BRANDS, "brands に行が無いので、アイドルと外部キーのある表には書けない")
+
 
 if __name__ == "__main__":
     unittest.main()

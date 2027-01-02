@@ -902,7 +902,8 @@ struct PollDetailView: View {
         await vm.load()
         guard let poll = vm.poll else { return }
         if brands.isEmpty {
-            brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+            // 候補は曲にもライブにもなる (ブランド別の見出しに「合同」「アイマス他」が要る)。
+            brands = (try? await AppContainer.shared.brandReading.songBrands()) ?? []
         }
         if [.idol, .pair].contains(poll.targetType), allIdols.isEmpty {
             allIdols = (try? await AppContainer.shared.idolReading.idols(brandId: nil)) ?? []

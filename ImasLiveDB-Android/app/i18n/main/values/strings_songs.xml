@@ -244,9 +244,9 @@
     <!-- songs.filter.service: 楽曲の画面 -->
     <string name="songs_filter_service">サービス</string>
     <!-- songs.filter.show_other: 楽曲の画面 -->
-    <string name="songs_filter_show_other">「その他」を表示</string>
+    <string name="songs_filter_show_other">「カバー・外部」を表示</string>
     <!-- songs.filter.show_other_note: 楽曲の画面 -->
-    <string name="songs_filter_show_other_note">歌枠で歌っただけのカバー等。既定では隠しています</string>
+    <string name="songs_filter_show_other_note">カバーや、共演した作品の曲。既定では隠しています</string>
     <!-- songs.filter.singer: 楽曲の画面 -->
     <string name="songs_filter_singer">歌唱</string>
     <!-- songs.filter.singers_count: 歌唱アイドルを選ぶページの題。count は選んだ数 -->

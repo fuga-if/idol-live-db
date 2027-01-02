@@ -18,8 +18,8 @@ use crate::domain::snapshot::Snapshot;
 /// 選べるブランド (ブランドの印を並べる順)。サーバーの `GACHA_BRANDS` と同じ集合。
 pub const GACHA_BRANDS: [&str; 8] = ["765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961"];
 
-/// ALL にも入れないブランド (カバー曲や、アイマス以外のフェス)。サーバーの `EXCLUDED_BRAND` と同じ。
-pub const GACHA_EXCLUDED_BRAND: &str = "other";
+/// ALL にも入れない区分 (「アイマス他」と「カバー・外部」)。サーバーの `EXCLUDED_BRANDS` と同じ。
+pub const GACHA_EXCLUDED_BRANDS: [&str; 2] = ["other", "imas"];
 
 /// 楽曲のガチャ (ALL に入っている曲だけ)。ブランドの id と同じ所に入れる。サーバーの `SONG_POOL` と同じ。
 pub const GACHA_SONGS: &str = "song";

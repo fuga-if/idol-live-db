@@ -244,9 +244,9 @@ object L10nSongs {
     val filterSeries: DisplayText get() = DisplayText.Res(R.string.songs_filter_series)
     /** サービス — 楽曲の画面 */
     val filterService: DisplayText get() = DisplayText.Res(R.string.songs_filter_service)
-    /** 「その他」を表示 — 楽曲の画面 */
+    /** 「カバー・外部」を表示 — 楽曲の画面 */
     val filterShowOther: DisplayText get() = DisplayText.Res(R.string.songs_filter_show_other)
-    /** 歌枠で歌っただけのカバー等。既定では隠しています — 楽曲の画面 */
+    /** カバーや、共演した作品の曲。既定では隠しています — 楽曲の画面 */
     val filterShowOtherNote: DisplayText get() = DisplayText.Res(R.string.songs_filter_show_other_note)
     /** 歌唱 — 楽曲の画面 */
     val filterSinger: DisplayText get() = DisplayText.Res(R.string.songs_filter_singer)

@@ -75,8 +75,8 @@ export const GACHA_BRANDS = ["765as", "876", "961", "cg", "ml", "sidem", "sc", "
 export const SONG_POOL = "song";
 /** draw の brand に入れられるもの (ALL は無し)。 */
 const DRAW_POOLS: readonly string[] = [...GACHA_BRANDS, SONG_POOL];
-/** ALL にも入れないブランド (カバー曲や、アイマス以外のフェス)。アプリのコアの GACHA_EXCLUDED_BRAND と同じ。 */
-const EXCLUDED_BRAND = "other";
+/** ALL にも入れない区分 (「カバー・外部」と「アイマス他」)。アプリのコアの GACHA_EXCLUDED_BRANDS と同じ。 */
+const EXCLUDED_BRANDS = ["other", "imas"];
 /** UR の小ネタがあるブランド。 */
 const UR_EGG_BRANDS = new Set(["ml", "cg", "765as", "gakuen", "sc"]);
 
@@ -224,11 +224,14 @@ async function loadPool(master: D1Database, key: string | null): Promise<Pool> {
   // 札の id は「種類:」で始まる。範囲で書いて、ほかの種類の札を読まない (":" の次の文字は ";")。
   const cards = (kind: ItemKind) => `kind = 'card' AND id >= '${kind}:' AND id < '${kind};'`;
   const idolBrand = "substr(id, 6, instr(substr(id, 6), '_') - 1)";
-  // IS NOT は、ブランドの無い札 (NULL) も残す。
-  const theme = `AND json_extract(body, '$.themeKey') ${brand ? "=" : "IS NOT"} ?`;
-  const themeBind = `brand:${brand ?? EXCLUDED_BRAND}`;
+  // ALL は外す区分だけを落とす。ブランドの無い札 (NULL) は残す。
+  const brandIs = (path: string) =>
+    brand ? `json_extract(${path}) = ?` : `COALESCE(json_extract(${path}), '') NOT IN (${EXCLUDED_BRANDS.map(() => "?").join(",")})`;
+  const brandBinds = brand ? [brand] : EXCLUDED_BRANDS;
+  const theme = `AND ${brandIs("body, '$.themeKey'")}`;
+  const themeBinds = brandBinds.map((b) => `brand:${b}`);
   const idolBrands = brand ? [brand] : [...GACHA_BRANDS];
-  const songs = master.prepare(`SELECT id FROM docs WHERE ${cards("song")} AND ${ORIGINAL_SONG} ${theme}`).bind(themeBind);
+  const songs = master.prepare(`SELECT id FROM docs WHERE ${cards("song")} AND ${ORIGINAL_SONG} ${theme}`).bind(...themeBinds);
   const strip = (r: D1Result<{ id: string }>) => (r.results ?? []).map((x) => x.id.slice(x.id.indexOf(":") + 1));
   if (songsOnly) return { song: strip(await songs.all<{ id: string }>()), idol: [], unit: [], event: [] };
   const res = await master.batch<{ id: string }>([
@@ -238,12 +241,12 @@ async function loadPool(master: D1Database, key: string | null): Promise<Pool> {
       .prepare(
         `SELECT 'unit:' || u.id AS id FROM docs u JOIN docs c ON c.kind = 'card' AND c.id = 'unit:' || u.id
           WHERE u.kind = 'unit' AND json_extract(u.body, '$.song_count') >= 1
-            AND json_extract(u.body, '$.brand.id') ${brand ? "=" : "IS NOT"} ?`
+            AND ${brandIs("u.body, '$.brand.id'")}`
       )
-      .bind(brand ?? EXCLUDED_BRAND),
+      .bind(...brandBinds),
     master
       .prepare(`SELECT id FROM docs WHERE ${cards("event")} AND json_extract(body, '$.title') NOT LIKE '%出演部分%' ${theme}`)
-      .bind(themeBind),
+      .bind(...themeBinds),
   ]);
   return { song: strip(res[0]), idol: strip(res[1]), unit: strip(res[2]), event: strip(res[3]) };
 }

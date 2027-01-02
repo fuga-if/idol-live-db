@@ -146,7 +146,7 @@ final class SetlistViewModel {
 
     private func loadBrands() async {
         do {
-            let brands = try await brandReading.brands()
+            let brands = try await brandReading.eventBrands()
             brandHexById = Dictionary(uniqueKeysWithValues: brands.compactMap { brand in
                 brand.color.map { (brand.id, $0) }
             })

@@ -41,7 +41,7 @@ final class UnitListViewModel {
         guard units.isEmpty else { return }
         defer { isLoading = false }
         do {
-            async let b = brandReading.brands()
+            async let b = brandReading.eventBrands()
             async let u = unitReading.unitIndex().units
             let (loadedBrands, loadedUnits) = try await (b, u)
             brands = loadedBrands

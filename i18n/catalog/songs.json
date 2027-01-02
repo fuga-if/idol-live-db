@@ -1801,18 +1801,18 @@
       "zh-Hans": "服务"
     },
     "filter.show_other": {
-      "en": "Show “Other”",
-      "ja": "「その他」を表示",
-      "ko": "‘기타’ 표시",
+      "en": "Show “Covers & Guests”",
+      "ja": "「カバー・外部」を表示",
+      "ko": "‘커버·외부’ 표시",
       "note": "楽曲の画面",
-      "zh-Hans": "显示“其他”"
+      "zh-Hans": "显示“翻唱・外部”"
     },
     "filter.show_other_note": {
-      "en": "Covers sung only on singing streams, etc. Hidden by default",
-      "ja": "歌枠で歌っただけのカバー等。既定では隠しています",
-      "ko": "노래 방송에서만 부른 커버 등이에요. 기본값은 숨김",
+      "en": "Covers and songs from other series. Hidden by default",
+      "ja": "カバーや、共演した作品の曲。既定では隠しています",
+      "ko": "커버곡과 함께 공연한 작품의 곡이에요. 기본값은 숨김",
       "note": "楽曲の画面",
-      "zh-Hans": "只在歌回中唱过的翻唱等。默认隐藏"
+      "zh-Hans": "翻唱曲和同台作品的歌曲。默认隐藏"
     },
     "filter.singer": {
       "en": "Singers",

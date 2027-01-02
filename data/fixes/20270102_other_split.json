@@ -1,0 +1,253 @@
+{
+ "title": "「Other」を「アイマス他」(imas) と「カバー・外部」(other) に分ける",
+ "source": "derived:songs / events / units の brand_id = other の全件を見て分けた (2027-01-02 fuga 決定、案B)",
+ "unconfirmed": "「アイマス他」に対応した版が iOS / Android の両方で公開されてから入れる。前の版 (2.14.0 まで) は、ユニットの一覧から KR の 2 組が消え、曲のブランド別の集計から 18 曲が漏れる",
+ "fixes": [
+  {
+   "table": "brands",
+   "id": "other",
+   "fields": {
+    "name": "カバー・外部",
+    "short_name": "カバー・外部"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_acacia",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_attention",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_because_of_you",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "other_kr_dream",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_lets_get_started",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_lost_in_the_summer",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_memories",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_not_endbut_and_",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_one_for_all",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_pingpong_game",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_super_girl_magic",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_wanna_be_your_star",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "other_kr_アイ_must_go",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "other_アイドルマスターシンデレラガールズアイドルマスター劇伴",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_ムーンライトラビリンス",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_微熱sos_",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_残酷よ希望となれ",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "765as_異次元bigbang",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_劇場版the_idolmster_movie輝きの向こう側へスペシャルイベント",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_キリンビバレッジアイドルマスターワンフォーオールローソンキャンペーンアイドルマスターワンフォーオールspecial_event",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_アイドルマスター_ワンフォーオール_765プロ学祭クイーンへの道スペシャルtgs2014",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_高橋ゆま_ピアノリサイタル_-アイマスの調べおねシンマスピ-",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_ims_game_show_2017東京ゲームショウ2017",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_ミリシタ感謝祭_20192020",
+   "fields": {
+    "brand_id": "ml"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_アイドルマスター_ポップリンクスポプマス生配信_特別版みんなでpoplinks_tune_sp",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_bilibili_world2021上海日本特設会場アイドルマスター特別ステージ",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_異次元フェス_アイドルマスターラブライブ歌合戦",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_オールアイマス大感謝祭_2025年までもう待てない生配信",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "events",
+   "id": "ev_アイドルマスターシリーズ_全国プロデューサー検定午前の部",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "units",
+   "id": "diamant",
+   "fields": {
+    "brand_id": "961"
+   }
+  },
+  {
+   "table": "units",
+   "id": "zweiglanz",
+   "fields": {
+    "brand_id": "961"
+   }
+  },
+  {
+   "table": "units",
+   "id": "unit_ディアマント",
+   "fields": {
+    "brand_id": "961"
+   }
+  },
+  {
+   "table": "units",
+   "id": "unit_real_girls_project",
+   "fields": {
+    "brand_id": "imas"
+   }
+  },
+  {
+   "table": "units",
+   "id": "unit_red_queen",
+   "fields": {
+    "brand_id": "imas"
+   }
+  }
+ ]
+}

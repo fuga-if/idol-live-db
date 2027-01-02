@@ -9,7 +9,7 @@
 //! 並びだけが他の画面と違う一覧になる (アイドルが rowid 順・シリーズが辞書順になっていた)。
 
 use crate::domain::idol_list_filtering::{sort_order_table, IdolListEntry, IdolSortKind};
-use crate::domain::snapshot::Snapshot;
+use crate::domain::snapshot::{Snapshot, INSIDE_BRAND_ID, JOINT_BRAND_ID};
 use crate::domain::song_list_queries::{
     filter_song_indexes, song_list_sort_options_without_user_marks, SongListSort, SongQuery,
 };
@@ -53,7 +53,8 @@ pub struct SortOption {
     ts(export, export_to = "../../web/src/lib/schema/")
 )]
 pub struct SongFacets {
-    /// 一覧に実際に居るアイドルのブランドだけ (外部ゲストしか居ない `other` は出さない)。
+    /// 一覧に実際に居るアイドルのブランドだけ (外部ゲストしか居ない `other` は出さない) と、
+    /// 曲だけの区分 (「アイマス他」と「合同」)。
     pub brands: Vec<FacetOption>,
     pub idols: Vec<FacetOption>,
     pub cd_series: Vec<FacetOption>,
@@ -131,6 +132,17 @@ fn present_brands(snap: &Snapshot, idol_entries: &[IdolListEntry]) -> Vec<FacetO
         .collect()
 }
 
+/// 曲の一覧で選べるブランド。[`present_brands`] に、アイドルの居ない曲だけの区分
+/// (「アイマス他」と「合同」) を、その曲があれば足す (アプリの曲の絞り込みと同じ選択肢)。
+fn present_song_brands(snap: &Snapshot, idol_entries: &[IdolListEntry]) -> Vec<FacetOption> {
+    let present: HashSet<&str> = idol_entries.iter().map(|e| e.brand_id.as_str()).collect();
+    idol_queries::song_brand_records(snap)
+        .into_iter()
+        .filter(|b| present.contains(b.id.as_str()) || b.id == INSIDE_BRAND_ID || b.id == JOINT_BRAND_ID)
+        .map(|b| option(b.id, b.name))
+        .collect()
+}
+
 /// 一覧 (`SongQuery::default()` の母集団) に実在する曲種別だけを、語彙の並びで
 /// (ブランドと同じ規則。一覧に居ない種別を選べても 0 件になるだけ)。
 fn present_song_types(snap: &Snapshot) -> Vec<FacetOption> {
@@ -148,7 +160,7 @@ fn present_song_types(snap: &Snapshot) -> Vec<FacetOption> {
 /// 楽曲一覧の選択肢。`idol_entries` は `idol_list_entries(snap)` (出面の島が 1 度だけ組むもの)。
 pub fn song_facets(snap: &Snapshot, idol_entries: &[IdolListEntry]) -> SongFacets {
     SongFacets {
-        brands: present_brands(snap, idol_entries),
+        brands: present_song_brands(snap, idol_entries),
         idols: idol_queries::all_idols_for_picker(snap)
             .into_iter()
             .map(|i| option(i.id, i.name))
@@ -245,7 +257,13 @@ mod tests {
         // 一覧に居ないブランドは、選べても 0 件になるだけなので出さない。
         let brands: Vec<String> = idol_facets(snap, &ml).brands.into_iter().map(|b| b.value).collect();
         assert_eq!(brands, ["ml"]);
-        assert_eq!(song_facets(snap, &ml).brands, idol_facets(snap, &ml).brands);
+        let song_brands: Vec<String> = song_facets(snap, &ml).brands.into_iter().map(|b| b.value).collect();
+        let want: Vec<&str> = [("ml", true), ("imas", false), ("joint", false)]
+            .into_iter()
+            .filter(|(id, always)| *always || snap.songs.iter().any(|s| s.brand_id.as_deref() == Some(id)))
+            .map(|(id, _)| id)
+            .collect();
+        assert_eq!(song_brands, want, "曲には、アイドルの居ないアイマス他と合同も並ぶ");
 
         // 属性はその一覧に出てくるものだけ (ブランドごとに語彙が違う)。
         let attributes: Vec<String> = idol_facets(snap, &ml).attributes.into_iter().map(|a| a.value).collect();

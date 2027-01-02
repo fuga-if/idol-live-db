@@ -52,7 +52,7 @@ final class EventDetailViewModel {
             recomputeWatchedShows()
             stats = try await eventReading.eventStats(eventId: event.id)
             if let brandId = event.brandId {
-                let brands = try await brandReading.brands()
+                let brands = try await brandReading.eventBrands()
                 brand = brands.first { $0.id == brandId }
             }
             attendance = try await eventReading.eventAttendance(eventId: event.id)

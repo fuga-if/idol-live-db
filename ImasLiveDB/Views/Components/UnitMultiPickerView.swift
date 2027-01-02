@@ -93,7 +93,7 @@ struct UnitMultiPickerView: View {
             }
             .searchable(text: $query, prompt: String(localized: L10n.Components.unitPickerSearchPrompt))
             .task {
-                brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+                brands = (try? await AppContainer.shared.brandReading.eventBrands()) ?? []
                 if units.isEmpty {
                     // 呼び出し元は全ユニットを渡す。空のまま呼ばれた場合のフォールバックも同じ母集団。
                     loadedUnits = (try? await AppContainer.shared.unitReading.allUnits()) ?? []

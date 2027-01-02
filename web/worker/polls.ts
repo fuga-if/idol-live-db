@@ -133,7 +133,7 @@ export function shareCardKeys(d: PollDetail): string[] {
 }
 
 /** 「ブランド限定」で選べないブランド (コアの `poll_scope_brand_selectable` と同じ)。 */
-const UNSCOPABLE_BRANDS = ["other"];
+const UNSCOPABLE_BRANDS = ["other", "imas", "joint"];
 
 /**
  * ブランド限定のお題の注釈 (「シャイニーカラーズ限定」「学マス以外」)。コアの `poll_scope_note` と同じ言い方:

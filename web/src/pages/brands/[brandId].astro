@@ -21,9 +21,10 @@ const brand = page<BrandPage>(Astro.props.data);
     <StatStrip items={brand.statTiles} label="このブランドの一覧" />
   </Fragment>
 
-  <Section id="brand-idols" title="アイドル" count={brand.idols.length}>
-    {
-      brand.idolsEmpty ? (
+  {/* 「アイマス他」はアイドルの居ない区分で、並べる人も空の案内も無い。 */}
+  {(brand.idolsEmpty || brand.idols.length > 0) && (
+    <Section id="brand-idols" title="アイドル" count={brand.idols.length}>
+      {brand.idolsEmpty ? (
         <EmptyState {...brand.idolsEmpty} />
       ) : (
         <ul class="grid-tiles">
@@ -31,9 +32,9 @@ const brand = page<BrandPage>(Astro.props.data);
             <IdolTile entity={i} />
           ))}
         </ul>
-      )
-    }
-  </Section>
+      )}
+    </Section>
+  )}
 
   {
     brand.recentEvents.length > 0 && (

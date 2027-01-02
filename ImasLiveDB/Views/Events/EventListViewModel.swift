@@ -63,7 +63,7 @@ final class EventListViewModel {
                 kinds: Vocab.table.eventKinds.compactMap { EventKind(rawValue: $0.value) }
             )
             eventsById = Dictionary(eventsWithDate.map { ($0.event.id, $0.event) }, uniquingKeysWith: { a, _ in a })
-            brands = try await brandReading.brands()
+            brands = try await brandReading.eventBrands()
             await loadSales()
             await rebuild(query: query)
         } catch {

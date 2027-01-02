@@ -1263,7 +1263,10 @@ mod tests {
         assert_eq!(s.shows.len(), count("SELECT COUNT(*) FROM shows"));
         assert_eq!(s.setlist_items.len(), count("SELECT COUNT(*) FROM setlist_items"));
         assert_eq!(s.units.len(), count("SELECT COUNT(*) FROM units"));
-        assert_eq!(s.brands.len(), count("SELECT COUNT(*) FROM brands"));
+        assert_eq!(s.brands.len(), {
+            // 「アイマス他」は brands に行が無く、使う曲があれば 1 つ増える。
+            count("SELECT (SELECT COUNT(*) FROM brands) + EXISTS (SELECT 1 FROM songs WHERE brand_id = 'imas')")
+        });
         assert_eq!(s.venues.len(), count("SELECT COUNT(*) FROM venues"));
         assert_eq!(s.venue_names.len(), count("SELECT COUNT(*) FROM venue_names"));
         assert_eq!(s.venue_halls.len(), count("SELECT COUNT(*) FROM venue_halls"));
@@ -1278,7 +1281,13 @@ mod tests {
         let member_links: usize = s.members_by_unit.iter().map(Vec::len).sum();
         assert_eq!(member_links, count("SELECT COUNT(*) FROM unit_members"));
         let brand_links: usize = s.idols_by_brand.iter().map(Vec::len).sum();
-        assert_eq!(brand_links, count("SELECT COUNT(*) FROM idol_brands"));
+        assert_eq!(
+            brand_links,
+            count(
+                "SELECT COUNT(*) FROM idol_brands WHERE is_primary = 1 OR brand_id != 'other'
+                    OR NOT EXISTS (SELECT 1 FROM songs WHERE brand_id = 'imas')"
+            )
+        );
         let brand_links_rev: usize = s.brands_by_idol.iter().map(Vec::len).sum();
         assert_eq!(brand_links, brand_links_rev);
         // event_releases は Documents 専用表 → Bundle には無く空でロードされる
@@ -1510,6 +1519,9 @@ mod tests {
                     "SELECT DISTINCT i.id FROM idols i
                      JOIN idol_brands ib ON i.id = ib.idol_id
                      WHERE ib.brand_id = ? AND i.is_external = 0
+                       -- 「Other」を分けたあとは、主ブランドがほかにある人の other を使わない (snapshot_build)。
+                       AND (ib.is_primary = 1 OR ib.brand_id != 'other'
+                            OR NOT EXISTS (SELECT 1 FROM songs WHERE brand_id = 'imas'))
                      ORDER BY i.sort_order",
                 )
                 .unwrap();

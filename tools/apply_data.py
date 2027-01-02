@@ -67,7 +67,12 @@ VALID_BRANDS = {"765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961", "oth
 # シリーズ全体の合同曲 (VOY@GER など) の songs.brand_id。曲だけの区分で、brands 表に行は無い
 # (唯一の正は imas-core/src/domain/snapshot.rs の JOINT_BRAND_ID)。
 JOINT_BRAND = "joint"
-VALID_SONG_BRANDS = VALID_BRANDS | {JOINT_BRAND}
+# どのブランドにも入らないアイマスの区分 (KR・ゼノグラシア・シリーズ全体の催し)。曲・ライブ・ユニット
+# だけの区分で、brands 表に行は無い (同じファイルの INSIDE_BRAND_ID)。brands を外部キーで参照する表
+# (anniversaries / staff) とアイドルには書けない。
+INSIDE_BRAND = "imas"
+VALID_EVENT_BRANDS = VALID_BRANDS | {INSIDE_BRAND}
+VALID_SONG_BRANDS = VALID_EVENT_BRANDS | {JOINT_BRAND}
 # 種類 → (主テーブル, 子テーブル群)。push 時の対象テーブル算出にも使う。
 KIND_TABLES = {
     "songs": ["songs", "song_artists"],
@@ -698,7 +703,7 @@ def validate(conn):
         ecol, scol = cols(conn, "events"), cols(conn, "shows")
         for i, ev in enumerate(data.get("events", [])):
             tag = f"events/{path.name}[{i}]"
-            if ev.get("brand_id") not in VALID_BRANDS:
+            if ev.get("brand_id") not in VALID_EVENT_BRANDS:
                 problems.append(f"{tag}: brand_id 不正")
             if not ev.get("id") or exists(conn, "events", ev.get("id", "")):
                 problems.append(f"{tag}: event id が空 or 既存")
@@ -847,7 +852,7 @@ def validate(conn):
         ucol = cols(conn, "units")
         for i, u in enumerate(data.get("units", [])):
             tag = f"units/{path.name}[{i}]"
-            if u.get("brand_id") not in VALID_BRANDS:
+            if u.get("brand_id") not in VALID_EVENT_BRANDS:
                 problems.append(f"{tag}: brand_id 不正")
             if not u.get("id") or exists(conn, "units", u.get("id", "")):
                 problems.append(f"{tag}: unit id が空 or 既存")
@@ -1023,6 +1028,8 @@ def validate(conn):
                             f"(許可: {sorted(FIX_FIELD_WHITELIST[table])})")
                 if table == "songs":
                     problems += song_bpm_problems(tag, fields)
+                if table in ("events", "units") and "brand_id" in fields and fields["brand_id"] not in VALID_EVENT_BRANDS:
+                    problems.append(f"{tag}: brand_id 不正 ({fields['brand_id']})")
                 if table == "songs" and "brand_id" in fields and rid and exists(conn, table, rid):
                     if fields["brand_id"] is not None and fields["brand_id"] not in VALID_SONG_BRANDS:
                         problems.append(f"{tag}: brand_id 不正 ({fields['brand_id']})")

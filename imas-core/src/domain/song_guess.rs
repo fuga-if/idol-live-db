@@ -40,7 +40,7 @@ use crate::domain::credit_names::{canonical_credit_key, split_credits};
 use crate::domain::display_language::{tr, trf};
 use crate::domain::prng::SplitMix64;
 use crate::domain::quiz_generation::{accuracy_session_result, QuizSessionResult};
-use crate::domain::snapshot::Snapshot;
+use crate::domain::snapshot::{is_mixed_brand, Snapshot};
 use crate::domain::text_search_index::{FoldedNeedle, MatchTier};
 
 /// 1 ゲームで答えられる回数 (無制限モード以外)。0 曲目 (自動で出す 1 曲) は数えない。
@@ -409,7 +409,8 @@ fn is_playable(snap: &Snapshot, song: u32) -> bool {
         return false;
     }
     match s.brand_id.as_deref() {
-        None | Some("") | Some("other") => return false,
+        None | Some("") => return false,
+        Some(b) if is_mixed_brand(b) => return false,
         Some(_) => {}
     }
     is_all_song(s) || snap.artists_by_song[song as usize].iter().any(|l| l.role == "original")

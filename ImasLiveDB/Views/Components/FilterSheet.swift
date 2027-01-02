@@ -117,7 +117,7 @@ struct EventFilterSheet: View {
             }
             .task {
                 do {
-                    brands = try await AppContainer.shared.brandReading.brands()
+                    brands = try await AppContainer.shared.brandReading.eventBrands()
                 } catch {
                     Logger.database.error("load_failed brands (FilterSheet/event): \(error.localizedDescription)")
                 }

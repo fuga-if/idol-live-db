@@ -254,7 +254,7 @@ impl Query {
     /// Web はマーク (回収) を持たないので、回収の並びは出さない。
     pub fn song_search_options(&self) -> Result<String, JsValue> {
         let present = list_facets::song_facets(&self.snap, &self.idol_entries).brands;
-        let records = idol_queries::brand_records(&self.snap);
+        let records = idol_queries::song_brand_records(&self.snap);
         let brands = present
             .into_iter()
             .map(|b| {

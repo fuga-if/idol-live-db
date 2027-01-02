@@ -137,7 +137,7 @@ class EventListViewModel(app: Application) : AndroidViewModel(app) {
             eventsWithDate = module.eventRepository.fetchEventsWithFirstDate()
             allOpenSales = module.eventRepository.fetchOpenTicketSales()
             allOpenArchives = module.eventRepository.fetchOpenArchives()
-            val brands = module.statsRepository.fetchBrands()
+            val brands = module.statsRepository.fetchEventBrands()
             val directory = module.eventRepository.fetchVenueDirectory()
             loadMarkSets(context)
             // 前回の会場絞り込みを引き継いだときは、event_id 集合もここで解決し直す。

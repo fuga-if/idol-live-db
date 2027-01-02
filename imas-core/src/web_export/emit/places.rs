@@ -236,6 +236,7 @@ pub fn brand_page(ctx: &Ctx, brand_id: &str) -> Option<BrandPage> {
     let brand = ctx.brand(brand_id)?.clone();
     let path = ctx.path(RefKind::Brand, brand_id);
     let theme_key = ctx.brand_theme(Some(brand_id));
+    let is_inside = brand_id == crate::domain::snapshot::INSIDE_BRAND_ID;
 
     // ブランドの最近のライブ。`events_with_first_date` が first_date の降順で返すので
     // ここで並べ直さない (並びの規則を 2 箇所に持たない)。
@@ -281,7 +282,8 @@ pub fn brand_page(ctx: &Ctx, brand_id: &str) -> Option<BrandPage> {
         short_name: Some(brand.short_name.clone()),
         stat_tiles: brand_stat_tiles(ctx, brand_id, counts),
         theme_key,
-        idols_empty: content::empty_text(idols.is_empty(), content::EMPTY_BRAND_IDOLS, None),
+        // 「アイマス他」は所属するアイドルの居ない区分なので、節ごと出さない。
+        idols_empty: content::empty_text(idols.is_empty() && !is_inside, content::EMPTY_BRAND_IDOLS, None),
         idols,
         units: unit_queries::all_units(ctx.snap)
             .iter()
@@ -292,7 +294,11 @@ pub fn brand_page(ctx: &Ctx, brand_id: &str) -> Option<BrandPage> {
         top_songs,
         seo: ctx.seo(
             &brand.name,
-            &format!("{}のアイドル・ユニット・ライブ・楽曲。", brand.name),
+            &if is_inside {
+                "どのブランドにも入らない、アイドルマスターの楽曲・ライブ・ユニット。".to_string()
+            } else {
+                format!("{}のアイドル・ユニット・ライブ・楽曲。", brand.name)
+            },
             &path,
             Some(brand_id),
             simple_json_ld("CollectionPage", &brand.name, &path),

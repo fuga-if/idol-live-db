@@ -108,9 +108,12 @@ impl ProposalDraft {
 
 /// `data/README.md` に書かれている値の語彙。**判定には使わない** (それは `--check` の仕事)。
 /// JSON Schema の `enum` に載せて LLM に案内するためだけの一覧。
-const BRAND_IDS: &[&str] = &["765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961", "other"];
+/// アイドルのブランド。
+const IDOL_BRAND_IDS: &[&str] = &["765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961", "other"];
+/// ライブとユニットは、どのブランドにも入らないアイマスの区分 (`snapshot::INSIDE_BRAND_ID`) も選べる。
+const BRAND_IDS: &[&str] = &["765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961", "imas", "other"];
 /// 曲だけは、シリーズ全体の合同曲の区分も選べる (`snapshot::JOINT_BRAND_ID`)。
-const SONG_BRAND_IDS: &[&str] = &["765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961", "other", "joint"];
+const SONG_BRAND_IDS: &[&str] = &["765as", "cg", "ml", "sidem", "sc", "gakuen", "876", "961", "imas", "other", "joint"];
 const SONG_TYPES: &[&str] = &["solo", "unit", "all", "tie_in", "cover"];
 const EVENT_KINDS: &[&str] = &["live", "festival", "release_event", "radio", "stream", "other"];
 const FIX_TABLES: &[&str] = &["idols", "songs", "events", "shows", "units", "brands"];
@@ -317,7 +320,7 @@ pub fn proposal_catalog() -> Vec<ToolSpec> {
             input_schema: tool_schema(
                 json!({
                     "id": { "type": "string", "description": "idol id。規則: {brand_id}_{name}" },
-                    "brand_id": { "type": "string", "enum": BRAND_IDS },
+                    "brand_id": { "type": "string", "enum": IDOL_BRAND_IDS },
                     "name": { "type": "string" },
                     "name_kana": { "type": "string" },
                     "birthday": { "type": "string", "description": "MM-DD" },
@@ -333,7 +336,7 @@ pub fn proposal_catalog() -> Vec<ToolSpec> {
                         "items": {
                             "type": "object",
                             "properties": {
-                                "brand_id": { "type": "string", "enum": BRAND_IDS },
+                                "brand_id": { "type": "string", "enum": IDOL_BRAND_IDS },
                                 "is_primary": { "description": "0 か 1" },
                             },
                             "required": ["brand_id"],

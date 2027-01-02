@@ -129,7 +129,7 @@ struct EventEditView: View {
             .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .editRequestSentAlert(isPresented: $requestSent, onDismiss: { dismiss() })
             .task {
-                allBrands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+                allBrands = (try? await AppContainer.shared.brandReading.eventBrands()) ?? []
             }
             .sheet(item: $editTicketSale, onDismiss: { Task { if let id = mode.original?.id { await loadTicketSales(eventId: id) } } }) { sale in
                 TicketSaleEditView(ticketSale: sale, eventShows: eventShows)

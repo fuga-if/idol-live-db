@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use crate::domain::gacha::{
     idol_brand_prefix, is_original_title, GachaItemKind, GachaRarity, GachaTitleInput, GACHA_BRANDS,
-    GACHA_EXCLUDED_BRAND, GACHA_SONGS,
+    GACHA_EXCLUDED_BRANDS, GACHA_SONGS,
 };
 use crate::domain::display_language::tr;
 use crate::domain::gacha_titles::GachaTitleBrand;
@@ -98,7 +98,7 @@ pub fn pool_indexes(snap: &Snapshot, brand: Option<&str>, kind: GachaItemKind) -
     if brand == Some(GACHA_SONGS) {
         return if kind == GachaItemKind::Song { pool_indexes(snap, None, kind) } else { Vec::new() };
     }
-    let brand_ok = |b: Option<&str>| b != Some(GACHA_EXCLUDED_BRAND) && (brand.is_none() || b == brand);
+    let brand_ok = |b: Option<&str>| !b.is_some_and(|b| GACHA_EXCLUDED_BRANDS.contains(&b)) && (brand.is_none() || b == brand);
     match kind {
         GachaItemKind::Song => (0..snap.songs.len())
             .filter(|&i| is_original_title(&snap.songs[i].title) && brand_ok(snap.songs[i].brand_id.as_deref()))

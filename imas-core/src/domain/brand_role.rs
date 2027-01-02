@@ -15,6 +15,7 @@ use chrono::NaiveDate;
 use std::collections::HashMap;
 
 use crate::domain::display_language::tr;
+use crate::domain::snapshot::is_mixed_brand;
 
 /// 担当ブランドの段。並びはスライダーの左から右。
 #[derive(uniffi::Enum, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -90,9 +91,6 @@ pub struct BrandRoleSettings {
 
 const ALL_ROLES: [BrandRole; 3] = [BrandRole::None, BrandRole::Oshi, BrandRole::Main];
 
-/// 並べないブランド。
-const BRANDS_NOT_LISTED: [&str; 1] = ["other"];
-
 /// 担当と言える参加の数の下限 (1 公演だけの合同ライブで丸を付けない)。
 const MIN_VISITS_FOR_OSHI: u32 = 2;
 
@@ -124,7 +122,7 @@ pub fn brand_role_from_index(index: i64) -> BrandRole {
 pub fn listed_brands(brands: &[BrandRoleBrand]) -> Vec<&BrandRoleBrand> {
     let mut out: Vec<&BrandRoleBrand> = brands
         .iter()
-        .filter(|b| !BRANDS_NOT_LISTED.contains(&b.id.as_str()))
+        .filter(|b| !is_mixed_brand(&b.id))
         .collect();
     out.sort_by(|a, b| {
         a.sort_order

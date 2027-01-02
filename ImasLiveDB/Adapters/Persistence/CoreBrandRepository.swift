@@ -11,6 +11,12 @@ struct CoreBrandRepository: BrandReading {
         }
     }
 
+    func eventBrands() async throws -> [Brand] {
+        try await snapshot.withStore { store in
+            try store.eventBrandRecords().map(CoreRecordMapping.brand(from:))
+        }
+    }
+
     func songBrands() async throws -> [Brand] {
         try await snapshot.withStore { store in
             try store.songBrandRecords().map(CoreRecordMapping.brand(from:))

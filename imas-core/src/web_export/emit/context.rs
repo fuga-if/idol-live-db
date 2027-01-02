@@ -19,7 +19,7 @@ use std::collections::{BTreeMap, HashMap};
 ///
 /// 掲載はするが検索エンジンには拾わせない (非公式ファンサイトが他フランチャイズ名で
 /// 検索流入を取りにいかないため)。判断はここで済ませ、Astro は写すだけにする。
-pub const OTHER_BRAND_ID: &str = "other";
+use crate::domain::snapshot::{INSIDE_BRAND_ID, OUTSIDE_BRAND_ID};
 
 /// テーマ表を作る材料: (アイドル id, アイドル色, 主ブランドの色)。
 pub type IdolThemeInput = (String, Option<String>, Option<String>);
@@ -88,7 +88,7 @@ impl<'a> Ctx<'a> {
         content_hash: Option<String>,
     ) -> Self {
         let brands: BTreeMap<String, BrandRecord> =
-            idol_queries::brand_records(snap).into_iter().map(|b| (b.id.clone(), b)).collect();
+            idol_queries::event_brand_records(snap).into_iter().map(|b| (b.id.clone(), b)).collect();
 
         let mut keys = HashMap::new();
         let (mut fallback_unsafe, mut fallback_too_long) = (0, 0);
@@ -328,7 +328,7 @@ impl<'a> Ctx<'a> {
 
     /// ブランドが `other` か。SEO の noindex 判断に使う。
     pub fn is_other_brand(&self, brand_id: Option<&str>) -> bool {
-        brand_id == Some(OTHER_BRAND_ID)
+        brand_id == Some(OUTSIDE_BRAND_ID)
     }
 
     /// ブランド別一覧の URL。**その一覧を作っていない組み合わせでは `None`。**
@@ -347,6 +347,10 @@ impl<'a> Ctx<'a> {
     /// すべて ASCII だが、規則を 1 箇所に保たないと将来の id で静かに壊れる。
     pub fn brand_list_path(&self, collection: &str, brand_id: &str) -> Option<String> {
         if !self.brands.contains_key(brand_id) || self.is_other_brand(Some(brand_id)) {
+            return None;
+        }
+        // 「アイマス他」に所属するアイドルは居ない。
+        if collection == "idols" && brand_id == INSIDE_BRAND_ID {
             return None;
         }
         Some(format!("/{collection}/brand/{}/", url_segment(brand_id)))

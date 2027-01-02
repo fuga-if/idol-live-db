@@ -10,6 +10,7 @@
 //! 数の表示を [`input_length`] で出す。
 
 use crate::domain::display_language::{tr, trf};
+use crate::domain::snapshot::{is_mixed_brand, JOINT_BRAND_ID};
 
 /// 上限のある入力欄。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
@@ -154,13 +155,10 @@ pub fn featured_poll_index(my_vote_counts: &[u32], current: Option<u32>, seed: u
     Some(pool[(seed % pool.len() as u64) as usize] as u32)
 }
 
-/// お題の「ブランドで絞る」に並べないブランド。「その他」は寄せ集めで、限る意味が無い
-/// (サーバの brands にも無く、選ぶと作成が断られていた)。
-const POLL_SCOPE_EXCLUDED_BRAND_IDS: [&str; 1] = ["other"];
-
-/// お題の「ブランドで絞る」の選択肢に並べるブランドか。
+/// お題の「ブランドで絞る」の選択肢に並べるブランドか。「アイマス他」「合同」「カバー・外部」は
+/// 寄せ集めで、限る意味が無い (サーバの brands にも無く、選ぶと作成が断られていた)。
 pub fn poll_scope_brand_selectable(brand_id: &str) -> bool {
-    !POLL_SCOPE_EXCLUDED_BRAND_IDS.contains(&brand_id)
+    !is_mixed_brand(brand_id) && brand_id != JOINT_BRAND_ID
 }
 
 /// お題の一覧の行に出す「自分の投票」の札の文言。まだ 1 票も入れていなければ `None` (札を出さない)。
@@ -431,6 +429,8 @@ mod tests {
     #[test]
     fn poll_scope_brand_excludes_other() {
         assert!(!poll_scope_brand_selectable("other"));
+        assert!(!poll_scope_brand_selectable("imas"));
+        assert!(!poll_scope_brand_selectable("joint"));
         for id in ["765as", "961", "876", "cg", "ml", "sidem", "sc", "gakuen"] {
             assert!(poll_scope_brand_selectable(id), "{id}");
         }

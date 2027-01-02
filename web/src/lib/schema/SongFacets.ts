@@ -7,7 +7,8 @@ import type { SortOption } from "./SortOption";
  */
 export type SongFacets = { 
 /**
- * 一覧に実際に居るアイドルのブランドだけ (外部ゲストしか居ない `other` は出さない)。
+ * 一覧に実際に居るアイドルのブランドだけ (外部ゲストしか居ない `other` は出さない) と、
+ * 曲だけの区分 (「アイマス他」と「合同」)。
  */
 brands: Array<FacetOption>, idols: Array<FacetOption>, cdSeries: Array<FacetOption>, seriesGroups: Array<FacetOption>, 
 /**

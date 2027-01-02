@@ -81,7 +81,7 @@ class UnitPickerViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             val units = runCatching { unitRepo.fetchAllUnitsForList() }.getOrDefault(emptyList())
-            val brands = runCatching { statsRepo.fetchBrands() }.getOrDefault(emptyList())
+            val brands = runCatching { statsRepo.fetchEventBrands() }.getOrDefault(emptyList())
             _uiState.value = UnitPickerUiState(units = units, brands = brands, isLoading = false)
         }
     }
