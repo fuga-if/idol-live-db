@@ -75,7 +75,9 @@ class PollSharePosterTest {
         val image = if (entry.hasImage) picture(entry.color).asImageBitmap() else null
         entry.id to PollResultShareItem(
             entry.id, entry.color, image = image.takeIf { entry.pair.isEmpty() },
-            partners = entry.pair.map { PollResultShareItem(it, entry.color, image) }
+            partners = entry.pair.mapIndexed { index, name ->
+                PollResultShareItem(name, entry.color, image, brandId = entry.brand.split("|").let { it.getOrNull(index) ?: it.first() })
+            }
         )
     }
 
@@ -86,7 +88,7 @@ class PollSharePosterTest {
                     title = title, target = target, isActive = false, endsAtEpochMs = 1_798_729_200_000, nowEpochMs = 1_798_729_200_000,
                     tzOffsetSeconds = 32_400, totalVotes = null, entries = entries.map { PollCardEntryInput(it.id, it.votes.toUInt()) }
                 ),
-                entryBrands = entries.map { PollEntryBrand(it.id, it.brand) },
+                entryBrands = entries.map { PollEntryBrand(it.id, it.brand.split("|")) },
                 brandOrder = brands.map { it.brandId }, brandNames = brands, scopeBrandIds = emptyList(), comments = comments
             )
         )
@@ -149,6 +151,21 @@ class PollSharePosterTest {
         )
         draw("pair", set, pairs, keys = setOf("all", "brand_tops", "brands", "comments", "ml"))
         draw("pair3", set(pairs.take(3), "見てみたい2人", PollCardTarget.PAIR), pairs, keys = setOf("all", "brand_tops"))
+    }
+
+    /** ブランドをまたぐペアが両方のブランドに出ても、決まった高さに収まる (「なんか似てる2人」の上位と同じ並び)。 */
+    @Test
+    fun drawsCrossBrandPairs() {
+        val pairs = listOf(
+            listOf("氷渡香名江", "樋口円香", "gakuen|sc", "#00E0B8"), listOf("幽谷霧子", "浅倉透", "sc|sc", "#5AB9F5"),
+            listOf("芹沢あさひ", "牙崎漣", "sc|sidem", "#F30100"), listOf("如月千早", "月村手毬", "765as|gakuen", "#2743D2"),
+            listOf("木村夏樹", "ジュリア", "cg|ml", "#767676"), listOf("倉本千奈", "ピエール", "gakuen|sidem", "#F68B1F"),
+            listOf("久川凪", "真壁瑞希", "cg|ml", "#F06292"), listOf("レトラ", "ジュリア", "876|ml", "#D5F02A"),
+            listOf("梅木音葉", "都築圭", "cg|sidem", "#62C6B0"), listOf("灯里愛夏", "松田亜利沙", "876|ml", "#E85786")
+        ).mapIndexed { index, (a, b, brand, color) -> Entry("$a × $b", 12 - index, brand, color, pair = listOf(a, b)) }
+        val set = set(pairs, "なんか似てる2人", PollCardTarget.PAIR)
+        assertEquals(listOf("all", "brand_tops", "brands", "765as", "876", "cg", "ml", "sidem", "sc", "gakuen"), set.images.map { it.key })
+        draw("cross", set, pairs)
     }
 
     /** 長い名前・書体に無い字・少ない件数・全員同票でも、決まった高さに収まる。 */

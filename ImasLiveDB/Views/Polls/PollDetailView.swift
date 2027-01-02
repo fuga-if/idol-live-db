@@ -97,7 +97,7 @@ struct PollDetailView: View {
             if let detail = vm.detail {
                 PollShareSheet(poll: detail.poll, entries: detail.entries,
                                entryBrands: detail.entries.compactMap { e in
-                                   candidates[e.entityId]?.brandId.map { PollEntryBrand(entityId: e.entityId, brandId: $0) }
+                                   candidates[e.entityId].map { PollEntryBrand(entityId: e.entityId, brandIds: $0.countedBrandIds) }
                                },
                                brands: brands,
                                loadComments: { [comments] in await comments.shareComments() },
@@ -594,14 +594,17 @@ struct PollDetailView: View {
     }
 
     /// 候補のブランド別 (伏せたお題では出さない)。ブランドが 2 つ以上に分かれるときだけタブにする。
-    private var brandSections: [PollBrandSection] {
+    private var brandEntries: [PollBrandEntryInput] {
         guard let detail = vm.detail, !detail.isVotesHidden else { return [] }
-        // ブランドの引けない候補も "" で渡す (コアは空のブランドを区画に出さないが、全体の順位には数える)。
-        let input = detail.entries.map { e in
+        // ブランドの引けない候補も空で渡す (コアは区画に出さないが、全体の順位には数える)。
+        return detail.entries.map { e in
             PollBrandEntryInput(entityId: e.entityId, voteCount: UInt32(clamping: e.voteCount),
-                                brandId: candidates[e.entityId]?.brandId ?? "")
+                                brandIds: candidates[e.entityId]?.countedBrandIds ?? [])
         }
-        return pollBrandBreakdown(entries: input, brandOrder: brands.sorted { $0.sortOrder < $1.sortOrder }.map(\.id))
+    }
+
+    private var brandSections: [PollBrandSection] {
+        pollBrandBreakdown(entries: brandEntries, brandOrder: brands.sorted { $0.sortOrder < $1.sortOrder }.map(\.id))
     }
 
     private var resultTabs: [ResultTab] {
@@ -630,10 +633,13 @@ struct PollDetailView: View {
 
     @ViewBuilder
     private func brandSection(detail: PollDetail) -> some View {
+        if let note = pollBrandOverlapNote(entries: brandEntries) {
+            ImasNote(note).pollBlockRow()
+        }
         ForEach(brandSections, id: \.brandId) { section in
             Section {
                 ForEach(section.rows, id: \.entityId) { row in
-                    resultRow(row)
+                    resultRow(row, brandId: section.brandId)
                 }
             } header: {
                 ImasSectionHeader(brandsById[section.brandId]?.shortName ?? section.brandId, style: .small).textCase(nil)
@@ -642,8 +648,8 @@ struct PollDetailView: View {
     }
 
     /// 区分・ブランド別の 1 行 (投票はしない。全体と順位が違えば「全体では N 位」)。
-    private func resultRow(_ row: PollSegmentRow) -> some View {
-        let candidate = candidates[row.entityId]
+    private func resultRow(_ row: PollSegmentRow, brandId: String? = nil) -> some View {
+        let candidate = candidates[row.entityId]?.led(by: brandId)
         let song: Song? = {
             switch candidate?.face {
             case let .song(s), let .performance(s, _): return s

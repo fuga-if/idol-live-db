@@ -14,6 +14,23 @@ struct PollResultShareItem {
     var partners: [PollResultShareItem] = []
     /// ライブ・公演の半券の日付 (「11」「07」→ 月・日)。ライブ・公演でなければ nil。
     var stubDate: (month: String, day: String)? = nil
+    /// ペアの 1 人のブランド (ブランド別でどちらを先に出すかに使う)。
+    var brandId: String? = nil
+
+    /// ペアの 2 人から作る。
+    static func pair(_ a: PollResultShareItem, _ b: PollResultShareItem) -> PollResultShareItem {
+        var item = PollResultShareItem(name: "\(a.name) × \(b.name)", seed: a.seed)
+        item.partners = [a, b]
+        return item
+    }
+
+    /// ブランド別の画像に載せるときの形。ペアはそのブランドの子を先にする (規則はコア)。
+    func led(by brandId: String?) -> PollResultShareItem {
+        guard let brandId, partners.count == 2,
+              pollPairFlipsForBrand(firstBrandId: partners[0].brandId ?? "", secondBrandId: partners[1].brandId ?? "",
+                                    brandId: brandId) else { return self }
+        return .pair(partners[1], partners[0])
+    }
 }
 
 /// お題のシェア。全体とブランド別の結果画像を並べ、✓ を付けた画像と本文をまとめて OS の共有シートに渡す。
@@ -381,9 +398,7 @@ enum PollShareItems {
                                        image: wantsImage ? await localImage(unit.id, kind: .unit) : nil)
         case let .pair(a, b):
             // ペアは 2 人を並べる。
-            var item = PollResultShareItem(name: c.title, seed: a.color, image: nil)
-            item.partners = [await idolItem(a, wantsImage: wantsImage), await idolItem(b, wantsImage: wantsImage)]
-            return item
+            return .pair(await idolItem(a, wantsImage: wantsImage), await idolItem(b, wantsImage: wantsImage))
         case let .event(_, date):
             var item = PollResultShareItem(name: c.title, seed: c.seed, image: nil)
             item.stubDate = date.flatMap(stub)
@@ -398,7 +413,7 @@ enum PollShareItems {
     private static func idolItem(_ idol: Idol, wantsImage: Bool) async -> PollResultShareItem {
         PollResultShareItem(name: idol.name, seed: idol.color,
                             image: wantsImage ? await localImage(idol.id, kind: .idol) : nil,
-                            monogram: idol.shortName)
+                            monogram: idol.shortName, brandId: idol.brandId)
     }
 
     /// `yyyy-MM-dd` の月と日 (半券の日付)。

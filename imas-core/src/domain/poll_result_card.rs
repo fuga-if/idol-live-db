@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 use chrono::{DateTime, Datelike, FixedOffset};
 
 use crate::domain::display_language::{tr, trf};
+use crate::domain::poll_v2::{brand_groups_are_same, brand_overlap_note, counted_brands};
 use crate::domain::share_text::{poll_scope, PollScope};
 
 /// 表彰台に上げる数 (1〜3 位の 3 つ)。
@@ -154,11 +155,11 @@ pub fn poll_result_card(input: &PollResultCardInput) -> PollResultCard {
 /// 渡すときは 4 枚まで (5 枚以上を渡すと共有先に X が出ない、2026-12-07 に実機で確認)。
 pub const X_IMAGE_LIMIT: u32 = 4;
 
-/// 候補のブランド (結果の行と entity_id で突き合わせる)。分からなければ空。
+/// 候補のブランド (結果の行と entity_id で突き合わせる)。ペアは 2 人のブランドをそのまま渡す。分からなければ空。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct PollEntryBrand {
     pub entity_id: String,
-    pub brand_id: String,
+    pub brand_ids: Vec<String>,
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -275,22 +276,24 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     if input.card.entries.iter().all(|e| e.vote_count == 0) {
         return PollShareSet { images: vec![] };
     }
-    let brand_of: HashMap<&str, &str> =
-        input.entry_brands.iter().map(|b| (b.entity_id.as_str(), b.brand_id.as_str())).collect();
+    let brands_of: HashMap<&str, Vec<&str>> =
+        input.entry_brands.iter().map(|b| (b.entity_id.as_str(), counted_brands(&b.brand_ids))).collect();
     let order: HashMap<&str, usize> =
         input.brand_order.iter().enumerate().map(|(i, b)| (b.as_str(), i)).collect();
     let names: HashMap<&str, &str> =
         input.brand_names.iter().map(|b| (b.brand_id.as_str(), b.short_name.as_str())).collect();
 
     // 票の入った候補をブランドごとに (票の多い順は保ったまま)。
+    // またぐペアは両方に入るので、ブランドごとの票を足すと総票数を超える。
     let mut groups: BTreeMap<(usize, String), Vec<PollCardEntryInput>> = BTreeMap::new();
-    for e in &input.card.entries {
-        let brand = brand_of.get(e.entity_id.as_str()).copied().unwrap_or("");
-        if e.vote_count == 0 || brand.is_empty() {
-            continue;
+    let mut overlaps = false;
+    for e in input.card.entries.iter().filter(|e| e.vote_count > 0) {
+        let brands = brands_of.get(e.entity_id.as_str()).map(Vec::as_slice).unwrap_or_default();
+        overlaps |= brands.len() > 1;
+        for brand in brands {
+            let pos = order.get(brand).copied().unwrap_or(usize::MAX);
+            groups.entry((pos, brand.to_string())).or_default().push(e.clone());
         }
-        let pos = order.get(brand).copied().unwrap_or(usize::MAX);
-        groups.entry((pos, brand.to_string())).or_default().push(e.clone());
     }
 
     let mut all_card = poll_result_card(&input.card);
@@ -315,7 +318,7 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         selected_by_default: true,
     }];
     let comment_image = poll_comment_image(input);
-    if groups.len() < 2 {
+    if groups.len() < 2 || brand_groups_are_same(groups.values()) {
         images.extend(comment_image);
         return PollShareSet { images };
     }
@@ -332,7 +335,12 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
                 ..input.card.clone()
             });
             card.kicker = trf("みんなの投票 ・ {name}", &[("name", &name)]);
-            card.subtitle = trf("{name}の{subtitle}", &[("name", &name), ("subtitle", &card.subtitle)]);
+            // またぐペアがあるお題は「そのブランドの票」と読めないように書く。
+            card.subtitle = if overlaps {
+                trf("{name}が入る{subtitle}", &[("name", &name), ("subtitle", &card.subtitle)])
+            } else {
+                trf("{name}の{subtitle}", &[("name", &name), ("subtitle", &card.subtitle)])
+            };
             PollShareImage {
                 key: brand_id.clone(),
                 label: name,
@@ -362,6 +370,9 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     let mut tops_card = digest_card.clone();
     tops_card.kicker = tr("みんなの投票 ・ ブランド別 1位").to_string();
     tops_card.subtitle = trf("{n}ブランドの1位 ・ {when}", &[("n", &digest.len()), ("when", &when)]);
+    if overlaps {
+        tops_card.subtitle = format!("{}{}{}", tops_card.subtitle, tr(" ・ "), brand_overlap_note());
+    }
     images.push(PollShareImage {
         key: "brand_tops".to_string(),
         label: tr("ブランド別 1位").to_string(),
@@ -374,6 +385,9 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     });
     digest_card.kicker = tr("みんなの投票 ・ ブランド別").to_string();
     digest_card.subtitle = trf("{n}ブランドの上位 ・ {when}", &[("n", &digest.len()), ("when", &when)]);
+    if overlaps {
+        digest_card.subtitle = format!("{}{}{}", digest_card.subtitle, tr(" ・ "), brand_overlap_note());
+    }
     images.push(PollShareImage {
         key: "brands".to_string(),
         label: tr("ブランド別まとめ").to_string(),
@@ -720,7 +734,7 @@ mod tests {
             card,
             entry_brands: entries
                 .iter()
-                .map(|(id, _, b)| PollEntryBrand { entity_id: id.to_string(), brand_id: b.to_string() })
+                .map(|(id, _, b)| PollEntryBrand { entity_id: id.to_string(), brand_ids: b.split('|').map(str::to_string).collect() })
                 .collect(),
             brand_order: ["765as", "cg", "ml", "sidem", "sc"].iter().map(|s| s.to_string()).collect(),
             brand_names: [("765as", "765AS"), ("cg", "シンデレラ"), ("ml", "ミリオン")]
@@ -815,6 +829,31 @@ mod tests {
         assert_eq!(rows[0][0].more_label.as_deref(), Some("ほか2曲"));
         assert_eq!(rows[0][1].entity_ids, vec!["a", "b"]);
         assert_eq!(rows[0][1].more_label, None);
+    }
+
+    /// ブランドをまたぐペアは両方のブランドに入り、断り書きと票の書き方が変わる。
+    #[test]
+    fn share_set_counts_a_cross_brand_pair_in_both() {
+        let mut input = share_input(&[("a", 9, "ml|cg"), ("b", 7, "cg|cg"), ("c", 5, "ml|sc")]);
+        input.card.target = PollCardTarget::Pair;
+        let set = poll_share_set(&input);
+        let keys: Vec<&str> = set.images.iter().map(|i| i.key.as_str()).collect();
+        assert_eq!(keys, vec!["all", "brand_tops", "brands", "cg", "ml", "sc"]);
+        // 全体の票は二重に数えない。
+        assert_eq!(set.images[0].card.subtitle, "3組に21票 ・ 2026.10.06 締切");
+        assert_eq!(set.images[1].card.subtitle, "3ブランドの1位 ・ 2026.10.06 締切 ・ ブランドをまたぐペアは両方に入ります");
+        assert_eq!(set.images[2].card.subtitle, "3ブランドの上位 ・ 2026.10.06 締切 ・ ブランドをまたぐペアは両方に入ります");
+        assert_eq!(set.images[3].card.subtitle, "シンデレラが入る2組に16票 ・ 2026.10.06 締切");
+        assert_eq!(set.images[4].card.subtitle, "ミリオンが入る2組に14票 ・ 2026.10.06 締切");
+        let tops = set.images[1].brand_tops.as_ref().unwrap().concat();
+        assert_eq!(tops.iter().map(|t| t.entity_ids[0].as_str()).collect::<Vec<_>>(), vec!["a", "a", "c"]);
+    }
+
+    /// 全部のペアが同じ 2 ブランドをまたぐお題は、ブランド別が全体と同じになるので全体だけ。
+    #[test]
+    fn share_set_skips_brands_when_every_brand_is_the_same() {
+        let set = poll_share_set(&share_input(&[("a", 9, "ml|cg"), ("b", 7, "cg|ml")]));
+        assert_eq!(set.images.len(), 1);
     }
 
     #[test]

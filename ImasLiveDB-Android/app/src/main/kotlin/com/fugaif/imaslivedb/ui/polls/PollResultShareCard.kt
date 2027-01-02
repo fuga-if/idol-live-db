@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +59,7 @@ import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasFitText
 import com.fugaif.imaslivedb.ui.designsystem.ImasSelectionMark
 import com.fugaif.imaslivedb.ui.share.PollSharePoster
 import com.fugaif.imaslivedb.ui.share.PollShareType
@@ -84,6 +86,7 @@ import uniffi.imas_core.PollShareImage
 import uniffi.imas_core.PollShareRank
 import uniffi.imas_core.PollShareSet
 import uniffi.imas_core.PollShareSetInput
+import uniffi.imas_core.pollPairFlipsForBrand
 import uniffi.imas_core.pollShareButtonLabel
 import uniffi.imas_core.pollShareNote
 import uniffi.imas_core.pollShareSet
@@ -104,8 +107,24 @@ data class PollResultShareItem(
     /** ペアの 2 人 (並べて描く)。ペアでなければ空。 */
     val partners: List<PollResultShareItem> = emptyList(),
     /** ライブ・公演の半券の日付 (月・日)。ライブ・公演でなければ null。 */
-    val stubDate: Pair<String, String>? = null
-)
+    val stubDate: Pair<String, String>? = null,
+    /** ペアの 1 人のブランド (ブランド別でどちらを先に出すかに使う)。 */
+    val brandId: String? = null
+) {
+    /** ブランド別の画像に載せるときの形。ペアはそのブランドの子を先にする (規則はコア)。 */
+    fun ledBy(brandId: String?): PollResultShareItem {
+        if (brandId == null || partners.size != 2 ||
+            !pollPairFlipsForBrand(partners[0].brandId.orEmpty(), partners[1].brandId.orEmpty(), brandId)
+        ) return this
+        return pair(partners[1], partners[0])
+    }
+
+    companion object {
+        /** ペアの 2 人から作る。 */
+        fun pair(a: PollResultShareItem, b: PollResultShareItem) =
+            PollResultShareItem("${a.name} × ${b.name}", a.seed, partners = listOf(a, b))
+    }
+}
 
 /**
  * お題のシェア。全体とブランド別の結果画像を並べ、✓ を付けた画像と本文をまとめて OS の共有シートに渡す。
@@ -165,7 +184,7 @@ fun PollShareSheet(
         val input = PollShareSetInput(
             card = card,
             entryBrands = detail.entries.mapNotNull { e ->
-                candidates[e.entityId]?.brandId?.let { PollEntryBrand(e.entityId, it) }
+                candidates[e.entityId]?.let { PollEntryBrand(e.entityId, it.countedBrandIds) }
             },
             brandOrder = brands.sortedBy { it.sortOrder }.map { it.id },
             brandNames = brands.map { BrandShortName(it.id, it.shortName) },
@@ -372,7 +391,7 @@ internal suspend fun resolvePollShareItem(context: Context, c: PollCandidate): P
         store.primaryImageFile(id, kind)?.let { ProducerCardFiles.decodeBounded(it, maxPixels = 600) }?.asImageBitmap()
     }
     suspend fun idolItem(idol: Idol) =
-        PollResultShareItem(idol.name, idol.color, localImage(idol.id, GalleryKind.IDOL), idol.shortName)
+        PollResultShareItem(idol.name, idol.color, localImage(idol.id, GalleryKind.IDOL), idol.shortName, brandId = idol.brandId)
     return when (val face = c.face) {
         is PollFace.IdolFace -> idolItem(face.idol)
         is PollFace.UnitFace -> PollResultShareItem(
@@ -385,7 +404,7 @@ internal suspend fun resolvePollShareItem(context: Context, c: PollCandidate): P
             c.title, BrandColors.hex(face.song.brandId), ShareCardArtwork.load(context, face.song.artworkUrl)
         )
         // ペアは 2 人を並べる。
-        is PollFace.PairFace -> PollResultShareItem(c.title, face.a.color, null, partners = listOf(idolItem(face.a), idolItem(face.b)))
+        is PollFace.PairFace -> PollResultShareItem.pair(idolItem(face.a), idolItem(face.b))
         is PollFace.EventFace -> PollResultShareItem(c.title, BrandColors.hex(c.brandId), null, stubDate = face.date?.let(::stubParts))
         is PollFace.ShowFace -> PollResultShareItem(c.title, BrandColors.hex(c.brandId), null, stubDate = stubParts(face.show.date))
     }
@@ -434,9 +453,10 @@ internal fun PollShareVisual(item: PollResultShareItem?, side: Dp) {
                 Modifier.size(side).clip(CircleShape).background(palette.accentDeep).border(side * 0.03f, palette.accent, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    monogram, fontSize = (side.value * (if (monogram.length >= 3) 0.24f else 0.32f)).sp,
-                    fontWeight = FontWeight.Black, color = palette.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                ImasFitText(
+                    monogram,
+                    style = TextStyle(fontSize = (side.value * (if (monogram.length >= 3) 0.24f else 0.32f)).sp, fontWeight = FontWeight.Black),
+                    color = palette.accent, maxLines = 1, minScale = 0.5f,
                     modifier = Modifier.padding(side * 0.12f)
                 )
             }

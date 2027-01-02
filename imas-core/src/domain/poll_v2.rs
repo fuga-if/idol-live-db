@@ -691,8 +691,43 @@ pub fn poll_segment_view(
 pub struct PollBrandEntryInput {
     pub entity_id: String,
     pub vote_count: u32,
-    /// 候補のブランド (分からなければ空)。
-    pub brand_id: String,
+    /// 候補のブランド。ペアは 2 人のブランドをそのまま渡す (同じでもよい)。分からなければ空。
+    pub brand_ids: Vec<String>,
+}
+
+/// 候補をどのブランドに数えるか。ブランド別タブとシェアの画像の両方がこれを使う。
+/// ブランドをまたぐペアは両方に入れる。同じブランドの 2 人は 1 回だけ。
+pub(crate) fn counted_brands(brand_ids: &[String]) -> Vec<&str> {
+    let mut out: Vec<&str> = Vec::with_capacity(brand_ids.len());
+    for b in brand_ids.iter().map(String::as_str).filter(|b| !b.is_empty()) {
+        if !out.contains(&b) {
+            out.push(b);
+        }
+    }
+    out
+}
+
+/// ブランド別に見せるとき、ペアの 2 人を入れ替えるか。そのブランドの子を先に出す
+/// (またぐペアは両方のブランドに出るので、どちらの子で入ったのかが分かるように)。
+pub fn poll_pair_flips_for_brand(first_brand_id: &str, second_brand_id: &str, brand_id: &str) -> bool {
+    !brand_id.is_empty() && first_brand_id != brand_id && second_brand_id == brand_id
+}
+
+/// どのブランドも同じ並びか (全部のペアが同じ 2 ブランドをまたぐお題)。分けても全体と同じなので、ブランド別を出さない。
+pub(crate) fn brand_groups_are_same<T: PartialEq>(mut groups: impl Iterator<Item = T>) -> bool {
+    let Some(first) = groups.next() else { return false };
+    let mut rest = groups.peekable();
+    rest.peek().is_some() && rest.all(|g| g == first)
+}
+
+/// ブランド別に同じ候補が 2 度出るときの断り書き。
+pub(crate) fn brand_overlap_note() -> String {
+    tr("ブランドをまたぐペアは両方に入ります").to_string()
+}
+
+/// ブランド別タブの頭の断り書き。またぐ候補に票が無ければ None。
+pub fn poll_brand_overlap_note(entries: &[PollBrandEntryInput]) -> Option<String> {
+    entries.iter().any(|e| e.vote_count > 0 && counted_brands(&e.brand_ids).len() > 1).then(brand_overlap_note)
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -703,17 +738,23 @@ pub struct PollBrandSection {
 
 /// 候補をブランドごとに分けて並べる (ブランドの並びは `brand_order`、そこに無いブランドは後ろ)。
 /// 票の無い候補・ブランドの分からない候補は除く。各ブランドは 1 位から 10 件まで。
+/// どのブランドも同じ並びになるときは分けない (空)。
 pub fn poll_brand_breakdown(entries: &[PollBrandEntryInput], brand_order: &[String]) -> Vec<PollBrandSection> {
     let order: HashMap<&str, usize> = brand_order.iter().enumerate().map(|(i, b)| (b.as_str(), i)).collect();
     let overall_votes: Vec<u32> = entries.iter().map(|e| e.vote_count).collect();
     let overall_ranks = competition_ranks(&overall_votes);
     let mut groups: BTreeMap<(usize, String), Vec<(&PollBrandEntryInput, u32)>> = BTreeMap::new();
     for (e, overall) in entries.iter().zip(overall_ranks) {
-        if e.vote_count == 0 || e.brand_id.is_empty() {
+        if e.vote_count == 0 {
             continue;
         }
-        let pos = order.get(e.brand_id.as_str()).copied().unwrap_or(usize::MAX);
-        groups.entry((pos, e.brand_id.clone())).or_default().push((e, overall));
+        for brand in counted_brands(&e.brand_ids) {
+            let pos = order.get(brand).copied().unwrap_or(usize::MAX);
+            groups.entry((pos, brand.to_string())).or_default().push((e, overall));
+        }
+    }
+    if brand_groups_are_same(groups.values()) {
+        return vec![];
     }
     groups
         .into_iter()
@@ -1154,13 +1195,44 @@ mod tests {
 
     #[test]
     fn brand_breakdown_groups_in_brand_order() {
-        let e = |id: &str, v: u32, b: &str| PollBrandEntryInput { entity_id: id.into(), vote_count: v, brand_id: b.into() };
+        let e = |id: &str, v: u32, b: &str| PollBrandEntryInput { entity_id: id.into(), vote_count: v, brand_ids: vec![b.into()] };
         let entries = vec![e("x", 9, "283"), e("y", 7, "765"), e("z", 5, "283"), e("w", 0, "283"), e("q", 3, "")];
         let out = poll_brand_breakdown(&entries, &["765".into(), "283".into()]);
         assert_eq!(out.iter().map(|s| s.brand_id.as_str()).collect::<Vec<_>>(), vec!["765", "283"]);
         assert_eq!(out[1].rows.iter().map(|r| r.entity_id.as_str()).collect::<Vec<_>>(), vec!["x", "z"]);
         assert_eq!(out[1].rows[1].overall_note.as_deref(), Some("全体では 3 位"));
         assert_eq!(out[0].rows[0].overall_note.as_deref(), Some("全体では 2 位"));
+    }
+
+    /// ブランドをまたぐペアは両方の区画に出る。同じブランドの 2 人は 1 回だけ。
+    #[test]
+    fn brand_breakdown_counts_a_cross_brand_pair_in_both() {
+        let e = |id: &str, v: u32, b: &[&str]| PollBrandEntryInput {
+            entity_id: id.into(),
+            vote_count: v,
+            brand_ids: b.iter().map(|s| s.to_string()).collect(),
+        };
+        let entries = vec![e("x", 9, &["gakuen", "sc"]), e("y", 7, &["sc", "sc"]), e("z", 5, &["", "sc"])];
+        let out = poll_brand_breakdown(&entries, &["sc".into(), "gakuen".into()]);
+        let ids = |i: usize| out[i].rows.iter().map(|r| r.entity_id.as_str()).collect::<Vec<_>>();
+        assert_eq!(ids(0), vec!["x", "y", "z"]);
+        assert_eq!(ids(1), vec!["x"]);
+        assert_eq!(poll_brand_overlap_note(&entries).as_deref(), Some("ブランドをまたぐペアは両方に入ります"));
+        assert_eq!(poll_brand_overlap_note(&entries[1..]), None);
+        assert_eq!(poll_brand_overlap_note(&[e("x", 0, &["gakuen", "sc"])]), None);
+        // 全部が同じ 2 ブランドをまたぐなら、分けても同じ並びなので出さない。
+        assert!(poll_brand_breakdown(&[e("x", 9, &["gakuen", "sc"]), e("y", 7, &["sc", "gakuen"])], &[]).is_empty());
+        // ブランドが 1 つだけのときは今までどおり 1 区画。
+        assert_eq!(poll_brand_breakdown(&[e("y", 7, &["sc", "sc"])], &[]).len(), 1);
+    }
+
+    #[test]
+    fn pair_puts_the_member_of_the_brand_first() {
+        assert!(poll_pair_flips_for_brand("gakuen", "sc", "sc"));
+        assert!(!poll_pair_flips_for_brand("gakuen", "sc", "gakuen"));
+        assert!(!poll_pair_flips_for_brand("sc", "sc", "sc"));
+        assert!(!poll_pair_flips_for_brand("gakuen", "sc", "ml"));
+        assert!(!poll_pair_flips_for_brand("gakuen", "", ""));
     }
 
     #[test]
