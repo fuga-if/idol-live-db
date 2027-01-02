@@ -269,6 +269,14 @@ fun OssLicensesScreen(onBack: () -> Unit) {
                             onClick = { runCatching { uriHandler.openUri(font.sourceUrl) } }
                         )
                     }
+                    // お題の結果の画像の書体 (同梱)。押すと配布元を開く。
+                    ImasNavRow(
+                        title = L10n.Help.aboutShareFont(font = "LINE Seed JP").resolve(),
+                        subtitle = "SIL Open Font License 1.1",
+                        titleLineLimit = Int.MAX_VALUE,
+                        subtitleLineLimit = Int.MAX_VALUE,
+                        onClick = { runCatching { uriHandler.openUri("https://seed.line.me/index_jp.html") } }
+                    )
                 }
             }
         }

@@ -11,6 +11,8 @@
     <string name="help_about_license">ライセンス情報</string>
     <!-- help.about.rate: リンク (App Store) -->
     <string name="help_about_rate">アプリを評価する</string>
+    <!-- help.about.share_font: 書体の名前 -->
+    <string name="help_about_share_font">%1$s (お題の結果の画像の書体)</string>
     <!-- help.about.source_color: 情報源の説明 -->
     <string name="help_about_source_color">アイドルのイメージカラー</string>
     <!-- help.about.source_setlist: 情報源の説明 -->
