@@ -1,0 +1,359 @@
+{
+ "title": "別の歌唱の CD になっていた曲を、原唱メンバーが歌う元の CD に直す (Spread the Wings!! など)",
+ "author": "fuga",
+ "source": "iTunes Search API の lookup (アーティスト名・アルバム名・発売日を原唱者と照合)",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "765as_msterpiece",
+   "fields": {
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/c3/bd/a8/c3bda86b-5841-bfca-c7da-920d548e816d/COKM-32304.jpg/600x600bb.jpg",
+    "apple_music_album_id": "1718496905",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/33/30/89333080-8eb3-a066-ec69-32a2f3e56cf8/mzaf_14947520345305520119.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/m-sterpiece/797881254?i=797881262",
+   "note": "いまの盤「劇場版『THE IDOLM@STER MOVIE 輝きの向こう側へ!』主題歌 M@STERPIECE - Single」/ 歌唱 天海春香 (CV: 中村繪里子), 如月千早 (CV.今井麻美), 星井美希 (CV.長谷川明子), 萩原雪歩 (CV: → 「劇場版『THE IDOLM@STER MOVIE 輝きの向こう側へ!』主題歌 M@STERPIECE - Single」/ 歌唱 765PRO ALLSTARS。同じ歌唱なので、音源はサブスクで聴ける盤のまま"
+  },
+  {
+   "table": "songs",
+   "id": "765as_ready",
+   "fields": {
+    "cd_series": "TBS系TVアニメーション「アイドルマスター」オープニング・テーマ - EP",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/cb/e3/b7/cbe3b7be-d8bd-93be-5464-6bba90bc12ff/COCC_16505.jpg/600x600bb.jpg",
+    "apple_music_album_id": "1659357818",
+    "series_group": "765PRO ALLSTARS+ GRE@TEST BEST"
+   },
+   "source": "https://music.apple.com/jp/album/ready-m-ster-version/558731418?i=558731424",
+   "note": "いまの盤「THE IDOLM@STER STARLIT SEASON 03」/ 歌唱 765PRO ALLSTARS → 「TBS系TVアニメーション「アイドルマスター」オープニング・テーマ - EP」/ 歌唱 765PRO ALLSTARS。同じ歌唱なので、音源はサブスクで聴ける盤のまま"
+  },
+  {
+   "table": "songs",
+   "id": "765as_the_idolmster",
+   "fields": {
+    "cd_series": "THE IDOLM@STER 765PRO ALLSTARS+ GRE@TEST BEST! -THE IDOLM@STER HISTORY-",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/9e/37/0b/9e370bf4-b073-c6f9-18b1-dc4c6a4160e6/COCX-38070.jpg/600x600bb.jpg",
+    "apple_music_id": "1659357819",
+    "apple_music_album_id": "1659357818",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d0/1a/c7/d01ac7b3-f7d3-ff14-3e52-706308db7498/mzaf_15851047733907293951.plus.aac.p.m4a",
+    "series_group": "765PRO ALLSTARS+ GRE@TEST BEST",
+    "streaming_date": "2013-09-18"
+   },
+   "source": "https://music.apple.com/jp/album/the-idolm-ster-m-ster-version-remix/1659357818?i=1659357819",
+   "note": "いまの盤「THE IDOLM@STER STARLIT SEASON 01」/ 歌唱 天海春香 (CV: 中村繪里子), 如月千早 (CV.今井麻美), 星井美希 (CV.長谷川明子), 萩原雪歩 (CV: → 「THE IDOLM@STER 765PRO ALLSTARS+ GRE@TEST BEST! -THE IDOLM@STER HISTORY-」/ 歌唱 天海春香 (CV: 中村繪里子), 如月千早 (CV.今井麻美), 高槻やよい (CV: 仁後真耶子), 萩原雪歩 (C"
+  },
+  {
+   "table": "songs",
+   "id": "765as_the_idolmster_初星-mix",
+   "fields": {
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/da/d4/dc/dad4dc41-f774-78e8-7290-ac322d3047cc/COKM-42297.jpg/600x600bb.jpg",
+    "apple_music_id": "1447344782",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview114/v4/1f/26/ca/1f26ca63-61da-f005-c406-297e023b3b30/mzaf_3184597281145853523.plus.aac.p.m4a",
+    "streaming_date": "2019-01-09"
+   },
+   "source": "https://music.apple.com/jp/album/the-idolm-ster-%E5%88%9D%E6%98%9F-mix/1447344781?i=1447344782",
+   "note": "いまの盤「THE IDOLM@STER 初星-mix - Single」/ 歌唱 天海春香 (CV: 中村繪里子), 如月千早 (CV.今井麻美), 星井美希 (CV.長谷川明子), 萩原雪歩 (CV: → 「THE IDOLM@STER 初星-mix - Single」/ 歌唱 765PRO ALLSTARS"
+  },
+  {
+   "table": "songs",
+   "id": "765as_ありがとyesterdays",
+   "fields": {
+    "cd_series": "アニメ「ぷちます! -プチ・アイドルマスター-」あ・り・が・と・YESTERDAYS - EP",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/a2/e6/0aa2e612-a786-2a87-86f2-6c8cb0842180/4580760834955_Cover.jpg/600x600bb.jpg",
+    "apple_music_id": "1844778867",
+    "apple_music_album_id": "1844778866",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/46/37/4d/46374d71-2130-9d1f-c7fb-00eca8d2ec56/mzaf_7413942841927433903.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%81%82-%E3%82%8A-%E3%81%8C-%E3%81%A8-yesterdays-full-size-ver/1844778866?i=1844778867",
+   "note": "いまの盤「PETIT IDOLM@STER Twelve Seasons! Vol.4 天海春香&はるかさん - EP」/ 歌唱 天海春香(CV:中村繪里子) → 「アニメ「ぷちます! -プチ・アイドルマスター-」あ・り・が・と・YESTERDAYS - EP」/ 歌唱 天海春香(CV:中村繪里子), 星井美希(CV:長谷川明子), 菊地真(CV:平田宏美) & 秋月律子"
+  },
+  {
+   "table": "songs",
+   "id": "765as_らららわんだぁらんど",
+   "fields": {
+    "cd_series": "「ら♪ら♪ら♪わんだぁらんど」(アニメ「ぷちます! -プチ・アイドルマスター-」テーマソング) [feat. ぷちどる] - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/91/43/1b/91431b81-dfc6-0885-e538-c437b4903802/4562207985376_Cover.jpg/600x600bb.jpg",
+    "apple_music_id": "1843818804",
+    "apple_music_album_id": "1843818802",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/55/38/07/55380793-f633-edc1-3c83-98beabf69132/mzaf_288548756437864786.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%82%89-%E3%82%89-%E3%82%89-%E3%82%8F%E3%82%93%E3%81%A0%E3%81%81%E3%82%89%E3%82%93%E3%81%A9-feat-%E3%81%B7%E3%81%A1%E3%81%A9%E3%82%8B/1843818802?i=1843818804",
+   "note": "いまの盤「PETIT IDOLM@STER Twelve Seasons! Vol.2 如月千早&ちひゃー - EP」/ 歌唱 如月千早(CV:今井麻美) → 「「ら♪ら♪ら♪わんだぁらんど」(アニメ「ぷちます! -プチ・アイドルマスター-」テーマソング) [feat. ぷちどる] - Single」/ 歌唱 765PRO ALLSTARS"
+  },
+  {
+   "table": "songs",
+   "id": "765as_らららわんだぁらんどとろぴかるremix",
+   "fields": {
+    "cd_series": "「ら♪ら♪ら♪わんだぁらんど」(アニメ「ぷちます! -プチ・アイドルマスター-」テーマソング) [feat. ぷちどる] - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/91/43/1b/91431b81-dfc6-0885-e538-c437b4903802/4562207985376_Cover.jpg/600x600bb.jpg",
+    "apple_music_id": "1843818806",
+    "apple_music_album_id": "1843818802",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/59/47/7a5947db-4229-16bd-cc9b-0b9d458ffe81/mzaf_1710754421973477335.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%82%89-%E3%82%89-%E3%82%89-%E3%82%8F%E3%82%93%E3%81%A0%E3%81%81%E3%82%89%E3%82%93%E3%81%A9-%E3%81%A8%E3%82%8D%E3%81%B4%E3%81%8B%E3%82%8B-remix-feat-%E3%81%B7%E3%81%A1%E3%81%A9%E3%82%8B/1843818802?i=1843818806",
+   "note": "いまの盤「PETIT IDOLM@STER Twelve Seasons! Vol.1 四条貴音&たかにゃ - EP」/ 歌唱 四条貴音(CV:原由実) → 「「ら♪ら♪ら♪わんだぁらんど」(アニメ「ぷちます! -プチ・アイドルマスター-」テーマソング) [feat. ぷちどる] - Single」/ 歌唱 765PRO ALLSTARS"
+  },
+  {
+   "table": "songs",
+   "id": "765as_オハヨサンシャイン",
+   "fields": {
+    "cd_series": "アニメ「ぷちます!! -プチプチ・アイドルマスター-」エンディングテーマ マキシシングル (feat. ぷちどる)",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/aa/93/61/aa9361e1-e495-1b4b-f051-609c80879b2d/4571436892164_Cover.jpg/600x600bb.jpg",
+    "apple_music_id": "1847216842",
+    "apple_music_album_id": "1847216841",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/06/31/95063146-2a39-0967-0fab-26f85170ac9a/mzaf_17394544682994771993.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%82%AA%E3%83%8F%E3%83%A8-%E3%82%B5%E3%83%B3%E3%82%B7%E3%83%A3%E3%82%A4%E3%83%B3-feat-%E3%81%B7%E3%81%A1%E3%81%A9%E3%82%8B/1847216841?i=1847216842",
+   "note": "いまの盤「PETIT IDOLM@STER Twelve Campaigns! Vol.1 水瀬伊織&いお - Single」/ 歌唱 水瀬伊織 → 「アニメ「ぷちます!! -プチプチ・アイドルマスター-」エンディングテーマ マキシシングル (feat. ぷちどる)」/ 歌唱 高槻やよい, 水瀬伊織, 我那覇響(CV:沼倉愛美), 双海亜美, 双海真美 & 765PRO ALLSTARS"
+  },
+  {
+   "table": "songs",
+   "id": "765as_グッナイスターズ",
+   "fields": {
+    "cd_series": "アニメ「ぷちます!! -プチプチ・アイドルマスター-」エンディングテーマ マキシシングル (feat. ぷちどる)",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/aa/93/61/aa9361e1-e495-1b4b-f051-609c80879b2d/4571436892164_Cover.jpg/600x600bb.jpg",
+    "apple_music_id": "1847216844",
+    "apple_music_album_id": "1847216841",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/63/fc/19/63fc1979-4c96-e358-4ef6-c4fea50858ef/mzaf_2971269124225834891.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%82%B0%E3%83%83%E3%83%8A%E3%82%A4-%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BA-feat-%E3%81%B7%E3%81%A1%E3%81%A9%E3%82%8B/1847216841?i=1847216844",
+   "note": "いまの盤「PETIT IDOLM@STER Twelve Campaigns! Vol.6 三浦あずさ&みうらさん - Single」/ 歌唱 三浦あずさ → 「アニメ「ぷちます!! -プチプチ・アイドルマスター-」エンディングテーマ マキシシングル (feat. ぷちどる)」/ 歌唱 三浦あずさ, 四条貴音(CV:原由実), 萩原雪歩, 星井美希(CV:長谷川明子) & 765PRO ALLSTARS"
+  },
+  {
+   "table": "songs",
+   "id": "765as_ハローランチタイム",
+   "fields": {
+    "cd_series": "アニメ「ぷちます!! -プチプチ・アイドルマスター-」エンディングテーマ マキシシングル (feat. ぷちどる)",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/aa/93/61/aa9361e1-e495-1b4b-f051-609c80879b2d/4571436892164_Cover.jpg/600x600bb.jpg",
+    "apple_music_id": "1847216843",
+    "apple_music_album_id": "1847216841",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e8/d7/0b/e8d70ba8-6259-6018-2f5c-0fa4d9471041/mzaf_1784325576971255398.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%83%8F%E3%83%AD%E3%83%BC-%E3%83%A9%E3%83%B3%E3%83%81%E3%82%BF%E3%82%A4%E3%83%A0-feat-%E3%81%B7%E3%81%A1%E3%81%A9%E3%82%8B/1847216841?i=1847216843",
+   "note": "いまの盤「PETIT IDOLM@STER Twelve Campaigns! Vol.3 秋月律子&ちっちゃん - Single」/ 歌唱 秋月律子 → 「アニメ「ぷちます!! -プチプチ・アイドルマスター-」エンディングテーマ マキシシングル (feat. ぷちどる)」/ 歌唱 秋月律子, 菊地真(CV:平田宏美), 天海春香(CV:中村繪里子), 如月千早(CV:今井麻美) & 765PRO A"
+  },
+  {
+   "table": "songs",
+   "id": "765as_grtitude",
+   "fields": {
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/cb/88/03/cb880301-3467-4f47-86f5-09f629698fbf/COKM-43558.jpg/600x600bb.jpg",
+    "apple_music_id": "1588675531",
+    "apple_music_album_id": "1588675530",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/ac/d5/a2/acd5a221-8b05-2dcc-252a-9075f46b63db/mzaf_3094242939059678779.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/gr-titude/1588675530?i=1588675531",
+   "note": "いまの盤「THE IDOLM@STER STARLIT SEASON 00 GR@TITUDE - Single」/ 歌唱 765PRO ALLSTARS → 「THE IDOLM@STER STARLIT SEASON 00 GR@TITUDE - Single」/ 歌唱 プロジェクトルミナス"
+  },
+  {
+   "table": "songs",
+   "id": "765as_voyger",
+   "fields": {
+    "cd_series": "THE IDOLM@STERシリーズ イメージソング2021「VOY@GER」 - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/14/88/94/148894a6-9957-57b5-52bc-12ca594c08b9/COKM-43445.jpg/600x600bb.jpg",
+    "apple_music_id": "1579016133",
+    "apple_music_album_id": "1579016132",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/3a/f8/05/3af80595-e14a-0282-6b70-ee6165e405ec/mzaf_1163850606193433771.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/voy-ger/1579016132?i=1579016133",
+   "note": "いまの盤「THE IDOLM@STERシリーズ イメージソング2021「VOY@GER」 【765PRO ALLSTARS盤】」/ 歌唱 765PRO ALLSTARS (天海春香、菊地真、四条貴音) → 「THE IDOLM@STERシリーズ イメージソング2021「VOY@GER」 - Single」/ 歌唱 THE IDOLM@STER FIVE STARS!!!!!"
+  },
+  {
+   "table": "songs",
+   "id": "cg_star",
+   "fields": {
+    "cd_series": "THE IDOLM@STER CINDERELLA GIRLS ANIMATION PROJECT 01 Star!! - EP",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/df/4b/77/df4b77c8-0907-937a-2af1-66c797dbef10/COCC-16994.jpg/600x600bb.jpg",
+    "apple_music_id": "962734383",
+    "apple_music_album_id": "962734378",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/Music1/v4/be/6a/c2/be6ac29b-229d-dcb5-49a1-187a04fa537c/mzaf_865167642523060077.plus.aac.p.m4a",
+    "streaming_date": "2015-02-18"
+   },
+   "source": "https://music.apple.com/jp/album/star/962734378?i=962734383",
+   "note": "いまの盤「THE IDOLM@STER STARLIT SEASON 02」/ 歌唱 安部菜々, 神崎蘭子, 城ヶ崎美嘉, 双葉杏, 諸星きらり, 高垣楓 → 「THE IDOLM@STER CINDERELLA GIRLS ANIMATION PROJECT 01 Star!! - EP」/ 歌唱 CINDERELLA PROJECT"
+  },
+  {
+   "table": "songs",
+   "id": "cg_near_to_you",
+   "fields": {
+    "apple_music_id": "1676894311",
+    "apple_music_album_id": "1676894300",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/94/9f/2e949f8f-ba28-dfe9-46c9-daf71d255616/mzaf_3987164041697577004.plus.aac.p.m4a"
+   },
+   "source": "https://music.apple.com/jp/album/near-to-you-for-cute-idol-game-version/1676894300?i=1676894311",
+   "note": "いまの盤「THE IDOLM@STER CINDERELLA MASTER EVERMORE」/ 歌唱 中野有香 (CV: 下地紫野), 一ノ瀬志希 (CV: 藍原ことみ), 五十嵐響子 (CV: 種﨑敦美), 櫻井桃華 ( → 「THE IDOLM@STER CINDERELLA MASTER jewelries! SERIES GAME VERSION SONG COLLECTION」/ 歌唱 宮本フレデリカ (CV: 髙野麻美), 一ノ瀬志希 (CV: 藍原ことみ), 櫻井桃華 (CV: 照井春佳), 中野有香"
+  },
+  {
+   "table": "songs",
+   "id": "cg_キミのそばでずっと",
+   "fields": {
+    "cd_series": "THE IDOLM@STER CINDERELLA MASTER SERIES GAME VERSION SONG COLLECTION Vol. 1",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4d/d5/d9/4dd5d9e3-c386-2f30-6feb-e436176c2294/COKM-44335.jpg/600x600bb.jpg",
+    "apple_music_id": "1676897803",
+    "apple_music_album_id": "1676897794",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/d8/bd/d4/d8bdd4c8-3a77-c1f9-bc87-57a2770cd27d/mzaf_3140392806382473130.plus.aac.p.m4a",
+    "series_group": "CINDERELLA MASTER",
+    "streaming_date": "2023-03-31"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%82%AD%E3%83%9F%E3%81%AE%E3%81%9D%E3%81%B0%E3%81%A7%E3%81%9A%E3%81%A3%E3%81%A8-game-version/1676897794?i=1676897803",
+   "note": "いまの盤「THE IDOLM@STER CINDERELLA GIRLS STARLIGHT MASTER SERIES GAME VERSION SONG COLLECTION Vol.2」/ 歌唱 道明寺歌鈴 (CV: 新田ひより), 浜口あやめ (CV: 田澤茉純) & 脇山珠美 (CV: 嘉山未紗) → 「THE IDOLM@STER CINDERELLA MASTER SERIES GAME VERSION SONG COLLECTION Vol. 1」/ 歌唱 島村卯月 (CV: 大橋彩香), 高垣楓 (CV: 早見沙織), 三船美優 (CV: 原田彩楓), 森久保乃々 (CV:"
+  },
+  {
+   "table": "songs",
+   "id": "ml_dreaming",
+   "fields": {
+    "cd_series": "THE IDOLM@STER LIVE THE@TER DREAMERS 01 Dreaming! - EP",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/ae/ca/07aeca9f-7f4b-ea29-f552-3e2624a0e3d1/4540774144112.jpg/600x600bb.jpg",
+    "apple_music_id": "1718501962",
+    "apple_music_album_id": "1718501961",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/58/fc/3c/58fc3c48-a201-a1cd-fdcc-02a3404de9af/mzaf_14068333628880697741.plus.aac.p.m4a",
+    "series_group": "LIVE THE@TER DREAMERS",
+    "streaming_date": "2015-09-30"
+   },
+   "source": "https://music.apple.com/jp/album/dreaming/1718501961?i=1718501962",
+   "note": "いまの盤「THE IDOLM@STER MILLION THE@TER GENERATION 01 Brand New Theater! - Single」/ 歌唱 765 MILLION ALLSTARS → 「THE IDOLM@STER LIVE THE@TER DREAMERS 01 Dreaming! - EP」/ 歌唱 春日未来 (CV.山崎はるか), 最上静香 (CV.田所あずさ) & 伊吹 翼 (CV.Machico)"
+  },
+  {
+   "table": "songs",
+   "id": "ml_refrain_reltion",
+   "fields": {
+    "cd_series": "THE IDOLM@STER MILLION ANIMATION THE@TER MILLIONSTARS Team8th 『REFRAIN REL@TION』 - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/8f/74/32/8f743257-fd63-a1ca-1b66-9a5b059333d0/4540774244287.jpg/600x600bb.jpg",
+    "apple_music_id": "1728576040",
+    "apple_music_album_id": "1728576039",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/aa/2f/50/aa2f50ed-489c-faf4-06d6-9da3ec99a551/mzaf_16653913872666315019.plus.aac.p.m4a",
+    "streaming_date": "2023-10-25"
+   },
+   "source": "https://music.apple.com/jp/album/refrain-rel-tion/1728576039?i=1728576040",
+   "note": "いまの盤「THE IDOLM@STER MILLION ANIMATION THE@TER START THE DREAM」/ 歌唱 MILLIONSTARS → 「THE IDOLM@STER MILLION ANIMATION THE@TER MILLIONSTARS Team8th 『REFRAIN REL@TION』 - Single」/ 歌唱 MILLIONSTARS Team8th"
+  },
+  {
+   "table": "songs",
+   "id": "ml_夢にかけるrainbow",
+   "fields": {
+    "cd_series": "THE IDOLM@STER MILLION THE@TER SEASON 夢にかけるRainbow - EP",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/9a/5d/b6/9a5db65a-55b3-0057-40e9-7aed616b354a/4540774242948.jpg/600x600bb.jpg",
+    "apple_music_id": "1718502057",
+    "apple_music_album_id": "1718502056",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/ac/10/e9/ac10e9c9-3960-6873-831f-50ae4fc14c4c/mzaf_17605946210591748782.plus.aac.p.m4a",
+    "series_group": "MILLION THE@TER",
+    "streaming_date": "2022-07-14"
+   },
+   "source": "https://music.apple.com/jp/album/%E5%A4%A2%E3%81%AB%E3%81%8B%E3%81%91%E3%82%8Brainbow/1718502056?i=1718502057",
+   "note": "いまの盤「THE IDOLM@STER 765PRO LIVE THE@TER COLLECTION Vol.2」/ 歌唱 765PRO ALLSTARS → 「THE IDOLM@STER MILLION THE@TER SEASON 夢にかけるRainbow - EP」/ 歌唱 765 MILLION ALLSTARS"
+  },
+  {
+   "table": "songs",
+   "id": "sc_ambitious_eve",
+   "fields": {
+    "cd_series": "THE IDOLM@STER SHINY COLORS FR@GMENT WING 01 (2023 Ver.) - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/6f/4f/3b/6f4f3be0-d06b-39a5-3f5f-914b8d0ae727/4540774734351.jpg/600x600bb.jpg",
+    "apple_music_id": "1734552350",
+    "apple_music_album_id": "1734552349",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3f/45/19/3f451986-f692-e88c-2685-8d6a5d77e725/mzaf_5460595831108707461.plus.aac.p.m4a",
+    "series_group": "FR@GMENT WING",
+    "streaming_date": "2022-01-19"
+   },
+   "source": "https://music.apple.com/jp/album/ambitious-eve-2023-ver/1734552349?i=1734552350",
+   "note": "いまの盤「THE IDOLM@STER STARLIT SEASON 03」/ 歌唱 白瀬咲耶 (CV.八巻アンナ), 小宮果穂 (CV.河野ひより), 杜野凛世 (CV.丸岡和佳奈), 大崎甘奈 (CV. → 「THE IDOLM@STER SHINY COLORS FR@GMENT WING 01 (2023 Ver.) - Single」/ 歌唱 シャイニーカラーズ"
+  },
+  {
+   "table": "songs",
+   "id": "sc_spread_the_wings",
+   "fields": {
+    "cd_series": "THE IDOLM@STER SHINY COLORS BRILLI@NT WING 01 Spread the Wings!! (2023 Ver.) - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/0c/38/da/0c38da0b-5999-8017-3b8d-2e7aa5935a17/4540774734337.jpg/600x600bb.jpg",
+    "apple_music_id": "1734551581",
+    "apple_music_album_id": "1734551580",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1c/26/a7/1c26a773-cfef-7458-739e-2aae4ffd5e95/mzaf_2787859862727894536.plus.aac.p.m4a",
+    "series_group": "BRILLI@NT WING",
+    "streaming_date": "2018-06-06"
+   },
+   "source": "https://music.apple.com/jp/album/spread-the-wings-2023-ver/1734551580?i=1734551581",
+   "note": "いまの盤「THE IDOLM@STER STARLIT SEASON 01」/ 歌唱 天海春香 (CV: 中村繪里子), 如月千早 (CV.今井麻美), 星井美希 (CV.長谷川明子), 萩原雪歩 (CV: → 「THE IDOLM@STER SHINY COLORS BRILLI@NT WING 01 Spread the Wings!! (2023 Ver.) - Single」/ 歌唱 シャイニーカラーズ"
+  },
+  {
+   "table": "songs",
+   "id": "sc_プラスチックアンブレラ",
+   "fields": {
+    "cd_series": "THE IDOLM@STER SHINY COLORS COLORFUL FE@THERS -Luna- (2022 Ver.)",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/e7/76/31/e7763155-0745-5522-ce68-871bdc5bb35c/4540774734399.jpg/600x600bb.jpg",
+    "apple_music_id": "1734552139",
+    "apple_music_album_id": "1734551773",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/62/c9/6f/62c96f12-6b9d-39c0-e787-5615fec610fd/mzaf_4720451786715993174.plus.aac.p.m4a",
+    "series_group": "COLORFUL FE@THERS"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF-%E3%82%A2%E3%83%B3%E3%83%96%E3%83%AC%E3%83%A9-2022-ver/1734551773?i=1734552139",
+   "note": "いまの盤「THE IDOLM@STER SHINY COLORS OFF VOCAL COLLECTION 02」/ 歌唱 三峰結華 (CV.希水しお) → 「THE IDOLM@STER SHINY COLORS COLORFUL FE@THERS -Luna- (2022 Ver.)」/ 歌唱 三峰結華 (CV.希水しお)"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_beyond_the_dream",
+   "fields": {
+    "cd_series": "Beyond The Dream - EP",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/87/c2/06/87c206f8-fe86-0d32-a287-336b852f3c92/4540774145706.jpg/600x600bb.jpg",
+    "apple_music_id": "1731763207",
+    "apple_music_album_id": "1731763206",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/e1/08/ff/e108ffbb-2958-4278-ad64-5e48bb7ea8f7/mzaf_15542751923451855499.plus.aac.p.m4a",
+    "streaming_date": "2017-02-01"
+   },
+   "source": "https://music.apple.com/jp/album/beyond-the-dream/1731763206?i=1731763207",
+   "note": "いまの盤「THE IDOLM@STER SideM 5th ANNIVERSARY 01 PRIDE STAR - EP」/ 歌唱 315 ALLSTARS → 「Beyond The Dream - EP」/ 歌唱 天ヶ瀬冬馬 (CV.寺島拓篤), 伊集院北斗 (CV.神原大地), 御手洗翔太 (CV.松岡禎丞), 天道 輝 (CV."
+  },
+  {
+   "table": "songs",
+   "id": "sidem_glorious_rod",
+   "fields": {
+    "cd_series": "THE IDOLM@STER SideM ANIMATION PROJECT 08 オリジナルサウンドトラック「GLORIOUS RO@D」",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/0d/b5/95/0db595e2-8d9d-0bff-8e5f-e02e8f260be5/4540774905713.jpg/600x600bb.jpg",
+    "apple_music_id": "1731761405",
+    "apple_music_album_id": "1731761043",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/5e/ce/7b/5ece7bda-6312-fafa-7155-4ef4a4f27eee/mzaf_5199284327223306862.plus.aac.p.m4a",
+    "series_group": "ANIMATION PROJECT",
+    "streaming_date": "2018-01-31"
+   },
+   "source": "https://music.apple.com/jp/album/glorious-ro-d/1731761043?i=1731761405",
+   "note": "いまの盤「THE IDOLM@STER SideM 5th ANNIVERSARY 01 PRIDE STAR - EP」/ 歌唱 315 ALLSTARS → 「THE IDOLM@STER SideM ANIMATION PROJECT 08 オリジナルサウンドトラック「GLORIOUS RO@D」」/ 歌唱 315 STARS"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_カレイド_tourhythm",
+   "fields": {
+    "cd_series": "THE IDOLM@STER SideM 2nd ANNIVERSARY 03 - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/c7/f4/15/c7f415b6-306f-7982-9465-968197339325/4540774145058.jpg/600x600bb.jpg",
+    "apple_music_id": "1731792943",
+    "apple_music_album_id": "1731792942",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d3/e8/c5/d3e8c509-9172-cd6e-ff0d-31a4bf51669e/mzaf_2293507877183839490.plus.aac.p.m4a",
+    "series_group": "2nd ANNIVERSARY",
+    "streaming_date": "2016-10-05"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%82%AB%E3%83%AC%E3%82%A4%E3%83%89-tourhythm/1731792942?i=1731792943",
+   "note": "いまの盤「THE IDOLM@STER SideM 315 St@rry Collaboration」/ 歌唱 High×Joker → 「THE IDOLM@STER SideM 2nd ANNIVERSARY 03 - Single」/ 歌唱 Jupiter & W"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_夜空を煌めく星のように",
+   "fields": {
+    "cd_series": "THE IDOLM@STER SideM 2nd ANNIVERSARY 01 - Single",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/0e/cc/a2/0ecca23b-326b-4f9c-7374-6c05ae70ce93/4540774145034.jpg/600x600bb.jpg",
+    "apple_music_id": "1731792987",
+    "apple_music_album_id": "1731792986",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c7/02/e8/c702e881-5ca3-c745-167f-7c4ab72e50e8/mzaf_5176244225826069983.plus.aac.p.m4a",
+    "series_group": "2nd ANNIVERSARY",
+    "streaming_date": "2016-07-13"
+   },
+   "source": "https://music.apple.com/jp/album/%E5%A4%9C%E7%A9%BA%E3%82%92%E7%85%8C%E3%82%81%E3%81%8F%E6%98%9F%E3%81%AE%E3%82%88%E3%81%86%E3%81%AB/1731792986?i=1731792987",
+   "note": "いまの盤「THE IDOLM@STER SideM 315 St@rry Collaboration」/ 歌唱 Beit → 「THE IDOLM@STER SideM 2nd ANNIVERSARY 01 - Single」/ 歌唱 DRAMATIC STARS & High×Joker"
+  },
+  {
+   "table": "songs",
+   "id": "sc_multicolored_sky",
+   "fields": {
+    "cd_series": "THE IDOLM@STER SHINY COLORS BRILLI@NT WING 01 Spread the Wings!! (2023 Ver.) - Single",
+    "apple_music_album_id": "1734551580",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/6b/e4/ed6be445-6c1a-4456-7231-6d0c77e1eeac/mzaf_9320108713338134527.plus.aac.p.m4a",
+    "series_group": "BRILLI@NT WING"
+   },
+   "source": "https://music.apple.com/jp/album/multicolored-sky-2023-ver/1734551580?i=1734551582",
+   "note": "いまの盤「THE IDOLM@STER STARLIT SEASON 02」/ 歌唱 シャイニーカラーズ → 「THE IDOLM@STER SHINY COLORS BRILLI@NT WING 01 Spread the Wings!! (2023 Ver.) - Single」/ 歌唱 シャイニーカラーズ"
+  }
+ ]
+}

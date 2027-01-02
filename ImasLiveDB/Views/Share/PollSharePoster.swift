@@ -36,6 +36,8 @@ struct PollSharePoster {
     init(image: PollShareImage, items: [String: PollResultShareItem], subject: PollShareSubject?, winner: String?,
          type: DailyPollTypesetter) {
         self.image = image
+        // 各ブランドの画像では、ペアのそのブランドの子を先に出す (地の色もその子の色になる)。
+        let items = image.brandId == nil ? items : items.mapValues { $0.led(by: image.brandId) }
         self.items = items
         self.subject = subject
         self.type = type
@@ -273,11 +275,11 @@ struct PollSharePoster {
     }
 
     /// 4 位からの名前。入らなければ nil。
-    private func restName(_ row: PollCardRow, size: CGFloat, room: CGFloat, rows: Int, min: CGFloat) -> Fitted? {
-        let text = name(row)
+    private func restName(_ row: PollCardRow, in brandId: String? = nil, size: CGFloat, room: CGFloat, rows: Int, min: CGFloat) -> Fitted? {
+        let text = name(row, in: brandId)
         let single = shrink(text, .bold, size, room: room, min: size * 0.84)
         if type.width(text, .bold, single) <= room { return Fitted(size: single, lines: [text]) }
-        if let pair = pairNames(row.entityId) {
+        if let pair = pairNames(row.entityId, in: brandId) {
             let two = largest(["\(pair.0) ×", pair.1], .bold, from: size * 0.9, to: min, room: room)
             if two.fits, two.size >= 24 { return two }
             let split = splitAtSpaces(two.lines)
@@ -301,11 +303,11 @@ struct PollSharePoster {
 
     /// 1 位の絵。同票の 2 つも重ねずに並べる。
     private func topFaces(_ top: PollBrandTop) -> [PollResultShareItem] {
-        top.entityIds.flatMap(faces)
+        top.entityIds.flatMap { faces($0, in: top.brandId) }
     }
 
     private func topNames(_ top: PollBrandTop) -> [String] {
-        let names = top.entityIds.map { items[$0]?.name ?? "" }
+        let names = top.entityIds.map { items[$0]?.led(by: top.brandId).name ?? "" }
         guard names.count > 1 else { return names }
         return [names[0], top.moreLabel ?? names[1]]
     }
@@ -432,7 +434,7 @@ struct PollSharePoster {
                     var rowTop = y + 56 * k
                     for (rank, row) in brand.rows.enumerated() {
                         let rowHeight = (rank == 0 ? firstRow : otherRow) * k
-                        digestRow(row, isFirst: rank == 0, paired: paired, x: x, y: rowTop, width: column, height: rowHeight, k: k, in: context)
+                        digestRow(row, in: brand.brandId, isFirst: rank == 0, paired: paired, x: x, y: rowTop, width: column, height: rowHeight, k: k, in: context)
                         rowTop += rowHeight
                     }
                 }
@@ -441,13 +443,13 @@ struct PollSharePoster {
         }
     }
 
-    private func digestRow(_ row: PollCardRow, isFirst: Bool, paired: Bool, x: CGFloat, y: CGFloat, width: CGFloat,
+    private func digestRow(_ row: PollCardRow, in brandId: String, isFirst: Bool, paired: Bool, x: CGFloat, y: CGFloat, width: CGFloat,
                            height: CGFloat, k: CGFloat, in context: CGContext) {
         let weight: DailyPollTypesetter.Weight = .bold
         // 2 位・3 位の絵は 1 位の絵の幅の真ん中に置き、名前の頭をそろえる。
         let (large, small): (CGFloat, CGFloat) = paired ? (84, 66) : (92, 70)
         let side = ((isFirst ? large : small) * k).rounded()
-        let faces = self.faces(row.entityId)
+        let faces = self.faces(row.entityId, in: brandId)
         let column = facesWidth(faces, side: (large * k).rounded())
         let middle = y + height / 2
         drawFaces(faces, x: x + (column - facesWidth(faces, side: side)) / 2, y: middle - side / 2, side: side, in: context)
@@ -457,7 +459,7 @@ struct PollSharePoster {
         let left = x + column + 16
         let room = x + width - type.width(count, .bold, countSize) - 14 - left
         let size: CGFloat = (isFirst ? (paired ? 33 : 40) : (paired ? 30 : 35)) * k
-        let fitted = restName(row, size: size, room: room, rows: 2, min: 18) ?? squeeze(name(row), weight, 18, room: room)
+        let fitted = restName(row, in: brandId, size: size, room: room, rows: 2, min: 18) ?? squeeze(name(row, in: brandId), weight, 18, room: room)
         lines(fitted, weight, .white.withAlphaComponent(isFirst ? 1 : 0.92), x: left,
               baseline: middle + fitted.size * 0.36 - CGFloat(fitted.lines.count - 1) / 2 * fitted.size * 1.2, step: 1.2, in: context)
     }
@@ -541,17 +543,18 @@ struct PollSharePoster {
 
     // MARK: - 候補の絵と名前
 
-    private func name(_ row: PollCardRow) -> String { items[row.entityId]?.name ?? "" }
+    /// `brandId` はブランド別 1 位・まとめのブランド (ペアのそのブランドの子を先に出す)。
+    private func name(_ row: PollCardRow, in brandId: String? = nil) -> String { items[row.entityId]?.led(by: brandId).name ?? "" }
     private func votes(_ count: UInt32) -> String { "\(count)\(unit)" }
 
     /// 横に並べる絵。ペアは 2 人 (左が先の名前)。
-    private func faces(_ id: String) -> [PollResultShareItem] {
-        guard let item = items[id] else { return [PollResultShareItem(name: "", seed: nil)] }
+    private func faces(_ id: String, in brandId: String? = nil) -> [PollResultShareItem] {
+        guard let item = items[id]?.led(by: brandId) else { return [PollResultShareItem(name: "", seed: nil)] }
         return item.partners.isEmpty ? [item] : item.partners
     }
 
-    private func pairNames(_ id: String) -> (String, String)? {
-        guard let partners = items[id]?.partners, partners.count == 2 else { return nil }
+    private func pairNames(_ id: String, in brandId: String? = nil) -> (String, String)? {
+        guard let partners = items[id]?.led(by: brandId).partners, partners.count == 2 else { return nil }
         return (partners[0].name, partners[1].name)
     }
 

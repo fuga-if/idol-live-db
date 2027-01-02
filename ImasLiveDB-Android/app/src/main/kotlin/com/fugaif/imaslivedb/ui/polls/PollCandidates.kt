@@ -30,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollSubjectKind
 import uniffi.imas_core.pollFaceIds
+import uniffi.imas_core.pollPairFlipsForBrand
 import uniffi.imas_core.pollPairMembers
 import uniffi.imas_core.pollPerformanceParts
 
@@ -71,6 +72,24 @@ data class PollCandidate(
     /** 旧来の呼び名 (候補指定の表示名)。 */
     val displayName: String get() = title
     val entityId: String get() = id
+
+    /** ブランド別に数えるブランド。ペアは 2 人の分 (どこに数えるかはコアが決める)。 */
+    val countedBrandIds: List<String>
+        get() = if (face is PollFace.PairFace) listOf(face.a.brandId, face.b.brandId) else listOfNotNull(brandId)
+
+    /** ブランド別に見せるときの候補。ペアはそのブランドの子を先にする (規則はコア)。 */
+    fun ledBy(brandId: String?): PollCandidate {
+        if (brandId == null || face !is PollFace.PairFace || !pollPairFlipsForBrand(face.a.brandId, face.b.brandId, brandId)) return this
+        return pair(id, face.b, face.a, subtitle)
+    }
+
+    companion object {
+        fun pair(id: String, a: Idol, b: Idol, subtitle: String?) = PollCandidate(
+            id, "${a.name} × ${b.name}", subtitle = subtitle,
+            brandId = if (a.brandId == b.brandId) a.brandId else null,
+            face = PollFace.PairFace(a, b), destination = PollDestination.Idol(a.id)
+        )
+    }
 }
 
 /** 主役の種類を、同じ実体の候補の種類に読み替える (名前と顔を同じ道で引くため)。 */
@@ -131,14 +150,8 @@ class PollCandidateResolver(private val module: AppModule) {
                     if (members.size != 2) continue
                     val a = idols[members[0]] ?: continue
                     val b = idols[members[1]] ?: continue
-                    out[key] = PollCandidate(
-                        key, "${a.name} × ${b.name}",
-                        // 2 人が同じユニットにいればユニット名を副題に (いくつもあれば先頭)。
-                        subtitle = sharedUnitName(unitsByIdol[a.id].orEmpty(), unitsByIdol[b.id].orEmpty()),
-                        brandId = if (a.brandId == b.brandId) a.brandId else null,
-                        face = PollFace.PairFace(a, b),
-                        destination = PollDestination.Idol(a.id)
-                    )
+                    // 2 人が同じユニットにいればユニット名を副題に (いくつもあれば先頭)。
+                    out[key] = PollCandidate.pair(key, a, b, subtitle = sharedUnitName(unitsByIdol[a.id].orEmpty(), unitsByIdol[b.id].orEmpty()))
                 }
             }
 

@@ -189,6 +189,7 @@ iTunes Store で買う	在 iTunes Store 购买
 {name}で{first}	由{name}{first}	
 {name}のP名刺.{ext}	{name}的P名片.{ext}	
 {name}の{subtitle}	{name}：{subtitle}	
+{name}が入る{subtitle}	含{name}：{subtitle}	
 {name}のお題	{name}的主题	
 {name}のユニット	{name}的组合	集めた称号
 {name}の受付が {date}{time} まで	{name}的申请截至{date}{time}	
@@ -441,6 +442,7 @@ iTunes Store で買う	在 iTunes Store 购买
 みんなの投票 ・ {name}	大家的投票 · {name}	
 みんなの投票 ・ ブランド別	大家的投票 · 各企划	
 みんなの投票 ・ ブランド別 1位	大家的投票 · 各企划第1名	
+ブランドをまたぐペアは両方に入ります	跨企划的组合会计入双方	
 もう1回やってみる？	再来一次？	クイズの結果の一言
 もうすぐライブ！	演唱会就快到了！	
 よく歌われている	经常演唱	
