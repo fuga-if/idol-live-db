@@ -117,10 +117,11 @@ final class BulkImageImporter {
         )
     }
 
-    /// アイドル/ブランドカスタム画像をすべて削除。
+    /// アイドル/ユニット/ブランドのカスタム画像とライブのバナーをすべて削除。
     func clearAllImages() async {
         do {
             try await imageService.clearAllIdolImages()
+            try await imageService.clearAllUnitImages()
             try await imageService.clearAllBrandImages()
             // ライブのバナーも消し、取り込み元の URL も外す (残すと次に開いたときに取り直す)。
             EventBannerService.shared.clearAll()

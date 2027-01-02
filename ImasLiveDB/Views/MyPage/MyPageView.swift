@@ -68,6 +68,7 @@ struct MyPageView: View {
     @State private var showUnitImageImport = false
     @State private var bannerSourceURL: String = ""
     @State private var showBannerImport = false
+    @State private var showClearImagesConfirm = false
     @State private var banners = EventBannerService.shared
     /// ライブ一覧をバナーのカードで並べる (ライブ一覧が読む)。
     @AppStorage("events_banner_cards") private var eventBannerCards = false
@@ -241,6 +242,14 @@ struct MyPageView: View {
                 Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
                 Text(String(localized: L10n.Mypage.bannerMessage))
+            }
+            .imasConfirmDestructive(
+                String(localized: L10n.Mypage.imageImportClearAll),
+                isPresented: $showClearImagesConfirm,
+                message: String(localized: L10n.Mypage.imageImportClearAllMessage),
+                style: .alert
+            ) {
+                Task { await importer.clearAllImages() }
             }
             .sheet(isPresented: $showHelp) {
                 HelpView()
@@ -778,7 +787,11 @@ struct MyPageView: View {
                 }
             }
 
-            if importer.importedCount > 0 || importer.failedCount > 0 {
+            // 1 枚目が入る前 (一覧を取りに行っている間) から進み具合を出す。URL の誤りなどの知らせもここに出る。
+            if importer.isImporting {
+                ImasProgressBar(fraction: importer.progress)
+            }
+            if !importer.statusMessage.isEmpty {
                 Text(importer.statusMessage).imasText(.note)
             }
             if !importer.failures.isEmpty {
@@ -797,7 +810,7 @@ struct MyPageView: View {
 
             ImasActionRow(title: String(localized: L10n.Mypage.imageImportClear), systemImage: "trash", kind: .destructive) {
                 AppAnalytics.tap("my_page.clear_images")
-                Task { await importer.clearAllImages() }
+                showClearImagesConfirm = true
             }
         }
     }

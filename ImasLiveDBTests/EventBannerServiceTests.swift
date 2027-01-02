@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import ImasLiveDB
 
@@ -58,5 +59,25 @@ final class EventBannerServiceTests: XCTestCase {
         XCTAssertTrue(EventBannerService.fileName(for: id, data: jpeg).hasSuffix(".jpg"))
         XCTAssertFalse(a.contains("/"))
         XCTAssertEqual(a.count, 32 + 4)
+    }
+
+    /// 「カスタム画像を全削除」は、アイドル・ユニット・ブランドのどの画像も残さない。
+    @MainActor
+    func testClearAllImagesRemovesUnitImages() async throws {
+        let service = CustomImageService.shared
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+            UIColor.gray.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+        try await service.saveImage(image, for: "test_idol_clear")
+        try await service.saveImage(image, for: "test_unit_clear", kind: .unit)
+        try await service.saveBrandImage(image, for: "test_brand_clear")
+
+        await BulkImageImporter().clearAllImages()
+
+        XCTAssertFalse(service.hasCustomImage(for: "test_idol_clear"))
+        XCTAssertFalse(service.hasCustomImage(for: "test_unit_clear", kind: .unit))
+        XCTAssertTrue(service.imageURLs(for: "test_unit_clear", kind: .unit).isEmpty)
+        XCTAssertFalse(service.hasBrandImage(for: "test_brand_clear"))
     }
 }
