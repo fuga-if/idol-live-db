@@ -218,14 +218,17 @@ final class SamplePollVoting: CommunityVoting {
                 .map { PollEntry(entityId: $0.0, voteCount: $0.1, hasUserVoted: false) }
         case "shows", "showsHidden":
             let hidden = id == "showsHidden"
-            return [(1, "gakuen_標", 0), (1, "gakuen_みちなるひろがる", 0), (1, "gakuen_神かわいい", 21), (1, "gakuen_クライアイ", 0),
-                    (1, "gakuen_endless_dance", 0), (2, "gakuen_roar", 48), (2, "gakuen_め", 40), (2, "gakuen_ミラクルナナウ", 0),
-                    (2, "gakuen_order_fake", 0), (2, "gakuen_agitato", 0)]
-                .map { day, song, votes in
-                    PollEntry(entityId: pollPerformanceKey(showId: String(Self.showId.dropLast()) + "\(day)", songId: song),
-                              voteCount: hidden ? 0 : votes, hasUserVoted: votes == 40)
-                }
-                .sorted { $0.voteCount > $1.voteCount }
+            let songs: [(day: Int, song: String, votes: Int)] = [
+                (1, "gakuen_標", 0), (1, "gakuen_みちなるひろがる", 0), (1, "gakuen_神かわいい", 21), (1, "gakuen_クライアイ", 0),
+                (1, "gakuen_endless_dance", 0), (2, "gakuen_roar", 48), (2, "gakuen_め", 40), (2, "gakuen_ミラクルナナウ", 0),
+                (2, "gakuen_order_fake", 0), (2, "gakuen_agitato", 0),
+            ]
+            let tour = String(Self.showId.dropLast())
+            let all: [PollEntry] = songs.map { s in
+                let key: String = pollPerformanceKey(showId: "\(tour)\(s.day)", songId: s.song)
+                return PollEntry(entityId: key, voteCount: hidden ? 0 : s.votes, hasUserVoted: s.votes == 40)
+            }
+            return all.sorted { $0.voteCount > $1.voteCount }
         case "brands":
             return [("765as_如月千早", 31), ("cg_渋谷凛", 27), ("ml_最上静香", 22), ("sc_風野灯織", 18), ("sidem_桜庭薫", 14),
                     ("gakuen_月村手毬", 12), ("765as_天海春香", 10), ("cg_島村卯月", 8), ("ml_春日未来", 6), ("sc_櫻木真乃", 4),
