@@ -731,6 +731,8 @@ a.tl-list__row::before {
   font-size: var(--fs-footnote);
 }
 .poll-pick__reset {
+  flex: none;
+  white-space: nowrap;
   margin-inline-start: var(--sp3);
   padding: 0;
   border: 0;
