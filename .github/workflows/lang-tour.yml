@@ -21,6 +21,4 @@ jobs:
               for a in t['attachments']: print('NAME', a['exportedFileName'], a['suggestedHumanReadableName'])
           PY
           ls -la
-          mkdir out
-          for f in *.png *.jpg *.heic; do [ -f "$f" ] && convert "$f" -resize 600x -quality 72 "out/${f%.*}.jpg"; done
-          for f in out/*.jpg; do echo "BEGIN $(basename "$f")"; base64 -w 3000 "$f"; echo "END"; done
+          for f in *.png; do echo "BEGIN $f.jpg"; base64 -w 3000 "$f"; echo "END"; done
