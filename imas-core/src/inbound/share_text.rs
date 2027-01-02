@@ -9,7 +9,7 @@
 use crate::domain::poll_v2::BrandShortName;
 use crate::domain::quiz_generation::QuizGrade;
 use crate::domain::share_text::{
-    self, IntroDonShareInput, LyricShareEnd, SetlistShareInput, SharePayload,
+    self, IntroDonShareInput, LyricShareEnd, PollShareRank, SetlistShareInput, SharePayload,
 };
 
 // -- 共有 URL (Universal Links) ---------------------------------------------
@@ -86,9 +86,24 @@ pub fn share_poll_scope_note(title: String, scope_brand_ids: Vec<String>, brands
 }
 
 /// みんなの投票の結果画像に添える本文。`scope_note` は [`share_poll_scope_note`] の値。`description` はお題を立てた人の説明文 (無ければ `None`)。
-#[uniffi::export]
-pub fn share_poll_result_text(title: String, description: Option<String>, scope_note: Option<String>) -> String {
-    share_text::poll_result_share_text(&title, description.as_deref(), scope_note.as_deref())
+/// `subject_name` は主役の名前、`ranks` は 1〜3 位の名前 (順位の順)、`is_active` は締切前か。
+#[uniffi::export(default(subject_name = None, ranks = [], is_active = false))]
+pub fn share_poll_result_text(
+    title: String,
+    description: Option<String>,
+    scope_note: Option<String>,
+    subject_name: Option<String>,
+    ranks: Vec<PollShareRank>,
+    is_active: bool,
+) -> String {
+    share_text::poll_result_share_text(&share_text::PollResultTextInput {
+        title: &title,
+        description: description.as_deref(),
+        scope_note: scope_note.as_deref(),
+        subject_name: subject_name.as_deref(),
+        ranks: &ranks,
+        is_active,
+    })
 }
 
 /// イベント詳細のシェア文 (イベント名 + Universal Link)。
@@ -113,14 +128,15 @@ pub fn share_prediction_votes_payload(
     share_text::prediction_votes_payload(&show_id, &show_name, &song_titles)
 }
 
-/// みんなの投票の「〇〇に投票しました！」。
-#[uniffi::export]
+/// みんなの投票の「〇〇に投票しました！」。`subject_name` は主役の名前。
+#[uniffi::export(default(subject_name = None))]
 pub fn share_poll_votes_payload(
     poll_id: String,
     poll_title: String,
     entity_names: Vec<String>,
+    subject_name: Option<String>,
 ) -> SharePayload {
-    share_text::poll_votes_payload(&poll_id, &poll_title, &entity_names)
+    share_text::poll_votes_payload(&poll_id, &poll_title, &entity_names, subject_name.as_deref())
 }
 
 /// お題そのもののシェア (まだ投票していない人への誘い)。
@@ -129,8 +145,9 @@ pub fn share_poll_votes_payload(
 /// 端末 TZ の UTC オフセット秒 (iOS `TimeZone.current.secondsFromGMT(for:)`)。
 /// 締切は `is_active == true` のときだけ文面に載る。
 /// `scope_note` は [`share_poll_scope_note`] の値で、終了済みの「結果が出ました」の後ろにだけ付く。
-/// `description` はお題を立てた人の説明文 (無ければ `None`)。
-#[uniffi::export]
+/// `description` はお題を立てた人の説明文 (無ければ `None`)。`subject_name` は主役の名前。
+#[uniffi::export(default(subject_name = None))]
+#[allow(clippy::too_many_arguments)]
 pub fn share_poll_invite_payload(
     poll_id: String,
     title: String,
@@ -139,6 +156,7 @@ pub fn share_poll_invite_payload(
     is_active: bool,
     tz_offset_seconds: i32,
     scope_note: Option<String>,
+    subject_name: Option<String>,
 ) -> SharePayload {
     share_text::poll_invite_payload(
         &poll_id,
@@ -148,6 +166,7 @@ pub fn share_poll_invite_payload(
         is_active,
         tz_offset_seconds,
         scope_note.as_deref(),
+        subject_name.as_deref(),
     )
 }
 

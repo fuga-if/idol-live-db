@@ -87,12 +87,7 @@ fun PollVoteShareSheet(
             )
         )
         val ids = built.picks.map { it.entityId }
-        items = resolvePollShareItems(
-            context = context,
-            ids = ids,
-            imageIds = ids.toSet(),
-            candidates = candidates
-        )
+        items = resolvePollShareItems(context, ids, candidates)
         card = built
     }
 

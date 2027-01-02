@@ -15,9 +15,6 @@ use crate::domain::share_text::{poll_scope, PollScope};
 const PODIUM_COUNT: usize = 3;
 /// 画像に載せる上限 (表彰台 + 下の 2 列で 10)。
 const CARD_LIMIT: usize = 10;
-/// コメントを載せるときの上限。下の 2 列を 1 段 (2 件) に詰め、空いたところにコメントを置く
-/// (題が 2 行のお題でもコメントが 3 行ほど読めるように)。
-const CARD_LIMIT_WITH_COMMENT: usize = 5;
 
 /// お題の対象。助数詞 (曲 / 人 / 組 …) を決めるのに使う。名前・印字は poll_v2::poll_target_meta。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,12 +81,10 @@ pub struct PollResultCard {
     pub title: String,
     /// 見出しの下の 1 行 (「18曲に412票 ・ 2026.10.06 締切」)。
     pub subtitle: String,
-    /// 表彰台 (1〜3 位)。並べる順 (2 位・1 位・3 位) は描く側が決める。
+    /// 先頭の 3 件。大きく見せるのは順位が 3 までの行なので、同票で 4 件目以降も 3 位なら `rest` にも入る。
     pub podium: Vec<PollCardRow>,
-    /// 表彰台の下に並べる行 (4 位以降、合わせて 10 件まで。コメントを載せるときは 5 件まで)。
+    /// 続きの行 (4 件目以降、合わせて 10 件まで)。
     pub rest: Vec<PollCardRow>,
-    /// 下に刷るコメント (お題に付いた公開コメント)。載せないときは None。
-    pub comment: Option<PollCardComment>,
 }
 
 /// 結果画像に刷るコメント 1 件。
@@ -122,18 +117,13 @@ fn dotted_date(epoch_ms: i64, tz_offset_seconds: i32) -> String {
 }
 
 pub fn poll_result_card(input: &PollResultCardInput) -> PollResultCard {
-    poll_result_card_with(input, None)
-}
-
-fn poll_result_card_with(input: &PollResultCardInput, comment: Option<PollCardComment>) -> PollResultCard {
-    let limit = if comment.is_some() { CARD_LIMIT_WITH_COMMENT } else { CARD_LIMIT };
     let votes: Vec<u32> = input.entries.iter().map(|e| e.vote_count).collect();
     let ranks = competition_ranks(&votes);
     let rows: Vec<PollCardRow> = input
         .entries
         .iter()
         .zip(ranks)
-        .take(limit)
+        .take(CARD_LIMIT)
         .map(|(e, rank)| PollCardRow { rank, entity_id: e.entity_id.clone(), vote_count: e.vote_count })
         .collect();
     let (podium, rest) = rows.split_at(rows.len().min(PODIUM_COUNT));
@@ -153,7 +143,6 @@ fn poll_result_card_with(input: &PollResultCardInput, comment: Option<PollCardCo
         subtitle: format!("{counts}{}{when}", tr(" ・ ")),
         podium: podium.to_vec(),
         rest: rest.to_vec(),
-        comment,
     }
 }
 
@@ -183,8 +172,18 @@ pub struct PollShareSetInput {
     /// ブランド限定のお題の候補ブランド (お題の並び順)。全ブランド・候補指定のお題は空。
     /// 全体の画像の題の下の行の後ろに「シャイニーカラーズ限定」「学マス以外」と注釈を付ける。
     pub scope_brand_ids: Vec<String>,
-    /// 全体の画像に刷るコメント (シートで選んだもの)。載せないときは None。
-    pub comment: Option<PollCardComment>,
+    /// コメントだけの画像に載せるもの ([`poll_share_comments`])。無ければその画像を出さない。
+    #[uniffi(default = None)]
+    pub comments: Option<PollShareComments>,
+}
+
+/// コメントだけの画像に載せるコメント。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollShareComments {
+    /// 載せる順 (♥ の多い順)。
+    pub items: Vec<PollCardComment>,
+    /// 公開中のコメントの総数 (載せきれなかった分も数える)。
+    pub total: u32,
 }
 
 /// シェアのシートに並べる画像 1 枚。
@@ -203,6 +202,8 @@ pub struct PollShareImage {
     /// ブランド別 1 位 (各ブランドの 1 位だけをアイコンつきで並べる) のときだけ。外側が段 (上から)、
     /// 内側が左からの並び。見出しは `card` を使い、表彰台と行は空。
     pub brand_tops: Option<Vec<Vec<PollBrandTop>>>,
+    /// コメントだけの画像のとき、載せるコメント。見出しは `card` を使い、表彰台と行は空。
+    pub comments: Option<Vec<PollCardComment>>,
     /// 開いたときに ✓ を付けておくか。
     pub selected_by_default: bool,
 }
@@ -223,7 +224,7 @@ pub struct PollBrandTop {
     pub label: String,
     /// 1 位の票数。
     pub vote_count: u32,
-    /// 1 位の候補。同票なら 2 つまで (絵を重ねて描く)。
+    /// 1 位の候補。同票なら 2 つまで (絵を並べて描く)。
     pub entity_ids: Vec<String>,
     /// 同票が 3 つ以上のとき、1 つ目の名前の下に添える残りの数 (「ほか2人」)。2 つまでなら None。
     pub more_label: Option<String>,
@@ -268,7 +269,8 @@ pub struct PollShareSet {
 }
 
 /// 全体とブランド別の結果画像を一度に組む。ブランドが 1 つしか無いお題は全体と同じ絵になるので
-/// ブランド別を作らない。✓ は全体・ブランド別 1 位・ブランド別まとめの 3 枚に付けておく。
+/// ブランド別を作らない。コメントがあれば、コメントだけの画像をまとめの次に足す。
+/// ✓ は全体・ブランド別 1 位・ブランド別まとめ・コメントに付けておく (X に渡せる 4 枚と同じ)。
 pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     if input.card.entries.iter().all(|e| e.vote_count == 0) {
         return PollShareSet { images: vec![] };
@@ -291,7 +293,7 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         groups.entry((pos, brand.to_string())).or_default().push(e.clone());
     }
 
-    let mut all_card = poll_result_card_with(&input.card, input.comment.clone());
+    let mut all_card = poll_result_card(&input.card);
     // 注釈のブランドはブランド別タブと同じ並びにする。
     let mut brands = input.brand_names.clone();
     brands.sort_by_key(|b| order.get(b.brand_id.as_str()).copied().unwrap_or(usize::MAX));
@@ -309,9 +311,12 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         card: all_card,
         digest: None,
         brand_tops: None,
+        comments: None,
         selected_by_default: true,
     }];
+    let comment_image = poll_comment_image(input);
     if groups.len() < 2 {
+        images.extend(comment_image);
         return PollShareSet { images };
     }
 
@@ -335,6 +340,7 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
                 card,
                 digest: None,
                 brand_tops: None,
+                comments: None,
                 selected_by_default: false,
             }
         })
@@ -363,6 +369,7 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         card: tops_card,
         digest: None,
         brand_tops: Some(tops),
+        comments: None,
         selected_by_default: true,
     });
     digest_card.kicker = tr("みんなの投票 ・ ブランド別").to_string();
@@ -374,10 +381,36 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         card: digest_card,
         digest: Some(digest),
         brand_tops: None,
+        comments: None,
         selected_by_default: true,
     });
+    images.extend(comment_image);
     images.extend(brand_images);
     PollShareSet { images }
+}
+
+/// コメントだけの画像。載せるコメントが無ければ None。
+fn poll_comment_image(input: &PollShareSetInput) -> Option<PollShareImage> {
+    let comments = input.comments.as_ref().filter(|c| !c.items.is_empty())?;
+    let mut card = poll_result_card(&PollResultCardInput { entries: vec![], ..input.card.clone() });
+    let when = card.subtitle.split(tr(" ・ ")).last().unwrap_or("").to_string();
+    let shown = comments.items.len() as u32;
+    card.kicker = tr("みんなのコメント").to_string();
+    card.subtitle = if comments.total > shown {
+        trf("{total}件のコメントから{n}件 ・ {when}", &[("total", &comments.total), ("n", &shown), ("when", &when)])
+    } else {
+        trf("{n}件のコメント ・ {when}", &[("n", &shown), ("when", &when)])
+    };
+    Some(PollShareImage {
+        key: "comments".to_string(),
+        label: tr("コメント").to_string(),
+        brand_id: None,
+        card,
+        digest: None,
+        brand_tops: None,
+        comments: Some(comments.items.clone()),
+        selected_by_default: true,
+    })
 }
 
 /// シェアのボタンの文言 (選んだ枚数で変わる)。
@@ -393,13 +426,13 @@ pub fn poll_share_button_label(selected_count: u32) -> String {
 pub fn poll_share_note(selected_count: u32) -> Option<String> {
     (selected_count > X_IMAGE_LIMIT)
         .then(|| trf(
-            "X に渡せるのは {limit} 枚まで、{over} 枚以上だと共有先に X が出ないので保存向け",
-            &[("limit", &X_IMAGE_LIMIT), ("over", &(X_IMAGE_LIMIT + 1))],
+            "Xへの共有は{limit}枚までです。{over}枚超えているため、共有先にXが表示されません。",
+            &[("limit", &X_IMAGE_LIMIT), ("over", &(selected_count - X_IMAGE_LIMIT))],
         ))
 }
 
 // ---------------------------------------------------------------------------
-// 結果画像に載せるコメント (♥ の多い上位 1 件)
+// 結果画像に載せるコメント
 // ---------------------------------------------------------------------------
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -410,27 +443,53 @@ pub struct PollShareCommentInput {
     pub hides: crate::domain::poll_comments::PollCommentLocalHides,
 }
 
-/// シェアのシートの「コメントを載せる」の 1 行。
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct PollShareCommentPick {
-    /// 全体の画像に刷る中身。
-    pub comment: PollCardComment,
-    /// 行の言葉 (「上位のコメントを載せる」)。
-    pub label: String,
-    /// 行の添え (「♥ 12」)。♥ が無ければ空。
-    pub caption: String,
-    /// 開いたときに載せておくか。
-    pub selected_by_default: bool,
+/// コメントだけの画像に載せる数の上限。
+const COMMENT_CARD_LIMIT: usize = 5;
+/// コメントだけの画像の 1 行に入る字数 (いちばん小さい字のとき、全角) と、全部で使える行数。
+/// 行数は、題と主役の名前がどちらも 2 行のお題で残る高さ。名前の行と間もコメント 1 件につき 2 行と数える。
+/// 文は途中で切らないので、入らないコメントは件数を減らして外す。
+const COMMENT_LINE_CHARS: usize = 27;
+const COMMENT_CARD_LINES: usize = 19;
+
+/// コメントだけの画像で、1 件が使う行数の見積もり。
+fn comment_card_lines(body: &str) -> usize {
+    body.lines().map(|l| (crate::domain::share_text::x_weight(l)).div_ceil(COMMENT_LINE_CHARS * 2).max(1)).sum::<usize>() + 2
 }
 
-/// 結果のシェアで全体の画像に載せるコメント。公開中で ♥ の多いもの 1 件 (同じ数なら先に書かれた方)。
-/// 確認中・隠されたもの、端末で隠したもの・書き手は載せない。載せられるものが無ければ None。
-pub fn poll_share_comment(input: &PollShareCommentInput) -> Option<PollShareCommentPick> {
+/// 結果のシェアの、コメントだけの画像に載せるコメント。公開中のものを ♥ の多い順に 5 件まで。
+/// 長くて入りきらないときは、入るところまでにする (先頭の 1 件は必ず載せる)。
+/// `total` はサーバーの数える公開中の総数。載せられるものが無ければ None。
+pub fn poll_share_comments(input: &PollShareCommentInput, total: u32) -> Option<PollShareComments> {
+    let ranked = publishable_comments(input);
+    let mut room = COMMENT_CARD_LINES;
+    let mut items: Vec<PollCardComment> = Vec::new();
+    for c in ranked.iter().take(COMMENT_CARD_LIMIT) {
+        let lines = comment_card_lines(c.body.trim());
+        if lines > room && !items.is_empty() {
+            break;
+        }
+        room = room.saturating_sub(lines);
+        items.push(card_comment(c));
+    }
+    (!items.is_empty()).then(|| PollShareComments { total: total.max(items.len() as u32), items })
+}
+
+fn card_comment(c: &crate::domain::poll_comments::PollComment) -> PollCardComment {
+    PollCardComment {
+        body: c.body.trim().to_string(),
+        author_name: c.author_name.clone(),
+        entity_id: c.entity_id.clone(),
+    }
+}
+
+/// 画像に載せてよいコメントを ♥ の多い順 (同じ数なら先に書かれた方から) に並べる。
+/// 確認中・隠されたもの、端末で隠したもの・書き手は載せない。
+fn publishable_comments(input: &PollShareCommentInput) -> Vec<&crate::domain::poll_comments::PollComment> {
     use crate::domain::poll_comments::PollCommentStatus;
     let hidden_ids: std::collections::HashSet<&str> = input.hides.comment_ids.iter().map(String::as_str).collect();
     let hidden_authors: std::collections::HashSet<&str> =
         input.hides.author_public_ids.iter().map(String::as_str).collect();
-    let top = input
+    let mut out: Vec<_> = input
         .comments
         .iter()
         .filter(|c| {
@@ -439,17 +498,9 @@ pub fn poll_share_comment(input: &PollShareCommentInput) -> Option<PollShareComm
                 && !hidden_ids.contains(c.id.as_str())
                 && !c.author_public_id.as_deref().is_some_and(|a| hidden_authors.contains(a))
         })
-        .min_by(|a, b| b.like_count.cmp(&a.like_count).then(a.created_at.cmp(&b.created_at)))?;
-    Some(PollShareCommentPick {
-        comment: PollCardComment {
-            body: top.body.trim().to_string(),
-            author_name: top.author_name.clone(),
-            entity_id: top.entity_id.clone(),
-        },
-        label: tr("上位のコメントを載せる").to_string(),
-        caption: if top.like_count > 0 { format!("♥ {}", top.like_count) } else { String::new() },
-        selected_by_default: true,
-    })
+        .collect();
+    out.sort_by(|a, b| b.like_count.cmp(&a.like_count).then(a.created_at.cmp(&b.created_at)));
+    out
 }
 
 // ---------------------------------------------------------------------------
@@ -677,7 +728,7 @@ mod tests {
                 .map(|(id, n)| crate::domain::poll_v2::BrandShortName { brand_id: id.to_string(), short_name: n.to_string() })
                 .collect(),
             scope_brand_ids: vec![],
-            comment: None,
+            comments: None,
         }
     }
 
@@ -784,7 +835,8 @@ mod tests {
         assert_eq!(poll_share_button_label(0), "本文だけシェア");
         assert_eq!(poll_share_button_label(3), "3 枚をシェア");
         assert!(poll_share_note(4).is_none());
-        assert!(poll_share_note(5).is_some());
+        assert_eq!(poll_share_note(5).unwrap(), "Xへの共有は4枚までです。1枚超えているため、共有先にXが表示されません。");
+        assert!(poll_share_note(7).unwrap().contains("3枚超えている"));
     }
 
     fn comment(id: &str, likes: u32, at: i64, status: crate::domain::poll_comments::PollCommentStatus) -> crate::domain::poll_comments::PollComment {
@@ -802,7 +854,7 @@ mod tests {
     }
 
     #[test]
-    fn share_comment_picks_most_liked_published_one() {
+    fn share_comments_rank_published_ones_by_likes() {
         use crate::domain::poll_comments::{PollCommentLocalHides, PollCommentStatus::*};
         let comments = vec![
             comment("a", 3, 10, Published),
@@ -811,32 +863,68 @@ mod tests {
             comment("d", 5, 5, Published),
             comment("e", 99, 1, Hidden),
         ];
-        let pick = poll_share_comment(&PollShareCommentInput { comments: comments.clone(), hides: PollCommentLocalHides::default() }).unwrap();
-        assert_eq!(pick.comment.body, "d の本文");
-        assert_eq!(pick.caption, "♥ 5");
-        assert!(pick.selected_by_default);
-
-        // 端末で隠した書き手は載せない。
+        let bodies = |hides: PollCommentLocalHides| -> Vec<String> {
+            let input = PollShareCommentInput { comments: comments.clone(), hides };
+            poll_share_comments(&input, 3).unwrap().items.into_iter().map(|c| c.body).collect()
+        };
+        // ♥ が同じなら先に書かれた方から。確認中・隠されたものは載せない。
+        assert_eq!(bodies(PollCommentLocalHides::default()), ["d の本文", "c の本文", "a の本文"]);
+        // 端末で隠したコメント・書き手も載せない。
         let hides = PollCommentLocalHides { comment_ids: vec!["c".into()], author_public_ids: vec!["u-d".into()] };
-        let pick = poll_share_comment(&PollShareCommentInput { comments, hides }).unwrap();
-        assert_eq!(pick.comment.author_name, "aさん");
+        assert_eq!(bodies(hides), ["a の本文"]);
+    }
 
-        assert!(poll_share_comment(&PollShareCommentInput { comments: vec![], hides: PollCommentLocalHides::default() }).is_none());
+    /// コメントだけの画像は、まとめの次・ブランドごとの前。✓ は 4 枚 (X に渡せる数) に付く。
+    #[test]
+    fn share_set_puts_the_comment_image_fourth() {
+        let item = PollCardComment { body: "よき".into(), author_name: "P".into(), entity_id: Some("a".into()) };
+        let mut input = share_input(&[("a", 3, "ml"), ("b", 1, "cg")]);
+        input.comments = Some(PollShareComments { items: vec![item.clone()], total: 1 });
+        let set = poll_share_set(&input);
+        let keys: Vec<&str> = set.images.iter().map(|i| i.key.as_str()).collect();
+        assert_eq!(keys, vec!["all", "brand_tops", "brands", "comments", "cg", "ml"]);
+        assert_eq!(set.images.iter().filter(|i| i.selected_by_default).count() as u32, X_IMAGE_LIMIT);
+        let image = &set.images[3];
+        assert_eq!((image.label.as_str(), image.card.kicker.as_str()), ("コメント", "みんなのコメント"));
+        assert_eq!(image.card.subtitle, "1件のコメント ・ 2026.10.06 締切");
+        assert_eq!(image.comments.as_deref(), Some(&[item.clone()][..]));
+        assert!(set.images.iter().filter(|i| i.key != "comments").all(|i| i.comments.is_none()));
+
+        // 載せきれなかった分があれば総数も書く。1 ブランドのお題では全体の次。
+        let mut one = share_input(&[("a", 3, "ml"), ("b", 1, "ml")]);
+        one.comments = Some(PollShareComments { items: vec![item], total: 24 });
+        let set = poll_share_set(&one);
+        assert_eq!(set.images.iter().map(|i| i.key.as_str()).collect::<Vec<_>>(), vec!["all", "comments"]);
+        assert_eq!(set.images[1].card.subtitle, "24件のコメントから1件 ・ 2026.10.06 締切");
+
+        // 0 件なら出さない。
+        one.comments = Some(PollShareComments { items: vec![], total: 0 });
+        assert_eq!(poll_share_set(&one).images.len(), 1);
     }
 
     #[test]
-    fn share_set_with_comment_trims_rest_on_overall_only() {
-        let entries: Vec<(String, u32, &str)> = (0..12).map(|i| (format!("s{i}"), 20 - i as u32, if i % 2 == 0 { "cg" } else { "ml" })).collect();
-        let refs: Vec<(&str, u32, &str)> = entries.iter().map(|(a, b, c)| (a.as_str(), *b, *c)).collect();
-        let mut input = share_input(&refs);
-        let without = poll_share_set(&input);
-        assert_eq!(without.images[0].card.rest.len(), 7);
-        assert!(without.images[0].card.comment.is_none());
+    fn share_comments_take_up_to_five_and_never_cut_the_text() {
+        use crate::domain::poll_comments::{PollCommentLocalHides, PollCommentStatus::*};
+        let hides = PollCommentLocalHides::default;
+        let many: Vec<_> = (0..7).map(|i| comment(&format!("c{i}"), i, 10, Published)).collect();
+        let got = poll_share_comments(&PollShareCommentInput { comments: many, hides: hides() }, 30).unwrap();
+        assert_eq!(got.total, 30);
+        assert_eq!(got.items.len(), 5);
+        assert_eq!(got.items[0].body, "c6 の本文");
 
-        input.comment = Some(PollCardComment { body: "よき".into(), author_name: "P".into(), entity_id: None });
-        let with = poll_share_set(&input);
-        assert_eq!(with.images[0].card.rest.len(), 2);
-        assert_eq!(with.images[0].card.comment.as_ref().unwrap().body, "よき");
-        assert!(with.images.iter().skip(1).all(|i| i.card.comment.is_none()));
+        // 上限 (140 字) の長文は 2 件まで。文は切らない。
+        let long = |id: &str, likes| {
+            let mut c = comment(id, likes, 10, Published);
+            c.body = "あ".repeat(140);
+            c
+        };
+        let input = PollShareCommentInput { comments: vec![long("a", 3), long("b", 2), long("c", 1)], hides: hides() };
+        let got = poll_share_comments(&input, 3).unwrap();
+        assert_eq!(got.items.len(), 2);
+        assert!(got.items.iter().all(|c| c.body.chars().count() == 140));
+
+        // 公開中のものが無ければ None。
+        let pending = PollShareCommentInput { comments: vec![comment("a", 3, 1, Pending)], hides: hides() };
+        assert!(poll_share_comments(&pending, 1).is_none());
     }
 }

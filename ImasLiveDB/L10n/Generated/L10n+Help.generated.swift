@@ -56,6 +56,10 @@ extension L10n {
         static var aboutRate: LocalizedStringResource {
             LocalizedStringResource("help.about.rate", defaultValue: "アプリを評価する", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// {font} (お題の結果の画像の書体) — 書体の名前 — 引数: font (string)
+        static func aboutShareFont(font: String) -> LocalizedStringResource {
+            LocalizedStringResource("help.about.share_font", defaultValue: "\(font) (お題の結果の画像の書体)", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// アイドルのイメージカラー — 情報源の説明
         static var aboutSourceColor: LocalizedStringResource {
             LocalizedStringResource("help.about.source_color", defaultValue: "アイドルのイメージカラー", table: "Help", locale: L10n.locale, bundle: L10n.bundle)

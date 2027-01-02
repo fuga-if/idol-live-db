@@ -313,6 +313,30 @@
         }
       }
     },
+    "help.about.share_font" : {
+      "comment" : "書体の名前 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (Poll result image font)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (お題の結果の画像の書体)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (투표 결과 이미지 글꼴)"
+          }
+        }
+      }
+    },
     "help.about.source_color" : {
       "comment" : "情報源の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
