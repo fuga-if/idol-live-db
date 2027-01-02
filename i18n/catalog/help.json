@@ -2029,14 +2029,14 @@
       "zh-Hans": "将本命的图片放到主屏幕"
     },
     "widget.lead_detail": {
-      "en": "Only images you added to the app yourself are shown. No copyrighted images are used.",
-      "ja": "自分でアプリに入れた画像だけを表示します。版権画像は使いません。",
-      "ko": "직접 앱에 넣은 이미지만 표시해요. 저작권이 있는 공식 이미지는 쓰지 않아요.",
+      "en": "Only images you added to the app are shown.",
+      "ja": "アプリに入れた画像だけを表示します。",
+      "ko": "앱에 넣은 이미지만 표시해요.",
       "note": "画面の頭",
       "platforms": [
         "ios"
       ],
-      "zh-Hans": "仅显示你自己放入应用的图片。不使用有版权的图片。"
+      "zh-Hans": "仅显示放入应用的图片。"
     },
     "widget.row_detail": {
       "en": "Put your oshi's image on your Home Screen. Includes steps with images.",

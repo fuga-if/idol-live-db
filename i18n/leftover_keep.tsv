@@ -71,12 +71,12 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScr
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ご意見・不具合報告は GitHub Issue にてご連絡ください。\nhttps://github.com/fuga-if/imas-live-privacy/issues/new\n\n権利者の方からのご連絡はメールでも受け付けています。\ninfo@fugaapp.site	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	ほかの推し・ブランド・ファンを下げる書き込み（対立をあおる書き込み）	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	みんなの投票のお題には、投票した人が投票先について「コメント」を書けます。書いたコメントは、表示名と投票先と一緒に公開され、アプリと Web でだれでも読めます。	規約・許諾の表記
-ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アイドルマスターシリーズおよび関連するキャラクター・楽曲・ロゴ・イラスト等の著作権・商標権はすべて各権利者に帰属します。本アプリはこれらを無断で使用・複製・配布しません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アイドルマスターシリーズおよび関連するキャラクター・楽曲・ロゴ・イラスト等の著作権・商標権はすべて各権利者に帰属します。キャラクターの画像とロゴは、アプリに入れて配布していません。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アカウントおよび投稿データの削除は、設定画面の「アカウントを削除」からいつでも行えます。個別のお問い合わせは GitHub Issue にてご連絡ください。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アカウント情報: コミュニティ機能を利用する場合、Google アカウントによるログインが必要です。投稿したセットリスト・修正提案などのコンテンツはサーバーに保存・公開されます。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アプリの概要	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	アプリ設定: デフォルトブランドなどの設定は端末内のみに保存されます。	規約・許諾の表記
-ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	キャラクターイラスト: 使用していません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	キャラクターイラスト: アプリには入れていません。設定から読み込むと、公式サイトの画像が端末に保存されます。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	コミュニティ機能で投稿したコンテンツ（セットリスト報告・修正提案など）は他のユーザーに公開されます。投稿内容に個人情報を含めないようご注意ください。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	コミュニティ機能への投稿（セットリスト情報・修正提案など）は、ユーザー自身の責任において行ってください。投稿コンテンツに起因する問題について、開発者は責任を負いません。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	コメントでは、次の書き込みはできません。	規約・許諾の表記
@@ -95,7 +95,7 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScr
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	以下の行為を禁止します。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	使用している素材について	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	免責・権利表記	規約・許諾の表記
-ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	公式ロゴ: 使用していません。	規約・許諾の表記
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	公式ロゴ: アプリには入れていません。設定から読み込んだライブのバナーには、ロゴが含まれることがあります。	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	削除の求め・通報	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	収集するデータ	規約・許諾の表記
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InfoScreens.kt	宣伝・URL・連絡先	規約・許諾の表記

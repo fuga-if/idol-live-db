@@ -1347,11 +1347,11 @@
       "zh-Hans": "删除全部自定义图片"
     },
     "image_import.clear_all_message": {
-      "en": "All imported idol, unit, and brand images will be deleted. This can't be undone.",
-      "ja": "取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。",
-      "ko": "가져온 아이돌·유닛·브랜드 이미지를 모두 삭제해요. 되돌릴 수 없어요.",
+      "en": "All imported idol, unit, and brand images and concert banners will be deleted. This can't be undone.",
+      "ja": "取り込んだアイドル・ユニット・ブランドの画像とライブのバナーをすべて消します。元に戻せません。",
+      "ko": "가져온 아이돌·유닛·브랜드 이미지와 라이브 배너를 모두 삭제해요. 되돌릴 수 없어요.",
       "note": "取り込んだ画像を消す確認",
-      "zh-Hans": "导入的偶像、组合、企划图片会全部删除，无法恢复。"
+      "zh-Hans": "导入的偶像、组合、企划图片和演唱会横幅会全部删除，无法恢复。"
     },
     "image_import.failures": {
       "args": [
@@ -1448,14 +1448,14 @@
       "zh-Hans": "另外{count}个"
     },
     "image_import.note": {
-      "en": "Download the JSON template → fill in the URLs → upload it to GitHub Gist or similar → paste that file's URL into Import. Existing images are overwritten.",
-      "ja": "型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。既存画像は上書きされます。",
-      "ko": "템플릿 JSON 다운로드 → URL을 채워 GitHub Gist 등에 업로드 → 그 파일 URL을 가져오기에 붙여 넣기. 기존 이미지는 덮어써요.",
+      "en": "Download the JSON template → fill in the URLs → upload it to GitHub Gist or similar → paste that file's URL into Import. Idol images you added yourself are kept. Other existing images are overwritten.",
+      "ja": "型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。自分で入れたアイドルの画像は残り、ほかの既存画像は上書きされます。",
+      "ko": "템플릿 JSON 다운로드 → URL을 채워 GitHub Gist 등에 업로드 → 그 파일 URL을 가져오기에 붙여 넣기. 직접 넣은 아이돌 이미지는 남고, 다른 기존 이미지는 덮어써요.",
       "note": "マイページ",
       "platforms": [
         "ios"
       ],
-      "zh-Hans": "下载模板 JSON → 填好 URL 后上传到 GitHub Gist 等 → 在导入中粘贴该文件的 URL。已有的图片会被覆盖。"
+      "zh-Hans": "下载模板 JSON → 填好 URL 后上传到 GitHub Gist 等 → 在导入中粘贴该文件的 URL。你自己添加的偶像图片会保留，其他已有的图片会被覆盖。"
     },
     "image_import.section": {
       "en": "Character images",
