@@ -79,6 +79,9 @@ export type PollDetail = {
     scope_brand_ids: string[] | null;
     hide_interim: boolean;
     total_votes: number;
+    /** 主役 (曲・アイドル・ユニット・ライブ・公演)。無いお題は null。 */
+    subject_type?: string | null;
+    subject_id?: string | null;
   };
   entries: { entity_id: string; vote_count: number }[];
 };
@@ -126,10 +129,23 @@ export type PollBrand = { brandId: string; shortName: string; color?: string | n
 /** 共有画像に並べる候補の数の上限 (縦長で 1 位 + 2〜6 位)。 */
 export const SHARE_ENTRIES = 6;
 
-/** 共有画像の候補 1 つの札のキー (名前と色を引く)。 */
+/** 主役の札のキー (`song:<id>` など)。主役の無いお題は null。 */
+function subjectKey({ subject_type: type, subject_id: id }: PollDetail["poll"]): string | null {
+  return type && id && ["idol", "unit", "song", "event", "show"].includes(type) ? `${type}:${id}` : null;
+}
+
+/** 共有画像に出す名前と色を引く札のキー (主役と、上位の候補)。 */
 export function shareCardKeys(d: PollDetail): string[] {
-  if (d.votes_hidden) return [];
-  return d.entries.slice(0, SHARE_ENTRIES + 4).flatMap((e) => cardKeys(d.poll.target_type, e.entity_id));
+  const subject = subjectKey(d.poll);
+  const entries = d.votes_hidden ? [] : d.entries.slice(0, SHARE_ENTRIES + 4).flatMap((e) => cardKeys(d.poll.target_type, e.entity_id));
+  return [...(subject ? [subject] : []), ...entries];
+}
+
+/** 主役の名前。公演の札の名前は「DAY1」だけのことがあるので、ライブ名を前に付ける (アプリと同じ)。 */
+function subjectName(d: PollDetail, cards: Record<string, Card>): string | null {
+  const c = cards[subjectKey(d.poll) ?? ""];
+  if (!c) return null;
+  return c.eventName && !c.title.includes(c.eventName) ? `${c.eventName} ${c.title}` : c.title;
 }
 
 /** 「ブランド限定」で選べないブランド (コアの `poll_scope_brand_selectable` と同じ)。 */
@@ -176,6 +192,7 @@ export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: Po
   return {
     title: p.title,
     description: p.description?.trim() || null,
+    subject: subjectName(d, cards),
     scopeNote: scopeNote(p.title, scoped, brands),
     endsAt: p.ends_at,
     open: isOpen(p.status, p.ends_at, nowMs),
