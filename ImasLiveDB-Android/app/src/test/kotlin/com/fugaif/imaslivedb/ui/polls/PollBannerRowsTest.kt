@@ -28,7 +28,7 @@ import java.io.File
  * 1 枚も取り込んでいない端末では、今までの半券の行と表彰台のまま。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w400dp-h2400dp-xhdpi")
+@Config(qualifiers = "ja-w400dp-h2400dp-xhdpi")
 class PollBannerRowsTest {
     @get:Rule
     val compose = createComposeRule()

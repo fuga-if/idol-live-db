@@ -24,7 +24,7 @@ import uniffi.imas_core.PollCardTarget
 
 /** 候補を公演で決めた披露のお題: ランキングに出すもの・公演を選ぶカード・作る画面の候補。 */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w400dp-h1600dp-xhdpi")
+@Config(qualifiers = "ja-w400dp-h1600dp-xhdpi")
 class PollLivePickTest {
     @get:Rule
     val compose = createComposeRule()
