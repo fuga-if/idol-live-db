@@ -102,8 +102,9 @@ final class ShareArtworkLoader {
 /// シェアシート自身が detent と presentation を持っているので、 包まずに
 /// 最前面の ViewController から直接 present するのが正しい。
 enum SystemShare {
+    /// - Parameter onSharedToX: X への共有が終わったら呼ぶ。X の投稿画面でやめたときと、ほかの共有先では呼ばない。
     @MainActor
-    static func present(items: [Any]) {
+    static func present(items: [Any], onSharedToX: (() -> Void)? = nil) {
         guard !items.isEmpty else { return }
         guard let scene = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene })
@@ -119,6 +120,11 @@ enum SystemShare {
         while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
 
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        if let onSharedToX {
+            controller.completionWithItemsHandler = { activityType, completed, _, error in
+                if completed, error == nil, XPost.isX(activityType) { onSharedToX() }
+            }
+        }
         // iPad は popover 必須。 アンカーが無いとクラッシュする。
         if let popover = controller.popoverPresentationController {
             popover.sourceView = top.view

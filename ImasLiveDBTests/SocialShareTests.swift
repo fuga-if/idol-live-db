@@ -21,6 +21,18 @@ final class SocialShareTests: XCTestCase {
         XCTAssertNotNil(URL(string: sharePayloadXPostUrl(payload: payload)))
     }
 
+    // MARK: - 共有先が X か (「Xに投稿済み」を自動で付ける)
+
+    func testRecognizesXAsShareTarget() {
+        XCTAssertTrue(XPost.isX(.postToTwitter))
+        XCTAssertTrue(XPost.isX(.init("com.atebits.Tweetie2.ShareExtension")))
+        XCTAssertFalse(XPost.isX(nil))
+        XCTAssertFalse(XPost.isX(.saveToCameraRoll))
+        XCTAssertFalse(XPost.isX(.copyToPasteboard))
+        XCTAssertFalse(XPost.isX(.init("com.hammerandchisel.discord.Share")))
+        XCTAssertFalse(XPost.isX(.init("com.atebits.Tweetie2Other.Share")))
+    }
+
     // MARK: - リンクの読み戻し (DeeplinkRouter)
 
     func testParsePollCustomScheme() {

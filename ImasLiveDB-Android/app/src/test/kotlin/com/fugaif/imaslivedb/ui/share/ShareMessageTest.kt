@@ -1,6 +1,7 @@
 package com.fugaif.imaslivedb.ui.share
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import uniffi.imas_core.sharePollInvitePayload
@@ -11,6 +12,14 @@ import uniffi.imas_core.sharePollUrl
  * 文面と URL の規則はコア (share_text) のテストが持つ。
  */
 class ShareMessageTest {
+
+    /** 共有シートで X を選んだときだけ「Xに投稿済み」を自動で付ける。 */
+    @Test
+    fun onlyXCountsAsSharedToX() {
+        assertTrue(SocialShare.isX("com.twitter.android"))
+        assertFalse(SocialShare.isX("com.discord"))
+        assertFalse(SocialShare.isX(null))
+    }
 
     @Test
     fun pollInviteIsTheCoreAnswerWithTheLinkToThePoll() {

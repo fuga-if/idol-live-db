@@ -65,6 +65,18 @@ extension SharePayload {
 /// アプリが無いときだけブラウザの投稿画面へ落とす。`x.com/intent/post` を先に開くと
 /// アプリが入っていてもブラウザ側に着地してしまう。
 enum XPost {
+    /// X アプリの bundle ID。アプリに入る共有エクステンションの ID は必ずこの後ろに続く
+    /// (`com.atebits.Tweetie2.ShareExtension`)。
+    private static let bundleID = "com.atebits.tweetie2"
+
+    /// 共有シートで選ばれた先が X か。
+    static func isX(_ activityType: UIActivity.ActivityType?) -> Bool {
+        guard let activityType else { return false }
+        if activityType == .postToTwitter { return true }
+        let id = activityType.rawValue.lowercased()
+        return id == bundleID || id.hasPrefix(bundleID + ".")
+    }
+
     @MainActor
     static func open(_ payload: SharePayload) {
         let web = URL(string: sharePayloadXPostUrl(payload: payload))

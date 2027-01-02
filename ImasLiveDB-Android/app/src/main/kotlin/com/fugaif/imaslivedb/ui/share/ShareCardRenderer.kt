@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -251,8 +252,15 @@ object ShareCardFiles {
      * 積む手 (Parcelable) は 1MB の Binder 制限に引っかかるため使えない。
      *
      * @param text 画像に添える本文。イントロドンのように「画像 + 一言」で出したいときだけ渡す。
+     * @param onChosen 共有先が選ばれた知らせの宛先 ([rememberXShareSender])。
      */
-    suspend fun share(context: Context, bitmap: Bitmap, prefix: String, text: String? = null): Boolean {
+    suspend fun share(
+        context: Context,
+        bitmap: Bitmap,
+        prefix: String,
+        text: String? = null,
+        onChosen: IntentSender? = null
+    ): Boolean {
         val uri = cacheUri(context, bitmap, fileName(prefix)) ?: return false
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
@@ -263,12 +271,18 @@ object ShareCardFiles {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         return runCatching {
-            context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent.createChooser(intent, null, onChosen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure { Log.e(TAG, "share_card_share_failed", it) }.isSuccess
     }
 
-    /** 何枚かの画像をまとめて共有シートに渡す (P名刺の表と裏・P 活動報告の選んだ画像)。[text] は画像に添える本文。 */
-    suspend fun shareAll(context: Context, bitmaps: List<Bitmap>, prefix: String, text: String? = null): Boolean {
+    /** 何枚かの画像をまとめて共有シートに渡す (P名刺の表と裏・P 活動報告の選んだ画像)。[text] は画像に添える本文、[onChosen] は [rememberXShareSender]。 */
+    suspend fun shareAll(
+        context: Context,
+        bitmaps: List<Bitmap>,
+        prefix: String,
+        text: String? = null,
+        onChosen: IntentSender? = null
+    ): Boolean {
         val uris = bitmaps.mapIndexedNotNull { i, bitmap -> cacheUri(context, bitmap, fileName("${prefix}_${i + 1}")) }
         if (uris.isEmpty()) return false
         val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
@@ -281,7 +295,7 @@ object ShareCardFiles {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         return runCatching {
-            context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent.createChooser(intent, null, onChosen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure { Log.e(TAG, "share_card_share_failed", it) }.isSuccess
     }
 

@@ -120,7 +120,13 @@ struct PollShareSheet: View {
         AppAnalytics.tap("poll_share.share")
         // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
         let text = sharePollResultText(title: poll.title, description: poll.description, scopeNote: poll.scopeNote(brands))
-        SystemShare.present(items: images.map { ShareCardImageSource($0) } + [text])
+        SystemShare.present(items: images.map { ShareCardImageSource($0) } + [text],
+                            onSharedToX: setXPosted == nil ? nil : { markSharedToX() })
+    }
+
+    /// X への共有が終わったら「Xに投稿済み」を付ける。もう付いていれば何もしない (最初の日時のまま)。
+    private func markSharedToX() {
+        if poll.xPostedAt == nil { toggleXPosted() }
     }
 
     /// コメントの付け外しで全体の画像を組み直す (候補の名前・画像は読み直さない)。

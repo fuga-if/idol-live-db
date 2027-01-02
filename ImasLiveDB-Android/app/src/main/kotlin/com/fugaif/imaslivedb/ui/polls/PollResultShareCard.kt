@@ -22,6 +22,7 @@ import com.fugaif.imaslivedb.ui.share.ShareCardCapture
 import com.fugaif.imaslivedb.ui.share.ShareCardFiles
 import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.share.rememberShareCardCapture
+import com.fugaif.imaslivedb.ui.share.rememberXShareSender
 import kotlinx.coroutines.launch
 import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollEntryBrand
@@ -151,6 +152,13 @@ fun PollShareSheet(
     var cardInput by remember { mutableStateOf<PollShareSetInput?>(null) }
     var commentPick by remember { mutableStateOf<PollShareCommentPick?>(null) }
     var includesComment by remember { mutableStateOf(false) }
+    val markXPosted: (Boolean) -> Unit = { posted ->
+        setXPosted?.invoke(posted) {
+            Toast.makeText(context, L10n.Polls.resultShareXMarkFailed.text(), Toast.LENGTH_SHORT).show()
+        }
+    }
+    // 共有シートで X を選んだら「Xに投稿済み」を付ける。もう付いていれば何もしない (最初の日時のまま)。
+    val xSender = rememberXShareSender(enabled = setXPosted != null) { if (detail.xPostedAtMs == null) markXPosted(true) }
     // 全部を常に組んでおく (シートの外にはみ出した画像も撮れるように)。
     val captures = remember { HashMap<String, ShareCardCapture>() }
 
@@ -247,9 +255,9 @@ fun PollShareSheet(
                         return@launch
                     }
                     when (bitmaps.size) {
-                        0 -> SocialShare.shareText(context, shareText)
-                        1 -> ShareCardFiles.share(context, bitmaps.first(), "poll_result", shareText)
-                        else -> ShareCardFiles.shareAll(context, bitmaps, "poll_result", shareText)
+                        0 -> SocialShare.shareText(context, shareText, xSender)
+                        1 -> ShareCardFiles.share(context, bitmaps.first(), "poll_result", shareText, xSender)
+                        else -> ShareCardFiles.shareAll(context, bitmaps, "poll_result", shareText, xSender)
                     }
                 }
             },
@@ -261,9 +269,7 @@ fun PollShareSheet(
         )
         if (setXPosted != null) {
             PollShareXPostedToggle(postedAtMs = detail.xPostedAtMs, enabled = !isMarkingXPosted) {
-                setXPosted(detail.xPostedAtMs == null) {
-                    Toast.makeText(context, L10n.Polls.resultShareXMarkFailed.text(), Toast.LENGTH_SHORT).show()
-                }
+                markXPosted(detail.xPostedAtMs == null)
             }
         }
     }
