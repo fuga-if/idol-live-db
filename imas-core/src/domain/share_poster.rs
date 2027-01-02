@@ -140,7 +140,11 @@ fn breaks(text: &str) -> Vec<SharePosterBreak> {
         } else if ka != kb && kb != Kind::Hiragana {
             0.1
         } else if ka == Kind::Katakana && kb == Kind::Katakana {
-            0.9
+            // 「ハッピー / ミルフィーユ」のように、長音のあとは語の切れ目のことが多い。短い切れ端は作らない。
+            let is_katakana = |c: &char| kind(*c) == Kind::Katakana;
+            let before = head.chars().rev().take_while(is_katakana).count();
+            let after = tail.chars().take_while(is_katakana).count();
+            if a == 'ー' && before >= 3 && after >= 3 { 0.2 } else { 0.9 }
         } else {
             0.5
         };
@@ -240,6 +244,8 @@ mod tests {
         assert_eq!(best("エミリー スチュアート").0, "エミリー");
         assert!(share_poster_text("ANNIVERSARY").breaks.is_empty() && share_poster_text("M@STERPIECE").breaks.is_empty());
         assert!(share_poster_text("グッドサイン(馬場このみ Ver.)").breaks.iter().any(|b| b.head == "グッドサイン" && b.penalty == 0.0));
+        assert_eq!(best("ハッピーミルフィーユ").0, "ハッピー");
+        assert!(share_poster_text("メタモルフォーゼ").breaks.iter().all(|b| b.penalty == 0.9));
         // 長音・小さいかな・閉じかっこで行を始めない。
         for b in share_poster_text("メタモルフォーゼ（仮）ッ").breaks {
             assert!(!"ォー）ッ".contains(b.tail.chars().next().unwrap()), "{b:?}");

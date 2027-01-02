@@ -660,10 +660,10 @@ struct PollSharePoster {
              width: max(type.width(candidate.head, weight, 100), type.width(candidate.tail, weight, 100)) / 100)
         }
         // ことばの切れ目で折れるなら、少し小さくなってもそちらを選ぶ。
-        for natural in naturalOnly ? [true] : [true, false] {
+        for limit in naturalOnly ? [0.1, 0.3] : [0.1, 0.3, CGFloat.infinity] {
             var current = size
-            while current >= size * (natural ? max(min, 0.6) : min) {
-                let best = breaks.filter { $0.width * current <= room && (!natural || $0.penalty <= 0.1) }
+            while current >= size * (limit.isFinite ? max(min, 0.6) : min) {
+                let best = breaks.filter { $0.width * current <= room && $0.penalty <= limit }
                     .map { (lines: $0.lines, cost: $0.width * current / room + $0.penalty) }
                     .min { $0.cost < $1.cost }
                 if let best { return Fitted(size: current, lines: best.lines) }
@@ -699,7 +699,7 @@ struct PollSharePoster {
             }
         }
         let pieces = phrases.flatMap { phrase -> [String] in
-            guard type.width(phrase, weight, size) > room * 0.6 else { return [phrase] }
+            guard type.width(phrase, weight, size) > room else { return [phrase] }
             return sharePosterText(text: phrase).pieces.flatMap { piece -> [String] in
                 type.width(piece, weight, size) <= room ? [piece] : piece.map { String($0) }
             }
