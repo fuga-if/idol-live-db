@@ -87,6 +87,7 @@ final class EventBannerServiceTests: XCTestCase {
     func testIdolImportKeepsOwnImages() async throws {
         let queue = try makeMigratedDatabase()
         try await queue.write { db in
+            try db.execute(sql: "INSERT INTO brands (id, name, short_name, sort_order) VALUES ('b', '試験', '試験', 1)")
             for (id, name) in [("test_own", "試験甲"), ("test_imported", "試験乙"), ("test_none", "試験丙")] {
                 try db.execute(sql: "INSERT INTO idols (id, brand_id, name, sort_order) VALUES (?, 'b', ?, 0)", arguments: [id, name])
             }
