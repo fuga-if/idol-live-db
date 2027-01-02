@@ -589,9 +589,11 @@ export function pollPostSvg(share: PollShare): { svg: string; height: number } {
     const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
     let gap = 28;
     // 4 位から: アイドルは四角つき。ペアと、半分の幅では読めない長い名前は 1 列。
-    const [side, restGap] = [people ? 92 : 78, 24];
     const gutter = 44;
-    const long = rest.some((e) => widthOf(shortName(e.name), 26) > ((w - gutter) / 2 - 66 - (people ? side + 22 : 0)) * 1.8);
+    const half = (w - gutter) / 2 - 66;
+    const long = rest.some((e) => widthOf(shortName(e.name), 26) > (half - (people ? 114 : 0)) * 1.8);
+    const folds = !people && !long && rest.some((e) => widthOf(shortName(e.name), 38) * 0.84 > half);
+    const [side, restGap] = [people ? 92 : folds ? 104 : 78, 24];
     const columns = pair || long ? 1 : 2;
     let rows = Math.ceil(rest.length / columns);
     const restTall = () => (rows ? 48 + rows * side + (rows - 1) * restGap : 0);
@@ -610,11 +612,11 @@ export function pollPostSvg(share: PollShare): { svg: string; height: number } {
       y += 48;
       const column = (w - gutter * (columns - 1)) / columns;
       const count = Math.min(rest.length, rows * columns);
-      const half = Math.ceil(count / columns);
+      const perColumn = Math.ceil(count / columns);
       for (let i = 0; i < count; i++) {
         const e = rest[i]!;
-        const x0 = L + Math.floor(i / half) * (column + gutter);
-        const top = y + (i % half) * (side + restGap);
+        const x0 = L + Math.floor(i / perColumn) * (column + gutter);
+        const top = y + (i % perColumn) * (side + restGap);
         const drawn = tilesWidth(e, side);
         const left = x0 + 66 + (drawn ? drawn + 22 : 0);
         const name = fitName(e, x0 + column - left, 38, 22, 2, 0.84);
@@ -625,7 +627,7 @@ export function pollPostSvg(share: PollShare): { svg: string; height: number } {
           drawLines(name, left, start + name.size * 0.95, 1.2) +
           text(left, start + linesHeight(name, 1.2) + 31, votesLabel(e.votes), 31, "r", sub);
       }
-      y += half * side + (half - 1) * restGap;
+      y += perColumn * side + (perColumn - 1) * restGap;
       shown = count;
     }
     shown += big;
