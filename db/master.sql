@@ -2238,6 +2238,8 @@ INSERT INTO "idol_brands" VALUES('876_上水流宇宙','876',1);
 INSERT INTO "idol_brands" VALUES('876_水谷絵理','876',1);
 INSERT INTO "idol_brands" VALUES('876_サラ_レトラ_オリヴェイラ_ウタガワ','876',1);
 INSERT INTO "idol_brands" VALUES('876_灯里愛夏','876',1);
+INSERT INTO "idol_brands" VALUES('876_サイネリア','876',1);
+INSERT INTO "idol_brands" VALUES('876_桜井夢子','876',1);
 INSERT INTO "idol_brands" VALUES('876_日高愛','876',1);
 INSERT INTO "idol_brands" VALUES('ml_永吉昴','ml',1);
 INSERT INTO "idol_brands" VALUES('ml_木下ひなた','ml',1);
@@ -2919,6 +2921,8 @@ INSERT INTO "idol_voice_actors" VALUES('876_上水流宇宙__上水流宇宙','8
 INSERT INTO "idol_voice_actors" VALUES('876_水谷絵理__花澤香菜','876_水谷絵理','花澤香菜','2009-09-17',NULL);
 INSERT INTO "idol_voice_actors" VALUES('876_サラ_レトラ_オリヴェイラ_ウタガワ__レトラ','876_サラ_レトラ_オリヴェイラ_ウタガワ','レトラ','2023-04-14',NULL);
 INSERT INTO "idol_voice_actors" VALUES('876_灯里愛夏__灯里愛夏','876_灯里愛夏','灯里愛夏','2023-04-14',NULL);
+INSERT INTO "idol_voice_actors" VALUES('876_サイネリア__ユリン千晶','876_サイネリア','ユリン千晶','2009-09-17',NULL);
+INSERT INTO "idol_voice_actors" VALUES('876_桜井夢子__矢作紗友里','876_桜井夢子','矢作紗友里','2009-09-17',NULL);
 INSERT INTO "idol_voice_actors" VALUES('876_日高愛__戸松遥','876_日高愛','戸松遥','2009-09-17',NULL);
 INSERT INTO "idol_voice_actors" VALUES('ml_永吉昴__斉藤佑圭','ml_永吉昴','斉藤佑圭','2013-02-27',NULL);
 INSERT INTO "idol_voice_actors" VALUES('ml_木下ひなた__田村奈央','ml_木下ひなた','田村奈央','2013-02-27',NULL);
@@ -3059,6 +3063,8 @@ INSERT INTO "idols" VALUES('876_上水流宇宙','876','上水流宇宙','かみ
 INSERT INTO "idols" VALUES('876_日高愛','876','日高愛','ひだかあい','Ai Hidaka','#E85786',3001,'--06-25','O',149.0,40.0,'神奈川',13,78.0,55.0,79.0,'蟹座','バーゲンの一点買い、金魚すくい',NULL,'876プロ所属の元気で前向きなアイドル。歌が大好きで、明るく猪突猛進な性格。CV: 戸松遥。','female',NULL,'日高','愛',NULL,'2009-09-17',NULL,0,NULL,NULL);
 INSERT INTO "idols" VALUES('876_水谷絵理','876','水谷絵理','みずたにえり','Eri Mizutani','#00ADB9',3002,'--03-07','B',152.0,36.0,'千葉',15,82.0,53.0,76.0,'魚座','映像編集、ジグソーパズル','ジグソーパズル','876プロ所属のアイドル。元は引きこもりのネットアイドル「ELLIE」で、映像編集などのPCスキルに長けた内気な少女。CV: 花澤香菜。','female',NULL,'水谷','絵理',NULL,'2009-09-17',NULL,0,NULL,NULL);
 INSERT INTO "idols" VALUES('876_灯里愛夏','876','灯里愛夏','ともりまなか','Manaka Tomori','#FF4554',3003,'--07-01','B',158.0,NULL,'福岡',19,NULL,NULL,NULL,'蟹座','アイドル研究、カフェで読書、ミュージカル','料理、湯切り','福岡県出身、876プロのライバーアイドル（ヴイアライヴ）。「やっぴー！」が決め台詞で、表現力と地元愛が強み、シティーガール力を伸ばしたいと意気込む。','female',NULL,'灯里','愛夏',NULL,'2023-04-14',NULL,0,NULL,NULL);
+INSERT INTO "idols" VALUES('876_サイネリア','876','サイネリア','さいねりあ',NULL,NULL,3007,'--12-14','AB',147.0,39.0,'神奈川',18,73.0,54.0,78.0,'射手座','カラオケ',NULL,'『ディアリースターズ』の水谷絵理編に登場するネットアイドル。本名は鈴木彩音。年下の絵理を「センパイ」と呼んで慕い、絵理のプロデューサーの尾崎玲子とは犬猿の仲。CV: ユリン千晶。','female','both',NULL,NULL,NULL,'2009-09-17',NULL,0,'鈴木彩音,すずきあやね',NULL);
+INSERT INTO "idols" VALUES('876_桜井夢子','876','桜井夢子','さくらいゆめこ',NULL,NULL,3006,'--10-24','B',156.0,45.0,'大阪',15,84.0,55.0,82.0,'蠍座','料理',NULL,'『ディアリースターズ』の秋月涼編に登場するライバルアイドル。高い実力を持つ努力家だが、トップに立つためなら手段を選ばない一面もある。三浦あずさを「お姉様」と慕う。CV: 矢作紗友里。','female','right','桜井','夢子',NULL,'2009-09-17',NULL,0,NULL,NULL);
 INSERT INTO "idols" VALUES('961_奥空心白','961','奥空心白','おくぞらこはく','Kohaku Okuzora','F0E68C',2003,'--07-26','AB',157.0,45.0,'東京',15,88.0,56.0,82.0,'獅子座','マイブーム探し',NULL,'元961プロ → 765プロ Project Luminous。ダンスのコピーが得意。CV: 田中あいみ',NULL,NULL,NULL,NULL,NULL,'2021-10-14','1年',0,NULL,NULL);
 INSERT INTO "idols" VALUES('cg_アナスタシア','cg','アナスタシア','あなすたしあ','Anastasia','#B0C5E4',4009,'--09-19','O',165.0,43.0,'北海道',15,80.0,54.0,80.0,'乙女座','ホームパーティ、天体観測',NULL,'北海道出身で日露ハーフのアイドル。日露混じった言葉で話し、好奇心旺盛で和を大切にする15歳。CV: 上坂すみれ。','female','both',NULL,NULL,NULL,'2013-01-18','cool',0,NULL,NULL);
 INSERT INTO "idols" VALUES('cg_イヴ_サンタクロース','cg','イヴ・サンタクロース','いゔ・さんたくろーす','Eve Santaclaus','#E5E1E6',4015,'--12-24','B',165.0,44.0,'グリーンランド',19,81.0,56.0,80.0,'山羊座','煙突探し',NULL,'グリーンランド出身のサンタクロース少女アイドル。トナカイ「ブリッツェン」を連れ、子供達へのプレゼント資金のため活動。CV: 松永あかね。','female','right','サンタクロース','イヴ',NULL,'2011-12-09','passion',0,NULL,NULL);
