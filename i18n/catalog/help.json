@@ -126,6 +126,19 @@
       "note": "リンク (App Store)",
       "zh-Hans": "给应用评分"
     },
+    "about.share_font": {
+      "args": [
+        {
+          "name": "font",
+          "type": "string"
+        }
+      ],
+      "en": "{font} (Poll result image font)",
+      "ja": "{font} (お題の結果の画像の書体)",
+      "ko": "{font} (투표 결과 이미지 글꼴)",
+      "note": "書体の名前",
+      "zh-Hans": "{font}（主题结果图片的字体）"
+    },
     "about.source_color": {
       "en": "Idol signature colors",
       "ja": "アイドルのイメージカラー",

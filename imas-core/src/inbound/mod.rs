@@ -129,6 +129,7 @@ pub mod recents;
 pub mod schema_apply;
 pub mod screen_composition;
 pub mod search_match_text;
+pub mod share_poster;
 pub mod share_text;
 pub mod sort_maker;
 pub mod sync_decisions;

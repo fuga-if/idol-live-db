@@ -146,6 +146,7 @@ pub mod setlist_sections;
 pub mod setlist_share_image;
 pub mod setlist_shape;
 pub mod sha256;
+pub mod share_poster;
 pub mod share_text;
 pub mod short_year_month;
 pub mod show_list_filtering;

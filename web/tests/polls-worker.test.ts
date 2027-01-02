@@ -201,7 +201,7 @@ describe("共有画像", () => {
     expect(pollPage(detail(), cards, NOW).head.ogImage).toBe(`/polls/p1/og.png?v=${v}`);
   });
 
-  it("アイドルのお題は判子の略称を引き、無ければ名前。曲のお題には付けない", () => {
+  it("アイドルのお題は四角に入れる略称を引き、無ければ名前。曲のお題には付けない", () => {
     const idol = pollShare(detail({ target_type: "idol" }, [{ entity_id: "a", vote_count: 3 }, { entity_id: "b", vote_count: 1 }]), cards, brands, NOW, { a: "はるか" });
     expect(idol.entries.map((e) => e.stamps?.map((m) => m.label))).toEqual([["はるか"], ["千早"]]);
     const pair = pollShare(detail({ target_type: "pair" }, [{ entity_id: "a|b", vote_count: 3 }]), cards, brands, NOW);
@@ -254,6 +254,28 @@ describe("共有画像", () => {
     expect(shareCardKeys(hidden)).toEqual([]);
     expect(pollShare(detail({ ends_at: EARLIER }), shareCards, [], NOW).open).toBe(false);
     expect(pollShare(detail({ description: "  " }), shareCards, [], NOW).description).toBeNull();
+  });
+
+  it("主役のあるお題は、主役の札を引いて名前を載せる。公演はライブ名も付ける", () => {
+    const withSubject = (type: string | null, id: string | null, hidden = false) => detail({ subject_type: type, subject_id: id }, [], hidden);
+    const named: Record<string, Card> = {
+      ...shareCards,
+      "show:d1": { kind: "show", id: "d1", title: "DAY1", eventName: "冬のライブ", path: "/events/e1/" },
+      "show:d2": { kind: "show", id: "d2", title: "冬のライブ DAY2", eventName: "冬のライブ", path: "/events/e1/" },
+    };
+    const name = (d: PollDetail) => pollShare(d, named, brands, NOW).subject;
+    expect(shareCardKeys(withSubject("song", "s2"))).toEqual(["song:s2"]);
+    // 順位を伏せていても、主役は出す。
+    expect(shareCardKeys(withSubject("song", "s2", true))).toEqual(["song:s2"]);
+    expect(name(withSubject("song", "s2", true))).toBe("曲2");
+    expect(name(withSubject("show", "d1"))).toBe("冬のライブ DAY1");
+    expect(name(withSubject("show", "d2"))).toBe("冬のライブ DAY2");
+    // 札が無い・主役の無いお題は null。
+    expect(name(withSubject("song", "gone"))).toBeNull();
+    expect(name(withSubject(null, null))).toBeNull();
+    expect(shareCardKeys(withSubject("other", "x"))).toEqual([]);
+    // 題に主役の名前が入っていれば、くり返さない。
+    expect(pollShare(detail({ title: "曲2をカバーしてほしいペアは？", subject_type: "song", subject_id: "s2" }, []), named, brands, NOW).subject).toBeNull();
   });
 });
 
