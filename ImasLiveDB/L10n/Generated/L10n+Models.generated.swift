@@ -236,6 +236,10 @@ extension L10n {
         static func imageImportFinished(imported: Int, failed: Int) -> LocalizedStringResource {
             LocalizedStringResource("models.image_import.finished", defaultValue: "完了: \(String(imported))件成功, \(String(failed))件失敗", table: "Models", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// 完了: {imported}件成功, {failed}件失敗, {kept}件は今の画像のまま — 画像の一括取り込みの結果。自分で入れた画像があって取り込まなかったアイドルがいるとき — 引数: imported (int), failed (int), kept (int)
+        static func imageImportFinishedKept(imported: Int, failed: Int, kept: Int) -> LocalizedStringResource {
+            LocalizedStringResource("models.image_import.finished_kept", defaultValue: "完了: \(String(imported))件成功, \(String(failed))件失敗, \(String(kept))件は今の画像のまま", table: "Models", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// アイドル — 画像の一括取り込みの対象の種類
         static var imageImportIdol: LocalizedStringResource {
             LocalizedStringResource("models.image_import.idol", defaultValue: "アイドル", table: "Models", locale: L10n.locale, bundle: L10n.bundle)

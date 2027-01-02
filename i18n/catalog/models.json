@@ -627,6 +627,27 @@
       "note": "画像の一括取り込みの結果",
       "zh-Hans": "完成：成功{imported}个，失败{failed}个"
     },
+    "image_import.finished_kept": {
+      "args": [
+        {
+          "name": "imported",
+          "type": "int"
+        },
+        {
+          "name": "failed",
+          "type": "int"
+        },
+        {
+          "name": "kept",
+          "type": "int"
+        }
+      ],
+      "en": "Done: {imported} imported, {failed} failed, {kept} kept as is",
+      "ja": "完了: {imported}件成功, {failed}件失敗, {kept}件は今の画像のまま",
+      "ko": "완료: 성공 {imported}건, 실패 {failed}건, 지금 이미지 유지 {kept}건",
+      "note": "画像の一括取り込みの結果。自分で入れた画像があって取り込まなかったアイドルがいるとき",
+      "zh-Hans": "完成：成功{imported}个，失败{failed}个，保留现有图片{kept}个"
+    },
     "image_import.idol": {
       "en": "Idol",
       "ja": "アイドル",

@@ -66,6 +66,9 @@ final class AppContainer: Sendable {
     /// 称号ガチャの当たる候補・結果の札の実装。
     let gachaReading: any GachaReading
 
+    /// 披露のお題をライブから選ぶための読み取りの実装。
+    let pollLiveReading: any PollLiveReading
+
     /// 楽曲の検索 (検索欄の文・一覧・CD とライブの選び方) の実装。
     let songSearchReading: any SongSearchReading
 
@@ -89,6 +92,7 @@ final class AppContainer: Sendable {
         setlistQuizReading = CoreSetlistQuizRepository(snapshot: snapshot)
         songGuessReading = CoreSongGuessRepository(snapshot: snapshot)
         gachaReading = CoreGachaRepository(snapshot: snapshot)
+        pollLiveReading = CorePollLiveRepository(snapshot: snapshot)
         songSearchReading = CoreSongSearchRepository(snapshot: snapshot, database: .shared)
         editFeedReading = GRDBEditFeedRepository(database: .shared, snapshot: snapshot)
 

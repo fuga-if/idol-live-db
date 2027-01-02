@@ -448,9 +448,9 @@ extension L10n {
         static var imageImportClearAll: LocalizedStringResource {
             LocalizedStringResource("mypage.image_import.clear_all", defaultValue: "カスタム画像をすべて削除", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// 取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。 — 取り込んだ画像を消す確認
+        /// 取り込んだアイドル・ユニット・ブランドの画像とライブのバナーをすべて消します。元に戻せません。 — 取り込んだ画像を消す確認
         static var imageImportClearAllMessage: LocalizedStringResource {
-            LocalizedStringResource("mypage.image_import.clear_all_message", defaultValue: "取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
+            LocalizedStringResource("mypage.image_import.clear_all_message", defaultValue: "取り込んだアイドル・ユニット・ブランドの画像とライブのバナーをすべて消します。元に戻せません。", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 失敗内訳 ({count} 件) — マイページ — 引数: count (count)
         static func imageImportFailures(count: Int) -> LocalizedStringResource {
@@ -468,9 +468,9 @@ extension L10n {
         static var imageImportIdolsTitle: LocalizedStringResource {
             LocalizedStringResource("mypage.image_import.idols_title", defaultValue: "画像一括インポート", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// 型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。既存画像は上書きされます。 — マイページ
+        /// 型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。自分で入れたアイドルの画像は残り、ほかの既存画像は上書きされます。 — マイページ
         static var imageImportNote: LocalizedStringResource {
-            LocalizedStringResource("mypage.image_import.note", defaultValue: "型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。既存画像は上書きされます。", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
+            LocalizedStringResource("mypage.image_import.note", defaultValue: "型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。自分で入れたアイドルの画像は残り、ほかの既存画像は上書きされます。", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 型紙 JSON をダウンロード (ブランド) — マイページ
         static var imageImportTemplateBrands: LocalizedStringResource {

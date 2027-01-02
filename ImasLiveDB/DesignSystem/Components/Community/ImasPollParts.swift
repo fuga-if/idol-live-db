@@ -4,6 +4,7 @@ import SwiftUI
 // みんなの投票の部品 (docs/DESIGN_SYSTEM.md §6.18〜§6.21)
 //
 // ImasVoteTray     投票券の帯。画面の下に固定し、券 3 枚 (使った分は点線の空き枠)・残り N 票・「候補を足す」。
+// ImasPickTray     選んだ数の帯。まとめて選ぶ画面の下に固定する (「3公演 · 候補 94曲」)。
 // ImasUnitFace     ユニットの顔。端末の画像が最優先、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる)、
 //                  未満は「縞」(メンバー色の縦縞の円)。どちらにするか・並べ方・縞の色はコア
 //                  (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。
@@ -80,6 +81,28 @@ struct ImasVoteTray: View {
             }
         }
         .frame(width: 22, height: 30)
+    }
+}
+
+/// 選んだ数の帯。まとめて選ぶ画面の下に固定する。見た目は投票券の帯と同じで、券が無い。
+struct ImasPickTray: View {
+    let text: String
+    /// 選べなかったときの一言 (朱)。
+    var message: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.gapTight) {
+            Text(text).imasText(.rowLabel).monospacedDigit()
+            if let message {
+                Text(message).imasText(.note, color: DS.danger)
+            }
+        }
+        .padding(.horizontal, DS.Space.screen)
+        .padding(.vertical, DS.Space.gap)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.surface)
+        .overlay(alignment: .top) { ImasPerforation(color: DS.perforation) }
+        .accessibilityElement(children: .combine)
     }
 }
 

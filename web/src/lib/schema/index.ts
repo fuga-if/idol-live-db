@@ -100,6 +100,8 @@ export type { PollIdolMarks } from "./PollIdolMarks";
 export type { PollPickBrand } from "./PollPickBrand";
 export type { PollPickBrands } from "./PollPickBrands";
 export type { PollPickIndex } from "./PollPickIndex";
+export type { PollPickLiveShow } from "./PollPickLiveShow";
+export type { PollPickLives } from "./PollPickLives";
 export type { PollPickPerformances } from "./PollPickPerformances";
 export type { PollPickRow } from "./PollPickRow";
 export type { PollPickSetlists } from "./PollPickSetlists";

@@ -228,15 +228,23 @@ class CustomImageStore(context: Context) {
         addImage(bitmap, entityId, kind)
     }
 
-    /** ギャラリーに 1 枚追加する (末尾)。返り値は追加した画像ファイル。 */
+    /** 利用者が自分で入れた画像を 1 枚以上持つか ([IMPORTED_PREFIX] の付いていない画像)。 */
+    fun hasOwnImage(entityId: String, kind: GalleryKind = GalleryKind.IDOL): Boolean =
+        manifest(entityId, kind).any { !it.name.startsWith(IMPORTED_PREFIX) }
+
+    /**
+     * ギャラリーに 1 枚追加する (末尾)。返り値は追加した画像ファイル。
+     * [imported] は一括インポートで入れる画像のとき (ファイル名に印を付ける)。
+     */
     suspend fun addImage(
         bitmap: Bitmap,
         entityId: String,
         kind: GalleryKind = GalleryKind.IDOL,
+        imported: Boolean = false,
     ): File? = withContext(Dispatchers.IO) {
         val folder = entityFolder(entityId, kind)
         folder.mkdirs()
-        val name = "${UUID.randomUUID()}.${fileExtension(bitmap)}"
+        val name = "${if (imported) IMPORTED_PREFIX else ""}${UUID.randomUUID()}.${fileExtension(bitmap)}"
         val file = File(folder, name)
         // manifest を「書き込み前」に読む。先に画像を書くと readManifest の突き合わせが
         // 新ファイルを拾い、続く append と二重登録になる (同じ画像が 2 枚並ぶ)。
@@ -254,7 +262,7 @@ class CustomImageStore(context: Context) {
      */
     suspend fun saveImage(bitmap: Bitmap, entityId: String, kind: GalleryKind = GalleryKind.IDOL) {
         deleteAllImages(entityId, kind)
-        addImage(bitmap, entityId, kind)
+        addImage(bitmap, entityId, kind, imported = true)
     }
 
     /** 指定 1 枚を削除する。 */
@@ -452,6 +460,13 @@ class CustomImageStore(context: Context) {
          * ウィジェット側で画像ファイルを見分けるときも同じ判定にすること。
          */
         val IMAGE_EXTENSIONS = listOf("jpg", "png")
+
+        /**
+         * 一括インポートで入れた画像のファイル名の頭。利用者が自分で入れた画像と見分けるための印
+         * (iOS `CustomImageService.importedPrefix` と同じ)。印を付ける前の版で取り込んだ画像は
+         * 見分けられないので、自分で入れた画像として扱う (消してしまわない側に倒す)。
+         */
+        const val IMPORTED_PREFIX = "import-"
 
         private const val MAX_PIXELS = 1024
         private const val JPEG_QUALITY = 82

@@ -1155,6 +1155,7 @@ a.chip--selected:hover {
   justify-content: center;
   min-block-size: 40px;
   padding: 0 var(--sp5);
+  border: 0;
   border-radius: var(--r-ctl-md);
   font-size: var(--fs-subhead);
   font-weight: 600;

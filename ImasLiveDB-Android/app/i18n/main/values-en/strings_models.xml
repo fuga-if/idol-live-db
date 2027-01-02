@@ -45,6 +45,7 @@
     <string name="models_image_import_cleared">All custom images deleted</string>
     <string name="models_image_import_fetching">Getting data…</string>
     <string name="models_image_import_finished">Done: %1$d imported, %2$d failed</string>
+    <string name="models_image_import_finished_kept">Done: %1$d imported, %2$d failed, %3$d kept as is</string>
     <string name="models_image_import_idol">Idol</string>
     <string name="models_image_import_progress">Downloading %1$d/%2$d…</string>
     <string name="models_image_import_unit">Unit</string>

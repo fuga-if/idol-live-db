@@ -108,7 +108,7 @@
     <string name="mypage_how_to_title">How to use</string>
     <string name="mypage_image_import_action">Import</string>
     <string name="mypage_image_import_clear_all">Delete all custom images</string>
-    <string name="mypage_image_import_clear_all_message">All imported idol, unit, and brand images will be deleted. This can\'t be undone.</string>
+    <string name="mypage_image_import_clear_all_message">All imported idol, unit, and brand images and concert banners will be deleted. This can\'t be undone.</string>
     <plurals name="mypage_image_import_failures">
         <item quantity="one">Failed items (%1$,d)</item>
         <item quantity="other">Failed items (%1$,d)</item>

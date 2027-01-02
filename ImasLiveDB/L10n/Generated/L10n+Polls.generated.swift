@@ -40,9 +40,21 @@ extension L10n {
         static var createAddCandidate: LocalizedStringResource {
             LocalizedStringResource("polls.create.add_candidate", defaultValue: "候補を追加", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// 曲から足す — お題を作る画面 (披露の候補を公演で決める)
+        static var createAddFromSong: LocalizedStringResource {
+            LocalizedStringResource("polls.create.add_from_song", defaultValue: "曲から足す", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 公演を足す — お題を作る画面 (披露の候補を公演で決める)
+        static var createAddShow: LocalizedStringResource {
+            LocalizedStringResource("polls.create.add_show", defaultValue: "公演を足す", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 候補アイドル — 画面の題
         static var createCandidateIdols: LocalizedStringResource {
             LocalizedStringResource("polls.create.candidate_idols", defaultValue: "候補アイドル", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 候補 {count}曲（{max}曲まで） — お題を作る画面 (披露の候補を公演で決める) — 引数: count (count), max (int)
+        static func createCandidateSongs(count: Int, max: Int) -> LocalizedStringResource {
+            LocalizedStringResource("polls.create.candidate_songs", defaultValue: "候補 \(count)曲（\(String(max))曲まで）", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 投票候補 — みんなの投票
         static var createCandidates: LocalizedStringResource {
@@ -51,6 +63,10 @@ extension L10n {
         /// 「候補を追加」から選んでください — みんなの投票
         static var createCandidatesEmpty: LocalizedStringResource {
             LocalizedStringResource("polls.create.candidates_empty", defaultValue: "「候補を追加」から選んでください", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// すべて外す — お題を作る画面 (披露の候補を公演で決める)
+        static var createClearAll: LocalizedStringResource {
+            LocalizedStringResource("polls.create.clear_all", defaultValue: "すべて外す", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// {count}日間 — 投票を受け付ける日数 — 引数: count (count)
         static func createDays(count: Int) -> LocalizedStringResource {
@@ -88,6 +104,10 @@ extension L10n {
         static var createNeedTwo: LocalizedStringResource {
             LocalizedStringResource("polls.create.need_two", defaultValue: "候補は2件以上必要です。", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// 候補は{max}曲までです — お題を作る画面 (披露の候補を公演で決める) — 引数: max (int)
+        static func createOverLimit(max: Int) -> LocalizedStringResource {
+            LocalizedStringResource("polls.create.over_limit", defaultValue: "候補は\(String(max))曲までです", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 募集期間 — みんなの投票
         static var createPeriod: LocalizedStringResource {
             LocalizedStringResource("polls.create.period", defaultValue: "募集期間", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
@@ -99,6 +119,10 @@ extension L10n {
         /// 1つ以上選択してください — みんなの投票
         static var createPickSome: LocalizedStringResource {
             LocalizedStringResource("polls.create.pick_some", defaultValue: "1つ以上選択してください", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// {picked} / {total}曲が候補 — お題を作る画面 (披露の候補を公演で決める) — 引数: picked (int), total (int)
+        static func createPickedSongs(picked: Int, total: Int) -> LocalizedStringResource {
+            LocalizedStringResource("polls.create.picked_songs", defaultValue: "\(String(picked)) / \(String(total))曲が候補", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 順位 — 順位を伏せるかの欄の見出し
         static var createRank: LocalizedStringResource {
@@ -132,9 +156,33 @@ extension L10n {
         static var createScopeManual: LocalizedStringResource {
             LocalizedStringResource("polls.create.scope_manual", defaultValue: "候補指定", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// 公演を指定 — お題を作る画面 (披露の候補を公演で決める)
+        static var createScopeShows: LocalizedStringResource {
+            LocalizedStringResource("polls.create.scope_shows", defaultValue: "公演を指定", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 「公演を指定」にしなければ、すべてのライブから投票できます。 — お題を作る画面 (披露の候補を公演で決める)
+        static var createScopeShowsNote: LocalizedStringResource {
+            LocalizedStringResource("polls.create.scope_shows_note", defaultValue: "「公演を指定」にしなければ、すべてのライブから投票できます。", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// すべて候補にする — お題を作る画面 (披露の候補を公演で決める)
+        static var createSelectAll: LocalizedStringResource {
+            LocalizedStringResource("polls.create.select_all", defaultValue: "すべて候補にする", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// {count}件選択中 — みんなの投票 — 引数: count (count)
         static func createSelectedCount(count: Int) -> LocalizedStringResource {
             LocalizedStringResource("polls.create.selected_count", defaultValue: "\(count)件選択中", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 「公演を足す」から選んでください — お題を作る画面 (披露の候補を公演で決める)
+        static var createShowsEmpty: LocalizedStringResource {
+            LocalizedStringResource("polls.create.shows_empty", defaultValue: "「公演を足す」から選んでください", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// ライブを押すと、セトリから曲を外せます。 — お題を作る画面 (披露の候補を公演で決める)
+        static var createShowsHint: LocalizedStringResource {
+            LocalizedStringResource("polls.create.shows_hint", defaultValue: "ライブを押すと、セトリから曲を外せます。", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 公演を選ぶ — お題を作る画面 (披露の候補を公演で決める)
+        static var createShowsTitle: LocalizedStringResource {
+            LocalizedStringResource("polls.create.shows_title", defaultValue: "公演を選ぶ", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 主役 — 主役を選ぶ画面の題
         static var createSubject: LocalizedStringResource {
@@ -392,13 +440,41 @@ extension L10n {
         static var liveAttendedShows: LocalizedStringResource {
             LocalizedStringResource("polls.live.attended_shows", defaultValue: "参加した公演", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// 候補の公演 — みんなの投票 (披露をライブから選ぶ)
+        static var liveCandidateShows: LocalizedStringResource {
+            LocalizedStringResource("polls.live.candidate_shows", defaultValue: "候補の公演", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// ライブ — 画面の題
         static var liveEvents: LocalizedStringResource {
             LocalizedStringResource("polls.live.events", defaultValue: "ライブ", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// ライブから — みんなの投票 (披露をライブから選ぶ)
+        static var liveFromLive: LocalizedStringResource {
+            LocalizedStringResource("polls.live.from_live", defaultValue: "ライブから", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 曲から — みんなの投票 (披露をライブから選ぶ)
+        static var liveFromSong: LocalizedStringResource {
+            LocalizedStringResource("polls.live.from_song", defaultValue: "曲から", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// あなたの投票 — みんなの投票 (披露をライブから選ぶ)
+        static var liveMyVotes: LocalizedStringResource {
+            LocalizedStringResource("polls.live.my_votes", defaultValue: "あなたの投票", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 見つかりません — みんなの投票
         static var liveNoResults: LocalizedStringResource {
             LocalizedStringResource("polls.live.no_results", defaultValue: "見つかりません", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// ライブから選ぶ — みんなの投票 (披露をライブから選ぶ)
+        static var livePickFromLive: LocalizedStringResource {
+            LocalizedStringResource("polls.live.pick_from_live", defaultValue: "ライブから選ぶ", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// ライブ名・会場で探す — みんなの投票 (披露をライブから選ぶ)
+        static var livePickPrompt: LocalizedStringResource {
+            LocalizedStringResource("polls.live.pick_prompt", defaultValue: "ライブ名・会場で探す", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// ライブを選ぶ — みんなの投票 (披露をライブから選ぶ)
+        static var livePickTitle: LocalizedStringResource {
+            LocalizedStringResource("polls.live.pick_title", defaultValue: "ライブを選ぶ", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// ライブ名・会場で検索 — みんなの投票
         static var liveSearchEvents: LocalizedStringResource {
@@ -408,9 +484,17 @@ extension L10n {
         static var liveSearchShows: LocalizedStringResource {
             LocalizedStringResource("polls.live.search_shows", defaultValue: "公演名・ライブ名・会場で検索", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// {count}公演 — みんなの投票 (披露をライブから選ぶ) — 引数: count (count)
+        static func liveShowCount(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("polls.live.show_count", defaultValue: "\(count)公演", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 公演 — 画面の題
         static var liveShows: LocalizedStringResource {
             LocalizedStringResource("polls.live.shows", defaultValue: "公演", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// {count}曲 — みんなの投票 (披露をライブから選ぶ) — 引数: count (count)
+        static func liveSongCount(count: Int) -> LocalizedStringResource {
+            LocalizedStringResource("polls.live.song_count", defaultValue: "\(count)曲", table: "Polls", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 読み込み中 — 候補の名前を引いている間
         static var loading: LocalizedStringResource {
