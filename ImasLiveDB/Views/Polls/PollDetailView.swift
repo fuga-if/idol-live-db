@@ -100,7 +100,7 @@ struct PollDetailView: View {
                                    candidates[e.entityId]?.brandId.map { PollEntryBrand(entityId: e.entityId, brandId: $0) }
                                },
                                brands: brands,
-                               loadComment: { [comments] in await comments.shareComment() },
+                               loadComments: { [comments] in await comments.shareComments() },
                                // 投稿したかを付けるのは運営だけ、終わったお題だけ。
                                setXPosted: PollAdmin.isAdmin && !detail.poll.isActive ? { [vm] in await vm.setXPosted($0) } : nil)
             }
@@ -156,7 +156,7 @@ struct PollDetailView: View {
                         Button {
                             AppAnalytics.tap("poll_detail.share_invite")
                             isPreparingInviteShare = true
-                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands)))
+                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands), subjectName: subject?.title))
                             let imageURL = SharePayload.pollImageURL(pollId: poll.id)
                             Task {
                                 await RemoteImageShare.present(imageURL: imageURL, text: text)
@@ -305,8 +305,7 @@ struct PollDetailView: View {
     }
 
     private func subjectImprint(_ poll: Poll) -> String {
-        guard let kind = poll.subject?.kind else { return "" }
-        return kind.candidateTarget.meta.imprint
+        poll.subject?.kind.candidateTarget.meta.imprint ?? ""
     }
 
     private func openSubject(_ dest: DetailDestination) {
@@ -397,7 +396,8 @@ struct PollDetailView: View {
     /// 「〇〇に投票しました！」のシェア内容。名前が1つも解決できていなければ nil。
     private func myVotePayload(poll: Poll) -> SharePayload? {
         guard !myVoteNames.isEmpty else { return nil }
-        return sharePollVotesPayload(pollId: poll.id, pollTitle: poll.title, entityNames: myVoteNames)
+        return sharePollVotesPayload(pollId: poll.id, pollTitle: poll.title, entityNames: myVoteNames,
+                                     subjectName: subject?.title)
     }
 
     @ViewBuilder

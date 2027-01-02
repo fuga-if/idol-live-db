@@ -164,6 +164,12 @@ final class DailyPollTypesetter {
         descriptors = [.regular: regular, .bold: bold, .extraBold: extraBold]
     }
 
+    /// 2 つの太さだけで組む画像 (お題の結果のシェア) 用。特太は太字で代える。
+    init?(regular: URL, bold: URL) {
+        guard let regular = Self.descriptor(regular), let bold = Self.descriptor(bold) else { return nil }
+        descriptors = [.regular: regular, .bold: bold, .extraBold: bold]
+    }
+
     func width(_ string: String, _ weight: Weight, _ size: CGFloat) -> CGFloat {
         CGFloat(CTLineGetTypographicBounds(line(string, weight, size, color: nil), nil, nil, nil))
     }
@@ -181,7 +187,7 @@ final class DailyPollTypesetter {
     private func font(_ weight: Weight, _ size: CGFloat) -> CTFont {
         let key = FontKey(weight: weight, size: size)
         if let font = fonts[key] { return font }
-        // descriptors は 3 つの太さ全部を init で入れている。
+        // descriptors は 3 つの太さ全部をどちらの init でも入れている。
         let font = CTFontCreateWithFontDescriptor(descriptors[weight]!, size, nil)
         fonts[key] = font
         return font
