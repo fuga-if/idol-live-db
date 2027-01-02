@@ -854,6 +854,39 @@ pub fn unit_gather_layout(member_count: u32) -> UnitGatherLayout {
     }
 }
 
+/// 全員の顔を 1 行に並べる形 (お題の結果)。左の人ほど手前に重ねる。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq)]
+pub struct UnitFaceRow {
+    /// 顔 1 つの一辺。
+    pub side: f64,
+    /// 隣の顔までの送り。`side` より小さければ重なる。
+    pub step: f64,
+    /// 重なる境に付ける、地の色の縁の太さ。重ならなければ 0。
+    pub edge: f64,
+    /// 並べた全体の幅。
+    pub width: f64,
+}
+
+/// 重ねないときの、顔の一辺に対する間の比。
+const FACE_ROW_GAP: f64 = 0.07;
+/// 重ねる前に、顔をここまで小さくしてよい。
+const FACE_ROW_MIN: f64 = 0.75;
+/// 幅に対する顔の大きさの上限。幅の狭い枠で大きな顔を深く重ねない。
+const FACE_ROW_TALL: f64 = 0.4;
+
+/// `count` 人の顔を 1 人も省かず、折り返さずに幅 `width` の 1 行に収める。
+/// 先に顔を少し小さくし、それでも入らない分だけ重ねる。
+pub fn unit_face_row(count: u32, width: f64, height: f64) -> UnitFaceRow {
+    let n = count.max(1) as f64;
+    let (width, height) = (width.max(0.0), height.max(0.0));
+    let tall = height.min(width * FACE_ROW_TALL);
+    let side = (width / (n + (n - 1.0) * FACE_ROW_GAP)).clamp(tall * FACE_ROW_MIN, tall);
+    let loose = side * (1.0 + FACE_ROW_GAP);
+    let step = if n > 1.0 { loose.min((width - side) / (n - 1.0)) } else { loose };
+    let edge = if step < side { (side * 0.04).min(step * 0.2) } else { 0.0 };
+    UnitFaceRow { side, step, edge, width: side + step * (n - 1.0) }
+}
+
 const STRIPE_MAX: usize = 8;
 
 /// 縞の色 (メンバーの並び順のまま、色の無い人は飛ばし、8 本まで)。
@@ -1253,6 +1286,22 @@ mod tests {
                 assert!(s.y - s.d / 2.0 >= 0.0 && s.y + s.d / 2.0 <= 1.0);
             }
         }
+    }
+
+    #[test]
+    fn unit_faces_stay_on_one_row() {
+        for count in 1..=60 {
+            for (w, h) in [(106.0, 72.0), (250.0, 28.0), (870.0, 140.0), (165.0, 92.0)] {
+                let r = unit_face_row(count, w, h);
+                assert!(r.width <= w + 1e-6 && r.side <= h && r.side > 0.0 && r.step > 0.0, "{count} {w}x{h} {r:?}");
+            }
+        }
+        // 少なければ重ねず、多ければ重ねる。
+        let few = unit_face_row(5, 870.0, 140.0);
+        assert!(few.step > few.side && few.edge == 0.0 && few.side == 140.0);
+        let many = unit_face_row(39, 870.0, 140.0);
+        assert!(many.step < many.side && many.edge > 0.0 && (many.width - 870.0).abs() < 1e-6);
+        assert_eq!(unit_face_row(0, 870.0, 140.0), unit_face_row(1, 870.0, 140.0));
     }
 
     #[test]

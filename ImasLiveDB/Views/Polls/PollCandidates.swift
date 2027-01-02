@@ -250,6 +250,39 @@ struct PollChoiceFaces: View {
     }
 }
 
+/// 結果の表彰台の顔。ユニットは全員の顔を 1 行に並べ、ほかは `PollCandidateFace`。
+struct PollPodiumFace: View {
+    let candidate: PollCandidate
+    let size: CGFloat
+
+    var body: some View {
+        if case let .unit(unit, members) = candidate.face, !members.isEmpty {
+            ImasUnitMembers(unitName: unit.displayName, members: members, height: size, alignment: .center)
+        } else {
+            PollCandidateFace(candidate: candidate, size: size)
+        }
+    }
+}
+
+extension PollCandidate {
+    /// 結果の行の先頭の顔。曲・披露はジャケなので nil (行が自分で出す)。
+    /// 全員の顔を名前の下に並べるユニットは、端末にユニットの画像があるときだけ先頭にも出す。
+    @MainActor var rowLeading: AnyView? {
+        switch face {
+        case .song, .performance: return nil
+        case let .unit(unit, members) where !members.isEmpty && CustomImageService.shared.imageURL(for: unit.id, kind: .unit) == nil:
+            return nil
+        default: return AnyView(PollCandidateFace(candidate: self, size: DS.Size.Face.row))
+        }
+    }
+
+    /// 結果の行の名前の下に並べる、ユニット全員の顔。ユニットでなければ nil。
+    @MainActor var rowFaces: AnyView? {
+        guard case let .unit(unit, members) = face, !members.isEmpty else { return nil }
+        return AnyView(ImasUnitMembers(unitName: unit.displayName, members: members, height: DS.Size.Face.line))
+    }
+}
+
 /// 候補の顔 (行・表彰台・名札)。アイドルはいつも写真か判子、ペアは 2 人を重ね、ユニットは集合か縞、
 /// 曲・披露はジャケ、ライブ・公演は半券の日付の代わりに記号のタイル。
 struct PollCandidateFace: View {

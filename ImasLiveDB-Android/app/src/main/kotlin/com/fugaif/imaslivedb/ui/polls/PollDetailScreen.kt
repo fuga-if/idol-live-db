@@ -666,7 +666,7 @@ internal fun ResultBoard(
             rank = ranks[index].toInt(),
             title = c?.title ?: L10n.Polls.deleted.resolve(),
             subtitle = L10n.Polls.votes(votes = entry.voteCount).resolve(),
-            visual = { if (c != null) PollCandidateFace(c, size = if (index == 0) DS.Size.Face.podiumFirst else DS.Size.Face.podium) },
+            visual = { if (c != null) PollPodiumFace(c, size = if (index == 0) DS.Size.Face.podiumFirst else DS.Size.Face.podium) },
             onClick = { c?.destination?.let(onOpen) }
         )
     }
@@ -854,10 +854,6 @@ private fun ForecastCandidateRow(
     val previewUrl = safeHttp(song?.previewUrl)
     val playback by AudioPreviewManager.playbackState.collectAsState()
     val isPreviewing = previewUrl != null && song != null && playback.isPlaying(song.id)
-    val customLeading: (@Composable () -> Unit)? = when (candidate?.face) {
-        is PollFace.IdolFace, is PollFace.UnitFace, is PollFace.PairFace -> ({ PollCandidateFace(candidate, size = DS.Size.Face.row) })
-        else -> null
-    }
     ImasForecastRow(
         rank = rank,
         title = candidate?.title ?: L10n.Polls.deleted.resolve(),
@@ -879,7 +875,8 @@ private fun ForecastCandidateRow(
         isVoteLoading = isVoting,
         showsChevron = open != null,
         combineAccessibility = false,
-        customLeading = customLeading,
+        customLeading = candidate?.rowLeading(),
+        faces = candidate?.rowFaces(),
         onClick = open
     )
 }
@@ -976,7 +973,8 @@ private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onO
                 brand = song?.brandId,
                 showsProportionLine = false,
                 showsChevron = open != null,
-                customLeading = if (candidate != null && song == null) ({ PollCandidateFace(candidate, size = DS.Size.Face.row) }) else null,
+                customLeading = candidate?.rowLeading(),
+                faces = candidate?.rowFaces(),
                 onClick = open
             )
         }

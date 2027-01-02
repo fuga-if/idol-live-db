@@ -72,9 +72,9 @@ final class PollSharePosterTests: XCTestCase {
     /// 組の画像を全部描いて、幅と高さ・地が塗れていることを見る。
     @discardableResult
     private func draw(_ name: String, _ set: PollShareSet, _ entries: [Entry], subject: PollShareSubject? = nil,
-                      keys: Set<String>? = nil) throws -> [String: UIImage] {
+                      keys: Set<String>? = nil, items given: [String: PollResultShareItem]? = nil) throws -> [String: UIImage] {
         let type = try self.type()
-        let items = self.items(entries)
+        let items = given ?? self.items(entries)
         var out: [String: UIImage] = [:]
         for image in set.images where keys?.contains(image.key) ?? true {
             let poster = PollSharePoster(image: image, items: items, subject: subject,
@@ -125,6 +125,39 @@ final class PollSharePosterTests: XCTestCase {
             ("並んだ時の声の重なりを一度聴いてみたいです", pairs[0].id), ("衣装の話で盛り上がりそう", pairs[1].id),
         ])), pairs, keys: ["all", "brand_tops", "brands", "comments", "ml"])
         try draw("ペア3組", set(Array(pairs.prefix(3)), title: "見てみたい2人", target: .pair), pairs, keys: ["all", "brand_tops"])
+    }
+
+    /// ユニットは全員の顔を並べる。2 人から 52 人まで混ざっても、決まった高さに収まる。
+    func testDrawsEveryMemberOfAUnit() throws {
+        let units: [(name: String, count: Int, brand: String)] = [
+            ("アンティーカ", 5, "sc"), ("放課後クライマックスガールズ", 5, "sc"), ("竜宮小町", 3, "765as"), ("765MillionStars", 52, "ml"),
+            ("LiPPS", 5, "cg"), ("シーズ", 2, "sc"), ("THE IDOLM@STER BRILLIANT STARS", 18, "sc"), ("Starlight Melody", 13, "ml"),
+            ("DRAMATIC STARS", 3, "sidem"), ("Re;IRIS", 3, "gakuen"),
+        ]
+        let entries = units.enumerated().map { index, unit in
+            Entry(id: unit.name, votes: UInt32(24 - index * 2), brand: unit.brand, color: people[index].color)
+        }
+        let faces = people.map { picture($0.color) }
+        var items: [String: PollResultShareItem] = [:]
+        for (index, unit) in units.enumerated() {
+            var item = PollResultShareItem(name: unit.name, seed: entries[index].color)
+            item.members = (0..<unit.count).map { i in
+                let person = i % people.count
+                // 写真のある人と無い人が混ざる。
+                return PollResultShareItem(name: people[person].id, seed: people[person].color, image: i % 4 == 3 ? nil : faces[person])
+            }
+            items[unit.name] = item
+        }
+        let comments = self.comments([("全員の声が重なる所が好きです", units[0].name), ("この人数でそろうのがすごい", units[3].name)])
+        let subject = PollShareSubject(imprint: "", item: try XCTUnwrap(items["アンティーカ"]))
+        try draw("ユニット", set(entries, title: "ライブで見たいユニット", target: .unit, comments: comments), entries, subject: subject, items: items)
+        try draw("ユニット3組", set(Array(entries.prefix(3)), title: "ライブで見たいユニット", target: .unit), entries, items: items)
+        // 同じブランドの 1 位が 2 組。
+        let tied = entries.enumerated().map { index, entry in
+            index == 1 ? Entry(id: entry.id, votes: entries[0].votes, brand: entry.brand, color: entry.color) : entry
+        }
+        try draw("ユニット同票", set(tied, title: "ライブで見たいユニット", target: .unit), tied, keys: ["brand_tops"], items: items)
+        try draw("ユニット3組同票", set(Array(tied.prefix(3)), title: "ライブで見たいユニット", target: .unit), tied, keys: ["brand_tops"], items: items)
     }
 
     /// ブランドをまたぐペアが両方のブランドに出ても、決まった高さに収まる (「なんか似てる2人」の上位と同じ並び)。

@@ -384,6 +384,8 @@ object DS {
             val podium: Dp = 52.dp
             /** 表彰台の 1 位。詳細の頭のアイコンと同じ。 */
             val podiumFirst: Dp = 72.dp
+            /** 行の名前の下に並べるユニット全員の顔。人数が多いとここから少し縮む。 */
+            val line: Dp = 28.dp
         }
     }
 }

@@ -14,8 +14,11 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.data.model.Brand
@@ -66,6 +70,7 @@ import com.fugaif.imaslivedb.ui.share.PollShareType
 import com.fugaif.imaslivedb.ui.share.ShareCardArtwork
 import com.fugaif.imaslivedb.ui.share.ShareCardFiles
 import com.fugaif.imaslivedb.ui.share.ShareCardSheet
+import com.fugaif.imaslivedb.ui.share.ShareInk
 import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.share.rememberShareCardPalette
 import com.fugaif.imaslivedb.ui.share.rememberXShareSender
@@ -92,6 +97,7 @@ import uniffi.imas_core.pollShareNote
 import uniffi.imas_core.pollShareSet
 import uniffi.imas_core.pollXPostedTime
 import uniffi.imas_core.sharePollResultText
+import uniffi.imas_core.unitFaceRow
 
 // =============================================================================
 // みんなの投票の結果をシェアする画像。iOS PollResultShareCard.swift の移植。
@@ -106,6 +112,8 @@ data class PollResultShareItem(
     val monogram: String? = null,
     /** ペアの 2 人 (並べて描く)。ペアでなければ空。 */
     val partners: List<PollResultShareItem> = emptyList(),
+    /** ユニットのメンバー (全員の顔を並べる)。ユニットでないとき・引けないときは空。 */
+    val members: List<PollResultShareItem> = emptyList(),
     /** ライブ・公演の半券の日付 (月・日)。ライブ・公演でなければ null。 */
     val stubDate: Pair<String, String>? = null,
     /** ペアの 1 人のブランド (ブランド別でどちらを先に出すかに使う)。 */
@@ -387,15 +395,22 @@ internal suspend fun resolvePollShareItems(
 /** 候補 1 つの名前・色・絵。 */
 internal suspend fun resolvePollShareItem(context: Context, c: PollCandidate): PollResultShareItem {
     val store = AppModule.from(context).customImageStore
-    suspend fun localImage(id: String, kind: GalleryKind): ImageBitmap? = withContext(Dispatchers.IO) {
-        store.primaryImageFile(id, kind)?.let { ProducerCardFiles.decodeBounded(it, maxPixels = 600) }?.asImageBitmap()
+    suspend fun localImage(id: String, kind: GalleryKind, maxPixels: Int = 600): ImageBitmap? = withContext(Dispatchers.IO) {
+        store.primaryImageFile(id, kind)?.let { ProducerCardFiles.decodeBounded(it, maxPixels = maxPixels) }?.asImageBitmap()
     }
     suspend fun idolItem(idol: Idol) =
         PollResultShareItem(idol.name, idol.color, localImage(idol.id, GalleryKind.IDOL), idol.shortName, brandId = idol.brandId)
     return when (val face = c.face) {
         is PollFace.IdolFace -> idolItem(face.idol)
         is PollFace.UnitFace -> PollResultShareItem(
-            c.title, BrandColors.hex(face.unit.brandId), localImage(face.unit.id, GalleryKind.UNIT)
+            // ユニットは全員の顔を並べる。メンバーが引けないときだけユニットの画像。
+            c.title, BrandColors.hex(face.unit.brandId),
+            if (face.members.isEmpty()) localImage(face.unit.id, GalleryKind.UNIT) else null,
+            members = face.members.map { m ->
+                // 人数が多いほど小さく描くので、読む大きさも抑える (人数ぶんの写真を同時に持つ)。
+                val pixels = if (face.members.size <= 6) 360 else 200
+                PollResultShareItem(m.label, m.color, m.entityId?.let { localImage(it, GalleryKind.IDOL, pixels) }, monogram = m.label)
+            }
         )
         is PollFace.SongFace -> PollResultShareItem(
             c.title, BrandColors.hex(face.song.brandId), ShareCardArtwork.load(context, face.song.artworkUrl)
@@ -416,6 +431,26 @@ private fun stubParts(ymd: String): Pair<String, String>? {
     return if (parts.size == 3) parts[1] to parts[2] else null
 }
 
+/** ユニット全員の顔を 1 行に並べる。入らない分だけ重ねる (左の人ほど手前)。 */
+@Composable
+internal fun PollShareMembers(members: List<PollResultShareItem>, width: Dp) {
+    val row = unitFaceRow(members.size.toUInt(), width.value.toDouble(), width.value.toDouble())
+    val side = row.side.dp
+    Box(Modifier.width(width), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(row.width.dp, side)) {
+            members.forEachIndexed { index, member ->
+                Box(Modifier.offset(x = (row.step * index).dp).zIndex((members.size - index).toFloat())) {
+                    if (row.edge > 0) {
+                        val shape = if (member.image == null) CircleShape else RoundedCornerShape(side * 0.08f)
+                        Box(Modifier.align(Alignment.Center).requiredSize(side + (row.edge * 2).dp).background(ShareInk.nearBlack, shape))
+                    }
+                    PollShareVisual(member, side)
+                }
+            }
+        }
+    }
+}
+
 /** 画像は大きさの決まった枠に上寄せで切る (縦長の写真で顔が切れにくい)。無ければアイドルは判子、曲・ユニットは名前の札。 */
 @Composable
 internal fun PollShareVisual(item: PollResultShareItem?, side: Dp) {
@@ -423,8 +458,13 @@ internal fun PollShareVisual(item: PollResultShareItem?, side: Dp) {
     val image = item?.image
     val monogram = item?.monogram
     val partners = item?.partners.orEmpty()
+    val members = item?.members.orEmpty()
     val stub = item?.stubDate
     when {
+        members.isNotEmpty() -> {
+            // ユニット: 全員の顔を 1 行に。
+            Box(Modifier.size(side), contentAlignment = Alignment.Center) { PollShareMembers(members, side) }
+        }
         partners.size == 2 -> Row(
             // ペア: 2 人を同じ大きさで横に並べる (左が先の名前)。
             Modifier.size(side), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(side * 0.04f)

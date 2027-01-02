@@ -3,9 +3,9 @@ package com.fugaif.imaslivedb.ui.polls
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Event
 import com.fugaif.imaslivedb.data.model.Idol
@@ -21,10 +21,13 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasFaceStack
 import com.fugaif.imaslivedb.ui.designsystem.ImasFaceStackShape
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
+import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasPairAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.designsystem.ImasUnitFace
+import com.fugaif.imaslivedb.ui.designsystem.ImasUnitMembers
+import com.fugaif.imaslivedb.ui.designsystem.rememberCustomImage
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import java.util.concurrent.ConcurrentHashMap
 import uniffi.imas_core.PollCardTarget
@@ -279,6 +282,37 @@ fun PollChoiceFaces(candidates: List<PollCandidate>, modifier: Modifier = Modifi
     ImasFaceStack(candidates.size, modifier, if (square) ImasFaceStackShape.SQUARE else ImasFaceStackShape.ROUND) { index, size ->
         PollCandidateFace(candidates[index], size = size)
     }
+}
+
+/** 結果の表彰台の顔。ユニットは全員の顔を 1 行に並べ、ほかは [PollCandidateFace] (iOS `PollPodiumFace`)。 */
+@Composable
+fun PollPodiumFace(candidate: PollCandidate, size: Dp) {
+    val face = candidate.face
+    if (face is PollFace.UnitFace && face.members.isNotEmpty()) {
+        ImasUnitMembers(face.unit.displayName, face.members, height = size, alignment = Alignment.Center)
+    } else {
+        PollCandidateFace(candidate, size = size)
+    }
+}
+
+/**
+ * 結果の行の先頭の顔。曲・披露はジャケなので null (行が自分で出す)。
+ * 全員の顔を名前の下に並べるユニットは、端末にユニットの画像があるときだけ先頭にも出す。
+ */
+@Composable
+fun PollCandidate.rowLeading(): (@Composable () -> Unit)? {
+    val unit = (face as? PollFace.UnitFace)?.takeIf { it.members.isNotEmpty() }?.unit
+    val unitImage = rememberCustomImage(unit?.id, GalleryKind.UNIT)
+    return when (face) {
+        is PollFace.SongFace, is PollFace.PerformanceFace -> null
+        else -> if (unit != null && unitImage == null) null else ({ PollCandidateFace(this, size = DS.Size.Face.row) })
+    }
+}
+
+/** 結果の行の名前の下に並べる、ユニット全員の顔。ユニットでなければ null。 */
+fun PollCandidate.rowFaces(): (@Composable () -> Unit)? {
+    val unit = (face as? PollFace.UnitFace)?.takeIf { it.members.isNotEmpty() } ?: return null
+    return { ImasUnitMembers(unit.unit.displayName, unit.members, height = DS.Size.Face.line) }
 }
 
 /**

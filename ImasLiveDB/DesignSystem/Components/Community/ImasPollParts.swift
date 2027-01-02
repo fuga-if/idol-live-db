@@ -8,6 +8,8 @@ import SwiftUI
 // ImasUnitFace     ユニットの顔。端末の画像が最優先、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる)、
 //                  未満は「縞」(メンバー色の縦縞の円)。どちらにするか・並べ方・縞の色はコア
 //                  (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。
+// ImasUnitMembers  ユニット全員の顔 (お題の結果)。1 行に並べ、入らない分だけ重ねる。1 人も省かない。
+//                  大きさと重なりはコア (`unitFaceRow`)。
 // ImasPairAvatar   ペア (アイドル 2 人) の顔。2 人のアイコン (写真か判子) を斜めに重ねる。
 // ImasFaceStack    顔を 3 つ重ねたもの。締切まで順位を伏せるお題の行で、選べる候補を見せる。
 // ImasSubjectPlate 主役の名札。お題の頭に置き、押すと主役の詳細へ。
@@ -182,6 +184,43 @@ struct ImasUnitFace: View {
             .accessibilityElement()
             .accessibilityLabel(unit.displayName)
         }
+    }
+}
+
+// MARK: - ユニット全員の顔
+
+/// ユニット全員の顔を 1 行に並べる。入らない分だけ重ね (左の人ほど手前)、折り返さず、「+N」で省かない。
+///
+/// - 用途: お題の結果の表彰台 (中央寄せ) と、ランキング・区分の行の名前の下 (左寄せ)。
+/// - 構成: `ImasAvatar`。幅は置いた所いっぱい、顔の大きさと重なりはコアの `unitFaceRow`。
+/// - 使わない: 1 つの丸で足りる所 (`ImasUnitFace`)。
+struct ImasUnitMembers: View {
+    let unitName: String
+    let members: [ImasUnitFace.Member]
+    let height: CGFloat
+    var alignment: Alignment = .leading
+
+    var body: some View {
+        GeometryReader { proxy in
+            let row = unitFaceRow(count: UInt32(members.count), width: Double(proxy.size.width), height: Double(height))
+            ZStack(alignment: .leading) {
+                ForEach(members.indices, id: \.self) { index in
+                    face(members[index], row: row)
+                        .offset(x: CGFloat(row.step) * CGFloat(index))
+                        .zIndex(Double(members.count - index))
+                }
+            }
+            .frame(width: CGFloat(row.width), alignment: .leading)
+            .frame(width: proxy.size.width, height: height, alignment: alignment)
+        }
+        .frame(height: height)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(unitName)
+    }
+
+    private func face(_ m: ImasUnitFace.Member, row: UnitFaceRow) -> some View {
+        ImasAvatar(label: m.label, seed: m.color, size: CGFloat(row.side), imageURL: m.imageURL, reservesPickRing: false)
+            .background(Circle().fill(DS.surface).padding(-CGFloat(row.edge)))
     }
 }
 

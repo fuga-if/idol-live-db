@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -45,10 +47,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.i18n.generated.L10n
@@ -62,6 +64,7 @@ import com.fugaif.imaslivedb.ui.theme.LocalImasColors
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import uniffi.imas_core.UnitEmblemStyle
 import uniffi.imas_core.unitEmblemStyle
+import uniffi.imas_core.unitFaceRow
 import uniffi.imas_core.unitGatherLayout
 import uniffi.imas_core.unitStripeColors
 
@@ -72,6 +75,8 @@ import uniffi.imas_core.unitStripeColors
 // ImasUnitFace     ユニットの顔。端末の画像が最優先、無ければ 48dp 以上は「集合」(メンバーの判子を円に寄せる)、
 //                  未満は「縞」(メンバー色の縦縞の円)。どちらにするか・並べ方・縞の色はコア
 //                  (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。
+// ImasUnitMembers  ユニット全員の顔 (お題の結果)。1 行に並べ、入らない分だけ重ねる。1 人も省かない。
+//                  大きさと重なりはコア (`unitFaceRow`)。
 // ImasPairAvatar   ペア (アイドル 2 人) の顔。2 人のアイコン (写真か判子) を斜めに重ねる。
 // ImasFaceStack    顔を 3 つ重ねたもの。締切まで順位を伏せるお題の行で、選べる候補を見せる。
 // ImasSubjectPlate 主役の名札。お題の頭に置き、押すと主役の詳細へ。
@@ -288,6 +293,35 @@ private fun UnitStripe(unit: ImasUnit, members: List<ImasFaceMember>, modifier: 
                     .height(size)
                     .background(ImasTheme.derive(hex, dark).accent)
             )
+        }
+    }
+}
+
+// MARK: - ユニット全員の顔
+
+/**
+ * ユニット全員の顔を 1 行に並べる。入らない分だけ重ね (左の人ほど手前)、折り返さず、「+N」で省かない (iOS `ImasUnitMembers`)。
+ *
+ * - 用途: お題の結果の表彰台 (中央寄せ) と、ランキング・区分の行の名前の下 (左寄せ)。
+ * - 構成: [ImasAvatar]。幅は置いた所いっぱい、顔の大きさと重なりはコアの `unitFaceRow`。
+ * - 使わない: 1 つの丸で足りる所 ([ImasUnitFace])。
+ */
+@Composable
+fun ImasUnitMembers(
+    unitName: String, members: List<ImasFaceMember>, height: Dp, modifier: Modifier = Modifier, alignment: Alignment = Alignment.CenterStart
+) {
+    BoxWithConstraints(
+        modifier.fillMaxWidth().height(height).clearAndSetSemantics { contentDescription = unitName },
+        contentAlignment = alignment
+    ) {
+        val row = unitFaceRow(members.size.toUInt(), maxWidth.value.toDouble(), height.value.toDouble())
+        Box(Modifier.size(row.width.dp, row.side.dp)) {
+            members.forEachIndexed { index, m ->
+                Box(Modifier.offset(x = (row.step * index).dp).zIndex((members.size - index).toFloat())) {
+                    if (row.edge > 0) Box(Modifier.align(Alignment.Center).requiredSize((row.side + row.edge * 2).dp).background(DS.surface, CircleShape))
+                    ImasAvatar(label = m.label, seed = m.color, size = row.side.dp, imageUrl = m.imageUrl, entityId = m.entityId, reservesPickRing = false)
+                }
+            }
         }
     }
 }
