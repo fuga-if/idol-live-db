@@ -110,10 +110,16 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // アプリの画像で使わない太さ (Web のリンクの画像だけが使う)。
+        ignoreAssetsPatterns += "LINESeedJP-ExtraBold.ttf"
+    }
+
     sourceSets {
         getByName("main") {
             if (hasMusicKit) java.srcDir("src/withSdk/kotlin")
-            // P名刺の名前の書体 (iOS / Android / Web で同じもの。作り方は tools/build_card_name_fonts.py)。
+            // P名刺の名前の書体 (iOS / Android / Web で同じもの。作り方は tools/build_card_name_fonts.py) と、
+            // お題の結果の画像の書体 (line-seed-jp/)。
             // 複製せずリポジトリの fonts/ をそのまま assets に足す (assets の card-name/ に入る)。
             // 使用許諾 (SIL OFL 1.1) の全文 OFL-*.txt も一緒に同梱する。
             assets.srcDir(rootProject.file("../fonts"))

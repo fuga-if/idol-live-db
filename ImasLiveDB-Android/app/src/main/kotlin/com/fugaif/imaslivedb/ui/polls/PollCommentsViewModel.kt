@@ -144,11 +144,11 @@ class PollCommentsViewModel(
         load(signedIn)
     }
 
-    /** 結果のシェアで全体の画像に載せるコメント (♥ の多い上位 1 件)。いまの並びに関わらず人気順の先頭を読む。 */
-    suspend fun shareComment(): uniffi.imas_core.PollShareCommentPick? {
+    /** 結果のシェアの、コメントだけの画像に載せるコメント。いまの並びに関わらず人気順の先頭を読む。 */
+    suspend fun shareComments(): uniffi.imas_core.PollShareComments? {
         val request = pollCommentRequest(PollCommentOp.List(pollId, PollCommentSort.POPULAR, 0u, limits.pageSize))
         val page = sendOrNull(request)?.let { pollCommentPageFromJson(it) } ?: return null
-        return uniffi.imas_core.pollShareComment(uniffi.imas_core.PollShareCommentInput(page.comments, hideStore.load()))
+        return uniffi.imas_core.pollShareComments(uniffi.imas_core.PollShareCommentInput(page.comments, hideStore.load()), page.total)
     }
 
     private suspend fun fetchPage(offset: UInt, limit: UInt): PollCommentPage? {
