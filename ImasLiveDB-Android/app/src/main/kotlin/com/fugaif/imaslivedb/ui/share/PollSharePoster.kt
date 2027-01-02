@@ -25,6 +25,7 @@ import uniffi.imas_core.PollShareImage
 import uniffi.imas_core.ThemeRgb
 import uniffi.imas_core.sharePosterColors
 import uniffi.imas_core.sharePosterText
+import uniffi.imas_core.unitFaceGrid
 
 /** 画像の書体 (LINE Seed JP の Regular と Bold)。書体に無い字は OS が端末の書体で補う。 */
 class PollShareType(private val regular: Typeface, private val bold: Typeface) {
@@ -46,7 +47,7 @@ class PollShareType(private val regular: Typeface, private val bold: Typeface) {
  *
  * 縦長 (幅 1080px、高さは中身で 1350〜1920px)。地は 1 位の色を暗くした 1 色だけで、飾りは置かない。
  * 上に主役の絵・名前とお題、1〜3 位は順に小さくなる大きな絵、4 位からは 2 列。
- * ペアの 2 人は同じ大きさで横に並べ、重ねない。
+ * ペアの 2 人は同じ大きさで横に並べ、重ねない。ユニットは全員の顔を枠の中に同じ大きさで並べる (1 人も省かない)。
  *
  * 何を載せるか・色・折ってよい所はコア (`pollShareSet` / `sharePosterColors` / `sharePosterText`)。
  * 字の幅を測って大きさと高さを決めるので、Compose ではなく Canvas で描く。数の意味と並びは iOS と同じにする。
@@ -75,6 +76,11 @@ class PollSharePoster(
         /** 順位の列の幅。 */
         private const val RANK_COLUMN = 66f
         private const val INNER = WIDTH - MARGIN * 2
+
+        /** ユニットの顔を並べる枠の、高さに対する幅 (1〜3 位 / 4 位からの 1 列 / ブランド別まとめ・コメント)。 */
+        private const val BIG_WIDE = 1.8f
+        private const val LINE_WIDE = 3.6f
+        private const val SMALL_WIDE = 1.8f
 
         private val WHITE = white(1f)
 
@@ -184,7 +190,7 @@ class PollSharePoster(
     }
 
     private fun hasVisual(item: PollResultShareItem): Boolean =
-        item.image != null || item.monogram != null || item.stubDate != null || item.partners.isNotEmpty()
+        item.image != null || item.monogram != null || item.stubDate != null || item.partners.isNotEmpty() || item.members.isNotEmpty()
 
     private fun footer(height: Float, canvas: Canvas) {
         val tag = "#アイドルライブDB"
@@ -208,18 +214,21 @@ class PollSharePoster(
         val gutter = 44f
         val column = (INNER - gutter) / 2
         val votesWidth = rest.maxOfOrNull { width(votes(it.voteCount), false, 36f) } ?: 0f
-        val two = if (paired) null else fitAll(rest, room = column - RANK_COLUMN - 100 - 22, size = 40f, rows = 2, min = 26f)
+        val grouped = rows.any { items[it.entityId]?.members.orEmpty().isNotEmpty() }
+        val two = if (paired || grouped) null else fitAll(rest, room = column - RANK_COLUMN - 100 - 22, size = 40f, rows = 2, min = 26f)
         val isTwo = two != null && rest.isNotEmpty()
-        val side = if (isTwo) 100f else if (paired) 96f else 88f
+        val side = if (isTwo || grouped) 100f else if (paired) 96f else 88f
+        // ユニットは人数で絵の幅が変わるので、いちばん広い組に名前の頭をそろえる。
+        val facesColumn = rest.maxOfOrNull { facesWidth(faces(it.entityId, wide = LINE_WIDE), side) } ?: 0f
         val names = two ?: rest.map { row ->
-            val room = INNER - RANK_COLUMN - facesWidth(faces(row.entityId), side) - 22 - votesWidth - 24
+            val room = INNER - RANK_COLUMN - facesColumn - 22 - votesWidth - 24
             restName(row, size = if (paired) 40f else 38f, room = room, rows = 2, min = 24f) ?: squeeze(name(row), true, 24f, room)
         }
         val half = if (isTwo) (rest.size + 1) / 2 else rest.size
         val count = half.toFloat()
-        val restGap = if (isTwo) 34f else if (paired) 22f else 14f
+        val restGap = if (isTwo) 34f else if (paired || grouped) 22f else 14f
 
-        val base = if (paired) mapOf(1u to 236f, 2u to 196f, 3u to 172f) else mapOf(1u to 312f, 2u to 236f, 3u to 206f)
+        val base = if (paired || grouped) mapOf(1u to 236f, 2u to 196f, 3u to 172f) else mapOf(1u to 312f, 2u to 236f, 3u to 206f)
         var sides = big.map { base[it.rank] ?: 206f }
         var gap = 30f
         var middle = if (rest.isEmpty()) 0f else 64f
@@ -238,7 +247,7 @@ class PollSharePoster(
         val first = sides.firstOrNull()
         if (total() < MIN_HEIGHT && first != null) {
             val sum = sides.sum()
-            val grow = min((if (paired) 256f else 440f) / first, (sum + MIN_HEIGHT - total()) / sum)
+            val grow = min((if (paired || grouped) 256f else 440f) / first, (sum + MIN_HEIGHT - total()) / sum)
             sides = sides.map { round(it * grow) }
             if (total() < MIN_HEIGHT) gap += min(50f, (MIN_HEIGHT - total()) / max(1f, gaps + if (rest.isEmpty()) 0f else 1f))
         }
@@ -255,7 +264,7 @@ class PollSharePoster(
             rest.forEachIndexed { index, row ->
                 // 左の列を上から下、次に右の列。
                 val x = MARGIN + if (index >= half) column + gutter else 0f
-                restRow(row, names[index], x, y + (index % max(half, 1)) * (side + restGap), side, votesBelow = isTwo, canvas)
+                restRow(row, names[index], x, y + (index % max(half, 1)) * (side + restGap), side, facesColumn.takeUnless { isTwo }, canvas)
             }
         }
     }
@@ -296,14 +305,15 @@ class PollSharePoster(
         else listOf(line.substring(0, space), line.substring(space + 1))
     }
 
-    private fun restRow(row: PollCardRow, name: Fitted, x: Float, y: Float, side: Float, votesBelow: Boolean, canvas: Canvas) {
+    private fun restRow(row: PollCardRow, name: Fitted, x: Float, y: Float, side: Float, facesColumn: Float?, canvas: Canvas) {
         val middle = y + side / 2
-        val faces = faces(row.entityId)
+        val faces = faces(row.entityId, wide = LINE_WIDE)
         text("${row.rank}", false, 36f, sub, x, middle + 13, canvas)
         drawFaces(faces, x + RANK_COLUMN, y, side, canvas)
-        val left = x + RANK_COLUMN + facesWidth(faces, side) + 22
+        val left = x + RANK_COLUMN + (facesColumn ?: facesWidth(faces, side)) + 22
         val height = name.height(1.2f, trailing = true)
-        if (votesBelow) {
+        // 2 列のときは票を名前の下に置く。
+        if (facesColumn == null) {
             val votesSize = if (name.lines.size > 1) 30f else 34f
             val start = middle - (height + votesSize * 1.25f) / 2
             lines(name, true, WHITE, left, start + name.size * 0.95f, 1.2f, canvas)
@@ -349,7 +359,10 @@ class PollSharePoster(
     }
 
     /** 1 位の絵。同票の 2 つも重ねずに並べる。 */
-    private fun topFaces(top: PollBrandTop): List<PollResultShareItem> = top.entityIds.flatMap { faces(it, top.brandId) }
+    private fun topFaces(top: PollBrandTop): Faces {
+        val all = top.entityIds.map { faces(it, top.brandId) }
+        return Faces(all.flatMap { it.items }, if (all.any { it.wide != null }) BIG_WIDE else null)
+    }
 
     private fun topNames(top: PollBrandTop): List<String> {
         val names = top.entityIds.map { items[it]?.ledBy(top.brandId)?.name.orEmpty() }
@@ -358,7 +371,8 @@ class PollSharePoster(
 
     /** 3 ブランドまでは縦に並べる。 */
     private fun topsList(tops: List<PollBrandTop>, head: Header): Plan {
-        val side = when (tops.maxOfOrNull { topFaces(it).size } ?: 1) {
+        // ユニットは枠の中に並べるので、1 つの絵と数える。
+        val side = when (tops.maxOfOrNull { top -> topFaces(top).let { if (it.wide == null) it.items.size else 1 } } ?: 1) {
             0, 1 -> 260f
             2 -> 200f
             else -> 120f
@@ -387,7 +401,7 @@ class PollSharePoster(
         }
     }
 
-    private class Slot(val top: PollBrandTop, val faces: List<PollResultShareItem>, val name: Fitted)
+    private class Slot(val top: PollBrandTop, val faces: Faces, val name: Fitted)
 
     private fun topsGrid(tops: List<PollBrandTop>, head: Header): Plan {
         val paired = tops.any { top -> top.entityIds.any { items[it]?.partners.orEmpty().isNotEmpty() } }
@@ -407,8 +421,13 @@ class PollSharePoster(
         /** 絵を除いた 1 段の高さ (ブランド名・名前・票)。 */
         fun textHeight(row: List<Slot>) = 44 + 14 + (row.maxOfOrNull { it.name.height(1.16f, trailing = true) } ?: 0f) + 46
 
-        fun natural(count: Int) = facesSide(count, column)
-        val photos = rows.map { row -> row.maxOfOrNull { natural(it.faces.size) } ?: 0f }
+        // ユニットは列の幅いっぱいの枠に並べ、使った段の分だけ高さを取る。
+        fun natural(faces: Faces): Float {
+            if (faces.wide == null) return facesSide(faces.items.size, column)
+            val grid = unitFaceGrid(faces.items.size.toUInt(), column.toDouble(), column * 0.66)
+            return (grid.side * grid.rows.toInt() + grid.gap * (grid.rows.toInt() - 1)).toFloat()
+        }
+        val photos = rows.map { row -> row.maxOfOrNull { natural(it.faces) } ?: 0f }
         val gap = 52f
         val fixed = head.bottom + rows.sumOf { textHeight(it).toDouble() }.toFloat() + gap * (rows.size - 1) + BOTTOM
         // 高さに入らないときは絵を小さくする。
@@ -424,8 +443,8 @@ class PollSharePoster(
                 row.forEachIndexed { slotIndex, slot ->
                     val x = MARGIN + slotIndex * (column + gutter)
                     text(slot.top.label, true, shrink(slot.top.label, true, 28f, column, min = 16f), sub, x, y + 26, canvas)
-                    val side = min(natural(slot.faces.size), capped[index])
-                    drawFaces(slot.faces, x, y + 44, side, canvas)
+                    val side = min(natural(slot.faces), capped[index])
+                    drawFaces(Faces(slot.faces.items, slot.faces.wide?.let { column / max(side, 1f) }), x, y + 44, side, canvas)
                     val start = y + 44 + side + 14
                     lines(slot.name, true, WHITE, x, start + slot.name.size * 0.86f, 1.16f, canvas)
                     text(votes(slot.top.voteCount), false, 32f, sub, x, start + slot.name.height(1.16f, trailing = true) + 32, canvas)
@@ -470,9 +489,12 @@ class PollSharePoster(
                     text(brand.label, true, shrink(brand.label, true, 30 * k, column, min = 16f), sub, x, y + 26 * k, canvas)
                     fill(x, y + 42 * k, column, 2f, white(0.2f), canvas)
                     var rowTop = y + 56 * k
+                    // 名前の頭を、そのブランドでいちばん幅の広い絵にそろえる (人数の違うユニット)。
+                    val large = round((if (paired) 84f else 92f) * k)
+                    val facesColumn = brand.rows.maxOfOrNull { facesWidth(faces(it.entityId, brand.brandId, SMALL_WIDE), large) } ?: 0f
                     brand.rows.forEachIndexed { rank, row ->
                         val rowHeight = (if (rank == 0) firstRow else otherRow) * k
-                        digestRow(row, brand.brandId, rank == 0, paired, x, rowTop, column, rowHeight, k, canvas)
+                        digestRow(row, brand.brandId, rank == 0, paired, facesColumn, x, rowTop, column, rowHeight, k, canvas)
                         rowTop += rowHeight
                     }
                 }
@@ -482,15 +504,14 @@ class PollSharePoster(
     }
 
     private fun digestRow(
-        row: PollCardRow, brandId: String, isFirst: Boolean, paired: Boolean,
+        row: PollCardRow, brandId: String, isFirst: Boolean, paired: Boolean, column: Float,
         x: Float, y: Float, columnWidth: Float, height: Float, k: Float, canvas: Canvas
     ) {
         // 2 位・3 位の絵は 1 位の絵の幅の真ん中に置き、名前の頭をそろえる。
         val large = if (paired) 84f else 92f
         val small = if (paired) 66f else 70f
         val side = round((if (isFirst) large else small) * k)
-        val faces = faces(row.entityId, brandId)
-        val column = facesWidth(faces, round(large * k))
+        val faces = faces(row.entityId, brandId, SMALL_WIDE)
         val middle = y + height / 2
         drawFaces(faces, x + (column - facesWidth(faces, side)) / 2, middle - side / 2, side, canvas)
         val count = "${row.voteCount}"
@@ -506,7 +527,7 @@ class PollSharePoster(
     // MARK: - コメント
 
     private class CommentBlock(
-        val body: Fitted, val faces: List<PollResultShareItem>, val by: List<String>, val side: Float, val x: Float, val height: Float
+        val body: Fitted, val faces: Faces, val by: List<String>, val side: Float, val x: Float, val height: Float
     )
 
     /** 文は途中で切らない。入る中でいちばん大きい字にする。 */
@@ -548,9 +569,9 @@ class PollSharePoster(
     private fun commentBlock(comment: PollCardComment, size: Float, full: Float, isOnly: Boolean): CommentBlock {
         // 投票先を伏せるお題と、引けなかった投票先では絵を置かない。
         val voted = comment.entityId?.let { items[it] }
-        val faces = if (voted == null) emptyList() else faces(comment.entityId.orEmpty())
-        val side = if (faces.isEmpty()) 0f else full
-        val x = MARGIN + if (isOnly || faces.isEmpty()) 0f else facesWidth(faces, side) + 34
+        val faces = if (voted == null) Faces(emptyList(), null) else faces(comment.entityId.orEmpty(), wide = if (isOnly) LINE_WIDE else SMALL_WIDE)
+        val side = if (faces.items.isEmpty()) 0f else full
+        val x = MARGIN + if (isOnly || faces.items.isEmpty()) 0f else facesWidth(faces, side) + 34
         val room = WIDTH - MARGIN - x
         val body = Fitted(size, comment.body.lines().flatMap { paragraph(it, size, room) })
         var by = listOf(comment.authorName)
@@ -580,10 +601,14 @@ class PollSharePoster(
     private fun name(row: PollCardRow, brandId: String? = null): String = items[row.entityId]?.ledBy(brandId)?.name.orEmpty()
     private fun votes(count: UInt): String = "$count$unit"
 
-    /** 横に並べる絵。ペアは 2 人 (左が先の名前)。 */
-    private fun faces(id: String, brandId: String? = null): List<PollResultShareItem> {
-        val item = items[id]?.ledBy(brandId) ?: return listOf(PollResultShareItem("", null))
-        return item.partners.ifEmpty { listOf(item) }
+    /** 候補 1 つぶんの絵。[wide] が無ければ同じ大きさで横 1 列、あれば高さの [wide] 倍の幅の枠に折り返して並べる (ユニット)。 */
+    private class Faces(val items: List<PollResultShareItem>, val wide: Float?)
+
+    /** 並べる絵。ペアは 2 人 (左が先の名前)、ユニットは全員。 */
+    private fun faces(id: String, brandId: String? = null, wide: Float = BIG_WIDE): Faces {
+        val item = items[id]?.ledBy(brandId) ?: return Faces(listOf(PollResultShareItem("", null)), null)
+        if (item.members.isNotEmpty()) return Faces(item.members, wide)
+        return Faces(item.partners.ifEmpty { listOf(item) }, null)
     }
 
     private fun pairNames(id: String, brandId: String? = null): Pair<String, String>? =
@@ -591,8 +616,13 @@ class PollSharePoster(
 
     private fun faceGap(side: Float): Float = max(6f, round(side * 0.045f))
 
-    private fun facesWidth(faces: List<PollResultShareItem>, side: Float): Float =
-        faces.size * side + max(faces.size - 1, 0) * faceGap(side)
+    private fun facesWidth(faces: Faces, side: Float): Float {
+        if (faces.wide != null) {
+            val grid = unitFaceGrid(faces.items.size.toUInt(), (side * faces.wide).toDouble(), side.toDouble())
+            return (grid.side * grid.columns.toInt() + grid.gap * (grid.columns.toInt() - 1)).toFloat()
+        }
+        return faces.items.size * side + max(faces.items.size - 1, 0) * faceGap(side)
+    }
 
     /** 幅いっぱいに並べたときの 1 枚の大きさ。 */
     private fun facesSide(count: Int, room: Float): Float {
@@ -600,17 +630,33 @@ class PollSharePoster(
         return min(440f, floor((room - (n - 1) * 10) / n))
     }
 
-    private fun drawFaces(faces: List<PollResultShareItem>, x: Float, y: Float, side: Float, canvas: Canvas) {
-        faces.forEachIndexed { index, face ->
+    private fun drawFaces(faces: Faces, x: Float, y: Float, side: Float, canvas: Canvas) {
+        if (faces.wide != null) return drawMembers(faces.items, x, y, side * faces.wide, side, canvas)
+        faces.items.forEachIndexed { index, face ->
             visual(face, x + index * (side + faceGap(side)), y, side, min(14f, side * 0.1f), canvas)
         }
     }
 
+    /** ユニットの全員。枠の左上から並べ、余った高さは上下に分ける。 */
+    private fun drawMembers(members: List<PollResultShareItem>, x: Float, y: Float, width: Float, height: Float, canvas: Canvas) {
+        val grid = unitFaceGrid(members.size.toUInt(), width.toDouble(), height.toDouble())
+        val side = grid.side.toFloat()
+        val step = side + grid.gap.toFloat()
+        val top = y + (height - (step * grid.rows.toInt() - grid.gap.toFloat())) / 2
+        members.forEachIndexed { index, member ->
+            // 写真の無い人は、その人の色の地に頭の字。
+            val ground = if (member.image == null && member.seed != null) color(sharePosterColors(member.seed).tile) else tile
+            val (row, column) = index / grid.columns.toInt() to index % grid.columns.toInt()
+            visual(member, x + column * step, top + row * step, side, min(14f, side * 0.1f), canvas, ground)
+        }
+    }
+
     /** 絵は上寄せで切る (縦長の写真で顔が切れにくい)。絵が無ければ、ライブは日付、ほかは名前の頭の字。 */
-    private fun visual(item: PollResultShareItem, x: Float, y: Float, side: Float, radius: Float, canvas: Canvas) {
+    private fun visual(item: PollResultShareItem, x: Float, y: Float, side: Float, radius: Float, canvas: Canvas, ground: Int = tile) {
+        if (item.members.isNotEmpty()) return drawMembers(item.members, x, y, side, side, canvas)
         if (item.partners.size == 2) {
             val half = (side - faceGap(side / 2)) / 2
-            drawFaces(item.partners, x, y + (side - half) / 2, half, canvas)
+            drawFaces(Faces(item.partners, null), x, y + (side - half) / 2, half, canvas)
             return
         }
         val frame = RectF(x, y, x + side, y + side)
@@ -628,7 +674,7 @@ class PollSharePoster(
             canvas.restore()
             return
         }
-        fillPaint.color = tile
+        fillPaint.color = ground
         canvas.drawRoundRect(frame, radius, radius, fillPaint)
         val ink = white(0.9f)
         val date = item.stubDate

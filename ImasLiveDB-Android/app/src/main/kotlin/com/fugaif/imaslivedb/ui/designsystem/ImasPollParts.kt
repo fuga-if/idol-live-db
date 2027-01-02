@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,6 +64,8 @@ import com.fugaif.imaslivedb.ui.theme.LocalImasColors
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import uniffi.imas_core.UnitEmblemStyle
 import uniffi.imas_core.unitEmblemStyle
+import uniffi.imas_core.unitFaceGrid
+import uniffi.imas_core.unitFaceLineSize
 import uniffi.imas_core.unitGatherLayout
 import uniffi.imas_core.unitStripeColors
 
@@ -72,6 +76,8 @@ import uniffi.imas_core.unitStripeColors
 // ImasUnitFace     ユニットの顔。端末の画像が最優先、無ければ 48dp 以上は「集合」(メンバーの判子を円に寄せる)、
 //                  未満は「縞」(メンバー色の縦縞の円)。どちらにするか・並べ方・縞の色はコア
 //                  (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。
+// ImasUnitMembers  ユニット全員の顔 (お題の結果)。表彰台は枠の中に、ランキングの行は折り返して並べ、1 人も省かない。
+//                  並べ方と大きさはコア (`unitFaceGrid` / `unitFaceLineSize`)。
 // ImasPairAvatar   ペア (アイドル 2 人) の顔。2 人のアイコン (写真か判子) を斜めに重ねる。
 // ImasFaceStack    顔を 3 つ重ねたもの。締切まで順位を伏せるお題の行で、選べる候補を見せる。
 // ImasSubjectPlate 主役の名札。お題の頭に置き、押すと主役の詳細へ。
@@ -275,6 +281,44 @@ private fun UnitStripe(unit: ImasUnit, members: List<ImasFaceMember>, modifier: 
             )
         }
     }
+}
+
+// MARK: - ユニット全員の顔
+
+/**
+ * ユニット全員の顔を、枠の中にいちばん大きく並べる (段ごとに中央寄せ)。お題の結果の表彰台で使う (iOS `ImasUnitMembers` の `box`)。
+ * 重ねず、「+N」で省かない。1 つの丸で足りる所は [ImasUnitFace]。
+ */
+@Composable
+fun ImasUnitMembersBox(unitName: String, members: List<ImasFaceMember>, width: Dp, height: Dp, modifier: Modifier = Modifier) {
+    val grid = unitFaceGrid(members.size.toUInt(), width.value.toDouble(), height.value.toDouble())
+    val gap = grid.gap.dp
+    Column(
+        modifier.size(width, height).clearAndSetSemantics { contentDescription = unitName },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically)
+    ) {
+        members.chunked(grid.columns.toInt()).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) { row.forEach { MemberFace(it, grid.side.dp) } }
+        }
+    }
+}
+
+/** ユニット全員の顔を幅いっぱいに並べて折り返す。お題の結果の行の、名前の下 (iOS `ImasUnitMembers` の `line`)。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ImasUnitMembersLine(unitName: String, members: List<ImasFaceMember>, modifier: Modifier = Modifier) {
+    val size = unitFaceLineSize(members.size.toUInt()).dp
+    FlowRow(
+        modifier.clearAndSetSemantics { contentDescription = unitName },
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) { members.forEach { MemberFace(it, size) } }
+}
+
+@Composable
+private fun MemberFace(m: ImasFaceMember, size: Dp) {
+    ImasAvatar(label = m.label, seed = m.color, size = size, imageUrl = m.imageUrl, entityId = m.entityId, reservesPickRing = false)
 }
 
 // MARK: - ペアの顔

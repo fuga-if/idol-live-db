@@ -7,6 +7,8 @@ import SwiftUI
 // ImasUnitFace     ユニットの顔。端末の画像が最優先、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる)、
 //                  未満は「縞」(メンバー色の縦縞の円)。どちらにするか・並べ方・縞の色はコア
 //                  (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。
+// ImasUnitMembers  ユニット全員の顔 (お題の結果)。表彰台は枠の中に、ランキングの行は折り返して並べ、1 人も省かない。
+//                  並べ方と大きさはコア (`unitFaceGrid` / `unitFaceLineSize`)。
 // ImasPairAvatar   ペア (アイドル 2 人) の顔。2 人のアイコン (写真か判子) を斜めに重ねる。
 // ImasFaceStack    顔を 3 つ重ねたもの。締切まで順位を伏せるお題の行で、選べる候補を見せる。
 // ImasSubjectPlate 主役の名札。お題の頭に置き、押すと主役の詳細へ。
@@ -159,6 +161,58 @@ struct ImasUnitFace: View {
             .accessibilityElement()
             .accessibilityLabel(unit.displayName)
         }
+    }
+}
+
+// MARK: - ユニット全員の顔
+
+/// ユニット全員の顔。お題の結果で、誰のいるユニットかをひと目で見せる。
+///
+/// - 用途: お題の結果の表彰台 (`box`) と、ランキング・区分の行の名前の下 (`line`)。
+/// - 使わない: 一覧の行・名札など 1 つの丸で足りる所 (`ImasUnitFace`)。
+/// - 構成: `ImasAvatar` を人数ぶん。重ねず、「+N」で省かない。人数が多いほど小さくする。
+struct ImasUnitMembers: View {
+    enum Arrangement {
+        /// 枠の中にいちばん大きく並べる (段ごとに中央寄せ)。
+        case box(width: CGFloat, height: CGFloat)
+        /// 幅いっぱいに並べて折り返す。
+        case line
+    }
+
+    let unitName: String
+    let members: [ImasUnitFace.Member]
+    let arrangement: Arrangement
+
+    var body: some View {
+        Group {
+            switch arrangement {
+            case let .box(width, height): box(width: width, height: height)
+            case .line:
+                FlowLayout(spacing: 3) {
+                    ForEach(members.indices, id: \.self) { face($0, size: CGFloat(unitFaceLineSize(count: UInt32(members.count)))) }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(unitName)
+    }
+
+    private func box(width: CGFloat, height: CGFloat) -> some View {
+        let grid = unitFaceGrid(count: UInt32(members.count), width: Double(width), height: Double(height))
+        let columns = Int(grid.columns)
+        return VStack(spacing: CGFloat(grid.gap)) {
+            ForEach(0..<Int(grid.rows), id: \.self) { row in
+                HStack(spacing: CGFloat(grid.gap)) {
+                    ForEach(row * columns..<min((row + 1) * columns, members.count), id: \.self) { face($0, size: CGFloat(grid.side)) }
+                }
+            }
+        }
+        .frame(width: width, height: height)
+    }
+
+    private func face(_ index: Int, size: CGFloat) -> some View {
+        let m = members[index]
+        return ImasAvatar(label: m.label, seed: m.color, size: size, imageURL: m.imageURL, reservesPickRing: false)
     }
 }
 

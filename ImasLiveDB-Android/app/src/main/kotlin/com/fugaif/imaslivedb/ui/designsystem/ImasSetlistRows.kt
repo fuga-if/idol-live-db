@@ -428,6 +428,7 @@ data class ImasForecastAvatar(
  *   この値に関わらずまとめない (まとめると中のボタンを読み上げから押せない)。false なら押せるものが無くても分ける
  *   (呼び出し側が行に「詳細を開く」の読み上げの操作を足すとき)。
  * @param accessory 「予想する」の横に並べる補助の操作 (歌唱メンバー予想の開閉など)。
+ * @param faces 題の下に並べる顔 (ユニットの全員)。渡すと先頭の顔は [customLeading] を渡したときだけ出す。
  * @param expansion 行の下に開く中身 (歌唱メンバー予想)。
  * @param onClick 行のタップ (詳細を開く)。押している間の沈みを行の部品が出す (Android だけ)。
  */
@@ -465,6 +466,7 @@ fun ImasForecastRow(
     combineAccessibility: Boolean = true,
     accessory: (@Composable () -> Unit)? = null,
     customLeading: (@Composable () -> Unit)? = null,
+    faces: (@Composable () -> Unit)? = null,
     expansion: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
@@ -486,6 +488,7 @@ fun ImasForecastRow(
             if (measure != ImasForecastMeasure.Hidden) ImasRankNumber(rank, Modifier.padding(top = 10.dp))
             when {
                 customLeading != null -> customLeading()
+                faces != null -> Unit
                 unit != null -> ImasUnitAvatar(unit, size = 40.dp)
                 // アイドル・ユニットの候補は写真があれば写真、無ければ判子 (アイコンを消さない)。
                 avatar != null -> ImasAvatar(
@@ -537,6 +540,7 @@ fun ImasForecastRow(
                 if (!subtitle.isNullOrEmpty()) {
                     Text(subtitle, style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2, maxLines = 1)
                 }
+                faces?.invoke()
                 if (reason != null || performers.isNotEmpty()) {
                     ReasonLine(reasonLabel, reason, performers)
                 }

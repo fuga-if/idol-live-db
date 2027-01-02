@@ -854,6 +854,45 @@ pub fn unit_gather_layout(member_count: u32) -> UnitGatherLayout {
     }
 }
 
+/// 全員の顔を同じ大きさで並べる表 (お題の結果)。並びは左上から右へ。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq)]
+pub struct UnitFaceGrid {
+    pub columns: u32,
+    pub rows: u32,
+    /// 顔 1 つの一辺。
+    pub side: f64,
+    /// 顔と顔の間 (縦横とも)。
+    pub gap: f64,
+}
+
+/// 顔の一辺に対する間の比。
+const FACE_GRID_GAP: f64 = 0.07;
+
+/// 枠の中に `count` 人の顔を 1 人も省かずに並べるとき、顔がいちばん大きくなる列の数を選ぶ。
+/// 同じ大きさになるときは段の少ない方。
+pub fn unit_face_grid(count: u32, width: f64, height: f64) -> UnitFaceGrid {
+    let fit = |cells: u32, room: f64| room / (cells as f64 + (cells - 1) as f64 * FACE_GRID_GAP);
+    let count = count.max(1);
+    let mut best = UnitFaceGrid { columns: 1, rows: count, side: 0.0, gap: 0.0 };
+    for columns in 1..=count {
+        let rows = count.div_ceil(columns);
+        let side = fit(columns, width).min(fit(rows, height)).max(0.0);
+        if side > best.side + 1e-9 || (side > best.side - 1e-9 && rows < best.rows) {
+            best = UnitFaceGrid { columns, rows, side, gap: side * FACE_GRID_GAP };
+        }
+    }
+    best
+}
+
+/// 行の中に全員の顔を折り返して並べるときの、顔の大きさ (pt)。人数の多い組ほど小さくして、段が増えすぎないようにする。
+pub fn unit_face_line_size(count: u32) -> f64 {
+    match count {
+        0..=14 => 28.0,
+        15..=60 => 20.0,
+        _ => 14.0,
+    }
+}
+
 const STRIPE_MAX: usize = 8;
 
 /// 縞の色 (メンバーの並び順のまま、色の無い人は飛ばし、8 本まで)。
@@ -1253,6 +1292,23 @@ mod tests {
                 assert!(s.y - s.d / 2.0 >= 0.0 && s.y + s.d / 2.0 <= 1.0);
             }
         }
+    }
+
+    #[test]
+    fn face_grid_shows_everyone_inside_the_frame() {
+        for count in 1..=200u32 {
+            for (w, h) in [(425.0, 236.0), (96.0, 72.0), (360.0, 100.0), (232.0, 232.0)] {
+                let g = unit_face_grid(count, w, h);
+                assert!(g.columns * g.rows >= count && g.columns * (g.rows - 1) < count, "{count}: {g:?}");
+                let span = |n: u32| n as f64 * g.side + (n - 1) as f64 * g.gap;
+                assert!(g.side > 0.0 && span(g.columns) <= w + 1e-6 && span(g.rows) <= h + 1e-6, "{count}: {g:?}");
+            }
+        }
+        let shape = |n, w, h| { let g = unit_face_grid(n, w, h); (g.columns, g.rows) };
+        assert_eq!(shape(5, 425.0, 236.0), (3, 2));
+        assert_eq!(shape(5, 360.0, 100.0), (5, 1));
+        assert_eq!(shape(4, 232.0, 232.0), (2, 2));
+        assert_eq!(unit_face_grid(0, 100.0, 100.0).side, 100.0);
     }
 
     #[test]

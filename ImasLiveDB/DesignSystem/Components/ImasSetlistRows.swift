@@ -388,6 +388,8 @@ struct ImasForecastRow: View {
     var accessory: AnyView? = nil
     /// 先頭の顔を差し替える (ペアの 2 人・ユニットの顔など。大きさ 40〜44 の枠に収める)。
     var customLeading: AnyView? = nil
+    /// 名前の下に並べる顔 (ユニットの全員)。渡すと先頭の顔は `customLeading` を渡したときだけ出す。
+    var faces: AnyView? = nil
     /// 行の下に開く中身 (歌唱メンバー予想)。
     var expansion: AnyView? = nil
 
@@ -416,7 +418,7 @@ struct ImasForecastRow: View {
                 ImasRankNumber(rank: rank)
                     .padding(.top, 10)
             }
-            leadingView
+            if faces == nil || customLeading != nil { leadingView }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
                     Text(title)
@@ -435,6 +437,7 @@ struct ImasForecastRow: View {
                         .foregroundStyle(DS.ink2)
                         .lineLimit(1)
                 }
+                if let faces { faces }
                 if reason != nil || !performers.isEmpty {
                     reasonLine
                 }

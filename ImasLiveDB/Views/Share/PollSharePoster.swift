@@ -5,7 +5,7 @@ import UIKit
 ///
 /// 縦長 (幅 1080px、高さは中身で 1350〜1920px)。地は 1 位の色を暗くした 1 色だけで、飾りは置かない。
 /// 上に主役の絵・名前とお題、1〜3 位は順に小さくなる大きな絵、4 位からは 2 列。
-/// ペアの 2 人は同じ大きさで横に並べ、重ねない。
+/// ペアの 2 人は同じ大きさで横に並べ、重ねない。ユニットは全員の顔を枠の中に同じ大きさで並べる (1 人も省かない)。
 ///
 /// 何を載せるか・色・折ってよい所はコア (`pollShareSet` / `sharePosterColors` / `sharePosterText`)。
 /// 字の幅を測って大きさと高さを決めるので、SwiftUI ではなく CoreText で描く (`DailyPollImageRenderer` と同じ)。
@@ -22,6 +22,10 @@ struct PollSharePoster {
     /// 順位の列の幅。
     private static let rankColumn: CGFloat = 66
     private static let inner = width - margin * 2
+    /// ユニットの顔を並べる枠の、高さに対する幅 (1〜3 位 / 4 位からの 1 列 / ブランド別まとめ・コメント)。
+    private static let bigWide: CGFloat = 1.8
+    private static let lineWide: CGFloat = 3.6
+    private static let smallWide: CGFloat = 1.8
 
     let image: PollShareImage
     let items: [String: PollResultShareItem]
@@ -129,7 +133,7 @@ struct PollSharePoster {
     }
 
     private func hasVisual(_ item: PollResultShareItem) -> Bool {
-        item.image != nil || item.monogram != nil || item.stubDate != nil || !item.partners.isEmpty
+        item.image != nil || item.monogram != nil || item.stubDate != nil || !item.partners.isEmpty || !item.members.isEmpty
     }
 
     private func footer(height: CGFloat, in context: CGContext) {
@@ -156,18 +160,21 @@ struct PollSharePoster {
         let gutter: CGFloat = 44
         let column = (Self.inner - gutter) / 2
         let votesWidth = rest.map { type.width(votes($0.voteCount), .regular, 36) }.max() ?? 0
-        let two = paired ? nil : fitAll(rest, room: column - Self.rankColumn - 100 - 22, size: 40, rows: 2, min: 26)
+        let grouped = rows.contains { !(items[$0.entityId]?.members.isEmpty ?? true) }
+        let two = paired || grouped ? nil : fitAll(rest, room: column - Self.rankColumn - 100 - 22, size: 40, rows: 2, min: 26)
         let isTwo = two != nil && !rest.isEmpty
-        let side: CGFloat = isTwo ? 100 : paired ? 96 : 88
+        let side: CGFloat = isTwo || grouped ? 100 : paired ? 96 : 88
+        // ユニットは人数で絵の幅が変わるので、いちばん広い組に名前の頭をそろえる。
+        let facesColumn = rest.map { facesWidth(faces($0.entityId, wide: Self.lineWide), side: side) }.max() ?? 0
         let names = two ?? rest.map { row in
-            let room = Self.inner - Self.rankColumn - facesWidth(faces(row.entityId), side: side) - 22 - votesWidth - 24
+            let room = Self.inner - Self.rankColumn - facesColumn - 22 - votesWidth - 24
             return restName(row, size: paired ? 40 : 38, room: room, rows: 2, min: 24)
                 ?? squeeze(name(row), .bold, 24, room: room)
         }
         let count = CGFloat(isTwo ? (rest.count + 1) / 2 : rest.count)
-        let restGap: CGFloat = isTwo ? 34 : paired ? 22 : 14
+        let restGap: CGFloat = isTwo ? 34 : paired || grouped ? 22 : 14
 
-        let base: [UInt32: CGFloat] = paired ? [1: 236, 2: 196, 3: 172] : [1: 312, 2: 236, 3: 206]
+        let base: [UInt32: CGFloat] = paired || grouped ? [1: 236, 2: 196, 3: 172] : [1: 312, 2: 236, 3: 206]
         var sides = big.map { base[$0.rank] ?? 206 }
         var gap: CGFloat = 30
         var middle: CGFloat = rest.isEmpty ? 0 : 64
@@ -187,7 +194,7 @@ struct PollSharePoster {
         }
         if total() < shortest, let first = sides.first {
             let sum = sides.reduce(0, +)
-            let grow = min((paired ? 256 : 440) / first, (sum + shortest - total()) / sum)
+            let grow = min((paired || grouped ? 256 : 440) / first, (sum + shortest - total()) / sum)
             sides = sides.map { ($0 * grow).rounded() }
             if total() < shortest { gap += min(50, (shortest - total()) / max(1, gaps + (rest.isEmpty ? 0 : 1))) }
         }
@@ -206,7 +213,7 @@ struct PollSharePoster {
                 // 左の列を上から下、次に右の列。
                 let x = Self.margin + (index >= half ? column + gutter : 0)
                 restRow(row, name: names[index], x: x, y: y + CGFloat(index % max(half, 1)) * (side + restGap),
-                        side: side, votesBelow: isTwo, in: context)
+                        side: side, facesColumn: isTwo ? nil : facesColumn, in: context)
             }
         }
     }
@@ -249,13 +256,15 @@ struct PollSharePoster {
         }
     }
 
-    private func restRow(_ row: PollCardRow, name: Fitted, x: CGFloat, y: CGFloat, side: CGFloat, votesBelow: Bool,
+    private func restRow(_ row: PollCardRow, name: Fitted, x: CGFloat, y: CGFloat, side: CGFloat, facesColumn: CGFloat?,
                          in context: CGContext) {
         let middle = y + side / 2
-        let faces = self.faces(row.entityId)
+        // 2 列のときは票を名前の下に置く。
+        let votesBelow = facesColumn == nil
+        let faces = self.faces(row.entityId, wide: Self.lineWide)
         text("\(row.rank)", .regular, 36, sub, x: x, baseline: middle + 13, in: context)
         drawFaces(faces, x: x + Self.rankColumn, y: y, side: side, in: context)
-        let left = x + Self.rankColumn + facesWidth(faces, side: side) + 22
+        let left = x + Self.rankColumn + (facesColumn ?? facesWidth(faces, side: side)) + 22
         let height = name.height(1.2, trailing: true)
         if votesBelow {
             let votesSize: CGFloat = name.lines.count > 1 ? 30 : 34
@@ -302,8 +311,9 @@ struct PollSharePoster {
     }
 
     /// 1 位の絵。同票の 2 つも重ねずに並べる。
-    private func topFaces(_ top: PollBrandTop) -> [PollResultShareItem] {
-        top.entityIds.flatMap { faces($0, in: top.brandId) }
+    private func topFaces(_ top: PollBrandTop) -> Faces {
+        let all = top.entityIds.map { faces($0, in: top.brandId) }
+        return Faces(items: all.flatMap(\.items), wide: all.contains { $0.wide != nil } ? Self.bigWide : nil)
     }
 
     private func topNames(_ top: PollBrandTop) -> [String] {
@@ -314,7 +324,11 @@ struct PollSharePoster {
 
     /// 3 ブランドまでは縦に並べる。
     private func topsList(_ tops: [PollBrandTop], head: Header) -> Plan {
-        let most = tops.map { topFaces($0).count }.max() ?? 1
+        // ユニットは枠の中に並べるので、1 つの絵と数える。
+        let most = tops.map { top in
+            let faces = topFaces(top)
+            return faces.wide == nil ? faces.items.count : 1
+        }.max() ?? 1
         let side: CGFloat = most == 1 ? 260 : most == 2 ? 200 : 120
         let top = head.bottom + 8
         let free = Self.heights.lowerBound - Self.bottom - top - side * CGFloat(tops.count)
@@ -351,7 +365,7 @@ struct PollSharePoster {
 
         struct Slot {
             let top: PollBrandTop
-            let faces: [PollResultShareItem]
+            let faces: Faces
             let name: Fitted
         }
         let rows: [[Slot]] = stride(from: 0, to: tops.count, by: columns).map { start in
@@ -368,8 +382,13 @@ struct PollSharePoster {
             44 + 14 + (row.map { $0.name.height(1.16, trailing: true) }.max() ?? 0) + 46
         }
         let widest = column
-        func natural(_ count: Int) -> CGFloat { facesSide(count, room: widest) }
-        let photos = rows.map { row in row.map { natural($0.faces.count) }.max() ?? 0 }
+        // ユニットは列の幅いっぱいの枠に並べ、使った段の分だけ高さを取る。
+        func natural(_ faces: Faces) -> CGFloat {
+            guard faces.wide != nil else { return facesSide(faces.items.count, room: widest) }
+            let grid = unitFaceGrid(count: UInt32(faces.items.count), width: widest, height: widest * 0.66)
+            return CGFloat(grid.side) * CGFloat(grid.rows) + CGFloat(grid.gap) * CGFloat(grid.rows - 1)
+        }
+        let photos = rows.map { row in row.map { natural($0.faces) }.max() ?? 0 }
         let gap: CGFloat = 52
         let fixed = head.bottom + rows.map(textHeight).reduce(0, +) + gap * CGFloat(rows.count - 1) + Self.bottom
         // 高さに入らないときは絵を小さくする。
@@ -385,8 +404,9 @@ struct PollSharePoster {
                 for (slotIndex, slot) in row.enumerated() {
                     let x = Self.margin + CGFloat(slotIndex) * (column + gutter)
                     text(slot.top.label, .bold, shrink(slot.top.label, .bold, 28, room: column, min: 16), sub, x: x, baseline: y + 26, in: context)
-                    let side = min(natural(slot.faces.count), capped[index])
-                    drawFaces(slot.faces, x: x, y: y + 44, side: side, in: context)
+                    let side = min(natural(slot.faces), capped[index])
+                    let faces = Faces(items: slot.faces.items, wide: slot.faces.wide.map { _ in column / max(side, 1) })
+                    drawFaces(faces, x: x, y: y + 44, side: side, in: context)
                     let start = y + 44 + side + 14
                     lines(slot.name, .bold, .white, x: x, baseline: start + slot.name.size * 0.86, step: 1.16, in: context)
                     text(votes(slot.top.voteCount), .regular, 32, sub, x: x,
@@ -432,9 +452,12 @@ struct PollSharePoster {
                     text(brand.label, .bold, shrink(brand.label, .bold, 30 * k, room: column, min: 16), sub, x: x, baseline: y + 26 * k, in: context)
                     fill(CGRect(x: x, y: y + 42 * k, width: column, height: 2), .white.withAlphaComponent(0.2), in: context)
                     var rowTop = y + 56 * k
+                    // 名前の頭を、そのブランドでいちばん幅の広い絵にそろえる (人数の違うユニット)。
+                    let large = ((paired ? 84 : 92) * k).rounded()
+                    let facesColumn = brand.rows.map { facesWidth(faces($0.entityId, in: brand.brandId, wide: Self.smallWide), side: large) }.max() ?? 0
                     for (rank, row) in brand.rows.enumerated() {
                         let rowHeight = (rank == 0 ? firstRow : otherRow) * k
-                        digestRow(row, in: brand.brandId, isFirst: rank == 0, paired: paired, x: x, y: rowTop, width: column, height: rowHeight, k: k, in: context)
+                        digestRow(row, in: brand.brandId, isFirst: rank == 0, paired: paired, facesColumn: facesColumn, x: x, y: rowTop, width: column, height: rowHeight, k: k, in: context)
                         rowTop += rowHeight
                     }
                 }
@@ -443,14 +466,13 @@ struct PollSharePoster {
         }
     }
 
-    private func digestRow(_ row: PollCardRow, in brandId: String, isFirst: Bool, paired: Bool, x: CGFloat, y: CGFloat, width: CGFloat,
+    private func digestRow(_ row: PollCardRow, in brandId: String, isFirst: Bool, paired: Bool, facesColumn column: CGFloat, x: CGFloat, y: CGFloat, width: CGFloat,
                            height: CGFloat, k: CGFloat, in context: CGContext) {
         let weight: DailyPollTypesetter.Weight = .bold
         // 2 位・3 位の絵は 1 位の絵の幅の真ん中に置き、名前の頭をそろえる。
         let (large, small): (CGFloat, CGFloat) = paired ? (84, 66) : (92, 70)
         let side = ((isFirst ? large : small) * k).rounded()
-        let faces = self.faces(row.entityId, in: brandId)
-        let column = facesWidth(faces, side: (large * k).rounded())
+        let faces = self.faces(row.entityId, in: brandId, wide: Self.smallWide)
         let middle = y + height / 2
         drawFaces(faces, x: x + (column - facesWidth(faces, side: side)) / 2, y: middle - side / 2, side: side, in: context)
         let count = "\(row.voteCount)"
@@ -468,7 +490,7 @@ struct PollSharePoster {
 
     private struct CommentBlock {
         let body: Fitted
-        let faces: [PollResultShareItem]
+        let faces: Faces
         let by: [String]
         let side: CGFloat
         let x: CGFloat
@@ -511,9 +533,10 @@ struct PollSharePoster {
 
     private func commentBlock(_ comment: PollCardComment, size: CGFloat, side full: CGFloat, isOnly: Bool) -> CommentBlock {
         // 投票先を伏せるお題と、引けなかった投票先では絵を置かない。
-        let faces = comment.entityId.flatMap { items[$0] == nil ? nil : self.faces($0) } ?? []
-        let side: CGFloat = faces.isEmpty ? 0 : full
-        let x = Self.margin + (isOnly || faces.isEmpty ? 0 : facesWidth(faces, side: side) + 34)
+        let faces = comment.entityId.flatMap { items[$0] == nil ? nil : self.faces($0, wide: isOnly ? Self.lineWide : Self.smallWide) }
+            ?? Faces(items: [], wide: nil)
+        let side: CGFloat = faces.items.isEmpty ? 0 : full
+        let x = Self.margin + (isOnly || faces.items.isEmpty ? 0 : facesWidth(faces, side: side) + 34)
         let room = Self.width - Self.margin - x
         let rows = comment.body.components(separatedBy: .newlines).flatMap { paragraph($0, .bold, size: size, room: room) }
         let body = Fitted(size: size, lines: rows)
@@ -547,10 +570,17 @@ struct PollSharePoster {
     private func name(_ row: PollCardRow, in brandId: String? = nil) -> String { items[row.entityId]?.led(by: brandId).name ?? "" }
     private func votes(_ count: UInt32) -> String { "\(count)\(unit)" }
 
-    /// 横に並べる絵。ペアは 2 人 (左が先の名前)。
-    private func faces(_ id: String, in brandId: String? = nil) -> [PollResultShareItem] {
-        guard let item = items[id]?.led(by: brandId) else { return [PollResultShareItem(name: "", seed: nil)] }
-        return item.partners.isEmpty ? [item] : item.partners
+    /// 候補 1 つぶんの絵。`wide` が無ければ同じ大きさで横 1 列、あれば高さの `wide` 倍の幅の枠に折り返して並べる (ユニット)。
+    private struct Faces {
+        let items: [PollResultShareItem]
+        let wide: CGFloat?
+    }
+
+    /// 並べる絵。ペアは 2 人 (左が先の名前)、ユニットは全員。
+    private func faces(_ id: String, in brandId: String? = nil, wide: CGFloat = PollSharePoster.bigWide) -> Faces {
+        guard let item = items[id]?.led(by: brandId) else { return Faces(items: [PollResultShareItem(name: "", seed: nil)], wide: nil) }
+        if !item.members.isEmpty { return Faces(items: item.members, wide: wide) }
+        return Faces(items: item.partners.isEmpty ? [item] : item.partners, wide: nil)
     }
 
     private func pairNames(_ id: String, in brandId: String? = nil) -> (String, String)? {
@@ -560,8 +590,13 @@ struct PollSharePoster {
 
     private func faceGap(_ side: CGFloat) -> CGFloat { max(6, (side * 0.045).rounded()) }
 
-    private func facesWidth(_ faces: [PollResultShareItem], side: CGFloat) -> CGFloat {
-        CGFloat(faces.count) * side + CGFloat(max(faces.count - 1, 0)) * faceGap(side)
+    private func facesWidth(_ faces: Faces, side: CGFloat) -> CGFloat {
+        if let wide = faces.wide {
+            let grid = unitFaceGrid(count: UInt32(faces.items.count), width: side * wide, height: side)
+            return CGFloat(grid.side) * CGFloat(grid.columns) + CGFloat(grid.gap) * CGFloat(grid.columns - 1)
+        }
+        let count = faces.items.count
+        return CGFloat(count) * side + CGFloat(max(count - 1, 0)) * faceGap(side)
     }
 
     /// 幅いっぱいに並べたときの 1 枚の大きさ。
@@ -570,17 +605,40 @@ struct PollSharePoster {
         return min(440, ((room - (n - 1) * 10) / n).rounded(.down))
     }
 
-    private func drawFaces(_ faces: [PollResultShareItem], x: CGFloat, y: CGFloat, side: CGFloat, in context: CGContext) {
-        for (index, face) in faces.enumerated() {
+    private func drawFaces(_ faces: Faces, x: CGFloat, y: CGFloat, side: CGFloat, in context: CGContext) {
+        if let wide = faces.wide {
+            drawMembers(faces.items, x: x, y: y, width: side * wide, height: side, in: context)
+            return
+        }
+        for (index, face) in faces.items.enumerated() {
             visual(face, x: x + CGFloat(index) * (side + faceGap(side)), y: y, side: side, radius: min(14, side * 0.1), in: context)
         }
     }
 
+    /// ユニットの全員。枠の左上から並べ、余った高さは上下に分ける。
+    private func drawMembers(_ members: [PollResultShareItem], x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, in context: CGContext) {
+        let grid = unitFaceGrid(count: UInt32(members.count), width: width, height: height)
+        let side = CGFloat(grid.side), step = side + CGFloat(grid.gap)
+        let top = y + (height - (step * CGFloat(grid.rows) - CGFloat(grid.gap))) / 2
+        for (index, member) in members.enumerated() {
+            let (row, column) = index.quotientAndRemainder(dividingBy: Int(grid.columns))
+            // 写真の無い人は、その人の色の地に頭の字。
+            let fill = member.image == nil && member.seed != nil ? Self.color(sharePosterColors(seed: member.seed).tile) : tile
+            visual(member, x: x + CGFloat(column) * step, y: top + CGFloat(row) * step, side: side, radius: min(14, side * 0.1),
+                   ground: fill, in: context)
+        }
+    }
+
     /// 絵は上寄せで切る (縦長の写真で顔が切れにくい)。絵が無ければ、ライブは日付、ほかは名前の頭の字。
-    private func visual(_ item: PollResultShareItem, x: CGFloat, y: CGFloat, side: CGFloat, radius: CGFloat, in context: CGContext) {
+    private func visual(_ item: PollResultShareItem, x: CGFloat, y: CGFloat, side: CGFloat, radius: CGFloat, ground: UIColor? = nil,
+                        in context: CGContext) {
+        if !item.members.isEmpty {
+            drawMembers(item.members, x: x, y: y, width: side, height: side, in: context)
+            return
+        }
         if item.partners.count == 2 {
             let half = (side - faceGap(side / 2)) / 2
-            drawFaces(item.partners, x: x, y: y + (side - half) / 2, side: half, in: context)
+            drawFaces(Faces(items: item.partners, wide: nil), x: x, y: y + (side - half) / 2, side: half, in: context)
             return
         }
         let frame = CGRect(x: x, y: y, width: side, height: side)
@@ -595,7 +653,7 @@ struct PollSharePoster {
             image.draw(in: CGRect(x: x + (side - size.width) / 2, y: y, width: size.width, height: size.height))
             return
         }
-        fill(frame, tile, in: context)
+        fill(frame, ground ?? tile, in: context)
         let ink = UIColor.white.withAlphaComponent(0.9)
         if let date = item.stubDate {
             text(date.month, .bold, side * 0.2, ink, center: x + side / 2, baseline: y + side * 0.34, in: context)

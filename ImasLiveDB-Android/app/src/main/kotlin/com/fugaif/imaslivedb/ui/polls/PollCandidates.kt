@@ -21,10 +21,14 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasFaceStack
 import com.fugaif.imaslivedb.ui.designsystem.ImasFaceStackShape
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
+import com.fugaif.imaslivedb.data.image.GalleryKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasPairAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.designsystem.ImasUnitFace
+import com.fugaif.imaslivedb.ui.designsystem.ImasUnitMembersBox
+import com.fugaif.imaslivedb.ui.designsystem.ImasUnitMembersLine
+import com.fugaif.imaslivedb.ui.designsystem.rememberCustomImage
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import java.util.concurrent.ConcurrentHashMap
 import uniffi.imas_core.PollCardTarget
@@ -279,6 +283,37 @@ fun PollChoiceFaces(candidates: List<PollCandidate>, modifier: Modifier = Modifi
     ImasFaceStack(candidates.size, modifier, if (square) ImasFaceStackShape.SQUARE else ImasFaceStackShape.ROUND) { index, size ->
         PollCandidateFace(candidates[index], size = size)
     }
+}
+
+/** 結果の表彰台の顔。ユニットは全員の顔を枠の中に並べ、ほかは [PollCandidateFace] (iOS `PollPodiumFace`)。 */
+@Composable
+fun PollPodiumFace(candidate: PollCandidate, size: Dp) {
+    val face = candidate.face
+    if (face is PollFace.UnitFace && face.members.isNotEmpty()) {
+        ImasUnitMembersBox(face.unit.displayName, face.members, width = DS.Size.Face.podiumGroup, height = size)
+    } else {
+        PollCandidateFace(candidate, size = size)
+    }
+}
+
+/**
+ * 結果の行の先頭の顔。曲・披露はジャケなので null (行が自分で出す)。
+ * 全員の顔を名前の下に並べるユニットは、端末にユニットの画像があるときだけ先頭にも出す。
+ */
+@Composable
+fun PollCandidate.rowLeading(): (@Composable () -> Unit)? {
+    val unit = (face as? PollFace.UnitFace)?.takeIf { it.members.isNotEmpty() }?.unit
+    val unitImage = rememberCustomImage(unit?.id, GalleryKind.UNIT)
+    return when (face) {
+        is PollFace.SongFace, is PollFace.PerformanceFace -> null
+        else -> if (unit != null && unitImage == null) null else ({ PollCandidateFace(this, size = DS.Size.Face.row) })
+    }
+}
+
+/** 結果の行の名前の下に並べる、ユニット全員の顔。ユニットでなければ null。 */
+fun PollCandidate.rowFaces(): (@Composable () -> Unit)? {
+    val unit = (face as? PollFace.UnitFace)?.takeIf { it.members.isNotEmpty() } ?: return null
+    return { ImasUnitMembersLine(unit.unit.displayName, unit.members) }
 }
 
 /**

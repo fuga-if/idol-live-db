@@ -92,6 +92,7 @@ import uniffi.imas_core.pollShareNote
 import uniffi.imas_core.pollShareSet
 import uniffi.imas_core.pollXPostedTime
 import uniffi.imas_core.sharePollResultText
+import uniffi.imas_core.unitFaceGrid
 
 // =============================================================================
 // みんなの投票の結果をシェアする画像。iOS PollResultShareCard.swift の移植。
@@ -106,6 +107,8 @@ data class PollResultShareItem(
     val monogram: String? = null,
     /** ペアの 2 人 (並べて描く)。ペアでなければ空。 */
     val partners: List<PollResultShareItem> = emptyList(),
+    /** ユニットのメンバー (全員の顔を並べる)。ユニットでないとき・引けないときは空。 */
+    val members: List<PollResultShareItem> = emptyList(),
     /** ライブ・公演の半券の日付 (月・日)。ライブ・公演でなければ null。 */
     val stubDate: Pair<String, String>? = null,
     /** ペアの 1 人のブランド (ブランド別でどちらを先に出すかに使う)。 */
@@ -387,15 +390,22 @@ internal suspend fun resolvePollShareItems(
 /** 候補 1 つの名前・色・絵。 */
 internal suspend fun resolvePollShareItem(context: Context, c: PollCandidate): PollResultShareItem {
     val store = AppModule.from(context).customImageStore
-    suspend fun localImage(id: String, kind: GalleryKind): ImageBitmap? = withContext(Dispatchers.IO) {
-        store.primaryImageFile(id, kind)?.let { ProducerCardFiles.decodeBounded(it, maxPixels = 600) }?.asImageBitmap()
+    suspend fun localImage(id: String, kind: GalleryKind, maxPixels: Int = 600): ImageBitmap? = withContext(Dispatchers.IO) {
+        store.primaryImageFile(id, kind)?.let { ProducerCardFiles.decodeBounded(it, maxPixels = maxPixels) }?.asImageBitmap()
     }
     suspend fun idolItem(idol: Idol) =
         PollResultShareItem(idol.name, idol.color, localImage(idol.id, GalleryKind.IDOL), idol.shortName, brandId = idol.brandId)
     return when (val face = c.face) {
         is PollFace.IdolFace -> idolItem(face.idol)
         is PollFace.UnitFace -> PollResultShareItem(
-            c.title, BrandColors.hex(face.unit.brandId), localImage(face.unit.id, GalleryKind.UNIT)
+            // ユニットは全員の顔を並べる。メンバーが引けないときだけユニットの画像。
+            c.title, BrandColors.hex(face.unit.brandId),
+            if (face.members.isEmpty()) localImage(face.unit.id, GalleryKind.UNIT) else null,
+            members = face.members.map { m ->
+                // 人数が多いほど小さく描くので、読む大きさも抑える (人数ぶんの写真を同時に持つ)。
+                val pixels = if (face.members.size <= 6) 360 else 200
+                PollResultShareItem(m.label, m.color, m.entityId?.let { localImage(it, GalleryKind.IDOL, pixels) }, monogram = m.label)
+            }
         )
         is PollFace.SongFace -> PollResultShareItem(
             c.title, BrandColors.hex(face.song.brandId), ShareCardArtwork.load(context, face.song.artworkUrl)
@@ -423,8 +433,18 @@ internal fun PollShareVisual(item: PollResultShareItem?, side: Dp) {
     val image = item?.image
     val monogram = item?.monogram
     val partners = item?.partners.orEmpty()
+    val members = item?.members.orEmpty()
     val stub = item?.stubDate
     when {
+        members.isNotEmpty() -> {
+            // ユニット: 全員の顔を枠の中に並べる。
+            val grid = unitFaceGrid(members.size.toUInt(), side.value.toDouble(), side.value.toDouble())
+            Column(Modifier.size(side), verticalArrangement = Arrangement.spacedBy(grid.gap.dp, Alignment.CenterVertically)) {
+                members.chunked(grid.columns.toInt()).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(grid.gap.dp)) { row.forEach { PollShareVisual(it, grid.side.dp) } }
+                }
+            }
+        }
         partners.size == 2 -> Row(
             // ペア: 2 人を同じ大きさで横に並べる (左が先の名前)。
             Modifier.size(side), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(side * 0.04f)

@@ -12,6 +12,8 @@ struct PollResultShareItem {
     var monogram: String?
     /// ペアの 2 人 (並べて描く)。ペアでなければ空。
     var partners: [PollResultShareItem] = []
+    /// ユニットのメンバー (全員の顔を並べる)。ユニットでないとき・引けないときは空。
+    var members: [PollResultShareItem] = []
     /// ライブ・公演の半券の日付 (「11」「07」→ 月・日)。ライブ・公演でなければ nil。
     var stubDate: (month: String, day: String)? = nil
     /// ペアの 1 人のブランド (ブランド別でどちらを先に出すかに使う)。
@@ -393,9 +395,16 @@ enum PollShareItems {
                                        image: wantsImage ? await ShareCardArtwork.load(from: song.artworkUrl) : nil)
         case let .idol(idol):
             return await idolItem(idol, wantsImage: wantsImage)
-        case let .unit(unit, _):
-            return PollResultShareItem(name: c.title, seed: BrandColors.hex(for: unit.brandId),
-                                       image: wantsImage ? await localImage(unit.id, kind: .unit) : nil)
+        case let .unit(unit, members):
+            // ユニットは全員の顔を並べる。メンバーが引けないときだけユニットの画像。
+            var item = PollResultShareItem(name: c.title, seed: BrandColors.hex(for: unit.brandId),
+                                           image: wantsImage && members.isEmpty ? await localImage(unit.id, kind: .unit) : nil)
+            for member in members {
+                item.members.append(PollResultShareItem(name: member.label, seed: member.color,
+                                                        image: wantsImage ? await memberImage(member.imageURL, of: members.count) : nil,
+                                                        monogram: member.label))
+            }
+            return item
         case let .pair(a, b):
             // ペアは 2 人を並べる。
             return .pair(await idolItem(a, wantsImage: wantsImage), await idolItem(b, wantsImage: wantsImage))
@@ -423,6 +432,12 @@ enum PollShareItems {
         return (String(parts[1]), String(parts[2]))
     }
 
+    /// ユニットの 1 人の写真。人数が多いほど小さく描くので、読む大きさも抑える (人数ぶんの写真を同時に持つ)。
+    @MainActor
+    private static func memberImage(_ url: URL?, of count: Int) -> UIImage? {
+        url.flatMap { ProducerCardFiles.printImage(at: $0, maxPixels: count <= 6 ? 360 : 200) }
+    }
+
     /// 端末に保存したアイドル・ユニットの代表画像 (無ければ nil → 判子か名前の札)。
     @MainActor
     private static func localImage(_ id: String, kind: GalleryKind) -> UIImage? {
@@ -438,7 +453,20 @@ struct PollShareVisual: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: side * 0.08, style: .continuous)
-        if let partners = item?.partners, partners.count == 2 {
+        if let members = item?.members, !members.isEmpty {
+            // ユニット: 全員の顔を枠の中に並べる。
+            let grid = unitFaceGrid(count: UInt32(members.count), width: side, height: side)
+            VStack(alignment: .leading, spacing: grid.gap) {
+                ForEach(0..<Int(grid.rows), id: \.self) { row in
+                    HStack(spacing: grid.gap) {
+                        ForEach(row * Int(grid.columns)..<min((row + 1) * Int(grid.columns), members.count), id: \.self) { index in
+                            PollShareVisual(item: members[index], side: grid.side)
+                        }
+                    }
+                }
+            }
+            .frame(width: side, height: side)
+        } else if let partners = item?.partners, partners.count == 2 {
             // ペア: 2 人を同じ大きさで並べる (重ねない)。幅が `side`、高さはその半分ほど。
             let gap = max(3, side * 0.02)
             HStack(spacing: gap) {

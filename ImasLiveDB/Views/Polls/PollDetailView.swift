@@ -373,7 +373,7 @@ struct PollDetailView: View {
                 id: entry.entityId, rank: Int(ranks[index]), title: c?.title ?? String(localized: L10n.Polls.deleted),
                 subtitle: String(localized: L10n.Polls.votes(votes: entry.voteCount)),
                 visual: AnyView(Group {
-                    if let c { PollCandidateFace(candidate: c, size: index == 0 ? DS.Size.Face.podiumFirst : DS.Size.Face.podium) }
+                    if let c { PollPodiumFace(candidate: c, size: index == 0 ? DS.Size.Face.podiumFirst : DS.Size.Face.podium) }
                 }),
                 action: { if let dest = c?.destination { sheetDestination = dest } })
         }
@@ -508,12 +508,6 @@ struct PollDetailView: View {
             }
         }()
         let preview = song.flatMap { URL.safeHTTP(string: $0.previewUrl) }
-        let customLeading: AnyView? = {
-            switch candidate?.face {
-            case .idol, .unit, .pair: return candidate.map { AnyView(PollCandidateFace(candidate: $0, size: DS.Size.Face.row)) }
-            default: return nil
-            }
-        }()
         return ImasForecastRow(
             rank: rank,
             title: candidate?.title ?? String(localized: L10n.Polls.deleted),
@@ -537,7 +531,8 @@ struct PollDetailView: View {
             isVoteLoading: vm.isVoting && votingEntityId == entry.entityId,
             showsChevron: candidate?.destination != nil,
             combineAccessibility: false,
-            customLeading: customLeading
+            customLeading: candidate?.rowLeading,
+            faces: candidate?.rowFaces
         )
         .listRowInsets(EdgeInsets())
         .listRowBackground(DS.paper)
@@ -665,11 +660,8 @@ struct PollDetailView: View {
             measure: .votes(Int(row.voteCount), share: 0),
             showsProportionLine: false,
             showsChevron: candidate?.destination != nil,
-            customLeading: candidate.flatMap { c -> AnyView? in
-                if case .song = c.face { return nil }
-                if case .performance = c.face { return nil }
-                return AnyView(PollCandidateFace(candidate: c, size: DS.Size.Face.row))
-            }
+            customLeading: candidate?.rowLeading,
+            faces: candidate?.rowFaces
         )
         .listRowInsets(EdgeInsets())
         .listRowBackground(DS.paper)

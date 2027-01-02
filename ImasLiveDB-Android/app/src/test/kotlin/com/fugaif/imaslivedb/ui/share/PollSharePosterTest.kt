@@ -101,9 +101,9 @@ class PollSharePosterTest {
 
     /** 組の画像を全部描いて、幅と高さ・地が塗れていることを見る。 */
     private fun draw(
-        name: String, set: PollShareSet, entries: List<Entry>, subject: PollResultShareItem? = null, keys: Set<String>? = null
+        name: String, set: PollShareSet, entries: List<Entry>, subject: PollResultShareItem? = null, keys: Set<String>? = null,
+        items: Map<String, PollResultShareItem> = items(entries)
     ) {
-        val items = items(entries)
         val folder = File("build/poll-share").apply { mkdirs() }
         for (image in set.images.filter { keys == null || it.key in keys }) {
             val winner = set.images.first().card.podium.first().entityId
@@ -151,6 +151,29 @@ class PollSharePosterTest {
         )
         draw("pair", set, pairs, keys = setOf("all", "brand_tops", "brands", "comments", "ml"))
         draw("pair3", set(pairs.take(3), "見てみたい2人", PollCardTarget.PAIR), pairs, keys = setOf("all", "brand_tops"))
+    }
+
+    /** ユニットは全員の顔を並べる。2 人から 52 人まで混ざっても、決まった高さに収まる。 */
+    @Test
+    fun drawsEveryMemberOfAUnit() {
+        val units = listOf(
+            Triple("アンティーカ", 5, "sc"), Triple("放課後クライマックスガールズ", 5, "sc"), Triple("竜宮小町", 3, "765as"),
+            Triple("765MillionStars", 52, "ml"), Triple("LiPPS", 5, "cg"), Triple("シーズ", 2, "sc"),
+            Triple("THE IDOLM@STER BRILLIANT STARS", 18, "sc"), Triple("Starlight Melody", 13, "ml"), Triple("DRAMATIC STARS", 3, "sidem"),
+            Triple("Re;IRIS", 3, "gakuen")
+        )
+        val entries = units.mapIndexed { index, (name, _, brand) -> Entry(name, 24 - index * 2, brand, people[index].color) }
+        val faces = people.map { it.color to picture(it.color).asImageBitmap() }
+        val items = units.associate { (name, count, _) ->
+            name to PollResultShareItem(name, entries.first { it.id == name }.color, members = List(count) { i ->
+                val (color, image) = faces[i % faces.size]
+                // 写真のある人と無い人が混ざる。
+                PollResultShareItem(people[i % people.size].id, color, image.takeIf { i % 4 != 3 })
+            })
+        }
+        val comments = comments("全員の声が重なる所が好きです" to units[0].first, "この人数でそろうのがすごい" to units[3].first)
+        draw("unit", set(entries, "ライブで見たいユニット", PollCardTarget.UNIT, comments), entries, items.getValue("アンティーカ"), items = items)
+        draw("unit3", set(entries.take(3), "ライブで見たいユニット", PollCardTarget.UNIT), entries, items = items)
     }
 
     /** ブランドをまたぐペアが両方のブランドに出ても、決まった高さに収まる (「なんか似てる2人」の上位と同じ並び)。 */
