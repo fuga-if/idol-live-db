@@ -84,9 +84,9 @@ pub struct PollResultCard {
     pub title: String,
     /// 見出しの下の 1 行 (「18曲に412票 ・ 2026.10.06 締切」)。
     pub subtitle: String,
-    /// 表彰台 (1〜3 位)。並べる順 (2 位・1 位・3 位) は描く側が決める。
+    /// 先頭の 3 件。大きく見せるのは順位が 3 までの行なので、同票で 4 件目以降も 3 位なら `rest` にも入る。
     pub podium: Vec<PollCardRow>,
-    /// 表彰台の下に並べる行 (4 位以降、合わせて 10 件まで。コメントを載せるときは 5 件まで)。
+    /// 続きの行 (4 件目以降、合わせて 10 件まで。コメントを載せるときは 5 件まで)。
     pub rest: Vec<PollCardRow>,
     /// 下に刷るコメント (お題に付いた公開コメント)。載せないときは None。
     pub comment: Option<PollCardComment>,

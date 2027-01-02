@@ -394,7 +394,7 @@ struct PollListView: View {
                 // 一覧から直接お題を拡散できるように (詳細を開かずに誘える)。
                 .contextMenu {
                     SocialShareMenuItems(
-                        payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands), subjectName: subject?.title),
+                        payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands)),
                         analyticsKey: "poll_list.share",
                         imageURL: SharePayload.pollImageURL(pollId: poll.id)
                     )
