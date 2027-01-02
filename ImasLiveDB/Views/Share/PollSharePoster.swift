@@ -228,12 +228,7 @@ struct PollSharePoster {
         if let pair = pairNames(row.entityId) {
             let two = largest(["\(pair.0) ×", pair.1], .bold, from: (side * 0.29).rounded(), to: 28, room: room)
             if two.fits, two.size >= 44 { return two }
-            // 「エミリー スチュアート」は空白でも折る。
-            let split = two.lines.flatMap { line -> [String] in
-                guard let space = line.firstIndex(of: " "), line.index(after: space) < line.endIndex,
-                      line[line.index(after: space)] != "×" else { return [line] }
-                return [String(line[..<space]), String(line[line.index(after: space)...])]
-            }
+            let split = splitAtSpaces(two.lines)
             return split.count > 2 ? largest(split, .bold, from: (side * 0.24).rounded(), to: 24, room: room) : two
         }
         let text = name(row)
@@ -241,6 +236,15 @@ struct PollSharePoster {
         if fitted.size < 44 || !fitted.fits { fitted = fold(text, .bold, size: 64, room: room, rows: 3, min: 24) ?? fitted }
         if fitted.lines.count > 1 { fitted.size = min(fitted.size, side * (fitted.lines.count > 2 ? 0.2 : 0.24)) }
         return fitted
+    }
+
+    /// 「エミリー スチュアート ×」を空白で 2 行にする (「×」だけの行は作らない)。
+    private func splitAtSpaces(_ lines: [String]) -> [String] {
+        lines.flatMap { line -> [String] in
+            guard let space = line.firstIndex(of: " "), line.index(after: space) < line.endIndex,
+                  line[line.index(after: space)] != "×" else { return [line] }
+            return [String(line[..<space]), String(line[line.index(after: space)...])]
+        }
     }
 
     private func restRow(_ row: PollCardRow, name: Fitted, x: CGFloat, y: CGFloat, side: CGFloat, votesBelow: Bool,
@@ -275,6 +279,12 @@ struct PollSharePoster {
         if type.width(text, .bold, single) <= room { return Fitted(size: single, lines: [text]) }
         if let pair = pairNames(row.entityId) {
             let two = largest(["\(pair.0) ×", pair.1], .bold, from: size * 0.9, to: min, room: room)
+            if two.fits, two.size >= 24 { return two }
+            let split = splitAtSpaces(two.lines)
+            if split.count > 2 {
+                let three = largest(split, .bold, from: size * 0.72, to: min, room: room)
+                if three.fits, three.size > two.size || !two.fits { return three }
+            }
             if two.fits { return two }
         }
         let wrapped = wrap(text, .bold, size: size * 0.84, room: room, min: min / (size * 0.84), oneLine: 1)
@@ -467,18 +477,20 @@ struct PollSharePoster {
     private func commentsPlan(_ comments: [PollCardComment]) -> Plan {
         let head = header(heading: image.card.kicker)
         let only = comments.count == 1
-        let sizes: [CGFloat] = (only ? [60, 56, 52, 48] : []) + (comments.count <= 3 ? [42] : []) + [38, 35, 32, 29, 26, 23, 20]
+        let sizes: [CGFloat] = [60, 56, 52, 48, 42, 38, 35, 32, 29, 26, 23, 20]
+            .filter { $0 <= (only ? 60 : comments.count == 2 ? 52 : comments.count == 3 ? 42 : 38) }
+        let side: CGFloat = only ? 240 : comments.count == 2 ? 160 : 124
         let least: CGFloat = 56
         var blocks: [CommentBlock] = []
         for size in sizes {
-            blocks = comments.map { commentBlock($0, size: size, isOnly: only) }
+            blocks = comments.map { commentBlock($0, size: size, side: side, isOnly: only) }
             let total = head.bottom + blocks.map(\.height).reduce(0, +) + least * CGFloat(comments.count - 1) + Self.bottom
             if total <= Self.heights.upperBound { break }
         }
         let used = blocks.map(\.height).reduce(0, +)
         let gaps = CGFloat(max(comments.count - 1, 0))
         let free = Self.heights.lowerBound - head.bottom - Self.bottom - used
-        let gap = gaps > 0 ? min(130, max(least, free / (gaps + 0.5))) : 0
+        let gap = gaps > 0 ? min(160, max(least, free / (gaps + 0.5))) : 0
         let height = head.bottom + used + gap * gaps + Self.bottom
         // 1 件だけのときは、余った高さの上寄りに置く。
         let start = head.bottom + (only ? max(0, free) * 0.3 : 8)
@@ -495,10 +507,10 @@ struct PollSharePoster {
         }
     }
 
-    private func commentBlock(_ comment: PollCardComment, size: CGFloat, isOnly: Bool) -> CommentBlock {
-        // 投票先を伏せるお題では絵を置かない。
-        let faces = comment.entityId.map(faces) ?? []
-        let side: CGFloat = faces.isEmpty ? 0 : isOnly ? 240 : 124
+    private func commentBlock(_ comment: PollCardComment, size: CGFloat, side full: CGFloat, isOnly: Bool) -> CommentBlock {
+        // 投票先を伏せるお題と、引けなかった投票先では絵を置かない。
+        let faces = comment.entityId.flatMap { items[$0] == nil ? nil : self.faces($0) } ?? []
+        let side: CGFloat = faces.isEmpty ? 0 : full
         let x = Self.margin + (isOnly || faces.isEmpty ? 0 : facesWidth(faces, side: side) + 34)
         let room = Self.width - Self.margin - x
         let rows = comment.body.components(separatedBy: .newlines).flatMap { paragraph($0, .bold, size: size, room: room) }
@@ -642,13 +654,16 @@ struct PollSharePoster {
             (lines: [candidate.head, candidate.tail], penalty: CGFloat(candidate.penalty),
              width: max(type.width(candidate.head, weight, 100), type.width(candidate.tail, weight, 100)) / 100)
         }
-        var current = size
-        while current >= size * min {
-            let best = breaks.filter { $0.width * current <= room }
-                .map { (lines: $0.lines, cost: $0.width * current / room + $0.penalty) }
-                .min { $0.cost < $1.cost }
-            if let best, best.cost < 1.35 || current <= size * (min + 0.04) { return Fitted(size: current, lines: best.lines) }
-            current -= 2
+        // ことばの切れ目で折れるなら、少し小さくなってもそちらを選ぶ。
+        for natural in [true, false] {
+            var current = size
+            while current >= size * (natural ? max(min, 0.6) : min) {
+                let best = breaks.filter { $0.width * current <= room && (!natural || $0.penalty <= 0.1) }
+                    .map { (lines: $0.lines, cost: $0.width * current / room + $0.penalty) }
+                    .min { $0.cost < $1.cost }
+                if let best { return Fitted(size: current, lines: best.lines) }
+                current -= 2
+            }
         }
         return Fitted(size: size * min, lines: [text], fits: single * size * min <= room)
     }
@@ -667,10 +682,13 @@ struct PollSharePoster {
         return nil
     }
 
-    /// コメントの 1 段落。1 語で幅を超えるとき (長い英数字など) だけ、字の途中で折る。
+    /// コメントの 1 段落。文節のような切れ目で折り、それで幅を超える所は語で、1 語で幅を超える所 (長い英数字など) は字で折る。
     private func paragraph(_ text: String, _ weight: DailyPollTypesetter.Weight, size: CGFloat, room: CGFloat) -> [String] {
-        let pieces = sharePosterText(text: text).pieces.flatMap { piece -> [String] in
-            type.width(piece, weight, size) <= room ? [piece] : piece.map { String($0) }
+        let pieces = DailyPollRowLayout.pieces(text).flatMap { phrase -> [String] in
+            guard type.width(phrase, weight, size) > room * 0.6 else { return [phrase] }
+            return sharePosterText(text: phrase).pieces.flatMap { piece -> [String] in
+                type.width(piece, weight, size) <= room ? [piece] : piece.map { String($0) }
+            }
         }
         let lines = pack(pieces, weight, size: size, room: room)
         return lines.isEmpty ? [""] : lines

@@ -97,7 +97,8 @@ fn kind(c: char) -> Kind {
     match c {
         'ぁ'..='ん' => Kind::Hiragana,
         'ァ'..='ヶ' | 'ー' => Kind::Katakana,
-        c if c.is_ascii_alphanumeric() => Kind::Latin,
+        // 「M@STERPIECE」「Vol.2」は 1 語。
+        c if c.is_ascii_alphanumeric() || "@'’&.".contains(c) => Kind::Latin,
         c if c.is_whitespace() || "・、。／/!！?？「」（）〜~".contains(c) => Kind::Mark,
         _ => Kind::Other,
     }
@@ -148,7 +149,10 @@ fn breaks(text: &str) -> Vec<SharePosterBreak> {
     out
 }
 
-/// 英数の語・カタカナの続きはひとかたまり、ほかは 1 字ずつ。行頭に置けない字は前に付ける。
+/// ひとかたまりにする漢字の続きの長さ。これより長い続き (中国語の題など) は 1 字ずつ折れるようにする。
+const KANJI_RUN: usize = 5;
+
+/// 英数の語・カタカナの続き・短い漢字の続きはひとかたまり、ほかは 1 字ずつ。行頭に置けない字は前に付ける。
 fn pieces(text: &str) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let is_word = |c: char| c.is_ascii_alphanumeric() || "@'’!.&".contains(c);
@@ -172,7 +176,11 @@ fn pieces(text: &str) -> Vec<String> {
         } else if is_kana(c) {
             i += run(i, &is_kana);
         } else {
-            i += 1;
+            let is_kanji = |c: char| kind(c) == Kind::Other && !stays_with_next(c) && !stays_with_previous(c);
+            let kanji = run(i, &is_kanji);
+            // 長い続きの途中からは、まとめ直さない。
+            let is_head = i == 0 || !is_kanji(chars[i - 1]);
+            i += if is_head && (2..=KANJI_RUN).contains(&kanji) { kanji } else { 1 };
         }
         if chars.get(i) == Some(&' ') {
             i += 1;
@@ -230,7 +238,7 @@ mod tests {
     fn breaks_between_words_and_never_inside_latin() {
         assert_eq!(best("いつだって僕らは"), ("いつだって".into(), "僕らは".into()));
         assert_eq!(best("エミリー スチュアート").0, "エミリー");
-        assert!(share_poster_text("ANNIVERSARY").breaks.is_empty());
+        assert!(share_poster_text("ANNIVERSARY").breaks.is_empty() && share_poster_text("M@STERPIECE").breaks.is_empty());
         assert!(share_poster_text("グッドサイン(馬場このみ Ver.)").breaks.iter().any(|b| b.head == "グッドサイン" && b.penalty == 0.0));
         // 長音・小さいかな・閉じかっこで行を始めない。
         for b in share_poster_text("メタモルフォーゼ（仮）ッ").breaks {
@@ -251,7 +259,9 @@ mod tests {
             assert_eq!(share_poster_text(text).pieces.concat(), text);
         }
         let p = share_poster_text("LIVE TOUR -標- Kアリーナ横浜公演").pieces;
-        assert_eq!(p, ["LIVE ", "TOUR ", "-標- ", "Kアリーナ", "横", "浜", "公", "演"]);
+        assert_eq!(p, ["LIVE ", "TOUR ", "-標- ", "Kアリーナ", "横浜公演"]);
         assert_eq!(share_poster_text("「春」だ。").pieces, ["「春」", "だ。"]);
+        // 長い漢字の続きは途中で折れる。
+        assert_eq!(share_poster_text("虛擬線下演唱會").pieces.len(), 7);
     }
 }
