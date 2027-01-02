@@ -451,7 +451,7 @@ struct StatsView: View {
             songPlayCounts = try await statsReading.songPlayCountRanking(limit: 20)
             castShowCounts = try await statsReading.castShowCountRanking(limit: 20)
             yearlyShowCounts = try await statsReading.yearlyShowCounts()
-            brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+            brands = (try? await AppContainer.shared.brandReading.songBrands()) ?? []
 
             let show = try await AppContainer.shared.showReading.latestShow()
             latestShow = show

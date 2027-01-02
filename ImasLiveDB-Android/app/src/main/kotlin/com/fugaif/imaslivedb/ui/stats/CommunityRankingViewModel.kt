@@ -30,7 +30,7 @@ class CommunityRankingViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(brands = statsRepo.fetchBrands())
+            _uiState.value = _uiState.value.copy(brands = statsRepo.fetchSongBrands())
         }
         load()
     }

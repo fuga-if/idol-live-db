@@ -89,7 +89,7 @@ class MasteryViewModel(app: Application) : AndroidViewModel(app) {
             levels = marks.masteryLevels()
             collected = songRepo.fetchCollectedSongIds()
             _uiState.value = _uiState.value.copy(
-                brands = stats.fetchBrands(),
+                brands = stats.fetchSongBrands(),
                 scale = AppPreferences.masteryScale,
                 isLoading = false,
             )

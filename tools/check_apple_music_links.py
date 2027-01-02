@@ -100,8 +100,8 @@ def main():
         if res is None:
             gone.append((sid, title, tid))
             continue
-        # KR の盤は "IDOLM@STER" で手がかりを通ってしまうので先に見る。other 以外で指していたら誤り。
-        if brand != "other" and itunes.is_kr_release(res):
+        # KR の盤は "IDOLM@STER" で手がかりを通ってしまうので先に見る。KR_BRANDS 以外で指していたら誤り。
+        if brand not in itunes.KR_BRANDS and itunes.is_kr_release(res):
             suspect.append((sid, title, tid, res.get("trackName", ""),
                             res.get("artistName", ""), res.get("collectionName", "")))
             continue

@@ -617,8 +617,28 @@ def joint_song_problems(tag, brand_id, joint_brand_ids, is_collab):
     return problems
 
 
-def validate(conn):
+def inside_brand_problems(conn):
+    """「アイマス他」(imas) は、対応版のアプリが公開されてデータを切り替えるまで新しく書けない。
+
+    前の版では、ユニットが一覧から消え、曲がブランド別の集計から漏れる。切り替えの修正そのもの
+    (unconfirmed で保留中) は検査だけ通す。マスタに imas の曲が入ったら、ふつうに書ける。
+    """
+    if conn.execute("SELECT 1 FROM songs WHERE brand_id = ? LIMIT 1", (INSIDE_BRAND,)).fetchone():
+        return []
     problems = []
+    for kind in ("songs", "events", "units", "fixes"):
+        for path, data in load(kind):
+            if data.get("unconfirmed"):
+                continue
+            rows = [r.get("fields") or {} for r in data.get("fixes", [])] if kind == "fixes" else data.get(kind, [])
+            if any(r.get("brand_id") == INSIDE_BRAND for r in rows):
+                problems.append(f"{kind}/{path.name}: brand_id 'imas' は、アイマス他に対応した版が公開されて"
+                                "データを切り替えるまで使えない (今は other)")
+    return problems
+
+
+def validate(conn):
+    problems = inside_brand_problems(conn)
 
     for kind in list(KIND_TABLES) + ["fixes"]:
         for path, data in load(kind):

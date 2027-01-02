@@ -122,7 +122,7 @@ class SongFilterOptionsViewModel(app: Application) : AndroidViewModel(app) {
         val module = AppModule.from(app)
         viewModelScope.launch {
             _options.value = SongFilterOptions(
-                brands = runCatching { module.statsRepository.fetchBrands() }.getOrDefault(emptyList()),
+                brands = runCatching { module.statsRepository.fetchEventBrands() }.getOrDefault(emptyList()),
                 songBrands = runCatching { module.statsRepository.fetchSongBrands() }.getOrDefault(emptyList()),
                 idols = runCatching { module.idolRepository.fetchIdolsForList() }.getOrDefault(emptyList())
             )

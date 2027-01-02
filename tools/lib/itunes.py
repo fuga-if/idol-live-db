@@ -46,7 +46,9 @@ def artwork_600(result: dict, fallback_60: bool = False) -> str:
 # THE IDOLM@STER.KR (韓国のドラマと Real Girls Project) の盤。アーティスト名・アルバム名に
 # "IDOLM@STER" を含むのでアイマス側の手がかりとして通ってしまうが、765AS の曲と同じ名前の
 # 別曲がある (KR「Dream」と 765AS「DREAM」が 765as_dream の 1 行に混ざっていた)。
-# DB で KR の曲は brand_id='other' に置いてあり、これを指してよいのはその曲だけ。
+# これを指してよいのは、KR の曲を置いている区分の曲だけ。
+# 「Other」を分ける前のマスタでは other (カバー・外部)、分けたあとは imas (アイマス他)。
+KR_BRANDS = ("imas", "other")
 KR_MARKERS = ("idolm@ster.kr", "real girls project")
 
 

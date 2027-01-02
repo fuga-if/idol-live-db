@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import support
@@ -747,6 +748,16 @@ class JointSongTest(unittest.TestCase):
         self.assertEqual(check("t", "joint", "765as,cg", 1), [])
         self.assertEqual(len(check("t", "joint", None, 0)), 2)
         self.assertEqual(len(check("t", "joint", "765as,joint", 1)), 1, "joint は参加ブランドではない")
+
+    def test_inside_brand_waits_for_the_switch(self):
+        conn = sqlite3.connect(":memory:")
+        conn.execute("CREATE TABLE songs (id TEXT, brand_id TEXT)")
+        files = {"units": [(Path("u.json"), {"units": [{"brand_id": "imas"}]})],
+                 "fixes": [(Path("held.json"), {"unconfirmed": "x", "fixes": [{"fields": {"brand_id": "imas"}}]})]}
+        with mock.patch.object(apply_data, "load", lambda kind: files.get(kind, [])):
+            self.assertEqual(len(apply_data.inside_brand_problems(conn)), 1, "保留の修正は断らない")
+            conn.execute("INSERT INTO songs VALUES ('a', 'imas')")
+            self.assertEqual(apply_data.inside_brand_problems(conn), [])
 
     def test_inside_brand_is_only_for_songs_events_and_units(self):
         self.assertIn("imas", apply_data.VALID_SONG_BRANDS)

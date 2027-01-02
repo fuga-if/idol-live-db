@@ -224,7 +224,7 @@ class PollCandidateResolver(private val module: AppModule) {
                 .filter { brandIds == null || it.brandId in brandIds }.map { it.id }
             PollCardTarget.SONG -> {
                 // カバーとリミックスは外す (iOS と同じ口。両方で同じ 3 つになる)。
-                val brands = module.statsRepository.fetchBrands().map { it.id }.filter { brandIds == null || it in brandIds }
+                val brands = module.statsRepository.fetchSongBrands().map { it.id }.filter { brandIds == null || it in brandIds }
                 module.snapshotStoreProvider.query { store ->
                     brands.flatMap { store.dailyPickSongIds(it, includeCovers = false, excludeRemixes = true) }
                 }

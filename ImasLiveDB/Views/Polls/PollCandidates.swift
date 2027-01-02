@@ -154,7 +154,7 @@ enum PollCandidateResolver {
                 .map(\.id)
         case .song:
             // カバーとリミックスは外す (Android と同じ口。両方で同じ 3 つになる)。
-            let all = ((try? await c.brandReading.brands()) ?? []).map(\.id)
+            let all = ((try? await c.brandReading.songBrands()) ?? []).map(\.id)
             for brandId in all where brandIds?.contains(brandId) ?? true {
                 ids += (try? await c.songReading.songIds(brandId: brandId, includeCovers: false, excludeRemixes: true)) ?? []
             }

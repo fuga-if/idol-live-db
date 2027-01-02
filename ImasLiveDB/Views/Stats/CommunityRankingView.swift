@@ -186,7 +186,7 @@ struct CommunityRankingView: View {
         }
         .navigationTitle(String(localized: L10n.Stats.rankingTitle))
         .navigationBarTitleDisplayMode(.inline)
-        .task { brands = (try? await AppContainer.shared.brandReading.brands()) ?? [] }
+        .task { brands = (try? await AppContainer.shared.brandReading.songBrands()) ?? [] }
         .sheet(item: $selectedSong) { song in
             DetailSheetView(destination: .song(song))
                 .environment(database)

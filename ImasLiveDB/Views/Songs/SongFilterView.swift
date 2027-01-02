@@ -397,7 +397,7 @@ struct SongFilterView: View {
 
     private func loadData() async {
         do {
-            brands = try await AppContainer.shared.brandReading.brands()
+            brands = try await AppContainer.shared.brandReading.eventBrands()
             songBrands = try await AppContainer.shared.brandReading.songBrands()
             idols = try await AppContainer.shared.idolReading.idols(brandId: nil)
             venueDirectory = try await AppContainer.shared.showReading.venueDirectory()

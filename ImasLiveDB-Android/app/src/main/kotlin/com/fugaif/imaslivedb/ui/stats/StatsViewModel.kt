@@ -95,7 +95,7 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
             val songPlayCounts = songRepo.fetchSongPlayCountRanking(20)
             val castShowCounts = idolRepo.fetchIdolShowCountRanking(20)
             val databaseStats = statsRepo.fetchDatabaseStats()
-            val brands = statsRepo.fetchBrands()
+            val brands = statsRepo.fetchSongBrands()
 
             val latestShow = eventRepo.fetchLatestShow()
             val latestShowSongCount = latestShow?.let { statsRepo.fetchLatestShowSongCount(it.id) } ?: 0

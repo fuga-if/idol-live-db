@@ -357,7 +357,7 @@ struct MasteryView: View {
         // 分母にする曲の選び方はコア (Q-08b: リミックス・別バージョン・other・ライブ履歴だけの曲を数えない)。
         let container = AppContainer.shared
         songs = (try? await container.songReading.masterySongs()) ?? []
-        brands = (try? await container.brandReading.brands()) ?? []
+        brands = (try? await container.brandReading.songBrands()) ?? []
         loaded = true
     }
 }

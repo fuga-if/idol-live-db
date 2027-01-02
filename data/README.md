@@ -157,7 +157,8 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
 - **brand_id**: `765as` / `cg` / `ml` / `sidem` / `sc`（シャニ）/ `gakuen`（学マス）/ `876` / `961` / `other`。
   `other` は「カバー・外部」(カバー曲・ほかの作品の曲・ほかの作品が主役の催し)。アイドルマスターだがどのブランドにも
   入らないもの (KR・ゼノグラシア・シリーズ全体の催しなど) は、曲・ライブ・ユニットなら `imas` (「アイマス他」)。
-  アイドル・記念日・スタッフには `imas` を書けない (`brands` に行が無い)。
+  ただし `imas` を使えるのは、対応した版のアプリが公開されてマスタを切り替えたあと。それまでは `other` に入れる
+  (`--check` が断る)。アイドル・記念日・スタッフには `imas` を書けない (`brands` に行が無い)。
   曲だけは、シリーズ全体の合同曲の `joint` も使える
 - **idols.attribute** (ブランド内の属性): `cute` / `cool` / `passion` (CG)、`princess` / `fairy` / `angel` (ML・765AS)、
   `intelli` / `physical` / `mental` (SideM)、`sol` / `luna` / `stella` (シャニ)。表示名は `imas-core/src/domain/idol_attributes.rs`
