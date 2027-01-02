@@ -16,6 +16,8 @@ object L10nHelp {
     val aboutLicense: DisplayText get() = DisplayText.Res(R.string.help_about_license)
     /** アプリを評価する — リンク (App Store) */
     val aboutRate: DisplayText get() = DisplayText.Res(R.string.help_about_rate)
+    /** {font} (お題の結果の画像の書体) — 書体の名前 — 引数: font (string) */
+    fun aboutShareFont(font: String): DisplayText = DisplayText.Res(R.string.help_about_share_font, listOf(font))
     /** アイドルのイメージカラー — 情報源の説明 */
     val aboutSourceColor: DisplayText get() = DisplayText.Res(R.string.help_about_source_color)
     /** 楽曲・ライブセトリのデータ参照元 — 情報源の説明 */

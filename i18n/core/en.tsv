@@ -777,7 +777,6 @@ iTunes Store で買う	Buy on iTunes Store
 上げた画像を外しますか？（Google でログインしている人は Google の写真に戻ります）	Remove the image you uploaded? (If you're signed in with Google, it goes back to your Google photo)	
 上げられるのは JPEG・PNG・WebP・GIF の画像だけです。	You can only upload JPEG, PNG, WebP, and GIF images.	
 上げられる画像の数の上限（1000 枚）に達しました。使っていない画像は 30 日で消えます。	You've reached the limit of 1,000 uploaded images. Unused images are deleted after 30 days.	
-上位のコメントを載せる	Include top comment	
 下の「アプリを作る画面を開く」から、いつもの Spotify アカウントでログインします。ログインすると、そのままアプリを作る画面になります。初めてのときは利用規約への同意とメールアドレスの確認を求められます。	Tap “Open the app creation page” below and sign in with your usual Spotify account. After you sign in, the app creation page opens. The first time, you're asked to agree to the Terms of Service and verify your email address.	
 下の値をコピーして Redirect URIs の欄に貼り、「Add」を押します。1 文字でも違うとログインできません。	Copy the value below, paste it in the Redirect URIs field, and tap “Add”. If even one character is different, you won't be able to sign in.	
 下書きは 30 本までです。使わない下書きを消してください。	You can keep up to 30 drafts. Delete drafts you don't need.	
