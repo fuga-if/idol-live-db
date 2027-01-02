@@ -1,0 +1,195 @@
+{
+ "title": "Apple Music で聴けるか (元の CD に直した曲)",
+ "source": "https://itunes.apple.com/lookup?country=jp&entity=song",
+ "song_streams": [
+  {
+   "song_id": "765as_the_idolmster",
+   "service": "apple_music",
+   "service_id": "1659357819",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_the_idolmster_初星-mix",
+   "service": "apple_music",
+   "service_id": "1447344782",
+   "available": 0,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_the_idolmster_初星-mix",
+   "service": "itunes",
+   "service_id": "1447344782",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_ありがとyesterdays",
+   "service": "apple_music",
+   "service_id": "1844778867",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_らららわんだぁらんど",
+   "service": "apple_music",
+   "service_id": "1843818804",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_らららわんだぁらんどとろぴかるremix",
+   "service": "apple_music",
+   "service_id": "1843818806",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_オハヨサンシャイン",
+   "service": "apple_music",
+   "service_id": "1847216842",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_グッナイスターズ",
+   "service": "apple_music",
+   "service_id": "1847216844",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_ハローランチタイム",
+   "service": "apple_music",
+   "service_id": "1847216843",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_grtitude",
+   "service": "apple_music",
+   "service_id": "1588675531",
+   "available": 0,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_grtitude",
+   "service": "itunes",
+   "service_id": "1588675531",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_voyger",
+   "service": "apple_music",
+   "service_id": "1579016133",
+   "available": 0,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "765as_voyger",
+   "service": "itunes",
+   "service_id": "1579016133",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "cg_star",
+   "service": "apple_music",
+   "service_id": "962734383",
+   "available": 0,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "cg_star",
+   "service": "itunes",
+   "service_id": "962734383",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "cg_near_to_you",
+   "service": "apple_music",
+   "service_id": "1676894311",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "cg_キミのそばでずっと",
+   "service": "apple_music",
+   "service_id": "1676897803",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "ml_dreaming",
+   "service": "apple_music",
+   "service_id": "1718501962",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "ml_refrain_reltion",
+   "service": "apple_music",
+   "service_id": "1728576040",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "ml_夢にかけるrainbow",
+   "service": "apple_music",
+   "service_id": "1718502057",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "sc_ambitious_eve",
+   "service": "apple_music",
+   "service_id": "1734552350",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "sc_spread_the_wings",
+   "service": "apple_music",
+   "service_id": "1734551581",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "sc_プラスチックアンブレラ",
+   "service": "apple_music",
+   "service_id": "1734552139",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "sidem_beyond_the_dream",
+   "service": "apple_music",
+   "service_id": "1731763207",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "sidem_glorious_rod",
+   "service": "apple_music",
+   "service_id": "1731761405",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "sidem_カレイド_tourhythm",
+   "service": "apple_music",
+   "service_id": "1731792943",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  },
+  {
+   "song_id": "sidem_夜空を煌めく星のように",
+   "service": "apple_music",
+   "service_id": "1731792987",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  }
+ ]
+}
