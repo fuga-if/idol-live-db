@@ -308,9 +308,9 @@ extension L10n {
         static var imageAliasDetail: LocalizedStringResource {
             LocalizedStringResource("help.image.alias.detail", defaultValue: "型紙には別名表記も含まれているので、 ロコ でも 伴田路子 でも好きな表記の URL を書けます。", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。 — 使い方の説明
+        /// JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。 — 使い方の説明
         static var imageOpenDetail: LocalizedStringResource {
-            LocalizedStringResource("help.image.open.detail", defaultValue: "JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
+            LocalizedStringResource("help.image.open.detail", defaultValue: "JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// マイページ → 画像インポート — できることの題
         static var imageOpenLabel: LocalizedStringResource {

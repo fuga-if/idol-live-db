@@ -218,7 +218,7 @@ object L10nMypage {
     val howToTitle: DisplayText get() = DisplayText.Res(R.string.mypage_how_to_title)
     /** インポート — マイページ */
     val imageImportAction: DisplayText get() = DisplayText.Res(R.string.mypage_image_import_action)
-    /** カスタム画像をすべて削除 — 取り込んだ画像を消す行と確認の見出し */
+    /** カスタム画像をすべて削除 — 取り込んだ画像を消す確認の見出し (Android は行の名前にも使う) */
     val imageImportClearAll: DisplayText get() = DisplayText.Res(R.string.mypage_image_import_clear_all)
     /** 取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。 — 取り込んだ画像を消す確認 */
     val imageImportClearAllMessage: DisplayText get() = DisplayText.Res(R.string.mypage_image_import_clear_all_message)

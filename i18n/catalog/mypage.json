@@ -1343,10 +1343,7 @@
       "en": "Delete all custom images",
       "ja": "カスタム画像をすべて削除",
       "ko": "커스텀 이미지 모두 삭제",
-      "note": "取り込んだ画像を消す行と確認の見出し",
-      "platforms": [
-        "android"
-      ],
+      "note": "取り込んだ画像を消す確認の見出し (Android は行の名前にも使う)",
       "zh-Hans": "删除全部自定义图片"
     },
     "image_import.clear_all_message": {
@@ -1354,9 +1351,6 @@
       "ja": "取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。",
       "ko": "가져온 아이돌·유닛·브랜드 이미지를 모두 삭제해요. 되돌릴 수 없어요.",
       "note": "取り込んだ画像を消す確認",
-      "platforms": [
-        "android"
-      ],
       "zh-Hans": "导入的偶像、组合、企划图片会全部删除，无法恢复。"
     },
     "image_import.failures": {

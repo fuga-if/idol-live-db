@@ -444,6 +444,14 @@ extension L10n {
         static var imageImportClear: LocalizedStringResource {
             LocalizedStringResource("mypage.image_import.clear", defaultValue: "カスタム画像を全削除", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
         }
+        /// カスタム画像をすべて削除 — 取り込んだ画像を消す確認の見出し (Android は行の名前にも使う)
+        static var imageImportClearAll: LocalizedStringResource {
+            LocalizedStringResource("mypage.image_import.clear_all", defaultValue: "カスタム画像をすべて削除", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
+        }
+        /// 取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。 — 取り込んだ画像を消す確認
+        static var imageImportClearAllMessage: LocalizedStringResource {
+            LocalizedStringResource("mypage.image_import.clear_all_message", defaultValue: "取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)
+        }
         /// 失敗内訳 ({count} 件) — マイページ — 引数: count (count)
         static func imageImportFailures(count: Int) -> LocalizedStringResource {
             LocalizedStringResource("mypage.image_import.failures", defaultValue: "失敗内訳 (\(count) 件)", table: "Mypage", locale: L10n.locale, bundle: L10n.bundle)

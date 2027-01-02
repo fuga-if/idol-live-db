@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.data.image
 
+import com.fugaif.imaslivedb.ui.settings.ImageImportTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,6 +40,21 @@ class EventBannerStoreTest {
     fun parseRejectsNonObject() {
         assertNull(EventBannerStore.parse("[1, 2]".toByteArray()))
         assertNull(EventBannerStore.parse("not json".toByteArray()))
+    }
+
+    /** URL の欄には、利用者が決めた URL があればそれを、無ければはじめから入れておく URL を出す。 */
+    @Test
+    fun inputUrlKeepsSavedSource() {
+        assertEquals(EventBannerStore.DEFAULT_SOURCE_URL, EventBannerStore.inputUrl(""))
+        assertEquals("https://example.com/mine.json", EventBannerStore.inputUrl("https://example.com/mine.json"))
+    }
+
+    /** はじめから入れておくのはアイドルとバナーだけ。ブランドとユニットの欄は空のまま。 */
+    @Test
+    fun onlyIdolTargetHasDefaultSourceUrl() {
+        assertTrue(ImageImportTarget.IDOL.defaultSourceUrl.startsWith("https://"))
+        assertEquals("", ImageImportTarget.BRAND.defaultSourceUrl)
+        assertEquals("", ImageImportTarget.UNIT.defaultSourceUrl)
     }
 
     /** ファイル名は id のハッシュで、iOS と同じ名前になる。形式で拡張子が決まる。 */

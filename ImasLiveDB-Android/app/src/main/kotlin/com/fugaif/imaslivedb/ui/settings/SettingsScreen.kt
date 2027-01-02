@@ -715,7 +715,7 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
             title = L10n.Mypage.imageImportImportTarget(target = target.label).resolve(),
             icon = Icons.Filled.PhotoLibrary,
             isLoading = state.isImporting,
-            onClick = { urlTarget = target; urlText = "" },
+            onClick = { urlTarget = target; urlText = target.defaultSourceUrl },
             secondaryLabel = L10n.Mypage.imageImportTemplate.resolve(),
             onSecondaryClick = {
                 templateTarget = target
@@ -846,7 +846,7 @@ private fun EventBannerImportRows(viewModel: ImageImportViewModel) {
                 showDialog = false
                 viewModel.setBannerSource(it)
             },
-            initialValue = banner.sourceUrl,
+            initialValue = com.fugaif.imaslivedb.data.image.EventBannerStore.inputUrl(banner.sourceUrl),
             label = L10n.Mypage.imageImportUrl.resolve()
         )
     }

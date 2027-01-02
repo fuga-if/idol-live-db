@@ -5,8 +5,9 @@ import UIKit
 
 /// ライブ (event) ごとのバナー画像。利用者が指定した外部 JSON の URL から取り、端末内にだけ置く。
 ///
-/// アプリにはバナーも URL も同梱しない (CONTRIBUTING §2)。アイドル画像の一括インポートと同じく、
-/// 利用者が「ライブのバナー」の JSON の URL を貼ると、その中の画像を端末へ取り込む。
+/// アプリにバナーの画像は同梱しない (CONTRIBUTING §2)。アイドル画像の一括インポートと同じく、
+/// 利用者が「ライブのバナー」の JSON の URL を決めて「読み込む」を押すと、その中の画像を端末へ取り込む。
+/// 欄には `defaultSourceURL` をはじめから入れておくが、押すまでは読みに行かない。
 /// アイドル画像と違って新しいライブの分が後から足されるので、URL を覚えておき、アプリが
 /// 前面に来たときに (前回から 20 時間以上たっていれば) 読み直して、増えた分・変わった分だけ取る。
 ///
@@ -43,6 +44,10 @@ final class EventBannerService {
     private(set) var sourceURL: String = UserDefaults.standard.string(forKey: "event_banner_source_url") ?? ""
     private(set) var lastSyncAt: Date? = UserDefaults.standard.object(forKey: "event_banner_last_sync") as? Date
 
+    /// 「ライブのバナーを読み込む」の欄にはじめから入れておく URL。Android `EventBannerStore.DEFAULT_SOURCE_URL` と同じ値。
+    nonisolated static let defaultSourceURL =
+        "https://gist.githubusercontent.com/fuga-if/17071b96fc42e1f6abba823d8bc01ed4/raw/event_banners.json"
+
     private static let sourceKey = "event_banner_source_url"
     private static let lastSyncKey = "event_banner_last_sync"
     /// 自動で読み直す間隔。毎晩の更新に合わせて 1 日 1 回程度。
@@ -77,7 +82,12 @@ final class EventBannerService {
 
     // MARK: - 取り込み
 
-    /// 利用者が URL を貼って「読み込む」を押したとき。URL を覚えて、すぐに読み込む。
+    /// URL の欄に出す値。利用者が決めた URL があればそれを、無ければはじめから入れておく URL を出す。
+    nonisolated static func inputURL(saved: String) -> String {
+        saved.isEmpty ? defaultSourceURL : saved
+    }
+
+    /// 利用者が URL の欄で「読み込む」を押したとき。URL を覚えて、すぐに読み込む。
     func setSource(_ urlString: String) async {
         let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard URL.safeHTTP(string: trimmed) != nil else {
