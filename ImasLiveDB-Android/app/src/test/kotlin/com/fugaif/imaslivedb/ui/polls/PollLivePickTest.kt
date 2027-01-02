@@ -69,7 +69,7 @@ class PollLivePickTest {
             }
         }
         compose.onNodeWithText("あなたの投票", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("伏せています", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("伏せてあります", substring = true).assertIsDisplayed()
     }
 
     @Test
