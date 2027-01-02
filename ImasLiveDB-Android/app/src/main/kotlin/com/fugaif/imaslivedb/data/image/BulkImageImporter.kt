@@ -60,7 +60,8 @@ class BulkImageImporter(
     // MARK: - インポート
 
     /**
-     * アイドル画像 JSON を取得して一括ダウンロード。既存画像は上書きする。
+     * アイドル画像 JSON を取得して一括ダウンロード。前に取り込んだ画像は新しくし、
+     * 利用者が自分で入れた画像があるアイドルには触らない (オーナー 2027-01-02)。
      * JSON のキーは 名前 / よみ / ニックネーム / 別名 / idol_id のいずれかで引ける。
      */
     suspend fun importIdolImages(urlString: String) = runImport(urlString, L10n.Models.imageImportIdol.text()) {
@@ -73,7 +74,7 @@ class BulkImageImporter(
             idol.aliases?.split(',')?.map(String::trim)?.filter(String::isNotEmpty)
                 ?.forEach { register(nameToId, it, idol.id) }
         }
-        Resolution(nameToId) { id, bytes ->
+        Resolution(nameToId, keepsExisting = { store.hasOwnImage(it) }) { id, bytes ->
             // アイドルはギャラリー方式。一括インポートは「アイコンを設定」なので既存を
             // 消して 1 枚にする (再実行で同じ絵が積み上がらない)。
             val bitmap = store.decodeBitmap(bytes) ?: return@Resolution false
@@ -162,6 +163,8 @@ class BulkImageImporter(
     /** 名前解決表と、解決済み ID に画像バイト列を保存する手続き。 */
     private class Resolution(
         val nameToId: Map<String, String>,
+        /** 今ある画像を残して取り込まない ID か。 */
+        val keepsExisting: (id: String) -> Boolean = { false },
         val save: suspend (id: String, bytes: ByteArray) -> Boolean,
     )
 
@@ -212,6 +215,7 @@ class BulkImageImporter(
         val total = mapping.size
         var current = 0
         var imported = 0
+        var kept = 0
         val failures = mutableListOf<Failure>()
 
         for ((key, rawUrl) in mapping) {
@@ -220,6 +224,11 @@ class BulkImageImporter(
             // 空 URL はスキップ (型紙をそのまま埋めずに上げたケース) — failure 扱いにしない。
             if (trimmed.isNotEmpty()) {
                 val id = resolution.nameToId[key] ?: resolution.nameToId[normalizeName(key)]
+                // 通信しないので、間隔も空けずに次へ進む。
+                if (id != null && resolution.keepsExisting(id)) {
+                    kept += 1
+                    continue
+                }
                 val imageUrl = runCatching { URL(trimmed) }.getOrNull()
                 when {
                     id == null -> failures += Failure(key, L10n.Errors.imageImportIdMissing(kind = label).text())
@@ -249,7 +258,11 @@ class BulkImageImporter(
         _state.value = State(
             isImporting = false,
             progress = 1f,
-            statusMessage = L10n.Models.imageImportFinished(imported = imported, failed = failures.size).text(),
+            statusMessage = if (kept > 0) {
+                L10n.Models.imageImportFinishedKept(imported = imported, failed = failures.size, kept = kept).text()
+            } else {
+                L10n.Models.imageImportFinished(imported = imported, failed = failures.size).text()
+            },
             importedCount = imported,
             failedCount = failures.size,
             failures = failures,

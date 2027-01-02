@@ -220,7 +220,7 @@ object L10nMypage {
     val imageImportAction: DisplayText get() = DisplayText.Res(R.string.mypage_image_import_action)
     /** カスタム画像をすべて削除 — 取り込んだ画像を消す確認の見出し (Android は行の名前にも使う) */
     val imageImportClearAll: DisplayText get() = DisplayText.Res(R.string.mypage_image_import_clear_all)
-    /** 取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。 — 取り込んだ画像を消す確認 */
+    /** 取り込んだアイドル・ユニット・ブランドの画像とライブのバナーをすべて消します。元に戻せません。 — 取り込んだ画像を消す確認 */
     val imageImportClearAllMessage: DisplayText get() = DisplayText.Res(R.string.mypage_image_import_clear_all_message)
     /** 失敗内訳 ({count} 件) — マイページ — 引数: count (count) */
     fun imageImportFailures(count: Int): DisplayText = DisplayText.Plural(R.plurals.mypage_image_import_failures, count, listOf(count))

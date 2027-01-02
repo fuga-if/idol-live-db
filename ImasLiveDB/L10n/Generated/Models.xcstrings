@@ -1447,6 +1447,30 @@
         }
       }
     },
+    "models.image_import.finished_kept" : {
+      "comment" : "画像の一括取り込みの結果。自分で入れた画像があって取り込まなかったアイドルがいるとき (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done: %1$@ imported, %2$@ failed, %3$@ kept as is"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了: %1$@件成功, %2$@件失敗, %3$@件は今の画像のまま"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료: 성공 %1$@건, 실패 %2$@건, 지금 이미지 유지 %3$@건"
+          }
+        }
+      }
+    },
     "models.image_import.idol" : {
       "comment" : "画像の一括取り込みの対象の種類 (i18n/catalog/models.json)",
       "extractionState" : "manual",

@@ -94,6 +94,8 @@ object L10nModels {
     val imageImportFetching: DisplayText get() = DisplayText.Res(R.string.models_image_import_fetching)
     /** 完了: {imported}件成功, {failed}件失敗 — 画像の一括取り込みの結果 — 引数: imported (int), failed (int) */
     fun imageImportFinished(imported: Int, failed: Int): DisplayText = DisplayText.Res(R.string.models_image_import_finished, listOf(imported, failed))
+    /** 完了: {imported}件成功, {failed}件失敗, {kept}件は今の画像のまま — 画像の一括取り込みの結果。自分で入れた画像があって取り込まなかったアイドルがいるとき — 引数: imported (int), failed (int), kept (int) */
+    fun imageImportFinishedKept(imported: Int, failed: Int, kept: Int): DisplayText = DisplayText.Res(R.string.models_image_import_finished_kept, listOf(imported, failed, kept))
     /** アイドル — 画像の一括取り込みの対象の種類 */
     val imageImportIdol: DisplayText get() = DisplayText.Res(R.string.models_image_import_idol)
     /** {imported}/{total} ダウンロード中... — 画像の一括取り込みの状態 — 引数: imported (int), total (int) */

@@ -216,7 +216,7 @@
     <!-- mypage.image_import.clear_all: 取り込んだ画像を消す確認の見出し (Android は行の名前にも使う) -->
     <string name="mypage_image_import_clear_all">カスタム画像をすべて削除</string>
     <!-- mypage.image_import.clear_all_message: 取り込んだ画像を消す確認 -->
-    <string name="mypage_image_import_clear_all_message">取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。</string>
+    <string name="mypage_image_import_clear_all_message">取り込んだアイドル・ユニット・ブランドの画像とライブのバナーをすべて消します。元に戻せません。</string>
     <!-- mypage.image_import.failures: マイページ -->
     <plurals name="mypage_image_import_failures">
         <item quantity="other">失敗内訳 (%1$,d 件)</item>

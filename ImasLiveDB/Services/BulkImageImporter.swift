@@ -9,6 +9,8 @@ final class BulkImageImporter {
     var statusMessage = ""
     var importedCount = 0
     var failedCount = 0
+    /// 自分で入れた画像があるので、取り込まずに残した件数。
+    var keptCount = 0
     /// 失敗内訳 (キー名, 理由)。最後のインポートのみ保持。
     var failures: [Failure] = []
 
@@ -90,7 +92,8 @@ final class BulkImageImporter {
         )
     }
 
-    /// アイドル画像 JSON を取得して一括ダウンロード。既存画像は上書きする。
+    /// アイドル画像 JSON を取得して一括ダウンロード。前に取り込んだ画像は新しくし、
+    /// 利用者が自分で入れた画像があるアイドルには触らない (オーナー 2027-01-02)。
     func importFromURL(_ urlString: String, database: AppDatabase) async {
         await runImport(
             urlString: urlString,
@@ -113,7 +116,8 @@ final class BulkImageImporter {
                 return (nameToId, { id, image in
                     try await self.imageService.saveImage(image, for: id)
                 })
-            }
+            },
+            keepsExisting: { self.imageService.hasOwnImage(for: $0) }
         )
     }
 
@@ -155,7 +159,8 @@ final class BulkImageImporter {
     private func runImport(
         urlString: String,
         label: String,
-        run: @escaping ([String: String]) async throws -> (nameToId: [String: String], save: @MainActor (String, UIImage) async throws -> Void)
+        run: @escaping ([String: String]) async throws -> (nameToId: [String: String], save: @MainActor (String, UIImage) async throws -> Void),
+        keepsExisting: @MainActor (String) -> Bool = { _ in false }
     ) async {
         guard let url = URL(string: urlString) else {
             statusMessage = String(localized: L10n.Errors.imageImportBadUrl)
@@ -166,6 +171,7 @@ final class BulkImageImporter {
         progress = 0
         importedCount = 0
         failedCount = 0
+        keptCount = 0
         failures = []
         statusMessage = String(localized: L10n.Models.imageImportFetching)
 
@@ -198,6 +204,11 @@ final class BulkImageImporter {
                     continue
                 }
 
+                if keepsExisting(id) {
+                    keptCount += 1
+                    continue
+                }
+
                 guard let imageURL = URL(string: trimmed) else {
                     failedCount += 1
                     failures.append(Failure(key: key, reason: String(localized: L10n.Errors.imageImportItemBadUrl)))
@@ -227,7 +238,9 @@ final class BulkImageImporter {
                 try? await Task.sleep(for: .milliseconds(100))
             }
 
-            statusMessage = String(localized: L10n.Models.imageImportFinished(imported: importedCount, failed: failedCount))
+            statusMessage = keptCount > 0
+                ? String(localized: L10n.Models.imageImportFinishedKept(imported: importedCount, failed: failedCount, kept: keptCount))
+                : String(localized: L10n.Models.imageImportFinished(imported: importedCount, failed: failedCount))
         } catch {
             statusMessage = String(localized: L10n.Errors.generic(reason: error.localizedDescription))
         }
