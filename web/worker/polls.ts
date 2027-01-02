@@ -142,11 +142,15 @@ export function shareCardKeys(d: PollDetail): string[] {
   return [...(subject ? [subject] : []), ...entries];
 }
 
-/** 主役の名前。公演の札の名前は「DAY1」だけのことがあるので、ライブ名を前に付ける (アプリと同じ)。 */
+/**
+ * 主役の名前。公演の札の名前は「DAY1」だけのことがあるので、ライブ名を前に付ける (アプリと同じ)。
+ * 題に主役の名前が入っているお題 (「電波感傷をカバーしてほしいペアは？」) は、同じ名前を 2 度出さない。
+ */
 function subjectName(d: PollDetail, cards: Record<string, Card>): string | null {
   const c = cards[subjectKey(d.poll) ?? ""];
   if (!c) return null;
-  return c.eventName && !c.title.includes(c.eventName) ? `${c.eventName} ${c.title}` : c.title;
+  const name = c.eventName && !c.title.includes(c.eventName) ? `${c.eventName} ${c.title}` : c.title;
+  return d.poll.title.includes(name) ? null : name;
 }
 
 /** 「ブランド限定」で選べないブランド (コアの `poll_scope_brand_selectable` と同じ)。 */

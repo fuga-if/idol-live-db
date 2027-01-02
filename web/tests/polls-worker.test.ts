@@ -275,6 +275,8 @@ describe("共有画像", () => {
     expect(name(withSubject("song", "gone"))).toBeNull();
     expect(name(withSubject(null, null))).toBeNull();
     expect(shareCardKeys(withSubject("other", "x"))).toEqual([]);
+    // 題に主役の名前が入っていれば、くり返さない。
+    expect(pollShare(detail({ title: "曲2をカバーしてほしいペアは？", subject_type: "song", subject_id: "s2" }, []), named, brands, NOW).subject).toBeNull();
   });
 });
 

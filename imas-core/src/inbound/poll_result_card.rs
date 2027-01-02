@@ -1,7 +1,7 @@
 //! みんなの投票の結果画像の FFI 面。ロジックは domain::poll_result_card。
 
 use crate::domain::poll_result_card::{
-    self, PollResultCard, PollResultCardInput, PollShareCommentInput, PollShareCommentPick, PollShareComments, PollShareSet, PollShareSetInput, PollVoteCard, PollVoteCardInput,
+    self, PollResultCard, PollResultCardInput, PollShareCommentInput, PollShareComments, PollShareSet, PollShareSetInput, PollVoteCard, PollVoteCardInput,
 };
 
 /// 結果画像に載せる中身 (見出し・順位・表彰台と下の行)。画像を作る時点で 1 回呼ぶ。
@@ -44,10 +44,4 @@ pub fn poll_share_note(selected_count: u32) -> Option<String> {
 #[uniffi::export]
 pub fn poll_share_comments(input: PollShareCommentInput, total: u32) -> Option<PollShareComments> {
     poll_result_card::poll_share_comments(&input, total)
-}
-
-/// 結果のシェアで全体の画像に載せるコメント (♥ の多い上位 1 件)。載せられるものが無ければ None。
-#[uniffi::export]
-pub fn poll_share_comment(input: PollShareCommentInput) -> Option<PollShareCommentPick> {
-    poll_result_card::poll_share_comment(&input)
 }
