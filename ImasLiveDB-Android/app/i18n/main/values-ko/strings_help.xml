@@ -6,6 +6,7 @@
     <string name="help_about_donate">개발 후원하기</string>
     <string name="help_about_license">라이선스 정보</string>
     <string name="help_about_rate">앱 평가하기</string>
+    <string name="help_about_share_font">%1$s (투표 결과 이미지 글꼴)</string>
     <string name="help_about_source_color">아이돌의 이미지 컬러</string>
     <string name="help_about_source_setlist">곡·라이브 세트리스트의 데이터 참고 출처</string>
     <string name="help_about_source_song_live">곡·라이브 등의 데이터 참고 출처</string>

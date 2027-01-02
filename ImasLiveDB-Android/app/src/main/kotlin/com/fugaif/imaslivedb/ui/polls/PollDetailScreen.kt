@@ -109,7 +109,6 @@ import uniffi.imas_core.pollSegmentView
 import uniffi.imas_core.pollRowImprintWithCategory
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.sharePayloadPlainText
-import uniffi.imas_core.sharePollResultText
 import uniffi.imas_core.voteLimitPerTarget
 import uniffi.imas_core.votesRemaining
 import androidx.compose.material.icons.filled.ThumbDown
@@ -583,10 +582,10 @@ fun PollDetailScreen(
         PollShareSheet(
             detail = detail,
             candidates = state.candidates,
+            subject = state.subject,
             brands = state.brands,
-            // 本文はお題名・立てた人の説明文・タグ (URL は付けない。画像に結果が刷ってある)。
-            shareText = sharePollResultText(detail.title, detail.description, state.scopeNote),
-            loadComment = { comments.shareComment() },
+            scopeNote = state.scopeNote,
+            loadComments = { comments.shareComments() },
             // 投稿したかを付けるのは運営だけ、終わったお題だけ。
             setXPosted = if (authState.isAdmin && !detail.isActive) viewModel::setXPosted else null,
             isMarkingXPosted = state.isMarkingXPosted,

@@ -6,6 +6,7 @@
     <string name="help_about_donate">Support development</string>
     <string name="help_about_license">Licenses</string>
     <string name="help_about_rate">Rate the app</string>
+    <string name="help_about_share_font">%1$s (Poll result image font)</string>
     <string name="help_about_source_color">Idol signature colors</string>
     <string name="help_about_source_setlist">Data source for songs and concert setlists</string>
     <string name="help_about_source_song_live">Data source for songs, concerts, and more</string>
