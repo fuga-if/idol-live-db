@@ -133,8 +133,19 @@ struct PollVoteShareCard: View {
 
     private func pickSlot(_ pick: PollVotePick) -> some View {
         VStack(spacing: 10) {
-            PollShareVisual(item: items[pick.entityId], side: side)
-                .overlay(alignment: .topLeading) { voteMark(onStamp: isStamp(pick)) }
+            if let members = items[pick.entityId]?.members, !members.isEmpty {
+                // ユニットは角にも顔があるので、印は重ねずに顔の上の段に置く。
+                VStack(spacing: 10) {
+                    voteMark
+                    PollShareMembers(members: members, width: card.picks.count <= 1 ? side * 1.9 : side)
+                }
+            } else {
+                PollShareVisual(item: items[pick.entityId], side: side)
+                    .overlay(alignment: .topLeading) {
+                        let inset = isStamp(pick) ? side * 0.07 : -6
+                        voteMark.offset(x: inset, y: inset)
+                    }
+            }
             Text(items[pick.entityId]?.name ?? "")
                 .font(.system(size: card.picks.count >= 3 ? 14 : 16, weight: .bold))
                 .foregroundStyle(.white)
@@ -160,14 +171,14 @@ struct PollVoteShareCard: View {
         }
     }
 
-    /// 絵の左上に重ねる投票の印。差し色の正方形に ✓ (投票用紙のチェック欄)。
     /// 画像の無いアイドルの判子 (丸) か。丸のときは印を角の外でなく丸の縁に重ねる。
     private func isStamp(_ pick: PollVotePick) -> Bool {
         let item = items[pick.entityId]
         return item?.image == nil && item?.monogram != nil
     }
 
-    private func voteMark(onStamp: Bool) -> some View {
+    /// 絵の左上に重ねる投票の印。差し色の正方形に ✓ (投票用紙のチェック欄)。
+    private var voteMark: some View {
         Rectangle()
             .fill(palette.accent)
             .frame(width: 30, height: 30)
@@ -177,7 +188,6 @@ struct PollVoteShareCard: View {
                     .foregroundStyle(ShareInk.nearBlack)
             )
             .overlay(Rectangle().stroke(ShareInk.nearBlack, lineWidth: 2))
-            .offset(x: onStamp ? side * 0.07 : -6, y: onStamp ? side * 0.07 : -6)
     }
 
     /// 開催中だけの誘いの帯。差し色の平らな塗りに黒の文字。

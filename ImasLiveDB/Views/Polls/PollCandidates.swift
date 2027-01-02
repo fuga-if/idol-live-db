@@ -250,15 +250,14 @@ struct PollChoiceFaces: View {
     }
 }
 
-/// 結果の表彰台の顔。ユニットは全員の顔を枠の中に並べ、ほかは `PollCandidateFace`。
+/// 結果の表彰台の顔。ユニットは全員の顔を 1 行に並べ、ほかは `PollCandidateFace`。
 struct PollPodiumFace: View {
     let candidate: PollCandidate
     let size: CGFloat
 
     var body: some View {
         if case let .unit(unit, members) = candidate.face, !members.isEmpty {
-            ImasUnitMembers(unitName: unit.displayName, members: members,
-                            arrangement: .box(width: DS.Size.Face.podiumGroup, height: size))
+            ImasUnitMembers(unitName: unit.displayName, members: members, height: size, alignment: .center)
         } else {
             PollCandidateFace(candidate: candidate, size: size)
         }
@@ -280,7 +279,7 @@ extension PollCandidate {
     /// 結果の行の名前の下に並べる、ユニット全員の顔。ユニットでなければ nil。
     @MainActor var rowFaces: AnyView? {
         guard case let .unit(unit, members) = face, !members.isEmpty else { return nil }
-        return AnyView(ImasUnitMembers(unitName: unit.displayName, members: members, arrangement: .line))
+        return AnyView(ImasUnitMembers(unitName: unit.displayName, members: members, height: DS.Size.Face.line))
     }
 }
 

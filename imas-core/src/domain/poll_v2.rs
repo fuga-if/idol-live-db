@@ -854,43 +854,37 @@ pub fn unit_gather_layout(member_count: u32) -> UnitGatherLayout {
     }
 }
 
-/// 全員の顔を同じ大きさで並べる表 (お題の結果)。並びは左上から右へ。
+/// 全員の顔を 1 行に並べる形 (お題の結果)。左の人ほど手前に重ねる。
 #[derive(uniffi::Record, Clone, Copy, Debug, PartialEq)]
-pub struct UnitFaceGrid {
-    pub columns: u32,
-    pub rows: u32,
+pub struct UnitFaceRow {
     /// 顔 1 つの一辺。
     pub side: f64,
-    /// 顔と顔の間 (縦横とも)。
-    pub gap: f64,
+    /// 隣の顔までの送り。`side` より小さければ重なる。
+    pub step: f64,
+    /// 重なる境に付ける、地の色の縁の太さ。重ならなければ 0。
+    pub edge: f64,
+    /// 並べた全体の幅。
+    pub width: f64,
 }
 
-/// 顔の一辺に対する間の比。
-const FACE_GRID_GAP: f64 = 0.07;
+/// 重ねないときの、顔の一辺に対する間の比。
+const FACE_ROW_GAP: f64 = 0.07;
+/// 重ねる前に、顔をここまで小さくしてよい。
+const FACE_ROW_MIN: f64 = 0.75;
+/// 幅に対する顔の大きさの上限。幅の狭い枠で大きな顔を深く重ねない。
+const FACE_ROW_TALL: f64 = 0.4;
 
-/// 枠の中に `count` 人の顔を 1 人も省かずに並べるとき、顔がいちばん大きくなる列の数を選ぶ。
-/// 同じ大きさになるときは段の少ない方。
-pub fn unit_face_grid(count: u32, width: f64, height: f64) -> UnitFaceGrid {
-    let fit = |cells: u32, room: f64| room / (cells as f64 + (cells - 1) as f64 * FACE_GRID_GAP);
-    let count = count.max(1);
-    let mut best = UnitFaceGrid { columns: 1, rows: count, side: 0.0, gap: 0.0 };
-    for columns in 1..=count {
-        let rows = count.div_ceil(columns);
-        let side = fit(columns, width).min(fit(rows, height)).max(0.0);
-        if side > best.side + 1e-9 || (side > best.side - 1e-9 && rows < best.rows) {
-            best = UnitFaceGrid { columns, rows, side, gap: side * FACE_GRID_GAP };
-        }
-    }
-    best
-}
-
-/// 行の中に全員の顔を折り返して並べるときの、顔の大きさ (pt)。人数の多い組ほど小さくして、段が増えすぎないようにする。
-pub fn unit_face_line_size(count: u32) -> f64 {
-    match count {
-        0..=14 => 28.0,
-        15..=60 => 20.0,
-        _ => 14.0,
-    }
+/// `count` 人の顔を 1 人も省かず、折り返さずに幅 `width` の 1 行に収める。
+/// 先に顔を少し小さくし、それでも入らない分だけ重ねる。
+pub fn unit_face_row(count: u32, width: f64, height: f64) -> UnitFaceRow {
+    let n = count.max(1) as f64;
+    let (width, height) = (width.max(0.0), height.max(0.0));
+    let tall = height.min(width * FACE_ROW_TALL);
+    let side = (width / (n + (n - 1.0) * FACE_ROW_GAP)).clamp(tall * FACE_ROW_MIN, tall);
+    let loose = side * (1.0 + FACE_ROW_GAP);
+    let step = if n > 1.0 { loose.min((width - side) / (n - 1.0)) } else { loose };
+    let edge = if step < side { (side * 0.04).min(step * 0.2) } else { 0.0 };
+    UnitFaceRow { side, step, edge, width: side + step * (n - 1.0) }
 }
 
 const STRIPE_MAX: usize = 8;
@@ -1295,20 +1289,19 @@ mod tests {
     }
 
     #[test]
-    fn face_grid_shows_everyone_inside_the_frame() {
-        for count in 1..=200u32 {
-            for (w, h) in [(425.0, 236.0), (96.0, 72.0), (360.0, 100.0), (232.0, 232.0)] {
-                let g = unit_face_grid(count, w, h);
-                assert!(g.columns * g.rows >= count && g.columns * (g.rows - 1) < count, "{count}: {g:?}");
-                let span = |n: u32| n as f64 * g.side + (n - 1) as f64 * g.gap;
-                assert!(g.side > 0.0 && span(g.columns) <= w + 1e-6 && span(g.rows) <= h + 1e-6, "{count}: {g:?}");
+    fn unit_faces_stay_on_one_row() {
+        for count in 1..=60 {
+            for (w, h) in [(106.0, 72.0), (250.0, 28.0), (870.0, 140.0), (165.0, 92.0)] {
+                let r = unit_face_row(count, w, h);
+                assert!(r.width <= w + 1e-6 && r.side <= h && r.side > 0.0 && r.step > 0.0, "{count} {w}x{h} {r:?}");
             }
         }
-        let shape = |n, w, h| { let g = unit_face_grid(n, w, h); (g.columns, g.rows) };
-        assert_eq!(shape(5, 425.0, 236.0), (3, 2));
-        assert_eq!(shape(5, 360.0, 100.0), (5, 1));
-        assert_eq!(shape(4, 232.0, 232.0), (2, 2));
-        assert_eq!(unit_face_grid(0, 100.0, 100.0).side, 100.0);
+        // 少なければ重ねず、多ければ重ねる。
+        let few = unit_face_row(5, 870.0, 140.0);
+        assert!(few.step > few.side && few.edge == 0.0 && few.side == 140.0);
+        let many = unit_face_row(39, 870.0, 140.0);
+        assert!(many.step < many.side && many.edge > 0.0 && (many.width - 870.0).abs() < 1e-6);
+        assert_eq!(unit_face_row(0, 870.0, 140.0), unit_face_row(1, 870.0, 140.0));
     }
 
     #[test]

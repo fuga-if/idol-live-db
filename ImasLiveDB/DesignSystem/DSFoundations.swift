@@ -122,8 +122,8 @@ extension DS {
             static let podium: CGFloat = 52
             /// 表彰台の 1 位 (72)。詳細の頭のアイコンと同じ。
             static let podiumFirst: CGFloat = 72
-            /// 表彰台でユニット全員の顔を並べる枠の幅 (96)。高さは上の 2 つ。狭い端末の 3 列にも入る。
-            static let podiumGroup: CGFloat = 96
+            /// 行の名前の下に並べるユニット全員の顔 (28)。人数が多いとここから少し縮む。
+            static let line: CGFloat = 28
         }
     }
 }

@@ -290,13 +290,17 @@ private struct PollShareSubjectPlate: View {
 
     private var hasVisual: Bool {
         let item = subject.item
-        return item.image != nil || item.monogram != nil || item.stubDate != nil || !item.partners.isEmpty
+        return item.image != nil || item.monogram != nil || item.stubDate != nil || !item.partners.isEmpty || !item.members.isEmpty
     }
 
     var body: some View {
         HStack(spacing: hasVisual ? 14 : 12) {
             if hasVisual {
-                PollShareVisual(item: subject.item, side: Self.side)
+                if subject.item.members.isEmpty {
+                    PollShareVisual(item: subject.item, side: Self.side)
+                } else {
+                    PollShareMembers(members: subject.item.members, width: 120)
+                }
             } else {
                 Rectangle().fill(ShareCardPalette(seed: subject.item.seed).accent).frame(width: 4, height: Self.side - 4)
             }
@@ -445,6 +449,31 @@ enum PollShareItems {
     }
 }
 
+/// ユニット全員の顔を 1 行に並べる。入らない分だけ重ねる (左の人ほど手前)。
+struct PollShareMembers: View {
+    let members: [PollResultShareItem]
+    let width: CGFloat
+
+    var body: some View {
+        let row = unitFaceRow(count: UInt32(members.count), width: Double(width), height: Double(width))
+        let side = CGFloat(row.side), edge = CGFloat(row.edge)
+        ZStack(alignment: .leading) {
+            ForEach(members.indices, id: \.self) { index in
+                PollShareVisual(item: members[index], side: side)
+                    .background(
+                        RoundedRectangle(cornerRadius: members[index].image == nil ? side : side * 0.08, style: .continuous)
+                            .fill(ShareInk.nearBlack)
+                            .padding(-edge)
+                    )
+                    .offset(x: CGFloat(row.step) * CGFloat(index))
+                    .zIndex(Double(members.count - index))
+            }
+        }
+        .frame(width: CGFloat(row.width), height: side, alignment: .leading)
+        .frame(width: width)
+    }
+}
+
 /// 投票の画像の候補 1 つの絵。画像は大きさの決まった枠を先に作り、上寄せで重ねて切る
 /// (縦長の写真で顔が切れにくい)。画像の無いアイドルは判子、曲・ユニットは名前の札。
 struct PollShareVisual: View {
@@ -454,18 +483,8 @@ struct PollShareVisual: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: side * 0.08, style: .continuous)
         if let members = item?.members, !members.isEmpty {
-            // ユニット: 全員の顔を枠の中に並べる。
-            let grid = unitFaceGrid(count: UInt32(members.count), width: side, height: side)
-            VStack(alignment: .leading, spacing: grid.gap) {
-                ForEach(0..<Int(grid.rows), id: \.self) { row in
-                    HStack(spacing: grid.gap) {
-                        ForEach(row * Int(grid.columns)..<min((row + 1) * Int(grid.columns), members.count), id: \.self) { index in
-                            PollShareVisual(item: members[index], side: grid.side)
-                        }
-                    }
-                }
-            }
-            .frame(width: side, height: side)
+            // ユニット: 全員の顔を 1 行に。
+            PollShareMembers(members: members, width: side).frame(height: side)
         } else if let partners = item?.partners, partners.count == 2 {
             // ペア: 2 人を同じ大きさで並べる (重ねない)。幅が `side`、高さはその半分ほど。
             let gap = max(3, side * 0.02)

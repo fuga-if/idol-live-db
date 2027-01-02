@@ -4,7 +4,7 @@ use crate::domain::poll_result_card::PollCardTarget;
 use crate::domain::poll_v2::{
     self, AgeBand, AgeBandOption, BrandShortName, CareerYearOption, PerformanceKeyParts, PollBrandEntryInput,
     PollBrandSection, PollDeadline, PollSegmentEntryInput, PollSegmentView, PollSubjectKind, PollTargetMeta, PollVoteTray,
-    UnitEmblemStyle, UnitFaceGrid, UnitGatherLayout, VoterAttributes, VoterAttributesAccountSync, VoterGender, VoterGenderOption,
+    UnitEmblemStyle, UnitFaceRow, UnitGatherLayout, VoterAttributes, VoterAttributesAccountSync, VoterGender, VoterGenderOption,
 };
 
 /// お題の種類の名前・助数詞・印字・API の値。
@@ -184,16 +184,10 @@ pub fn unit_gather_layout(member_count: u32) -> UnitGatherLayout {
     poll_v2::unit_gather_layout(member_count)
 }
 
-/// 全員の顔を枠の中に並べる表 (お題の結果の画面とシェア画像)。
+/// 全員の顔を 1 行に並べる形 (お題の結果の画面とシェア画像)。
 #[uniffi::export]
-pub fn unit_face_grid(count: u32, width: f64, height: f64) -> UnitFaceGrid {
-    poll_v2::unit_face_grid(count, width, height)
-}
-
-/// 行の中に全員の顔を並べるときの大きさ (pt)。
-#[uniffi::export]
-pub fn unit_face_line_size(count: u32) -> f64 {
-    poll_v2::unit_face_line_size(count)
+pub fn unit_face_row(count: u32, width: f64, height: f64) -> UnitFaceRow {
+    poll_v2::unit_face_row(count, width, height)
 }
 
 #[uniffi::export]

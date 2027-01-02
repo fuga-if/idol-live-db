@@ -171,21 +171,28 @@ private fun PollVoteShareCard(card: PollVoteCard, items: Map<String, PollResultS
     }
 }
 
+/** 絵の左上に重ねる投票の印。差し色の正方形に ✓ (投票用紙のチェック欄)。 */
+@Composable
+private fun VoteMark(accent: Color, modifier: Modifier = Modifier) {
+    Box(modifier.size(30.dp).background(accent).border(2.dp, ShareInk.nearBlack), contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.Check, contentDescription = null, tint = ShareInk.nearBlack, modifier = Modifier.size(20.dp))
+    }
+}
+
 @Composable
 private fun PickSlot(pick: PollVotePick, item: PollResultShareItem?, side: androidx.compose.ui.unit.Dp, many: Boolean, single: Boolean, accent: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box {
+        val members = item?.members.orEmpty()
+        if (members.isNotEmpty()) {
+            // ユニットは角にも顔があるので、印は重ねずに顔の上の段に置く。
+            VoteMark(accent)
+            PollShareMembers(members, if (single) side * 1.9f else side)
+        } else Box {
             PollShareVisual(item, side)
-            // 絵の左上に重ねる投票の印。差し色の正方形に ✓ (投票用紙のチェック欄)。
             // 判子 (丸) のときは角の外でなく丸の縁に重ねる。
             val onStamp = item?.image == null && item?.monogram != null
             val markOffset = if (onStamp) side * 0.07f else (-6).dp
-            Box(
-                Modifier.offset(x = markOffset, y = markOffset).size(30.dp).background(accent).border(2.dp, ShareInk.nearBlack),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Filled.Check, contentDescription = null, tint = ShareInk.nearBlack, modifier = Modifier.size(20.dp))
-            }
+            VoteMark(accent, Modifier.offset(x = markOffset, y = markOffset))
         }
         Text(
             item?.name.orEmpty(), fontSize = if (many) 14.sp else 16.sp, fontWeight = FontWeight.Bold, color = Color.White,

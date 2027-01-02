@@ -152,6 +152,12 @@ final class PollSharePosterTests: XCTestCase {
         let subject = PollShareSubject(imprint: "", item: try XCTUnwrap(items["アンティーカ"]))
         try draw("ユニット", set(entries, title: "ライブで見たいユニット", target: .unit, comments: comments), entries, subject: subject, items: items)
         try draw("ユニット3組", set(Array(entries.prefix(3)), title: "ライブで見たいユニット", target: .unit), entries, items: items)
+        // 同じブランドの 1 位が 2 組。
+        let tied = entries.enumerated().map { index, entry in
+            index == 1 ? Entry(id: entry.id, votes: entries[0].votes, brand: entry.brand, color: entry.color) : entry
+        }
+        try draw("ユニット同票", set(tied, title: "ライブで見たいユニット", target: .unit), tied, keys: ["brand_tops"], items: items)
+        try draw("ユニット3組同票", set(Array(tied.prefix(3)), title: "ライブで見たいユニット", target: .unit), tied, keys: ["brand_tops"], items: items)
     }
 
     /// ブランドをまたぐペアが両方のブランドに出ても、決まった高さに収まる (「なんか似てる2人」の上位と同じ並び)。

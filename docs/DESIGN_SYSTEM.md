@@ -586,7 +586,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 
 ### 6.19 `ImasUnitFace` / `ImasUnitMembers` / `ImasPairAvatar` / `ImasFaceStack` ユニットとペアの顔・重ねた顔
 - **`ImasUnitFace`** みんなの投票のユニットの顔。端末の画像があれば `ImasUnitAvatar`、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる。7 人以上は先頭 5 人 +「+N」)、未満は「縞」(メンバー色の縦縞の円)。どちらか・並べ方・縞の色はコア (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。メンバーが読めないときは `ImasUnitAvatar`。ユニットの一覧・名札は今の `ImasUnitAvatar` のまま。
-- **`ImasUnitMembers`** ユニット全員の顔 (お題の結果)。重ねず、「+N」で省かない。表彰台は 96pt 幅の枠に段ごとに中央寄せ (`box`、Android は `ImasUnitMembersBox`)、ランキング・区分の行は名前の下に折り返して並べる (`line`、Android は `ImasUnitMembersLine`。`ImasForecastRow` の `faces`)。並べ方と大きさはコア (`unitFaceGrid` / `unitFaceLineSize`)。
+- **`ImasUnitMembers`** ユニット全員の顔 (お題の結果)。何人でも折り返さず 1 行に収め、「+N」で省かない。入らない分だけ左の人を手前にして重ね、重なる境に紙の色の縁を付ける。表彰台は枠の幅いっぱいに中央寄せ、ランキング・区分の行は名前の下に左寄せ (`ImasForecastRow` の `faces`)。大きさと重なりはコア (`unitFaceRow`)。
 - **`ImasPairAvatar`** ペア (アイドル 2 人) の顔。2 人の `ImasAvatar` (写真か判子) を左上と右下に重ね、後ろの人に紙の色の縁。アイコンは消さない。
 - **`ImasFaceStack`** 顔を 3 つまで 48pt の枠に重ねる。締切まで順位を伏せるお題の一覧の行で、投票する前に選べる候補を見せる。円い顔は上に 1 つ・下に 2 つ、ジャケは左上から右下へずらす。2 人の組そのものには `ImasPairAvatar` を使う。
 

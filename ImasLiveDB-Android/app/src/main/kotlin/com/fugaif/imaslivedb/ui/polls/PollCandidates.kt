@@ -3,9 +3,9 @@ package com.fugaif.imaslivedb.ui.polls
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Event
 import com.fugaif.imaslivedb.data.model.Idol
@@ -26,8 +26,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasPairAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.designsystem.ImasUnitFace
-import com.fugaif.imaslivedb.ui.designsystem.ImasUnitMembersBox
-import com.fugaif.imaslivedb.ui.designsystem.ImasUnitMembersLine
+import com.fugaif.imaslivedb.ui.designsystem.ImasUnitMembers
 import com.fugaif.imaslivedb.ui.designsystem.rememberCustomImage
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import java.util.concurrent.ConcurrentHashMap
@@ -285,12 +284,12 @@ fun PollChoiceFaces(candidates: List<PollCandidate>, modifier: Modifier = Modifi
     }
 }
 
-/** 結果の表彰台の顔。ユニットは全員の顔を枠の中に並べ、ほかは [PollCandidateFace] (iOS `PollPodiumFace`)。 */
+/** 結果の表彰台の顔。ユニットは全員の顔を 1 行に並べ、ほかは [PollCandidateFace] (iOS `PollPodiumFace`)。 */
 @Composable
 fun PollPodiumFace(candidate: PollCandidate, size: Dp) {
     val face = candidate.face
     if (face is PollFace.UnitFace && face.members.isNotEmpty()) {
-        ImasUnitMembersBox(face.unit.displayName, face.members, width = DS.Size.Face.podiumGroup, height = size)
+        ImasUnitMembers(face.unit.displayName, face.members, height = size, alignment = Alignment.Center)
     } else {
         PollCandidateFace(candidate, size = size)
     }
@@ -313,7 +312,7 @@ fun PollCandidate.rowLeading(): (@Composable () -> Unit)? {
 /** 結果の行の名前の下に並べる、ユニット全員の顔。ユニットでなければ null。 */
 fun PollCandidate.rowFaces(): (@Composable () -> Unit)? {
     val unit = (face as? PollFace.UnitFace)?.takeIf { it.members.isNotEmpty() } ?: return null
-    return { ImasUnitMembersLine(unit.unit.displayName, unit.members) }
+    return { ImasUnitMembers(unit.unit.displayName, unit.members, height = DS.Size.Face.line) }
 }
 
 /**

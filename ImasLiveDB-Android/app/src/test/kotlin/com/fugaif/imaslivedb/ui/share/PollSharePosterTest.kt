@@ -174,6 +174,10 @@ class PollSharePosterTest {
         val comments = comments("全員の声が重なる所が好きです" to units[0].first, "この人数でそろうのがすごい" to units[3].first)
         draw("unit", set(entries, "ライブで見たいユニット", PollCardTarget.UNIT, comments), entries, items.getValue("アンティーカ"), items = items)
         draw("unit3", set(entries.take(3), "ライブで見たいユニット", PollCardTarget.UNIT), entries, items = items)
+        // 同じブランドの 1 位が 2 組。
+        val tied = entries.map { if (it.id == units[1].first) it.copy(votes = entries[0].votes) else it }
+        draw("unit_tied", set(tied, "ライブで見たいユニット", PollCardTarget.UNIT), tied, items = items, keys = setOf("brand_tops"))
+        draw("unit3_tied", set(tied.take(3), "ライブで見たいユニット", PollCardTarget.UNIT), tied, items = items, keys = setOf("brand_tops"))
     }
 
     /** ブランドをまたぐペアが両方のブランドに出ても、決まった高さに収まる (「なんか似てる2人」の上位と同じ並び)。 */
