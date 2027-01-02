@@ -380,8 +380,23 @@ struct PollDetailView: View {
         }
         return VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
             ImasBoard(title: "RESULT", trailing: meta.imprint, cells: cells)
-            ImasPodium(entries: podium, layout: .row)
+            if showsBanners(detail) {
+                ImasEventBannerPodium(entries: podium.map { p in
+                    ImasEventBannerPodium.Entry(id: p.id, rank: p.rank, title: p.title, subtitle: p.subtitle ?? "",
+                                                brandId: candidates[p.id]?.brandId,
+                                                banner: EventBannerService.shared.bannerURL(for: p.id), action: p.action)
+                })
+            } else {
+                ImasPodium(entries: podium, layout: .row)
+            }
         }
+    }
+
+    /// ライブのお題で、候補のどれかのバナーがこの端末にあるか。
+    /// 1 枚も無ければ今までの半券の行と表彰台のまま出す (記号だけの枠を並べない)。
+    private func showsBanners(_ detail: PollDetail) -> Bool {
+        detail.poll.targetType == .event
+            && detail.entries.contains { EventBannerService.shared.bannerURL(for: $0.entityId) != nil }
     }
 
     // MARK: - Share
@@ -475,6 +490,12 @@ struct PollDetailView: View {
             : []
         Group {
             switch candidate?.face {
+            case let .event(event, _) where showsBanners(detail):
+                ImasEventBannerRow(event: event, banner: EventBannerService.shared.bannerURL(for: event.id),
+                                   subtitle: candidate?.subtitle) {
+                    stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
+                                 canVote: canVote, disabled: voteDisabled, toggle: toggle)
+                }
             case let .event(event, date):
                 ImasEventRow(event: event, date: date, subtitle: candidate?.subtitle) {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,

@@ -59,6 +59,9 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerPodium
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerPodiumEntry
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasForecastMeasure
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
@@ -91,6 +94,7 @@ import com.fugaif.imaslivedb.ui.components.signInWithFeedback
 import com.fugaif.imaslivedb.ui.share.ShareMessage
 import com.fugaif.imaslivedb.ui.share.SocialShareChip
 import com.fugaif.imaslivedb.ui.share.SocialShare
+import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -412,7 +416,7 @@ fun PollDetailScreen(
 
                 // 締切後は掲示板と表彰台。
                 if (!detail.isActive && detail.entries.isNotEmpty()) {
-                    ResultBoard(detail, state, segmentView?.totalVoters, onOpen)
+                    ResultBoard(detail, state, segmentView?.totalVoters, onOpen, rememberPollBanners(detail))
                 }
 
                 if (resultTabs.size > 1) {
@@ -435,7 +439,8 @@ fun PollDetailScreen(
                             else if (entry.mine) viewModel.unvote(entry.entityId)
                             else guarded { viewModel.vote(entry.entityId) }
                         },
-                        onOpen = onOpen
+                        onOpen = onOpen,
+                        banners = rememberPollBanners(detail)
                     )
                     is ResultTab.Segment -> SegmentSections(activeTab.tab, state, onOpen)
                     ResultTab.Brand -> BrandSections(brandSections, state, onOpen)
@@ -617,11 +622,13 @@ fun PollDetailScreen(
 // MARK: - 掲示板と表彰台 (締切後)
 
 @Composable
-private fun ResultBoard(
+internal fun ResultBoard(
     detail: CommunityApi.PollDetail,
     state: PollDetailUiState,
     totalVoters: UInt?,
-    onOpen: (PollDestination) -> Unit
+    onOpen: (PollDestination) -> Unit,
+    /** 候補のうち取り込んであるバナー ([rememberPollBanners])。空なら今までの表彰台。 */
+    banners: Map<String, java.io.File>
 ) {
     val meta = pollTargetMeta(detail.target)
     val deadline = remember(detail.endsAtMs) { detail.deadline }
@@ -645,20 +652,43 @@ private fun ResultBoard(
     }
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
         ImasBoard(cells = cells, title = "RESULT", trailing = meta.imprint)
-        ImasPodium(entries = podium, layout = ImasPodiumLayout.ROW)
+        if (banners.isEmpty()) ImasPodium(entries = podium, layout = ImasPodiumLayout.ROW)
+        else ImasEventBannerPodium(podium.map {
+            ImasEventBannerPodiumEntry(
+                rank = it.rank, title = it.title, subtitle = it.subtitle.orEmpty(),
+                brand = state.candidates[it.id]?.brandId, banner = banners[it.id], onClick = it.onClick
+            )
+        })
+    }
+}
+
+/**
+ * ライブのお題の候補のうち、この端末に取り込んであるバナー (entityId ごと)。
+ * 空なら今までの半券の行と表彰台のまま出す (記号だけの枠を並べない)。iOS `showsBanners`。
+ */
+@Composable
+private fun rememberPollBanners(detail: CommunityApi.PollDetail): Map<String, java.io.File> {
+    val context = LocalContext.current
+    val store = remember { AppModule.from(context).eventBannerStore }
+    val saved by store.state.collectAsState()
+    return remember(saved.entries, detail.target, detail.entries) {
+        if (detail.target != PollCardTarget.EVENT) emptyMap()
+        else detail.entries.mapNotNull { e -> store.bannerFile(e.entityId)?.let { e.entityId to it } }.toMap()
     }
 }
 
 // MARK: - ランキング
 
 @Composable
-private fun RankingSection(
+internal fun RankingSection(
     detail: CommunityApi.PollDetail,
     state: PollDetailUiState,
     canVote: Boolean,
     remaining: Int,
     onToggle: (CommunityApi.PollEntry) -> Unit,
-    onOpen: (PollDestination) -> Unit
+    onOpen: (PollDestination) -> Unit,
+    /** 候補のうち取り込んであるバナー ([rememberPollBanners])。空なら今までの半券の行。 */
+    banners: Map<String, java.io.File>
 ) {
     val hidden = state.isVotesHidden
     val active = detail.isActive
@@ -677,9 +707,9 @@ private fun RankingSection(
         if (detail.entries.isEmpty()) {
             ImasEmptyState(icon = Icons.Filled.AddCircle, title = L10n.Polls.detailEmptyTitle.resolve(), message = L10n.Polls.detailEmptyMessage.resolve())
         } else if (shown.isNotEmpty()) {
-            ImasCardList(style = ImasCardListStyle.PANEL) {
+            val rows: @Composable () -> Unit = {
                 shown.forEachIndexed { index, entry ->
-                    if (index > 0) ImasRowDivider(inset = DS.Space.rowH)
+                    if (index > 0 && banners.isEmpty()) ImasRowDivider(inset = DS.Space.rowH)
                     CandidateRow(
                         entry = entry,
                         rank = ranks[index + offset].toInt(),
@@ -689,10 +719,14 @@ private fun RankingSection(
                         voteDisabled = (!entry.mine && remaining <= 0) || state.isVoting,
                         isVoting = state.isVoting && state.votingEntityId == entry.entityId,
                         onToggle = { onToggle(entry) },
-                        onOpen = onOpen
+                        onOpen = onOpen,
+                        banners = banners
                     )
                 }
             }
+            // バナーの行は 1 件ずつが面を持つので、1 枚の面にまとめず間を空けて並べる。
+            if (banners.isEmpty()) ImasCardList(style = ImasCardListStyle.PANEL) { rows() }
+            else Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) { rows() }
         }
         if (hidden) ImasNote(L10n.Polls.detailHiddenNote.resolve(), Modifier.padding(top = DS.Space.note))
     }
@@ -727,7 +761,9 @@ private fun CandidateRow(
     voteDisabled: Boolean,
     isVoting: Boolean,
     onToggle: () -> Unit,
-    onOpen: (PollDestination) -> Unit
+    onOpen: (PollDestination) -> Unit,
+    /** ライブのお題で取り込んであるバナー。空ならいつもの半券の行。 */
+    banners: Map<String, java.io.File>
 ) {
     val open: (() -> Unit)? = candidate?.destination?.let { dest -> { onOpen(dest) } }
     val swipe = if (canVote && !voteDisabled) {
@@ -738,7 +774,11 @@ private fun CandidateRow(
     } else emptyList()
     ImasSwipe(leading = swipe) {
         when (val face = candidate?.face) {
-            is PollFace.EventFace -> ImasEventRow(
+            is PollFace.EventFace -> if (banners.isNotEmpty()) ImasEventBannerRow(
+                title = AppPreferences.eventDisplayName(face.event.name), banner = banners[entry.entityId],
+                subtitle = candidate.subtitle, brand = face.event.brandId, onClick = open
+            ) { StubVoteLine(entry, rank, hidden, canVote, voteDisabled, isVoting, onToggle) }
+            else ImasEventRow(
                 event = face.event, date = face.date, subtitle = candidate.subtitle, onClick = open
             ) { StubVoteLine(entry, rank, hidden, canVote, voteDisabled, isVoting, onToggle) }
 
