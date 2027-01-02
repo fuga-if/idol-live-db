@@ -519,7 +519,8 @@ struct PollSharePoster {
         if let id = comment.entityId, let voted = items[id] {
             let label = String(localized: L10n.Polls.resultShareVotedFor(name: voted.name))
             let joined = "\(comment.authorName) \(label)"
-            by = type.width(joined, .regular, 28) <= room ? [joined] : [comment.authorName, label]
+            by = type.width(joined, .regular, 28) <= room ? [joined]
+                : [comment.authorName, label.trimmingCharacters(in: CharacterSet(charactersIn: " ・·"))]
         }
         let text = body.height(1.42, trailing: true) + 8 + CGFloat(by.count) * 38
         return CommentBlock(body: body, faces: faces, by: by, side: side, x: x,
@@ -638,15 +639,19 @@ struct PollSharePoster {
     }
 
     private func wrapOrFold(_ text: String, size: CGFloat, room: CGFloat, min: CGFloat) -> Fitted {
-        let fitted = wrap(text, .bold, size: size, room: room, min: min / size, oneLine: 0.8)
-        if fitted.fits, fitted.size > min + 1 { return fitted }
-        return fold(text, .bold, size: size * 0.8, room: room, rows: 3, min: min * 0.7)
-            ?? fold(text, .bold, size: min * 0.7, room: room, rows: 5, min: min * 0.45)
+        // 「Kアリー / ナ」のように語の途中で折るのは、3 行でも入らないときだけ。
+        let natural = wrap(text, .bold, size: size, room: room, min: min / size, oneLine: 0.8, naturalOnly: true)
+        if natural.fits, natural.size > min + 1 { return natural }
+        if let three = fold(text, .bold, size: size * 0.8, room: room, rows: 3, min: min * 0.7) { return three }
+        let broken = wrap(text, .bold, size: size, room: room, min: min / size, oneLine: 0.8)
+        if broken.fits, broken.size > min + 1 { return broken }
+        return fold(text, .bold, size: min * 0.7, room: room, rows: 5, min: min * 0.45)
             ?? squeeze(text, .bold, min, room: room)
     }
 
     /// 1 行 (`oneLine` 倍まで小さくしてよい) か、ことばの切れ目で 2 行。どちらも入らなければ `fits` が false。
-    private func wrap(_ text: String, _ weight: DailyPollTypesetter.Weight, size: CGFloat, room: CGFloat, min: CGFloat, oneLine: CGFloat) -> Fitted {
+    private func wrap(_ text: String, _ weight: DailyPollTypesetter.Weight, size: CGFloat, room: CGFloat, min: CGFloat, oneLine: CGFloat,
+                      naturalOnly: Bool = false) -> Fitted {
         let single = type.width(text, weight, 100) / 100
         if single * size * oneLine <= room { return Fitted(size: shrink(text, weight, size, room: room, min: size * oneLine), lines: [text]) }
         // 幅は大きさに比例するので、1 度だけ測る。
@@ -655,7 +660,7 @@ struct PollSharePoster {
              width: max(type.width(candidate.head, weight, 100), type.width(candidate.tail, weight, 100)) / 100)
         }
         // ことばの切れ目で折れるなら、少し小さくなってもそちらを選ぶ。
-        for natural in [true, false] {
+        for natural in naturalOnly ? [true] : [true, false] {
             var current = size
             while current >= size * (natural ? max(min, 0.6) : min) {
                 let best = breaks.filter { $0.width * current <= room && (!natural || $0.penalty <= 0.1) }
@@ -684,7 +689,16 @@ struct PollSharePoster {
 
     /// コメントの 1 段落。文節のような切れ目で折り、それで幅を超える所は語で、1 語で幅を超える所 (長い英数字など) は字で折る。
     private func paragraph(_ text: String, _ weight: DailyPollTypesetter.Weight, size: CGFloat, room: CGFloat) -> [String] {
-        let pieces = DailyPollRowLayout.pieces(text).flatMap { phrase -> [String] in
+        var phrases: [String] = []
+        for phrase in DailyPollRowLayout.pieces(text) {
+            // 「盛り / 上がり」は 1 語なので離さない。
+            if let last = phrases.last, last.count == 2, let end = last.last, "りきちみびぎけげせべめれえっ".contains(end) {
+                phrases[phrases.count - 1] += phrase
+            } else {
+                phrases.append(phrase)
+            }
+        }
+        let pieces = phrases.flatMap { phrase -> [String] in
             guard type.width(phrase, weight, size) > room * 0.6 else { return [phrase] }
             return sharePosterText(text: phrase).pieces.flatMap { piece -> [String] in
                 type.width(piece, weight, size) <= room ? [piece] : piece.map { String($0) }
