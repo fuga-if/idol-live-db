@@ -19,8 +19,18 @@
     <string name="polls_comment_voted_for">投票先</string>
     <!-- polls.create.add_candidate: みんなの投票 -->
     <string name="polls_create_add_candidate">候補を追加</string>
+    <!-- polls.create.add_from_song: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_add_from_song">曲から足す</string>
+    <!-- polls.create.add_show: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_add_show">公演を足す</string>
+    <!-- polls.create.candidate_songs: お題を作る画面 (披露の候補を公演で決める) -->
+    <plurals name="polls_create_candidate_songs">
+        <item quantity="other">候補 %1$,d曲（%2$d曲まで）</item>
+    </plurals>
     <!-- polls.create.candidates: みんなの投票 -->
     <string name="polls_create_candidates">投票候補</string>
+    <!-- polls.create.clear_all: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_clear_all">すべて外す</string>
     <!-- polls.create.days: 投票を受け付ける日数 -->
     <plurals name="polls_create_days">
         <item quantity="other">%1$,d日間</item>
@@ -43,12 +53,16 @@
     <string name="polls_create_limit">本日のお題作成上限に達しました。明日また試してください。</string>
     <!-- polls.create.need_two: みんなの投票 -->
     <string name="polls_create_need_two">候補は2件以上必要です。</string>
+    <!-- polls.create.over_limit: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_over_limit">候補は%1$d曲までです</string>
     <!-- polls.create.period: みんなの投票 -->
     <string name="polls_create_period">募集期間</string>
     <!-- polls.create.pick_one: みんなの投票 -->
     <string name="polls_create_pick_one">1つ選んでください</string>
     <!-- polls.create.pick_some: みんなの投票 -->
     <string name="polls_create_pick_some">1つ以上選択してください</string>
+    <!-- polls.create.picked_songs: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_picked_songs">%1$d / %2$d曲が候補</string>
     <!-- polls.create.rank: 順位を伏せるかの欄の見出し -->
     <string name="polls_create_rank">順位</string>
     <!-- polls.create.sample_kind: みんなの投票 -->
@@ -63,10 +77,22 @@
     <string name="polls_create_scope_brand_note_form">選んだブランドの%1$sだけが候補になります。複数選択可。</string>
     <!-- polls.create.scope_manual: 候補の範囲 -->
     <string name="polls_create_scope_manual">候補指定</string>
+    <!-- polls.create.scope_shows: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_scope_shows">公演を指定</string>
+    <!-- polls.create.scope_shows_note: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_scope_shows_note">「公演を指定」にしなければ、すべてのライブから投票できます。</string>
+    <!-- polls.create.select_all: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_select_all">すべて候補にする</string>
     <!-- polls.create.selected_count: みんなの投票 -->
     <plurals name="polls_create_selected_count">
         <item quantity="other">%1$,d件選択中</item>
     </plurals>
+    <!-- polls.create.shows_empty: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_shows_empty">「公演を足す」から選んでください</string>
+    <!-- polls.create.shows_hint: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_shows_hint">ライブを押すと、セトリから曲を外せます。</string>
+    <!-- polls.create.shows_title: お題を作る画面 (披露の候補を公演で決める) -->
+    <string name="polls_create_shows_title">公演を選ぶ</string>
     <!-- polls.create.subject: 主役を選ぶ画面の題 -->
     <string name="polls_create_subject">主役</string>
     <!-- polls.create.subject_none: みんなの投票 -->
@@ -195,16 +221,38 @@
     <string name="polls_live_attended_events">参加したライブ</string>
     <!-- polls.live.attended_shows: みんなの投票 -->
     <string name="polls_live_attended_shows">参加した公演</string>
+    <!-- polls.live.candidate_shows: みんなの投票 (披露をライブから選ぶ) -->
+    <string name="polls_live_candidate_shows">候補の公演</string>
     <!-- polls.live.events: 画面の題 -->
     <string name="polls_live_events">ライブ</string>
+    <!-- polls.live.from_live: みんなの投票 (披露をライブから選ぶ) -->
+    <string name="polls_live_from_live">ライブから</string>
+    <!-- polls.live.from_song: みんなの投票 (披露をライブから選ぶ) -->
+    <string name="polls_live_from_song">曲から</string>
+    <!-- polls.live.my_votes: みんなの投票 (披露をライブから選ぶ) -->
+    <string name="polls_live_my_votes">あなたの投票</string>
     <!-- polls.live.no_results: みんなの投票 -->
     <string name="polls_live_no_results">見つかりません</string>
+    <!-- polls.live.pick_from_live: みんなの投票 (披露をライブから選ぶ) -->
+    <string name="polls_live_pick_from_live">ライブから選ぶ</string>
+    <!-- polls.live.pick_prompt: みんなの投票 (披露をライブから選ぶ) -->
+    <string name="polls_live_pick_prompt">ライブ名・会場で探す</string>
+    <!-- polls.live.pick_title: みんなの投票 (披露をライブから選ぶ) -->
+    <string name="polls_live_pick_title">ライブを選ぶ</string>
     <!-- polls.live.search_events: みんなの投票 -->
     <string name="polls_live_search_events">ライブ名・会場で検索</string>
     <!-- polls.live.search_shows: みんなの投票 -->
     <string name="polls_live_search_shows">公演名・ライブ名・会場で検索</string>
+    <!-- polls.live.show_count: みんなの投票 (披露をライブから選ぶ) -->
+    <plurals name="polls_live_show_count">
+        <item quantity="other">%1$,d公演</item>
+    </plurals>
     <!-- polls.live.shows: 画面の題 -->
     <string name="polls_live_shows">公演</string>
+    <!-- polls.live.song_count: みんなの投票 (披露をライブから選ぶ) -->
+    <plurals name="polls_live_song_count">
+        <item quantity="other">%1$,d曲</item>
+    </plurals>
     <!-- polls.my_votes.empty.message: みんなの投票 -->
     <string name="polls_my_votes_empty_message">みんなの投票でお題に投票すると、ここに履歴が残ります</string>
     <!-- polls.my_votes.empty.title: みんなの投票 -->

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,7 +26,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +48,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,6 +74,7 @@ import java.io.File
 // ImasEventBannerCard   ライブ一覧をバナーで並べるときの 1 件。上にバナー、下に題と期間。
 //                       バナーの無いライブは、いつもの半券の行 (ImasStubRow) で出す。
 // ImasEventBannerRow    みんなの投票の候補 1 件。左に小さくバナー、右に題と期間、下に順位と投票ボタン。
+// ImasEventPickCard     ライブを選ぶ 1 件 (披露の投票・候補の公演)。左に小さくバナー、下に公演ごとの行。
 // ImasEventBannerPodium みんなの投票の結果の 1〜3 位。バナーの無いライブは同じ大きさの地に記号。
 // ImasEventBannerViewer バナーを全画面で見る (2 本指で拡大・2 回押しで拡大)。
 // ImasQuietLink         公演ページの頭の「公式ページを開く ↗」。
@@ -219,6 +224,124 @@ fun ImasEventBannerRow(
         }
         detail()
     }
+}
+
+/** まとまりの選び具合 (ライブの公演を全部・一部・選んでいない)。 */
+enum class ImasPickState {
+    OFF, PARTIAL, ON;
+
+    companion object {
+        fun of(picked: Int, total: Int): ImasPickState = if (picked == 0) OFF else if (picked < total) PARTIAL else ON
+    }
+}
+
+/** [ImasEventPickCard] の末尾。 */
+sealed interface ImasEventPickTrailing {
+    /** 押すとセトリへ進む。 */
+    data object Chevron : ImasEventPickTrailing
+
+    /** まるごと選ぶ印。カードを押すと切り替わる。 */
+    data class Check(val state: ImasPickState) : ImasEventPickTrailing
+
+    /** 候補から外す −。カードのほかの所は `onClick`。 */
+    class Remove(val label: String, val onRemove: () -> Unit) : ImasEventPickTrailing
+}
+
+/** [ImasEventPickCard] の公演 1 つの行。[value] は曲数。 */
+class ImasEventPickDay(val label: String, val date: String, val value: String, val state: ImasPickState, val onClick: () -> Unit)
+
+/**
+ * ライブを選ぶ 1 件 (iOS `ImasEventPickCard`)。左に小さくバナー (無ければチケットの記号)、右に題・期間・補足 (「2公演 · 59曲」)。
+ * [days] を渡すと下に公演ごとの行を足す。票数と順位のあるライブの候補には使わない ([ImasEventBannerRow])。
+ */
+@Composable
+fun ImasEventPickCard(
+    title: String,
+    banner: File?,
+    detail: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    period: String? = null,
+    brand: String? = null,
+    trailing: ImasEventPickTrailing = ImasEventPickTrailing.Chevron,
+    days: List<ImasEventPickDay> = emptyList()
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(modifier.fillMaxWidth().clip(shape).background(DS.surface, shape)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .clickable(onClick = onClick)
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        if (trailing is ImasEventPickTrailing.Check) selected = trailing.state == ImasPickState.ON
+                    }
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // 題を右に書くので、絵は読み上げない。
+                Box(Modifier.width(108.dp).clearAndSetSemantics {}) {
+                    ImasEventBannerSlot(banner, brand, cornerRadius = 6.dp)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        title,
+                        style = ImasType.heading(14.5.sp, FontWeight.ExtraBold),
+                        color = DS.ink,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (period != null) {
+                        Text(period, style = ImasType.text(11.sp, FontWeight.Medium), color = DS.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    Text(detail, style = ImasType.text(11.sp, FontWeight.Bold), color = DS.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                when (trailing) {
+                    ImasEventPickTrailing.Chevron ->
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = DS.ink3, modifier = Modifier.size(18.dp))
+                    is ImasEventPickTrailing.Check -> PickMark(trailing.state)
+                    is ImasEventPickTrailing.Remove -> Unit
+                }
+            }
+            if (trailing is ImasEventPickTrailing.Remove) {
+                ImasIconButton(
+                    icon = Icons.Filled.RemoveCircle, label = trailing.label, onClick = trailing.onRemove,
+                    size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.PLAIN
+                )
+            }
+        }
+        days.forEach { day ->
+            ImasRowDivider(inset = 12.dp)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = day.onClick)
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        selected = day.state == ImasPickState.ON
+                    }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(day.label, style = ImasTextRole.ROW_LABEL.style, color = DS.ink, maxLines = 1)
+                Text(
+                    day.date, style = ImasTextRole.META.style, color = ImasTextRole.META.color,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                )
+                Text(day.value, style = ImasTextRole.META.style, color = ImasTextRole.META.color, maxLines = 1)
+                PickMark(day.state)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickMark(state: ImasPickState) {
+    ImasSelectionMark(isSelected = state == ImasPickState.ON, size = 22.dp, isPartial = state == ImasPickState.PARTIAL)
 }
 
 /** 表彰台の 1 件 (iOS `ImasEventBannerPodium.Entry`)。 */

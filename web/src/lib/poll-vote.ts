@@ -9,6 +9,7 @@
  * - 伏せたお題で自分が入れた候補など、ページに無い候補は /polls/cards.json で名前を引いて足す。
  * - 古い共有 URL (/polls/#poll-<id>) で一覧に来たら、そのお題のページへ移る。
  * - まだ票の無い候補は、候補ピッカー (poll-pick.ts) で選んで投票する。選んだ候補は一覧の末尾に足す。
+ * - 候補を公演で決めた披露のお題は、同じ候補が「候補の公演」と順位の一覧の両方に出る。押し手は両方そろえて描く。
  * - 票には投票者の属性 (attrs) を添える。中身はアプリと同じくコアの voter_attrs_payload (wasm) が
  *   アカウントの値 (/api/users/me/voter-attributes) から決める。担当は Web から見えないのでブランドは添えない。
  * - まだ属性を聞いていない人には、はじめての投票の前に 1 度だけ聞く (poll-attrs.ts)。
@@ -37,8 +38,27 @@ export function startPolls(): void {
   if (!root) return;
   // 締切後の属性別の結果は、ログインしていなくても見られる。
   startSegments(root);
+  startCandidateDays(root);
   void startPoll(root);
   startComments(root);
+}
+
+/** 「候補の公演」の公演の切り替え。JavaScript が無いと全公演が続けて並ぶので、ここで 1 公演ずつにする。 */
+function startCandidateDays(root: HTMLElement): void {
+  for (const days of root.querySelectorAll<HTMLElement>("[data-cand-days]")) {
+    const live = days.parentElement!;
+    const pick = (i: number) => {
+      days.querySelectorAll("[data-cand-day]").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+      live.querySelectorAll<HTMLElement>("[data-cand-panel]").forEach((p, k) => (p.hidden = k !== i));
+    };
+    for (const h of live.querySelectorAll<HTMLElement>("[data-cand-panel] > h3")) h.hidden = true;
+    days.hidden = false;
+    pick(0);
+    days.addEventListener("click", (ev) => {
+      const b = (ev.target as Element | null)?.closest<HTMLElement>("[data-cand-day]");
+      if (b) pick(Number(b.dataset.candDay));
+    });
+  }
 }
 
 /** `/polls/#poll-<id>` → `/polls/<id>/`。アプリが入っていればその前にアプリが開く (Universal Links)。 */
@@ -112,14 +132,17 @@ async function startPoll(root: HTMLElement): Promise<void> {
   await addMissingRows(root, [...state.mine]);
   state.wire();
   state.render();
+  showMine(root);
   const pick = root.querySelector<HTMLElement>("[data-poll-pick]");
   if (pick && open) {
     const brands = root.dataset.pollBrands ? new Set(root.dataset.pollBrands.split(",").filter(Boolean)) : null;
-    mountPicker(pick, root.dataset.pollTarget ?? "", brands, {
+    const redraw = mountPicker(pick, root.dataset.pollTarget ?? "", brands, {
       has: (e) => state.mine.has(e),
       remaining: () => state.limit - state.used,
       vote: (e) => state.pick(e),
     });
+    // 上の一覧で取り消した票を、開いたままのセトリの押し手にも映す。
+    if (redraw) document.addEventListener("poll:voted", redraw);
   }
 }
 
@@ -137,6 +160,12 @@ async function addMissingRows(root: HTMLElement, entityIds: string[]): Promise<v
     if (v) list.append(entryItem(e, rowHtml(v, null, null)));
   }
   root.querySelector<HTMLElement>("[data-poll-empty]")?.setAttribute("hidden", "");
+}
+
+/** 順位を伏せたお題の「あなたの投票」の見出し。票を入れるまで出さない。 */
+function showMine(root: HTMLElement): void {
+  const head = root.querySelector<HTMLElement>("[data-poll-mine]");
+  if (head) head.hidden = !root.querySelector("[data-poll-entries] > li");
 }
 
 export function entryItem(entityId: string, row: string): HTMLLIElement {
@@ -163,6 +192,8 @@ function showError(root: HTMLElement, message: string): void {
   if (!el) return;
   el.textContent = message;
   el.hidden = false;
+  // 「候補の公演」の長いセトリの途中で押すと、下の一行が画面の外になる。
+  el.scrollIntoView({ block: "nearest" });
 }
 
 /** 押し手の文言と出し入れ。票の数え方は API が正 (応答の my_vote_count をそのまま使う)。 */
@@ -210,7 +241,7 @@ class PollState {
       return false;
     }
     this.render();
-    return this.toggle(entityId, li);
+    return this.toggle(entityId);
   }
 
   wire(): void {
@@ -218,7 +249,7 @@ class PollState {
       const btn = (ev.target as Element | null)?.closest<HTMLButtonElement>("[data-poll-vote]");
       const li = btn?.closest<HTMLElement>("[data-entity]");
       if (!btn || !li || this.busy) return;
-      void this.toggle(li.dataset.entity ?? "", li);
+      void this.toggle(li.dataset.entity ?? "");
     });
   }
 
@@ -241,7 +272,7 @@ class PollState {
     }
   }
 
-  private async toggle(entityId: string, li: HTMLElement): Promise<boolean> {
+  private async toggle(entityId: string): Promise<boolean> {
     const voted = this.mine.has(entityId);
     this.busy = true;
     this.render();
@@ -276,10 +307,15 @@ class PollState {
     if (voted) this.mine.delete(entityId);
     else this.mine.add(entityId);
     this.used = r.my_vote_count;
+    // 「候補の公演」から入れた票も、下の一覧に出す。
+    if (!voted) await addMissingRows(this.root, [entityId]);
+    showMine(this.root);
     // 票数を見せているお題だけ、押した候補の数を応答の値にする (順位は次に開いたときに並び直る)。
     if (this.root.dataset.pollHidden !== "1") {
-      const metric = li.querySelector<HTMLElement>(".ranking-row__metric b");
-      if (metric) metric.textContent = num(r.vote_count);
+      for (const li of this.root.querySelectorAll<HTMLElement>("[data-entity]")) {
+        const metric = li.dataset.entity === entityId ? li.querySelector<HTMLElement>(".ranking-row__metric b") : null;
+        if (metric) metric.textContent = num(r.vote_count);
+      }
     }
     this.root.querySelector<HTMLElement>("[data-poll-error]")?.setAttribute("hidden", "");
     this.render();

@@ -42,6 +42,7 @@ pub mod poll_category;
 pub mod poll_comments;
 pub mod poll_feed;
 pub mod poll_reports;
+pub mod poll_live_pick;
 pub mod poll_v2;
 pub mod card_meetings;
 pub mod card_stickers;

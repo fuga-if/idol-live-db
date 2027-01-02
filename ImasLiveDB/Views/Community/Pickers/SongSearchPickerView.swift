@@ -24,6 +24,8 @@ struct SongSearchPickerView: View {
     var restrictedSongIds: Set<String>? = nil
     /// ナビバーのタイトル (タグ詳細から付けるときは「タグを付ける」)。
     var title: String = String(localized: L10n.Songs.add)
+    /// 一覧の上に固定する部品 (披露の投票の「ライブから｜曲から」)。
+    var header: AnyView? = nil
     /// 選択確定時に選んだ曲をまとめて返す (選択順を保持)。
     let onSubmit: ([Song]) -> Void
 
@@ -121,6 +123,7 @@ struct SongSearchPickerView: View {
 
     private var baseContent: some View {
         content
+            .safeAreaInset(edge: .top, spacing: 0) { header }
             .background(DS.bg)
             .searchable(text: $query, prompt: String(localized: L10n.Community.pickerSongPrompt))
             .navigationTitle(title)

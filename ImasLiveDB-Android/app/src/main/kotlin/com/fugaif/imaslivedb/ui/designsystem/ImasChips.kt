@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -409,7 +410,9 @@ fun ImasSelectionMark(
     brand: String? = null,
     color: Color? = null,
     size: Dp = 20.dp,
-    isSingle: Boolean = false
+    isSingle: Boolean = false,
+    /** まとまりの一部だけ選んでいる (ライブの 1 公演だけなど)。塗りの − にする。[isSelected] より優先。 */
+    isPartial: Boolean = false
 ) {
     val t = ImasChipColors.theme(seed, brand, color)
     val accent = if (t.isNeutral) DS.sys else t.accent
@@ -430,9 +433,9 @@ fun ImasSelectionMark(
             )
         } else {
             Icon(
-                if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                if (isPartial) Icons.Filled.RemoveCircle else if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                 contentDescription = null,
-                tint = if (isSelected) accent else DS.ink3,
+                tint = if (isSelected || isPartial) accent else DS.ink3,
                 modifier = Modifier.size(glyph)
             )
         }

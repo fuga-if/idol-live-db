@@ -217,6 +217,54 @@
         }
       }
     },
+    "polls.create.add_from_song" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add by song"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲から足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡에서 추가"
+          }
+        }
+      }
+    },
+    "polls.create.add_show" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add shows"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を足す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 추가"
+          }
+        }
+      }
+    },
     "polls.create.candidate_idols" : {
       "comment" : "画面の題 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -237,6 +285,84 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "후보 아이돌"
+          }
+        }
+      }
+    },
+    "polls.create.candidate_songs" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song (up to %2$@)"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs (up to %2$@)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "候補 %arg曲（%2$@曲まで）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "후보 %arg곡 (최대 %2$@곡)"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -285,6 +411,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“후보 추가”에서 골라 주세요"
+          }
+        }
+      }
+    },
+    "polls.create.clear_all" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove all"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 빼기"
           }
         }
       }
@@ -559,6 +709,30 @@
         }
       }
     },
+    "polls.create.over_limit" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can choose up to %1$@ songs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補は%1$@曲までです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보는 %1$@곡까지예요"
+          }
+        }
+      }
+    },
     "polls.create.period" : {
       "comment" : "みんなの投票 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -627,6 +801,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하나 이상 골라 주세요"
+          }
+        }
+      }
+    },
+    "polls.create.picked_songs" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ songs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@曲が候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@곡 중 %1$@곡이 후보"
           }
         }
       }
@@ -823,6 +1021,78 @@
         }
       }
     },
+    "polls.create.scope_shows" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose shows"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を指定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 지정"
+          }
+        }
+      }
+    },
+    "polls.create.scope_shows_note" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can vote from any live unless you choose shows."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「公演を指定」にしなければ、すべてのライブから投票できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘공연 지정’을 고르지 않으면 모든 라이브에서 투표할 수 있어요."
+          }
+        }
+      }
+    },
+    "polls.create.select_all" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select all"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて候補にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 후보로"
+          }
+        }
+      }
+    },
     "polls.create.selected_count" : {
       "comment" : "みんなの投票 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -897,6 +1167,78 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "polls.create.shows_empty" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from \"Add shows\""
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「公演を足す」から選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘공연 추가’에서 골라 주세요"
+          }
+        }
+      }
+    },
+    "polls.create.shows_hint" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a live to remove songs from its setlist."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブを押すと、セトリから曲を外せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브를 누르면 세트리스트에서 곡을 뺄 수 있어요."
+          }
+        }
+      }
+    },
+    "polls.create.shows_title" : {
+      "comment" : "お題を作る画面 (披露の候補を公演で決める) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose shows"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 선택"
           }
         }
       }
@@ -2653,6 +2995,30 @@
         }
       }
     },
+    "polls.live.candidate_shows" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows to choose from"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補の公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보 공연"
+          }
+        }
+      }
+    },
     "polls.live.events" : {
       "comment" : "画面の題 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -2677,6 +3043,78 @@
         }
       }
     },
+    "polls.live.from_live" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By live"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브에서"
+          }
+        }
+      }
+    },
+    "polls.live.from_song" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By song"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲から"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡에서"
+          }
+        }
+      }
+    },
+    "polls.live.my_votes" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your votes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 투표"
+          }
+        }
+      }
+    },
     "polls.live.no_results" : {
       "comment" : "みんなの投票 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -2697,6 +3135,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "polls.live.pick_from_live" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose by live"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブから選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브에서 고르기"
+          }
+        }
+      }
+    },
+    "polls.live.pick_prompt" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by live or venue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ名・会場で探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브명·공연장으로 찾기"
+          }
+        }
+      }
+    },
+    "polls.live.pick_title" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a live"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 선택"
           }
         }
       }
@@ -2749,6 +3259,84 @@
         }
       }
     },
+    "polls.live.show_count" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg show"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg shows"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg公演"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg공연"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "polls.live.shows" : {
       "comment" : "画面の題 (i18n/catalog/polls.json)",
       "extractionState" : "manual",
@@ -2769,6 +3357,84 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공연"
+          }
+        }
+      }
+    },
+    "polls.live.song_count" : {
+      "comment" : "みんなの投票 (披露をライブから選ぶ) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg song"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg songs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

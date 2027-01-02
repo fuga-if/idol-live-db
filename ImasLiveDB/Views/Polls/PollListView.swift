@@ -460,7 +460,7 @@ struct PollRowView: View {
             // バナーを取り込んであるライブは、ほかの行の絵と同じ高さでバナーを出す (順位を伏せたお題の重ねた絵は記号のまま)。
             if case let .event(event, _) = face.face, let banner = EventBannerService.shared.bannerURL(for: event.id) {
                 let width = ImasEventBannerSlot.width(forHeight: DS.Size.Face.row)
-                return .custom(AnyView(ImasEventBanner(url: banner, maxPointSize: width * 2, cornerRadius: 5).frame(width: width)),
+                return .custom(AnyView(ImasEventBannerThumb(url: banner, width: width)),
                                width: width)
             }
             return .custom(AnyView(PollCandidateFace(candidate: face, size: DS.Size.Face.row)), width: DS.Size.Face.row)

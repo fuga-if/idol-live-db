@@ -28,6 +28,27 @@ final class PollV2Tests: XCTestCase {
         }
     }
 
+    /// 候補を公演で決めた披露のお題は、ランキングに票の入ったもの (伏せているときは自分の票) だけを出す。
+    func testShowsPollRanksOnlyVotedEntries() throws {
+        let poll = try decoder().decode(Poll.self, from: Data(pollJSON(target: "performance")
+            .replacingOccurrences(of: #""candidate_scope":"all""#, with: #""candidate_scope":"manual""#).utf8))
+        func entry(_ id: String, _ votes: Int, mine: Bool = false) -> PollEntry {
+            PollEntry(entityId: id, voteCount: votes, hasUserVoted: mine)
+        }
+        let entries = [entry("d1|a", 2), entry("d1|b", 1, mine: true), entry("d2|a", 0), entry("d2|c", 0)]
+        let open = PollDetail(poll: poll, entries: entries, myVoteCount: 1)
+        XCTAssertTrue(open.isGroupedByShow)
+        XCTAssertEqual(open.rankedEntries.map(\.entityId), ["d1|a", "d1|b"])
+        let hidden = PollDetail(poll: poll, entries: entries.map { entry($0.entityId, 0, mine: $0.hasUserVoted) },
+                                myVoteCount: 1, votesHidden: true)
+        XCTAssertEqual(hidden.rankedEntries.map(\.entityId), ["d1|b"])
+
+        // 1 曲を公演ごとに比べるお題は、票の無い候補も並べたまま。
+        let oneSong = PollDetail(poll: poll, entries: [entry("d1|a", 2), entry("d2|a", 0), entry("d3|a", 0)], myVoteCount: 0)
+        XCTAssertFalse(oneSong.isGroupedByShow)
+        XCTAssertEqual(oneSong.rankedEntries.count, 3)
+    }
+
     func testSubjectAndHideInterimDecode() throws {
         let poll = try decoder().decode(Poll.self, from: Data(pollJSON(
             target: "song", extra: #","subject_type":"idol","subject_id":"saki","hide_interim":true"#).utf8))

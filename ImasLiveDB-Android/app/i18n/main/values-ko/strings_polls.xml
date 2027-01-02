@@ -10,7 +10,13 @@
     <string name="polls_comment_send_failed">보내지 못했어요</string>
     <string name="polls_comment_voted_for">투표한 후보</string>
     <string name="polls_create_add_candidate">후보 추가</string>
+    <string name="polls_create_add_from_song">곡에서 추가</string>
+    <string name="polls_create_add_show">공연 추가</string>
+    <plurals name="polls_create_candidate_songs">
+        <item quantity="other">후보 %1$,d곡 (최대 %2$d곡)</item>
+    </plurals>
     <string name="polls_create_candidates">투표 후보</string>
+    <string name="polls_create_clear_all">모두 빼기</string>
     <plurals name="polls_create_days">
         <item quantity="other">%1$,d일</item>
     </plurals>
@@ -23,9 +29,11 @@
     <string name="polls_create_intro">주제를 만들고 모두에게 최애를 투표받아 보세요. 기간 중에는 누구나 %1$d표까지 투표할 수 있어요.</string>
     <string name="polls_create_limit">오늘은 주제를 더 만들 수 없어요. 내일 다시 시도해 주세요.</string>
     <string name="polls_create_need_two">후보는 2개 이상 필요해요.</string>
+    <string name="polls_create_over_limit">후보는 %1$d곡까지예요</string>
     <string name="polls_create_period">투표 기간</string>
     <string name="polls_create_pick_one">하나를 골라 주세요</string>
     <string name="polls_create_pick_some">하나 이상 골라 주세요</string>
+    <string name="polls_create_picked_songs">%2$d곡 중 %1$d곡이 후보</string>
     <string name="polls_create_rank">순위</string>
     <string name="polls_create_sample_kind">종류를 고르면 여기에 표시돼요</string>
     <string name="polls_create_sample_title">주제 제목</string>
@@ -33,9 +41,15 @@
     <string name="polls_create_scope_all_note">모든 %1$s에 자유롭게 투표할 수 있어요.</string>
     <string name="polls_create_scope_brand_note_form">고른 브랜드의 %1$s만 후보가 돼요. 여러 개 고를 수 있어요.</string>
     <string name="polls_create_scope_manual">후보 지정</string>
+    <string name="polls_create_scope_shows">공연 지정</string>
+    <string name="polls_create_scope_shows_note">‘공연 지정’을 고르지 않으면 모든 라이브에서 투표할 수 있어요.</string>
+    <string name="polls_create_select_all">모두 후보로</string>
     <plurals name="polls_create_selected_count">
         <item quantity="other">%1$,d개 선택 중</item>
     </plurals>
+    <string name="polls_create_shows_empty">‘공연 추가’에서 골라 주세요</string>
+    <string name="polls_create_shows_hint">라이브를 누르면 세트리스트에서 곡을 뺄 수 있어요.</string>
+    <string name="polls_create_shows_title">공연 선택</string>
     <string name="polls_create_subject">주인공</string>
     <string name="polls_create_subject_none">고르지 않음</string>
     <string name="polls_create_subject_remove">주인공 빼기</string>
@@ -102,11 +116,24 @@
     <string name="polls_live_all_shows">모든 공연</string>
     <string name="polls_live_attended_events">참가한 라이브</string>
     <string name="polls_live_attended_shows">참가한 공연</string>
+    <string name="polls_live_candidate_shows">후보 공연</string>
     <string name="polls_live_events">라이브</string>
+    <string name="polls_live_from_live">라이브에서</string>
+    <string name="polls_live_from_song">곡에서</string>
+    <string name="polls_live_my_votes">내 투표</string>
     <string name="polls_live_no_results">찾을 수 없어요</string>
+    <string name="polls_live_pick_from_live">라이브에서 고르기</string>
+    <string name="polls_live_pick_prompt">라이브명·공연장으로 찾기</string>
+    <string name="polls_live_pick_title">라이브 선택</string>
     <string name="polls_live_search_events">라이브명·공연장으로 검색</string>
     <string name="polls_live_search_shows">공연명·라이브명·공연장으로 검색</string>
+    <plurals name="polls_live_show_count">
+        <item quantity="other">%1$,d공연</item>
+    </plurals>
     <string name="polls_live_shows">공연</string>
+    <plurals name="polls_live_song_count">
+        <item quantity="other">%1$,d곡</item>
+    </plurals>
     <string name="polls_my_votes_empty_message">모두의 투표에서 주제에 투표하면 여기에 기록이 남아요</string>
     <string name="polls_my_votes_empty_title">아직 투표하지 않았어요</string>
     <string name="polls_my_votes_title">내 투표</string>

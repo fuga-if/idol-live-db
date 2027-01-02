@@ -62,6 +62,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerPodium
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerPodiumEntry
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventPickCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasForecastMeasure
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
@@ -103,6 +104,7 @@ import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollBrandEntryInput
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollCommentEntityName
+import uniffi.imas_core.PollLive
 import uniffi.imas_core.PollSegmentEntryInput
 import uniffi.imas_core.PollSegmentRow
 import uniffi.imas_core.PollSegmentTab
@@ -169,6 +171,8 @@ fun PollDetailScreen(
     var picker by remember { mutableStateOf<PollCardTarget?>(null) }
     // 披露の 2 段目 (曲を選んだあとに開く披露の一覧)。
     var performanceSong by remember { mutableStateOf<Song?>(null) }
+    // 「候補の公演」で開いたライブ。
+    var openedLive by remember { mutableStateOf<PollLive?>(null) }
     // 削除は取り返しがつかないので、ボタンタップ→即実行にせず確認を挟む。
     var showDeleteConfirm by remember { mutableStateOf(false) }
     // 結果の画像をシェアするシート。
@@ -258,6 +262,12 @@ fun PollDetailScreen(
         }
     }
 
+    /** セトリの行の投票・取消。シートは閉じずに続けて入れられる。 */
+    fun toggleFromLive(entityId: String, voted: Boolean) {
+        if (viewModel.uiState.value.isVoting) return
+        if (voted) viewModel.unvote(entityId) else guarded { viewModel.vote(entityId) }
+    }
+
     /** 選ぶ画面で決めた候補に入れる (もう入れてあれば何もしない)。 */
     fun addCandidate(entityId: String) {
         val d = viewModel.uiState.value.detail ?: return
@@ -328,6 +338,7 @@ fun PollDetailScreen(
                     total = tray.total.toInt(),
                     used = tray.used.toInt(),
                     remainingLabel = tray.remainingLabel,
+                    addTitle = if (detail.target == PollCardTarget.PERFORMANCE) L10n.Polls.livePickFromLive.resolve() else L10n.Design.pollAddCandidate.resolve(),
                     isBusy = state.isVoting,
                     message = state.voteError,
                     onAdd = if (tray.canAddCandidate) ({ picker = detail.target }) else null
@@ -430,6 +441,9 @@ fun PollDetailScreen(
                         if (activeTab is ResultTab.Segment && note != null) ImasNote(note)
                     }
                 }
+
+                // 候補を公演で決めたお題は、ランキングの上に候補の公演。押すとそのセトリから投票できる。
+                if (state.candidateLives.isNotEmpty()) CandidateLivesSection(state.candidateLives) { openedLive = it }
 
                 when (activeTab) {
                     ResultTab.Overall -> RankingSection(
@@ -541,17 +555,12 @@ fun PollDetailScreen(
             )
             PollCardTarget.PERFORMANCE -> {
                 val module = AppModule.from(context)
-                SongPollCandidatePicker(
-                    alreadySelected = emptySet(), remaining = 1, restrictedBrandIds = restrictedBrandIds,
+                PollLiveSongPicker(
+                    voting = pollLiveVoting(state, remaining) { id, voted -> toggleFromLive(id, voted) },
+                    restrictedBrandIds = restrictedBrandIds,
                     onDismiss = close,
-                    onConfirm = { ids ->
-                        close()
-                        val id = ids.firstOrNull()
-                        if (id != null) {
-                            // 曲を選んだら 2 段目 (その曲の披露) を開く。
-                            scope.launch { module.songRepository.fetchSong(id)?.let { performanceSong = it } }
-                        }
-                    }
+                    // 曲を選んだら 2 段目 (その曲の披露) を開く。
+                    onPickSong = { id -> scope.launch { module.songRepository.fetchSong(id)?.let { performanceSong = it } } }
                 )
             }
             PollCardTarget.SONG -> SongPollCandidatePicker(
@@ -559,6 +568,16 @@ fun PollDetailScreen(
                 onDismiss = close, onConfirm = { applyOrdered(it, false) }
             )
         }
+    }
+
+    openedLive?.let { live ->
+        val votes = votesRemaining((detail?.myVoteCount ?: 0).coerceAtLeast(0).toUInt()).toInt()
+        val canVote = authState.isSignedIn && detail?.isActive == true && moderation?.votingLocked != true
+        PollLiveSetlistSheet(
+            live = live,
+            voting = if (canVote) pollLiveVoting(state, votes) { id, voted -> toggleFromLive(id, voted) } else null,
+            onDismiss = { openedLive = null }
+        )
     }
 
     performanceSong?.let { song ->
@@ -677,6 +696,28 @@ private fun rememberPollBanners(detail: CommunityApi.PollDetail): Map<String, ja
     }
 }
 
+// MARK: - 候補の公演
+
+/** 候補の公演 (ライブごと)。 */
+@Composable
+internal fun CandidateLivesSection(lives: List<PollLive>, onOpen: (PollLive) -> Unit) {
+    val banner = rememberLiveBanner()
+    Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+        ImasSectionHeader(
+            title = L10n.Polls.liveCandidateShows.resolve(),
+            count = L10n.Polls.liveShowCount(count = lives.sumOf { it.shows.size }).resolve(),
+            style = ImasSectionHeaderStyle.SMALL,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues()
+        )
+        lives.forEach { live ->
+            ImasEventPickCard(
+                title = AppPreferences.eventDisplayName(live.event.name), banner = banner(live.event.id), brand = live.event.brandId,
+                period = live.dateRange, detail = live.showsLabel(), onClick = { onOpen(live) }
+            )
+        }
+    }
+}
+
 // MARK: - ランキング
 
 @Composable
@@ -694,17 +735,20 @@ internal fun RankingSection(
     val active = detail.isActive
     val ranks = pollCompetitionRanks(detail.entries.map { it.voteCount.coerceAtLeast(0).toUInt() })
     val offset = if (active) 0 else 3
-    val shown = if (active) detail.entries else detail.entries.drop(3)
+    // 候補を公演で決めたお題は候補が多いので、票の入ったもの (伏せているときは自分の票) だけにする。
+    val grouped = detail.isGroupedByShow
+    val ranked = detail.rankedEntries
+    val shown = if (active) ranked else ranked.drop(3)
     Column {
-        if (shown.isNotEmpty() || active) {
+        if (shown.isNotEmpty() || (active && !(grouped && hidden))) {
             ImasSectionHeader(
-                title = if (hidden) L10n.Polls.detailCandidates.resolve() else if (active) L10n.Polls.detailRanking.resolve() else L10n.Polls.detailRankFrom(rank = ranks.getOrNull(offset)?.toInt() ?: 4).resolve(),
-                count = if (detail.entries.isEmpty()) null else "${detail.entries.size}${pollTargetMeta(detail.target).countUnit}",
+                title = if (hidden) (if (grouped) L10n.Polls.liveMyVotes else L10n.Polls.detailCandidates).resolve() else if (active) L10n.Polls.detailRanking.resolve() else L10n.Polls.detailRankFrom(rank = ranks.getOrNull(offset)?.toInt() ?: 4).resolve(),
+                count = if (ranked.isEmpty()) null else "${ranked.size}${pollTargetMeta(detail.target).countUnit}",
                 style = ImasSectionHeaderStyle.SMALL,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = DS.Space.header)
             )
         }
-        if (detail.entries.isEmpty()) {
+        if (ranked.isEmpty() && !(grouped && hidden)) {
             ImasEmptyState(icon = Icons.Filled.AddCircle, title = L10n.Polls.detailEmptyTitle.resolve(), message = L10n.Polls.detailEmptyMessage.resolve())
         } else if (shown.isNotEmpty()) {
             val rows: @Composable () -> Unit = {

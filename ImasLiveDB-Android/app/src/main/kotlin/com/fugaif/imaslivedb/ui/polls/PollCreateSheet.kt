@@ -1,5 +1,13 @@
 package com.fugaif.imaslivedb.ui.polls
 
+import uniffi.imas_core.pollManualMax
+import uniffi.imas_core.PollLive
+import com.fugaif.imaslivedb.ui.theme.AppPreferences
+import androidx.compose.material.icons.filled.MusicNote
+import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
+import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventPickTrailing
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventPickCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,6 +105,7 @@ private val SUBJECT_KINDS = listOf(
  *
  * 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
  * 主役が公演で種類が披露のときは、その公演のセトリ全曲を指定候補にする。
+ * 披露の「候補指定」は「公演を指定」。ライブまるごとか公演ごとに選び、要らない曲はセトリから外す。
  * 候補指定スコープのピッカーは、お題詳細の「候補を追加」と同じものを使い回す。
  *
  * @param initialSubject 主役を入れた状態で開く (アイドル・ユニット・曲・ライブ・公演の詳細の「このお題」から)。
@@ -133,6 +142,12 @@ fun PollCreateSheet(
 
     val targetNoun = target?.let { pollTargetMeta(it).label }.orEmpty()
     val scope = SCOPES[scopeIndex]
+    val isPerformance = target == PollCardTarget.PERFORMANCE
+    val manualIds = state.manualIds(target)
+    // 披露の候補は公演で決める: 公演を選ぶシートと、ライブから曲を外すシート。
+    var showShowsPicker by remember { mutableStateOf(false) }
+    var editingLive by remember { mutableStateOf<PollLive?>(null) }
+    LaunchedEffect(isPerformance) { if (isPerformance) viewModel.loadLives() }
 
     // iOS canSubmit と同じ条件。ブランド限定は 1 つ以上、候補指定は 2 件以上ないとサーバが弾く。
     // 開くたびに今日の作成枠を読み直す (ViewModel は画面に残るので、前に開いたときの数が残っている)。
@@ -145,7 +160,7 @@ fun PollCreateSheet(
         state.quotaNote?.isExhausted != true && target != null && category != null && when (scope) {
         CommunityApi.PollCandidateScope.ALL -> true
         CommunityApi.PollCandidateScope.BRAND -> selectedBrandIds.isNotEmpty()
-        CommunityApi.PollCandidateScope.MANUAL -> state.candidates.size >= 2
+        CommunityApi.PollCandidateScope.MANUAL -> manualIds.size >= 2
     }
 
     /** 主役が公演で種類が披露ならセトリ全曲を指定候補にして、範囲を「候補指定」にする。 */
@@ -180,7 +195,7 @@ fun PollCreateSheet(
             )
             // 上に一覧での見え方 (題の上の印字・主役の顔) の見本を固定する。
             ImasPinnedPreview {
-                val summary = remember(title, target, dayIndex, scope, selectedBrandIds, state.candidates, state.subject, hideInterim, category) {
+                val summary = remember(title, target, dayIndex, scope, selectedBrandIds, manualIds, state.subject, hideInterim, category) {
                     CommunityApi.PollSummary(
                         id = "preview",
                         title = title.trim().ifEmpty { L10n.Polls.createSampleTitle.text() },
@@ -189,7 +204,7 @@ fun PollCreateSheet(
                         endsAtMs = pollEndsAtMs(DAY_OPTIONS[dayIndex].toUInt(), System.currentTimeMillis()),
                         candidateScope = scope,
                         scopeBrandIds = if (scope == CommunityApi.PollCandidateScope.BRAND) selectedBrandIds.toList() else emptyList(),
-                        scopeEntityIds = if (scope == CommunityApi.PollCandidateScope.MANUAL) state.candidates.map { it.id } else emptyList(),
+                        scopeEntityIds = if (scope == CommunityApi.PollCandidateScope.MANUAL) manualIds else emptyList(),
                         subjectType = state.subject?.wire,
                         subjectId = state.subject?.id,
                         hideInterim = hideInterim,
@@ -299,10 +314,10 @@ fun PollCreateSheet(
                 // 候補の範囲も種類で決まるので、種類を選ぶまで出さない。
                 if (target != null) Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
                     ImasSectionHeader(title = L10n.Polls.createCandidates.resolve(), style = ImasSectionHeaderStyle.SMALL)
-                    ImasSegmented(labels = listOf(L10n.Polls.createScopeAll.resolve(), L10n.Polls.scopeBrand.resolve(), L10n.Polls.createScopeManual.resolve()), selection = scopeIndex, onSelect = { scopeIndex = it })
+                    ImasSegmented(labels = listOf(L10n.Polls.createScopeAll.resolve(), L10n.Polls.scopeBrand.resolve(), (if (isPerformance) L10n.Polls.createScopeShows else L10n.Polls.createScopeManual).resolve()), selection = scopeIndex, onSelect = { scopeIndex = it })
                     when (scope) {
                         CommunityApi.PollCandidateScope.ALL ->
-                            ImasNote(L10n.Polls.createScopeAllNote(target = targetNoun).resolve())
+                            ImasNote(if (isPerformance) L10n.Polls.createScopeShowsNote.resolve() else L10n.Polls.createScopeAllNote(target = targetNoun).resolve())
 
                         CommunityApi.PollCandidateScope.BRAND -> Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                             ImasNote(L10n.Polls.createScopeBrandNoteForm(target = targetNoun).resolve())
@@ -317,7 +332,13 @@ fun PollCreateSheet(
                             }
                         }
 
-                        CommunityApi.PollCandidateScope.MANUAL -> Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                        CommunityApi.PollCandidateScope.MANUAL -> if (isPerformance) PollShowsScope(
+                            lives = state.lives, ids = state.performanceIds,
+                            onIdsChange = viewModel::setPerformances,
+                            onEdit = { editingLive = it },
+                            onAddShows = { showShowsPicker = true },
+                            onAddFromSong = { showCandidatePicker = true }
+                        ) else Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                             Row(modifier = Modifier.fillMaxWidth()) {
                                 ImasNote(L10n.Polls.createNeedTwo.resolve(), modifier = Modifier.weight(1f))
                                 Text(
@@ -387,8 +408,15 @@ fun PollCreateSheet(
     performanceSong?.let { song ->
         PollPerformancePicker(
             song = song, onDismiss = { performanceSong = null },
-            onPick = { viewModel.appendCandidate(PollCardTarget.PERFORMANCE, it) }
+            onPick = { if (it !in state.performanceIds) viewModel.setPerformances(state.performanceIds + it) }
         )
+    }
+
+    if (showShowsPicker) {
+        PollShowsPicker(selected = state.performanceIds, onDismiss = { showShowsPicker = false }, onDone = viewModel::setPerformances)
+    }
+    editingLive?.let { live ->
+        PollLiveSongsEditor(live = live, ids = state.performanceIds, onIdsChange = viewModel::setPerformances, onDismiss = { editingLive = null })
     }
 
     if (showCandidatePicker) {
@@ -449,4 +477,51 @@ fun PollCreateSheet(
             null -> Unit
         }
     }
+}
+
+/** 披露の候補を公演で決める欄 (iOS `showsScopePicker`)。選んだライブを並べ、押すとセトリから曲を外せる。 */
+@Composable
+internal fun PollShowsScope(
+    lives: List<PollLive>,
+    ids: List<String>,
+    onIdsChange: (List<String>) -> Unit,
+    onEdit: (PollLive) -> Unit,
+    onAddShows: () -> Unit,
+    onAddFromSong: () -> Unit
+) {
+    val picked = remember(ids) { ids.toSet() }
+    val chosen = remember(lives, picked) { lives.filter { live -> live.shows.any { show -> show.entityIds.any { it in picked } } } }
+    val banner = rememberLiveBanner()
+    Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+        if (ids.isEmpty()) ImasCardList { ImasEmptyState(ImasEmptyStateKind.EMPTY, L10n.Polls.createShowsEmpty.resolve()) }
+        chosen.forEach { live ->
+            ImasEventPickCard(
+                title = AppPreferences.eventDisplayName(live.event.name), banner = banner(live.event.id), brand = live.event.brandId,
+                detail = pickedLabel(live, picked),
+                trailing = ImasEventPickTrailing.Remove(L10n.Polls.createRemoveCandidate.resolve()) {
+                    val gone = live.shows.flatMap { it.entityIds }.toSet()
+                    onIdsChange(ids.filterNot { it in gone })
+                },
+                onClick = { onEdit(live) }
+            )
+        }
+        ImasActionRow(title = L10n.Polls.createAddShow.resolve(), icon = Icons.Filled.AddCircle, onClick = onAddShows)
+        ImasActionRow(title = L10n.Polls.createAddFromSong.resolve(), icon = Icons.Filled.MusicNote, onClick = onAddFromSong)
+        Text(
+            L10n.Polls.createCandidateSongs(count = ids.size, max = pollManualMax().toInt()).resolve(),
+            style = ImasTextRole.META.style, color = if (ids.size >= 2) DS.ink2 else DS.danger
+        )
+        if (ids.isNotEmpty()) ImasNote(L10n.Polls.createShowsHint.resolve())
+    }
+}
+
+/** 「DAY1・DAY2 · 59曲」。一部の曲だけなら「DAY1 · 30 / 35曲が候補」。 */
+@Composable
+private fun pickedLabel(live: PollLive, picked: Set<String>): String {
+    val days = live.shows.map { show -> show to show.entityIds.count { it in picked } }.filter { it.second > 0 }
+    val count = days.sumOf { it.second }
+    val total = days.sumOf { it.first.entityIds.size }
+    val songs = if (count == total) L10n.Polls.liveSongCount(count = count).resolve()
+        else L10n.Polls.createPickedSongs(picked = count, total = total).resolve()
+    return "${days.joinToString("・") { it.first.label }} · $songs"
 }

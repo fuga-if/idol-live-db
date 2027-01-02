@@ -147,6 +147,21 @@ fun ImasVoteTray(
     }
 }
 
+/** 選んだ数の帯 (iOS `ImasPickTray`)。まとめて選ぶ画面の下に固定する (「3公演 · 候補 94曲」)。[message] は選べなかったときの一言 (朱)。 */
+@Composable
+fun ImasPickTray(text: String, modifier: Modifier = Modifier, message: String? = null) {
+    Column(modifier.fillMaxWidth().background(DS.surface).semantics(mergeDescendants = true) { }) {
+        ImasPerforation(color = DS.perforation)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap),
+            verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
+        ) {
+            Text(text, style = ImasTextRole.ROW_LABEL.style, color = DS.ink)
+            if (message != null) Text(message, style = ImasTextRole.NOTE.style, color = DS.danger)
+        }
+    }
+}
+
 /** 券 1 枚。残っている券は墨の線の紙、使った券は点線の空き枠。 */
 @Composable
 private fun VoteTicket(used: Boolean) {

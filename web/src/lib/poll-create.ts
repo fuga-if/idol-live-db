@@ -10,6 +10,7 @@
  * - 送り先は /api/polls (Worker の中継)。できたらそのお題のページへ移る。
  * - ログインの目印 (__Host-in) が無ければ何も読まない。Worker が置いた「ログインしてお題を作る」が見える。
  * - 上に一覧での見え方の見本を出す (一覧と同じ pollCardHtml。締切の行は Worker がいまの時刻から組んで置く)。
+ * - 披露の「候補指定」は「公演を指定」。ライブ・公演をまるごと候補にし、曲ごとに外せる (poll-live-pick.ts)。
  * - 主役が公演で種類が披露なら、その公演で歌った曲 (コアの `/poll-pick/setlists.json`) を全部指定候補にする
  *   (アプリの作る画面の fillSetlistIfNeeded と同じ)。
  */
@@ -39,7 +40,8 @@ export type Draft = {
   subject: { kind: string; id: string; label: string } | null;
   scope: Scope;
   brands: string[];
-  manual: { id: string; label: string }[];
+  /** `group` は公演で選んだ披露の公演の名前 (「ライブ名 DAY1」)。同じ公演の候補は 1 行にまとめて出す。 */
+  manual: { id: string; label: string; group?: string }[];
   days: number;
   hideInterim: boolean;
 };
@@ -59,7 +61,7 @@ export function blocker(d: Draft, titleOk: boolean, exhausted: boolean): string 
   if (!titleOk) return "タイトルを入れてください。";
   if (!d.category) return "カテゴリを 1 つ選んでください。";
   if (d.scope === "brand" && d.brands.length === 0) return "ブランドを 1 つ以上選んでください。";
-  if (d.scope === "manual" && d.manual.length < 2) return "候補は 2 件以上必要です。";
+  if (d.scope === "manual" && d.manual.length < 2) return d.target === "performance" ? "候補は 2 曲以上必要です。" : "候補は 2 件以上必要です。";
   return null;
 }
 
@@ -103,21 +105,36 @@ export function setlistCandidates(
   shows: PickRow[],
   songs: PickRow[],
   key: (show: string, song: string) => string
-): { id: string; label: string }[] {
+): { id: string; label: string; group: string }[] {
   const row = shows.findIndex((r) => r.i === showId);
   if (row < 0) return [];
   const show = shows[row]!;
   const seen = new Set<string>();
-  const out: { id: string; label: string }[] = [];
+  const out: { id: string; label: string; group: string }[] = [];
   for (const si of setlists.byShow[row] ?? []) {
     const song = songs[si];
     if (!song) continue;
     const id = key(show.i, song.i);
     if (seen.has(id)) continue;
     seen.add(id);
-    out.push({ id, label: `${song.n} (${show.n})` });
+    out.push({ id, label: `${song.n} (${show.n})`, group: show.n });
   }
   return out;
+}
+
+export type ManualRow = { label: string; sub: string | null; ids: string[] };
+
+/** 指定候補の並び。同じ公演の披露が 2 曲以上なら 1 行にまとめる。 */
+export function manualRows(manual: Draft["manual"]): ManualRow[] {
+  const showOf = (id: string) => id.split("|")[0]!;
+  const groups = new Map<string, Draft["manual"]>();
+  for (const m of manual) {
+    const k = m.group ? `show:${showOf(m.id)}` : `one:${m.id}`;
+    groups.set(k, [...(groups.get(k) ?? []), m]);
+  }
+  return [...groups.values()].map((list) =>
+    list.length > 1 ? { label: list[0]!.group!, sub: `${list.length}曲`, ids: list.map((m) => m.id) } : { label: list[0]!.label, sub: null, ids: [list[0]!.id] }
+  );
 }
 
 /** 種類を替えたとき: 指定候補は捨て (種類が混ざらないように)、カテゴリは新しい組に無ければ外す。 */
@@ -165,6 +182,8 @@ class Creator {
   private d: Draft;
   private exhausted = false;
   private busy = false;
+  /** 候補を一覧から外したあと、開いているピッカーの押し手を描き直す。 */
+  private picker: (() => void) | null = null;
   /** 見本の締切の行 (募集期間の日数 → HTML)。 */
   private ends: Record<string, string> = {};
   private setlistData: Promise<{ setlists: { byShow: number[][] }; shows: PickRow[]; songs: PickRow[] } | null> | null = null;
@@ -191,6 +210,11 @@ class Creator {
 
   private targetOf(wire: string | null): Target | undefined {
     return this.form.targets.find((t) => t.wire === wire);
+  }
+
+  /** 披露だけ、候補を公演で決める。 */
+  private manualLabel(): string {
+    return this.d.target === "performance" ? "公演を指定" : "候補指定";
   }
 
   start(): void {
@@ -227,7 +251,7 @@ class Creator {
       `<fieldset class="poll-create__field" data-create-needs-target><legend>投票候補</legend><div class="poll-create__choices">` +
       radio("scope", "all", "全て", true) +
       radio("scope", "brand", "ブランド限定", false) +
-      radio("scope", "manual", "候補指定", false) +
+      radio("scope", "manual", this.manualLabel(), false) +
       `</div><div data-create-scope></div></fieldset>` +
       `<fieldset class="poll-create__field"><legend>募集期間</legend><div class="poll-create__choices">` +
       f.days.map((n) => radio("days", String(n), `${n}日間`, n === this.d.days)).join("") +
@@ -292,9 +316,9 @@ class Creator {
       const t = ev.target as Element | null;
       const remove = t?.closest<HTMLButtonElement>("[data-create-remove]");
       if (remove) {
-        this.d.manual = this.d.manual.filter((m) => m.id !== remove.dataset.createRemove);
-        this.renderManual();
-        this.refresh();
+        const row = manualRows(this.d.manual)[Number(remove.dataset.createRemove)];
+        if (row) this.removeManual(row.ids);
+        this.picker?.();
       }
       if (t?.closest("[data-create-subject-clear]")) {
         this.d.subject = null;
@@ -322,8 +346,11 @@ class Creator {
   private renderScope(): void {
     const box = this.q("[data-create-scope]");
     const label = this.targetOf(this.d.target)?.label ?? "候補";
+    const byShow = this.d.target === "performance";
+    const name = this.body.querySelector<HTMLElement>('input[name="scope"][value="manual"] + .poll-create__choice-text > span');
+    if (name) name.textContent = this.manualLabel();
     if (this.d.scope === "all") {
-      box.innerHTML = `<p class="poll-create__hint">全${esc(label)}から自由に投票できます。</p>`;
+      box.innerHTML = `<p class="poll-create__hint">${byShow ? "すべてのライブから投票できます。" : `全${esc(label)}から自由に投票できます。`}</p>`;
       return;
     }
     if (this.d.scope === "brand") {
@@ -342,12 +369,12 @@ class Creator {
       return;
     }
     box.innerHTML =
-      `<p class="poll-create__hint">候補は2件以上必要です。<span data-create-manual-count></span></p>` +
+      `<p class="poll-create__hint">${byShow ? `選んだ公演で歌った曲だけが候補になります。${this.form.manualMax}曲まで。` : "候補は2件以上必要です。"}<span data-create-manual-count></span></p>` +
       `<ul class="poll-create__manual" data-create-manual></ul>` +
       `<div class="poll-create__picker" data-create-manual-picker></div>`;
     this.renderManual();
     if (!this.d.target) return;
-    mountPicker(this.q("[data-create-manual-picker]"), this.d.target, null, {
+    this.picker = mountPicker(this.q("[data-create-manual-picker]"), this.d.target, null, {
       has: (e) => this.d.manual.some((m) => m.id === e),
       remaining: () => this.form.manualMax - this.d.manual.length,
       vote: async (e, name) => {
@@ -357,24 +384,46 @@ class Creator {
         this.refresh();
         return true;
       },
-      words: ADD_WORDS,
+      words: byShow ? { ...ADD_WORDS, open: "公演を足す" } : ADD_WORDS,
+      ...(byShow
+        ? {
+            bulk: {
+              add: (items) => {
+                if (this.d.manual.length + items.length > this.form.manualMax) return `候補は${this.form.manualMax}曲までです。いま${this.d.manual.length}曲選んでいます。`;
+                this.d.manual.push(...items);
+                this.renderManual();
+                this.refresh();
+                return null;
+              },
+              remove: (ids) => this.removeManual(ids),
+            },
+          }
+        : {}),
     });
+  }
+
+  private removeManual(ids: string[]): void {
+    const gone = new Set(ids);
+    this.d.manual = this.d.manual.filter((m) => !gone.has(m.id));
+    this.renderManual();
+    this.refresh();
   }
 
   private renderManual(): void {
     const list = this.body.querySelector<HTMLElement>("[data-create-manual]");
     if (!list) return;
+    const byShow = this.d.target === "performance";
     list.innerHTML = this.d.manual.length
-      ? this.d.manual
+      ? manualRows(this.d.manual)
           .map(
-            (m) =>
-              `<li class="poll-create__manual-row"><span>${esc(m.label)}</span>` +
-              `<button type="button" class="poll-pick__reset" data-create-remove="${esc(m.id)}">外す</button></li>`
+            (r, i) =>
+              `<li class="poll-create__manual-row"><span>${esc(r.label)}${r.sub ? ` <span class="poll-pick__sub">${esc(r.sub)}</span>` : ""}</span>` +
+              `<button type="button" class="poll-pick__reset" data-create-remove="${i}" aria-label="${esc(r.label)}を外す">外す</button></li>`
           )
           .join("")
-      : `<li class="poll-create__hint">「候補を追加」から選んでください</li>`;
+      : `<li class="poll-create__hint">「${byShow ? "公演を足す" : "候補を追加"}」から選んでください</li>`;
     const count = this.body.querySelector<HTMLElement>("[data-create-manual-count]");
-    if (count) count.textContent = ` ${this.d.manual.length}件選択中`;
+    if (count) count.textContent = ` ${this.d.manual.length}${byShow ? "曲が候補" : "件選択中"}`;
   }
 
   private renderSubject(): void {

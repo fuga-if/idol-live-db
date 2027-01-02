@@ -43,6 +43,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 |---|---|
 | `/poll-pick/song.json` `idol.json` `unit.json` `event.json` `show.json` | 種類ごとの候補。行は `{i: 生の id, n: 名前, s: 補助表記, b: ブランド id, f: 畳んだ綴り}` |
 | `/poll-pick/performances.json` | 披露の 2 段目。`bySong[i]` は `song.json` の `rows[i]` を歌った公演 (`show.json` の行の添字と曲順) |
+| `/poll-pick/lives.json` `setlists.json` | 披露を「ライブから」選ぶときのライブ → 公演と、公演ごとの歌った曲 |
 
 - 置き場所は `/poll-pick/`。`/polls/*` は Worker が先に受ける (`run_worker_first`) ので、その下に静的ファイルを置けない。
 - 候補はアプリのピッカーと同じ: 曲・アイドル・ユニット・公演は全件、ライブは種別 `live` で公演のあるもの (`events_with_first_date(None, false, true, None)`)。アイドルは CV 名でも引ける (`idol_picker_search`)。
@@ -51,9 +52,17 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 - ペアは 2 人、披露は曲 → その曲を歌った公演の 2 段で選ぶ。候補 id はコアの `poll_pair_key` / `poll_performance_key` を wasm (`imas-query-wasm`) で呼んで組む。
 - 索引はピッカーを開いたときに初めて読む。選んで投票した候補は、名前を `/polls/cards.json` で引いて一覧の末尾に足す。
 
+### 披露をライブから選ぶ
+
+アプリと同じ形 (`POLLS-V2.md` §5.1)。ライブ・公演・名前はコアの `poll_live_pick` を web-export が `lives.json` に写し、`src/lib/poll-live-pick.ts` が並べる。バナーは利用者の端末にだけあるので、Web は文字だけの行にする。
+
+- 参加したライブを先頭に出す (この端末とアカウントの参加の記録)。「ライブから｜曲から」で今までの 2 段に切り替えられる。
+- 候補を公演で決めたお題は、Worker が「候補の公演」を公演の切り替えつきで組み、ランキングには票の入ったものだけを出す。JavaScript が動かなければ全部の公演がそのまま並ぶ。
+- 指定候補は 500 件まで (API と同じ)。以前は Worker が 300 件で切っていて、残りが見えなかった。
+
 ## お題を作る
 
-`/polls/new/` (一覧の「お題を作る」から)。アプリの作る画面 (`PollCreateSheet`) と同じ欄を同じ順に並べる: 種類 → カテゴリ (必須) → タイトル・説明 → 主役 (任意) → 投票候補 (全て / ブランド限定 / 候補指定) → 募集期間 → 締切まで順位を伏せる。
+`/polls/new/` (一覧の「お題を作る」から)。アプリの作る画面 (`PollCreateSheet`) と同じ欄を同じ順に並べる: 種類 → カテゴリ (必須) → タイトル・説明 → 主役 (任意) → 投票候補 (全て / ブランド限定 / 候補指定。種類が披露のときは候補指定が「公演を指定」) → 募集期間 → 締切まで順位を伏せる。
 
 - ページは Worker が組む枠だけ (誰が見ても同じ。`noindex`)。ログインしていなければ「ログインしてお題を作る」だけが見え、ログインのあとはこのページに戻る。
 - 選択肢と上限は imas-core の web-export が出す `/poll-pick/create.json` (`emit/poll_pick.rs` の `create_form`)。種類の並び (`POLL_TARGETS_IN_ORDER`)・種類ごとのカテゴリ (`poll_category_options`)・選べるブランド (`poll_scope_brand_selectable`)・期間の選択肢 (`POLL_DAY_OPTIONS`)・字数の上限。
