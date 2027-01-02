@@ -4,9 +4,9 @@ import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { it } from "vitest";
 import { POLL_FONT, pollCardSvg, pollPostSvg } from "../worker/poll-og";
 const t=Date.UTC(2027,0,1,14,59)/1000;
-const I=(...a:any[])=>{const [name,votes,color,label]=a;return ({name,votes,color,stamps:[{label:label??name,color}]})};
-const P=(...a:any[])=>{const [a,b,votes,ca,cb,la,lb]=a;return ({name:`${a} × ${b}`,votes,color:ca,stamps:[{label:la,color:ca},{label:lb,color:cb}]})};
-const S=(...a:any[])=>{const [name,votes,color='#F34F6D']=a;return ({name,votes,color})};
+const I=(...z:any[])=>{const [name,votes,color,label]=z;return ({name,votes,color,stamps:[{label:label??name,color}]})};
+const P=(...z:any[])=>{const [a,b,votes,ca,cb,la,lb]=z;return ({name:`${a} × ${b}`,votes,color:ca,stamps:[{label:la,color:ca},{label:lb,color:cb}]})};
+const S=(...z:any[])=>{const [name,votes,color='#F34F6D']=z;return ({name,votes,color})};
 const base:any={title:'カバーして欲しいアイドル',description:null,subject:null,scopeNote:'',endsAt:t,open:true,hidden:false,entryCount:24,totalVotes:90,asOf:t-3*86400};
 const C:Record<string,any>={
 idol:{...base,subject:'メタモルフォーゼ',description:'この曲が似合うと思うアイドルに投票してください。ソロでも、ユニットの代表としてでも大丈夫です。',entries:[I('桜守歌織',11,'#274079','歌織'),I('高垣楓',9,'#47D7AC','楓'),I('水嶋咲',8,'#FA7EB4','咲'),I('音無小鳥',7,'#FFF98E','小鳥'),I('秋月涼',6,'#B2D468','涼'),I('倉本千奈',6,'#F8AC5E','千奈')]},
