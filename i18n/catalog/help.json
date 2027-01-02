@@ -126,8 +126,24 @@
       "note": "リンク (App Store)",
       "zh-Hans": "给应用评分"
     },
+    "about.share_font": {
+      "args": [
+        {
+          "name": "font",
+          "type": "string"
+        }
+      ],
+      "en": "{font} (Poll result image font)",
+      "ja": "{font} (お題の結果の画像の書体)",
+      "ko": "{font} (투표 결과 이미지 글꼴)",
+      "note": "書体の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{font}（主题结果图片的字体）"
+    },
     "about.source_color": {
-      "en": "Idol image colors",
+      "en": "Idol signature colors",
       "ja": "アイドルのイメージカラー",
       "ko": "아이돌의 이미지 컬러",
       "note": "情報源の説明",
@@ -717,11 +733,11 @@
       "zh-Hans": "模板中也包含别名，因此 ロコ 或 伴田路子 都可以，用你喜欢的写法填写 URL 即可。"
     },
     "image.open.detail": {
-      "en": "Provide JSON in the form {{idol name: image URL}} to download and save images all at once.",
-      "ja": "JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。",
-      "ko": "JSON으로 {{아이돌 이름: 이미지 URL}} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요.",
+      "en": "Provide JSON in the form {{idol name: image URL}} to download and save images all at once. The URL fields for character images and concert banners are already filled in.",
+      "ja": "JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。",
+      "ko": "JSON으로 {{아이돌 이름: 이미지 URL}} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요. 캐릭터 이미지와 라이브 배너의 URL은 처음부터 입력되어 있어요.",
       "note": "使い方の説明",
-      "zh-Hans": "提供 {{偶像名: 图片URL}} 格式的 JSON，即可批量下载并保存。"
+      "zh-Hans": "提供 {{偶像名: 图片URL}} 格式的 JSON，即可批量下载并保存。角色图片和演唱会横幅的 URL 已预先填好。"
     },
     "image.open.label": {
       "en": "My Page → Image import",
@@ -1439,14 +1455,14 @@
       "zh-Hans": "详细显示时，各行会显示“首次回收”“第3次回收”“未回收”，歌单上方会显示“本场回收12首”这样的摘要。"
     },
     "setlist.collect.label": {
-      "en": "See your heard-live records",
+      "en": "See which songs you've heard live",
       "ja": "自分の回収を重ねる",
       "ko": "내 회수 기록 함께 보기",
       "note": "できることの題",
       "zh-Hans": "叠加自己的回收记录"
     },
     "setlist.density.detail": {
-      "en": "Choose from the “…” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows your heard-live records in each row.",
+      "en": "Choose from the “…” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows which songs you've heard live in each row.",
       "ja": "セトリ右上の「…」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。",
       "ko": "세트리스트 오른쪽 위의 ‘…’ 메뉴에서 고를 수 있어요. 간단은 곡명과 부른 사람만, 상세는 내 회수 기록까지 줄에 보여 줘요.",
       "note": "使い方の説明",
@@ -1456,7 +1472,7 @@
       "zh-Hans": "可从歌单右上角的“…”菜单中选择。简洁仅显示歌名和演唱者，详细还会在各行显示自己的回收记录。"
     },
     "setlist.density.detail_android": {
-      "en": "Choose from the “More” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows your heard-live records in each row.",
+      "en": "Choose from the “More” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows which songs you've heard live in each row.",
       "ja": "セトリ右上の「その他」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。",
       "ko": "세트리스트 오른쪽 위의 ‘더보기’ 메뉴에서 고를 수 있어요. 간단은 곡명과 부른 사람만, 상세는 내 회수 기록까지 줄에 보여 줘요.",
       "note": "「その他」はセトリの画面の ⋮ ボタンの読み上げ",
@@ -1515,7 +1531,7 @@
       "zh-Hans": "对原唱成员来说是第几次"
     },
     "setlist.summary": {
-      "en": "See how long it's been since each song was performed, and your heard-live records, in the setlist rows.",
+      "en": "See how long it's been since each song was performed, and whether you've heard it live, in the setlist rows.",
       "ja": "曲ごとの「いつぶり」や自分の回収を、セトリの行で確かめられます。",
       "ko": "곡마다 ‘얼마 만인지’와 내 회수 기록을 세트리스트 줄에서 볼 수 있어요.",
       "note": "分類の説明",

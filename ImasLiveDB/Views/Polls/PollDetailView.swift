@@ -100,7 +100,9 @@ struct PollDetailView: View {
                                    candidates[e.entityId].map { PollEntryBrand(entityId: e.entityId, brandIds: $0.countedBrandIds) }
                                },
                                brands: brands,
-                               loadComment: { [comments] in await comments.shareComment() })
+                               loadComments: { [comments] in await comments.shareComments() },
+                               // 投稿したかを付けるのは運営だけ、終わったお題だけ。
+                               setXPosted: PollAdmin.isAdmin && !detail.poll.isActive ? { [vm] in await vm.setXPosted($0) } : nil)
             }
         }
         .sheet(isPresented: $showVoteShare) {
@@ -154,7 +156,7 @@ struct PollDetailView: View {
                         Button {
                             AppAnalytics.tap("poll_detail.share_invite")
                             isPreparingInviteShare = true
-                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands)))
+                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeNote: poll.scopeNote(brands), subjectName: subject?.title))
                             let imageURL = SharePayload.pollImageURL(pollId: poll.id)
                             Task {
                                 await RemoteImageShare.present(imageURL: imageURL, text: text)
@@ -303,8 +305,7 @@ struct PollDetailView: View {
     }
 
     private func subjectImprint(_ poll: Poll) -> String {
-        guard let kind = poll.subject?.kind else { return "" }
-        return kind.candidateTarget.meta.imprint
+        poll.subject?.kind.candidateTarget.meta.imprint ?? ""
     }
 
     private func openSubject(_ dest: DetailDestination) {
@@ -395,7 +396,8 @@ struct PollDetailView: View {
     /// 「〇〇に投票しました！」のシェア内容。名前が1つも解決できていなければ nil。
     private func myVotePayload(poll: Poll) -> SharePayload? {
         guard !myVoteNames.isEmpty else { return nil }
-        return sharePollVotesPayload(pollId: poll.id, pollTitle: poll.title, entityNames: myVoteNames)
+        return sharePollVotesPayload(pollId: poll.id, pollTitle: poll.title, entityNames: myVoteNames,
+                                     subjectName: subject?.title)
     }
 
     @ViewBuilder
@@ -445,7 +447,7 @@ struct PollDetailView: View {
                     .pollBlockRow()
             }
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail)
+                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail, index: index, count: entries.count)
             }
             if hidden {
                 ImasNote(String(localized: L10n.Polls.detailHiddenNote)).pollBlockRow()
@@ -462,7 +464,7 @@ struct PollDetailView: View {
     }
 
     @ViewBuilder
-    private func candidateRow(entry: PollEntry, rank: Int, detail: PollDetail) -> some View {
+    private func candidateRow(entry: PollEntry, rank: Int, detail: PollDetail, index: Int, count: Int) -> some View {
         let candidate = candidates[entry.entityId]
         let canVote = isSignedIn && detail.poll.isActive
         let voteDisabled = (!entry.hasUserVoted && vm.remaining <= 0) || vm.isVoting
@@ -478,12 +480,14 @@ struct PollDetailView: View {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }
+                .imasStubListRow(index: index, count: count)
             case let .show(show):
                 ImasShowRow(date: show.date, title: show.name, subtitle: candidate?.subtitle,
                             brandHex: BrandColors.hex(for: candidate?.brandId)) {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }
+                .imasStubListRow(index: index, count: count)
             default:
                 forecastRow(entry: entry, rank: rank, candidate: candidate, hidden: detail.isVotesHidden,
                             canVote: canVote, voteDisabled: voteDisabled, toggle: toggle)

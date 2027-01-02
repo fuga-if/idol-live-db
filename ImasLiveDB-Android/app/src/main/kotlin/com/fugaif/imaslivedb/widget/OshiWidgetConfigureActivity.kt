@@ -3,7 +3,6 @@ package com.fugaif.imaslivedb.widget
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
+import com.fugaif.imaslivedb.i18n.LocalizedActivity
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -55,7 +55,7 @@ import com.fugaif.imaslivedb.ui.components.searchFiltered
  * どちらのウィジェットとして置かれたかは [AppWidgetManager] に聞いて、
  * 描き直す対象を選び分ける (取り違えると別種のウィジェットの絵で上書きしてしまう)。
  */
-class OshiWidgetConfigureActivity : ComponentActivity() {
+class OshiWidgetConfigureActivity : LocalizedActivity() {
 
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
 

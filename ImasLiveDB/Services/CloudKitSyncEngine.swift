@@ -35,6 +35,7 @@ final class CloudKitSyncEngine: @unchecked Sendable {
                 return String(localized: L10n.Models.syncRunning(name: type))
             case .completed(let date):
                 let formatter = DateFormatter()
+                formatter.locale = DisplayLocale.current.formattingLocale
                 formatter.dateStyle = .short
                 formatter.timeStyle = .short
                 return String(localized: L10n.Models.syncLast(date: formatter.string(from: date)))

@@ -58,8 +58,8 @@ object L10nStats {
     val rankingPreview: DisplayText get() = DisplayText.Res(R.string.stats_ranking_preview)
     /** 曲のランキング — みんなの曲ランキングの画面の見出し */
     val rankingSection: DisplayText get() = DisplayText.Res(R.string.stats_ranking_section)
-    /** {year}年{month}月{day}日から集計 — 統計 (回収) の画面 — 引数: year (string), month (int), day (int) */
-    fun rankingSince(year: String, month: Int, day: Int): DisplayText = DisplayText.Res(R.string.stats_ranking_since, listOf(year, month, day))
+    /** {year}年{month}月{day}日から集計 — 統計 (回収) の画面。month は月の数か名前 (monthLabel) — 引数: year (string), month (string), day (int) */
+    fun rankingSince(year: String, month: String, day: Int): DisplayText = DisplayText.Res(R.string.stats_ranking_since, listOf(year, month, day))
     /** 今週 — 急上昇の行の下の段 */
     val rankingThisWeek: DisplayText get() = DisplayText.Res(R.string.stats_ranking_this_week)
     /** みんなの曲ランキング — 統計 (回収) の画面 */

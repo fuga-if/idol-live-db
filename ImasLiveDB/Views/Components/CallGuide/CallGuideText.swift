@@ -67,7 +67,7 @@ enum CallGuideText {
     /// 重なり合うアンカーは先勝ちで、後から来た重複部分は捨てる (両方描くと色が濁って
     /// どちらの範囲かが読めなくなるため)。
     /// 括弧で書いた脇の字 (被せ・歌わない字) は一段小さく薄くする (`asides: false` で止める。編集シート用)。
-    static func attributed(_ text: String, highlights: [Highlight], asides: Bool = true) -> AttributedString {
+    static func attributed(_ text: String, highlights: [Highlight], asides: Bool = true, size: CGFloat = 17) -> AttributedString {
         let scalars = Array(text.unicodeScalars)
         let owner = owners(count: scalars.count, highlights: highlights)
         let aside = asides ? ImasRubyText.asides(text) : [Bool](repeating: false, count: scalars.count)
@@ -90,7 +90,7 @@ enum CallGuideText {
                 // 同じ濃さにすると、行の中のどこに掛かるのかが読み取れない。
                 container.swiftUI.backgroundColor = highlight.color.opacity(opacity(highlight))
                 if highlight.isPending || highlight.isEcho {
-                    container.swiftUI.font = (aside[start] ? Font.imasFootnote : .imasBody).weight(.bold)
+                    container.swiftUI.font = (aside[start] ? Font.imasFootnote : .imasScaled(size, weight: .bold)).weight(.bold)
                 }
                 container.swiftUI.underlineStyle = .single
                 segment.mergeAttributes(container)
@@ -102,12 +102,12 @@ enum CallGuideText {
 
     /// 振り仮名のある行 (UILabel で描く)。アンカーの敷き方は `attributed` と同じ。
     static func rubyAttributed(_ text: String, highlights: [Highlight], font: UIFont, color: UIColor,
-                               parts: [ImasRubyText.PartMark] = []) -> NSAttributedString {
+                               parts: [ImasRubyText.PartMark] = [], size: CGFloat = 17, lineSpacing: CGFloat = 5) -> NSAttributedString {
         let owner = owners(count: text.unicodeScalars.count, highlights: highlights)
-        let bold = Font.imasScaledUIFont(17, weight: .bold)
+        let bold = Font.imasScaledUIFont(size, weight: .bold)
         let asideBold = Font.imasScaledUIFont(13, weight: .bold)
         let aside = ImasRubyText.asides(text)
-        return ImasRubyText.attributed(text, font: font, color: color, lineSpacing: 5,
+        return ImasRubyText.attributed(text, font: font, color: color, lineSpacing: lineSpacing,
                                        asideFont: Font.imasScaledUIFont(13), asideColor: UIColor(DS.ink2),
                                        parts: parts) { k in
             guard let index = owner[k] else { return [:] }

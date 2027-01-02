@@ -120,7 +120,7 @@
     <!-- help.image.alias.detail: アイドル名は原表記のまま -->
     <string name="help_image_alias_detail">型紙には別名表記も含まれているので、 ロコ でも 伴田路子 でも好きな表記の URL を書けます。</string>
     <!-- help.image.open.detail: 使い方の説明 -->
-    <string name="help_image_open_detail">JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。</string>
+    <string name="help_image_open_detail">JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。</string>
     <!-- help.image.open.label_android: 画面の文言 -->
     <string name="help_image_open_label_android">設定 → キャラクター画像</string>
     <!-- help.image.reset.detail: 使い方の説明 -->

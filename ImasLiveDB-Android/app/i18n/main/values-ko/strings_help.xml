@@ -60,7 +60,7 @@
     <string name="help_idol_summary">모든 브랜드의 아이돌을 이름·CV 이름·속성으로 통합 검색할 수 있어요.</string>
     <string name="help_idol_title">아이돌·CV 찾기</string>
     <string name="help_image_alias_detail">템플릿에는 별명도 들어 있어서 ロコ든 伴田路子든 원하는 표기에 URL을 적을 수 있어요.</string>
-    <string name="help_image_open_detail">JSON으로 {아이돌 이름: 이미지 URL} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요.</string>
+    <string name="help_image_open_detail">JSON으로 {아이돌 이름: 이미지 URL} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요. 캐릭터 이미지와 라이브 배너의 URL은 처음부터 입력되어 있어요.</string>
     <string name="help_image_open_label_android">설정 → 캐릭터 이미지</string>
     <string name="help_image_reset_detail">잘못됐거나 바꾸고 싶을 때는 ‘커스텀 이미지 모두 삭제’로 초기화할 수 있어요.</string>
     <string name="help_image_reset_label">모든 이미지 초기화</string>

@@ -28,6 +28,8 @@ enum ImasButtonRole {
 enum ImasButtonSize {
     /// 高さ 50。画面の下に固定する主ボタン、空状態の操作、ゲームの開始。
     case large
+    /// 高さ 46。曲の詳細の頭で、記号のボタン (`ImasActionTile`) と並べる主の操作。
+    case bar
     /// 高さ 40。カード・ヒーローの中。
     case medium
     /// 高さ 32。行の中、ログインの誘い。
@@ -36,6 +38,7 @@ enum ImasButtonSize {
     var height: CGFloat {
         switch self {
         case .large: return 50
+        case .bar: return 46
         case .medium: return 40
         case .small: return 32
         }
@@ -43,7 +46,7 @@ enum ImasButtonSize {
 
     var font: Font {
         switch self {
-        case .large: return .imasHeading(16, weight: .bold)
+        case .large, .bar: return .imasHeading(16, weight: .bold)
         case .medium: return .imasHeading(15, weight: .bold)
         case .small: return .imasHeading(13, weight: .bold)
         }
@@ -51,7 +54,7 @@ enum ImasButtonSize {
 
     var iconFont: Font {
         switch self {
-        case .large: return .imasScaled(16, weight: .bold)
+        case .large, .bar: return .imasScaled(16, weight: .bold)
         case .medium: return .imasScaled(14, weight: .bold)
         case .small: return .imasScaled(12, weight: .bold)
         }
@@ -60,6 +63,7 @@ enum ImasButtonSize {
     var horizontalPadding: CGFloat {
         switch self {
         case .large: return 24
+        case .bar: return 16
         case .medium: return 16
         case .small: return 12
         }
@@ -72,7 +76,7 @@ enum ImasButtonSize {
 struct ImasButtonStyle: ButtonStyle {
     var role: ImasButtonRole = .primary
     var size: ImasButtonSize = .medium
-    /// 横幅いっぱいに広げる。`large` は既定で広げる。
+    /// 横幅いっぱいに広げる。`large` と `bar` は既定で広げる。
     var fillsWidth: Bool? = nil
 
     @Environment(\.isEnabled) private var isEnabled
@@ -87,7 +91,7 @@ struct ImasButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.8)
             .foregroundStyle(colors.fg)
             .padding(.horizontal, role == .plain ? 0 : size.horizontalPadding)
-            .frame(maxWidth: (fillsWidth ?? (size == .large)) ? .infinity : nil)
+            .frame(maxWidth: (fillsWidth ?? (size == .large || size == .bar)) ? .infinity : nil)
             .frame(minHeight: size.height)
             .background(colors.bg, in: shape)
             .overlay { if let stroke = colors.stroke { shape.strokeBorder(stroke, lineWidth: 1.5) } }
@@ -177,9 +181,23 @@ struct ImasIconButton: View {
         case small
         /// 44 の丸。画面の中の独立した操作。
         case regular
+        /// 64 の丸。再生画面の再生・一時停止だけ。
+        case hero
 
-        var diameter: CGFloat { self == .small ? 32 : 44 }
-        var iconFont: Font { self == .small ? .imasScaled(13, weight: .semibold) : .imasScaled(16, weight: .semibold) }
+        var diameter: CGFloat {
+            switch self {
+            case .small: return 32
+            case .regular: return 44
+            case .hero: return 64
+            }
+        }
+        var iconFont: Font {
+            switch self {
+            case .small: return .imasScaled(13, weight: .semibold)
+            case .regular: return .imasScaled(16, weight: .semibold)
+            case .hero: return .imasScaled(26, weight: .semibold)
+            }
+        }
     }
 
     enum Style {
@@ -203,6 +221,8 @@ struct ImasIconButton: View {
     /// 押してから終わるまで記号をくるくるに替える (削除中など)。
     var isLoading: Bool = false
     let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         #if compiler(>=6.2)
@@ -262,6 +282,7 @@ struct ImasIconButton: View {
             .contentShape(Circle())
         }
         .buttonStyle(.imasPress)
+        .opacity(isEnabled ? 1 : 0.35)
         .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
         .allowsHitTesting(!isLoading)
         .accessibilityLabel(label)

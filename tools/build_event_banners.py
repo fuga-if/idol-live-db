@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build_event_banners.py — ライブ (events) ごとのバナー画像の URL 一覧を作り、外部の gist に置く。
 
-アプリには画像も URL も同梱しない (CONTRIBUTING §2)。公式ポータルの「ライブ・イベント」一覧
+アプリに画像は同梱しない (gist の URL だけ、設定の欄にはじめから入れておく。CONTRIBUTING §2)。公式ポータルの「ライブ・イベント」一覧
 (CMS の LIVE-EVENT 記事) の横長バナー (thumbnail, 1200×630) の URL と、記事のリンク先 (公式ページ) を、
 DB のイベントに当てて `{event_id: {"banner": url, "page": url}}` の JSON にする。アイドル画像の gist
 (idol_square_images.json) と同じく、キーで引ける JSON 1 つで、アプリ (マイページの「ライブのバナー」) は

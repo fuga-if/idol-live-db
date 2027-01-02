@@ -3,6 +3,7 @@ package com.fugaif.imaslivedb.data.core
 import android.content.Context
 import android.util.Log
 import com.fugaif.imaslivedb.data.sync.CloudKitSyncEngine
+import com.fugaif.imaslivedb.i18n.AppLanguage
 import com.fugaif.imaslivedb.i18n.DisplayLocale
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.text
@@ -56,6 +57,10 @@ class SnapshotStoreProvider(
 
     /** 直近の読み込みの失敗 (読み取りが投げる例外の原因)。 */
     @Volatile private var lastLoadFailure: Throwable? = null
+
+    /** いまのスナップショットの名前の言語。まだ読み込めていなければ null。 */
+    @Volatile var nameLanguage: String? = null
+        private set
 
     /** 読み込みが成功するたびに 1 つ進む。描画の同期経路の覚え書きを捨てる合図 ([currentGeneration])。 */
     @Volatile private var generation = 0L
@@ -127,8 +132,10 @@ class SnapshotStoreProvider(
             return
         }
         try {
-            val stats = withContext(Dispatchers.IO) { store.load(dbFile.absolutePath, DisplayLocale.of(appContext).languageTag) }
+            val language = AppLanguage.applied ?: DisplayLocale.of(appContext).languageTag
+            val stats = withContext(Dispatchers.IO) { store.load(dbFile.absolutePath, language) }
             lastLoadFailure = null
+            nameLanguage = language
             generation++
             Log.i(TAG, "snapshot loaded: songs=${stats.songs} idols=${stats.idols}")
         } catch (e: SnapshotException) {

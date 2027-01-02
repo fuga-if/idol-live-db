@@ -572,7 +572,7 @@
           "type": "int"
         }
       ],
-      "en": "{rate}% / {total} times",
+      "en": "{rate}% of {total} performances",
       "ja": "{rate}% / {total}回",
       "ko": "{rate}% / {total}회",
       "note": "楽曲の画面",
@@ -662,7 +662,7 @@
       "zh-Hans": "标签相似的歌曲"
     },
     "community.similar_title": {
-      "en": "If you like this song, try these",
+      "en": "You might also like",
       "ja": "この曲が好きな人にはこれも",
       "ko": "이 곡을 좋아한다면 이 곡도",
       "note": "曲の詳細",
@@ -692,7 +692,7 @@
       "zh-Hans": "阅读“{tag}”的文章"
     },
     "community.tags_empty": {
-      "en": "Want to add a tag that sums up this song?",
+      "en": "What tag sums up this song?",
       "ja": "この曲を一言で表すタグを付けてみませんか？",
       "ko": "이 곡을 한마디로 표현하는 태그를 달아 볼까요?",
       "note": "曲の詳細",
@@ -1032,7 +1032,7 @@
       "zh-Hans": "在 Spotify 上没有找到这首歌。"
     },
     "detail.tab_info": {
-      "en": "Info · Singers",
+      "en": "Info",
       "ja": "情報・歌唱",
       "ko": "정보·가창",
       "note": "曲詳細のタブ",
@@ -1097,7 +1097,7 @@
       "zh-Hans": "清空全部 Apple Music 相关信息"
     },
     "edit.clear_apple_footer": {
-      "en": "Use this when the wrong song plays because of a bad link. Songs that aren't on streaming should be cleared.",
+      "en": "Use this when the wrong song plays because of a bad link. Clear these for songs that aren't on streaming.",
       "ja": "誤紐付けで他の曲が再生されるときに使う。サブスク未配信の曲はクリアすべき。",
       "ko": "잘못 연결되어 다른 곡이 재생될 때 써요. 구독 서비스에 없는 곡은 비워 두세요.",
       "note": "楽曲の画面",
@@ -1260,7 +1260,7 @@
       "zh-Hans": "演唱署名（例：春香、千早）"
     },
     "edit.singers": {
-      "en": "Idols who sing it",
+      "en": "Sung by",
       "ja": "歌唱アイドル",
       "ko": "가창 아이돌",
       "note": "楽曲の画面",
@@ -1665,7 +1665,7 @@
       "zh-Hans": "我的标记"
     },
     "filter.my_marks_footer": {
-      "en": "Checked items are combined with AND",
+      "en": "Shows songs that match every item you check",
       "ja": "チェック ON で AND 条件絞り込み",
       "ko": "켜 둔 조건을 모두 만족하는 곡만 필터해요",
       "note": "楽曲の画面",
@@ -2006,18 +2006,27 @@
       "zh-Hans": "还没有演出记录"
     },
     "history.first": {
-      "en": "First performance",
+      "en": "Live debut",
       "ja": "初披露",
       "ko": "첫 공연",
       "note": "曲の詳細",
       "zh-Hans": "初披露"
     },
     "history.last": {
-      "en": "Latest performance",
+      "en": "Last performed",
       "ja": "最終披露",
       "ko": "마지막 공연",
       "note": "曲の詳細",
       "zh-Hans": "最近披露"
+    },
+    "history.last_short": {
+      "en": "Last",
+      "ja": "最後",
+      "ko": "마지막",
+      "note": "曲の頭の数の 1 行。最後に歌われた月の前",
+      "platforms": [
+        "ios"
+      ]
     },
     "history.list": {
       "en": "Concert performance history",
@@ -2033,8 +2042,17 @@
       "note": "ライブで歌われた回数の見出し",
       "zh-Hans": "演出"
     },
+    "history.pick_show": {
+      "en": "Choose a show",
+      "ja": "公演を選ぶ",
+      "ko": "공연 고르기",
+      "note": "披露履歴で、1 行に公演が 2 つ以上あるときのシートの題",
+      "platforms": [
+        "ios"
+      ]
+    },
     "history.register": {
-      "en": "Add concerts attended to record songs heard live",
+      "en": "Add concerts you attended to track songs heard live",
       "ja": "参加ライブを登録して現地回収",
       "ko": "참가한 라이브 등록하고 현장 회수",
       "note": "曲の詳細",
@@ -2078,6 +2096,15 @@
       "note": "曲の詳細",
       "zh-Hans": "根据歌单中留下的演唱记录统计。分母与上方“总演出”的次数相同。"
     },
+    "history.singers_times_note": {
+      "en": "Counted from the performances in setlists. The total is the same as “Performed” at the top.",
+      "ja": "セトリに残っている歌唱の集計です。分母は、いちばん上の「披露」と同じ回数です。",
+      "ko": "세트리스트에 남은 가창을 집계했어요. 전체 횟수는 맨 위의 ‘공연’과 같아요.",
+      "note": "披露履歴の、歌った人の補足",
+      "platforms": [
+        "ios"
+      ]
+    },
     "history.times": {
       "en": "Times performed",
       "ja": "披露回数",
@@ -2117,7 +2144,7 @@
       "zh-Hans": "两首歌都出现的场次数（同一场唱了2次也算1场）。下次演唱会不一定还会一起出现。"
     },
     "history.total": {
-      "en": "Total performances",
+      "en": "Performances",
       "ja": "総披露",
       "ko": "총 공연",
       "note": "ライブで歌われた回数の合計",
@@ -2131,9 +2158,11 @@
       "zh-Hans": "艺人"
     },
     "info.bpm": {
+      "en": "BPM",
       "ja": "BPM",
       "ko": "BPM",
-      "note": "曲のテンポ。値は 172 や 120〜180"
+      "note": "曲のテンポ。値は 172 や 120〜180",
+      "zh-Hans": "BPM"
     },
     "info.cd": {
       "en": "Appears on",
@@ -3240,6 +3269,15 @@
       "note": "曲の詳細",
       "zh-Hans": "草稿（未公开）。仅管理员可见"
     },
+    "lyrics_tab.edit_menu.a11y": {
+      "en": "Edit lyrics",
+      "ja": "歌詞の編集",
+      "ko": "가사 편집",
+      "note": "鉛筆のメニューの読み上げ",
+      "platforms": [
+        "ios"
+      ]
+    },
     "lyrics_tab.empty_message": {
       "en": "No lyrics have been registered for this song yet.",
       "ja": "この曲の歌詞はまだ登録されていません。",
@@ -3254,6 +3292,15 @@
       "note": "曲の詳細",
       "zh-Hans": "还没有歌词"
     },
+    "lyrics_tab.everyone": {
+      "en": "Everyone",
+      "ja": "全員",
+      "ko": "전원",
+      "note": "歌う人の名前。原唱者の全員が歌う行",
+      "platforms": [
+        "ios"
+      ]
+    },
     "lyrics_tab.extend_share": {
       "en": "Extend selection to here",
       "ja": "ここまで範囲を広げる",
@@ -3267,6 +3314,33 @@
       "ko": "가사를 표시할 수 없어요",
       "note": "曲の詳細",
       "zh-Hans": "无法显示歌词"
+    },
+    "lyrics_tab.karaoke": {
+      "en": "Karaoke",
+      "ja": "カラオケ",
+      "ko": "노래방",
+      "note": "歌詞タブの上の段のボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "lyrics_tab.legend": {
+      "en": "About the symbols",
+      "ja": "記号の見かた",
+      "ko": "기호 보는 법",
+      "note": "コールの色や手拍子の記号の説明を開く",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "lyrics_tab.open_player": {
+      "en": "Open player",
+      "ja": "再生画面で見る",
+      "ko": "재생 화면으로 보기",
+      "note": "歌詞タブの上の段のボタン。再生画面を開く",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics_tab.quiz_line.a11y": {
       "en": "Line used in a quiz question",
@@ -3609,6 +3683,15 @@
       ],
       "zh-Hans": "打开歌词播放器。向下轻扫可关闭"
     },
+    "player.bar_open.a11y": {
+      "en": "Opens the player. Swipe down to close",
+      "ja": "再生画面を開く。下に払うと閉じる",
+      "ko": "재생 화면을 열어요. 아래로 쓸면 닫혀요",
+      "note": "再生中の欄の読み上げの補足",
+      "platforms": [
+        "ios"
+      ]
+    },
     "player.forward_10": {
       "en": "Forward 10 seconds",
       "ja": "10 秒進める",
@@ -3622,6 +3705,15 @@
       "ko": "5초 앞으로",
       "note": "曲の詳細",
       "zh-Hans": "前进5秒"
+    },
+    "player.haptics": {
+      "en": "Vibrate on calls",
+      "ja": "コールで震わせる",
+      "ko": "콜에 맞춰 진동",
+      "note": "再生画面のその他のメニュー",
+      "platforms": [
+        "ios"
+      ]
     },
     "player.haptics_off": {
       "en": "Vibrate on calls: Off",
@@ -3665,6 +3757,51 @@
       "note": "曲の詳細",
       "zh-Hans": "这首歌还没有记录每行的时间，无法同步滚动。"
     },
+    "player.open_song": {
+      "en": "Open song details",
+      "ja": "曲の詳細を開く",
+      "ko": "곡 상세 열기",
+      "note": "再生画面のその他のメニュー",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_lyrics": {
+      "en": "Lyrics",
+      "ja": "歌詞",
+      "ko": "가사",
+      "note": "再生画面の切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_more": {
+      "en": "More",
+      "ja": "その他",
+      "ko": "더보기",
+      "note": "再生画面の切り替え。メニューを開く",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_pip": {
+      "en": "PiP",
+      "ja": "小窓",
+      "ko": "작은 창",
+      "note": "再生画面の切り替え。ピクチャ・イン・ピクチャ",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.page_queue": {
+      "en": "Up next",
+      "ja": "次の曲",
+      "ko": "다음 곡",
+      "note": "再生画面の切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
     "player.pause": {
       "en": "Pause",
       "ja": "一時停止",
@@ -3696,12 +3833,39 @@
       "note": "曲の詳細",
       "zh-Hans": "播放"
     },
+    "player.preview_mark": {
+      "en": "Preview",
+      "ja": "試聴",
+      "ko": "미리 듣기",
+      "note": "残り時間の前に添える印。30 秒の試聴のとき",
+      "platforms": [
+        "ios"
+      ]
+    },
     "player.previous": {
       "en": "Previous song",
       "ja": "前の曲",
       "ko": "이전 곡",
       "note": "曲の詳細",
       "zh-Hans": "上一首"
+    },
+    "player.repeat": {
+      "en": "Repeat",
+      "ja": "くり返す",
+      "ko": "반복",
+      "note": "いまの区切り (サビなど) をくり返すボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "player.repeating": {
+      "en": "Repeating",
+      "ja": "くり返し中",
+      "ko": "반복 중",
+      "note": "区切りをくり返している間のボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "player.spotify_sign_in_again": {
       "en": "Sign in to Spotify again",
@@ -3761,6 +3925,42 @@
       "ko": "끝나면 비슷한 곡을 이어서 재생해요",
       "note": "曲の詳細",
       "zh-Hans": "播完后继续播放相似的歌曲"
+    },
+    "queue.autoplay_similar": {
+      "en": "Keep playing similar songs",
+      "ja": "似た曲を続けて流す",
+      "ko": "비슷한 곡 이어서 재생",
+      "note": "次に流れる曲のいちばん上の切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "queue.empty": {
+      "en": "No songs after this.",
+      "ja": "このあとの曲はありません。",
+      "ko": "이다음 곡이 없어요.",
+      "note": "次に流れる曲が無いとき",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "queue.move_down.a11y": {
+      "en": "Move down",
+      "ja": "下へ",
+      "ko": "아래로",
+      "note": "次に流れる曲の行の操作",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "queue.move_up.a11y": {
+      "en": "Move up",
+      "ja": "上へ",
+      "ko": "위로",
+      "note": "次に流れる曲の行の操作",
+      "platforms": [
+        "ios"
+      ]
     },
     "queue.skip_to.a11y": {
       "en": "Skip to this song",
@@ -3837,7 +4037,7 @@
       "zh-Hans": "{count}位"
     },
     "song": {
-      "en": "Songs",
+      "en": "songs",
       "ja": "曲",
       "ko": "곡",
       "note": "見出し・数の単位",
@@ -4108,6 +4308,15 @@
       "ko": "-0.1초",
       "note": "曲の詳細",
       "zh-Hans": "-0.1秒"
+    },
+    "timing.edit_menu": {
+      "en": "Edit timing and parts",
+      "ja": "時刻とパートを編集",
+      "ko": "시각과 파트 편집",
+      "note": "歌詞の編集のメニュー",
+      "platforms": [
+        "ios"
+      ]
     },
     "timing.erase_aside.a11y": {
       "args": [

@@ -166,6 +166,12 @@ impl SnapshotStore {
         Ok(queries::idol_units(&snap, &idol_id))
     }
 
+    /// いつものユニット (1 つに決まる人だけ)。
+    pub fn idol_home_unit(&self, idol_id: String) -> Result<Option<String>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(queries::idol_home_unit(&snap, &idol_id))
+    }
+
     /// 出演公演一覧 (セトリ歌唱 ∪ show_cast・date DESC)。SQL 時代の fetchIdolShows 相当。
     pub fn idol_shows(&self, idol_id: String) -> Result<Vec<IdolShowRecord>, SnapshotError> {
         let snap = self.current()?;

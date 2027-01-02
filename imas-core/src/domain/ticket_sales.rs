@@ -19,7 +19,7 @@
 //! JST (UTC+9 固定) に直してから比べる。呼ぶたびに計算するのは、キャッシュすると
 //! 日をまたいだときに段階が古いまま残るため。
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime};
 use std::collections::HashSet;
 
 use crate::domain::display_language::{tr, trf};
@@ -136,6 +136,14 @@ pub struct OpenTicketSale {
     pub deadline_label: Option<String>,
     /// `"今日まで"` / `"明日まで"` / `"あと 8 日"`。締切が無ければ `None`。
     pub remaining_label: Option<String>,
+    /// 副題に足す公演日 (`公演は12月26日・27日`)。
+    pub show_days_label: Option<String>,
+    /// 行の右に出す期限 (`明日まで` / `あと 2 日` / `12月30日まで`)。
+    pub due_label: Option<String>,
+    /// 締切が近い (朱で出す)。
+    pub is_urgent: bool,
+    /// 当落発表の日 (`1月15日`)。申し込んだ受付の行の右に、締切の代わりに出す。
+    pub result_day_label: Option<String>,
 }
 
 /// チケットの画面の 1 行 (受付前・結果待ち)。受付の射影に、次の日付と残りの文字列を添える。
@@ -413,6 +421,23 @@ fn sale_stage_with_implicit_deadline(
 ) -> TicketSaleStage {
     let implicit = if ends_at.is_none() { implicit_deadline_date(snap, event_index, show_ids) } else { None };
     sale_stage(now_epoch_seconds, starts_at, ends_at, result_at, implicit)
+}
+
+/// 受付 1 行の段階 (締切の無い受付は対象公演の日で締まる)。
+pub(crate) fn stage_of_row(
+    snap: &Snapshot,
+    row: &crate::domain::snapshot::TicketSaleRow,
+    now_epoch_seconds: i64,
+) -> TicketSaleStage {
+    sale_stage_with_implicit_deadline(
+        snap,
+        row.event,
+        &row.show_ids,
+        now_epoch_seconds,
+        row.starts_at.as_deref(),
+        row.ends_at.as_deref(),
+        row.result_at.as_deref(),
+    )
 }
 
 /// `ends_at` を実効の締切として解釈する。値があればそれを、無ければ (H1)
@@ -705,6 +730,28 @@ pub fn deadlines(snap: &Snapshot, now_epoch_seconds: i64, limit: u32) -> Vec<Tic
     rows.into_iter().take(limit as usize).map(|r| r.record).collect()
 }
 
+/// 締切まで何日以内を「近い」(朱) とするか。
+const URGENT_DAYS: i64 = 3;
+
+/// 締切が近いか。
+pub(crate) fn is_urgent(until: NaiveDate, today: NaiveDate) -> bool {
+    (until - today).num_days() <= URGENT_DAYS
+}
+
+/// 行の右の期限。近ければ残り (`あと 2 日`)、先なら日付 (`12月30日まで`)。
+pub(crate) fn due_label(until: NaiveDate, today: NaiveDate) -> String {
+    if is_urgent(until, today) {
+        remaining_label(until, today)
+    } else {
+        trf("{at}まで", &[("at", &month_day(until))])
+    }
+}
+
+/// `12月30日`。
+pub(crate) fn month_day(date: NaiveDate) -> String {
+    trf("{m}月{d}日", &[("m", &date.month()), ("d", &date.day())])
+}
+
 /// 期限までの残りの札 (`"今日まで"` / `"明日まで"` / `"あと N 日"`)。暦日で数える。
 /// 受付の締切とアーカイブの終わり ([`crate::domain::stream_archives`]) で同じ言い方にする。
 pub(crate) fn remaining_label(until: NaiveDate, today: NaiveDate) -> String {
@@ -740,6 +787,14 @@ pub fn open_sales(snap: &Snapshot, now_epoch_seconds: i64) -> Vec<OpenTicketSale
                     deadline_label: deadline.map(|(d, t)| trf("{at} 締切", &[("at", &moment_label(d, t))])),
                     remaining_label,
                     brand_color,
+                    due_label: deadline.map(|(d, _)| due_label(d, today)),
+                    is_urgent: deadline.is_some_and(|(d, _)| is_urgent(d, today)),
+                    show_days_label: crate::domain::live_list::sale_show_days_label(snap, &event.id, &row.show_ids),
+                    result_day_label: row
+                        .result_at
+                        .as_deref()
+                        .and_then(parse_sale_moment)
+                        .map(|(d, _)| month_day(d)),
                     sale,
                 },
             ));
@@ -1056,6 +1111,15 @@ mod tests {
     }
 
     // ---- 受付中の一覧 ----
+
+    #[test]
+    fn 行の期限は近ければ残りで先なら日付() {
+        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        let of = |until: &str| (due_label(d(until), d("2026-12-24")), is_urgent(d(until), d("2026-12-24")));
+        assert_eq!(of("2026-12-24"), ("今日まで".to_string(), true));
+        assert_eq!(of("2026-12-27"), ("あと 3 日".to_string(), true));
+        assert_eq!(of("2026-12-30"), ("12月30日まで".to_string(), false));
+    }
 
     #[test]
     fn open_sales_lists_only_open_sales_across_events_nearest_deadline_first() {

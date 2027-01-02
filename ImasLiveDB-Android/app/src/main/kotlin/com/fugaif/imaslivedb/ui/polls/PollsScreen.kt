@@ -106,6 +106,9 @@ fun PollsScreen(
     val authService = remember { AppModule.from(context).authService }
     val authState by authService.state.collectAsState()
 
+    // 運営でなくなったら、メニューから消える絞り込みを残さない。
+    LaunchedEffect(authState.isAdmin) { if (!authState.isAdmin) viewModel.setXPostFilter(PollXPostFilter.ALL) }
+
     // 詳細でお題を削除したり投票したりして戻ってきた時に一覧を追従させる
     // (この画面はバックスタックに残るので、composable の初回起動だけでは古いままになる)。
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
@@ -142,9 +145,10 @@ fun PollsScreen(
                 // 終了タブの件数 / 並び替え。並びはその場のメニューで切り替える (曲一覧と同じ部品)。
                 // 月ごとに読むので件数はサーバの総数。取れなかったときは読んだ件数で、
                 // まだ続きがあれば「件以上」にする (読んだ分を総数のように見せない)。
+                val (count, isPartial) = state.pastTotal
                 ImasListSummary(
-                    count = state.totalCount ?: state.pastSections.sumOf { it.cards.size },
-                    unit = if (state.totalCount == null && state.hasMorePast) L10n.Polls.unitItemsOrMore.resolve() else L10n.Polls.unitItems.resolve(),
+                    count = count,
+                    unit = if (isPartial) L10n.Polls.unitItemsOrMore.resolve() else L10n.Polls.unitItems.resolve(),
                     sortOptions = CommunityApi.PollSortKey.pastOptions,
                     sortSelection = state.sort.key,
                     onSortChange = viewModel::setPastSortKey,
@@ -280,18 +284,30 @@ fun PollsScreen(
                         }
                     } else {
                         // 終了したお題は締切の月 (日本時間) ごとに区切り、末尾まで来たら 1 か月古い月を読む。
-                        item(key = "past-header") { ListHeader(L10n.Polls.listEnded.resolve(), state, viewModel::setKindFilter, viewModel::setCategoryFilter) }
-                        // カテゴリで絞って空になった月は見出しごと出さない。
-                        state.pastSections.filter { state.categoryFilter == null || it.cards.isNotEmpty() }.forEach { section ->
+                        item(key = "past-header") {
+                            // 結果を X に投稿したかの絞り込みは運営だけ。
+                            ListHeader(
+                                L10n.Polls.listEnded.resolve(), state, viewModel::setKindFilter, viewModel::setCategoryFilter,
+                                onXPost = if (authState.isAdmin) viewModel::setXPostFilter else null
+                            )
+                        }
+                        val sections = state.visiblePastSections
+                        if (sections.isEmpty() && !state.hasMorePast) {
+                            item(key = "past-empty") {
+                                ImasEmptyState(Icons.Filled.HowToVote, L10n.Polls.listEmptyEndedTitle.resolve())
+                            }
+                        }
+                        sections.forEach { section ->
+                            val (count, isPartial) = state.pastCount(section)
                             item(key = "month-${section.month.month}") {
                                 ImasDateHeader(
                                     big = section.month.label,
-                                    imprint = L10n.Polls.listMonthCount(count = state.pastCount(section)).resolve(),
+                                    imprint = (if (isPartial) L10n.Polls.listMonthCountOrMore(count = count) else L10n.Polls.listMonthCount(count = count)).resolve(),
                                     isPast = true,
                                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                                 )
                             }
-                            itemsIndexed(state.filtered(section.cards), key = { _, c -> c.poll.id }) { idx, card ->
+                            itemsIndexed(state.visibleCards(section), key = { _, c -> c.poll.id }) { idx, card ->
                                 PollRow(
                                     card = card,
                                     onClick = { onPollClick(card.poll.id) },
@@ -299,9 +315,17 @@ fun PollsScreen(
                                 )
                             }
                         }
-                        if (state.hasMorePast) {
+                        if (state.hasMorePast && state.loadError != null) {
+                            // 短い一覧では続きを読む印が出直さないので、読めなかったら押して読み直せるようにする。
+                            item(key = "past-retry") {
+                                ImasEmptyState(
+                                    Icons.Filled.ErrorOutline, state.loadError.orEmpty(),
+                                    actionTitle = L10n.Common.actionRetry.resolve(), onAction = viewModel::retryPast
+                                )
+                            }
+                        } else if (state.hasMorePast) {
                             item(key = "load-more-past") {
-                                LaunchedEffect(state.pastSections.size) { viewModel.loadMorePast() }
+                                LaunchedEffect(state.pastProgress) { viewModel.loadMorePast() }
                                 ImasInlineLoading(modifier = Modifier.fillMaxWidth())
                             }
                         }
@@ -345,7 +369,8 @@ private fun ListHeader(
     title: String,
     state: PollsUiState,
     onKind: (PollCardTarget?) -> Unit,
-    onCategory: (String?) -> Unit
+    onCategory: (String?) -> Unit,
+    onXPost: ((PollXPostFilter) -> Unit)?
 ) {
     Row(
         Modifier.fillMaxWidth().padding(start = DS.Space.rowH, end = DS.Space.gapTight),
@@ -357,13 +382,25 @@ private fun ListHeader(
                 contentPadding = PaddingValues(vertical = DS.Space.header)
             )
         }
-        PollFilterMenu(state, onKind, onCategory)
+        PollFilterMenu(state, onKind, onCategory, title = state.pastFilterLabel, onXPost = onXPost)
     }
 }
 
-/** 種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。 */
+/** 種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。[onXPost] を渡すと、結果を X に投稿したかも選べる。 */
 @Composable
-private fun PollFilterMenu(state: PollsUiState, onKind: (PollCardTarget?) -> Unit, onCategory: (String?) -> Unit) {
+private fun PollFilterMenu(
+    state: PollsUiState,
+    onKind: (PollCardTarget?) -> Unit,
+    onCategory: (String?) -> Unit,
+    title: String = state.filterLabel,
+    onXPost: ((PollXPostFilter) -> Unit)? = null
+) {
+    val xPost = onXPost?.let { select ->
+        ImasHeaderMenuSection(
+            L10n.Polls.listXPost.resolve(),
+            PollXPostFilter.entries.map { ImasHeaderMenuItem(it.label.resolve(), state.xPostFilter == it) { select(it) } }
+        )
+    }
     val groups = state.categoryGroups
     val categoryItem = { wire: String?, label: String ->
         ImasHeaderMenuItem(label, state.categoryFilter == wire) { onCategory(wire) }
@@ -382,7 +419,7 @@ private fun PollFilterMenu(state: PollsUiState, onKind: (PollCardTarget?) -> Uni
         listOf(ImasHeaderMenuSection(L10n.Polls.category.resolve(), listOf(categoryItem(null, L10n.Polls.listCategoryAll.resolve())))) +
             groups.map { g -> ImasHeaderMenuSection(g.title, g.options.map { categoryItem(it.wire, it.label) }) }
     }
-    ImasHeaderFilterMenu(title = state.filterLabel, sections = listOf(kinds) + categories)
+    ImasHeaderFilterMenu(title = title, sections = listOfNotNull(xPost, kinds) + categories)
 }
 
 /**
@@ -468,6 +505,7 @@ fun PollRow(
             val now = System.currentTimeMillis()
             // 自分が入れたお題か。先頭に置いて、一覧を流し見しても入れたかどうかが拾えるように。
             MyVoteBadge(poll, centered)
+            XPostedBadge(poll, centered)
             Text(
                 // 「本日締切」の並びでは時刻まで (「14:40 締切」「明日 14:40 締切」)。
                 if (feed == PollFeed.ENDING_TODAY && poll.isActive) pollDeadlineBadge(poll.endsAtMs, now) else poll.statusLabel,

@@ -58,23 +58,25 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
+import com.fugaif.imaslivedb.ui.theme.QS
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import kotlinx.coroutines.launch
 import uniffi.imas_core.GachaEntry
 import uniffi.imas_core.GachaItemKind
-import uniffi.imas_core.GachaKindProgress
 import uniffi.imas_core.GachaOwnedFilter
 import uniffi.imas_core.GachaPickSheet
 import uniffi.imas_core.GachaRarity
+import uniffi.imas_core.GachaTicket
 import uniffi.imas_core.gachaKindLabel
 import uniffi.imas_core.gachaParseKind
+import uniffi.imas_core.gachaSongsId
 
 /** 並べる順。 */
 private val KINDS = listOf(GachaItemKind.SONG, GachaItemKind.IDOL, GachaItemKind.UNIT, GachaItemKind.EVENT)
 
 /**
  * 出る称号 (iOS `GachaContentsView`)。そのガチャに入っている曲・アイドル・ユニット・公演を並べ、持っているものにはレア度を付ける。
- * 並びと絞り込みはコア (domain::gacha_collection)。
+ * 楽曲の券は曲だけなので、種類の代わりにブランドで絞り込む。並びと絞り込みはコア (domain::gacha_collection)。
  *
  * @param brand null は ALL。
  */
@@ -84,35 +86,48 @@ fun GachaContentsScreen(brand: String?, name: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val module = remember(context) { AppModule.from(context) }
     val repo = module.gachaRepository
+    val isSongs = brand == gachaSongsId()
     val titles by repo.titles.collectAsStateWithLifecycle()
     var kind by rememberSaveable { mutableStateOf(GachaItemKind.SONG) }
     var filter by rememberSaveable { mutableStateOf(GachaOwnedFilter.ALL) }
-    var progress by remember { mutableStateOf<List<GachaKindProgress>>(emptyList()) }
+    /** 楽曲の券の中で選んでいるブランド (null は全部)。 */
+    var within by rememberSaveable { mutableStateOf<String?>(null) }
+    var ticket by remember { mutableStateOf<GachaTicket?>(null) }
     var entries by remember { mutableStateOf<List<GachaEntry>?>(null) }
     var showsRates by remember { mutableStateOf(false) }
 
     LaunchedEffect(titles) {
         GachaArtStore.load(module)
         val input = titles.map { it.coreInput }
-        progress = runCatching { module.snapshotStoreProvider.query { it.gachaTickets(input, 0u) } }.getOrDefault(emptyList())
-            .firstOrNull { it.brand == brand }?.kinds ?: emptyList()
+        ticket = runCatching { module.snapshotStoreProvider.query { it.gachaTickets(input, 0u) } }.getOrDefault(emptyList())
+            .firstOrNull { it.brand == brand }
     }
-    LaunchedEffect(kind, filter, titles) {
+    LaunchedEffect(kind, within, filter, titles) {
         val input = titles.map { it.coreInput }
-        val (k, f) = kind to filter
-        entries = runCatching { module.snapshotStoreProvider.query { it.gachaContents(brand, k, f, input) } }.getOrDefault(emptyList())
+        val (k, w, f) = Triple(kind, within, filter)
+        entries = runCatching { module.snapshotStoreProvider.query { it.gachaContents(brand, k, w, f, input) } }.getOrDefault(emptyList())
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(L10n.Gacha.contentsTitle(name = name).resolve(), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } }
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) } },
+                actions = {
+                    // 種類のタブが無いので、持っている数はここに出す。
+                    ticket?.takeIf { isSongs }?.let {
+                        Text("%,d/%,d".format(it.owned.toInt(), it.total.toInt()), style = QS.num(15), color = DS.ink2, maxLines = 1, modifier = Modifier.padding(end = DS.sp6))
+                    }
+                }
             )
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ImasGachaKindTabs(progress.map { ImasGachaKindTab(it.kind, it.label, "${it.owned}/${it.total}") }, kind) { kind = it }
+            if (isSongs) {
+                GachaBrandChips(ticket?.brands.orEmpty(), within, Modifier.padding(top = DS.sp3)) { within = it }
+            } else {
+                ImasGachaKindTabs(ticket?.kinds.orEmpty().map { ImasGachaKindTab(it.kind, it.label, "${it.owned}/${it.total}") }, kind) { kind = it }
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = DS.sp6, vertical = DS.sp3)
@@ -145,7 +160,7 @@ fun GachaContentsScreen(brand: String?, name: String, onBack: () -> Unit) {
                     icon = Icons.Filled.ConfirmationNumber,
                     title = (if (filter == GachaOwnedFilter.MISSING) L10n.Gacha.contentsEmptyMissing else L10n.Gacha.contentsEmptyOwned).resolve()
                 )
-                else -> key(kind) { GachaEntryGrid(kind, list, Modifier.fillMaxSize()) }
+                else -> key(kind, within) { GachaEntryGrid(kind, list, Modifier.fillMaxSize()) }
             }
         }
     }
@@ -271,5 +286,5 @@ fun GachaPickScreen(onClose: () -> Unit) {
 /** もう一度出た UR の絵。候補には入っていないので、引いたときの名前から作る。 */
 private fun GachaPick.entry(artwork: String?) = GachaEntry(
     kind = gachaParseKind(kind) ?: GachaItemKind.SONG, id = itemId, title = title,
-    brandId = brand, color = null, artworkUrl = artwork, date = null, rarity = GachaRarity.UR
+    brandId = brand.takeIf { it != gachaSongsId() }, color = null, artworkUrl = artwork, date = null, rarity = GachaRarity.UR
 )

@@ -7,6 +7,7 @@ import SwiftUI
 ///     xcrun simctl launch <udid> com.fugaif.ImasLiveDB
 ///
 /// mode: list / active / ended / hidden / pair / live / brands / create / createBlank (種類未選択で開いた作成画面)
+/// `POLL_PREVIEW_ADMIN=1`: 運営だけの表示 (結果を X に投稿した印と絞り込み) を出す。
 /// `POLL_PREVIEW_AUTOSHARE=1`: 詳細を開いたらシェアのシートを開く (brands で全体 + ブランド別の画像)。
 struct PollPreviewHarness: View {
     enum Mode: String {
@@ -15,6 +16,10 @@ struct PollPreviewHarness: View {
 
     static var envMode: Mode? {
         ProcessInfo.processInfo.environment["POLL_PREVIEW"].flatMap(Mode.init(rawValue:))
+    }
+
+    static var forcesAdmin: Bool {
+        envMode != nil && ProcessInfo.processInfo.environment["POLL_PREVIEW_ADMIN"] == "1"
     }
 
     /// `POLL_PREVIEW_AUTOPICK=<entity id>`: 詳細を開いたら「候補を足す」の選ぶ画面を開き、その id を選んで閉じる。
@@ -41,10 +46,10 @@ struct PollPreviewHarness: View {
     /// `POLL_SHARE_DUMP=1`: シェアのシートが組んだ画像を tmp/poll_share_<n>.png に書き出す (版下の単体確認用)。
     /// `POLL_PREVIEW_LONG_COMMENT=1`: サンプルの上位コメントを長文にする (コメントが画像からはみ出さないかの確認用)。
     @MainActor
-    static func dumpShareImages(_ cards: [some View]) {
+    static func dumpShareImages(_ images: [UIImage]) {
         guard envMode != nil, ProcessInfo.processInfo.environment["POLL_SHARE_DUMP"] == "1" else { return }
-        for (i, card) in cards.enumerated() {
-            guard let data = ShareCardRenderer.render(card)?.pngData() else { continue }
+        for (i, image) in images.enumerated() {
+            guard let data = image.pngData() else { continue }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("poll_share_\(i).png")
             try? data.write(to: url)
             NSLog("POLL_SHARE_DUMP %@", url.path)
@@ -146,7 +151,18 @@ final class SamplePollVoting: CommunityVoting {
              myFirstEntityId: first, recentVoters: recent)
     }
 
+    /// 結果を X に投稿した印 (お題の id → 日時)。
+    private var xPosted: [String: Date] = ["ended": Date().addingTimeInterval(-3600)]
+
     private var polls: [Poll] {
+        samples.map {
+            var poll = $0
+            poll.xPostedAt = xPosted[poll.id]
+            return poll
+        }
+    }
+
+    private var samples: [Poll] {
         [
             poll("active", "咲季に歌ってほしい曲は？", .song, subject: PollSubject(kind: .idol, id: "gakuen_花海咲季"),
                  top: "gakuen_ハッピーミルフィーユ", total: 128, mine: 1, category: "favorite",
@@ -208,8 +224,8 @@ final class SamplePollVoting: CommunityVoting {
         case .deadline: return open.sorted { $0.endsAt < $1.endsAt }
         }
     }
-    func pollMonths() async throws -> [PollMonth] { [PollMonth(month: "2026-11", label: "2026.11", count: 1)] }
-    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
+    func pollMonths() async throws -> [PollMonth] { [PollMonth(month: "2026-11", label: "2026.11", count: 2)] }
+    func pastPolls(month: String, offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
         polls.filter { !$0.isActive && (category == nil || $0.category == category) }
     }
     func pollCounts() async throws -> PollCounts {
@@ -247,6 +263,10 @@ final class SamplePollVoting: CommunityVoting {
     func deletePoll(id: String) async throws {}
     func ratePoll(id: String, rating: PollRating?) async throws {}
     func moderatePoll(id: String, status: String) async throws {}
+    func setPollXPosted(id: String, posted: Bool) async throws -> Date? {
+        xPosted[id] = posted ? Date() : nil
+        return xPosted[id]
+    }
     func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] { [polls[0]] }
     func pollSegmentsJSON(id: String) async throws -> String {
         let k = { (song: String) in pollPerformanceKey(showId: Self.showId, songId: song) }

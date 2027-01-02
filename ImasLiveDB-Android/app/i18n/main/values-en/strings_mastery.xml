@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/mastery.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="mastery_all_set">Every song has a level</string>
+    <string name="mastery_axis_cd_series">CD series</string>
+    <string name="mastery_axis_era">Era</string>
+    <string name="mastery_axis_unit">Unit</string>
+    <plurals name="mastery_disc_count">
+        <item quantity="one">%1$,d CD</item>
+        <item quantity="other">%1$,d CDs</item>
+    </plurals>
+    <string name="mastery_empty_message">Try fewer filters.</string>
+    <string name="mastery_empty_title">No matching groups</string>
+    <string name="mastery_filter_a11y">Filter</string>
+    <string name="mastery_filter_all_brands">All</string>
+    <string name="mastery_group_bulk_a11y">Change all at once</string>
+    <plurals name="mastery_group_bulk_all">
+        <item quantity="one">This %1$,d song</item>
+        <item quantity="other">All %1$,d songs</item>
+    </plurals>
+    <string name="mastery_group_bulk_clear">Reset to not set</string>
+    <string name="mastery_group_bulk_set">Set all</string>
+    <plurals name="mastery_group_bulk_unset">
+        <item quantity="one">Only the %1$,d song not set</item>
+        <item quantity="other">Only the %1$,d songs not set</item>
+    </plurals>
+    <string name="mastery_group_empty_title">No matching songs</string>
+    <plurals name="mastery_group_shown_count">
+        <item quantity="one">%1$d / %2$,d song</item>
+        <item quantity="other">%1$d / %2$,d songs</item>
+    </plurals>
+    <string name="mastery_group_songs">Songs</string>
+    <string name="mastery_group_summary">Familiarity for this group</string>
+    <plurals name="mastery_group_undo_label">
+        <item quantity="one">%1$,d song set to “%2$s”</item>
+        <item quantity="other">%1$,d songs set to “%2$s”</item>
+    </plurals>
+    <string name="mastery_groups">By group</string>
+    <string name="mastery_groups_count_plain">%1$d groups</string>
+    <string name="mastery_heard_a11y">Heard live</string>
+    <string name="mastery_heard_count">Heard live: %1$d</string>
+    <string name="mastery_heard_unset_count">Heard live, not set: %1$d</string>
+    <string name="mastery_level_count_plain">%1$s: %2$d songs</string>
+    <string name="mastery_name_filter">Filter by name (%1$s)</string>
+    <string name="mastery_of_total_plain">/ %1$d songs</string>
+    <string name="mastery_progress">Progress</string>
+    <string name="mastery_progress_all">All</string>
+    <string name="mastery_progress_complete">Done</string>
+    <string name="mastery_progress_has_unset">Some not set</string>
+    <string name="mastery_progress_heard_unset">Heard live, not set</string>
+    <string name="mastery_progress_untouched">Not started</string>
+    <string name="mastery_scale_add">Add level</string>
+    <string name="mastery_scale_apply">Set to this level</string>
+    <plurals name="mastery_scale_shrink_warning">
+        <item quantity="one">%1$,d song will move to “%2$s”. No records are deleted.</item>
+        <item quantity="other">%1$,d songs will move to “%2$s”. No records are deleted.</item>
+    </plurals>
+    <string name="mastery_scale_top">Top level</string>
+    <string name="mastery_set_songs">Songs with a level</string>
+    <plurals name="mastery_song_count">
+        <item quantity="one">%1$,d song</item>
+        <item quantity="other">%1$,d songs</item>
+    </plurals>
+    <string name="mastery_sort">Sort</string>
+    <string name="mastery_sort_name">Name</string>
+    <string name="mastery_sort_progress_asc">Progress: low to high</string>
+    <string name="mastery_sort_progress_desc">Progress: high to low</string>
+    <string name="mastery_sort_song_count">Song count</string>
+    <string name="mastery_summary">Your familiarity</string>
+    <string name="mastery_title">Familiarity</string>
+    <string name="mastery_unset_count">Not set: %1$d</string>
+    <string name="mastery_write_set">Recording familiarity</string>
+    <string name="mastery_write_undo">Undoing the familiarity change</string>
+</resources>

@@ -132,22 +132,20 @@ struct OnThisDaySheet: View {
         }
         if !day.lives.isEmpty {
             ImasSection(String(localized: L10n.Nav.destinationEvents), count: String(localized: L10n.Calendar.count(count: day.lives.count))) {
-                VStack(spacing: DS.Space.gap) {
-                    ForEach(day.lives, id: \.showIds) { live in
-                        Button { openEvent(live.eventId) } label: {
-                            ImasShowRow(
-                                date: live.date,
-                                title: [live.eventName, live.showLabel].compactMap { $0 }.joined(separator: " "),
-                                subtitle: [ago(live.years, from: live.date), live.venue].compactMap { $0 }
-                                    .joined(separator: " ・ "),
-                                brandHex: BrandColors.hex(for: live.brandId),
-                                rainbow: live.isJoint,
-                                showsChevron: true,
-                                subtitleLineLimit: 2
-                            )
-                        }
-                        .buttonStyle(.plain)
+                ImasStubGroup(day.lives, id: \.showIds) { live in
+                    Button { openEvent(live.eventId) } label: {
+                        ImasShowRow(
+                            date: live.date,
+                            title: [live.eventName, live.showLabel].compactMap { $0 }.joined(separator: " "),
+                            subtitle: [ago(live.years, from: live.date), live.venue].compactMap { $0 }
+                                .joined(separator: " ・ "),
+                            brandHex: BrandColors.hex(for: live.brandId),
+                            rainbow: live.isJoint,
+                            showsChevron: true,
+                            subtitleLineLimit: 2
+                        )
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -179,7 +177,7 @@ struct OnThisDaySheet: View {
     private func yearMonthDay(_ date: String) -> String {
         let parts = date.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return date }
-        return String(localized: L10n.Calendar.fullDate(year: String(parts[0]), month: parts[1], day: parts[2]))
+        return String(localized: L10n.Calendar.fullDate(year: String(parts[0]), month: monthLabel(month: Int32(parts[1])), day: parts[2]))
     }
 
     private func isEmpty(_ day: OnThisDay) -> Bool {

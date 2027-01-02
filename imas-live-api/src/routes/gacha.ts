@@ -3,6 +3,7 @@
 //   GET  /me/points    — 残高・今日ついた点・1 日の上限・値段・今日の10連が無料か・選べるSSRの残り・ポイントがつくこと
 //   POST /gacha/draw   — 引く。本文 { count: 1 | 10, brand?: "ml" など }。ブランドを選ぶと 1 回 30pt、
 //                         ALL (brand 無し) なら 20pt。ALL の 10 連は 1 日 1 回 0pt。
+//                         brand: "song" は楽曲のガチャ (全ブランドの曲だけ。1 回 30pt)。
 //   POST /gacha/pick   — UR がもう一度出たときに、好きな SSR を 1 つもらう。本文 { pickId, kind, id }
 //   GET  /me/titles    — 持っている称号と、P名刺に付けている称号
 //   PUT  /me/title     — P名刺に付ける ({ kind, id, rarity })。外すのは { kind: null }
@@ -11,6 +12,7 @@
 // 2026-12-20 fuga「同じキャラでもN,R,SR,SSR、URがあったらいい」「ブランド別でガチャ…全部入りの方が単価安く」。
 // 2026-12-26 fuga「同じ曲やアイドル同士で昇格の方がいいな」「UR被りは好きなSSRと交換できるとか」。
 // 2026-12-27 fuga「この形で作る」「毎日10連無料！」。
+// 2026-12-29 fuga「楽曲限定ガチャもあるとよさそう」。
 //
 // 決め方:
 //   - 1 枚ごとにレア度を決め (RARITY_PER_MILLE)、別に種類を決める (KIND_WEIGHTS)。1 回の 10 連の中で同じものは出ない。
@@ -59,8 +61,8 @@ export type ItemKind = (typeof KINDS)[number];
 /** 出るものの割合。曲 60・アイドル 20・ユニット 10・ライブ 10。 */
 export const KIND_WEIGHTS: Record<ItemKind, number> = { song: 60, idol: 20, unit: 10, event: 10 };
 
-/** 1 回の値段。ブランドを選ぶと高い。 */
-export const COST = { all: 20, brand: 30 } as const;
+/** 1 回の値段。ブランドや楽曲に絞ると高い。アプリは song があるときだけ、楽曲の券を出す。 */
+export const COST = { all: 20, brand: 30, song: 30 } as const;
 
 /** ALL の無料の 1 日 1 回は、この枚数で引くとき。 */
 export const DAILY_FREE_COUNT = 10;
@@ -69,6 +71,10 @@ export const NEW_PER_TEN = 3;
 
 /** 選べるブランド (札の themeKey の brand:xxx と、アイドルの id の頭)。 */
 export const GACHA_BRANDS = ["765as", "876", "961", "cg", "ml", "sidem", "sc", "gakuen"] as const;
+/** 楽曲のガチャ。ブランドと同じ欄 (draw の brand・gacha_picks.brand) に入れる。アプリのコアの GACHA_SONGS と同じ。 */
+export const SONG_POOL = "song";
+/** draw の brand に入れられるもの (ALL は無し)。 */
+const DRAW_POOLS: readonly string[] = [...GACHA_BRANDS, SONG_POOL];
 /** ALL にも入れないブランド (カバー曲や、アイマス以外のフェス)。アプリのコアの GACHA_EXCLUDED_BRAND と同じ。 */
 const EXCLUDED_BRAND = "other";
 /** UR の小ネタがあるブランド。 */
@@ -208,8 +214,13 @@ const keyOf = (kind: ItemKind, id: string) => `${kind}:${id}`;
 /** 種類ごとの、そのガチャに入っているものの id (札の id から種類の頭を除いたもの)。 */
 type Pool = Record<ItemKind, string[]>;
 
-/** ガチャに入っているもの全部。brand を選んでいればそのブランドだけ。ALL は Other を除く全部 (ブランドの無いものは入る)。 */
-async function loadPool(master: D1Database, brand: string | null): Promise<Pool> {
+/**
+ * ガチャに入っているもの全部。brand を選んでいればそのブランドだけ。ALL は Other を除く全部 (ブランドの無いものは入る)。
+ * 楽曲 (SONG_POOL) は、ALL に入っている曲だけ。
+ */
+async function loadPool(master: D1Database, key: string | null): Promise<Pool> {
+  const songsOnly = key === SONG_POOL;
+  const brand = songsOnly ? null : key;
   // 札の id は「種類:」で始まる。範囲で書いて、ほかの種類の札を読まない (":" の次の文字は ";")。
   const cards = (kind: ItemKind) => `kind = 'card' AND id >= '${kind}:' AND id < '${kind};'`;
   const idolBrand = "substr(id, 6, instr(substr(id, 6), '_') - 1)";
@@ -217,8 +228,11 @@ async function loadPool(master: D1Database, brand: string | null): Promise<Pool>
   const theme = `AND json_extract(body, '$.themeKey') ${brand ? "=" : "IS NOT"} ?`;
   const themeBind = `brand:${brand ?? EXCLUDED_BRAND}`;
   const idolBrands = brand ? [brand] : [...GACHA_BRANDS];
+  const songs = master.prepare(`SELECT id FROM docs WHERE ${cards("song")} AND ${ORIGINAL_SONG} ${theme}`).bind(themeBind);
+  const strip = (r: D1Result<{ id: string }>) => (r.results ?? []).map((x) => x.id.slice(x.id.indexOf(":") + 1));
+  if (songsOnly) return { song: strip(await songs.all<{ id: string }>()), idol: [], unit: [], event: [] };
   const res = await master.batch<{ id: string }>([
-    master.prepare(`SELECT id FROM docs WHERE ${cards("song")} AND ${ORIGINAL_SONG} ${theme}`).bind(themeBind),
+    songs,
     master.prepare(`SELECT id FROM docs WHERE ${cards("idol")} AND ${idolBrand} IN (${idolBrands.map(() => "?").join(",")})`).bind(...idolBrands),
     master
       .prepare(
@@ -231,8 +245,7 @@ async function loadPool(master: D1Database, brand: string | null): Promise<Pool>
       .prepare(`SELECT id FROM docs WHERE ${cards("event")} AND json_extract(body, '$.title') NOT LIKE '%出演部分%' ${theme}`)
       .bind(themeBind),
   ]);
-  const ids = (i: number) => (res[i].results ?? []).map((r) => r.id.slice(r.id.indexOf(":") + 1));
-  return { song: ids(0), idol: ids(1), unit: ids(2), event: ids(3) };
+  return { song: strip(res[0]), idol: strip(res[1]), unit: strip(res[2]), event: strip(res[3]) };
 }
 
 /** 選んだものの札 (題・色など)。 */
@@ -481,7 +494,7 @@ async function draw(ctx: RouteContext, rand: Rand = defaultRand): Promise<Respon
   const count = input.count === 1 ? 1 : input.count === 10 ? 10 : null;
   if (count === null) return error("count must be 1 or 10");
   const rawBrand = input.brand ?? null;
-  if (rawBrand !== null && (typeof rawBrand !== "string" || !(GACHA_BRANDS as readonly string[]).includes(rawBrand))) {
+  if (rawBrand !== null && (typeof rawBrand !== "string" || !DRAW_POOLS.includes(rawBrand))) {
     return error("brand is invalid");
   }
   const brand = rawBrand as string | null;
@@ -505,7 +518,7 @@ async function draw(ctx: RouteContext, rand: Rand = defaultRand): Promise<Respon
     const now = Date.now();
     const nowIso = new Date(now).toISOString();
     const free = count === DAILY_FREE_COUNT && brand === null && (await dailyFreeLeft(db, uid, now));
-    const cost = free ? 0 : count * (brand ? COST.brand : COST.all);
+    const cost = free ? 0 : count * (brand === SONG_POOL ? COST.song : brand ? COST.brand : COST.all);
     // 先に残高だけ見て、足りなければマスタを引かずに返す (本当の確認は下の batch の中)。
     const balance = await pointBalance(db, uid);
     if (balance < cost) return json({ error: "not_enough_points", balance, cost }, 409, PRIVATE);

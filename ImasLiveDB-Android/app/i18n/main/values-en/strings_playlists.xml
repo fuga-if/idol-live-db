@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/playlists.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="playlists_add_create">Create and add</string>
+    <string name="playlists_add_title">Add to playlist</string>
+    <string name="playlists_community_alert_title">Community playlists</string>
+    <string name="playlists_community_empty_message">Open one of your playlists and publish it from More.</string>
+    <string name="playlists_community_empty_title">No published playlists yet</string>
+    <string name="playlists_community_hide">Hide (moderator)</string>
+    <plurals name="playlists_community_missing">
+        <item quantity="one">%1$,d song that isn\'t on this device yet is hidden.</item>
+        <item quantity="other">%1$,d songs that aren\'t on this device yet are hidden.</item>
+    </plurals>
+    <string name="playlists_community_remove_failed_short">Couldn\'t take it down.</string>
+    <string name="playlists_community_save_copy">Save to my playlists</string>
+    <string name="playlists_community_save_failed">Couldn\'t save.</string>
+    <string name="playlists_community_saved">Saved to my playlists.</string>
+    <string name="playlists_create_action">Create</string>
+    <string name="playlists_create_subtitle">Name it, create it, then search for songs to add</string>
+    <string name="playlists_create_title">New playlist</string>
+    <string name="playlists_detail_add_song">Add songs</string>
+    <string name="playlists_detail_empty_message">Search for songs to add. You can also add them from a song\'s page or by swiping left in the song list.</string>
+    <string name="playlists_detail_empty_title">No songs yet</string>
+    <string name="playlists_detail_remove_a11y">Remove</string>
+    <string name="playlists_list_hint">You can also add songs from a song\'s page, by swiping left in the song list, or from the lyrics player.</string>
+    <string name="playlists_list_published_count">%1$d songs · Published</string>
+    <string name="playlists_load_failed">Couldn\'t load</string>
+    <string name="playlists_more">More</string>
+    <string name="playlists_play">Play</string>
+    <string name="playlists_play_need_subscription">Playing playlists requires an Apple Music subscription.</string>
+    <plurals name="playlists_play_skips">
+        <item quantity="one">%1$,d song not available on Apple Music will be skipped.</item>
+        <item quantity="other">%1$,d songs not available on Apple Music will be skipped.</item>
+    </plurals>
+    <string name="playlists_publish_action">Publish</string>
+    <string name="playlists_publish_comment_prompt">Comment (optional)</string>
+    <string name="playlists_publish_done">Published. It\'ll appear in Community playlists in a few minutes.</string>
+    <string name="playlists_publish_failed_short">Couldn\'t publish.</string>
+    <string name="playlists_publish_message">“Community playlists” will show the title, comment, and song order. Your name isn\'t shown.</string>
+    <string name="playlists_publish_need_title">Enter a title.</string>
+    <string name="playlists_publish_sign_in">Sign in to publish playlists.</string>
+    <string name="playlists_publish_start">Publish to everyone</string>
+    <string name="playlists_publish_stop">Unpublish</string>
+    <string name="playlists_publish_stop_failed_short">Couldn\'t unpublish.</string>
+    <string name="playlists_publish_stopped">Unpublished.</string>
+    <string name="playlists_publish_title_prompt">Title (up to 40 characters)</string>
+    <string name="playlists_publish_update">Update the published version</string>
+    <string name="playlists_publish_update_action">Update</string>
+    <string name="playlists_rename_action">Rename</string>
+    <string name="playlists_rename_title">Rename</string>
+    <string name="playlists_song_unplayable">Unavailable</string>
+    <string name="playlists_songs">%1$d songs</string>
+    <string name="playlists_spotify_client_note">Uses the Client ID of an “app” you create with your own Spotify account. You only need to set it up once.</string>
+    <string name="playlists_spotify_connect">Connect with Spotify</string>
+    <string name="playlists_spotify_failed">Couldn\'t export</string>
+    <string name="playlists_spotify_missing">Songs not found</string>
+    <string name="playlists_spotify_missing_note">These songs aren\'t on Spotify, or they\'re listed under a different artist name and couldn\'t be identified.</string>
+    <string name="playlists_spotify_name">Playlist name</string>
+    <string name="playlists_spotify_open">Open in Spotify</string>
+    <string name="playlists_spotify_private_note">The playlist will be private.</string>
+    <plurals name="playlists_spotify_progress">
+        <item quantity="one">%1$d / %2$,d song</item>
+        <item quantity="other">%1$d / %2$,d songs</item>
+    </plurals>
+    <string name="playlists_spotify_reconnect">Sign in to Spotify again</string>
+    <string name="playlists_spotify_searching">Finding songs on Spotify…</string>
+    <string name="playlists_spotify_song_count">%1$d songs</string>
+    <string name="playlists_spotify_songs">Songs</string>
+    <string name="playlists_spotify_title">Export to Spotify</string>
+    <string name="playlists_tab_everyone">Everyone</string>
+    <string name="playlists_tab_mine">Mine</string>
+    <string name="playlists_title">Playlists</string>
+    <string name="playlists_unit_items">playlists</string>
+</resources>

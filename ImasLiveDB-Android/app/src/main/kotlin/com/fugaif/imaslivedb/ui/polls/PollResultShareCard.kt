@@ -22,6 +22,7 @@ import com.fugaif.imaslivedb.ui.share.ShareCardCapture
 import com.fugaif.imaslivedb.ui.share.ShareCardFiles
 import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.share.rememberShareCardCapture
+import com.fugaif.imaslivedb.ui.share.rememberXShareSender
 import kotlinx.coroutines.launch
 import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollEntryBrand
@@ -36,6 +37,7 @@ import uniffi.imas_core.pollShareButtonLabel
 import uniffi.imas_core.pollShareNote
 import uniffi.imas_core.pollPairFlipsForBrand
 import uniffi.imas_core.pollShareSet
+import uniffi.imas_core.pollXPostedTime
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Size
@@ -48,6 +50,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -153,6 +156,9 @@ fun PollShareSheet(
     shareText: String,
     /** 全体の画像に載せられるコメント (♥ の多い上位 1 件) を引く。null ならコメントの行を出さない。 */
     loadComment: (suspend () -> PollShareCommentPick?)? = null,
+    /** 「Xに投稿済み」の付け外し (運営だけ)。2 つ目は失敗したときに呼ぶ。null ならチェックを出さない。 */
+    setXPosted: ((Boolean, () -> Unit) -> Unit)? = null,
+    isMarkingXPosted: Boolean = false,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -164,10 +170,18 @@ fun PollShareSheet(
     var cardInput by remember { mutableStateOf<PollShareSetInput?>(null) }
     var commentPick by remember { mutableStateOf<PollShareCommentPick?>(null) }
     var includesComment by remember { mutableStateOf(false) }
+    val markXPosted: (Boolean) -> Unit = { posted ->
+        setXPosted?.invoke(posted) {
+            Toast.makeText(context, L10n.Polls.resultShareXMarkFailed.text(), Toast.LENGTH_SHORT).show()
+        }
+    }
+    // 共有シートで X を選んだら「Xに投稿済み」を付ける。もう付いていれば何もしない (最初の日時のまま)。
+    val xSender = rememberXShareSender(enabled = setXPosted != null) { if (detail.xPostedAtMs == null) markXPosted(true) }
     // 全部を常に組んでおく (シートの外にはみ出した画像も撮れるように)。
     val captures = remember { HashMap<String, ShareCardCapture>() }
 
-    LaunchedEffect(detail) {
+    // 「Xに投稿済み」の付け外しでは画像を組み直さない (選んだ画像とコメントの付け外しを保つ)。
+    LaunchedEffect(detail.copy(xPostedAtMs = null)) {
         val now = System.currentTimeMillis()
         val isActive = detail.isActive
         // 締切が未知の値 (Long.MAX_VALUE) は開催中扱いなので、刷るのは今日の日付。
@@ -259,9 +273,9 @@ fun PollShareSheet(
                         return@launch
                     }
                     when (bitmaps.size) {
-                        0 -> SocialShare.shareText(context, shareText)
-                        1 -> ShareCardFiles.share(context, bitmaps.first(), "poll_result", shareText)
-                        else -> ShareCardFiles.shareAll(context, bitmaps, "poll_result", shareText)
+                        0 -> SocialShare.shareText(context, shareText, xSender)
+                        1 -> ShareCardFiles.share(context, bitmaps.first(), "poll_result", shareText, xSender)
+                        else -> ShareCardFiles.shareAll(context, bitmaps, "poll_result", shareText, xSender)
                     }
                 }
             },
@@ -271,6 +285,36 @@ fun PollShareSheet(
             enabled = ready != null && !isBusy,
             isLoading = isBusy
         )
+        if (setXPosted != null) {
+            PollShareXPostedToggle(postedAtMs = detail.xPostedAtMs, enabled = !isMarkingXPosted) {
+                markXPosted(detail.xPostedAtMs == null)
+            }
+        }
+    }
+}
+
+/** シェアのシートの「Xに投稿済みにする」(運営だけ)。付けると日時が添い、もう一度押すと外れる。iOS と同じ。 */
+@Composable
+private fun PollShareXPostedToggle(postedAtMs: Long?, enabled: Boolean, onToggle: () -> Unit) {
+    val isOn = postedAtMs != null
+    val label = (if (isOn) L10n.Polls.resultShareXMarked else L10n.Polls.resultShareXMark).resolve()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(enabled = enabled, onClickLabel = label, onClick = onToggle)
+            .semantics { selected = isOn },
+        horizontalArrangement = Arrangement.spacedBy(DS.sp2)
+    ) {
+        ImasSelectionMark(isSelected = isOn, color = DS.ink, size = 20.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
+            // 丸 (20) と 1 行目の中心を揃える。日時が付いても動かない。
+            Text(
+                label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (isOn) DS.ink else DS.ink2,
+                modifier = Modifier.heightIn(min = 20.dp).wrapContentHeight()
+            )
+            if (postedAtMs != null) Text(pollXPostedTime(postedAtMs), fontSize = 12.sp, color = DS.ink2)
+        }
     }
 }
 

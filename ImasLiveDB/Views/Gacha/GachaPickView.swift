@@ -65,7 +65,7 @@ struct GachaPickView: View {
     /// もう一度出た UR の絵。候補には入っていないので、引いたときの名前から作る。
     private func again(_ pick: GachaPick) -> GachaEntry {
         GachaEntry(kind: gachaParseKind(kind: pick.kind) ?? .song, id: pick.itemId, title: pick.title,
-                   brandId: pick.brand, color: nil, artworkUrl: artwork, date: nil, rarity: .ur)
+                   brandId: pick.brand == gachaSongsId() ? nil : pick.brand, color: nil, artworkUrl: artwork, date: nil, rarity: .ur)
     }
 
     @State private var artwork: String?

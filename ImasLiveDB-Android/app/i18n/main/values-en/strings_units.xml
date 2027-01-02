@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/units.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="units_detail_calls_direction">Row → Column</string>
+    <string name="units_detail_calls_header">What they call each other</string>
+    <string name="units_detail_calls_source">From sources such as the name chart on Niconico Pedia and im@sparql (MIT License).</string>
+    <string name="units_detail_community_login_dialog">Sign in to tag and vote.</string>
+    <string name="units_detail_community_login_prompt">Sign in to tag and vote</string>
+    <string name="units_detail_copy_name">Copy unit name</string>
+    <string name="units_detail_copy_name_alt">Copy alternate name</string>
+    <string name="units_detail_load_error_message">Couldn\'t load. Check your connection and try again.</string>
+    <string name="units_detail_load_error_title">Couldn\'t load</string>
+    <string name="units_detail_members_empty_title_android">No member info</string>
+    <string name="units_detail_members_header">Members</string>
+    <string name="units_detail_not_found_message">Couldn\'t find this unit.</string>
+    <string name="units_detail_personal_tags_action_remove">Delete tag</string>
+    <string name="units_detail_personal_tags_add_a11y">Add personal tag</string>
+    <string name="units_detail_personal_tags_caption">Only you can see these (they aren\'t shared with the community)</string>
+    <string name="units_detail_personal_tags_empty">No personal tags yet</string>
+    <string name="units_detail_personal_tags_header">My tags</string>
+    <string name="units_detail_personal_tags_placeholder">Add a tag only you can see</string>
+    <string name="units_detail_personal_tags_remove_hint">Touch and hold to delete</string>
+    <string name="units_detail_similar_header">Similar units by tag</string>
+    <plurals name="units_detail_similar_shared_tags">
+        <item quantity="one">%1$,d tag in common</item>
+        <item quantity="other">%1$,d tags in common</item>
+    </plurals>
+    <string name="units_detail_songs_empty_title">No songs</string>
+    <string name="units_detail_songs_header">Songs</string>
+    <string name="units_detail_tab_calls">Names</string>
+    <string name="units_detail_tab_community">Community</string>
+    <string name="units_detail_tab_members">Members</string>
+    <string name="units_detail_tab_songs">Songs</string>
+    <string name="units_detail_tags_action_add">Add tag</string>
+    <string name="units_detail_tags_empty_title">No tags yet</string>
+    <string name="units_detail_tags_header">Tags</string>
+    <string name="units_list_empty_message">No units have been added yet.</string>
+    <string name="units_list_empty_title">No units</string>
+    <string name="units_list_filter_empty_message_android">No units match “%1$s”.</string>
+    <string name="units_list_filter_empty_title_android">Not found</string>
+    <string name="units_list_name_filter_prompt">Filter by unit name</string>
+    <string name="units_list_view_mode_grid_a11y">Grid view</string>
+    <string name="units_list_view_mode_list_a11y">List view</string>
+</resources>

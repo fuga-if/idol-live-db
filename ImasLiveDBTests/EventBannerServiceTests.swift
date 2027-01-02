@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import ImasLiveDB
 
@@ -32,6 +33,21 @@ final class EventBannerServiceTests: XCTestCase {
         XCTAssertNil(EventBannerService.parse(Data("not json".utf8)))
     }
 
+    /// URL の欄には、利用者が決めた URL があればそれを、無ければはじめから入れておく URL を出す。
+    func testInputURLKeepsSavedSource() {
+        XCTAssertEqual(EventBannerService.inputURL(saved: ""), EventBannerService.defaultSourceURL)
+        XCTAssertEqual(EventBannerService.inputURL(saved: "https://example.com/mine.json"), "https://example.com/mine.json")
+    }
+
+    /// はじめから入れておく URL は、そのまま押して読める形 (https で、gist の版を固定しない)。
+    func testDefaultSourceURLsAreLoadable() throws {
+        for raw in [EventBannerService.defaultSourceURL, BulkImageImporter.defaultIdolSourceURL] {
+            let url = try XCTUnwrap(URL.safeHTTP(string: raw))
+            XCTAssertEqual(url.scheme, "https")
+            XCTAssertEqual(url.pathComponents.dropLast().last, "raw")
+        }
+    }
+
     /// ファイル名は id のハッシュで、日本語や記号を含む id でもそのまま使える。形式で拡張子が決まる。
     func testFileNameIsStableHashWithExtension() {
         let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A])
@@ -43,5 +59,25 @@ final class EventBannerServiceTests: XCTestCase {
         XCTAssertTrue(EventBannerService.fileName(for: id, data: jpeg).hasSuffix(".jpg"))
         XCTAssertFalse(a.contains("/"))
         XCTAssertEqual(a.count, 32 + 4)
+    }
+
+    /// 「カスタム画像を全削除」は、アイドル・ユニット・ブランドのどの画像も残さない。
+    @MainActor
+    func testClearAllImagesRemovesUnitImages() async throws {
+        let service = CustomImageService.shared
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+            UIColor.gray.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+        try await service.saveImage(image, for: "test_idol_clear")
+        try await service.saveImage(image, for: "test_unit_clear", kind: .unit)
+        try await service.saveBrandImage(image, for: "test_brand_clear")
+
+        await BulkImageImporter().clearAllImages()
+
+        XCTAssertFalse(service.hasCustomImage(for: "test_idol_clear"))
+        XCTAssertFalse(service.hasCustomImage(for: "test_unit_clear", kind: .unit))
+        XCTAssertTrue(service.imageURLs(for: "test_unit_clear", kind: .unit).isEmpty)
+        XCTAssertFalse(service.hasBrandImage(for: "test_brand_clear"))
     }
 }

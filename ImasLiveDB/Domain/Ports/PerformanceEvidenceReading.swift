@@ -28,4 +28,8 @@ protocol PerformanceEvidenceReading: Sendable {
         coLimit: Int,
         singerLimit: Int
     ) async throws -> SongPerformanceEvidence
+
+    /// 曲詳細の「披露履歴」のライブの並び。元の歌唱者が全員出るこれからの公演と、披露した公演を、
+    /// 会場ごとの日程 (レグ) にまとめて返す。まとめ方・見出し・状態の文はコアが決める。
+    func songLiveBoard(songId: String, marks: LiveMarks, nowEpochSeconds: Int64) async throws -> SongLiveBoard
 }

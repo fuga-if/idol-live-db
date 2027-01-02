@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/gacha.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="gacha_contents_empty_missing">You have them all</string>
+    <string name="gacha_contents_empty_owned">None yet</string>
+    <string name="gacha_contents_filter_all">All</string>
+    <string name="gacha_contents_filter_missing">Not yet</string>
+    <string name="gacha_contents_filter_owned">Owned</string>
+    <string name="gacha_contents_missing_a11y">%1$s, not yet</string>
+    <string name="gacha_contents_owned_a11y">%1$s, %2$s</string>
+    <string name="gacha_contents_rates">Odds</string>
+    <string name="gacha_contents_title">Titles in %1$s</string>
+    <string name="gacha_entry_draw">Draw</string>
+    <string name="gacha_entry_free">10 free draws daily</string>
+    <string name="gacha_error_all_ur">Everything in this gacha is UR</string>
+    <string name="gacha_error_draw">Couldn\'t draw. Check your connection and try again</string>
+    <string name="gacha_error_pick">Couldn\'t get it. Check your connection and try again</string>
+    <string name="gacha_error_title">Something went wrong</string>
+    <string name="gacha_error_wear">Couldn\'t put it on your card</string>
+    <string name="gacha_error_wear_title">Couldn\'t put it on</string>
+    <string name="gacha_pick_again">You got %1$s again</string>
+    <string name="gacha_pick_get">Get %1$s as SSR</string>
+    <string name="gacha_pick_get_ur">Upgrade %1$s to UR</string>
+    <string name="gacha_pick_title">Choose an SSR</string>
+    <string name="gacha_pick_title_ur">Choose an SSR to upgrade to UR</string>
+    <string name="gacha_points_title">Ways to earn points</string>
+    <string name="gacha_pool_brand">Brand</string>
+    <string name="gacha_pool_songs">Songs</string>
+    <string name="gacha_rates_cost">Price</string>
+    <string name="gacha_rates_cost_value">1 draw %1$d pt · 10 draws %2$d pt</string>
+    <string name="gacha_rates_kinds">What you can get in %1$s</string>
+    <string name="gacha_rates_rarity">Rarity</string>
+    <string name="gacha_rates_repeat">If you get one again</string>
+    <string name="gacha_rates_title">Prices and odds</string>
+    <plurals name="gacha_show_balance_many">
+        <item quantity="one">%1$,d pt left</item>
+        <item quantity="other">%1$,d pt left</item>
+    </plurals>
+    <plurals name="gacha_show_balance_one">
+        <item quantity="one">%1$,d pt left</item>
+        <item quantity="other">%1$,d pt left</item>
+    </plurals>
+    <string name="gacha_show_rank_up">Rank up</string>
+    <string name="gacha_show_see_titles">View titles</string>
+    <string name="gacha_show_skip">Skip</string>
+    <string name="gacha_show_start_a11y">Start the show</string>
+    <string name="gacha_show_tap_to_start">Tap to start the show</string>
+    <string name="gacha_show_worn">Added to your card</string>
+    <string name="gacha_sign_in">Sign in to draw</string>
+    <string name="gacha_ticket_a11y">%1$s gacha</string>
+    <string name="gacha_ticket_all_ur">All UR</string>
+    <string name="gacha_ticket_complete">Complete</string>
+    <string name="gacha_ticket_contents">See the titles</string>
+    <string name="gacha_ticket_left">Remaining</string>
+    <string name="gacha_ticket_to_all_ur">Left to all UR</string>
+    <string name="gacha_ticket_to_complete">Collected</string>
+    <string name="gacha_title">Title gacha</string>
+    <string name="gacha_titles_all_brands">All brands</string>
+    <string name="gacha_titles_cancel">Cancel</string>
+    <string name="gacha_titles_collected">Titles collected</string>
+    <plurals name="gacha_titles_copies">
+        <item quantity="one">%1$,d copy</item>
+        <item quantity="other">%1$,d copies</item>
+    </plurals>
+    <string name="gacha_titles_empty">No titles yet</string>
+    <string name="gacha_titles_empty_note">Draw to win titles for songs, idols, units, and shows</string>
+    <string name="gacha_titles_jump_a11y">Go to %1$s</string>
+    <string name="gacha_titles_missing">You don’t have it yet</string>
+    <string name="gacha_titles_none">No title</string>
+    <string name="gacha_titles_not_found">No matches</string>
+    <string name="gacha_titles_order_newest">Newest</string>
+    <string name="gacha_titles_order_rarity">Rarity</string>
+    <string name="gacha_titles_search">Song or idol name</string>
+    <string name="gacha_titles_take_off">Remove from card</string>
+    <string name="gacha_titles_title">Titles</string>
+    <string name="gacha_titles_wear">Put on card</string>
+</resources>

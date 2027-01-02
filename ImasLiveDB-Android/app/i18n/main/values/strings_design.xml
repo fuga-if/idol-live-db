@@ -183,14 +183,10 @@
     <plurals name="design_gacha_again_count">
         <item quantity="other">もう%1$,d連</item>
     </plurals>
-    <!-- design.gacha.row.a11y: 称号の一覧の行の読み上げ (名刺に付けていないとき) -->
-    <string name="design_gacha_row_a11y">%1$s %2$s</string>
     <!-- design.gacha.wear: 称号を名刺に付けるボタン -->
     <string name="design_gacha_wear">名刺に付ける</string>
     <!-- design.gacha.worn: 名刺に付けている称号の札 -->
     <string name="design_gacha_worn">名刺</string>
-    <!-- design.gacha.worn_row.a11y: 称号の行の読み上げ。rarity は SR など -->
-    <string name="design_gacha_worn_row_a11y">%1$s %2$s 名刺に付けている</string>
     <!-- design.good.off.a11y: 公演の曲に付けた Good -->
     <string name="design_good_off_a11y">Good を取り消す</string>
     <!-- design.good.on.a11y: 公演の曲に Good を付ける -->

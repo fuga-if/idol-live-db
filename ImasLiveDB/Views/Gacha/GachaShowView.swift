@@ -389,7 +389,7 @@ struct GachaShowView: View {
     }
 
     private var footer: some View {
-        let buttons = store.drawButtons(brandSelected: brand != nil)
+        let buttons = store.drawButtons(brand: brand)
         let again = buttons.first { Int($0.count) == items.count }
         return VStack(spacing: DS.sp3) {
             // UR がもう一度出た分。選ぶ前に閉じても、ガチャの画面から選べる。
@@ -453,7 +453,7 @@ struct GachaShowView: View {
             arts[i] = .unit(unit)
             destinations[i] = .unit(unit)
         case "event":
-            if let first = (try? await app.showReading.shows(eventId: item.id))?.map(\.date).min() { arts[i] = .event(ImasStubDate(first)) }
+            if let first = (try? await app.showReading.shows(eventId: item.id))?.map(\.date).min() { arts[i] = .event(ImasGachaDate(first)) }
             if let event = try? await app.eventReading.event(id: item.id) { destinations[i] = .event(event) }
         default: break
         }

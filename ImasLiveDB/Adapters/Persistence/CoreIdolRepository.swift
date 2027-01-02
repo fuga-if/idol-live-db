@@ -141,6 +141,16 @@ struct CoreIdolRepository: IdolReading {
         }
     }
 
+    func idolLiveBoard(idolId: String, marks: LiveMarks, nowEpochSeconds: Int64) async throws -> IdolLiveBoard {
+        try await snapshot.withStore { store in
+            try store.idolLiveBoard(idolId: idolId, marks: marks, nowEpochSeconds: nowEpochSeconds)
+        }
+    }
+
+    func idolHomeUnitId(idolId: String) async throws -> String? {
+        try await snapshot.withStore { store in try store.idolHomeUnit(idolId: idolId) }
+    }
+
     func idolShows(idolId: String) async throws -> [CastShowRow] {
         try await snapshot.withStore { store in
             try store.idolShows(idolId: idolId).map(CoreRecordMapping.castShowRow(from:))

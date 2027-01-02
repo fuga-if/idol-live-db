@@ -2,7 +2,7 @@ import XCTest
 @testable import ImasLiveDB
 
 /// SwiftUI の `ForEach` は id が重複すると描画が破綻する (実機で恒久フリーズになりうる)。
-/// ライブ一覧は年グループ × 行の入れ子 ForEach なので、両方の id 一意性を実データで守る。
+/// ライブ一覧は年の見出しと行 (レグ) を 1 本の ForEach に並べるので、両方の id 一意性を実データで守る。
 final class EventGroupIdentityTests: XCTestCase {
 
     /// 実データのスナップショット越しの読み取り。ロードできなければここで失敗させる
@@ -23,23 +23,21 @@ final class EventGroupIdentityTests: XCTestCase {
             filter.searchText = term
             let filtered = filterEvents(events, filter)
 
-            for upcoming in [true, false] {
-                let groups = groupEventsByYear(filtered, upcoming: upcoming, todayKey: JSTDay.today())
+            let ids = filtered.map(\.event.id)
+            let lists = try await reading.liveLists(
+                LiveListQuery(eventIds: ids, candidateEventIds: ids,
+                              marks: LiveMarks(attended: [], watched: [], applications: []),
+                              revealedShowIds: [], simulatesClock: false),
+                nowEpochSeconds: JSTDay.nowEpochSeconds())
 
-                // 外側 ForEach: 年グループの id (= year) が一意か
-                let groupIds = groups.map(\.id)
-                let dupGroups = Dictionary(grouping: groupIds, by: { $0 }).filter { $0.value.count > 1 }
-                XCTAssertTrue(dupGroups.isEmpty,
-                    "年グループ id が重複 term=\(term) upcoming=\(upcoming) 重複=\(dupGroups.keys.sorted())")
-
-                // 内側 ForEach: 行の id (= event.id) がグループ内で一意か
-                for g in groups {
-                    let ids = g.events.map(\.id)
-                    let dup = Dictionary(grouping: ids, by: { $0 }).filter { $0.value.count > 1 }
-                    XCTAssertTrue(dup.isEmpty,
-                        "行 id が重複 term=\(term) upcoming=\(upcoming) year=\(g.year) 重複=\(dup.keys.sorted())")
-                }
+            for (tab, groups) in [("今後", lists.upcoming), ("開催済み", lists.past)] {
+                let itemIds = groups.flatMap { group in ["year_\(group.year)"] + group.rows.map(\.id) }
+                let dup = Dictionary(grouping: itemIds, by: { $0 }).filter { $0.value.count > 1 }
+                XCTAssertTrue(dup.isEmpty, "行 id が重複 term=\(term) tab=\(tab) 重複=\(dup.keys.sorted())")
             }
+            // どのライブも、どれかのタブに出る。
+            let shown = Set((lists.upcoming + lists.past).flatMap { $0.rows.map(\.eventId) } + lists.today.map(\.eventId))
+            XCTAssertEqual(shown, Set(ids), "抜けたライブがある term=\(term)")
         }
     }
 }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/components.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="components_all">All</string>
+    <string name="components_attendance_add">Record attendance</string>
+    <string name="components_attendance_add_kind_a11y">Attended: %1$s</string>
+    <string name="components_attendance_cancel">Remove attendance</string>
+    <string name="components_attendance_current">Attended: %1$s</string>
+    <string name="components_attendance_sheet_note">Pick how you attended (you can add more than one, such as in person and stream)</string>
+    <string name="components_attendance_sheet_title">Attendance for this show</string>
+    <string name="components_copy">Copy</string>
+    <string name="components_filter_attendance">Attendance</string>
+    <string name="components_filter_attribute">Attribute</string>
+    <string name="components_filter_category">Category</string>
+    <string name="components_filter_display">Display settings</string>
+    <string name="components_filter_idol_note_only">Only idols with notes</string>
+    <string name="components_filter_kinds_all">Showing all</string>
+    <string name="components_filter_my_pick_only">Only my idols</string>
+    <string name="components_filter_no_brand_groups">Show one continuous list without brand sections</string>
+    <string name="components_filter_show_cv">Show CV names too</string>
+    <string name="components_filtered_no_events">No concerts found</string>
+    <string name="components_filtered_no_idols">No idols found</string>
+    <string name="components_filtered_no_shows">No shows found</string>
+    <string name="components_filtered_no_songs">No songs found</string>
+    <string name="components_history_field_sort_order">Sort order</string>
+    <string name="components_history_title">Edit history</string>
+    <string name="components_idol_picker_search_prompt">Search by idol or CV name</string>
+    <string name="components_login_community_message">You need to sign in to use tags, videos, and voting.</string>
+    <string name="components_login_failed">Couldn\'t sign in. Try again later</string>
+    <string name="components_login_google">Sign in with Google</string>
+    <string name="components_mastery_unset">Not set</string>
+    <string name="components_note">Note</string>
+    <string name="components_picker_commit">Done</string>
+    <string name="components_spotify_failed">Couldn\'t play on Spotify</string>
+    <string name="components_spotify_open">Open Spotify</string>
+    <string name="components_unit_people">people</string>
+    <string name="components_unit_picker_search_prompt">Search by unit name</string>
+    <string name="components_unit_picker_title">Select unit</string>
+    <string name="components_venue_picker_former">Formerly %1$s</string>
+    <string name="components_venue_picker_no_match">No venues match “%1$s”</string>
+    <string name="components_video_close_a11y">Close mini player</string>
+    <string name="components_video_open_youtube">Open in YouTube</string>
+    <string name="components_video_resize_a11y">Change size</string>
+    <string name="components_video_title">Reference video</string>
+    <string name="components_write_mark">Changing the mark</string>
+    <string name="components_write_mastery">Recording familiarity</string>
+</resources>

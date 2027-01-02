@@ -454,7 +454,7 @@ final class MusicKitService {
         }
         if songId != nowPlayingSongId {
             nowPlayingSongId = songId
-            queueIndex = queueSongIds.firstIndex(of: songId)
+            queueIndex = locate(songId)
             playedSongIds.append(songId)
             appendNextIfNeeded()
         }
@@ -595,15 +595,93 @@ final class MusicKitService {
             .store(in: &playerObservers)
     }
 
+    /// プレイヤーの並びの中での位置。こちらの並びと食い違っていれば nil (数や曲が合わないときは信じない)。
+    private func entryPosition(of entry: MusicKit.MusicPlayer.Queue.Entry, songId: String) -> Int? {
+        let entries = Array(ApplicationMusicPlayer.shared.queue.entries)
+        guard entries.count == queueSongIds.count,
+              let index = entries.firstIndex(where: { $0.id == entry.id }),
+              queueSongIds[index] == songId else { return nil }
+        return index
+    }
+
+    /// 替わった曲が並びの何番目か (同じ曲が 2 回あれば今に近い方。決まりはコア)。
+    private func locate(_ songId: String) -> Int? {
+        playQueueLocate(ids: queueSongIds, current: queueIndex.map(UInt32.init), songId: songId).map(Int.init)
+    }
+
+    // MARK: - 次に流れる曲の操作
+
+    /// 並びを変えられるか (Spotify は並びの項目を動かす手段が無いので出さない)。
+    var canEditQueue: Bool { isFullPlayback && fullSource == .appleMusic }
+
+    /// 並びの `index` 番目の曲へ移る。
+    func jumpInQueue(to index: Int) {
+        guard isFullPlayback, queueSongIds.indices.contains(index), index != queueIndex else { return }
+        if fullSource == .spotify {
+            // 今の並びを、位置を指定して流し直す。
+            let ids = queueSongIds
+            Task { @MainActor in _ = await playSpotify(ids, startAt: index) }
+            return
+        }
+        Task { @MainActor in
+            let player = ApplicationMusicPlayer.shared
+            let entries = Array(player.queue.entries)
+            guard entries.count == queueSongIds.count else { return await replay(from: index) }
+            player.queue.currentEntry = entries[index]
+            do { try await player.play() } catch {
+                Logger.musickit.error("queue_jump_failed: \(error.localizedDescription)")
+                await replay(from: index)
+            }
+        }
+    }
+
+    /// プレイヤーの並びと食い違ったときの逃げ道: 今の並びを積み直して、その位置から鳴らす。
+    private func replay(from index: Int) async {
+        let appleIds = Dictionary(songIdByMusicKitId.map { ($0.value, $0.key.rawValue) }, uniquingKeysWith: { first, _ in first })
+        let labels = recommendedLabels
+        await playFullSongs(queueSongIds.map { (songId: $0, appleMusicId: appleIds[$0]) }, startAt: index)
+        recommendedLabels = labels
+    }
+
+    /// 並びの曲を動かす (`to` は動かし終わった後の位置)。プレイリスト自体は変えない。
+    func moveInQueue(from: Int, to: Int) {
+        apply(playQueueMove(len: UInt32(queueSongIds.count), current: queueIndex.map(UInt32.init),
+                            from: UInt32(from), to: UInt32(to)))
+    }
+
+    /// 並びから曲を外す。今の曲は外せない。
+    func removeFromQueue(at index: Int) {
+        apply(playQueueRemove(len: UInt32(queueSongIds.count), current: queueIndex.map(UInt32.init), at: UInt32(index)))
+    }
+
+    /// プレイヤーの並びとこちらの並びを、同じ答えで一緒に変える。食い違っていたら触らない。
+    private func apply(_ order: PlayQueueOrder?) {
+        guard canEditQueue, let order else { return }
+        let queue = ApplicationMusicPlayer.shared.queue
+        let entries = Array(queue.entries)
+        guard entries.count == queueSongIds.count else { return }
+        queue.entries = ApplicationMusicPlayer.Queue.Entries(order.order.map { entries[Int($0)] })
+        queueSongIds = order.order.map { queueSongIds[Int($0)] }
+        queueIndex = order.current.map(Int.init)
+        appendNextIfNeeded()
+    }
+
     private func syncFromPlayer() {
         guard isFullPlayback, fullSource == .appleMusic else { return }
         let player = ApplicationMusicPlayer.shared
-        if case .song(let song)? = player.queue.currentEntry?.item,
-           let songId = songIdByMusicKitId[song.id], songId != nowPlayingSongId {
-            nowPlayingSongId = songId
-            queueIndex = queueSongIds.firstIndex(of: songId)
-            playedSongIds.append(songId)
-            appendNextIfNeeded()
+        if let entry = player.queue.currentEntry, case .song(let song)? = entry.item,
+           let songId = songIdByMusicKitId[song.id] {
+            let position = entryPosition(of: entry, songId: songId)
+            if songId != nowPlayingSongId {
+                nowPlayingSongId = songId
+                queueIndex = position ?? locate(songId)
+                playedSongIds.append(songId)
+                appendNextIfNeeded()
+            } else if let position, position != queueIndex {
+                // 同じ曲が続けて 2 回入っている並びで、次の方へ移った。
+                queueIndex = position
+                appendNextIfNeeded()
+            }
         }
         let playing = player.state.playbackStatus == .playing
         if playing != isPlaying { isPlaying = playing }
@@ -625,6 +703,32 @@ final class MusicKitService {
         guard isFullPlayback, case .song(let song)? = musicPlayer.queue.currentEntry?.item,
               let duration = song.duration else { return nil }
         return Int((duration * 1000).rounded())
+    }
+
+    /// いま鳴っているものの再生位置 (ミリ秒)。試聴は切り出した 30 秒の中の位置。
+    /// 歌詞との突き合わせには使わない (試聴が曲のどこかは分からない)。位置の線と経過・残りの時間だけに使う。
+    var playbackPositionMs: Int? {
+        if isFullPlayback { return fullPlaybackPositionMs }
+        guard let player, nowPlayingSongId != nil else { return nil }
+        return Self.milliseconds(player.currentTime())
+    }
+
+    /// いま鳴っているものの長さ (ミリ秒)。試聴は切り出した長さ。
+    var playbackDurationMs: Int? {
+        if isFullPlayback { return fullPlaybackDurationMs }
+        return player?.currentItem.flatMap { Self.milliseconds($0.duration) }
+    }
+
+    private static func milliseconds(_ time: CMTime) -> Int? {
+        guard time.isNumeric, time.seconds.isFinite else { return nil }
+        return max(0, Int((time.seconds * 1000).rounded()))
+    }
+
+    /// いま鳴っているものの位置を動かす (試聴も)。
+    func seekPlayback(toMs ms: Int) {
+        if isFullPlayback { seekFull(toMs: ms); return }
+        player?.seek(to: CMTime(value: CMTimeValue(max(0, ms)), timescale: 1000),
+                     toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
     /// フル再生の位置を動かす (タイミング記録の巻き戻し)。フル再生中でなければ何もしない。

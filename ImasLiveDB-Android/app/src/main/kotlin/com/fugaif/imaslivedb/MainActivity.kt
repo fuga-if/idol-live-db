@@ -13,7 +13,6 @@ import com.fugaif.imaslivedb.player.LyricsPip
 import com.fugaif.imaslivedb.player.LyricsSession
 import kotlinx.coroutines.flow.combine
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.rememberScrollState
@@ -70,12 +69,14 @@ import com.fugaif.imaslivedb.data.producercard.IncomingProducerCard
 import com.fugaif.imaslivedb.data.producercard.ProducerCardIncoming
 import com.fugaif.imaslivedb.data.producercard.ProducerCardIntent
 import com.fugaif.imaslivedb.data.producercard.ProducerCardIntents
+import com.fugaif.imaslivedb.i18n.AppLanguage
+import com.fugaif.imaslivedb.i18n.LocalizedActivity
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.producercard.ProducerCardIncomingHost
 
-class MainActivity : ComponentActivity() {
+class MainActivity : LocalizedActivity() {
     /** P名刺のリンク・名刺ファイルで起動した。はじめの案内 (担当ブランド) より受け取りを優先して、案内は出さない。 */
     private var openedByLink = false
 
@@ -173,11 +174,14 @@ class MainActivity : ComponentActivity() {
     private fun AppRoot(sync: CloudKitSyncEngine) {
         val state by sync.state.collectAsState()
         // null=判定中 / true=データあり / false=データ無し
-        var hasData by remember { mutableStateOf<Boolean?>(null) }
+        // 設定の「言語」で作り直したときは、名前まで読み直し終えているので準備の画面を挟まない。
+        val switched = remember { AppLanguage.consumeSwitched() }
+        var hasData by remember { mutableStateOf(if (switched) true else null) }
         var retryKey by remember { mutableStateOf(0) }
         /** マスタのスナップショットを読み込めなかったときの詳細。 */
         var loadError by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(retryKey) {
+            if (switched && retryKey == 0) return@LaunchedEffect
             loadError = null
             // 初回 (データ無し) は seed DB を投入してから判定する。これで CloudKit token
             // 未設定でも実データで起動できる (token はリリース版の最新化のためだけ)。
@@ -203,7 +207,10 @@ class MainActivity : ComponentActivity() {
             }
             hasData = prepared
         }
-        val ready = loadError == null && (hasData == true || state is CloudKitSyncEngine.SyncState.Completed)
+        // 端末の設定で言語が変わって作り直したときは、名前が新しい言語になるまで待つ (前の言語の名前を画面が覚えるため)。
+        val snapshots = remember { AppModule.from(this@MainActivity).snapshotStoreProvider }
+        val ready = loadError == null && (hasData == true ||
+            (state is CloudKitSyncEngine.SyncState.Completed && snapshots.nameLanguage == AppLanguage.applied))
         if (ready) {
             // 起動時の日替わりピック。データが揃ってから 1 回だけ枠を消費する
             // (「今日はもう出したか」の判定と印付けはコア + GameProgressStore)。

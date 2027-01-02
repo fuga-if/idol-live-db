@@ -65,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.RadioButtonChecked
@@ -129,7 +130,7 @@ import uniffi.imas_core.InputField
 import uniffi.imas_core.inputIsAcceptable
 import uniffi.imas_core.inputLimitMax
 
-private enum class SettingsInfoScreen { SPOTIFY, CHATGPT, BRAND_ROLES, VOTER_ATTRIBUTES, HELP, INBOX, PRIVACY, TERMS, SUPPORT, LICENSES }
+private enum class SettingsInfoScreen { LANGUAGE, SPOTIFY, CHATGPT, BRAND_ROLES, VOTER_ATTRIBUTES, HELP, INBOX, PRIVACY, TERMS, SUPPORT, LICENSES }
 
 private const val GITHUB_ISSUE_URL = "https://github.com/fuga-if/imas-live-privacy/issues/new"
 
@@ -149,7 +150,8 @@ fun SettingsScreen(
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val authState by accountViewModel.authState.collectAsState()
-    var infoScreen by remember { mutableStateOf<SettingsInfoScreen?>(null) }
+    // 「言語」を切り替えると画面が作り直されるので、開いている画面を持ち越す。
+    var infoScreen by rememberSaveable { mutableStateOf<SettingsInfoScreen?>(null) }
 
     Scaffold(
         topBar = {
@@ -231,6 +233,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
 ) {
     run {
         run {
+
+                // 表示言語。読めない言語になっても見つけられるよう、いちばん上に置く。
+                item { ImasListSection { LanguageSettingsRow { openInfo(SettingsInfoScreen.LANGUAGE) } } }
 
                 // Apple Music (フル再生のサインイン。曲の行の再生ボタンは未サインインだと試聴に落ちるので入口をここにも置く)
                 item { ImasListSection("Apple Music") { AppleMusicSettingsRow() } }
@@ -396,6 +401,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
 @Composable
 private fun SettingsInfoDialogs(infoScreen: SettingsInfoScreen?, onDismiss: () -> Unit, context: Context) {
     when (infoScreen) {
+        SettingsInfoScreen.LANGUAGE -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { LanguageSettingsScreen(onBack = { onDismiss() }) }
         SettingsInfoScreen.HELP -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { HelpScreen(onBack = { onDismiss() }) }
 
         SettingsInfoScreen.INBOX -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { InboxScreen(onBack = { onDismiss() }) }
@@ -709,7 +715,7 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
             title = L10n.Mypage.imageImportImportTarget(target = target.label).resolve(),
             icon = Icons.Filled.PhotoLibrary,
             isLoading = state.isImporting,
-            onClick = { urlTarget = target; urlText = "" },
+            onClick = { urlTarget = target; urlText = target.defaultSourceUrl },
             secondaryLabel = L10n.Mypage.imageImportTemplate.resolve(),
             onSecondaryClick = {
                 templateTarget = target
@@ -840,7 +846,7 @@ private fun EventBannerImportRows(viewModel: ImageImportViewModel) {
                 showDialog = false
                 viewModel.setBannerSource(it)
             },
-            initialValue = banner.sourceUrl,
+            initialValue = com.fugaif.imaslivedb.data.image.EventBannerStore.inputUrl(banner.sourceUrl),
             label = L10n.Mypage.imageImportUrl.resolve()
         )
     }

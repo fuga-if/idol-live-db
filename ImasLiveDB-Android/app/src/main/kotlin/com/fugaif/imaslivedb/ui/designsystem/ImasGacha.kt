@@ -70,8 +70,6 @@ import kotlin.math.sin
 import uniffi.imas_core.GachaDrawButton
 import uniffi.imas_core.GachaRarity
 import uniffi.imas_core.GachaStage
-import uniffi.imas_core.GachaTitleGroup
-import uniffi.imas_core.GachaTitleRow
 import uniffi.imas_core.gachaRarityLabel
 
 // 称号ガチャの部品 (docs/DESIGN_SYSTEM.md §6.23)。iOS `ImasGacha.swift` の移植。
@@ -490,42 +488,6 @@ fun ImasGachaResultRow(model: ImasGachaTicketModel, modifier: Modifier = Modifie
             if (model.isNew) ImasGachaNewBadge()
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = if (showsChevron) p.sub else Color.Transparent, modifier = Modifier.size(18.dp))
         }
-    }
-}
-
-/** レア度 1 つ分の称号の束。 */
-@Composable
-fun ImasGachaTitleGroupCard(group: GachaTitleGroup, onSelect: (GachaTitleRow) -> Unit) {
-    val p = GachaInk.paper(group.rarity)
-    val shape = RoundedCornerShape(16.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(p.bg).border(1.dp, GachaInk.edge(group.rarity) ?: DS.line, shape)) {
-        ImasGachaFoil(group.rarity, Modifier.fillMaxWidth().height(6.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp)
-        ) {
-            ImasGachaRarityChip(group.rarity)
-            Text("${group.rows.size}", style = QS.num(15, FontWeight.Bold), color = p.sub)
-        }
-        group.rows.forEachIndexed { i, row ->
-            if (i > 0) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(if (group.rarity == GachaRarity.UR) QS.rowLine else QS.paperLine))
-            Row(
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(
-                    onClickLabel = if (row.isWorn) L10n.Design.gachaWornRowA11y(title = row.title, rarity = gachaRarityLabel(row.rarity)).resolve()
-                    else L10n.Design.gachaRowA11y(title = row.title, rarity = gachaRarityLabel(row.rarity)).resolve()
-                ) { onSelect(row) }.padding(horizontal = 16.dp)
-            ) {
-                Box(Modifier.width(4.dp).height(22.dp).background(GachaInk.hex(row.color, QS.faint)))
-                Text(row.title, style = QS.text(15, if (row.isWorn) FontWeight.Bold else FontWeight.Normal), color = p.ink,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (row.isWorn) Text(L10n.Design.gachaWorn.resolve(), style = QS.text(11, FontWeight.Bold), color = QS.paper,
-                    modifier = Modifier.background(QS.paperInk, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
-                row.dupLabel?.let { Text(it, style = QS.text(12), color = p.sub) }
-                ImasGachaKindTag(row.kindTag, p.sub)
-            }
-        }
-        Spacer(Modifier.height(6.dp))
     }
 }
 

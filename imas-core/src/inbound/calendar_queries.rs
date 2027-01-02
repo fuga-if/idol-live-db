@@ -12,6 +12,7 @@
 //!   アダプタが従来どおり JST の DateFormatter で行う (`calendarDateFormatter` 相当)。
 
 use super::snapshot_store::{SnapshotError, SnapshotStore};
+use crate::domain::calendar_agenda::{self as agenda, CalendarAgendaDay, CalendarAgendaQuery, CalendarDayMark};
 use crate::domain::calendar_queries::{self as queries, CalendarEntryRecord};
 
 #[uniffi::export]
@@ -26,6 +27,24 @@ impl SnapshotStore {
     ) -> Result<Vec<CalendarEntryRecord>, SnapshotError> {
         let snap = self.current()?;
         Ok(queries::calendar_entries(&snap, &start_day, &end_day))
+    }
+
+    /// スケジュールの「これからの予定」。予定のある日だけを日付順に (並びとまとめ方はコアが決める)。
+    pub fn calendar_agenda(
+        &self,
+        query: CalendarAgendaQuery,
+        now_epoch_seconds: i64,
+    ) -> Result<Vec<CalendarAgendaDay>, SnapshotError> {
+        Ok(agenda::calendar_agenda(&*self.current()?, &query, now_epoch_seconds))
+    }
+
+    /// 月のますの印 (公演の線・締切・点)。予定の無い日は返さない。
+    pub fn calendar_day_marks(
+        &self,
+        query: CalendarAgendaQuery,
+        now_epoch_seconds: i64,
+    ) -> Result<Vec<CalendarDayMark>, SnapshotError> {
+        Ok(agenda::calendar_day_marks(&*self.current()?, &query, now_epoch_seconds))
     }
 }
 

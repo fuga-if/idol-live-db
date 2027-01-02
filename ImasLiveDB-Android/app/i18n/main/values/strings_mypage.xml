@@ -213,7 +213,7 @@
     <string name="mypage_how_to_title">使い方</string>
     <!-- mypage.image_import.action: マイページ -->
     <string name="mypage_image_import_action">インポート</string>
-    <!-- mypage.image_import.clear_all: 取り込んだ画像を消す行と確認の見出し -->
+    <!-- mypage.image_import.clear_all: 取り込んだ画像を消す確認の見出し (Android は行の名前にも使う) -->
     <string name="mypage_image_import_clear_all">カスタム画像をすべて削除</string>
     <!-- mypage.image_import.clear_all_message: 取り込んだ画像を消す確認 -->
     <string name="mypage_image_import_clear_all_message">取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。</string>
@@ -253,6 +253,20 @@
     <string name="mypage_inbox_title">お知らせ</string>
     <!-- mypage.item_count: 一覧の件数 -->
     <string name="mypage_item_count">%1$d件</string>
+    <!-- mypage.language.back: 切り替えた直後の帯のボタン。切り替える前の言語で書く -->
+    <string name="mypage_language_back">%1$sに戻す</string>
+    <!-- mypage.language.changed: 切り替えた直後の帯。language は画面の言語で書いた言語名 -->
+    <string name="mypage_language_changed">%1$sにしました</string>
+    <!-- mypage.language.device: 表示言語の選択肢 -->
+    <string name="mypage_language_device">端末の設定に合わせる</string>
+    <!-- mypage.language.device_now: 端末の設定に合わせたときの言語。language は画面の言語で書いた言語名 -->
+    <string name="mypage_language_device_now">いまは%1$s</string>
+    <!-- mypage.language.device_short: 設定の行の右に出す値 (端末の設定に合わせているとき) -->
+    <string name="mypage_language_device_short">端末の設定</string>
+    <!-- mypage.language.note: 言語の選択肢の下の注記 -->
+    <string name="mypage_language_note">許可を求める確認など、端末が出す文は、端末の言語のままです。</string>
+    <!-- mypage.language.title: 設定の行と画面の見出し。行では右に英語で Language と添える -->
+    <string name="mypage_language_title">言語</string>
     <!-- mypage.loading: マイページ -->
     <string name="mypage_loading">読み込み中...</string>
     <!-- mypage.mastery.note_labels: 設定の習熟度の説明 -->

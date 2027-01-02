@@ -267,8 +267,30 @@ enum ImasGachaArt {
     /// 設定した写真か判子。マスタに居なければ名前の判子。
     case idol(Idol?, label: String, color: String?)
     case unit(Unit?)
-    /// 初日の日付 (画像が無いので、ライブの一覧と同じ半券の日付)。
-    case event(ImasStubDate?)
+    /// 初日の日付 (画像が無いので、半券の日付)。
+    case event(ImasGachaDate?)
+}
+
+/// 半券の日付 (上に月、大きく日、下に曜日)。組み方はコア (`ticketStubDate`)。
+/// ライブの一覧の日付欄 (`ImasStubDate`) は 2 段なので、3 段で出す札はこちらを使う。
+struct ImasGachaDate: Hashable {
+    let top: String
+    let big: String
+    let bottom: String
+    let weekdayColor: Color
+
+    /// `yyyy-MM-dd` (年月だけ・年だけも可) から。
+    init(_ date: String) {
+        let stub = ticketStubDate(date: date)
+        top = stub.top
+        big = stub.big
+        bottom = stub.bottom
+        switch stub.weekdayKind {
+        case .saturday: weekdayColor = DS.saturday
+        case .sunday: weekdayColor = DS.sunday
+        case .weekday, .unknown: weekdayColor = DS.ink2
+        }
+    }
 }
 
 struct ImasGachaArtView: View {
@@ -292,7 +314,7 @@ struct ImasGachaArtView: View {
         }
     }
 
-    private func stub(_ date: ImasStubDate?) -> some View {
+    private func stub(_ date: ImasGachaDate?) -> some View {
         let shape = RoundedRectangle(cornerRadius: min(10, max(3, size * 0.08)), style: .continuous)
         return VStack(spacing: size * 0.02) {
             if let date {
@@ -531,61 +553,6 @@ struct ImasGachaResultRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - 称号の一覧
-
-/// レア度 1 つ分の称号の束 (紙の札に行を並べる)。
-struct ImasGachaTitleGroupCard: View {
-    let group: GachaTitleGroup
-    let onSelect: (GachaTitleRow) -> Void
-
-    var body: some View {
-        let p = GachaInk.paper(group.rarity)
-        VStack(spacing: 0) {
-            ImasGachaFoil(rarity: group.rarity).frame(height: 6)
-            HStack(spacing: 8) {
-                ImasGachaRarityChip(rarity: group.rarity)
-                Text("\(group.rows.count)").font(QS.num(15, weight: .bold)).foregroundStyle(p.sub)
-                Spacer()
-            }
-            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 6)
-            ForEach(Array(group.rows.enumerated()), id: \.offset) { i, row in
-                if i > 0 {
-                    Rectangle().fill(group.rarity == .ur ? QS.rowLine : QS.paperLine).frame(height: 1).padding(.leading, 16)
-                }
-                Button { onSelect(row) } label: {
-                    HStack(spacing: 10) {
-                        Rectangle().fill(Color(hexString: row.color, default: QS.faint)).frame(width: 4, height: 22)
-                        Text(row.title).font(QS.text(15, weight: row.isWorn ? .bold : .regular))
-                            .foregroundStyle(p.ink).lineLimit(1)
-                        Spacer(minLength: 4)
-                        if row.isWorn {
-                            Text(String(localized: L10n.Design.gachaWorn)).font(QS.text(11, weight: .bold)).foregroundStyle(QS.paper)
-                                .padding(.horizontal, 6).padding(.vertical, 1)
-                                .background(QS.paperInk, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                        }
-                        if let dup = row.dupLabel { Text(dup).font(QS.text(12)).foregroundStyle(p.sub) }
-                        ImasGachaKindTag(text: row.kindTag, color: p.sub)
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(row.isWorn
-                    ? String(localized: L10n.Design.gachaWornRowA11y(title: row.title, rarity: gachaRarityLabel(rarity: row.rarity)))
-                    : "\(row.title) \(gachaRarityLabel(rarity: row.rarity))")
-            }
-            Spacer().frame(height: 6)
-        }
-        .background(p.bg)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(GachaInk.edge(group.rarity) ?? DS.line, lineWidth: 1)
-        }
     }
 }
 

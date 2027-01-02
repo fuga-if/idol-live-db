@@ -74,6 +74,8 @@ struct CallGuideCallRows: View {
     let calls: [LyricCall]
     /// アンカーの通し番号 (call.id → 0 始まり)。1 つしか無い行では nil を渡す。
     let anchorIndexes: [String: Int]?
+    /// 歌詞を読む画面の大きさ (14 太字・字下げを小さく)。編集は今までの大きさのまま。
+    var isReading: Bool = false
     /// 編集モードのみ非 nil。既存コールのタップ編集に使う。
     var onTap: ((LyricCall) -> Void)?
 
@@ -93,7 +95,7 @@ struct CallGuideCallRows: View {
                 }
             }
         }
-        .padding(.leading, DS.sp5)
+        .padding(.leading, isReading ? 0 : DS.sp5)
         .padding(.top, 2)
     }
 
@@ -108,9 +110,7 @@ struct CallGuideCallRows: View {
                 // ペンライトの指示は文言ではなく色の棒とメモで出す (text は古いアプリ向け)。
                 CallGuidePenlightLabel(penlight: penlight)
             } else {
-                Text(call.text)
-                    .font(.imasFootnote.weight(.semibold))
-                    .foregroundStyle(call.emphasis.color(accent: theme.accent))
+                callText(call, accent: theme.accent)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
             }
@@ -128,6 +128,16 @@ struct CallGuideCallRows: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel(call))
+    }
+
+    @ViewBuilder
+    private func callText(_ call: LyricCall, accent: Color) -> some View {
+        let color = call.emphasis.color(accent: accent)
+        if isReading {
+            Text(call.text).imasQuiet(14, .bold, lineHeight: 22, color: color)
+        } else {
+            Text(call.text).font(.imasFootnote.weight(.semibold)).foregroundStyle(color)
+        }
     }
 
     private func accessibilityLabel(_ call: LyricCall) -> String {

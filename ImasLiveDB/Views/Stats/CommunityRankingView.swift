@@ -159,7 +159,7 @@ struct CommunityRankingList: View {
         guard let raw else { return nil }
         let parts = raw.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
-        return String(localized: L10n.Stats.rankingSince(year: String(parts[0]), month: parts[1], day: parts[2]))
+        return String(localized: L10n.Stats.rankingSince(year: String(parts[0]), month: monthLabel(month: Int32(parts[1])), day: parts[2]))
     }
 }
 

@@ -44,7 +44,8 @@ pub struct YearReportJacket {
     pub songs: Vec<u32>,
 }
 
-/// はじめて回収した曲を、回収したライブごとにまとめた 1 つ (同じライブの DAY はまとめる)。
+/// 曲を、歌われたライブごとにまとめた 1 つ (同じライブの DAY はまとめる)。
+/// 「はじめて回収した曲」と「初披露を生で見た曲」で使う。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct YearReportCollectedGroup {
     pub event_id: String,
@@ -61,6 +62,20 @@ pub struct YearReportCollectedGroup {
     pub jackets: Vec<YearReportJacket>,
 }
 
+/// 久しぶりに歌われた曲の 1 行。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct YearReportComeback {
+    pub song_id: String,
+    pub title: String,
+    pub brand_id: Option<String>,
+    /// 「16 年 1 か月ぶり」。
+    pub since_label: String,
+    /// 「前は 2010 年 7 月」。
+    pub previous_label: String,
+    /// 歌われた公演 (「3/15 ミリオン 11thLIVE」)。
+    pub show_label: String,
+}
+
 /// その年に初披露を見た曲。
 #[derive(Clone, Debug)]
 pub(crate) struct Debut {
@@ -74,9 +89,13 @@ pub(crate) struct Debut {
 #[derive(Clone, Debug)]
 pub(crate) struct Comeback {
     pub root: u32,
+    /// 久しぶりに歌われた公演。
+    pub show: u32,
     pub months: u32,
     /// 「16 年 1 か月ぶり」。
     pub label: String,
+    /// 「前は 2010 年 7 月」。
+    pub previous_label: String,
 }
 
 /// はじめて回収した曲。
@@ -148,7 +167,8 @@ pub(crate) fn year_songs(
             let longer = comebacks.get(&root).is_none_or(|c| c.months < months);
             if months >= COMEBACK_MONTHS && longer {
                 if let Some(label) = since_label(from, to) {
-                    comebacks.insert(root, Comeback { root, months, label });
+                    let previous_label = previous_label(from);
+                    comebacks.insert(root, Comeback { root, show, months, label, previous_label });
                 }
             }
         }
@@ -175,6 +195,53 @@ fn family_history(snap: &Snapshot, families: &SongFamilies, root: u32) -> Vec<u3
 
 fn show_date(snap: &Snapshot, item: u32) -> &str {
     snap.shows[snap.setlist_items[item as usize].show as usize].date.as_str()
+}
+
+/// 前の披露の年月 (「前は 2010 年 7 月」)。
+fn previous_label(date: &str) -> String {
+    let part = |range| date.get(range).and_then(|v: &str| v.parse::<u32>().ok()).unwrap_or(0);
+    trf("前は {year} 年 {month} 月", &[("year", &part(0..4)), ("month", &part(5..7))])
+}
+
+/// 画面に出す形の「初披露を生で見た曲」(見た順)。全部が初披露なので札は付けない。
+pub(crate) fn debut_rows(snap: &Snapshot, songs: &YearSongs) -> Vec<YearReportCollectedSong> {
+    songs
+        .debuts
+        .iter()
+        .map(|d| {
+            let r = &snap.songs[d.root as usize];
+            YearReportCollectedSong {
+                song_id: r.id.clone(),
+                title: r.title.clone(),
+                artwork_url: r.artwork_url.clone().filter(|u| !u.is_empty()),
+                brand_id: r.brand_id.clone(),
+                note: None,
+            }
+        })
+        .collect()
+}
+
+/// 画面に出す形の「久しぶりに歌われた曲」(間隔の長い順)。`show_label` は公演 → 「3/15 ミリオン 11thLIVE」。
+pub(crate) fn comeback_rows(
+    snap: &Snapshot,
+    songs: &YearSongs,
+    show_label: &dyn Fn(u32) -> String,
+) -> Vec<YearReportComeback> {
+    songs
+        .comebacks
+        .iter()
+        .map(|c| {
+            let r = &snap.songs[c.root as usize];
+            YearReportComeback {
+                song_id: r.id.clone(),
+                title: r.title.clone(),
+                brand_id: r.brand_id.clone(),
+                since_label: c.label.clone(),
+                previous_label: c.previous_label.clone(),
+                show_label: show_label(c.show),
+            }
+        })
+        .collect()
 }
 
 /// 画面に出す形の「はじめて回収した曲」(回収した順)。
@@ -206,17 +273,17 @@ pub(crate) fn collected_rows(snap: &Snapshot, songs: &YearSongs) -> Vec<YearRepo
         .collect()
 }
 
-/// 同じライブの曲をまとめる。`row_of_show` は公演 → 参加した公演の行の番号、`rows` は行の頭
+/// 同じライブの曲をまとめる。`shows` は `songs` の曲ごとの歌われた公演、`row_of_show` は公演 → 参加した公演の行の番号、`rows` は行の頭
 /// (催しの id・日付・短いライブ名・ブランド)。曲の無い行は出さない。
-pub(crate) fn collected_groups(
-    songs: &YearSongs,
-    rows_of_songs: &[YearReportCollectedSong],
+pub(crate) fn song_groups(
+    shows: impl Iterator<Item = u32>,
+    songs: &[YearReportCollectedSong],
     row_of_show: &HashMap<u32, usize>,
     rows: &[(String, String, String, Option<String>)],
 ) -> Vec<YearReportCollectedGroup> {
     let mut by_row: Vec<Vec<YearReportCollectedSong>> = vec![Vec::new(); rows.len()];
-    for (c, song) in songs.collected.iter().zip(rows_of_songs) {
-        if let Some(&row) = row_of_show.get(&c.show) {
+    for (show, song) in shows.zip(songs) {
+        if let Some(&row) = row_of_show.get(&show) {
             by_row[row].push(song.clone());
         }
     }

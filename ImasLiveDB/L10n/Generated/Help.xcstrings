@@ -5,6 +5,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "ライブラリの名前 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MPMessagePack (bundled with the Spotify iOS SDK)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +53,12 @@
       "comment" : "書体の名前 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (Producer card font)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data sources"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data from these sources isn't copied as is. We compile and format it ourselves."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +125,12 @@
       "comment" : "見出し・行 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
       "comment" : "リンク (Ko-fi) (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support development"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +173,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used for server costs and more. Donations are optional."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
       "comment" : "アプリ情報の説明 (バックアップと、非公式であることの断り) (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your idols, favorites, and notes are automatically backed up to iCloud and restored when you reinstall or switch devices (you need to sign in with the same Apple ID).\n\nThis is an unofficial fan-made app for THE IDOLM@STER series. It has no affiliation with Bandai Namco Entertainment or any other rights holder."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
       "comment" : "リンク (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub profile"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenses"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
       "comment" : "リンク (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
       "comment" : "リンク (App Store) (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate the app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,10 +313,40 @@
         }
       }
     },
+    "help.about.share_font" : {
+      "comment" : "書体の名前 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (Poll result image font)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (お題の結果の画像の書体)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (투표 결과 이미지 글꼴)"
+          }
+        }
+      }
+    },
     "help.about.source_color" : {
       "comment" : "情報源の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idol signature colors"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +365,12 @@
       "comment" : "情報源の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idol profiles (CV, colors, etc.)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +389,12 @@
       "comment" : "情報源の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data source for songs and concert setlists"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +413,12 @@
       "comment" : "情報源の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data source for songs, concerts, and more"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +437,12 @@
       "comment" : "リンク (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Service"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +461,12 @@
       "comment" : "画面の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +485,12 @@
       "comment" : "アプリの名前の下 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unofficial fan-made app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +509,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Page → Delete account deletes all your edit history and user info from the server."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +533,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also delete your account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +557,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not needed for browsing. Sign in only when you want to edit data."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +581,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple is for editing"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +605,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always up-to-date data with CloudKit, and editing with Sign in with Apple."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +629,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New concerts and setlists are delivered as updates from CloudKit. You get the latest data without waiting for an app update."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +653,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Master data syncs automatically with CloudKit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +677,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync and account"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +701,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each has its own color. Tap to jump to details."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +725,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concerts, releases, and birthdays by color"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +749,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all iM@S events month by month."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +773,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produce tab → Calendar"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +797,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows concerts, CD releases, and idol birthdays by month."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +821,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your edits and the “Good” marks you get add up as contributions, shown as title badges on My Page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +845,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your contributions add up"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +869,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's no approval wait. Signed-in users can directly add and fix setlists, new songs, new events, reference videos, and more, and changes reach everyone's device right away through CloudKit. It's collaborative editing, like Wikipedia."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +893,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit directly, live right away"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +917,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records who changed what and when, with before and after. You can follow it in each item's edit history or the “Recent edits” feed in the Produce tab."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +941,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every edit is kept in the history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +965,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can undo your own edits anytime. Mistakes and vandalism can be reverted with one tap, and accounts that abuse editing are suspended. Feel free to edit."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +989,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mistakes are quick to undo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +1013,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sign-in needed to browse. Sign in from My Page only when you want to help edit. You can edit from the “+” and pencil icons on each screen."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +1037,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple to edit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +1061,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to directly edit setlists, songs, and concert info. Everyone sees your changes right away."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -797,6 +1085,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can mark other people's edits as “Good”. It's a sign of popularity and thanks, and My Page shows how many you've given and received."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +1109,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say thanks with “Good”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +1133,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit together"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +1157,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music subscribers can play full songs from the catalog. Without a subscription, you can play with 30-second previews."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +1181,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play Intro Quiz with previews, no subscription needed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -887,6 +1205,12 @@
       "comment" : "クイズの名前は games の題と同じ (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's Guess the idol, Solo song quiz, Lyrics quiz, Guess the setlist, Intro Quiz, and Member color match."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1229,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 kinds of quizzes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -923,6 +1253,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can pick the brands and difficulty for the questions. In Intro Quiz, you can adjust the difficulty by playback length."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1277,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick brands and difficulty"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -959,6 +1301,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are 2 ways to play: “Guess the song title” from a line of the lyrics, or “What comes next” to pick the next line."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1325,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics quiz"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -995,6 +1349,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You earn points as you play. If you stop partway, you can pick up again from “Continue”. You can share your results as an image."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1373,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total points and “Continue”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1031,6 +1397,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guess the song that fills the blank in a real show's setlist, with 4 choices."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1421,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guess the setlist"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1067,6 +1445,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play 6 kinds of quizzes from “Quizzes and games” in the Produce tab."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1469,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Intro Quiz, say the song title into the mic to answer automatically."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1103,6 +1493,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer by voice"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1121,6 +1517,12 @@
       "comment" : "アイドル名は原表記のまま (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternate names such as ロコ ↔ 伴田路子 are linked to the same idol internally."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1139,6 +1541,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternate names (aliases) are searchable too"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1565,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by each brand's attributes, such as Cute/Cool/Passion (CG), Fairy/Angel/Princess (ML), and 1st/3rd year (Gakumas)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1175,6 +1589,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by attribute"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1613,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the button at the top to switch between a compact list and an image-focused grid."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1211,6 +1637,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch between list and grid"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1229,6 +1661,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose “Show by CV name” in the filter panel to list idols by voice actor name."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1247,6 +1685,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch between idol and CV names"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1709,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap an idol to see their songs, concerts, birthday, and color. Switch between solo, unit, group, and cover songs with the small tabs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1733,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See songs and concerts in idol details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1757,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search idols from every brand by name, CV name, or attribute."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1319,6 +1781,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find idols and CVs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1337,6 +1805,12 @@
       "comment" : "アイドル名は原表記のまま (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The template includes alternate names too, so you can add the URL under whichever you like, ロコ or 伴田路子."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1355,16 +1829,22 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provide JSON in the form {idol name: image URL} to download and save images all at once. The URL fields for character images and concert banners are already filled in."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。"
+            "value" : "JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JSON으로 {아이돌 이름: 이미지 URL} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요."
+            "value" : "JSON으로 {아이돌 이름: 이미지 URL} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요. 캐릭터 이미지와 라이브 배너의 URL은 처음부터 입력되어 있어요."
           }
         }
       }
@@ -1373,6 +1853,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Page → Image import"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1391,6 +1877,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If something goes wrong or you want to replace images, reset them with “Delete all custom images”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1409,6 +1901,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset all images"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1427,6 +1925,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import icon images for idols and brands all at once."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +1949,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can export a template from the app (JSON with every idol or brand name as a key). Just add image URLs to it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1463,6 +1973,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download template JSON"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1481,6 +1997,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image import"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1499,6 +2021,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link spending to a show to see how much you spent on that trip and the cost per show. In-game purchases and online merch can go in the same tracker without a link."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1517,6 +2045,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to a show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1535,6 +2069,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your expenses are saved on your device. They leave it only when you issue a transfer code or ask ChatGPT about them."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,6 +2093,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved on your device"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1571,6 +2117,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record the date, amount, and category (tickets, transport, lodging, merch, in-game purchases, etc.). You can see monthly and yearly totals and a breakdown by category."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1589,6 +2141,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From “Expenses” in the Produce tab"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1607,6 +2165,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record what you spend on iM@S, such as ticket costs, transport, and merch."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +2189,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you add attendance for a show with a known ticket price, the app asks whether to record that amount. You can also import ticket costs you haven't recorded yet from your past attendance."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1643,6 +2213,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks about ticket costs automatically"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +2237,12 @@
       "comment" : "分類の題。収支も家計簿も 가계부 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense tracker"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1679,6 +2261,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe left on a show's row to record your attendance (in person / stream / LV) right there. You can add more than one, for example if you went in person and also bought the stream archive (ticket costs can be recorded for each). You can also add it from the details screen, and it counts toward your attendance on My Page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1697,6 +2285,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record the concerts you attended"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1715,6 +2309,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the filter button at the top right to show only certain brands, such as 765AS / Cinderella / Million / SideM / Shiny / Gakumas / vα-liv."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +2333,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by brand"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1751,6 +2357,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “Info” tab in an event's details lists the outfits worn at that event. Open an outfit to see the shows and songs it was worn for, including at other events."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1769,6 +2381,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outfits and the shows they were worn at"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1787,6 +2405,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concerts are labeled by type, such as anniversary concerts, orchestra concerts, other companies' events, release events, and birthday concerts. You can also use filters to leave out certain types."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1805,6 +2429,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell concerts apart by type"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1823,6 +2453,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before a show, you can see everyone's predictions and a “computed prediction” estimated from past setlists. You can add songs from it straight to your own predictions."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1841,6 +2477,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlist predictions before the show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1859,6 +2501,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a concert to see the setlist for each show date, the idols performing, reference videos, and ticket info."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1877,6 +2525,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See setlists, performers, and ticket info in details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1895,6 +2549,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse concerts, shows, and setlists from every brand by year."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1913,6 +2573,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1931,6 +2597,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows are grouped by year, newest first."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1949,6 +2621,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the timeline by year"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1967,6 +2645,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write calls and claps on each line of the lyrics. Use it to prepare for a concert. Anyone who's signed in can write."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1985,6 +2669,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Call guides” in the Produce tab shows songs with calls, recently written songs, and songs not yet written, all on one screen. You can also filter the song list with “Only songs with a call guide”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2003,6 +2693,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call guide overview"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2021,6 +2717,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can read lyrics in the Lyrics tab of the song details, for songs that have them."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2039,6 +2741,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read lyrics in song details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2057,6 +2765,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the Songs tab search, choose “Search by lyrics” to find songs from words in their lyrics."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2075,6 +2789,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find songs by lyrics"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2093,6 +2813,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics are shown under license from JASRAC and NexTone. You can write calls on the lines of the lyrics."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2111,6 +2837,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics and call guides"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2129,6 +2861,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark a concert as “Attended” in its details to build your attendance history on My Page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2147,6 +2885,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attended concerts"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2165,6 +2909,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark a song as “Heard live” in its details to manage your collection. You can also show “Only heard live” in the song list."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2183,6 +2933,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs heard live (collected)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2201,6 +2957,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved locally, so you can use it without signing in. CloudKit sync is also supported (syncs between devices)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2219,6 +2981,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My marks are saved on your device"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2237,6 +3005,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark an idol as “My idol” in their details to see them all on My Page."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2255,6 +3029,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My idols"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2273,6 +3053,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record your idols, songs heard live, and concerts attended."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2291,6 +3077,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My marks (records)"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2309,6 +3101,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change the number of levels (2–4) and their names in My Page settings. Your records stay the same when you rename levels."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2327,6 +3125,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set your own levels"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2345,6 +3149,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs are grouped by series, unit, and era, so you can see how many are left to learn."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2363,6 +3173,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From “Familiarity” in the Produce tab"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2381,6 +3197,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise a song's level with 1 tap from its row."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2399,6 +3221,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise the level with 1 tap"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2417,6 +3245,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark how well you know each song and see how far you've gotten in each series and unit."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2435,6 +3269,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiarity"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2453,6 +3293,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you vote more than once for the same song, your latest choice replaces the earlier one (per device)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2471,6 +3317,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 vote per device, changeable anytime"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2489,6 +3341,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Results show the number of votes for each color set. Use them to match colors before a concert."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2507,6 +3365,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the results"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2525,6 +3389,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See which colors people voted to wave for each song."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2543,6 +3413,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penlight vote"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2561,6 +3437,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the colors you want to wave for the song from the official palette (one or more) and vote."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2579,6 +3461,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vote for your color set in song details"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2597,6 +3485,12 @@
       "comment" : "アイドル名は原表記のまま (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching “ロコ” also finds “伴田路子”. Alternate names in Shiny Colors and Million Live are matched internally too."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2615,6 +3509,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works with idols' alternate names"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2633,6 +3533,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You also see how many results the same term has in other tabs, like “8 in Concerts”. Tap to switch to that tab and filter by the same term."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2651,6 +3557,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result counts in other tabs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2669,6 +3581,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search field in the Concerts / Songs / Idols tabs filters the list you're viewing. You can combine it with the brand filter and sort order."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2687,6 +3605,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter within a list"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2705,6 +3629,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter right from the search field in the concert, song, and idol lists."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2723,6 +3653,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search songs by title, idol name, lyricist or composer, or lyrics, and idols by idol name or CV name. As you type, you see how many results each one has."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2741,6 +3677,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch what to search by"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2759,6 +3701,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2777,6 +3725,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the detailed view, rows show “First time heard live”, “Heard live 3 times”, or “Not heard live”, and a summary such as “12 songs heard live at this show” appears above the setlist."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2795,6 +3749,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See which songs you've heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2813,6 +3773,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from the “…” menu at the top right of the setlist. Simple shows only the song title and who sang. Detailed also shows which songs you've heard live in each row."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2831,6 +3797,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 views: Simple / Standard / Detailed"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2849,6 +3821,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream-only concerts without a stage at a venue and music video screenings appear in setlists, but don't count toward performance counts, time since last performed, or songs heard live."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2867,6 +3845,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows that don't count"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2885,6 +3869,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows when the song was last performed. It's counted as of that show, so opening an old concert shows the gap at the time. Gaps under 1 month are shown in days, like “First in 12 days”."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2903,6 +3893,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“First performance” and “First in 3 years 10 months”"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2921,6 +3917,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For songs performed as covers or by a different unit, you also see how many times it was for the singers themselves (such as “4th for original members”)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2939,6 +3941,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many times for the original members"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2957,6 +3965,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how long it's been since each song was performed, and whether you've heard it live, in the setlist rows."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2975,6 +3989,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to read setlists"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2993,6 +4013,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an Apple Music subscription, you can play previews and full songs. Cover art is loaded automatically too."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3011,6 +4037,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music integration"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3029,6 +4061,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show only songs you marked as “Heard live” in My marks, or only those not heard live."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3047,6 +4085,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by heard live / not heard live"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3065,6 +4109,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In song details, see a list of which concerts the song was performed at and how many times. You can tell how often your idol's songs are performed."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3083,6 +4133,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore the performance history"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3101,6 +4157,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose “Only KAMISABI songs” in the filter to show only the songs included. You can also record the cards you own and see your completion rate."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3119,6 +4181,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs in KAMISABI"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3137,6 +4205,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch between song list / album grid / series grid in the filter panel."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3155,6 +4229,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 view modes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3173,6 +4253,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra info about a song appears below its title. Sign in to add or fix it in song details."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3191,6 +4277,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra song info"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3209,6 +4301,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The icons for a song show the original singers (not who sang it at a concert). Unit songs show the unit name."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3227,6 +4325,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the original members"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3245,6 +4349,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs are sorted by release date, newest first, by default. Use the sort menu in the count row to quickly switch to number of performances and more."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3263,6 +4373,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorted by release date"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3281,6 +4397,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect with the Client ID of your own Spotify app to play full songs on Spotify and follow along with the lyrics (Spotify Premium is required). You can also export setlists and your own playlists to Spotify. See “Connect with Spotify” in Help for illustrated steps."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3299,6 +4421,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify integration"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3317,6 +4445,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore 2,300+ songs by title, album, or series."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3335,6 +4469,12 @@
       "comment" : "分類の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3353,6 +4493,12 @@
       "comment" : "ボタン。Spotify の開発者サイトを開く (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the app creation page"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3371,6 +4517,12 @@
       "comment" : "ボタン (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Spotify settings"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3389,6 +4541,12 @@
       "comment" : "ヘルプの行の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your own Spotify app and turn setlists into Spotify playlists. Includes illustrated steps."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3407,6 +4565,12 @@
       "comment" : "Spotify の画面の図に入れる見本の値 (説明の欄) (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iM@S concert records"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3425,6 +4589,12 @@
       "comment" : "Spotify の画面の図に入れる見本の値 (アプリの名前の欄) (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idol Live DB"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3443,6 +4613,12 @@
       "comment" : "画面の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect with Spotify"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3461,6 +4637,12 @@
       "comment" : "よくある質問の答え (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs that aren't in the Apple Music database don't show an image. MusicKit may also require an Apple Music subscription or free trial."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3479,6 +4661,12 @@
       "comment" : "よくある質問 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover art images don't appear"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3497,6 +4685,12 @@
       "comment" : "よくある質問の答え (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report it through a GitHub Issue or “Suggest an edit” in the community features. We'll update it after checking."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3515,6 +4709,12 @@
       "comment" : "よくある質問 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data is outdated or wrong"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3533,6 +4733,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FAQ"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3551,6 +4757,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback and bug reports"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3569,6 +4781,12 @@
       "comment" : "よくある質問の答え (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, this is an unofficial fan-made app. It has no affiliation with Bandai Namco Entertainment or others."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3587,6 +4805,12 @@
       "comment" : "よくある質問 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is this app unofficial?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3605,6 +4829,12 @@
       "comment" : "ボタン (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report on GitHub Issues"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3623,6 +4853,12 @@
       "comment" : "よくある質問の答え (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access for this app under Settings > Privacy & Security > Speech Recognition and Camera."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3641,6 +4877,12 @@
       "comment" : "よくある質問 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The setlist scanner doesn't recognize anything"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3659,6 +4901,12 @@
       "comment" : "よくある質問の答え (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that you're signed in to iCloud and that “ImasLiveDB” is turned on under Settings > Apple ID > iCloud."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3677,6 +4925,12 @@
       "comment" : "よくある質問 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CloudKit sync fails"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3695,6 +4949,12 @@
       "comment" : "画面の題・リンク (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3713,6 +4973,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In song details, you can add existing tags or create new ones."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3731,6 +4997,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag songs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3749,6 +5021,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Tag list → tag details to see the songs with that tag. Search any way you like, such as “夏曲” (summer songs), “バラード” (ballads), or “神曲” (masterpieces)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3767,6 +5045,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse songs by tag"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3785,6 +5069,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone can add to a tag's description. It's collaborative editing, like Wikipedia."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3803,6 +5093,12 @@
       "comment" : "できることの題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit tag descriptions"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3821,6 +5117,12 @@
       "comment" : "分類の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort songs freely with tags posted by users."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3839,6 +5141,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can do"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3857,6 +5165,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feature categories"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3875,6 +5189,12 @@
       "comment" : "見出し (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Featured"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3893,6 +5213,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We plan to add more to this guide. If you spot a data mistake, sign in and fix it right there. Send requests and bug reports through GitHub Issues."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3911,6 +5237,12 @@
       "comment" : "画面の頭 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each category lists what you can do. Start with whatever interests you."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3929,6 +5261,12 @@
       "comment" : "画面の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3947,6 +5285,12 @@
       "comment" : "画面の頭 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to use Idol Live DB"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3965,6 +5309,12 @@
       "comment" : "画面の頭 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put your oshi on your Home Screen"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3983,6 +5333,12 @@
       "comment" : "画面の頭 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only images you added to the app yourself are shown. No copyrighted images are used."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4001,6 +5357,12 @@
       "comment" : "ヘルプの行の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put your oshi's image on your Home Screen. Includes steps with images."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4019,6 +5381,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold an empty area of the Home Screen → tap “+” at the top left."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4037,6 +5405,12 @@
       "comment" : "手順の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a widget to the Home Screen"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4055,6 +5429,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to idol details → “Gallery” below the profile → “Add” to add as many images as you like. The first image becomes the icon."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4073,6 +5453,12 @@
       "comment" : "手順の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add images to my idol in the app"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4091,6 +5477,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold the widget → “Edit Widget” → select an idol. Your idols with images appear as options."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4109,6 +5501,12 @@
       "comment" : "手順の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick which idol to show"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4127,6 +5525,12 @@
       "comment" : "ウィジェットの名前はウィジェット側の訳と合わせる (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for “My idol” in the widget list. There are 2 kinds: “My idol's image (tap to switch)” and “(tap to open app)”. Add the one you like."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4145,6 +5549,12 @@
       "comment" : "手順の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for “My idol” and pick one"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4163,6 +5573,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “tap to switch” version moves to the next image each time you tap. It also switches automatically every 30 minutes. The “tap to open app” version opens the app when you tap it."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4181,6 +5597,12 @@
       "comment" : "手順の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap for the next image"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4199,6 +5621,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Screen widgets can't show full-color photos (this is a Home Screen feature)."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4217,6 +5645,12 @@
       "comment" : "使い方の説明 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After adding or deleting images, open the app once to update the widget."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4235,6 +5669,12 @@
       "comment" : "画面の題 (i18n/catalog/help.json)",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to use the my idol widget"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

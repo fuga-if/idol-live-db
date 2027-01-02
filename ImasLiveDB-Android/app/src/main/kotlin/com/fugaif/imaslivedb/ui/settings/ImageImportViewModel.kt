@@ -15,8 +15,16 @@ import kotlinx.coroutines.withContext
 /** 一括インポート/型紙の対象。UI 文言・ファイル名・呼ぶ API がこれで決まる。 */
 enum class ImageImportTarget(
     val templateFileName: String,
+    /**
+     * URL の欄にはじめから入れておく値 (CONTRIBUTING §2)。利用者が「インポート」を押すまでは読みに行かない。
+     * iOS `BulkImageImporter.defaultIdolSourceURL` と同じ。ブランドとユニットは決まった URL が無い。
+     */
+    val defaultSourceUrl: String = "",
 ) {
-    IDOL("idol_images_template.json"),
+    IDOL(
+        "idol_images_template.json",
+        defaultSourceUrl = "https://gist.githubusercontent.com/fuga-if/671b1c838f8f1e2fa6697d1852d6cca3/raw/idol_square_images.json",
+    ),
     BRAND("brand_images_template.json"),
     UNIT("unit_images_template.json");
 

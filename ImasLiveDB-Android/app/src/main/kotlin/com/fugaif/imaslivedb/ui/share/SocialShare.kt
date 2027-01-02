@@ -3,6 +3,7 @@ package com.fugaif.imaslivedb.ui.share
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
@@ -67,6 +68,9 @@ object SocialShare {
     /** X アプリのパッケージ名。 */
     private const val X_PACKAGE = "com.twitter.android"
 
+    /** 共有シートで選ばれたアプリが X か。 */
+    fun isX(packageName: String?): Boolean = packageName == X_PACKAGE
+
     /**
      * X の投稿画面を開く。X アプリへ本文を直接渡し (ログイン中のアカウントで投稿できる)、
      * アプリが無いときだけブラウザの投稿画面へ落とす。intent URL を先に開くとブラウザに着地しうる。
@@ -118,13 +122,13 @@ object SocialShare {
     private const val IMAGE_TIMEOUT_MS = 8_000
     private const val TAG = "social_share"
 
-    /** 標準シェアシートで本文だけを渡す (文面をコアが作り終えているもの)。 */
-    fun shareText(context: Context, text: String) {
+    /** 標準シェアシートで本文だけを渡す (文面をコアが作り終えているもの)。[onChosen] は [rememberXShareSender]。 */
+    fun shareText(context: Context, text: String, onChosen: IntentSender? = null) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        context.startActivity(Intent.createChooser(intent, null))
+        context.startActivity(Intent.createChooser(intent, null, onChosen))
     }
 }
 

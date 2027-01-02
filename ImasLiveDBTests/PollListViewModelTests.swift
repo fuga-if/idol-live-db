@@ -62,6 +62,95 @@ final class PollListViewModelTests: XCTestCase {
         XCTAssertEqual(fake.pastPollMonthCalls, ["2026-10", "2026-09", "2026-10", "2026-09"])
     }
 
+    /// 1 か月に 100 件を超えたら、古い月へ進む前にその月の残りを読む。読み直しても畳まない。
+    func testPastReadsTheRestOfAMonthBeforeTheNextOne() async {
+        let fake = FakeCommunityVoting()
+        fake.monthsToReturn = [
+            PollMonth(month: "2026-12", label: "2026.12", count: 130),
+            PollMonth(month: "2026-11", label: "2026.11", count: 1),
+        ]
+        fake.pastPollsByMonth = [
+            "2026-12": (0..<130).map { makePoll(id: "dec\($0)", active: false) },
+            "2026-11": [makePoll(id: "nov", active: false)],
+        ]
+        let vm = PollListViewModel(voting: fake)
+        await vm.load(active: false)
+        XCTAssertEqual(vm.polls(active: false).count, 100)
+
+        await vm.loadMorePast()
+        XCTAssertEqual(vm.pastSections.map(\.id), ["2026-12"])
+        XCTAssertEqual(vm.polls(active: false).count, 130)
+        XCTAssertTrue(vm.hasMorePast)
+
+        await vm.loadMorePast()
+        XCTAssertEqual(vm.pastSections.map(\.id), ["2026-12", "2026-11"])
+        XCTAssertFalse(vm.hasMorePast)
+
+        await vm.load(active: false)
+        XCTAssertEqual(vm.polls(active: false).count, 131)
+
+        // 新しい月が増えても、間の月は最後まで読む (続きを足せるのは最後の月だけ)。
+        fake.monthsToReturn.insert(PollMonth(month: "2027-01", label: "2027.01", count: 1), at: 0)
+        fake.pastPollsByMonth["2027-01"] = [makePoll(id: "jan", active: false)]
+        await vm.load(active: false)
+        XCTAssertEqual(vm.pastSections.map(\.polls.count), [1, 130])
+        XCTAssertEqual(vm.pastSections.map(\.hasMore), [false, false])
+        await vm.loadMorePast()
+        XCTAssertEqual(vm.polls(active: false).count, 132)
+    }
+
+    /// 続きが読めなかったら案内を残し、押すと続きから読める。
+    func testPastRetryAfterFailure() async {
+        let fake = FakeCommunityVoting()
+        fake.monthsToReturn = [
+            PollMonth(month: "2026-12", label: "2026.12", count: 1),
+            PollMonth(month: "2026-11", label: "2026.11", count: 1),
+        ]
+        fake.pastPollsByMonth = ["2026-12": [makePoll(id: "dec", active: false)], "2026-11": [makePoll(id: "nov", active: false)]]
+        let vm = PollListViewModel(voting: fake)
+        await vm.load(active: false)
+        fake.shouldThrow = true
+        await vm.loadMorePast()
+        XCTAssertNotNil(vm.loadError)
+        fake.shouldThrow = false
+        vm.retryPast()
+        XCTAssertNil(vm.loadError)
+        await vm.loadMorePast()
+        XCTAssertEqual(vm.polls(active: false).map(\.id), ["dec", "nov"])
+    }
+
+    /// 結果を X に投稿したかの絞り込みは終了タブだけに効き、空になった月は出さない。
+    func testXPostFilterNarrowsPastOnly() async {
+        let fake = FakeCommunityVoting()
+        fake.monthsToReturn = [
+            PollMonth(month: "2026-12", label: "2026.12", count: 2),
+            PollMonth(month: "2026-11", label: "2026.11", count: 1),
+        ]
+        var posted = makePoll(id: "posted", active: false)
+        posted.xPostedAt = Date()
+        fake.pollsByStatus["active"] = [makePoll(id: "open", active: true)]
+        fake.pastPollsByMonth = ["2026-12": [posted, makePoll(id: "yet", active: false)],
+                                 "2026-11": [makePoll(id: "nov", active: false)]]
+        let vm = PollListViewModel(voting: fake)
+        await vm.load(active: true)
+        await vm.load(active: false)
+        XCTAssertEqual(vm.pastFilterLabel, "すべて")
+
+        vm.xPostFilter = .posted
+        XCTAssertNil(vm.totalCount(active: false))
+        await vm.loadMorePast()
+        XCTAssertEqual(vm.polls(active: false).map(\.id), ["posted"])
+        XCTAssertEqual(vm.visiblePastSections.map(\.id), ["2026-12"])
+        XCTAssertEqual(vm.totalCount(active: false), 1)
+        XCTAssertEqual(vm.polls(active: true).map(\.id), ["open"])
+        XCTAssertEqual(vm.filterLabel, "すべて")
+
+        vm.xPostFilter = .notPosted
+        vm.kindFilter = .song
+        XCTAssertEqual(vm.polls(active: false).map(\.id), ["yet", "nov"])
+        XCTAssertEqual(vm.pastFilterLabel, "まだ投稿していない · 曲")
+    }
+
     func testActiveLoadsTwentyAtATimeAndKeepsLoadedCountOnReload() async {
         let fake = FakeCommunityVoting()
         fake.pollsByStatus["active"] = (0..<45).map { makePoll(id: "a\($0)", active: true) }

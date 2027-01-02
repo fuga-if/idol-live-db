@@ -13,7 +13,7 @@
       "zh-Hans": "所有场次均为现场参加"
     },
     "attendance.footer": {
-      "en": "Pick how you attended each show. You can add more than one, such as in person and stream (stream and live viewing are only for shows that offered them). Only in-person attendance counts toward your heard-live rate.",
+      "en": "Pick how you attended each show. You can add more than one, such as in person and stream (stream and live viewing are only for shows that offered them). Only in-person attendance counts toward songs heard live.",
       "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます（配信・ライブビューイングは開催があった公演のみ）。回収率には現地参加だけが数えられます。",
       "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요 (스트리밍·라이브 뷰잉은 진행된 공연만). 회수율에는 현장 참가만 집계돼요.",
       "note": "参加の記録のシートの説明",
@@ -23,7 +23,7 @@
       "zh-Hans": "可为每个场次选择参加形式。可多选，例如现场和直播（直播和影院直播仅限有举办的场次）。回收率仅计算现场参加。"
     },
     "attendance.footer_short": {
-      "en": "Pick how you attended each show. You can add more than one, such as in person and stream. Only in-person attendance counts toward your heard-live rate.",
+      "en": "Pick how you attended each show. You can add more than one, such as in person and stream. Only in-person attendance counts toward songs heard live.",
       "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます。回収率には現地参加だけが数えられます。",
       "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요. 회수율에는 현장 참가만 집계돼요.",
       "note": "参加の記録のシートの説明",
@@ -187,8 +187,8 @@
         }
       ],
       "en": {
-        "one": "{count} item",
-        "other": "{count} items"
+        "one": "{count}",
+        "other": "{count}"
       },
       "ja": "{count}件",
       "ko": "{count}건",
@@ -920,6 +920,15 @@
       ],
       "zh-Hans": "添加活动"
     },
+    "list.all": {
+      "en": "All",
+      "ja": "すべて",
+      "ko": "전체",
+      "note": "開催済みの切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
     "list.clear_venue.a11y": {
       "en": "Clear venue filter",
       "ja": "会場絞り込みを解除",
@@ -936,6 +945,24 @@
       "ko": "접기",
       "note": "広げた一覧を戻す行",
       "zh-Hans": "收起"
+    },
+    "list.days_unit": {
+      "en": "days",
+      "ja": "日",
+      "ko": "일",
+      "note": "次の参加予定までの日数の単位。数字は隣に大きく出る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.days_unit.one": {
+      "en": "day",
+      "ja": "日",
+      "ko": "일",
+      "note": "次の参加予定まで 1 日のときの単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "list.filter_empty.message": {
       "en": "No concerts match the filters.",
@@ -955,7 +982,7 @@
       "zh-Hans": "其他回放"
     },
     "list.more_sales": {
-      "en": "More applications",
+      "en": "More tickets",
       "ja": "ほかの受付",
       "ko": "다른 접수",
       "note": "隠れている受付を広げる行",
@@ -971,8 +998,17 @@
       ],
       "zh-Hans": "按演唱会名筛选"
     },
+    "list.next_planned": {
+      "en": "Your next show",
+      "ja": "次の参加予定",
+      "ko": "다음 참가 예정",
+      "note": "ライブ一覧の頭の行",
+      "platforms": [
+        "ios"
+      ]
+    },
     "list.open_sales": {
-      "en": "Tickets with open applications",
+      "en": "Tickets open now",
       "ja": "受付中のチケット",
       "ko": "접수 중인 티켓",
       "note": "見出し",
@@ -998,6 +1034,21 @@
       "ko": "지난 라이브가 없어요",
       "note": "ライブの一覧",
       "zh-Hans": "没有已举办的演唱会"
+    },
+    "list.result_due": {
+      "args": [
+        {
+          "name": "date",
+          "type": "core"
+        }
+      ],
+      "en": "{date}\nLottery results",
+      "ja": "{date}\n当落発表",
+      "ko": "{date}\n추첨 결과 발표",
+      "note": "受付の行の右。1 行目が日付",
+      "platforms": [
+        "ios"
+      ]
     },
     "list.search_empty.action": {
       "en": "Clear filter",
@@ -1042,6 +1093,15 @@
       ],
       "zh-Hans": "演唱会名、场馆"
     },
+    "list.seen": {
+      "en": "Seen",
+      "ja": "見た公演",
+      "ko": "본 공연",
+      "note": "開催済みの切り替え",
+      "platforms": [
+        "ios"
+      ]
+    },
     "list.title": {
       "en": "Concerts",
       "ja": "ライブ",
@@ -1051,6 +1111,24 @@
         "android"
       ],
       "zh-Hans": "演唱会"
+    },
+    "list.today": {
+      "en": "Today",
+      "ja": "本日開催",
+      "ko": "오늘 개최",
+      "note": "ライブ一覧のタブ。公演のある日だけ出る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.today_empty": {
+      "en": "No matches",
+      "ja": "見つかりませんでした",
+      "ko": "찾지 못했어요",
+      "note": "本日開催のタブを絞った結果が 0 件",
+      "platforms": [
+        "ios"
+      ]
     },
     "list.upcoming": {
       "en": "Upcoming",
@@ -1676,7 +1754,7 @@
       "zh-Hans": "复制"
     },
     "poll_image.empty": {
-      "en": "No open topics",
+      "en": "No open polls",
       "ja": "開催中のお題がありません",
       "ko": "진행 중인 주제가 없어요",
       "note": "シェアする画像の画面",
@@ -1758,7 +1836,7 @@
       "zh-Hans": "选择{title}"
     },
     "poll_image.subjects": {
-      "en": "Topics to include",
+      "en": "Polls to include",
       "ja": "載せるお題",
       "ko": "넣을 주제",
       "note": "見出し",
@@ -1768,7 +1846,7 @@
       "zh-Hans": "要放入的主题"
     },
     "poll_image.title": {
-      "en": "Topic image",
+      "en": "Poll image",
       "ja": "お題の画像",
       "ko": "주제 이미지",
       "note": "画面の題 (運営だけ)",
@@ -2887,14 +2965,14 @@
       "zh-Hans": "扫描后会存入应用的名片夹。没有应用时会在网页中打开。"
     },
     "share.collection.badge": {
-      "en": "Song heard-live rate",
+      "en": "Songs heard live",
       "ja": "楽曲回収率",
       "ko": "곡 회수율",
       "note": "回収率カードの札",
       "zh-Hans": "歌曲回收率"
     },
     "share.collection.heading": {
-      "en": "Songs heard at concerts",
+      "en": "Heard in concert",
       "ja": "ライブで聴けた曲",
       "ko": "라이브에서 들은 곡",
       "note": "回収率カードの見出し",
@@ -2918,7 +2996,7 @@
       "zh-Hans": "{collected}/{all}首"
     },
     "share.collection.title": {
-      "en": "Share heard-live rate",
+      "en": "Share songs heard live",
       "ja": "回収率をシェア",
       "ko": "회수율 공유하기",
       "note": "シートの題",
@@ -3373,6 +3451,114 @@
       "ko": "공연 {count}회",
       "note": "公演の数",
       "zh-Hans": "{count}个场次"
+    },
+    "today.after": {
+      "en": "After the show",
+      "ja": "見終わったら",
+      "ko": "다 본 뒤에",
+      "note": "本日開催の見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.cast": {
+      "en": "Cast",
+      "ja": "出演",
+      "ko": "출연",
+      "note": "本日開催の見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.map": {
+      "en": "Open in Maps",
+      "ja": "地図で開く",
+      "ko": "지도에서 열기",
+      "note": "会場の行の副題",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.map.a11y": {
+      "en": "Opens the Maps app",
+      "ja": "地図アプリで開きます",
+      "ko": "지도 앱에서 열려요",
+      "note": "会場の行の読み上げの補足",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.open_show": {
+      "en": "Open show page",
+      "ja": "公演の画面で見る",
+      "ko": "공연 화면에서 보기",
+      "note": "本日開催のセトリの下",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.predict_detail": {
+      "en": "See everyone's predictions too",
+      "ja": "みんなの予想も見られます",
+      "ko": "다른 분들의 예상도 볼 수 있어요",
+      "note": "セトリを予想する、の行の副題",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.record.none": {
+      "en": "Didn't see it",
+      "ja": "見ていない",
+      "ko": "안 봤음",
+      "note": "どこで見ましたか、の選択肢",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.record.remote": {
+      "en": "Stream / LV",
+      "ja": "配信・LV",
+      "ko": "스트리밍·LV",
+      "note": "どこで見ましたか、の選択肢。LV はライブビューイング",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.record.venue": {
+      "en": "Venue",
+      "ja": "会場",
+      "ko": "공연장",
+      "note": "どこで見ましたか、の選択肢",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.report": {
+      "en": "Write a concert report",
+      "ja": "参加レポを書く",
+      "ko": "참가 후기 쓰기",
+      "note": "本日開催の行",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.report_detail": {
+      "en": "Add your seat and glow sticks cracked too",
+      "ja": "席と、折ったサイリウムも残せます",
+      "ko": "좌석과 꺾은 사이리움도 남길 수 있어요",
+      "note": "参加レポを書く、の行の副題",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "today.reveal": {
+      "en": "Show titles",
+      "ja": "曲名を見る",
+      "ko": "곡명 보기",
+      "note": "参加予定なので隠している曲名を出すボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "write.attendance": {
       "en": "Recording attendance",

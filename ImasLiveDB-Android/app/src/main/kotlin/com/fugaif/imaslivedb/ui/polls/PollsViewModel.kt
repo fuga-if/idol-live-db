@@ -19,6 +19,7 @@ import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
 import uniffi.imas_core.pollSubjectQueryKey
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.DisplayText
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.async
@@ -61,8 +62,28 @@ data class PollCategoryGroup(val targets: List<PollCardTarget>, val options: Lis
 /** 終了タブの 1 か月分 (iOS PollMonthSection の移植)。 */
 data class PollMonthSection(
     val month: CommunityApi.PollMonth,
-    val cards: List<PollCard>
+    val cards: List<PollCard>,
+    /** その月にまだ読んでいない続きがあるか (直前のページが満杯だった)。 */
+    val hasMore: Boolean = false
 )
+
+/** 終了したお題を、結果を公式の X に投稿したかで絞る (運営だけ。iOS `PollXPostFilter`)。 */
+enum class PollXPostFilter {
+    ALL, NOT_POSTED, POSTED;
+
+    val label: DisplayText
+        get() = when (this) {
+            ALL -> L10n.Polls.listFilterAll
+            NOT_POSTED -> L10n.Polls.listXPostNone
+            POSTED -> L10n.Polls.listXPostDone
+        }
+
+    fun includes(poll: CommunityApi.PollSummary): Boolean = when (this) {
+        ALL -> true
+        NOT_POSTED -> poll.xPostedAtMs == null
+        POSTED -> poll.xPostedAtMs != null
+    }
+}
 
 data class PollsUiState(
     /** 開催中タブの一覧。 */
@@ -71,8 +92,10 @@ data class PollsUiState(
     val hasMoreActive: Boolean = false,
     /** 終了タブ: 締切の月 (日本時間) ごとのセクション (新しい月から)。 */
     val pastSections: List<PollMonthSection> = emptyList(),
-    /** まだ読んでいない古い月があるか。 */
+    /** 終了タブにまだ読んでいない続き (最後の月の残りか、古い月) があるか。 */
     val hasMorePast: Boolean = false,
+    /** 読み直しと重なって続きを捨てた回数 (続きをもう一度読むための値)。 */
+    val pastAttempt: Int = 0,
     val isLoading: Boolean = true,
     /** 開催中タブの次のページ / 終了タブの「1 か月古い月」を読んでいる最中か。 */
     val isLoadingMore: Boolean = false,
@@ -84,6 +107,8 @@ data class PollsUiState(
     val pickCards: List<PollCard> = emptyList(),
     /** 種類の絞り込み (端末で絞る)。null = すべて。 */
     val kindFilter: PollCardTarget? = null,
+    /** 結果を X に投稿したかの絞り込み (運営だけ。終了タブだけに効き、端末で絞る)。 */
+    val xPostFilter: PollXPostFilter = PollXPostFilter.ALL,
     /** カテゴリの絞り込み (`wire`)。null = すべて。読み込みごとサーバで絞る (`category=`)。 */
     val categoryFilter: String? = null,
     /** 開催中の 4 つの切り替え (並べる順・名前・API の並びはコア)。 */
@@ -114,6 +139,28 @@ data class PollsUiState(
             (kindFilter == null || it.poll.target == kindFilter) && (categoryFilter == null || it.poll.category == categoryFilter)
     }
 
+    /** 終了タブの 1 か月分のうち、絞り込みに合うもの。 */
+    fun visibleCards(section: PollMonthSection): List<PollCard> = filtered(section.cards).filter { xPostFilter.includes(it.poll) }
+
+    /** 終了タブに出す月。カテゴリか X 投稿の絞り込みで空になった月は見出しごと出さない。 */
+    val visiblePastSections: List<PollMonthSection>
+        get() = pastSections.filter {
+            (categoryFilter == null || it.cards.isNotEmpty()) &&
+                (xPostFilter == PollXPostFilter.ALL || visibleCards(it).isNotEmpty())
+        }
+
+    /** 終了タブで読んだ月の数と件数。絞り込みで 1 件も増えなかったときも続きを読むための値。[pastAttempt] も含む。 */
+    val pastProgress: Triple<Int, Int, Int>
+        get() = Triple(pastSections.size, pastSections.lastOrNull()?.cards?.size ?: 0, pastAttempt)
+
+    /** 終了タブの頭に出す件数と、まだ続きがあって「件以上」になるか。 */
+    val pastTotal: Pair<Int, Boolean>
+        get() = when {
+            xPostFilter != PollXPostFilter.ALL -> pastSections.sumOf { visibleCards(it).size } to hasMorePast
+            totalCount != null -> totalCount to false
+            else -> pastSections.sumOf { it.cards.size } to hasMorePast
+        }
+
     /** ランキングの行の頭に出す順位 (お題の id → 順位)。ほかの並びでは空。 */
     fun ranks(cards: List<PollCard>): Map<String, Int> {
         if (feedOptions.none { it.feed == shownFeed && it.showsRank }) return emptyMap()
@@ -143,6 +190,14 @@ data class PollsUiState(
     val categoryGroups: List<PollCategoryGroup>
         get() = PollCategoryGroup.groups(kindFilter?.let { listOf(it) } ?: pollTargetsInOrder())
 
+    /** 終了タブの絞り込みのメニューの今の値 (「まだ投稿していない · 曲」)。 */
+    val pastFilterLabel: String
+        get() = when {
+            xPostFilter == PollXPostFilter.ALL -> filterLabel
+            kindFilter == null && categoryFilter == null -> xPostFilter.label.text()
+            else -> "${xPostFilter.label.text()} · $filterLabel"
+        }
+
     /** 絞り込みのメニューの今の値 (「曲 · 季節・時間」)。 */
     val filterLabel: String
         get() {
@@ -158,8 +213,15 @@ data class PollsUiState(
             }
         }
 
-    /** 終了タブの月の見出しの件数。カテゴリで絞っていれば読んだ月の中の件数 (月の件数は絞る前の数)。 */
-    fun pastCount(section: PollMonthSection): Int = if (categoryFilter == null) section.month.count else section.cards.size
+    /**
+     * 終了タブの月の見出しの件数と、その月にまだ続きがあって「件以上」になるか。
+     * カテゴリ・X 投稿で絞っていれば読んだ中の件数 (月の件数は絞る前の数)。
+     */
+    fun pastCount(section: PollMonthSection): Pair<Int, Boolean> = when {
+        xPostFilter != PollXPostFilter.ALL -> visibleCards(section).size to section.hasMore
+        categoryFilter != null -> section.cards.size to section.hasMore
+        else -> section.month.count to false
+    }
 }
 
 /**
@@ -224,6 +286,7 @@ class PollsViewModel internal constructor(
             _uiState.value = PollsUiState(
                 pickCards = _uiState.value.pickCards,
                 kindFilter = _uiState.value.kindFilter,
+                xPostFilter = _uiState.value.xPostFilter,
                 categoryFilter = categoryFilter,
                 cards = cached.orEmpty(),
                 hasMoreActive = cached != null && activeHasMore,
@@ -241,6 +304,7 @@ class PollsViewModel internal constructor(
             _uiState.value = PollsUiState(
                 pickCards = _uiState.value.pickCards,
                 kindFilter = _uiState.value.kindFilter,
+                xPostFilter = _uiState.value.xPostFilter,
                 categoryFilter = categoryFilter,
                 pastSections = cachedSections.orEmpty(),
                 hasMorePast = hasMorePast(pastMonths, cachedSections),
@@ -268,6 +332,11 @@ class PollsViewModel internal constructor(
             // 詳細から戻ったときの読み直しで、さかのぼった月を畳まない (loadPast が既存の件数を保つ)。
             loadPast()
         }
+    }
+
+    /** 結果を X に投稿したかの絞り込みを替える (端末で絞るだけ)。 */
+    fun setXPostFilter(filter: PollXPostFilter) {
+        _uiState.value = _uiState.value.copy(xPostFilter = filter)
     }
 
     /** カテゴリの絞り込み (`wire`)。null = すべて。 */
@@ -460,13 +529,31 @@ class PollsViewModel internal constructor(
             // 並びを変えたときは新しい月だけ。
             val keepCount = (if (resetPaging) 1 else maxOf(1, pastSections?.size ?: 0)).coerceAtMost(months.size)
             val sections = mutableListOf<PollMonthSection>()
-            for (month in months.take(keepCount)) {
-                val polls = runCatching { api.pastPolls(month.month, sort, category) }.getOrNull()
-                if (polls == null) {
-                    if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = L10n.Polls.errorNetwork.text())
-                    return@launch
+            // 続きを足せるのは最後の月だけなので、それより新しい月は読み切る。
+            // 最後の月は、前に読んだ件数までは読み直し、続きを畳まない。
+            val kept = months.take(keepCount)
+            kept.forEach { month ->
+                val target = when {
+                    month != kept.last() -> Int.MAX_VALUE
+                    resetPaging -> 0
+                    else -> pastSections?.firstOrNull { it.month.month == month.month }?.cards?.size ?: 0
                 }
-                sections.add(PollMonthSection(month, polls.map { buildCard(it) }))
+                var offset = 0
+                val cards = mutableListOf<PollCard>()
+                var hasMore: Boolean
+                do {
+                    val polls = runCatching {
+                        api.pastPolls(month.month, offset = offset, limit = PAST_PAGE_SIZE, sort = sort, category = category)
+                    }.getOrNull()
+                    if (polls == null) {
+                        if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = L10n.Polls.errorNetwork.text())
+                        return@launch
+                    }
+                    offset += polls.size
+                    cards.addAll(newCards(polls, cards))
+                    hasMore = polls.size >= PAST_PAGE_SIZE
+                } while (hasMore && offset < target)
+                sections.add(PollMonthSection(month, cards, hasMore))
             }
             if (sort != pastSort || category != categoryFilter) return@launch
             pastMonths = months
@@ -483,21 +570,33 @@ class PollsViewModel internal constructor(
         }
     }
 
-    /** 終了タブの次の (1 か月古い) 月を読む。末尾の行が見えたときに呼ぶ。 */
+    /** 終了タブの続きが読めなかったあと、もう一度読む。 */
+    fun retryPast() {
+        _uiState.value = _uiState.value.copy(loadError = null)
+    }
+
+    /**
+     * 終了タブの続きを読む。最後の月に残りがあればその次のページ (1 か月に 100 件を超えることがある)、
+     * 読み切っていれば 1 か月古い月。末尾の行が見えたときに呼ぶ。
+     */
     fun loadMorePast() {
         val months = pastMonths ?: return
         val sections = pastSections ?: return
-        if (sections.size >= months.size) return
+        if (!hasMorePast(months, sections)) return
         if (_uiState.value.isLoadingMore || _uiState.value.isLoading) return
-        val month = months[sections.size]
+        val rest = sections.lastOrNull()?.takeIf { it.hasMore }
+        val month = rest?.month ?: months[sections.size]
+        val read = rest?.cards.orEmpty()
         val sort = pastSort
         val category = categoryFilter
         _uiState.value = _uiState.value.copy(isLoadingMore = true)
         viewModelScope.launch {
-            val polls = runCatching { api.pastPolls(month.month, sort, category) }.getOrNull()
+            val polls = runCatching {
+                api.pastPolls(month.month, offset = read.size, limit = PAST_PAGE_SIZE, sort = sort, category = category)
+            }.getOrNull()
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
             if (pastMonths !== months || pastSections !== sections || sort != pastSort || category != categoryFilter) {
-                _uiState.value = _uiState.value.copy(isLoadingMore = false)
+                _uiState.value = _uiState.value.copy(isLoadingMore = false, pastAttempt = _uiState.value.pastAttempt + 1)
                 return@launch
             }
             val stillCurrent = { !_uiState.value.showActive }
@@ -505,7 +604,8 @@ class PollsViewModel internal constructor(
                 if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoadingMore = false, loadError = L10n.Polls.errorNetwork.text())
                 return@launch
             }
-            val newSections = sections + PollMonthSection(month, polls.map { buildCard(it) })
+            val section = PollMonthSection(month, read + newCards(polls, read), hasMore = polls.size >= PAST_PAGE_SIZE)
+            val newSections = (if (rest == null) sections else sections.dropLast(1)) + section
             pastSections = newSections
             if (stillCurrent()) {
                 _uiState.value = _uiState.value.copy(
@@ -540,6 +640,12 @@ class PollsViewModel internal constructor(
         }
     }
 
+    /** 読んだページのうち、まだ持っていないお題の行 (読んでいる間に並びがずれると同じお題が重なる)。 */
+    private suspend fun newCards(polls: List<CommunityApi.PollSummary>, read: List<PollCard>): List<PollCard> {
+        val known = read.mapTo(HashSet()) { it.poll.id }
+        return polls.filter { it.id !in known }.map { buildCard(it) }
+    }
+
     private suspend fun buildCard(poll: CommunityApi.PollSummary) =
         PollCard(poll, poll.topEntityId?.let { entityName(poll.targetType, it) })
 
@@ -548,9 +654,11 @@ class PollsViewModel internal constructor(
         const val ACTIVE_PAGE_SIZE = 20
         /** 読み直しで一度に取れる上限 (サーバの limit の上限)。 */
         const val ACTIVE_MAX_LIMIT = 100
+        /** 終了タブの 1 ページの件数 (サーバの limit の上限)。 */
+        const val PAST_PAGE_SIZE = 100
 
         fun hasMorePast(months: List<CommunityApi.PollMonth>?, sections: List<PollMonthSection>?): Boolean =
-            months != null && (sections?.size ?: 0) < months.size
+            sections?.lastOrNull()?.hasMore == true || (months != null && (sections?.size ?: 0) < months.size)
 
         /** 終了したお題の総数 (月ごとの件数の合計)。月がまだ取れていなければ null。 */
         fun pastTotal(months: List<CommunityApi.PollMonth>?): Int? = months?.sumOf { it.count }

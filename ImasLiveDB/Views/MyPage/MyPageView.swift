@@ -59,7 +59,7 @@ struct MyPageView: View {
     @State private var vm = MyPageViewModel()
     @State private var notifAuthStatus: UNAuthorizationStatus = .notDetermined
     /// 担当(推し)に設定済みのアイドル一覧 (テーマ選択用)。
-    @State private var imageURL: String = ""
+    @State private var imageURL: String = BulkImageImporter.defaultIdolSourceURL
     @State private var importer = BulkImageImporter()
     @State private var showImageImport = false
     @State private var brandImageURL: String = ""
@@ -68,6 +68,7 @@ struct MyPageView: View {
     @State private var showUnitImageImport = false
     @State private var bannerSourceURL: String = ""
     @State private var showBannerImport = false
+    @State private var showClearImagesConfirm = false
     @State private var banners = EventBannerService.shared
     /// ライブ一覧をバナーのカードで並べる (ライブ一覧が読む)。
     @AppStorage("events_banner_cards") private var eventBannerCards = false
@@ -104,6 +105,8 @@ struct MyPageView: View {
     @State private var moderationTarget: String?
 
     @Environment(\.openURL) private var openURL
+    private var language: AppLanguage { AppLanguage.shared }
+    @State private var showLanguage = false
     @State private var showProfileEdit = false
     @State private var showVoterAttributes = false
     @State private var showPlayabilityCheck = false
@@ -126,6 +129,17 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var lowerSections: some View {
+        // 表示言語。読めない言語になっても見つけられるよう、いちばん上に置く。
+        ImasListSection {
+            Button { showLanguage = true } label: {
+                HStack(spacing: 0) {
+                    LanguageSettingsRow()
+                    ImasRowChevron().padding(.trailing, DS.Space.rowH)
+                }
+            }
+            .buttonStyle(.imasRow)
+            .accessibilityIdentifier("language.row")
+        }
         // フル再生の許可。曲の行は鳴らせないと試聴に落ちるので、状態と入口をここに出す。
         ImasListSection("Apple Music") { AppleMusicSettingsRow() }
         ImasListSection("Spotify") { SpotifySettingsRow() }
@@ -139,6 +153,9 @@ struct MyPageView: View {
         }
         creditsSection
         appInfoSection
+        #if DEBUG || LIVE_CLOCK_PREVIEW
+        DeveloperSettingsSection()
+        #endif
     }
 
     // 型チェック負荷分散: List + chrome を decoratedList に切り出し、alert/sheet 群は body 側に。
@@ -156,8 +173,13 @@ struct MyPageView: View {
                 }
                 .listStyle(.insetGrouped)
                 .imasForm()
+                // 言語を切り替えたら行を作り直す (渡す値の無い行は、そのままだと前の言語で残る)。
+                .id(language.choice)
             }
         }
+        // 行き先は List の外に付ける (List ごと作り直しても、開いている言語の画面が閉じないように)。
+        .navigationDestination(isPresented: $showLanguage) { LanguageSettingsView() }
+        .onChange(of: language.generation) { Task { await loadAll() } }
         .navigationTitle(scope == .settings ? String(localized: L10n.Mypage.settings) : String(localized: L10n.Mypage.me))
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await loadAll() }
@@ -220,6 +242,14 @@ struct MyPageView: View {
                 Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
             } message: {
                 Text(String(localized: L10n.Mypage.bannerMessage))
+            }
+            .imasConfirmDestructive(
+                String(localized: L10n.Mypage.imageImportClearAll),
+                isPresented: $showClearImagesConfirm,
+                message: String(localized: L10n.Mypage.imageImportClearAllMessage),
+                style: .alert
+            ) {
+                Task { await importer.clearAllImages() }
             }
             .sheet(isPresented: $showHelp) {
                 HelpView()
@@ -746,7 +776,7 @@ struct MyPageView: View {
 
             ImasActionRow(title: String(localized: L10n.Mypage.bannerOpen), systemImage: "photo.on.rectangle", isLoading: banners.isSyncing) {
                 AppAnalytics.tap("my_page.event_banner_import")
-                bannerSourceURL = banners.sourceURL
+                bannerSourceURL = EventBannerService.inputURL(saved: banners.sourceURL)
                 showBannerImport = true
             }
             if !banners.sourceURL.isEmpty {
@@ -757,7 +787,11 @@ struct MyPageView: View {
                 }
             }
 
-            if importer.importedCount > 0 || importer.failedCount > 0 {
+            // 1 枚目が入る前 (一覧を取りに行っている間) から進み具合を出す。URL の誤りなどの知らせもここに出る。
+            if importer.isImporting {
+                ImasProgressBar(fraction: importer.progress)
+            }
+            if !importer.statusMessage.isEmpty {
                 Text(importer.statusMessage).imasText(.note)
             }
             if !importer.failures.isEmpty {
@@ -776,7 +810,7 @@ struct MyPageView: View {
 
             ImasActionRow(title: String(localized: L10n.Mypage.imageImportClear), systemImage: "trash", kind: .destructive) {
                 AppAnalytics.tap("my_page.clear_images")
-                Task { await importer.clearAllImages() }
+                showClearImagesConfirm = true
             }
         }
     }
@@ -791,7 +825,7 @@ struct MyPageView: View {
             parts.append(String(localized: L10n.Mypage.bannerCount(count: banners.entries.count)))
         }
         if let last = banners.lastSyncAt {
-            let time = last.formatted(.dateTime.month(.defaultDigits).day().hour().minute())
+            let time = last.displayFormatted(.dateTime.month(.defaultDigits).day().hour().minute())
             parts.append(String(localized: L10n.Mypage.bannerLoadedAt(time: time)))
         }
         return parts.joined(separator: "・")
@@ -928,7 +962,7 @@ struct MyPageView: View {
                         .foregroundStyle(DS.ink)
                         .textSelection(.enabled)
                     if let expiresAt = transferCodeExpiresAt {
-                        Text(String(localized: L10n.Mypage.backupCodeExpires(time: expiresAt.formatted(date: .abbreviated, time: .shortened))))
+                        Text(String(localized: L10n.Mypage.backupCodeExpires(time: expiresAt.displayFormatted(date: .abbreviated, time: .shortened))))
                             .imasText(.meta)
                     }
                     Button {

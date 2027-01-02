@@ -215,7 +215,7 @@ struct NaturalSearchSheet: View {
             ImasSection(String(localized: L10n.Nav.destinationEvents), count: String(localized: L10n.Assistant.count(count: results.events.count))) {
                 ImasCardList(results.events, id: \.id) { item in
                     Button { path.append(.event(item.event)) } label: {
-                        ImasEventRow(event: item.event, date: item.firstDate, subtitle: item.dateRange,
+                        ImasEventRow(event: item.event, date: item.firstDate, lastDate: item.lastDate, subtitle: item.dateRange,
                                      showsChevron: true)
                     }
                     .buttonStyle(.imasRow)

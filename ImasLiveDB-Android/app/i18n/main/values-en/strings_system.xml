@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/system.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="system_app_label">Idol Live DB</string>
+    <string name="system_widget_next_live_description">Shows the number of days until your next concert.</string>
+    <string name="system_widget_next_live_label">Next concert</string>
+    <string name="system_widget_oshi_configure_label">Pick your idol</string>
+    <string name="system_widget_oshi_image_description">Shows images you\'ve imported for your idol on the Home Screen. Tap to switch to the next image.</string>
+    <string name="system_widget_oshi_image_label">My idol\'s image (tap to switch)</string>
+    <string name="system_widget_oshi_launcher_description">Shows images you\'ve imported for your idol on the Home Screen. Tap to open the app.</string>
+    <string name="system_widget_oshi_launcher_label">My idol\'s image (tap to open app)</string>
+    <string name="system_widget_ticket_deadline_description">Shows ticket presales with deadlines coming up.</string>
+    <string name="system_widget_ticket_deadline_label">Ticket deadlines</string>
+    <string name="system_widget_today_song_description">Shows a different song each day with its cover art.</string>
+    <string name="system_widget_today_song_label">Song of the day</string>
+</resources>

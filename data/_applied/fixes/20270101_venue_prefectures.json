@@ -1,0 +1,63 @@
+{
+ "title": "国内の会場 7 つに、空いていた都道府県を入れる (振り返りの地図に灯らない)",
+ "author": "Claude",
+ "source": "会場の名前と、各行の出典",
+ "fixes": [
+  {
+   "table": "venues",
+   "id": "venue_都内某所",
+   "fields": {
+    "prefecture": "東京"
+   },
+   "source": "derived:会場の名前「都内某所」"
+  },
+  {
+   "table": "venues",
+   "id": "venue_shibuyalovez",
+   "fields": {
+    "prefecture": "東京"
+   },
+   "source": "https://ticketjam.jp/venues/16644"
+  },
+  {
+   "table": "venues",
+   "id": "venue_横浜・八景島シーパラダイスアクアミュージアムライブスタジアム",
+   "fields": {
+    "prefecture": "神奈川"
+   },
+   "source": "https://www.welcome.city.yokohama.jp/spot/details.php?bbid=115"
+  },
+  {
+   "table": "venues",
+   "id": "venue_toyotaarenatokyo",
+   "fields": {
+    "prefecture": "東京"
+   },
+   "source": "https://uniquevenues-en.metro.tokyo.lg.jp/pdf/22024.pdf"
+  },
+  {
+   "table": "venues",
+   "id": "venue_ホクト文化ホール(長野県県民文化会館)",
+   "fields": {
+    "prefecture": "長野"
+   },
+   "source": "https://www.pref.nagano.lg.jp/bunkashinko/shiteikanri/documents/01_kenbun_r6.pdf"
+  },
+  {
+   "table": "venues",
+   "id": "venue_ベイシア文化ホール(群馬県民会館)",
+   "fields": {
+    "prefecture": "群馬"
+   },
+   "source": "https://www.pref.gunma.jp/uploaded/attachment/641865.pdf"
+  },
+  {
+   "table": "venues",
+   "id": "venue_福岡サンパレスホテル&ホール",
+   "fields": {
+    "prefecture": "福岡"
+   },
+   "source": "https://www.crossroadfukuoka.jp/spot/12619"
+  }
+ ]
+}

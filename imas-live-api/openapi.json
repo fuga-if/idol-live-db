@@ -2801,11 +2801,15 @@
                         },
                         "brand": {
                           "type": "number"
+                        },
+                        "song": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "all",
-                        "brand"
+                        "brand",
+                        "song"
                       ]
                     },
                     "dailyFree": {
@@ -2935,7 +2939,7 @@
       "post": {
         "operationId": "postGachaDraw",
         "summary": "称号ガチャを引く",
-        "description": "brand を省くと全ブランド。全ブランドの 10 連は 1 日 1 回無料。",
+        "description": "brand を省くと全ブランド。song は全ブランドの曲だけ。全ブランドの 10 連は 1 日 1 回無料。",
         "tags": [
           "ポイント・ガチャ"
         ],
@@ -2969,7 +2973,8 @@
                           "ml",
                           "sidem",
                           "sc",
-                          "gakuen"
+                          "gakuen",
+                          "song"
                         ],
                         "type": "string"
                       },
@@ -9677,6 +9682,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "x_posted_at": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -10312,6 +10320,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "x_posted_at": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -10726,6 +10737,16 @@
                         },
                         "good_count": {
                           "type": "number"
+                        },
+                        "x_posted_at": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [

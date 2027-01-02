@@ -324,6 +324,69 @@ class PollsViewModelTest {
         assertTrue(!transport.listRequests().last().url.contains("category="))
     }
 
+    /**
+     * 1 か月に 100 件を超えたら、古い月へ進む前にその月の残りを読む。結果を X に投稿したかの絞り込みは
+     * 終了タブだけに効き、空になった月は出さない (iOS PollListViewModelTests と同じ契約)。
+     */
+    @Test
+    fun pastReadsTheRestOfAMonthAndXPostFilterNarrowsIt() {
+        val past = System.currentTimeMillis() / 1000 - 86_400
+        fun rows(ids: List<String>) = ids.joinToString(",", "[", "]") { id ->
+            val posted = if (id == "dec120") ""","x_posted_at":1798435500""" else ""
+            """{"id":"$id","title":"$id","target_type":"song","status":"active","ends_at":$past$posted}"""
+        }
+        val december = (0 until 130).map { "dec$it" }
+        val transport = FakeWorkerTransport { request ->
+            when {
+                request.url.contains("/polls/months") -> WorkerResponse(
+                    200, """[{"month":"2026-12","label":"2026.12","count":130},{"month":"2026-11","label":"2026.11","count":1}]"""
+                )
+                request.url.contains("month=2026-11") -> WorkerResponse(200, rows(listOf("nov")))
+                else -> {
+                    val offset = Regex("[?&]offset=(\\d+)").find(request.url)!!.groupValues[1].toInt()
+                    WorkerResponse(200, rows(december.drop(offset).take(100)))
+                }
+            }
+        }
+        val api = CommunityApi(WorkerHttpClient(app, { null }, transport))
+        val viewModel = PollsViewModel(app, api) { type, id -> "$type:$id" }
+        val read = { viewModel.uiState.value.pastSections.sumOf { it.cards.size } }
+
+        viewModel.setShowActive(false)
+        idleUntil { !viewModel.uiState.value.isLoading }
+        assertEquals(100, read())
+        viewModel.setXPostFilter(PollXPostFilter.POSTED)
+        // まだ読んでいない分があるので「件以上」。空の月は出さない。
+        assertEquals(0 to true, viewModel.uiState.value.pastTotal)
+        assertTrue(viewModel.uiState.value.visiblePastSections.isEmpty())
+
+        viewModel.loadMorePast()
+        idleUntil { !viewModel.uiState.value.isLoadingMore }
+        assertEquals(130, read())
+        assertEquals(1, viewModel.uiState.value.pastSections.size)
+        viewModel.loadMorePast()
+        idleUntil { !viewModel.uiState.value.isLoadingMore }
+        assertEquals(131, read())
+        assertEquals(false, viewModel.uiState.value.hasMorePast)
+
+        var state = viewModel.uiState.value
+        assertEquals(listOf("dec120"), state.visiblePastSections.flatMap { state.visibleCards(it) }.map { it.poll.id })
+        assertEquals(1_798_435_500_000, state.visibleCards(state.pastSections.first()).single().poll.xPostedAtMs)
+        assertEquals(1 to false, state.pastTotal)
+        assertEquals("投稿済み", state.pastFilterLabel)
+        assertEquals("すべて", state.filterLabel)
+
+        viewModel.setXPostFilter(PollXPostFilter.NOT_POSTED)
+        state = viewModel.uiState.value
+        assertEquals(130 to false, state.pastTotal)
+
+        // 読み直しても、読んだ残りは畳まない。
+        viewModel.refresh()
+        val requests = transport.requests.size
+        idleUntil { transport.requests.size >= requests && read() == 131 && !viewModel.uiState.value.isLoading }
+        assertEquals(131, read())
+    }
+
     /** 一覧 (`GET /polls?…`) の呼び出しだけ。総数 (`/polls/counts`) は数えない。 */
     private fun FakeWorkerTransport.listRequests() = synchronized(requests) { requests.filter { it.url.contains("/polls?") } }
 

@@ -35,13 +35,13 @@ settings:
     # i18n.py check (i18n-guard) が照合する。ターゲット側の configs には書かない
     # (ターゲット設定がこれを上書きするため)。Debug は未指定 = 全言語 (dev チャネルの言語も入る)
     Release:
-      XCSTRINGS_LANGUAGES_TO_COMPILE: ja ko
+      XCSTRINGS_LANGUAGES_TO_COMPILE: ja en ko
   base:
     # シミュレータは arm64 だけ。imas-core の xcframework に x86_64 シミュレータの
     # スライスを作らないので (imas-core/build.sh)、Release をシミュレータで作るとき
     # (ONLY_ACTIVE_ARCH=NO) に x86_64 を探してリンクで落ちないようにする。
     EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
-    MARKETING_VERSION: "2.14.0"
+    MARKETING_VERSION: "2.15.0"
     CURRENT_PROJECT_VERSION: "80"
 
 settingGroups:
@@ -86,6 +86,12 @@ targets:
       # 使用許諾 (SIL OFL 1.1) の全文 OFL-*.txt も一緒に同梱する。
       - path: fonts/card-name
         buildPhase: resources
+      # お題の結果のシェア画像の書体 (LINE Seed JP)。使うのは Regular と Bold だけなので、特太は入れない。
+      # 使用許諾 (SIL OFL 1.1) の全文 OFL.txt も一緒に同梱する。
+      - path: fonts/line-seed-jp
+        buildPhase: resources
+        excludes:
+          - LINESeedJP-ExtraBold.ttf
       # imas-core (Rust) の UniFFI 生成バインディング。imas-core/build.sh が再生成する
       - path: build/imas-core/swift/imas_core.swift
         group: ImasCore

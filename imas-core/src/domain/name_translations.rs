@@ -581,7 +581,7 @@ mod tests {
                 idol, cast: empty, brand: empty, unit: empty, song: empty, event: empty, show: empty,
                 venue: empty, place: empty, creator: empty, costume: empty, ticket: empty, call: empty, profile: empty,
             };
-            let files = Box::leak(Box::new(LanguageFiles { tag: "xx", given_first, joined_names, cjk_punctuation: false, core: ko.core, names }));
+            let files = Box::leak(Box::new(LanguageFiles { tag: "xx", given_first, joined_names, month_names: false, cjk_punctuation: false, core: ko.core, names }));
             let t = Tables::new(files);
             let p = t.name_parts(t.idol[name]);
             (p.name, p.family_name.unwrap(), p.given_name)

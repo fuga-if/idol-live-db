@@ -162,7 +162,7 @@
       "zh-Hans": "登录后可以编辑演唱会、歌单和歌曲数据，还可以点 Good"
     },
     "account.sign_in_vote_note": {
-      "en": "Sign in to vote on topics",
+      "en": "Sign in to vote on polls",
       "ja": "投票 (お題) にはログインが必要です",
       "ko": "투표 (주제)에 참여하려면 로그인이 필요해요",
       "note": "ログインしていないときの案内",
@@ -1343,10 +1343,7 @@
       "en": "Delete all custom images",
       "ja": "カスタム画像をすべて削除",
       "ko": "커스텀 이미지 모두 삭제",
-      "note": "取り込んだ画像を消す行と確認の見出し",
-      "platforms": [
-        "android"
-      ],
+      "note": "取り込んだ画像を消す確認の見出し (Android は行の名前にも使う)",
       "zh-Hans": "删除全部自定义图片"
     },
     "image_import.clear_all_message": {
@@ -1354,9 +1351,6 @@
       "ja": "取り込んだアイドル・ユニット・ブランドの画像をすべて消します。元に戻せません。",
       "ko": "가져온 아이돌·유닛·브랜드 이미지를 모두 삭제해요. 되돌릴 수 없어요.",
       "note": "取り込んだ画像を消す確認",
-      "platforms": [
-        "android"
-      ],
       "zh-Hans": "导入的偶像、组合、企划图片会全部删除，无法恢复。"
     },
     "image_import.failures": {
@@ -1657,6 +1651,73 @@
       "note": "一覧の件数",
       "zh-Hans": "{count}条"
     },
+    "language.back": {
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ],
+      "en": "Back to {language}",
+      "ja": "{language}に戻す",
+      "ko": "{language}로 되돌리기",
+      "note": "切り替えた直後の帯のボタン。切り替える前の言語で書く",
+      "zh-Hans": "恢复为{language}"
+    },
+    "language.changed": {
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ],
+      "en": "Switched to {language}",
+      "ja": "{language}にしました",
+      "ko": "{language}로 바꿨어요",
+      "note": "切り替えた直後の帯。language は画面の言語で書いた言語名",
+      "zh-Hans": "已切换为{language}"
+    },
+    "language.device": {
+      "en": "Match device settings",
+      "ja": "端末の設定に合わせる",
+      "ko": "기기 설정에 맞추기",
+      "note": "表示言語の選択肢",
+      "zh-Hans": "跟随设备设置"
+    },
+    "language.device_now": {
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ],
+      "en": "Currently {language}",
+      "ja": "いまは{language}",
+      "ko": "현재 {language}",
+      "note": "端末の設定に合わせたときの言語。language は画面の言語で書いた言語名",
+      "zh-Hans": "当前为{language}"
+    },
+    "language.device_short": {
+      "en": "Device settings",
+      "ja": "端末の設定",
+      "ko": "기기 설정",
+      "note": "設定の行の右に出す値 (端末の設定に合わせているとき)",
+      "zh-Hans": "设备设置"
+    },
+    "language.note": {
+      "en": "Text shown by your device, such as permission requests, stays in your device language.",
+      "ja": "許可を求める確認など、端末が出す文は、端末の言語のままです。",
+      "ko": "권한 요청처럼 기기가 표시하는 문구는 기기 언어로 나와요.",
+      "note": "言語の選択肢の下の注記",
+      "zh-Hans": "权限请求等由设备显示的文字会保持设备的语言。"
+    },
+    "language.title": {
+      "en": "Language",
+      "ja": "言語",
+      "ko": "언어",
+      "note": "設定の行と画面の見出し。行では右に英語で Language と添える",
+      "zh-Hans": "语言"
+    },
     "load_failed": {
       "args": [
         {
@@ -1799,7 +1860,7 @@
       "zh-Hans": "玩一玩"
     },
     "menu.polls": {
-      "en": "Topics",
+      "en": "Polls",
       "ja": "お題",
       "ko": "주제",
       "note": "投票のお題の画面",
@@ -2153,7 +2214,7 @@
           "type": "int"
         }
       ],
-      "en": "The name shown on blog posts, topics, and show page credits (up to {max} characters)",
+      "en": "The name shown on blog posts, polls, and show page credits (up to {max} characters)",
       "ja": "ブログ・お題・公演ページのクレジットに出る名前です ({max} 文字まで)",
       "ko": "블로그·주제·공연 페이지의 크레딧에 나오는 이름이에요 (최대 {max}자)",
       "note": "マイページ",
@@ -2700,7 +2761,7 @@
       "zh-Hans": "在偶像详情里设为担当（本命）后，可以在这里选择颜色。"
     },
     "theme.note": {
-      "en": "When on, the image color of the idol you pick becomes the accent color for the whole app.",
+      "en": "When on, the signature color of the idol you pick becomes the accent color for the whole app.",
       "ja": "ONにすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。",
       "ko": "켜면 고른 담당의 이미지 컬러가 앱 전체의 강조 색이 돼요.",
       "note": "マイページ",
@@ -2710,7 +2771,7 @@
       "zh-Hans": "设为 ON 后，所选担当的印象色会成为整个应用的强调色。"
     },
     "theme.note_spaced": {
-      "en": "When on, the image color of the idol you pick becomes the accent color for the whole app.",
+      "en": "When on, the signature color of the idol you pick becomes the accent color for the whole app.",
       "ja": "ON にすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。",
       "ko": "켜면 고른 담당의 이미지 컬러가 앱 전체의 강조 색이 돼요.",
       "note": "設定のテーマの説明",
@@ -2751,7 +2812,7 @@
       "zh-Hans": "操作过于频繁，请稍后再试。"
     },
     "unit.items": {
-      "en": "items",
+      "en": "total",
       "ja": "件",
       "ko": "건",
       "note": "前に数が付く",

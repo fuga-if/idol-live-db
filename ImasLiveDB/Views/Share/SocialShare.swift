@@ -16,7 +16,8 @@ extension SharePayload {
     /// お題そのもののシェア。開催中は誘い、終了後は結果の知らせ。締切を載せるかも書き方もコアが決める。
     /// お題を立てた人の説明文も本文に添える。
     /// `scopeNote` はブランド限定のお題の注釈 (`Poll.scopeNote`) で、終了後の文面の後ろに付く。
-    static func pollInvite(poll: Poll, scopeNote: String? = nil) -> SharePayload {
+    /// `subjectName` はお題の主役の名前。
+    static func pollInvite(poll: Poll, scopeNote: String? = nil, subjectName: String? = nil) -> SharePayload {
         sharePollInvitePayload(
             pollId: poll.id,
             title: poll.title,
@@ -25,7 +26,8 @@ extension SharePayload {
             isActive: poll.isActive,
             // 締切の日付は端末の時刻帯で読む (その時点の UTC からのずれを渡す)。
             tzOffsetSeconds: Int32(TimeZone.current.secondsFromGMT(for: poll.endsAt)),
-            scopeNote: scopeNote
+            scopeNote: scopeNote,
+            subjectName: subjectName
         )
     }
 }
@@ -65,6 +67,18 @@ extension SharePayload {
 /// アプリが無いときだけブラウザの投稿画面へ落とす。`x.com/intent/post` を先に開くと
 /// アプリが入っていてもブラウザ側に着地してしまう。
 enum XPost {
+    /// X アプリの bundle ID。アプリに入る共有エクステンションの ID は必ずこの後ろに続く
+    /// (`com.atebits.Tweetie2.ShareExtension`)。
+    private static let bundleID = "com.atebits.tweetie2"
+
+    /// 共有シートで選ばれた先が X か。
+    static func isX(_ activityType: UIActivity.ActivityType?) -> Bool {
+        guard let activityType else { return false }
+        if activityType == .postToTwitter { return true }
+        let id = activityType.rawValue.lowercased()
+        return id == bundleID || id.hasPrefix(bundleID + ".")
+    }
+
     @MainActor
     static func open(_ payload: SharePayload) {
         let web = URL(string: sharePayloadXPostUrl(payload: payload))
