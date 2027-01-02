@@ -35,6 +35,7 @@
     <string name="polls_create_pick_some">하나 이상 골라 주세요</string>
     <string name="polls_create_picked_songs">%2$d곡 중 %1$d곡이 후보</string>
     <string name="polls_create_rank">순위</string>
+    <string name="polls_create_remove_candidate">후보에서 빼기</string>
     <string name="polls_create_sample_kind">종류를 고르면 여기에 표시돼요</string>
     <string name="polls_create_sample_title">주제 제목</string>
     <string name="polls_create_scope_all">전체</string>

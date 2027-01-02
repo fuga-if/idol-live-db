@@ -38,6 +38,8 @@ data class PollDetailUiState(
     val candidates: Map<String, PollCandidate> = emptyMap(),
     /** 候補を公演で決めた披露のお題の、候補の公演 (ライブごと)。それ以外は空。 */
     val candidateLives: List<PollLive> = emptyList(),
+    /** 候補のうち [candidateLives] に出せなかったもの (端末のマスタに公演がまだ無いなど)。ランキングに並べて投票できるようにする。 */
+    val unplacedIds: Set<String> = emptySet(),
     /** 主役 (あれば)。 */
     val subject: PollCandidate? = null,
     val brands: List<Brand> = emptyList(),
@@ -132,9 +134,10 @@ internal val CommunityApi.PollDetail.isGroupedByShow: Boolean
     get() = target == PollCardTarget.PERFORMANCE && candidateScope == CommunityApi.PollCandidateScope.MANUAL &&
         pollGroupsByShow(entries.map { it.entityId })
 
-/** ランキングに出す候補。公演で決めたお題は候補が多いので、票の入ったもの (伏せているときは自分の票) だけ。 */
-internal val CommunityApi.PollDetail.rankedEntries: List<CommunityApi.PollEntry>
-    get() = if (!isGroupedByShow) entries else entries.filter { if (votesHidden) it.mine else it.voteCount > 0 }
+/** ランキングに出す候補。公演で決めたお題は候補が多いので、票の入ったもの (伏せているときは自分の票) だけ。[unplaced] は必ず並べる。 */
+internal fun CommunityApi.PollDetail.rankedEntries(unplaced: Set<String> = emptySet()): List<CommunityApi.PollEntry> =
+    if (!isGroupedByShow) entries
+    else entries.filter { (if (votesHidden) it.mine else it.voteCount > 0) || it.entityId in unplaced }
 
 /** お題詳細。iOS PollDetailView の移植 (単体お題の投票・候補追加)。 */
 class PollDetailViewModel internal constructor(
@@ -190,12 +193,13 @@ class PollDetailViewModel internal constructor(
             _uiState.value = _uiState.value.copy(isLoading = false)
             return
         }
-        // 公演で決めたお題は候補が多いので、ランキングに出るものと、表彰台・シェアの画像に出うる先頭だけ名前を引く。
         val grouped = detail.isGroupedByShow
-        val named = if (grouped) (detail.rankedEntries + detail.entries.take(SHARE_ROWS_MAX)).distinct() else detail.entries
+        val groupedIds = if (grouped) detail.scopeEntityIds.ifEmpty { detail.entries.map { it.entityId } } else emptyList()
+        val candidateLives = if (grouped) runCatching { loadCandidateLives(groupedIds) }.getOrDefault(emptyList()) else emptyList()
+        val unplacedIds = groupedIds.toSet() - candidateLives.flatMap { it.shows }.flatMap { it.entityIds }.toSet()
+        // 公演で決めたお題は候補が多いので、ランキングに出るものと、表彰台・シェアの画像に出うる先頭だけ名前を引く。
+        val named = if (grouped) (detail.rankedEntries(unplacedIds) + detail.entries.take(SHARE_ROWS_MAX)).distinct() else detail.entries
         val candidates = runCatching { resolveCandidates(named.map { it.entityId }, detail.target) }.getOrDefault(emptyMap())
-        val candidateLives = if (!grouped) emptyList()
-            else runCatching { loadCandidateLives(detail.scopeEntityIds.ifEmpty { detail.entries.map { it.entityId } }) }.getOrDefault(emptyList())
         val subject = detail.subject?.let { runCatching { resolveSubject(it) }.getOrNull() }
         val brands = _uiState.value.brands.ifEmpty { runCatching { loadBrands() }.getOrDefault(emptyList()) }
         _uiState.value = PollDetailUiState(
@@ -203,6 +207,7 @@ class PollDetailViewModel internal constructor(
             detail = detail,
             candidates = candidates,
             candidateLives = candidateLives,
+            unplacedIds = unplacedIds,
             subject = subject,
             brands = brands
         )

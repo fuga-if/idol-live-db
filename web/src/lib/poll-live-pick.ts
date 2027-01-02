@@ -7,7 +7,7 @@
  * - 票を入れてもセトリは開いたまま。続けて入れられる。
  * - お題を作るページでは同じ画面で公演をまるごと候補にする (`host.bulk`)。1 曲ずつ外すのも同じセトリから。
  */
-import { getMark, isMarkOn } from "./marks/store";
+import { getMark, isMarkOn, syncMarks } from "./marks/store";
 import type { PickHost, PickRow } from "./poll-pick";
 import type { PollPickLives } from "./schema/PollPickLives";
 import type { PollPickSetlists } from "./schema/PollPickSetlists";
@@ -118,6 +118,10 @@ export class LivePicker {
     this.fold = data.fold;
     this.lives = buildLives(data, brands);
     this.render();
+    // 参加の記録はこの端末の写し。アプリで付けた分を読み直せたら、一覧にだけ映す (開いたセトリは動かさない)。
+    void syncMarks().then((r) => {
+      if (r === "ok" && !this.open) this.render();
+    });
   }
 
   focus(): void {

@@ -37,6 +37,7 @@
     <string name="polls_create_pick_some">Pick at least one</string>
     <string name="polls_create_picked_songs">%1$d of %2$d songs</string>
     <string name="polls_create_rank">Ranking</string>
+    <string name="polls_create_remove_candidate">Remove from candidates</string>
     <string name="polls_create_sample_kind">Pick a type and it\'ll appear here</string>
     <string name="polls_create_sample_title">Poll title</string>
     <string name="polls_create_scope_all">All</string>

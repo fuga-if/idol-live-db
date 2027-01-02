@@ -32,9 +32,10 @@ extension PollDetail {
     }
 
     /// ランキングに出す候補。公演で決めたお題は候補が多いので、票の入ったもの (伏せているときは自分の票) だけ。
-    var rankedEntries: [PollEntry] {
+    /// `unplaced` は「候補の公演」に出せなかった候補 (端末のマスタに公演がまだ無いなど)。投票できるよう必ず並べる。
+    func rankedEntries(unplaced: Set<String> = []) -> [PollEntry] {
         guard isGroupedByShow else { return entries }
-        return entries.filter { isVotesHidden ? $0.hasUserVoted : $0.voteCount > 0 }
+        return entries.filter { (isVotesHidden ? $0.hasUserVoted : $0.voteCount > 0) || unplaced.contains($0.entityId) }
     }
 }
 

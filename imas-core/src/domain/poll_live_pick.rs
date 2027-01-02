@@ -88,27 +88,24 @@ fn live(snap: &Snapshot, event: u32, pick: impl Fn(u32) -> Vec<String>) -> Optio
     let shows: Vec<(u32, PollLiveShow)> = all
         .iter()
         .enumerate()
-        .filter_map(|(i, &s)| {
-            let entity_ids = pick(s);
-            if entity_ids.is_empty() {
-                return None;
-            }
+        .map(|(i, &s)| {
             let show = &snap.shows[s as usize];
             let short = show_identity(&e.name, &show.name, &show.date).short;
             let token = tokens[i].clone().filter(|t| tokens.iter().flatten().filter(|o| *o == t).count() == 1);
             let named = short.is_name();
-            Some((
+            (
                 s,
                 PollLiveShow {
                     show_id: show.id.clone(),
                     label: token.unwrap_or_else(|| short.into_text()),
                     date_label: if named { show_page_day_date(&show.date) } else { String::new() },
-                    entity_ids,
+                    entity_ids: pick(s),
                 },
-            ))
+            )
         })
         .collect();
-    let shows = numbered(shows);
+    // 番号は全公演に振ってから、選べない公演を落とす (選んだ公演だけで振ると、2 つ目だけの候補が 1 つ目の名前になる)。
+    let shows: Vec<_> = numbered(shows).into_iter().filter(|(_, s)| !s.entity_ids.is_empty()).collect();
     let (first, last) = (shows.first()?.0, shows.last()?.0);
     let mut search_fields = vec![e.name.clone()];
     for (s, _) in &shows {
@@ -294,6 +291,10 @@ mod tests {
         assert_eq!(back[0].shows.len(), 1);
         assert_eq!(back[0].shows[0], l.shows[1]);
         assert!(poll_candidate_lives(snap, &[]).is_empty());
+
+        // 同じ日に同じ名前の公演が並ぶライブで 2 つ目だけを候補にしても、選ぶ画面と同じ番号が付く。
+        let second = all.iter().flat_map(|l| &l.shows).find(|s| s.label.ends_with(" (2)")).unwrap();
+        assert_eq!(&poll_candidate_lives(snap, &second.entity_ids)[0].shows[0], second);
     }
 
     #[test]

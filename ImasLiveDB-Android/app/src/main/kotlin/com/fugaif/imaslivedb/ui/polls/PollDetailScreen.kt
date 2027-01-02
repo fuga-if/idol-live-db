@@ -736,8 +736,8 @@ internal fun RankingSection(
     val ranks = pollCompetitionRanks(detail.entries.map { it.voteCount.coerceAtLeast(0).toUInt() })
     val offset = if (active) 0 else 3
     // 候補を公演で決めたお題は候補が多いので、票の入ったもの (伏せているときは自分の票) だけにする。
-    val grouped = detail.isGroupedByShow
-    val ranked = detail.rankedEntries
+    val grouped = detail.isGroupedByShow && state.unplacedIds.isEmpty()
+    val ranked = detail.rankedEntries(state.unplacedIds)
     val shown = if (active) ranked else ranked.drop(3)
     Column {
         if (shown.isNotEmpty() || (active && !(grouped && hidden))) {

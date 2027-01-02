@@ -65,6 +65,8 @@
     <string name="polls_create_picked_songs">%1$d / %2$d曲が候補</string>
     <!-- polls.create.rank: 順位を伏せるかの欄の見出し -->
     <string name="polls_create_rank">順位</string>
+    <!-- polls.create.remove_candidate: みんなの投票 -->
+    <string name="polls_create_remove_candidate">候補から外す</string>
     <!-- polls.create.sample_kind: みんなの投票 -->
     <string name="polls_create_sample_kind">種類を選ぶと、ここに出ます</string>
     <!-- polls.create.sample_title: 見本に出す仮の題 -->

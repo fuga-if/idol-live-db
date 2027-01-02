@@ -66,6 +66,8 @@ object L10nPolls {
     fun createPickedSongs(picked: Int, total: Int): DisplayText = DisplayText.Res(R.string.polls_create_picked_songs, listOf(picked, total))
     /** 順位 — 順位を伏せるかの欄の見出し */
     val createRank: DisplayText get() = DisplayText.Res(R.string.polls_create_rank)
+    /** 候補から外す — みんなの投票 */
+    val createRemoveCandidate: DisplayText get() = DisplayText.Res(R.string.polls_create_remove_candidate)
     /** 種類を選ぶと、ここに出ます — みんなの投票 */
     val createSampleKind: DisplayText get() = DisplayText.Res(R.string.polls_create_sample_kind)
     /** お題のタイトル — 見本に出す仮の題 */

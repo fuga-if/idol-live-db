@@ -43,13 +43,16 @@ class PollLivePickTest {
     fun showsPollRanksOnlyVotedEntries() {
         val open = detail(entries)
         assertTrue(open.isGroupedByShow)
-        assertEquals(listOf("d1|a", "d1|b"), open.rankedEntries.map { it.entityId })
-        assertEquals(listOf("d1|b"), detail(entries.map { it.copy(voteCount = 0) }, hidden = true).rankedEntries.map { it.entityId })
+        assertEquals(listOf("d1|a", "d1|b"), open.rankedEntries().map { it.entityId })
+        assertEquals(listOf("d1|b"), detail(entries.map { it.copy(voteCount = 0) }, hidden = true).rankedEntries().map { it.entityId })
+
+        // 「候補の公演」に出せない候補は、票が無くても並べる。
+        assertEquals(listOf("d1|a", "d1|b", "d2|c"), open.rankedEntries(setOf("d2|c")).map { it.entityId })
 
         // 1 曲を公演ごとに比べるお題は、票の無い候補も並べたまま。
         val oneSong = detail(listOf("d1|a", "d2|a", "d3|a").map { CommunityApi.PollEntry(it, 0, mine = false) })
         assertFalse(oneSong.isGroupedByShow)
-        assertEquals(3, oneSong.rankedEntries.size)
+        assertEquals(3, oneSong.rankedEntries().size)
     }
 
     @Test

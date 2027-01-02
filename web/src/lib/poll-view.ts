@@ -110,7 +110,17 @@ export function candidateLives(entityIds: string[], cards: Record<string, Card>)
     day.entities.push(e);
     live.count += 1;
   }
-  for (const l of lives.values()) l.days.sort((a, b) => (a.date || a.label).localeCompare(b.date || b.label));
+  for (const l of lives.values()) {
+    l.days.sort((a, b) => (a.date || a.label).localeCompare(b.date || b.label) || (a.showId < b.showId ? -1 : 1));
+    // 同じ日に同じ名前の公演が並ぶライブは、2 つ目から番号を添える (コアの `numbered` と同じ)。
+    const seen = new Map<string, number>();
+    for (const d of l.days) {
+      const key = `${d.label}|${d.date}`;
+      const n = (seen.get(key) ?? 0) + 1;
+      seen.set(key, n);
+      if (n > 1) d.label = `${d.label} (${n})`;
+    }
+  }
   return [...lives.values()];
 }
 

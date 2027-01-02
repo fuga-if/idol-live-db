@@ -2594,6 +2594,7 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.create.pick_some", "polls_create_pick_some", listOf("ja", "en", "ko"), "", { L10n.Polls.createPickSome }, mapOf("ja" to "1つ以上選択してください", "en" to "Pick at least one", "ko" to "하나 이상 골라 주세요")),
         L10nCatalogSample("polls.create.picked_songs", "polls_create_picked_songs", listOf("ja", "en", "ko"), "picked=2026, total=2026", { L10n.Polls.createPickedSongs(picked = 2026, total = 2026) }, mapOf("ja" to "2026 / 2026曲が候補", "en" to "2026 of 2026 songs", "ko" to "2026곡 중 2026곡이 후보")),
         L10nCatalogSample("polls.create.rank", "polls_create_rank", listOf("ja", "en", "ko"), "", { L10n.Polls.createRank }, mapOf("ja" to "順位", "en" to "Ranking", "ko" to "순위")),
+        L10nCatalogSample("polls.create.remove_candidate", "polls_create_remove_candidate", listOf("ja", "en", "ko"), "", { L10n.Polls.createRemoveCandidate }, mapOf("ja" to "候補から外す", "en" to "Remove from candidates", "ko" to "후보에서 빼기")),
         L10nCatalogSample("polls.create.sample_kind", "polls_create_sample_kind", listOf("ja", "en", "ko"), "", { L10n.Polls.createSampleKind }, mapOf("ja" to "種類を選ぶと、ここに出ます", "en" to "Pick a type and it'll appear here", "ko" to "종류를 고르면 여기에 표시돼요")),
         L10nCatalogSample("polls.create.sample_title", "polls_create_sample_title", listOf("ja", "en", "ko"), "", { L10n.Polls.createSampleTitle }, mapOf("ja" to "お題のタイトル", "en" to "Poll title", "ko" to "주제 제목")),
         L10nCatalogSample("polls.create.scope_all", "polls_create_scope_all", listOf("ja", "en", "ko"), "", { L10n.Polls.createScopeAll }, mapOf("ja" to "全て", "en" to "All", "ko" to "전체")),
@@ -2659,10 +2660,10 @@ object L10nCatalogKeys {
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "en", "ko"), "count=3", { L10n.Polls.listMonthCount(count = 3) }, mapOf("ja" to "3 件", "en" to "3 polls", "ko" to "3건")),
         L10nCatalogSample("polls.list.month_count", "polls_list_month_count", listOf("ja", "en", "ko"), "count=1234", { L10n.Polls.listMonthCount(count = 1234) }, mapOf("ja" to "1,234 件", "en" to "1,234 polls", "ko" to "1,234건")),
         L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "en", "ko"), "count=1", { L10n.Polls.listMonthCountOrMore(count = 1) }, mapOf("ja" to "1 件以上", "en" to "1+ topic", "ko" to "1건 이상")),
-        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "en", "ko"), "count=3", { L10n.Polls.listMonthCountOrMore(count = 3) }, mapOf("ja" to "3 件以上", "en" to "3+ topics", "ko" to "3건 이상")),
     )
 
     private fun polls1(): List<L10nCatalogSample> = listOf(
+        L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "en", "ko"), "count=3", { L10n.Polls.listMonthCountOrMore(count = 3) }, mapOf("ja" to "3 件以上", "en" to "3+ topics", "ko" to "3건 이상")),
         L10nCatalogSample("polls.list.month_count_or_more", "polls_list_month_count_or_more", listOf("ja", "en", "ko"), "count=1234", { L10n.Polls.listMonthCountOrMore(count = 1234) }, mapOf("ja" to "1,234 件以上", "en" to "1,234+ topics", "ko" to "1,234건 이상")),
         L10nCatalogSample("polls.list.my_pick", "polls_list_my_pick", listOf("ja", "en", "ko"), "", { L10n.Polls.listMyPick }, mapOf("ja" to "担当のお題", "en" to "Polls for my idols", "ko" to "담당 관련 주제")),
         L10nCatalogSample("polls.list.screen_title", "polls_list_screen_title", listOf("ja", "en", "ko"), "", { L10n.Polls.listScreenTitle }, mapOf("ja" to "投票・予想", "en" to "Polls and predictions", "ko" to "투표·예상")),

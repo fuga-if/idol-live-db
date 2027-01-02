@@ -326,9 +326,6 @@
       "ja": "候補から外す",
       "ko": "후보에서 빼기",
       "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ],
       "zh-Hans": "移出候选"
     },
     "create.sample_kind": {

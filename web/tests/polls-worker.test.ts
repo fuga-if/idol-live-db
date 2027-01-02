@@ -732,6 +732,14 @@ describe("披露をライブから選ぶ", () => {
     expect(groupsByShow([])).toBe(false);
   });
 
+  it("同じ日に同じ名前の公演は、2 つ目から番号を添える", () => {
+    const show = (id: string) => ({ ...perfCards["show:d1"]!, key: `show:${id}` });
+    const cards = { ...perfCards, "show:x2": show("x2"), "show:x1": show("x1") };
+    const [live] = candidateLives(["x2|s1", "x1|s1"], cards);
+    expect(live!.days.map((d) => d.showId)).toEqual(["x1", "x2"]);
+    expect(live!.days[1]!.label).toBe(`${live!.days[0]!.label} (2)`);
+  });
+
   it("候補のまとまりは札の無い候補を飛ばし、公演は日付の順", () => {
     expect(candidateLives(["d2|s0", "d1|s1", "gone|s1", "d1|none"], perfCards)).toEqual([
       {

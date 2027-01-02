@@ -45,6 +45,8 @@ struct PollDetailView: View {
     @State private var candidates: [String: PollCandidate] = [:]
     /// 候補を公演で決めた披露のお題の、候補の公演 (ライブごと)。それ以外は空。
     @State private var candidateLives: [PollLive] = []
+    /// 候補のうち「候補の公演」に出せなかったもの。ランキングに並べて投票できるようにする。
+    @State private var unplacedIds: Set<String> = []
     /// 「候補の公演」で開いたライブ。
     @State private var openedLive: PollLive?
     @State private var subject: PollCandidate?
@@ -488,8 +490,8 @@ struct PollDetailView: View {
     @ViewBuilder
     private func rankingSection(detail: PollDetail) -> some View {
         let hidden = detail.isVotesHidden
-        let grouped = detail.isGroupedByShow
-        let ranked = detail.rankedEntries
+        let grouped = detail.isGroupedByShow && unplacedIds.isEmpty
+        let ranked = detail.rankedEntries(unplaced: unplacedIds)
         let entries = detail.poll.isActive ? ranked : Array(ranked.dropFirst(3))
         let offset = detail.poll.isActive ? 0 : 3
         let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
@@ -944,18 +946,19 @@ struct PollDetailView: View {
     }
 
     private var candidateKey: String {
-        vm.detail.map { $0.rankedEntries.map(\.entityId).sorted().joined(separator: ",") + "#\($0.entries.count)" } ?? ""
+        vm.detail.map { $0.rankedEntries().map(\.entityId).sorted().joined(separator: ",") + "#\($0.entries.count)" } ?? ""
     }
 
     private func resolveCandidates() async {
         guard let detail = vm.detail else { return }
         let grouped = detail.isGroupedByShow
-        // 表彰台・結果の画像は票の無い候補も上から載せるので、先頭の名前も引く。
-        let named = grouped ? detail.rankedEntries + detail.entries.prefix(10) : detail.entries
         if grouped, candidateLives.isEmpty {
             let ids = detail.poll.scopeEntityIds ?? detail.entries.map(\.entityId)
             candidateLives = (try? await AppContainer.shared.pollLiveReading.candidateLives(entityIds: ids)) ?? []
+            unplacedIds = Set(ids).subtracting(candidateLives.flatMap(\.shows).flatMap(\.entityIds))
         }
+        // 表彰台・結果の画像は票の無い候補も上から載せるので、先頭の名前も引く。
+        let named = grouped ? detail.rankedEntries(unplaced: unplacedIds) + detail.entries.prefix(10) : detail.entries
         let missing = Array(Set(named.map(\.entityId))).filter { candidates[$0] == nil }
         guard !missing.isEmpty else { return }
         let found = await PollCandidateResolver.resolve(ids: missing, target: detail.poll.targetType)

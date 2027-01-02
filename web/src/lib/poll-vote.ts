@@ -309,6 +309,10 @@ class PollState {
     this.used = r.my_vote_count;
     // 「候補の公演」から入れた票も、下の一覧に出す。
     if (!voted) await addMissingRows(this.root, [entityId]);
+    else if (this.root.querySelector("[data-poll-mine]")) {
+      // 「あなたの投票」は入れた票だけの一覧なので、取り消した行は消す。
+      for (const li of this.root.querySelectorAll<HTMLElement>("[data-poll-entries] > [data-entity]")) if (li.dataset.entity === entityId) li.remove();
+    }
     showMine(this.root);
     // 票数を見せているお題だけ、押した候補の数を応答の値にする (順位は次に開いたときに並び直る)。
     if (this.root.dataset.pollHidden !== "1") {
