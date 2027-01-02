@@ -33,7 +33,11 @@ final class PollSharePosterTests: XCTestCase {
         Dictionary(entries.map { entry in
             var item = PollResultShareItem(name: entry.id, seed: entry.color,
                                            image: entry.hasImage && entry.pair.isEmpty ? picture(entry.color) : nil)
-            item.partners = entry.pair.map { PollResultShareItem(name: $0, seed: entry.color, image: entry.hasImage ? picture(entry.color) : nil) }
+            let pairBrands = entry.brand.components(separatedBy: "|")
+            item.partners = entry.pair.enumerated().map {
+                PollResultShareItem(name: $0.element, seed: entry.color, image: entry.hasImage ? picture(entry.color) : nil,
+                                    brandId: pairBrands.count > 1 ? pairBrands[$0.offset] : entry.brand)
+            }
             return (entry.id, item)
         }, uniquingKeysWith: { a, _ in a })
     }
@@ -43,7 +47,7 @@ final class PollSharePosterTests: XCTestCase {
             card: PollResultCardInput(title: title, target: target, isActive: false, endsAtEpochMs: 1_798_729_200_000,
                                       nowEpochMs: 1_798_729_200_000, tzOffsetSeconds: 32_400, totalVotes: nil,
                                       entries: entries.map { PollCardEntryInput(entityId: $0.id, voteCount: $0.votes) }),
-            entryBrands: entries.map { PollEntryBrand(entityId: $0.id, brandId: $0.brand) },
+            entryBrands: entries.map { PollEntryBrand(entityId: $0.id, brandIds: $0.brand.components(separatedBy: "|")) },
             brandOrder: brands.map(\.brandId), brandNames: brands, scopeBrandIds: [], comments: comments))
     }
 
@@ -121,6 +125,21 @@ final class PollSharePosterTests: XCTestCase {
             ("並んだ時の声の重なりを一度聴いてみたいです", pairs[0].id), ("衣装の話で盛り上がりそう", pairs[1].id),
         ])), pairs, keys: ["all", "brand_tops", "brands", "comments", "ml"])
         try draw("ペア3組", set(Array(pairs.prefix(3)), title: "見てみたい2人", target: .pair), pairs, keys: ["all", "brand_tops"])
+    }
+
+    /// ブランドをまたぐペアが両方のブランドに出ても、決まった高さに収まる (「なんか似てる2人」の上位と同じ並び)。
+    func testDrawsCrossBrandPairs() throws {
+        let names = [("氷渡香名江", "樋口円香", "gakuen|sc", "#00E0B8"), ("幽谷霧子", "浅倉透", "sc|sc", "#5AB9F5"),
+                     ("芹沢あさひ", "牙崎漣", "sc|sidem", "#F30100"), ("如月千早", "月村手毬", "765as|gakuen", "#2743D2"),
+                     ("木村夏樹", "ジュリア", "cg|ml", "#767676"), ("倉本千奈", "ピエール", "gakuen|sidem", "#F68B1F"),
+                     ("久川凪", "真壁瑞希", "cg|ml", "#F06292"), ("レトラ", "ジュリア", "876|ml", "#D5F02A"),
+                     ("梅木音葉", "都築圭", "cg|sidem", "#62C6B0"), ("灯里愛夏", "松田亜利沙", "876|ml", "#E85786")]
+        let pairs = names.enumerated().map { index, pair in
+            Entry(id: "\(pair.0) × \(pair.1)", votes: UInt32(12 - index), brand: pair.2, color: pair.3, pair: [pair.0, pair.1])
+        }
+        let set = self.set(pairs, title: "なんか似てる2人", target: .pair)
+        XCTAssertEqual(set.images.map(\.key), ["all", "brand_tops", "brands", "765as", "876", "cg", "ml", "sidem", "sc", "gakuen"])
+        try draw("またぐペア", set, pairs)
     }
 
     /// 長い名前・書体に無い字・少ない件数・全員同票でも、決まった高さに収まる。

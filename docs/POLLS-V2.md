@@ -88,7 +88,7 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
   - `voter_attrs_payload(attrs, brand_ids, current_year) -> Option<String>` — POST の `attrs` の JSON。何も答えていなければ None。P歴は `current_year - start` で lt1(0)/1-3(1-2)/3-5(3-4)/5-10(5-9)/10+(10〜)。
   - 選択肢の並びと文言: `voter_gender_options()` (男性/女性/答えない)、`age_band_options()`、`career_year_options(current_year)` (今年〜2005 と答えない)。
 - 区分の見せ方: `poll_segment_view(input) -> PollSegmentView` — 入力はサーバの segments 応答 (JSON 文字列) と全体の entries・ブランドの短い名前の表。出力はタブ (全体/男女/年代/P歴/担当) ごとの区画: 区分の名前 (男性P / 女性P / 20代 / P歴 3〜5年 / シャニP)・人数・行 (順位・entity_id・票数・「全体では N 位」(全体と違うときだけ))・伏せた区分は `hidden_note = "人数が少ないので出しません"`。担当タブは各担当の 1 位を 1 行ずつ。
-- 候補のブランド別: `poll_brand_breakdown(entries [(entity_id, votes, brand_id)], brand_order) -> [BrandSection]` (開催中から。伏せたお題では使わない)。
+- 候補のブランド別: `poll_brand_breakdown(entries [(entity_id, votes, brand_ids)], brand_order) -> [BrandSection]` (開催中から。伏せたお題では使わない)。ペアは 2 人のブランドを渡し、ブランドをまたぐペアは両方に数える (同じブランドの 2 人は 1 回。シェアの画像も同じ規則 `counted_brands`)。またぐペアがあれば `poll_brand_overlap_note` の断り書きを出し、各ブランドではそのブランドの子を先に見せる (`poll_pair_flips_for_brand`)。どのブランドも同じ並びになるお題は分けない。
 - ユニットの顔: `unit_emblem_style(size_pt) -> Gather | Stripe` (48 以上 Gather)、`unit_gather_layout(member_count) -> UnitGatherLayout { slots: [ {x, y, d} (0〜1 の比) ], overflow: u32 }` (2〜6 人を並べ、7 人以上は先頭 5 人 + 「+N」の札)、`unit_stripe_colors(member_colors) -> Vec<String>` (並び順はメンバーの sort_order のまま、色の無い人は飛ばす、最大 8)。
 
 ## 5. iOS / Android の画面 (両方同じ。iOS が先、Android は 1:1)

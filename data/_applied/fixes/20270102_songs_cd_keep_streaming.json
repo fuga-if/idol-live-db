@@ -1,0 +1,61 @@
+{
+ "title": "音源はサブスクで聴ける盤、ジャケットは原唱メンバーの盤にする (5 曲)",
+ "author": "fuga",
+ "source": "iTunes Search API の lookup",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "765as_蒼い鳥",
+   "fields": {
+    "cd_series": "TVアニメ「アイドルマスター」 ENDING COLLECTION -FIRST SEASON-",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/db/5b/78/db5b788d-87a5-ae4c-b3d8-68f203a58dad/COKM-31523.jpg/600x600bb.jpg",
+    "series_group": "TVアニメ「アイドルマスター」 劇中歌 COLLECTION"
+   },
+   "source": "https://music.apple.com/jp/album/%E8%92%BC%E3%81%84%E9%B3%A5-m-ster-vertion-tv-arrange/558753737?i=558754084",
+   "note": "CD とジャケットだけ原唱メンバーの盤にする。音源はサブスクで聴ける盤のまま"
+  },
+  {
+   "table": "songs",
+   "id": "765as_エージェント夜を往く",
+   "fields": {
+    "cd_series": "TVアニメ「アイドルマスター」 劇中歌 COLLECTION -FIRST SEASON-",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/35/4f/43/354f43b0-7aa8-4412-b621-e731b17ff9fd/COKM-31524.jpg/600x600bb.jpg",
+    "series_group": "TVアニメ「アイドルマスター」 劇中歌 COLLECTION"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E5%A4%9C%E3%82%92%E5%BE%80%E3%81%8F-m-ster-version/558745005?i=558745612",
+   "note": "CD とジャケットだけ原唱メンバーの盤にする。音源はサブスクで聴ける盤のまま"
+  },
+  {
+   "table": "songs",
+   "id": "765as_おはよう朝ご飯",
+   "fields": {
+    "cd_series": "TVアニメ「アイドルマスター」 ENDING COLLECTION -FIRST SEASON-",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/db/5b/78/db5b788d-87a5-ae4c-b3d8-68f203a58dad/COKM-31523.jpg/600x600bb.jpg",
+    "series_group": "TVアニメ「アイドルマスター」 劇中歌 COLLECTION"
+   },
+   "source": "https://music.apple.com/jp/album/%E3%81%8A%E3%81%AF%E3%82%88%E3%81%86-%E6%9C%9D%E3%81%94%E9%A3%AF-m-ster-version/558753737?i=558754098",
+   "note": "CD とジャケットだけ原唱メンバーの盤にする。音源はサブスクで聴ける盤のまま"
+  },
+  {
+   "table": "songs",
+   "id": "765as_私はアイドル",
+   "fields": {
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/35/4f/43/354f43b0-7aa8-4412-b621-e731b17ff9fd/COKM-31524.jpg/600x600bb.jpg"
+   },
+   "source": "https://music.apple.com/jp/album/%E7%A7%81%E3%81%AF%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB-m-ster-version/558745005?i=558745572",
+   "note": "CD とジャケットだけ原唱メンバーの盤にする。音源はサブスクで聴ける盤のまま"
+  },
+  {
+   "table": "songs",
+   "id": "765as_the_idolmster_初星-mix",
+   "fields": {
+    "apple_music_id": "1659357819",
+    "apple_music_album_id": "1659357818",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d0/1a/c7/d01ac7b3-f7d3-ff14-3e52-706308db7498/mzaf_15851047733907293951.plus.aac.p.m4a",
+    "streaming_date": "2013-09-18"
+   },
+   "source": "https://music.apple.com/jp/album/the-idolm-ster-m-ster-version-remix/1659357818?i=1659357819",
+   "note": "初星-mix はサブスクに無いので、音源は 765PRO ALLSTARS が歌うサブスクの盤にする。CD とジャケットは初星-mix のまま"
+  }
+ ]
+}

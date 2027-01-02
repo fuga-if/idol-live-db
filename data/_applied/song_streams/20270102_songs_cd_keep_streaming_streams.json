@@ -1,0 +1,13 @@
+{
+ "title": "Apple Music で聴けるか (初星-mix)",
+ "source": "https://itunes.apple.com/lookup?country=jp&entity=song",
+ "song_streams": [
+  {
+   "song_id": "765as_the_idolmster_初星-mix",
+   "service": "apple_music",
+   "service_id": "1659357819",
+   "available": 1,
+   "checked_at": "2027-01-02"
+  }
+ ]
+}

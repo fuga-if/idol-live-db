@@ -109,6 +109,7 @@ import uniffi.imas_core.PollSegmentEntryInput
 import uniffi.imas_core.PollSegmentRow
 import uniffi.imas_core.PollSegmentTab
 import uniffi.imas_core.pollBrandBreakdown
+import uniffi.imas_core.pollBrandOverlapNote
 import uniffi.imas_core.pollCompetitionRanks
 import uniffi.imas_core.pollPairKey
 import uniffi.imas_core.pollSegmentView
@@ -226,16 +227,17 @@ fun PollDetailScreen(
             state.brands.map { BrandShortName(it.id, it.shortName) }
         )
     }
-    val brandSections = remember(detail?.entries, state.candidates, state.brands, state.isVotesHidden) {
+    val brandEntries = remember(detail?.entries, state.candidates, state.isVotesHidden) {
         if (detail == null || state.isVotesHidden) emptyList()
-        else {
-            val input = detail.entries.map { e ->
-                // ブランドの引けない候補も brandId "" で全部渡す (全体の順位がずれないように)。
-                PollBrandEntryInput(e.entityId, e.voteCount.coerceAtLeast(0).toUInt(), state.candidates[e.entityId]?.brandId.orEmpty())
-            }
-            pollBrandBreakdown(input, state.brands.sortedBy { it.sortOrder }.map { it.id })
+        else detail.entries.map { e ->
+            // ブランドの引けない候補も空で全部渡す (全体の順位がずれないように)。
+            PollBrandEntryInput(e.entityId, e.voteCount.coerceAtLeast(0).toUInt(), state.candidates[e.entityId]?.countedBrandIds.orEmpty())
         }
     }
+    val brandSections = remember(brandEntries, state.brands) {
+        pollBrandBreakdown(brandEntries, state.brands.sortedBy { it.sortOrder }.map { it.id })
+    }
+    val brandNote = remember(brandEntries) { pollBrandOverlapNote(brandEntries) }
     val resultTabs = remember(segmentView, brandSections) {
         buildList<ResultTab> {
             add(ResultTab.Overall)
@@ -456,7 +458,7 @@ fun PollDetailScreen(
                         banners = rememberPollBanners(detail)
                     )
                     is ResultTab.Segment -> SegmentSections(activeTab.tab, state, onOpen)
-                    ResultTab.Brand -> BrandSections(brandSections, state, onOpen)
+                    ResultTab.Brand -> BrandSections(brandSections, brandNote, state, onOpen)
                 }
 
                 if (!authState.isSignedIn) {
@@ -936,18 +938,21 @@ private fun SegmentSections(tab: PollSegmentTab, state: PollDetailUiState, onOpe
 @Composable
 private fun BrandSections(
     sections: List<uniffi.imas_core.PollBrandSection>,
+    /** ブランドをまたぐペアの断り書き。 */
+    note: String?,
     state: PollDetailUiState,
     onOpen: (PollDestination) -> Unit
 ) {
     val brandsById = state.brands.associateBy { it.id }
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.section)) {
+        if (note != null) ImasNote(note)
         sections.forEach { section ->
             Column {
                 ImasSectionHeader(
                     title = brandsById[section.brandId]?.shortName ?: section.brandId, style = ImasSectionHeaderStyle.SMALL,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = DS.Space.header)
                 )
-                ResultRows(section.rows, state, onOpen)
+                ResultRows(section.rows, state, onOpen, brandId = section.brandId)
             }
         }
     }
@@ -955,11 +960,11 @@ private fun BrandSections(
 
 /** 区分・ブランド別の行 (投票はしない。全体と順位が違えば「全体では N 位」)。 */
 @Composable
-private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onOpen: (PollDestination) -> Unit) {
+private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onOpen: (PollDestination) -> Unit, brandId: String? = null) {
     ImasCardList(style = ImasCardListStyle.PANEL) {
         rows.forEachIndexed { index, row ->
             if (index > 0) ImasRowDivider(inset = DS.Space.rowH)
-            val candidate = state.candidates[row.entityId]
+            val candidate = state.candidates[row.entityId]?.ledBy(brandId)
             val song = songOf(candidate)
             val open: (() -> Unit)? = candidate?.destination?.let { dest -> { onOpen(dest) } }
             ImasForecastRow(

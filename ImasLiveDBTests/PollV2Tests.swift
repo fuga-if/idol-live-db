@@ -158,4 +158,31 @@ final class PollV2Tests: XCTestCase {
         await vm.loadSegments()
         XCTAssertNil(vm.segmentsJSON, "開催中は読まない (サーバは 409)")
     }
+
+    private func idol(_ id: String, _ brandId: String) -> Idol {
+        Idol(id: id, brandId: brandId, name: id, nameKana: nil, nameRomaji: nil, familyName: nil, givenName: nil,
+             nickname: nil, color: "#\(id)", sortOrder: 0, birthday: nil, bloodType: nil, height: nil, weight: nil,
+             birthPlace: nil, age: nil, bust: nil, waist: nil, hip: nil, constellation: nil, hobbies: nil,
+             talents: nil, description: nil, gender: nil, handedness: nil, debutDate: nil, attribute: nil,
+             aliases: nil)
+    }
+
+    /// ブランドをまたぐペアは 2 人のブランドを渡し、ブランド別ではそのブランドの子が先に出る。
+    func testPairPassesBothBrandsAndLeadsWithTheBrandMember() {
+        let pair = PollCandidate.pair(id: "a|b", idol("a", "gakuen"), idol("b", "sc"), subtitle: nil)
+        XCTAssertNil(pair.brandId)
+        XCTAssertEqual(pair.countedBrandIds, ["gakuen", "sc"])
+        XCTAssertEqual(pair.led(by: "gakuen").title, "a × b")
+        XCTAssertEqual(pair.led(by: "sc").title, "b × a")
+        XCTAssertEqual(pair.led(by: "sc").id, "a|b")
+        XCTAssertEqual(pair.led(by: nil).title, "a × b")
+
+        var a = PollResultShareItem(name: "a", seed: "#a"), b = PollResultShareItem(name: "b", seed: "#b")
+        (a.brandId, b.brandId) = ("gakuen", "sc")
+        let item = PollResultShareItem.pair(a, b)
+        XCTAssertEqual(item.led(by: "gakuen").name, "a × b")
+        XCTAssertEqual(item.led(by: "sc").name, "b × a")
+        XCTAssertEqual(item.led(by: "sc").seed, "#b")
+        XCTAssertEqual(item.led(by: "sc").partners.map(\.name), ["b", "a"])
+    }
 }
