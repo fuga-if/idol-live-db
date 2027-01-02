@@ -44,7 +44,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: web-deploy-${{ github.ref }}
+  # PR の検査は枠を分ける。マージ済みの PR では github.ref が develop になり、develop の公開を取り消していた (2027-01-03)。
+  group: web-deploy-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref }}
   cancel-in-progress: true
 
 # GITHUB_TOKEN は既定で読み取りのみ (書き込みが要るジョブは個別に足す)。
