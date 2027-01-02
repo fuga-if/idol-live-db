@@ -75,6 +75,8 @@ struct AboutView: View {
                 ForEach(cardNameFonts(), id: \.key) { font in
                     ossCredit(name: String(localized: L10n.Help.aboutCardFont(font: font.familyName)), license: font.license, url: font.sourceUrl)
                 }
+                ossCredit(name: String(localized: L10n.Help.aboutShareFont(font: "LINE Seed JP")),
+                          license: "SIL Open Font License 1.1", url: "https://seed.line.me/index_jp.html")
             }
 
             ImasListSection(

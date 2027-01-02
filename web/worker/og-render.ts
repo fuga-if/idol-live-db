@@ -10,7 +10,7 @@ import { POLL_FONT, pollCardSvg, pollPostSvg, type PollShare } from "./poll-og";
 import type { NoteItem } from "./render";
 
 const NOTE_FONTS = ["/fonts/og/ZenKakuGothicNew-Bold.ttf", "/fonts/og/ZenKakuGothicNew-Black.ttf"];
-const POLL_FONTS = ["/fonts/og/LINESeedJP-Regular.ttf", "/fonts/og/LINESeedJP-Bold.ttf", "/fonts/og/LINESeedJP-ExtraBold.ttf"];
+const POLL_FONTS = ["/fonts/og/LINESeedJP-Regular.ttf", "/fonts/og/LINESeedJP-Bold.ttf"];
 const LOGO = "/logo-mark.png";
 
 type Loaded = { fonts: Uint8Array[]; logo: string | undefined };
@@ -64,8 +64,8 @@ export async function renderOg(n: NoteItem, assets: Fetcher, origin: string): Pr
 
 /** お題の共有画像 (poll-og.ts) を PNG にする。kind = card はリンクのカード、post は投稿に付ける縦長。 */
 export async function renderPollImage(p: PollShare, kind: "card" | "post", assets: Fetcher, origin: string): Promise<Uint8Array> {
-  const { fonts, logo } = await load(assets, origin, POLL_FONTS);
-  return toPng(kind === "card" ? pollCardSvg(p) : pollPostSvg(p, logo).svg, fonts, POLL_FONT);
+  const { fonts } = await load(assets, origin, POLL_FONTS);
+  return toPng(kind === "card" ? pollCardSvg(p) : pollPostSvg(p).svg, fonts, POLL_FONT);
 }
 
 function toPng(svg: string, fonts: Uint8Array[], family: string): Uint8Array {

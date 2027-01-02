@@ -46,10 +46,10 @@ struct PollPreviewHarness: View {
     /// `POLL_SHARE_DUMP=1`: シェアのシートが組んだ画像を tmp/poll_share_<n>.png に書き出す (版下の単体確認用)。
     /// `POLL_PREVIEW_LONG_COMMENT=1`: サンプルの上位コメントを長文にする (コメントが画像からはみ出さないかの確認用)。
     @MainActor
-    static func dumpShareImages(_ cards: [some View]) {
+    static func dumpShareImages(_ images: [UIImage]) {
         guard envMode != nil, ProcessInfo.processInfo.environment["POLL_SHARE_DUMP"] == "1" else { return }
-        for (i, card) in cards.enumerated() {
-            guard let data = ShareCardRenderer.render(card)?.pngData() else { continue }
+        for (i, image) in images.enumerated() {
+            guard let data = image.pngData() else { continue }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("poll_share_\(i).png")
             try? data.write(to: url)
             NSLog("POLL_SHARE_DUMP %@", url.path)

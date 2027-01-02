@@ -11,12 +11,13 @@ struct PollVoteShareSheet: View {
 
     @State private var card: PollVoteCard?
     @State private var items: [String: PollResultShareItem] = [:]
+    @State private var subject: PollShareSubject?
 
     var body: some View {
         ShareCardSheet(title: String(localized: L10n.Polls.voteShareTitle), screenName: "poll_vote_share") {
             ShareCardActionPane(card: { size in
                 if let card {
-                    PollVoteShareCard(card: card, items: items, size: size)
+                    PollVoteShareCard(card: card, items: items, subject: subject, size: size)
                 } else {
                     ShareInk.nearBlack.frame(width: size.width, height: size.height)
                 }
@@ -38,6 +39,7 @@ struct PollVoteShareSheet: View {
         let built = pollVoteCard(input: input)
         let ids = built.picks.map(\.entityId)
         items = await PollShareItems.resolve(ids: ids, imageIds: Set(ids), target: poll.targetType)
+        subject = await PollShareSubject.load(poll)
         card = built
     }
 }
@@ -50,6 +52,7 @@ struct PollVoteShareSheet: View {
 struct PollVoteShareCard: View {
     let card: PollVoteCard
     let items: [String: PollResultShareItem]
+    var subject: PollShareSubject? = nil
     var size: ShareCard.Size = ShareCard.portrait
 
     private var palette: ShareCardPalette {
@@ -57,7 +60,16 @@ struct PollVoteShareCard: View {
     }
 
     /// 1 つなら大きく、3 つでも横幅 (468pt) に収まる大きさ。
+    /// ペアは 2 人を横に並べるので、幅いっぱいまで使う。
     private var side: CGFloat {
+        let isPair = card.picks.contains { !(items[$0.entityId]?.partners.isEmpty ?? true) }
+        if isPair {
+            switch card.picks.count {
+            case 0, 1: return 360
+            case 2: return 218
+            default: return 140
+            }
+        }
         switch card.picks.count {
         case 0, 1: return 212
         case 2: return 188
@@ -82,6 +94,7 @@ struct PollVoteShareCard: View {
             width: size.width, height: size.height,
             kicker: card.kicker,
             trailingKicker: card.imprint,
+            lead: subject?.plate,
             title: card.title,
             titleSize: 38,
             subtitle: card.subtitle

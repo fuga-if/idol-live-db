@@ -333,6 +333,8 @@ struct PosterShareScaffold<Content: View>: View {
     let kicker: String
     /// kicker の右に出す小さな印字 (「RESULT」)。無ければ出さない。
     var trailingKicker: String? = nil
+    /// 大見出しの上に置く名札 (お題の主役)。無ければ出さない。
+    var lead: AnyView? = nil
     /// 大見出し (「MY BEST 10」「ティアー表の題」)。
     let title: String
     var titleSize: CGFloat = 50
@@ -371,6 +373,7 @@ struct PosterShareScaffold<Content: View>: View {
                         .foregroundStyle(.white.opacity(0.45))
                 }
             }
+            if let lead { lead.padding(.top, 12) }
             Text(title)
                 .font(.system(size: titleSize, weight: .black).width(.compressed))
                 .foregroundStyle(.white)
