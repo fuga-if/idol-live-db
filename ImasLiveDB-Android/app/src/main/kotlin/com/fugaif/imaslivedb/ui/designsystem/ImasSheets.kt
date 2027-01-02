@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
@@ -147,6 +148,9 @@ sealed interface ImasSheetToolbarKind {
     /** 読むだけ。右 = 閉じる。 */
     class Read(val onClose: () -> Unit) : ImasSheetToolbarKind
 
+    /** シートの中で 1 つ進んだ画面 (ライブのセトリなど)。左 = 戻る (null なら出さない)、右 = 閉じる (null なら出さない)。 */
+    class Pushed(val onBack: (() -> Unit)?, val onClose: (() -> Unit)? = null) : ImasSheetToolbarKind
+
     /**
      * チャット。左 = 会話の履歴・新しい会話 (null なら出さない)、右 = 閉じる。
      * タブの中身として出すときは [onClose] を null にして閉じるを出さない。
@@ -256,6 +260,12 @@ fun ImasSheetToolbar(kind: ImasSheetToolbarKind, modifier: Modifier = Modifier, 
             is ImasSheetToolbarKind.Read -> {
                 leading = null
                 trailing = { SheetButton(L10n.Common.actionClose.resolve(), SheetButtonRole.CLOSE, onClick = kind.onClose) }
+            }
+            is ImasSheetToolbarKind.Pushed -> {
+                leading = kind.onBack?.let { back ->
+                    { SheetButton(L10n.Common.actionBack.resolve(), SheetButtonRole.CANCEL, icon = Icons.AutoMirrored.Filled.ArrowBack, onClick = back) }
+                }
+                trailing = { kind.onClose?.let { SheetButton(L10n.Common.actionClose.resolve(), SheetButtonRole.CLOSE, onClick = it) } }
             }
             is ImasSheetToolbarKind.Chat -> {
                 leading = if (kind.onHistory == null && kind.onNew == null) null else ({

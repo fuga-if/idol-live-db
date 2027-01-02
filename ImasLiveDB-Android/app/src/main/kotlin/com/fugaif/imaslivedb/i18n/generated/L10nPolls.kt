@@ -24,8 +24,16 @@ object L10nPolls {
     val commentVotedFor: DisplayText get() = DisplayText.Res(R.string.polls_comment_voted_for)
     /** 候補を追加 — みんなの投票 */
     val createAddCandidate: DisplayText get() = DisplayText.Res(R.string.polls_create_add_candidate)
+    /** 曲から足す — お題を作る画面 (披露の候補を公演で決める) */
+    val createAddFromSong: DisplayText get() = DisplayText.Res(R.string.polls_create_add_from_song)
+    /** 公演を足す — お題を作る画面 (披露の候補を公演で決める) */
+    val createAddShow: DisplayText get() = DisplayText.Res(R.string.polls_create_add_show)
+    /** 候補 {count}曲（{max}曲まで） — お題を作る画面 (披露の候補を公演で決める) — 引数: count (count), max (int) */
+    fun createCandidateSongs(count: Int, max: Int): DisplayText = DisplayText.Plural(R.plurals.polls_create_candidate_songs, count, listOf(count, max))
     /** 投票候補 — みんなの投票 */
     val createCandidates: DisplayText get() = DisplayText.Res(R.string.polls_create_candidates)
+    /** すべて外す — お題を作る画面 (披露の候補を公演で決める) */
+    val createClearAll: DisplayText get() = DisplayText.Res(R.string.polls_create_clear_all)
     /** {count}日間 — 投票を受け付ける日数 — 引数: count (count) */
     fun createDays(count: Int): DisplayText = DisplayText.Plural(R.plurals.polls_create_days, count, listOf(count))
     /** 補足やルールがあれば — 説明の欄の薄い字 */
@@ -46,14 +54,20 @@ object L10nPolls {
     val createLimit: DisplayText get() = DisplayText.Res(R.string.polls_create_limit)
     /** 候補は2件以上必要です。 — みんなの投票 */
     val createNeedTwo: DisplayText get() = DisplayText.Res(R.string.polls_create_need_two)
+    /** 候補は{max}曲までです — お題を作る画面 (披露の候補を公演で決める) — 引数: max (int) */
+    fun createOverLimit(max: Int): DisplayText = DisplayText.Res(R.string.polls_create_over_limit, listOf(max))
     /** 募集期間 — みんなの投票 */
     val createPeriod: DisplayText get() = DisplayText.Res(R.string.polls_create_period)
     /** 1つ選んでください — みんなの投票 */
     val createPickOne: DisplayText get() = DisplayText.Res(R.string.polls_create_pick_one)
     /** 1つ以上選択してください — みんなの投票 */
     val createPickSome: DisplayText get() = DisplayText.Res(R.string.polls_create_pick_some)
+    /** {picked} / {total}曲が候補 — お題を作る画面 (披露の候補を公演で決める) — 引数: picked (int), total (int) */
+    fun createPickedSongs(picked: Int, total: Int): DisplayText = DisplayText.Res(R.string.polls_create_picked_songs, listOf(picked, total))
     /** 順位 — 順位を伏せるかの欄の見出し */
     val createRank: DisplayText get() = DisplayText.Res(R.string.polls_create_rank)
+    /** 候補から外す — みんなの投票 */
+    val createRemoveCandidate: DisplayText get() = DisplayText.Res(R.string.polls_create_remove_candidate)
     /** 種類を選ぶと、ここに出ます — みんなの投票 */
     val createSampleKind: DisplayText get() = DisplayText.Res(R.string.polls_create_sample_kind)
     /** お題のタイトル — 見本に出す仮の題 */
@@ -66,8 +80,20 @@ object L10nPolls {
     fun createScopeBrandNoteForm(target: String): DisplayText = DisplayText.Res(R.string.polls_create_scope_brand_note_form, listOf(target))
     /** 候補指定 — 候補の範囲 */
     val createScopeManual: DisplayText get() = DisplayText.Res(R.string.polls_create_scope_manual)
+    /** 公演を指定 — お題を作る画面 (披露の候補を公演で決める) */
+    val createScopeShows: DisplayText get() = DisplayText.Res(R.string.polls_create_scope_shows)
+    /** 「公演を指定」にしなければ、すべてのライブから投票できます。 — お題を作る画面 (披露の候補を公演で決める) */
+    val createScopeShowsNote: DisplayText get() = DisplayText.Res(R.string.polls_create_scope_shows_note)
+    /** すべて候補にする — お題を作る画面 (披露の候補を公演で決める) */
+    val createSelectAll: DisplayText get() = DisplayText.Res(R.string.polls_create_select_all)
     /** {count}件選択中 — みんなの投票 — 引数: count (count) */
     fun createSelectedCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.polls_create_selected_count, count, listOf(count))
+    /** 「公演を足す」から選んでください — お題を作る画面 (披露の候補を公演で決める) */
+    val createShowsEmpty: DisplayText get() = DisplayText.Res(R.string.polls_create_shows_empty)
+    /** ライブを押すと、セトリから曲を外せます。 — お題を作る画面 (披露の候補を公演で決める) */
+    val createShowsHint: DisplayText get() = DisplayText.Res(R.string.polls_create_shows_hint)
+    /** 公演を選ぶ — お題を作る画面 (披露の候補を公演で決める) */
+    val createShowsTitle: DisplayText get() = DisplayText.Res(R.string.polls_create_shows_title)
     /** 主役 — 主役を選ぶ画面の題 */
     val createSubject: DisplayText get() = DisplayText.Res(R.string.polls_create_subject)
     /** 選ばない — みんなの投票 */
@@ -192,16 +218,34 @@ object L10nPolls {
     val liveAttendedEvents: DisplayText get() = DisplayText.Res(R.string.polls_live_attended_events)
     /** 参加した公演 — みんなの投票 */
     val liveAttendedShows: DisplayText get() = DisplayText.Res(R.string.polls_live_attended_shows)
+    /** 候補の公演 — みんなの投票 (披露をライブから選ぶ) */
+    val liveCandidateShows: DisplayText get() = DisplayText.Res(R.string.polls_live_candidate_shows)
     /** ライブ — 画面の題 */
     val liveEvents: DisplayText get() = DisplayText.Res(R.string.polls_live_events)
+    /** ライブから — みんなの投票 (披露をライブから選ぶ) */
+    val liveFromLive: DisplayText get() = DisplayText.Res(R.string.polls_live_from_live)
+    /** 曲から — みんなの投票 (披露をライブから選ぶ) */
+    val liveFromSong: DisplayText get() = DisplayText.Res(R.string.polls_live_from_song)
+    /** あなたの投票 — みんなの投票 (披露をライブから選ぶ) */
+    val liveMyVotes: DisplayText get() = DisplayText.Res(R.string.polls_live_my_votes)
     /** 見つかりません — みんなの投票 */
     val liveNoResults: DisplayText get() = DisplayText.Res(R.string.polls_live_no_results)
+    /** ライブから選ぶ — みんなの投票 (披露をライブから選ぶ) */
+    val livePickFromLive: DisplayText get() = DisplayText.Res(R.string.polls_live_pick_from_live)
+    /** ライブ名・会場で探す — みんなの投票 (披露をライブから選ぶ) */
+    val livePickPrompt: DisplayText get() = DisplayText.Res(R.string.polls_live_pick_prompt)
+    /** ライブを選ぶ — みんなの投票 (披露をライブから選ぶ) */
+    val livePickTitle: DisplayText get() = DisplayText.Res(R.string.polls_live_pick_title)
     /** ライブ名・会場で検索 — みんなの投票 */
     val liveSearchEvents: DisplayText get() = DisplayText.Res(R.string.polls_live_search_events)
     /** 公演名・ライブ名・会場で検索 — みんなの投票 */
     val liveSearchShows: DisplayText get() = DisplayText.Res(R.string.polls_live_search_shows)
+    /** {count}公演 — みんなの投票 (披露をライブから選ぶ) — 引数: count (count) */
+    fun liveShowCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.polls_live_show_count, count, listOf(count))
     /** 公演 — 画面の題 */
     val liveShows: DisplayText get() = DisplayText.Res(R.string.polls_live_shows)
+    /** {count}曲 — みんなの投票 (披露をライブから選ぶ) — 引数: count (count) */
+    fun liveSongCount(count: Int): DisplayText = DisplayText.Plural(R.plurals.polls_live_song_count, count, listOf(count))
     /** みんなの投票でお題に投票すると、ここに履歴が残ります — みんなの投票 */
     val myVotesEmptyMessage: DisplayText get() = DisplayText.Res(R.string.polls_my_votes_empty_message)
     /** まだ投票していません — みんなの投票 */

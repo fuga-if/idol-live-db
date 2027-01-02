@@ -892,9 +892,9 @@ extension L10n {
         static var widgetLead: LocalizedStringResource {
             LocalizedStringResource("help.widget.lead", defaultValue: "推しの画像をホーム画面に", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
         }
-        /// 自分でアプリに入れた画像だけを表示します。版権画像は使いません。 — 画面の頭
+        /// アプリに入れた画像だけを表示します。 — 画面の頭
         static var widgetLeadDetail: LocalizedStringResource {
-            LocalizedStringResource("help.widget.lead_detail", defaultValue: "自分でアプリに入れた画像だけを表示します。版権画像は使いません。", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
+            LocalizedStringResource("help.widget.lead_detail", defaultValue: "アプリに入れた画像だけを表示します。", table: "Help", locale: L10n.locale, bundle: L10n.bundle)
         }
         /// 推しの画像をホーム画面に。画像付きで手順を案内します。 — ヘルプの行の説明
         static var widgetRowDetail: LocalizedStringResource {

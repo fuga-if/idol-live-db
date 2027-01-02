@@ -155,6 +155,33 @@ web_dto! {
 }
 
 web_dto! {
+    /// ライブの中の公演 1 つ (披露をライブから選ぶときの切り替え)。
+    #[derive(Eq)]
+    pub struct PollPickLiveShow {
+        /// `show.json` の `rows` の添字 (`setlists.json` の `by_show` も同じ並び)。
+        pub r: u32,
+        /// 短い名前 (「DAY1」「昼公演」)。
+        pub l: String,
+        /// 添える日付 (「11/7（土）」。`l` が日付のときは空)。
+        pub d: String,
+    }
+}
+
+web_dto! {
+    /// 披露 (公演 × 曲) のお題で、ライブから選ぶときの一覧 (`poll-pick/lives.json`)。
+    ///
+    /// 歌った曲の記録がある公演を持つライブだけ、新しい順 (コアの `poll_lives`。アプリと同じ)。
+    /// `shows[i]` は `rows[i]` の公演。
+    #[derive(Eq)]
+    pub struct PollPickLives {
+        pub schema_version: u32,
+        pub sep: String,
+        pub rows: Vec<PollPickRow>,
+        pub shows: Vec<Vec<PollPickLiveShow>>,
+    }
+}
+
+web_dto! {
     /// 公演ごとの歌った曲 (`poll-pick/setlists.json`)。お題を作るページで、主役が公演・種類が披露のときに
     /// そのセトリ全曲を指定候補に入れる (アプリの作る画面と同じ)。
     ///

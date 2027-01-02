@@ -161,12 +161,24 @@ final class CustomImageService {
         }
     }
 
+    /// 一括インポートで入れた画像のファイル名の頭。利用者が自分で入れた画像と見分けるための印
+    /// (Android `CustomImageStore.IMPORTED_PREFIX` と同じ)。印を付ける前の版で取り込んだ画像は
+    /// 見分けられないので、自分で入れた画像として扱う (消してしまわない側に倒す)。
+    nonisolated static let importedPrefix = "import-"
+
+    /// 利用者が自分で入れた画像を 1 枚以上持つか。
+    func hasOwnImage(for idolId: String, kind: GalleryKind = .idol) -> Bool {
+        hasCustomImage(for: idolId, kind: kind)
+            && manifest(idolId, kind: kind).contains { !$0.name.hasPrefix(Self.importedPrefix) }
+    }
+
     /// ギャラリーに 1 枚追加する (末尾に追加)。返り値は追加した画像 URL。
+    /// `imported` は一括インポートで入れる画像のとき (ファイル名に印を付ける)。
     @discardableResult
-    func addImage(_ image: UIImage, for idolId: String, kind: GalleryKind = .idol) async throws -> URL {
+    func addImage(_ image: UIImage, for idolId: String, kind: GalleryKind = .idol, imported: Bool = false) async throws -> URL {
         let folder = idolFolder(idolId, kind: kind)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let name = "\(UUID().uuidString).\(Self.fileExtension(for: image))"
+        let name = "\(imported ? Self.importedPrefix : "")\(UUID().uuidString).\(Self.fileExtension(for: image))"
         let url = folder.appendingPathComponent(name)
         // manifest を「書き込み前」に読む。先に書くと manifest() の reconcile が
         // 新ファイルを拾い、続く append と二重登録になる (同じ画像が2枚並ぶ不具合)。
@@ -182,7 +194,7 @@ final class CustomImageService {
     /// 単一画像として設定する (既存を全消去して 1 枚に)。一括インポートの「アイコンを設定」用途。
     func saveImage(_ image: UIImage, for idolId: String, kind: GalleryKind = .idol) async throws {
         await deleteAllImages(for: idolId, kind: kind)
-        try await addImage(image, for: idolId, kind: kind)
+        try await addImage(image, for: idolId, kind: kind, imported: true)
     }
 
     /// 指定 URL の 1 枚を削除する。

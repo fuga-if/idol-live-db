@@ -20,7 +20,8 @@ export function overallFromPage(root: ParentNode): { overall: { entityId: string
   const names = new Map<string, string>();
   for (const li of root.querySelectorAll<HTMLElement>("[data-entity]")) {
     const id = li.dataset.entity ?? "";
-    const votes = Number(li.dataset.votes ?? "");
+    // 「候補の公演」の行は票数を持たない。全体のランキングに数えない。
+    const votes = li.dataset.votes ? Number(li.dataset.votes) : NaN;
     if (id && Number.isFinite(votes)) overall.push({ entityId: id, voteCount: votes });
     const title = li.querySelector(".ranking-row__title")?.textContent?.trim();
     if (id && title) names.set(id, title);

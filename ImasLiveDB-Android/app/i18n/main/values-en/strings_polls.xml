@@ -10,7 +10,14 @@
     <string name="polls_comment_send_failed">Couldn\'t send</string>
     <string name="polls_comment_voted_for">Their pick</string>
     <string name="polls_create_add_candidate">Add candidates</string>
+    <string name="polls_create_add_from_song">Add by song</string>
+    <string name="polls_create_add_show">Add shows</string>
+    <plurals name="polls_create_candidate_songs">
+        <item quantity="one">%1$,d song (up to %2$d)</item>
+        <item quantity="other">%1$,d songs (up to %2$d)</item>
+    </plurals>
     <string name="polls_create_candidates">Poll candidates</string>
+    <string name="polls_create_clear_all">Remove all</string>
     <plurals name="polls_create_days">
         <item quantity="one">%1$,d day</item>
         <item quantity="other">%1$,d days</item>
@@ -24,20 +31,29 @@
     <string name="polls_create_intro">Create a poll and have everyone vote for their oshi. While it\'s open, anyone can cast up to %1$d votes.</string>
     <string name="polls_create_limit">You\'ve reached today\'s limit for creating polls. Try again tomorrow.</string>
     <string name="polls_create_need_two">At least 2 candidates are required.</string>
+    <string name="polls_create_over_limit">You can choose up to %1$d songs</string>
     <string name="polls_create_period">Voting period</string>
     <string name="polls_create_pick_one">Pick one</string>
     <string name="polls_create_pick_some">Pick at least one</string>
+    <string name="polls_create_picked_songs">%1$d of %2$d songs</string>
     <string name="polls_create_rank">Ranking</string>
+    <string name="polls_create_remove_candidate">Remove from candidates</string>
     <string name="polls_create_sample_kind">Pick a type and it\'ll appear here</string>
     <string name="polls_create_sample_title">Poll title</string>
     <string name="polls_create_scope_all">All</string>
     <string name="polls_create_scope_all_note">All %1$s are candidates.</string>
     <string name="polls_create_scope_brand_note_form">Only %1$s from the brands you select are candidates. You can pick more than one.</string>
     <string name="polls_create_scope_manual">Specific candidates</string>
+    <string name="polls_create_scope_shows">Choose shows</string>
+    <string name="polls_create_scope_shows_note">People can vote from any live unless you choose shows.</string>
+    <string name="polls_create_select_all">Select all</string>
     <plurals name="polls_create_selected_count">
         <item quantity="one">%1$,d selected</item>
         <item quantity="other">%1$,d selected</item>
     </plurals>
+    <string name="polls_create_shows_empty">Choose from \"Add shows\"</string>
+    <string name="polls_create_shows_hint">Tap a live to remove songs from its setlist.</string>
+    <string name="polls_create_shows_title">Choose shows</string>
     <string name="polls_create_subject">Featured</string>
     <string name="polls_create_subject_none">None</string>
     <string name="polls_create_subject_remove">Remove featured</string>
@@ -106,11 +122,26 @@
     <string name="polls_live_all_shows">All shows</string>
     <string name="polls_live_attended_events">Concerts attended</string>
     <string name="polls_live_attended_shows">Shows attended</string>
+    <string name="polls_live_candidate_shows">Shows to choose from</string>
     <string name="polls_live_events">Concerts</string>
+    <string name="polls_live_from_live">By live</string>
+    <string name="polls_live_from_song">By song</string>
+    <string name="polls_live_my_votes">Your votes</string>
     <string name="polls_live_no_results">No results</string>
+    <string name="polls_live_pick_from_live">Choose by live</string>
+    <string name="polls_live_pick_prompt">Search by live or venue</string>
+    <string name="polls_live_pick_title">Choose a live</string>
     <string name="polls_live_search_events">Search by concert or venue</string>
     <string name="polls_live_search_shows">Search by show, concert, or venue</string>
+    <plurals name="polls_live_show_count">
+        <item quantity="one">%1$,d show</item>
+        <item quantity="other">%1$,d shows</item>
+    </plurals>
     <string name="polls_live_shows">Shows</string>
+    <plurals name="polls_live_song_count">
+        <item quantity="one">%1$,d song</item>
+        <item quantity="other">%1$,d songs</item>
+    </plurals>
     <string name="polls_my_votes_empty_message">Vote in Community polls and your history appears here</string>
     <string name="polls_my_votes_empty_title">You haven\'t voted yet</string>
     <string name="polls_my_votes_title">My votes</string>

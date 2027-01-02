@@ -84,11 +84,27 @@ fun SongPollCandidatePicker(
     /** 上のタイトル (選んだ数が後ろに付く)。 */
     title: String = L10n.Polls.pickSongs.resolve(),
     onDismiss: () -> Unit,
+    onConfirm: (List<String>) -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        SongPollCandidatePickerContent(alreadySelected, remaining, restrictedBrandIds, title, header = null, onDismiss = onDismiss, onConfirm = onConfirm)
+    }
+}
+
+/** [SongPollCandidatePicker] のシートの中身。[header] は帯の下に置く部品 (披露の投票の「ライブから｜曲から」)。 */
+@Composable
+internal fun SongPollCandidatePickerContent(
+    alreadySelected: Set<String>,
+    remaining: Int,
+    restrictedBrandIds: Set<String>? = null,
+    title: String = L10n.Polls.pickSongs.resolve(),
+    header: (@Composable () -> Unit)?,
+    onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: SongPollCandidatePickerViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var selection by remember { mutableStateOf(alreadySelected) }
     var query by remember { mutableStateOf("") }
@@ -138,128 +154,127 @@ fun SongPollCandidatePicker(
         onConfirm(ordered + (selection - ordered.toSet()))
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
-            ImasSheetToolbar(
-                kind = ImasSheetToolbarKind.Select(
-                    canFinish = (selection - alreadySelected).isNotEmpty(),
-                    onCancel = onDismiss,
-                    onFinish = { confirm() }
-                ),
-                title = "$title (${selection.size})"
+    Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
+        ImasSheetToolbar(
+            kind = ImasSheetToolbarKind.Select(
+                canFinish = (selection - alreadySelected).isNotEmpty(),
+                onCancel = onDismiss,
+                onFinish = { confirm() }
+            ),
+            title = "$title (${selection.size})"
+        )
+        header?.invoke()
+        Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
+            ImasIconButton(
+                icon = Icons.Filled.FilterList,
+                label = L10n.Polls.pickAdvanced.resolve(),
+                size = ImasIconButtonSize.SMALL,
+                style = if (showAdvanced) ImasIconButtonStyle.TINTED else ImasIconButtonStyle.PLAIN,
+                onClick = { showAdvanced = !showAdvanced }
             )
-            Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
-                ImasIconButton(
-                    icon = Icons.Filled.FilterList,
-                    label = L10n.Polls.pickAdvanced.resolve(),
-                    size = ImasIconButtonSize.SMALL,
-                    style = if (showAdvanced) ImasIconButtonStyle.TINTED else ImasIconButtonStyle.PLAIN,
-                    onClick = { showAdvanced = !showAdvanced }
-                )
-                ImasIconButton(
-                    icon = if (displayMode == SongPickerDisplayMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                    label = if (displayMode == SongPickerDisplayMode.GRID) L10n.Units.listViewModeListA11y.resolve() else L10n.Units.listViewModeGridA11y.resolve(),
-                    size = ImasIconButtonSize.SMALL,
-                    style = ImasIconButtonStyle.PLAIN,
-                    onClick = {
-                        displayMode = if (displayMode == SongPickerDisplayMode.GRID) SongPickerDisplayMode.LIST else SongPickerDisplayMode.GRID
-                    }
+            ImasIconButton(
+                icon = if (displayMode == SongPickerDisplayMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
+                label = if (displayMode == SongPickerDisplayMode.GRID) L10n.Units.listViewModeListA11y.resolve() else L10n.Units.listViewModeGridA11y.resolve(),
+                size = ImasIconButtonSize.SMALL,
+                style = ImasIconButtonStyle.PLAIN,
+                onClick = {
+                    displayMode = if (displayMode == SongPickerDisplayMode.GRID) SongPickerDisplayMode.LIST else SongPickerDisplayMode.GRID
+                }
+            )
+        }
+
+        if (brandOptions.size > 1) {
+            BrandFilterChips(
+                brands = brandOptions.map { BrandFilterItem(it.id, it.shortName) },
+                selectedBrandId = selectedBrandId,
+                onBrandSelected = { selectedBrandId = it }
+            )
+        }
+
+        ImasSearchField(
+            prompt = L10n.Community.pickerSongPrompt.resolve(),
+            text = query,
+            onTextChange = { query = it },
+            modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
+        )
+
+        if (showAdvanced) {
+            ImasTextFieldRow(
+                title = L10n.Polls.pickCredits.resolve(),
+                text = songwriter,
+                onTextChange = { songwriter = it },
+                prompt = L10n.Polls.pickCreditsPrompt.resolve(),
+                modifier = Modifier.padding(horizontal = DS.Space.screen)
+            )
+            Row(
+                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
+                horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)
+            ) {
+                // 絞り込みは先頭の 3 種 (ソロ / ユニット / 全体曲)。語はコアの vocabulary。
+                Vocab.table.songTypes.take(3).forEach { term ->
+                    ImasFilterChip(label = term.shortLabel, selected = selectedSongType == term.value,
+                        onClick = { selectedSongType = if (selectedSongType == term.value) null else term.value })
+                }
+            }
+            Row(
+                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ImasFilterChip(
+                    label = if (selectedTags.isEmpty()) L10n.Songs.filterByTag.resolve() else selectedTags.joinToString(" ＋ ") { it.name },
+                    selected = selectedTags.isNotEmpty(),
+                    onClick = { showTagFilter = true }
                 )
             }
+        }
 
-            if (brandOptions.size > 1) {
-                BrandFilterChips(
-                    brands = brandOptions.map { BrandFilterItem(it.id, it.shortName) },
-                    selectedBrandId = selectedBrandId,
-                    onBrandSelected = { selectedBrandId = it }
-                )
-            }
-
-            ImasSearchField(
-                prompt = L10n.Community.pickerSongPrompt.resolve(),
-                text = query,
-                onTextChange = { query = it },
+        if (overRemaining) {
+            ImasNotice(
+                kind = ImasNoticeKind.WARNING,
+                message = L10n.Polls.pickRemainingSongs(remaining = remaining, added = newlyAddedCount).resolve(),
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
             )
+        }
 
-            if (showAdvanced) {
-                ImasTextFieldRow(
-                    title = L10n.Polls.pickCredits.resolve(),
-                    text = songwriter,
-                    onTextChange = { songwriter = it },
-                    prompt = L10n.Polls.pickCreditsPrompt.resolve(),
-                    modifier = Modifier.padding(horizontal = DS.Space.screen)
-                )
-                Row(
-                    modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
-                    horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)
-                ) {
-                    // 絞り込みは先頭の 3 種 (ソロ / ユニット / 全体曲)。語はコアの vocabulary。
-                    Vocab.table.songTypes.take(3).forEach { term ->
-                        ImasFilterChip(label = term.shortLabel, selected = selectedSongType == term.value,
-                            onClick = { selectedSongType = if (selectedSongType == term.value) null else term.value })
+        if (state.isLoading) {
+            Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) { ImasLoadingState() }
+        } else if (state.songs.isEmpty()) {
+            Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
+                ImasEmptyState(ImasEmptyStateKind.NO_RESULTS, title = L10n.Mastery.groupEmptyTitle.resolve())
+            }
+        } else if (displayMode == SongPickerDisplayMode.GRID) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = DS.Space.gap),
+                contentPadding = PaddingValues(vertical = DS.Space.gap)
+            ) {
+                grouped.forEach { (brand, songs) ->
+                    item(key = "h_${brand.id}", span = { GridItemSpan(maxLineSpan) }) {
+                        ImasSectionHeader(title = "${brand.shortName} (${songs.size})", style = ImasSectionHeaderStyle.SMALL)
+                    }
+                    lazyGridItems(songs, key = { it.song.id }) { entry ->
+                        SongGridCell(entry = entry, isSelected = selection.contains(entry.song.id)) { toggle(entry) }
                     }
                 }
-                Row(
-                    modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ImasFilterChip(
-                        label = if (selectedTags.isEmpty()) L10n.Songs.filterByTag.resolve() else selectedTags.joinToString(" ＋ ") { it.name },
-                        selected = selectedTags.isNotEmpty(),
-                        onClick = { showTagFilter = true }
-                    )
-                }
             }
-
-            if (overRemaining) {
-                ImasNotice(
-                    kind = ImasNoticeKind.WARNING,
-                    message = L10n.Polls.pickRemainingSongs(remaining = remaining, added = newlyAddedCount).resolve(),
-                    modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
-                )
-            }
-
-            if (state.isLoading) {
-                Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) { ImasLoadingState() }
-            } else if (state.songs.isEmpty()) {
-                Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
-                    ImasEmptyState(ImasEmptyStateKind.NO_RESULTS, title = L10n.Mastery.groupEmptyTitle.resolve())
-                }
-            } else if (displayMode == SongPickerDisplayMode.GRID) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = DS.Space.gap),
-                    contentPadding = PaddingValues(vertical = DS.Space.gap)
-                ) {
-                    grouped.forEach { (brand, songs) ->
-                        item(key = "h_${brand.id}", span = { GridItemSpan(maxLineSpan) }) {
-                            ImasSectionHeader(title = "${brand.shortName} (${songs.size})", style = ImasSectionHeaderStyle.SMALL)
-                        }
-                        lazyGridItems(songs, key = { it.song.id }) { entry ->
-                            SongGridCell(entry = entry, isSelected = selection.contains(entry.song.id)) { toggle(entry) }
-                        }
+        } else {
+            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                grouped.forEach { (brand, songs) ->
+                    item(key = "h_${brand.id}") {
+                        ImasSectionHeader(
+                            title = "${brand.shortName} (${songs.size})",
+                            style = ImasSectionHeaderStyle.SMALL,
+                            contentPadding = PaddingValues(horizontal = DS.Space.screen, vertical = DS.Space.header)
+                        )
                     }
-                }
-            } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    grouped.forEach { (brand, songs) ->
-                        item(key = "h_${brand.id}") {
-                            ImasSectionHeader(
-                                title = "${brand.shortName} (${songs.size})",
-                                style = ImasSectionHeaderStyle.SMALL,
-                                contentPadding = PaddingValues(horizontal = DS.Space.screen, vertical = DS.Space.header)
-                            )
-                        }
-                        lazyColumnItems(songs, key = { it.song.id }) { entry ->
-                            ImasSelectableRow(
-                                title = entry.song.title,
-                                subtitle = entry.artistNames.takeIf { it.isNotEmpty() },
-                                isSelected = selection.contains(entry.song.id),
-                                onClick = { toggle(entry) },
-                                leading = ImasRowLeading.Artwork(title = entry.song.title, brand = entry.song.brandId, imageUrl = entry.song.artworkUrl)
-                            )
-                        }
+                    lazyColumnItems(songs, key = { it.song.id }) { entry ->
+                        ImasSelectableRow(
+                            title = entry.song.title,
+                            subtitle = entry.artistNames.takeIf { it.isNotEmpty() },
+                            isSelected = selection.contains(entry.song.id),
+                            onClick = { toggle(entry) },
+                            leading = ImasRowLeading.Artwork(title = entry.song.title, brand = entry.song.brandId, imageUrl = entry.song.artworkUrl)
+                        )
                     }
                 }
             }

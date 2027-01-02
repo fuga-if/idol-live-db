@@ -22,6 +22,8 @@ import com.fugaif.imaslivedb.data.model.VenueHall
 import com.fugaif.imaslivedb.data.model.VenueName
 import com.fugaif.imaslivedb.data.model.ShowWithEventName
 import com.fugaif.imaslivedb.data.model.Vocab
+import uniffi.imas_core.PollLive
+import uniffi.imas_core.PollLiveSong
 import uniffi.imas_core.ShowWithEventNameRecord
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.SetlistDisplayMode
@@ -86,6 +88,18 @@ class EventRepository(
     /** 公演のあるライブ (ライブ・フェス) を最初の公演日つきで。みんなの投票でライブを選ぶ母集団 (iOS `liveOnly: true`)。 */
     suspend fun fetchLiveEventsWithDate(): List<EventWithDateRange> =
         snapshots.query { store -> store.eventsWithFirstDate(null, false, true, null).map { it.toEventWithDateRange() } }
+
+    /** 披露のお題で選べるライブ (歌った記録のある公演を持つもの、新しい順)。[brandIds] は曲のブランドの限定 (null なら全部)。規則はコア。 */
+    suspend fun fetchPollLives(brandIds: Set<String>?): List<PollLive> =
+        snapshots.query { store -> store.pollLives(brandIds?.sorted()) }
+
+    /** 披露の指定候補の id を、ライブ → 公演にまとめる。 */
+    suspend fun fetchPollCandidateLives(entityIds: List<String>): List<PollLive> =
+        snapshots.query { store -> store.pollCandidateLives(entityIds) }
+
+    /** 披露の候補の曲の行 (セトリの順)。 */
+    suspend fun fetchPollLiveSongs(entityIds: List<String>): List<PollLiveSong> =
+        snapshots.query { store -> store.pollLiveSongs(entityIds) }
 
     /** 公演のセトリで歌った曲の id (並び順・重複は呼び出し側で除く)。音源再生の行は入らない (規則はコア)。 */
     suspend fun fetchSungSongIds(showId: String): List<String> =

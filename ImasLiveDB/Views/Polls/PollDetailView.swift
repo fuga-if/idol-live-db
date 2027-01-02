@@ -5,6 +5,7 @@ import SwiftUI
 /// 上から: 主役の名札 → 題・説明・札 → (締切後) 掲示板と表彰台 → 切り口のタブ → ランキング (候補) → 自分の投票のシェア。
 /// 開催中は下に投票券の帯を固定する (残りの票・「候補を足す」)。行は右に引いて投票 / 取消 (行の投票ボタンも残す)。
 /// 順位を伏せたお題は見出しが「候補」になり、票数と順位を出さない (並びはサーバが返す entity_id の順)。
+/// 候補を公演で決めた披露のお題は、ランキングの上に「候補の公演」を並べ、ランキングは票の入ったものだけにする。
 /// 投票の行は `.imasSwipe` を使うため、本体は `List`。
 struct PollDetailView: View {
     @Environment(AppDatabase.self) private var database
@@ -42,6 +43,12 @@ struct PollDetailView: View {
 
     // 候補の名前と顔 (master 参照なので View 側)。
     @State private var candidates: [String: PollCandidate] = [:]
+    /// 候補を公演で決めた披露のお題の、候補の公演 (ライブごと)。それ以外は空。
+    @State private var candidateLives: [PollLive] = []
+    /// 候補のうち「候補の公演」に出せなかったもの。ランキングに並べて投票できるようにする。
+    @State private var unplacedIds: Set<String> = []
+    /// 「候補の公演」で開いたライブ。
+    @State private var openedLive: PollLive?
     @State private var subject: PollCandidate?
     @State private var allIdols: [Idol] = []
     @State private var allUnits: [Unit] = []
@@ -127,6 +134,16 @@ struct PollDetailView: View {
         }
         .sheet(item: $performanceSong, onDismiss: { flushPickedVote() }) { song in
             PollPerformancePickerView(song: song) { key in addCandidate(key) }
+        }
+        .sheet(item: $openedLive) { live in
+            NavigationStack {
+                PollLiveSetlistView(live: live, vm: vm, canVote: canVoteNow)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            ImasToolbarButton(systemImage: "xmark", label: String(localized: L10n.Common.actionClose)) { openedLive = nil }
+                        }
+                    }
+            }
         }
         .sheet(isPresented: $showsVotePrompt, onDismiss: {
             let next = pendingVote
@@ -234,6 +251,7 @@ struct PollDetailView: View {
                 }
                 .pollBlockRow()
             }
+            if !candidateLives.isEmpty { candidateLivesSection }
             switch resultTabs[safe: resultTab] ?? .overall {
             case .overall:
                 rankingSection(detail: detail)
@@ -379,8 +397,23 @@ struct PollDetailView: View {
         }
         return VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
             ImasBoard(title: "RESULT", trailing: meta.imprint, cells: cells)
-            ImasPodium(entries: podium, layout: .row)
+            if showsBanners(detail) {
+                ImasEventBannerPodium(entries: podium.map { p in
+                    ImasEventBannerPodium.Entry(id: p.id, rank: p.rank, title: p.title, subtitle: p.subtitle ?? "",
+                                                brandId: candidates[p.id]?.brandId,
+                                                banner: EventBannerService.shared.bannerURL(for: p.id), action: p.action)
+                })
+            } else {
+                ImasPodium(entries: podium, layout: .row)
+            }
         }
+    }
+
+    /// ライブのお題で、候補のどれかのバナーがこの端末にあるか。
+    /// 1 枚も無ければ今までの半券の行と表彰台のまま出す (記号だけの枠を並べない)。
+    private func showsBanners(_ detail: PollDetail) -> Bool {
+        detail.poll.targetType == .event
+            && detail.entries.contains { EventBannerService.shared.bannerURL(for: $0.entityId) != nil }
     }
 
     // MARK: - Share
@@ -433,33 +466,54 @@ struct PollDetailView: View {
         }
     }
 
+    // MARK: - 候補の公演
+
+    /// いま票を入れられるか (開催中・ログイン済み・隠されていない)。
+    private var canVoteNow: Bool { isSignedIn && poll?.isActive == true && moderation?.votingLocked != true }
+
+    private var candidateLivesSection: some View {
+        ImasListSection(String(localized: L10n.Polls.liveCandidateShows),
+                        count: String(localized: L10n.Polls.liveShowCount(count: candidateLives.reduce(0) { $0 + $1.shows.count }))) {
+            ForEach(candidateLives) { live in
+                ImasEventPickCard(title: eventDisplayName(live.event.name), brandId: live.event.brandId,
+                                  banner: EventBannerService.shared.bannerURL(for: live.event.id),
+                                  period: live.dateRange, detail: live.showsLabel) {
+                    AppAnalytics.tap("poll_detail.open_candidate_live")
+                    openedLive = live
+                }
+            }
+        }
+    }
+
     // MARK: - Ranking
 
     @ViewBuilder
     private func rankingSection(detail: PollDetail) -> some View {
         let hidden = detail.isVotesHidden
-        let entries = detail.poll.isActive ? detail.entries : Array(detail.entries.dropFirst(3))
+        let grouped = detail.isGroupedByShow && unplacedIds.isEmpty
+        let ranked = detail.rankedEntries(unplaced: unplacedIds)
+        let entries = detail.poll.isActive ? ranked : Array(ranked.dropFirst(3))
         let offset = detail.poll.isActive ? 0 : 3
         let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
         Section {
-            if detail.entries.isEmpty {
+            if ranked.isEmpty, !(grouped && hidden) {
                 ImasEmptyState(systemImage: "chart.bar", title: String(localized: L10n.Polls.detailEmptyTitle), message: String(localized: L10n.Polls.detailEmptyMessage))
                     .pollBlockRow()
             }
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail, index: index, count: entries.count)
+                candidateRow(entry: entry, rank: ranks[safe: index + offset].map { Int($0) } ?? 0, detail: detail, index: index, count: entries.count)
             }
             if hidden {
                 ImasNote(String(localized: L10n.Polls.detailHiddenNote)).pollBlockRow()
             }
         } header: {
             ImasSectionHeader(
-                hidden ? String(localized: L10n.Polls.detailCandidates) : (detail.poll.isActive ? String(localized: L10n.Polls.detailRanking) : String(localized: L10n.Polls.detailRankFrom(rank: ranks[safe: offset].map { Int($0) } ?? 4))),
-                count: detail.entries.isEmpty ? nil : "\(detail.entries.count)\(detail.poll.targetType.meta.countUnit)",
+                hidden ? String(localized: grouped ? L10n.Polls.liveMyVotes : L10n.Polls.detailCandidates) : (detail.poll.isActive ? String(localized: L10n.Polls.detailRanking) : String(localized: L10n.Polls.detailRankFrom(rank: ranks[safe: offset].map { Int($0) } ?? 4))),
+                count: ranked.isEmpty ? nil : "\(ranked.count)\(detail.poll.targetType.meta.countUnit)",
                 style: .small
             )
             .textCase(nil)
-            .opacity(!detail.poll.isActive && entries.isEmpty ? 0 : 1)
+            .opacity(entries.isEmpty && (!detail.poll.isActive || (grouped && hidden)) ? 0 : 1)
         }
     }
 
@@ -475,6 +529,12 @@ struct PollDetailView: View {
             : []
         Group {
             switch candidate?.face {
+            case let .event(event, _) where showsBanners(detail):
+                ImasEventBannerRow(event: event, banner: EventBannerService.shared.bannerURL(for: event.id),
+                                   subtitle: candidate?.subtitle) {
+                    stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
+                                 canVote: canVote, disabled: voteDisabled, toggle: toggle)
+                }
             case let .event(event, date):
                 ImasEventRow(event: event, date: date, subtitle: candidate?.subtitle) {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
@@ -676,6 +736,7 @@ struct PollDetailView: View {
         if let detail = vm.detail, detail.poll.isActive, isSignedIn, moderation?.votingLocked != true, let tray = vm.tray {
             ImasVoteTray(
                 total: Int(tray.total), used: Int(tray.used), remainingLabel: tray.remainingLabel,
+                addTitle: String(localized: detail.poll.targetType == .performance ? L10n.Polls.livePickFromLive : L10n.Design.pollAddCandidate),
                 isBusy: vm.isVoting, message: vm.errorMessage,
                 onAdd: tray.canAddCandidate ? {
                     AppAnalytics.tap("poll_detail.add_vote")
@@ -777,10 +838,8 @@ struct PollDetailView: View {
             case .show:
                 PollLivePickerView(mode: .show, restrictedBrandIds: brandIds, selectedIds: Set(voted)) { addCandidate($0) }
             case .performance:
-                SongSearchPickerView(restrictedBrandIds: brandIds) { songs in
-                    pendingPerformanceSong = songs.first
-                }
-                .environment(database)
+                PollLiveSongPicker(vm: vm, restrictedBrandIds: brandIds) { pendingPerformanceSong = $0 }
+                    .environment(database)
             }
         }
     }
@@ -884,11 +943,21 @@ struct PollDetailView: View {
         candidates.values.map { PollCommentEntityName(entityId: $0.id, name: $0.title) }
     }
 
-    private var candidateKey: String { vm.detail?.entries.map(\.entityId).sorted().joined(separator: ",") ?? "" }
+    private var candidateKey: String {
+        vm.detail.map { $0.rankedEntries().map(\.entityId).sorted().joined(separator: ",") + "#\($0.entries.count)" } ?? ""
+    }
 
     private func resolveCandidates() async {
         guard let detail = vm.detail else { return }
-        let missing = detail.entries.map(\.entityId).filter { candidates[$0] == nil }
+        let grouped = detail.isGroupedByShow
+        if grouped, candidateLives.isEmpty {
+            let ids = detail.poll.scopeEntityIds ?? detail.entries.map(\.entityId)
+            candidateLives = (try? await AppContainer.shared.pollLiveReading.candidateLives(entityIds: ids)) ?? []
+            unplacedIds = Set(ids).subtracting(candidateLives.flatMap(\.shows).flatMap(\.entityIds))
+        }
+        // 表彰台・結果の画像は票の無い候補も上から載せるので、先頭の名前も引く。
+        let named = grouped ? detail.rankedEntries(unplaced: unplacedIds) + detail.entries.prefix(10) : detail.entries
+        let missing = Array(Set(named.map(\.entityId))).filter { candidates[$0] == nil }
         guard !missing.isEmpty else { return }
         let found = await PollCandidateResolver.resolve(ids: missing, target: detail.poll.targetType)
         candidates.merge(found) { _, new in new }

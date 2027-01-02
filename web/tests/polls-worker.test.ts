@@ -1,14 +1,15 @@
 // お題のページ (docs/WEB-POLLS.md): Worker が組む一覧と 1 件、中継の口、島の判断。
 import { describe, expect, it } from "vitest";
-import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listApiPath, listPage, listPath, matchPoll, matchPollImage, matchSegments, parseCardsQuery, pollOgPath, pollPage, pollShare, rowHtml, scopeNote, shareCardKeys, type PollBrand, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
+import { MAX_ENTRIES, cachedCards, cardKeys, commentsHtml, createPage, entryView, listApiPath, listPage, listPath, matchPoll, matchPollImage, matchSegments, parseCardsQuery, pollOgPath, pollPage, pollShare, rowHtml, scopeNote, shareCardKeys, type PollBrand, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
 import { tabHtml } from "../src/lib/poll-segments";
 import { apiAllowed, safeNext } from "../worker/auth";
 import { buttonState, failureMessage, meLine, shareTarget } from "../src/lib/poll-vote";
 import { filterRows, performancesOf, pickFiles, type PickRow } from "../src/lib/poll-pick";
+import { buildLives, liveSub, orderLives } from "../src/lib/poll-live-pick";
 import type { Card } from "../src/lib/poll-view";
-import { blocker, createFailure, requestBody, setlistCandidates, switchTarget, type Draft } from "../src/lib/poll-create";
+import { blocker, createFailure, manualRows, requestBody, setlistCandidates, switchTarget, type Draft } from "../src/lib/poll-create";
 import { rowHtml as commentRowHtml, toggleHide } from "../src/lib/poll-comments";
-import { competitionRanks, pollCardHtml } from "../src/lib/poll-view";
+import { candidateLives, competitionRanks, groupsByShow, pollCardHtml } from "../src/lib/poll-view";
 
 const NOW = Date.UTC(2026, 11, 16, 3, 0, 0);
 const LATER = Math.floor(NOW / 1000) + 86400;
@@ -498,7 +499,7 @@ describe("候補ピッカー", () => {
   it("種類ごとに読む索引。ペアはアイドル、披露は曲・公演・披露の表", () => {
     expect(pickFiles("song")).toEqual(["song"]);
     expect(pickFiles("pair")).toEqual(["idol"]);
-    expect(pickFiles("performance")).toEqual(["song", "show", "performances"]);
+    expect(pickFiles("performance")).toEqual(["song", "show", "performances", "lives", "setlists"]);
     expect(pickFiles("album")).toEqual([]);
   });
 
@@ -692,10 +693,128 @@ describe("作るページの見本とセトリ", () => {
     const setlists = { byShow: [[2, 0], [1]] };
     const key = (show: string, song: string) => `${show}|${song}`;
     expect(setlistCandidates("sh2", setlists, shows, songs, key)).toEqual([
-      { id: "sh2|s2", label: "曲C (DAY2)" },
-      { id: "sh2|s0", label: "曲A (DAY2)" },
+      { id: "sh2|s2", label: "曲C (DAY2)", group: "DAY2" },
+      { id: "sh2|s0", label: "曲A (DAY2)", group: "DAY2" },
     ]);
-    expect(setlistCandidates("sh1", setlists, shows, songs, key)).toEqual([{ id: "sh1|s1", label: "曲B (DAY1)" }]);
+    expect(setlistCandidates("sh1", setlists, shows, songs, key)).toEqual([{ id: "sh1|s1", label: "曲B (DAY1)", group: "DAY1" }]);
     expect(setlistCandidates("nope", setlists, shows, songs, key)).toEqual([]);
+  });
+});
+
+describe("披露をライブから選ぶ", () => {
+  const perfCards: Record<string, Card> = Object.fromEntries(
+    [
+      ...["d1", "d2"].map((d, i): Card => ({ kind: "show", id: d, title: `DAY${i + 1}`, eventName: "10th<LIVE>", date: `2026-01-0${i + 1}`, path: `/shows/${d}/` })),
+      ...Array.from({ length: 500 }, (_, i): Card => ({ kind: "song", id: `s${i}`, title: `曲${i}`, path: `/songs/s${i}/` })),
+    ].map((c) => [`${c.kind}:${c.id}`, c])
+  );
+  const perf = (ids: string[], votes: number[] = [], votesHidden = false) =>
+    pollPage(
+      detail({ target_type: "performance", candidate_scope: "manual", scope_entity_ids: ids }, ids.map((entity_id, i) => ({ entity_id, vote_count: votes[i] ?? 0 })), votesHidden),
+      perfCards,
+      NOW
+    ).main;
+  const count = (html: string, s: string) => html.split(s).length - 1;
+
+  it("指定候補の上限 (500 件) まで、どの候補も押せる", () => {
+    expect(MAX_ENTRIES).toBe(500);
+    const ids = Array.from({ length: 500 }, (_, i) => `${i < 250 ? "d1" : "d2"}|s${i}`);
+    const html = perf(ids);
+    expect(count(html, "data-poll-vote")).toBe(500);
+    expect(html).toContain('data-entity="d2|s499"');
+    // まとまりで見せない種類も同じ。
+    const songs = Array.from({ length: 500 }, (_, i) => ({ entity_id: `s${i}`, vote_count: 0 }));
+    expect(count(pollPage(detail({ candidate_scope: "manual" }, songs), perfCards, NOW).main, "data-poll-vote")).toBe(500);
+  });
+
+  it("公演で決めたお題は候補を公演に分け、ランキングは票の入った候補だけ", () => {
+    const html = perf(["d1|s1", "d1|s0", "d2|s2", "d2|s3"], [0, 4, 0, 0]);
+    const [lives, ranking] = html.split("ランキング</h2>") as [string, string];
+    expect(lives).toContain("候補の公演");
+    expect(lives).toContain("10th&lt;LIVE&gt;");
+    expect(lives).toContain("DAY1・DAY2 · 4曲");
+    // セトリの順 (候補に入れた順) のまま。
+    expect(lives.indexOf("d1|s1")).toBeLessThan(lives.indexOf("d1|s0"));
+    expect(count(ranking, "data-entity")).toBe(1);
+    expect(ranking).toContain('data-entity="d1|s0"');
+  });
+
+  it("伏せたお題は順位の代わりに「あなたの投票」(票を入れるまで見出しごと隠す)", () => {
+    const html = perf(["d1|s0", "d1|s1"], [], true);
+    expect(html).toContain("data-poll-mine hidden>あなたの投票");
+    expect(html).not.toContain("ランキング");
+    expect(html).not.toContain("まだ票がありません");
+  });
+
+  it("1 曲を公演ごとに比べるお題は、今までどおり 1 本の一覧", () => {
+    const ids = ["d1|s0", "d2|s0"];
+    expect(groupsByShow(ids)).toBe(false);
+    expect(perf(ids)).not.toContain("候補の公演");
+    expect(groupsByShow(["d1|s0", "d1|s1", "d2|s0", "d2|s1"])).toBe(true);
+    expect(groupsByShow([])).toBe(false);
+  });
+
+  it("同じ日に同じ名前の公演は、2 つ目から番号を添える", () => {
+    const show = (id: string) => ({ ...perfCards["show:d1"]!, key: `show:${id}` });
+    const cards = { ...perfCards, "show:x2": show("x2"), "show:x1": show("x1") };
+    const [live] = candidateLives(["x2|s1", "x1|s1"], cards);
+    expect(live!.days.map((d) => d.showId)).toEqual(["x1", "x2"]);
+    expect(live!.days[1]!.label).toBe(`${live!.days[0]!.label} (2)`);
+  });
+
+  it("候補のまとまりは札の無い候補を飛ばし、公演は日付の順", () => {
+    expect(candidateLives(["d2|s0", "d1|s1", "gone|s1", "d1|none"], perfCards)).toEqual([
+      {
+        name: "10th<LIVE>",
+        count: 2,
+        days: [
+          { showId: "d1", label: "DAY1", date: "2026-01-01", entities: ["d1|s1"] },
+          { showId: "d2", label: "DAY2", date: "2026-01-02", entities: ["d2|s0"] },
+        ],
+      },
+    ]);
+  });
+
+  const row = (i: string, n: string, b: string | null = null, s: string | null = null): PickRow => ({ i, n, s, b, f: n });
+  const data = {
+    lives: {
+      rows: [row("e2", "新しいライブ", "ml", "2026-02-01 (日)"), row("e1", "古いライブ", "cg")],
+      shows: [[{ r: 0, l: "DAY1", d: "2/1（日）" }, { r: 1, l: "DAY2", d: "2/2（月）" }], [{ r: 2, l: "1/1（木）", d: "" }]],
+    },
+    setlists: { byShow: [[1, 0], [2], [0]] },
+    shows: [row("a", "A"), row("b", "B"), row("c", "C")],
+    songs: [row("s0", "曲0", "ml"), row("s1", "曲1", "cg"), row("s2", "曲2", "cg")],
+    key: (show: string, song: string) => `${show}|${song}`,
+  };
+
+  it("ライブの行とセトリ。ブランドで絞ると曲の無い公演を落とす", () => {
+    const all = buildLives(data, null);
+    expect(all.map((l) => [l.id, liveSub(l)])).toEqual([
+      ["e2", "2026-02-01 (日) · 2公演 · 3曲"],
+      ["e1", "1公演 · 1曲"],
+    ]);
+    expect(all[0]!.days[0]!.songs.map((s) => s.id)).toEqual(["a|s1", "a|s0"]);
+    expect(all[0]!.days[0]!.songs[0]!.label).toBe("曲1 (新しいライブ DAY1)");
+    const ml = buildLives(data, new Set(["ml"]));
+    expect(ml.map((l) => [l.id, l.days.map((d) => d.label), l.songCount])).toEqual([
+      ["e2", ["DAY1"], 1],
+      ["e1", ["1/1（木）"], 1],
+    ]);
+  });
+
+  it("参加したライブを先に、検索は両方に効く", () => {
+    const all = buildLives(data, null);
+    const attended = (s: string) => s === "c";
+    expect(orderLives(all, "", attended)).toMatchObject({ mine: [{ id: "e1" }], rest: [{ id: "e2" }] });
+    expect(orderLives(all, "新しい", attended)).toMatchObject({ mine: [], rest: [{ id: "e2" }] });
+  });
+
+  it("作る画面の指定候補は、公演で選んだぶんを 1 行にまとめる", () => {
+    const g = (id: string, label: string) => ({ id, label, group: "ライブ DAY1" });
+    expect(manualRows([g("a|s0", "曲0"), { id: "b|s0", label: "曲0 (B)" }, g("a|s1", "曲1")])).toEqual([
+      { label: "ライブ DAY1", sub: "2曲", ids: ["a|s0", "a|s1"] },
+      { label: "曲0 (B)", sub: null, ids: ["b|s0"] },
+    ]);
+    expect(manualRows([g("a|s0", "曲0")])).toEqual([{ label: "曲0", sub: null, ids: ["a|s0"] }]);
   });
 });

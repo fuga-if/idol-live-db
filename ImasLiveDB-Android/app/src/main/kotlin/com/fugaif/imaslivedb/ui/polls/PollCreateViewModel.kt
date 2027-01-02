@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollCreateQuotaNote
+import uniffi.imas_core.PollLive
 import uniffi.imas_core.PollSubjectKind
+import uniffi.imas_core.pollManualMax
 import uniffi.imas_core.pollPerformanceKey
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollCreateQuotaNote
@@ -26,6 +28,13 @@ data class PollCreateUiState(
     val brands: List<Brand> = emptyList(),
     /** 候補指定スコープで選んだ候補 (名前と顔つき)。対象種別を切り替えたら混在させないため空にする。 */
     val candidates: List<PollCandidate> = emptyList(),
+    /**
+     * 披露の指定候補 (`show_id|song_id`、選んだ順)。公演ごとのカードで出すので、1 曲ずつ名前は引かない。
+     * 披露のときは [candidates] でなくこちらを使う。
+     */
+    val performanceIds: List<String> = emptyList(),
+    /** 披露で選べるライブ (披露を選んだときに 1 度だけ読む)。 */
+    val lives: List<PollLive> = emptyList(),
     /** 主役 (任意) とその名前・顔。 */
     val subject: CommunityApi.PollSubject? = null,
     val subjectCandidate: PollCandidate? = null,
@@ -34,6 +43,10 @@ data class PollCreateUiState(
     /** 今日あと何件作れるか。読めなかったとき (古いサーバ・オフライン) は出さず、送信も止めない。 */
     val quotaNote: PollCreateQuotaNote? = null
 )
+
+/** 送る指定候補の id。披露だけは公演ごとに持つ [PollCreateUiState.performanceIds]。 */
+internal fun PollCreateUiState.manualIds(target: PollCardTarget?): List<String> =
+    if (target == PollCardTarget.PERFORMANCE) performanceIds else candidates.map { it.id }
 
 /**
  * お題作成フォームのうち、ローカル master / サーバに触る部分だけを持つ ViewModel。
@@ -114,10 +127,22 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
         val subject = _uiState.value.subject ?: return false
         if (target != PollCardTarget.PERFORMANCE || subject.kind != PollSubjectKind.SHOW) return false
         val songIds = runCatching { module.eventRepository.fetchSungSongIds(subject.id) }.getOrDefault(emptyList())
-        val keys = songIds.map { pollPerformanceKey(subject.id, it) }.distinct()
-        val found = resolver.resolve(keys, target)
-        _uiState.value = _uiState.value.copy(candidates = keys.mapNotNull { found[it] })
+        setPerformances(songIds.map { pollPerformanceKey(subject.id, it) }.distinct())
         return true
+    }
+
+    /** 披露の候補を置き換える (上限を超える分は入れない)。 */
+    fun setPerformances(ids: List<String>) {
+        _uiState.value = _uiState.value.copy(performanceIds = ids.take(pollManualMax().toInt()))
+    }
+
+    /** 披露で選べるライブを読む (1 度だけ)。 */
+    fun loadLives() {
+        if (_uiState.value.lives.isNotEmpty()) return
+        viewModelScope.launch {
+            val lives = runCatching { module.eventRepository.fetchPollLives(null) }.getOrDefault(emptyList())
+            _uiState.value = _uiState.value.copy(lives = lives)
+        }
     }
 
     fun removeCandidate(entityId: String) {
@@ -128,7 +153,7 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 対象種別 (曲/アイドル/ユニット) を切り替えた時は候補を捨てる (種別をまたいだ候補は作れない)。 */
     fun clearCandidates() {
-        _uiState.value = _uiState.value.copy(candidates = emptyList())
+        _uiState.value = _uiState.value.copy(candidates = emptyList(), performanceIds = emptyList())
     }
 
     /** 作成に成功したら [onCreated] に新しいお題を渡す。失敗理由は uiState.errorMessage に出す。 */
@@ -155,7 +180,7 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
                     candidateScope = scope,
                     // スコープ外の ID は送らない (サーバも無視するが、意図を body に出す)。
                     scopeBrandIds = brandIds.sorted(),
-                    scopeEntityIds = _uiState.value.candidates.map { it.id },
+                    scopeEntityIds = _uiState.value.manualIds(target),
                     subject = _uiState.value.subject,
                     hideInterim = hideInterim,
                     category = category,

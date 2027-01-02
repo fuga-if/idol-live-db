@@ -247,6 +247,8 @@ struct ImasSelectionMark: View {
     var size: CGFloat = 20
     /// 1 つだけ選ぶ一覧では ○ を出さず、選んだ行にだけ ✓ を出す。
     var isSingle: Bool = false
+    /// まとまりの一部だけ選んでいる (ライブの 1 公演だけなど)。塗りの − にする。`isSelected` より優先。
+    var isPartial: Bool = false
 
     @Environment(\.imasTheme) private var envTheme
     @Environment(\.colorScheme) private var scheme
@@ -261,9 +263,9 @@ struct ImasSelectionMark: View {
                     .foregroundStyle(accent)
                     .opacity(isSelected ? 1 : 0)
             } else {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                Image(systemName: isPartial ? "minus.circle.fill" : isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.imasScaled(size, weight: .regular))
-                    .foregroundStyle(isSelected ? accent : DS.ink3)
+                    .foregroundStyle(isSelected || isPartial ? accent : DS.ink3)
             }
         }
         .frame(width: size + 4, height: size + 4)

@@ -7,6 +7,7 @@ import SwiftUI
 ///
 /// 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → カテゴリ (必須) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
 /// 主役が公演で種類が披露のときは、その公演のセトリ全曲を指定候補にする。
+/// 披露の「候補指定」は「公演を指定」。ライブまるごとか公演ごとに選び、要らない曲はセトリから外す。
 struct PollCreateSheet: View {
     /// 主役を入れた状態で開く (アイドル・ユニット・曲・ライブ・公演の詳細の「このお題」から)。
     var initialSubject: PollSubject? = nil
@@ -36,6 +37,11 @@ struct PollCreateSheet: View {
     /// 指定候補 (選んだ順)。id は種類ごとの候補の id (ペア・披露はコアの形)。
     @State private var manualIds: [String] = []
     @State private var manualCandidates: [String: PollCandidate] = [:]
+    /// 披露の候補を公演で決めるときのライブ (全部) と、そのうち候補のあるもの・曲を外す画面で開いているもの。
+    @State private var lives: [PollLive] = []
+    @State private var pickedLives: [PollLive] = []
+    @State private var showsShowsPicker = false
+    @State private var editingLive: PollLive?
     @State private var subject: PollSubject?
     @State private var subjectCandidate: PollCandidate?
     @State private var brands: [Brand] = []
@@ -187,6 +193,8 @@ struct PollCreateSheet: View {
                 }
             }
             .onChange(of: manualIds) { _, ids in
+                // 披露は公演ごとのカードで出すので、1 曲ずつ名前を引かない。
+                guard targetType != .performance else { return refreshPickedLives() }
                 Task {
                     let missing = ids.filter { manualCandidates[$0] == nil }
                     guard !missing.isEmpty else { return }
@@ -194,6 +202,17 @@ struct PollCreateSheet: View {
                     let found = await PollCandidateResolver.resolve(ids: missing, target: targetType)
                     manualCandidates.merge(found) { _, new in new }
                 }
+            }
+            .task(id: targetType == .performance) {
+                guard targetType == .performance, lives.isEmpty else { return }
+                lives = (try? await AppContainer.shared.pollLiveReading.pollLives(brandIds: nil)) ?? []
+                refreshPickedLives()
+            }
+            .navigationDestination(item: $editingLive) { live in
+                PollLiveSongsEditor(live: live, ids: $manualIds)
+            }
+            .sheet(isPresented: $showsShowsPicker) {
+                PollShowsPickerView(selected: manualIds) { manualIds = $0 }
             }
             .confirmationDialog(String(localized: L10n.Polls.createSubjectKind), isPresented: $showSubjectKinds, titleVisibility: .visible) {
                 ForEach([PollSubjectKind.idol, .unit, .song, .event, .show], id: \.self) { kind in
@@ -323,10 +342,10 @@ struct PollCreateSheet: View {
         guard targetType == .performance, let subject, subject.kind == .show else { return }
         let rows = (try? await AppContainer.shared.showReading.setlist(showId: subject.id)) ?? []
         var seen = Set<String>()
-        manualIds = rows.filter(\.isSung).compactMap { row in
+        manualIds = Array(rows.filter(\.isSung).compactMap { row in
             let key = pollPerformanceKey(showId: subject.id, songId: row.songId)
             return seen.insert(key).inserted ? key : nil
-        }
+        }.prefix(Int(pollManualMax())))
         scopeIndex = 2
     }
 
@@ -335,15 +354,16 @@ struct PollCreateSheet: View {
     private var scopeSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
             ImasSectionHeader(String(localized: L10n.Polls.createCandidates), style: .small)
-            ImasSegmented(labels: [String(localized: L10n.Polls.createScopeAll), String(localized: L10n.Polls.scopeBrand), String(localized: L10n.Polls.createScopeManual)], selection: $scopeIndex)
+            ImasSegmented(labels: [String(localized: L10n.Polls.createScopeAll), String(localized: L10n.Polls.scopeBrand), String(localized: targetType == .performance ? L10n.Polls.createScopeShows : L10n.Polls.createScopeManual)], selection: $scopeIndex)
 
             switch scope {
             case .all:
-                ImasNote(String(localized: L10n.Polls.createScopeAllNote(target: targetLabel)))
+                ImasNote(targetType == .performance ? String(localized: L10n.Polls.createScopeShowsNote)
+                                                    : String(localized: L10n.Polls.createScopeAllNote(target: targetLabel)))
             case .brand:
                 brandScopePicker
             case .manual:
-                manualScopePicker
+                if targetType == .performance { showsScopePicker } else { manualScopePicker }
             }
         }
     }
@@ -392,6 +412,54 @@ struct PollCreateSheet: View {
         }
     }
 
+    /// 披露の候補を公演で決める欄。選んだライブを並べ、押すとセトリから曲を外せる。
+    private var showsScopePicker: some View {
+        let picked = Set(manualIds)
+        return VStack(alignment: .leading, spacing: DS.Space.gap) {
+            if manualIds.isEmpty {
+                ImasCardList { ImasEmptyState(.empty, title: String(localized: L10n.Polls.createShowsEmpty)) }
+            }
+            ForEach(pickedLives) { live in
+                ImasEventPickCard(title: eventDisplayName(live.event.name), brandId: live.event.brandId,
+                                  banner: EventBannerService.shared.bannerURL(for: live.event.id),
+                                  detail: pickedLabel(live, picked: picked),
+                                  trailing: .remove(label: String(localized: L10n.Polls.createRemoveCandidate)) {
+                                      let gone = Set(live.shows.flatMap(\.entityIds))
+                                      manualIds.removeAll { gone.contains($0) }
+                                  }) {
+                    AppAnalytics.tap("poll_create.edit_live_songs")
+                    editingLive = live
+                }
+            }
+            ImasActionRow(title: String(localized: L10n.Polls.createAddShow), systemImage: "plus.circle.fill") {
+                AppAnalytics.tap("poll_create.add_shows")
+                showsShowsPicker = true
+            }
+            ImasActionRow(title: String(localized: L10n.Polls.createAddFromSong), systemImage: "music.note") {
+                AppAnalytics.tap("poll_create.add_from_song")
+                candidatePicker = PollPickerKind(target: .performance)
+            }
+            Text(String(localized: L10n.Polls.createCandidateSongs(count: manualCount, max: Int(pollManualMax()))))
+                .imasText(.meta, color: manualCount >= 2 ? DS.ink2 : DS.danger)
+            if !manualIds.isEmpty { ImasNote(String(localized: L10n.Polls.createShowsHint)) }
+        }
+    }
+
+    /// 「DAY1・DAY2 · 59曲」。一部の曲だけなら「DAY1 · 30 / 35曲が候補」。
+    private func pickedLabel(_ live: PollLive, picked: Set<String>) -> String {
+        let days = live.shows.map { ($0, $0.entityIds.filter(picked.contains).count) }.filter { $0.1 > 0 }
+        let count = days.reduce(0) { $0 + $1.1 }
+        let total = days.reduce(0) { $0 + $1.0.entityIds.count }
+        let songs = count == total ? String(localized: L10n.Polls.liveSongCount(count: count))
+                                   : String(localized: L10n.Polls.createPickedSongs(picked: count, total: total))
+        return "\(days.map(\.0.label).joined(separator: "・")) · \(songs)"
+    }
+
+    private func refreshPickedLives() {
+        let picked = Set(manualIds)
+        pickedLives = lives.filter { $0.shows.contains { $0.entityIds.contains(where: picked.contains) } }
+    }
+
     private func manualRow(label: String, subtitle: String?, onRemove: @escaping () -> Void) -> some View {
         ImasRow(
             title: label,
@@ -406,7 +474,7 @@ struct PollCreateSheet: View {
     }
 
     private func appendManual(_ id: String) {
-        if !manualIds.contains(id) { manualIds.append(id) }
+        if !manualIds.contains(id), manualIds.count < Int(pollManualMax()) { manualIds.append(id) }
     }
 
     /// 選択差分を順序を保って反映する (既存はそのまま、新規分だけ末尾に)。

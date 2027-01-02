@@ -68,6 +68,20 @@
       "note": "みんなの投票",
       "zh-Hans": "添加候选"
     },
+    "create.add_from_song": {
+      "en": "Add by song",
+      "ja": "曲から足す",
+      "ko": "곡에서 추가",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "从歌曲添加"
+    },
+    "create.add_show": {
+      "en": "Add shows",
+      "ja": "公演を足す",
+      "ko": "공연 추가",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "添加场次"
+    },
     "create.candidate_idols": {
       "en": "Candidate idols",
       "ja": "候補アイドル",
@@ -77,6 +91,26 @@
         "ios"
       ],
       "zh-Hans": "候选偶像"
+    },
+    "create.candidate_songs": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        },
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "en": {
+        "one": "{count} song (up to {max})",
+        "other": "{count} songs (up to {max})"
+      },
+      "ja": "候補 {count}曲（{max}曲まで）",
+      "ko": "후보 {count}곡 (최대 {max}곡)",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "候选 {count}首（最多{max}首）"
     },
     "create.candidates": {
       "en": "Poll candidates",
@@ -94,6 +128,13 @@
         "ios"
       ],
       "zh-Hans": "请从“添加候选”中选择"
+    },
+    "create.clear_all": {
+      "en": "Remove all",
+      "ja": "すべて外す",
+      "ko": "모두 빼기",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "全部移除"
     },
     "create.days": {
       "args": [
@@ -222,6 +263,19 @@
       "note": "みんなの投票",
       "zh-Hans": "至少需要2个候选。"
     },
+    "create.over_limit": {
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "en": "You can choose up to {max} songs",
+      "ja": "候補は{max}曲までです",
+      "ko": "후보는 {max}곡까지예요",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "候选最多{max}首"
+    },
     "create.period": {
       "en": "Voting period",
       "ja": "募集期間",
@@ -243,6 +297,23 @@
       "note": "みんなの投票",
       "zh-Hans": "请至少选择1个"
     },
+    "create.picked_songs": {
+      "args": [
+        {
+          "name": "picked",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "en": "{picked} of {total} songs",
+      "ja": "{picked} / {total}曲が候補",
+      "ko": "{total}곡 중 {picked}곡이 후보",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "{total}首中的{picked}首为候选"
+    },
     "create.rank": {
       "en": "Ranking",
       "ja": "順位",
@@ -255,9 +326,6 @@
       "ja": "候補から外す",
       "ko": "후보에서 빼기",
       "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ],
       "zh-Hans": "移出候选"
     },
     "create.sample_kind": {
@@ -333,6 +401,27 @@
       "note": "候補の範囲",
       "zh-Hans": "指定候选"
     },
+    "create.scope_shows": {
+      "en": "Choose shows",
+      "ja": "公演を指定",
+      "ko": "공연 지정",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "指定场次"
+    },
+    "create.scope_shows_note": {
+      "en": "People can vote from any live unless you choose shows.",
+      "ja": "「公演を指定」にしなければ、すべてのライブから投票できます。",
+      "ko": "‘공연 지정’을 고르지 않으면 모든 라이브에서 투표할 수 있어요.",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "不选择「指定场次」时，可从所有演唱会中投票。"
+    },
+    "create.select_all": {
+      "en": "Select all",
+      "ja": "すべて候補にする",
+      "ko": "모두 후보로",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "全部设为候选"
+    },
     "create.selected_count": {
       "args": [
         {
@@ -348,6 +437,27 @@
       "ko": "{count}개 선택 중",
       "note": "みんなの投票",
       "zh-Hans": "已选{count}个"
+    },
+    "create.shows_empty": {
+      "en": "Choose from \"Add shows\"",
+      "ja": "「公演を足す」から選んでください",
+      "ko": "‘공연 추가’에서 골라 주세요",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "请从「添加场次」中选择"
+    },
+    "create.shows_hint": {
+      "en": "Tap a live to remove songs from its setlist.",
+      "ja": "ライブを押すと、セトリから曲を外せます。",
+      "ko": "라이브를 누르면 세트리스트에서 곡을 뺄 수 있어요.",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "点按演唱会可从歌单中移除歌曲。"
+    },
+    "create.shows_title": {
+      "en": "Choose shows",
+      "ja": "公演を選ぶ",
+      "ko": "공연 선택",
+      "note": "お題を作る画面 (披露の候補を公演で決める)",
+      "zh-Hans": "选择场次"
     },
     "create.subject": {
       "en": "Featured",
@@ -961,6 +1071,13 @@
       "note": "みんなの投票",
       "zh-Hans": "参加过的场次"
     },
+    "live.candidate_shows": {
+      "en": "Shows to choose from",
+      "ja": "候補の公演",
+      "ko": "후보 공연",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "候选场次"
+    },
     "live.events": {
       "en": "Concerts",
       "ja": "ライブ",
@@ -968,12 +1085,54 @@
       "note": "画面の題",
       "zh-Hans": "演唱会"
     },
+    "live.from_live": {
+      "en": "By live",
+      "ja": "ライブから",
+      "ko": "라이브에서",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "按演唱会"
+    },
+    "live.from_song": {
+      "en": "By song",
+      "ja": "曲から",
+      "ko": "곡에서",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "按歌曲"
+    },
+    "live.my_votes": {
+      "en": "Your votes",
+      "ja": "あなたの投票",
+      "ko": "내 투표",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "你的投票"
+    },
     "live.no_results": {
       "en": "No results",
       "ja": "見つかりません",
       "ko": "찾을 수 없어요",
       "note": "みんなの投票",
       "zh-Hans": "没有找到"
+    },
+    "live.pick_from_live": {
+      "en": "Choose by live",
+      "ja": "ライブから選ぶ",
+      "ko": "라이브에서 고르기",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "从演唱会选择"
+    },
+    "live.pick_prompt": {
+      "en": "Search by live or venue",
+      "ja": "ライブ名・会場で探す",
+      "ko": "라이브명·공연장으로 찾기",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "按演唱会名或场馆搜索"
+    },
+    "live.pick_title": {
+      "en": "Choose a live",
+      "ja": "ライブを選ぶ",
+      "ko": "라이브 선택",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "选择演唱会"
     },
     "live.search_events": {
       "en": "Search by concert or venue",
@@ -989,12 +1148,44 @@
       "note": "みんなの投票",
       "zh-Hans": "按场次名称、演唱会名称、场馆搜索"
     },
+    "live.show_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} show",
+        "other": "{count} shows"
+      },
+      "ja": "{count}公演",
+      "ko": "{count}공연",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "{count}场"
+    },
     "live.shows": {
       "en": "Shows",
       "ja": "公演",
       "ko": "공연",
       "note": "画面の題",
       "zh-Hans": "场次"
+    },
+    "live.song_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} song",
+        "other": "{count} songs"
+      },
+      "ja": "{count}曲",
+      "ko": "{count}곡",
+      "note": "みんなの投票 (披露をライブから選ぶ)",
+      "zh-Hans": "{count}首"
     },
     "loading": {
       "en": "Loading…",

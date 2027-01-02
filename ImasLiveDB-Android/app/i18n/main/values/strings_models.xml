@@ -89,6 +89,8 @@
     <string name="models_image_import_fetching">データ取得中...</string>
     <!-- models.image_import.finished: 画像の一括取り込みの結果 -->
     <string name="models_image_import_finished">完了: %1$d件成功, %2$d件失敗</string>
+    <!-- models.image_import.finished_kept: 画像の一括取り込みの結果。自分で入れた画像があって取り込まなかったアイドルがいるとき -->
+    <string name="models_image_import_finished_kept">完了: %1$d件成功, %2$d件失敗, %3$d件は今の画像のまま</string>
     <!-- models.image_import.idol: 画像の一括取り込みの対象の種類 -->
     <string name="models_image_import_idol">アイドル</string>
     <!-- models.image_import.progress: 画像の一括取り込みの状態 -->

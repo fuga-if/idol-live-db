@@ -108,7 +108,7 @@
     <string name="mypage_how_to_title">사용법</string>
     <string name="mypage_image_import_action">가져오기</string>
     <string name="mypage_image_import_clear_all">커스텀 이미지 모두 삭제</string>
-    <string name="mypage_image_import_clear_all_message">가져온 아이돌·유닛·브랜드 이미지를 모두 삭제해요. 되돌릴 수 없어요.</string>
+    <string name="mypage_image_import_clear_all_message">가져온 아이돌·유닛·브랜드 이미지와 라이브 배너를 모두 삭제해요. 되돌릴 수 없어요.</string>
     <plurals name="mypage_image_import_failures">
         <item quantity="other">실패 내역 (%1$,d건)</item>
     </plurals>

@@ -5336,19 +5336,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only images you added to the app yourself are shown. No copyrighted images are used."
+            "value" : "Only images you added to the app are shown."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自分でアプリに入れた画像だけを表示します。版権画像は使いません。"
+            "value" : "アプリに入れた画像だけを表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "직접 앱에 넣은 이미지만 표시해요. 저작권이 있는 공식 이미지는 쓰지 않아요."
+            "value" : "앱에 넣은 이미지만 표시해요."
           }
         }
       }

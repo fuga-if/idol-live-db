@@ -7,10 +7,14 @@
  * - ブランドで絞るお題は行のブランドで絞る (サーバは絞らない。アプリのピッカーと同じ)。
  * - ペアは 2 人、披露は曲 → その曲を歌った公演の 2 段で選ぶ。候補 id はコアの
  *   `poll_pair_key` / `poll_performance_key` (wasm) で組む。
+ * - 披露は「ライブから」(ライブ → セトリ。poll-live-pick.ts) と「曲から」を上で切り替える。開くとライブから。
  * - 投票そのものは呼び出し側 (poll-vote.ts) に任せる。お題を作るページ (poll-create.ts) は同じピッカーで
  *   指定候補を足す・主役を選ぶ (押し手の言葉だけ `words` で変える)。
  */
+import { LivePicker, type PickBulk } from "./poll-live-pick";
 import { esc } from "./poll-view";
+import type { PollPickLives } from "./schema/PollPickLives";
+import type { PollPickSetlists } from "./schema/PollPickSetlists";
 import { loadFold, type Fold } from "./search/fold";
 
 export type PickRow = { i: string; n: string; s?: string | null; b?: string | null; f: string };
@@ -29,6 +33,8 @@ export type PickHost = {
   vote(entityId: string, label: string): Promise<boolean>;
   /** 押し手の言葉。既定は投票 (お題のページ)。 */
   words?: PickWords;
+  /** 公演をまるごと足す・外す (お題を作るページだけ)。 */
+  bulk?: PickBulk;
 };
 
 export type PickWords = {
@@ -43,6 +49,7 @@ export type PickWords = {
 };
 
 export const VOTE_WORDS: PickWords = { open: "ほかの候補から選ぶ", act: "投票", done: "投票済み", ok: "投票しました。上の一覧に足しています。" };
+const LIVE_VOTE_OPEN = "ライブから選ぶ";
 
 /** 1 ページに複数のピッカーを置くときの入力欄の id。 */
 let seq = 0;
@@ -59,7 +66,7 @@ export function pickFiles(target: string): string[] {
     case "pair":
       return ["idol"];
     case "performance":
-      return ["song", "show", "performances"];
+      return ["song", "show", "performances", "lives", "setlists"];
     default:
       return [];
   }
@@ -119,23 +126,32 @@ async function loadIndex(file: string): Promise<unknown> {
   return res.json();
 }
 
-/** `[data-poll-pick]` にピッカーを組む。ログインしていて締切前のお題だけ呼ばれる。 */
-export function mountPicker(el: HTMLElement, target: string, brands: Set<string> | null, host: PickHost): void {
-  if (pickFiles(target).length === 0) return;
+/** `[data-poll-pick]` にピッカーを組む。ログインしていて締切前のお題だけ呼ばれる。返すのは押し手の描き直し。 */
+export function mountPicker(el: HTMLElement, target: string, brands: Set<string> | null, host: PickHost): (() => void) | null {
+  if (pickFiles(target).length === 0) return null;
   const label = LABEL[target] ?? "候補";
   const words = host.words ?? VOTE_WORDS;
   const qid = `poll-pick-q${++seq}`;
+  const live = target === "performance";
+  const tab = (way: string, text: string, on: boolean) => `<button type="button" data-pick-way="${way}" aria-pressed="${on}">${text}</button>`;
   el.innerHTML =
-    `<button type="button" class="btn poll-pick__open" data-pick-open aria-expanded="false">${esc(words.open)}</button>` +
+    `<button type="button" class="btn poll-pick__open" data-pick-open aria-expanded="false">${esc(live && !host.words ? LIVE_VOTE_OPEN : words.open)}</button>` +
     `<div class="poll-pick__body" data-pick-body hidden>` +
+    (live
+      ? `<div class="poll-pick__ways" role="group" aria-label="探し方">${tab("live", "ライブから", true)}${tab("song", "曲から", false)}</div>` +
+        `<div class="poll-pick__way" data-pick-panel="live"></div>`
+      : "") +
+    `<div class="poll-pick__way" data-pick-panel="song"${live ? " hidden" : ""}>` +
     `<label class="poll-pick__label" for="${qid}">${esc(label)}を名前で探す${brands ? " (このお題のブランドだけ)" : ""}</label>` +
     `<input id="${qid}" class="poll-pick__input" type="search" autocomplete="off" enterkeyhint="search" data-pick-q>` +
     `<p class="poll-pick__step" data-pick-step hidden></p>` +
     `<ul class="poll-pick__results" data-pick-results></ul>` +
     `<p class="poll-pick__status" data-pick-status role="status"></p>` +
-    `</div>`;
+    `</div></div>`;
   el.hidden = false;
-  new Picker(el, target, brands, host).wire();
+  const picker = new Picker(el, target, brands, host);
+  picker.wire();
+  return () => picker.redraw();
 }
 
 class Picker {
@@ -148,6 +164,7 @@ class Picker {
   private first: { row: PickRow; index: number } | null = null;
   private busy = false;
   private words: PickWords;
+  private live: LivePicker | null = null;
 
   private q: HTMLInputElement;
   private results: HTMLUListElement;
@@ -165,6 +182,8 @@ class Picker {
     this.status = el.querySelector<HTMLElement>("[data-pick-status]")!;
     this.step = el.querySelector<HTMLElement>("[data-pick-step]")!;
     this.words = host.words ?? VOTE_WORDS;
+    const panel = el.querySelector<HTMLElement>('[data-pick-panel="live"]');
+    if (panel) this.live = new LivePicker(panel, host, `${this.q.id}-live`, !!brands);
   }
 
   wire(): void {
@@ -175,12 +194,16 @@ class Picker {
       open.setAttribute("aria-expanded", String(!body.hidden));
       if (!body.hidden) {
         void this.load();
-        this.q.focus();
+        if (this.live) this.live.focus();
+        else this.q.focus();
       }
     });
+    this.live?.wire();
     this.q.addEventListener("input", () => void this.render());
     this.el.addEventListener("click", (ev) => {
       const t = ev.target as Element | null;
+      const way = t?.closest<HTMLElement>("[data-pick-way]")?.dataset.pickWay;
+      if (way) return this.switchWay(way);
       if (t?.closest("[data-pick-reset]")) {
         this.first = null;
         void this.render();
@@ -191,21 +214,47 @@ class Picker {
     });
   }
 
+  /** 「ライブから｜曲から」。どちらで入れた票も、切り替えたときに押し手へ出す。 */
+  private switchWay(way: string): void {
+    for (const b of this.el.querySelectorAll<HTMLElement>("[data-pick-way]")) b.setAttribute("aria-pressed", String(b.dataset.pickWay === way));
+    for (const p of this.el.querySelectorAll<HTMLElement>("[data-pick-panel]")) p.hidden = p.dataset.pickPanel !== way;
+    if (way === "live") this.live?.render();
+    else void this.render();
+  }
+
+  redraw(): void {
+    this.live?.render();
+    void this.render();
+  }
+
+  /** 読み込み中・失敗の一行は、見えている方に出す。 */
+  private say(text: string): void {
+    this.status.textContent = text;
+    const live = this.el.querySelector<HTMLElement>("[data-live-status]");
+    if (live) live.textContent = text;
+  }
+
   private load(): Promise<void> {
     this.loading ??= (async () => {
-      this.status.textContent = "候補を読み込んでいます…";
+      this.say("候補を読み込んでいます…");
       try {
-        const [fold, ...files] = await Promise.all([loadFold(), ...pickFiles(this.target).map(loadIndex)]);
+        const [fold, keys, ...files] = await Promise.all([loadFold(), this.live ? loadKeys() : null, ...pickFiles(this.target).map(loadIndex)]);
         this.fold = fold;
         this.main = (files[0] as PickIndex).rows;
         if (this.target === "performance") {
           this.shows = (files[1] as PickIndex).rows;
           this.perf = files[2] as Performances;
         }
-        this.status.textContent = "";
+        this.say("");
+        if (this.live && keys) {
+          this.live.show(
+            { lives: files[3] as PollPickLives, setlists: files[4] as PollPickSetlists, shows: this.shows, songs: this.main, key: keys.performance, fold },
+            this.brands
+          );
+        }
       } catch {
         this.loading = null;
-        this.status.textContent = "候補を読み込めませんでした。開き直してください。";
+        this.say("候補を読み込めませんでした。開き直してください。");
         return;
       }
       void this.render();

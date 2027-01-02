@@ -11,7 +11,7 @@
 
 import type { PollShare } from "./poll-og";
 import type { Page } from "./render";
-import { TARGET_LABEL, VOTE_LIMIT, cardKeys, competitionRanks, entryView, esc, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
+import { TARGET_LABEL, VOTE_LIMIT, candidateLives, cardKeys, competitionRanks, entryView, esc, groupsByShow, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
 
 export { VOTE_LIMIT, cardKeys, entryView, rowHtml, type Card };
 
@@ -21,8 +21,8 @@ const CARD_CHUNK = 100;
 export const CARD_CACHE_SECONDS = 300;
 /** 無いお題 (404) のページと属性別の結果をエッジに置く秒数。 */
 export const NOT_FOUND_CACHE_SECONDS = 60;
-/** 1 件のページに並べる候補の上限 (札を引く回数を抑える)。 */
-export const MAX_ENTRIES = 300;
+/** 1 件のページに並べる候補の上限。指定候補の上限 (imas-live-api の 500 件) は全部並べる。 */
+export const MAX_ENTRIES = 500;
 
 export type PollRow = {
   id: string;
@@ -77,6 +77,7 @@ export type PollDetail = {
     status: string;
     candidate_scope: string;
     scope_brand_ids: string[] | null;
+    scope_entity_ids?: string[] | null;
     hide_interim: boolean;
     total_votes: number;
     /** 主役 (曲・アイドル・ユニット・ライブ・公演)。無いお題は null。 */
@@ -358,13 +359,56 @@ export function createPage(nowMs: number, days: number[] = CREATE_DAYS_FALLBACK)
   };
 }
 
+const voteButton = `<button type="button" class="poll-entry__vote" data-poll-vote hidden>投票</button>`;
+
+/**
+ * 候補を公演で決めた披露のお題の「候補の公演」(ライブ → 公演 → 歌った曲)。開くと曲が並び、投票もここからできる。
+ * 公演の切り替え (`data-cand-day`) は島が出す。JavaScript が無ければ全公演が続けて並ぶ。
+ */
+function candidateSection(ids: string[], cards: Record<string, Card>): string {
+  const lives = candidateLives(ids, cards);
+  const showCount = lives.reduce((n, l) => n + l.days.length, 0);
+  const row = (e: string): string => {
+    const song = cards[`song:${e.split("|")[1]}`]!;
+    const v: EntryView = { title: song.title, sub: null, path: song.path, artworkUrl: song.artworkUrl ?? null, themeKey: song.themeKey ?? null, artwork: true };
+    return `<li class="poll-entry" data-entity="${esc(e)}">${rowHtml(v, null, null)}${voteButton}</li>`;
+  };
+  return (
+    `<div class="poll__lives"><h2 class="poll__subhead">候補の公演 <span class="num__unit">${showCount}公演</span></h2>` +
+    lives
+      .map(
+        (l) =>
+          `<details class="poll-live"><summary><span class="poll-pick__text"><span class="poll-live__name">${esc(l.name)}</span>` +
+          `<span class="poll-pick__sub">${esc(l.days.map((d) => d.label).join("・"))} · ${l.count}曲</span></span><span class="chevron" aria-hidden="true">›</span></summary>` +
+          (l.days.length > 1
+            ? `<div class="poll-live__days" data-cand-days role="group" aria-label="公演" hidden>` +
+              l.days.map((d, i) => `<button type="button" class="poll-live__day" data-cand-day="${i}" aria-pressed="${i === 0}"><b>${esc(d.label)}</b>${d.date ? `<span>${esc(d.date)}</span>` : ""}</button>`).join("") +
+              `</div>`
+            : "") +
+          l.days
+            .map(
+              (d) =>
+                `<div data-cand-panel><h3 class="poll-live__head">${esc([d.label, d.date].filter(Boolean).join(" · "))}</h3><ol class="poll__entries">${d.entities.map(row).join("")}</ol></div>`
+            )
+            .join("") +
+          `</details>`
+      )
+      .join("") +
+    `</div>`
+  );
+}
+
 /** 1 件 (/polls/<id>/)。候補をすべて並べ、島が投票の押し手を重ねるための印を置く。 */
 export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: number, comments: PollComments | null = null, texts: PollTexts | null = null): Page {
   const p = d.poll;
   const open = isOpen(p.status, p.ends_at, nowMs);
   const hidden = !!d.votes_hidden;
+  // 候補を公演で決めたお題は、候補を公演の中に置き、下の一覧は票の入ったものだけにする。
+  const scopeIds = p.scope_entity_ids ?? d.entries.map((e) => e.entity_id);
+  const byShow = p.target_type === "performance" && p.candidate_scope === "manual" && groupsByShow(scopeIds);
   const rows = d.entries
     .slice(0, MAX_ENTRIES)
+    .filter((e) => !byShow || (!hidden && e.vote_count > 0))
     .map((e) => ({ e, v: entryView(p.target_type, e.entity_id, cards) }))
     .filter((x): x is { e: { entity_id: string; vote_count: number }; v: EntryView } => x.v !== null);
   // 順位は札で絞る前の並び (API の票数の順) で数える。札の無い候補 (マスタから消えた) を飛ばしても、
@@ -375,7 +419,7 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
     .map(
       ({ e, v }) =>
         `<li class="poll-entry" data-entity="${esc(e.entity_id)}"${hidden ? "" : ` data-votes="${e.vote_count}"`}>${rowHtml(v, hidden ? null : rankOf.get(e.entity_id) ?? null, hidden ? null : e.vote_count)}` +
-        `<button type="button" class="poll-entry__vote" data-poll-vote hidden>投票</button></li>`
+        `${voteButton}</li>`
     )
     .join("");
   const canPick = open && (p.candidate_scope === "all" || p.candidate_scope === "brand");
@@ -396,7 +440,9 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
     (open ? `<a class="btn poll__login" data-poll-login href="/notes/login/?next=${encodeURIComponent(`/polls/${p.id}/`)}">ログインして投票する</a>` : "") +
     `</div>` +
     (hidden ? `<p class="poll__note">締切まで順位と票数は伏せています。</p>` : "") +
-    (items ? `<ol class="poll__entries" data-poll-entries>${items}</ol>` : `<ol class="poll__entries" data-poll-entries></ol><p class="poll__note" data-poll-empty>まだ票がありません。</p>`) +
+    (byShow ? candidateSection(scopeIds.slice(0, MAX_ENTRIES), cards) : "") +
+    (byShow ? `<h2 class="poll__subhead"${hidden ? " data-poll-mine hidden" : ""}>${hidden ? "あなたの投票" : "ランキング"}</h2>` : "") +
+    (items ? `<ol class="poll__entries" data-poll-entries>${items}</ol>` : `<ol class="poll__entries" data-poll-entries></ol>${byShow && hidden ? "" : `<p class="poll__note" data-poll-empty>まだ票がありません。</p>`}`) +
     (canPick ? `<div class="poll__pick" data-poll-pick hidden></div>` : "") +
     `<p class="poll__error" data-poll-error role="status" hidden></p>` +
     (canSegment

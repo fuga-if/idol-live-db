@@ -475,7 +475,7 @@ async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
     ]);
     if (typeof r === "number") return r === 404 ? notFound(env, 404, NOT_FOUND_CACHE_SECONDS) : pollsUnavailable(env);
     const c = typeof comments === "number" ? null : comments;
-    const keys = [...r.entries.slice(0, MAX_ENTRIES).map((e) => e.entity_id), ...(c?.comments ?? []).flatMap((m) => (m.entityId ? [m.entityId] : []))];
+    const keys = [...(r.poll.scope_entity_ids ?? []).slice(0, MAX_ENTRIES), ...r.entries.slice(0, MAX_ENTRIES).map((e) => e.entity_id), ...(c?.comments ?? []).flatMap((m) => (m.entityId ? [m.entityId] : []))];
     const cards = await fetchCards(read, keys.flatMap((e) => cardKeys(r.poll.target_type, e)));
     return shell(env, pollPage(r, cards, Date.now(), c, texts), 200, "website", true, POLLS_FRAME);
   } catch {

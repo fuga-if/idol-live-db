@@ -731,6 +731,8 @@ a.tl-list__row::before {
   font-size: var(--fs-footnote);
 }
 .poll-pick__reset {
+  flex: none;
+  white-space: nowrap;
   margin-inline-start: var(--sp3);
   padding: 0;
   border: 0;
@@ -775,6 +777,162 @@ a.tl-list__row::before {
 }
 .poll-pick__row .poll-entry__vote {
   margin-inline-end: 0;
+}
+/* 披露の探し方の切り替え「ライブから｜曲から」(アプリの切り替えと同じ形)。 */
+.poll-pick__ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-inline-size: 40rem;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--ds-fill);
+}
+.poll-pick__ways button {
+  min-block-size: 40px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 3px);
+  background: none;
+  color: var(--ds-ink2);
+  font: inherit;
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  cursor: pointer;
+}
+.poll-pick__ways button[aria-pressed="true"] {
+  background: var(--ds-ink);
+  color: var(--ds-surface);
+}
+.poll-pick__way,
+.poll-live__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+}
+.poll-pick__way {
+  scroll-margin-block-start: calc(var(--header-h, 56px) + var(--sp3));
+}
+.poll-pick__way[hidden],
+.poll-live__list[hidden],
+.poll-live__days[hidden] {
+  display: none;
+}
+/* ライブ 1 本の行。押すとセトリに替わる。 */
+.poll-live__open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp3);
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.poll-live__got {
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-pick);
+}
+.poll-live__head {
+  margin: var(--sp4) 0 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.poll-live__name {
+  margin: 0;
+  font-size: var(--fs-callout);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.poll-live__back {
+  align-self: flex-start;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-pick);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* 公演 (DAY) の切り替え。多いときは横に送る。 */
+.poll-live__days {
+  display: flex;
+  overflow-x: auto;
+  border-block-end: 1px solid var(--ds-sep);
+}
+.poll-live__day {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: 48px;
+  padding: var(--sp2) var(--sp4);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--ds-ink2);
+  font: inherit;
+  font-size: var(--fs-footnote);
+  cursor: pointer;
+}
+.poll-live__day[aria-pressed="true"] {
+  border-block-end-color: var(--ds-pick);
+  color: var(--ds-ink);
+}
+.poll-live__no {
+  flex: none;
+  inline-size: 2.25em;
+  color: var(--ds-ink2);
+}
+.poll-live__all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp3);
+  padding-block: var(--sp3);
+}
+.poll-live__all .poll-entry__vote {
+  margin-inline-end: 0;
+}
+/* お題のページの「候補の公演」。ライブ 1 本ずつ開く。 */
+.poll__subhead {
+  margin: 0;
+  padding: var(--sp4) var(--sp5) var(--sp3);
+  border-block-start: 1px solid var(--ds-sep);
+  font-size: var(--fs-subhead);
+}
+.poll__subhead[hidden] {
+  display: none;
+}
+.poll-live {
+  border-block-start: 1px solid var(--ds-sep);
+}
+.poll-live > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp3);
+  min-block-size: 56px;
+  padding: var(--sp3) var(--sp5);
+  cursor: pointer;
+  list-style: none;
+}
+.poll-live > summary::-webkit-details-marker {
+  display: none;
+}
+.poll-live[open] > summary .chevron {
+  rotate: 90deg;
+}
+.poll-live > .poll-live__days,
+.poll-live .poll-live__head {
+  padding-inline: var(--sp5);
+}
+.poll-live [data-cand-panel] + [data-cand-panel] .poll-live__head {
+  margin-block-start: var(--sp5);
 }
 /* 締切後の属性別の結果。押すと開く。 */
 .poll__segments {

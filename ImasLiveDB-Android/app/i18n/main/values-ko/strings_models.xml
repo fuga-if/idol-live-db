@@ -45,6 +45,7 @@
     <string name="models_image_import_cleared">커스텀 이미지를 모두 삭제했어요</string>
     <string name="models_image_import_fetching">데이터 받는 중...</string>
     <string name="models_image_import_finished">완료: 성공 %1$d건, 실패 %2$d건</string>
+    <string name="models_image_import_finished_kept">완료: 성공 %1$d건, 실패 %2$d건, 지금 이미지 유지 %3$d건</string>
     <string name="models_image_import_idol">아이돌</string>
     <string name="models_image_import_progress">%1$d/%2$d 내려받는 중...</string>
     <string name="models_image_import_unit">유닛</string>

@@ -7,6 +7,7 @@
 //!   `events_with_first_date(None, false, true, None)`)。
 //! - 公演: 全件、新しい順。公演名・ライブ名・会場で引く。
 //! - 披露: 曲を選んでから、その曲を歌った公演を選ぶ (`performances.json`)。
+//!   ライブから選ぶときは `lives.json` → `setlists.json`。
 //! - ブランドの短い名前と色 (`brands.json`)。締切後の担当別の結果の区分の名前と、お題の共有画像の帯に使う。
 //! - アイドルの判子の略称 (`idol-marks.json`)。お題のリンクの画像に使う (アプリの判子と同じ名前)。
 //! - お題のページの決まった言葉 (`texts.json`。コメントの節)。Worker が静的アセットとして読む。
@@ -18,6 +19,7 @@ use super::context::Ctx;
 use super::search::SEP;
 use crate::domain::date_display;
 use crate::domain::event_list_queries::events_with_first_date;
+use crate::domain::poll_live_pick::poll_lives;
 use crate::domain::text_search_index::TextSearchIndex;
 use crate::web_export::dto::*;
 use std::collections::HashMap;
@@ -170,6 +172,30 @@ pub fn performances(ctx: &Ctx, order: &[usize]) -> PollPickPerformances {
     PollPickPerformances { schema_version: SCHEMA_VERSION, by_song }
 }
 
+/// 披露をライブから選ぶときのライブ (コアの [`poll_lives`])。公演は `show.json` の行で指す。
+pub fn lives(ctx: &Ctx, order: &[usize]) -> PollPickLives {
+    let row_of_show: HashMap<&str, u32> = order.iter().enumerate().map(|(row, &i)| (ctx.snap.shows[i].id.as_str(), row as u32)).collect();
+    let (rows, shows) = poll_lives(ctx.snap, None)
+        .into_iter()
+        .map(|l| {
+            let days = l
+                .shows
+                .iter()
+                .map(|s| PollPickLiveShow { r: row_of_show[s.show_id.as_str()], l: s.label.clone(), d: s.date_label.clone() })
+                .collect();
+            let row = PollPickRow {
+                i: l.event.id,
+                n: l.event.name,
+                s: l.date_range,
+                b: l.event.brand_id,
+                f: folded(&TextSearchIndex::new(&l.search_fields)),
+            };
+            (row, days)
+        })
+        .unzip();
+    PollPickLives { schema_version: SCHEMA_VERSION, sep: SEP.to_string(), rows, shows }
+}
+
 /// 公演ごとの歌った曲 (show.json の行の並び)。曲順で、同じ曲は 1 つ。
 pub fn setlists(ctx: &Ctx, order: &[usize]) -> PollPickSetlists {
     let by_show = order
@@ -201,6 +227,7 @@ pub fn files(ctx: &Ctx) -> Vec<PickFile> {
         file: "setlists.json".to_string(),
         json: serde_json::to_string(&setlists(ctx, &order)).unwrap_or_default(),
     });
+    out.push(PickFile { file: "lives.json".to_string(), json: serde_json::to_string(&lives(ctx, &order)).unwrap_or_default() });
     out.push(PickFile { file: "brands.json".to_string(), json: serde_json::to_string(&brands(ctx)).unwrap_or_default() });
     out.push(PickFile { file: "idol-marks.json".to_string(), json: serde_json::to_string(&idol_marks(ctx)).unwrap_or_default() });
     out.push(PickFile { file: "texts.json".to_string(), json: serde_json::to_string(&texts()).unwrap_or_default() });
@@ -334,6 +361,24 @@ mod tests {
                 let row = order.iter().position(|&s| s as u32 == item.show).unwrap();
                 let sung_same = ctx.snap.sung_items_by_show(item.show).any(|ii| ctx.snap.setlist_items[ii as usize].song == item.song);
                 assert_eq!(sl.by_show[row].contains(&item.song), sung_same);
+            }
+        });
+    }
+
+    #[test]
+    fn ライブから選ぶ一覧は公演の行とセトリを指す() {
+        with_ctx(|ctx| {
+            let order = show_order(ctx);
+            let (sh, sl, l) = (shows(ctx, &order), setlists(ctx, &order), lives(ctx, &order));
+            let all = poll_lives(ctx.snap, None);
+            assert_eq!(l.rows.len(), all.len());
+            assert_eq!(l.shows.len(), all.len());
+            for ((row, days), live) in l.rows.iter().zip(&l.shows).zip(&all) {
+                assert_eq!(row.i, live.event.id);
+                for (day, show) in days.iter().zip(&live.shows) {
+                    assert_eq!(sh.rows[day.r as usize].i, show.show_id);
+                    assert_eq!(sl.by_show[day.r as usize].len(), show.entity_ids.len());
+                }
             }
         });
     }
