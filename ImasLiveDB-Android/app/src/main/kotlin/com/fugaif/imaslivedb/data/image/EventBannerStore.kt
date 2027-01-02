@@ -23,8 +23,9 @@ import java.security.MessageDigest
  * ライブ (event) ごとのバナー画像。利用者が指定した外部 JSON の URL から取り、端末内にだけ置く。
  * iOS `ImasLiveDB/Services/EventBannerService.swift` の 1:1 移植。
  *
- * アプリにはバナーも URL も同梱しない (CONTRIBUTING §2)。利用者が「ライブのバナー」の JSON の
- * URL を貼ると、その中の画像を取り込む。新しいライブの分が後から足されるので URL を覚えておき、
+ * アプリにバナーの画像は同梱しない (CONTRIBUTING §2)。利用者が「ライブのバナー」の JSON の URL を決めて
+ * 「読み込む」を押すと、その中の画像を取り込む。欄には [DEFAULT_SOURCE_URL] をはじめから入れておくが、
+ * 押すまでは読みに行かない。新しいライブの分が後から足されるので URL を覚えておき、
  * アプリが前面に来たときに (前回から 20 時間以上たっていれば) 読み直して、増えた分・変わった分だけ取る。
  *
  * JSON は `{event_id: 値}`。値は画像の URL の文字列か、`{"banner": 画像の URL, "page": 公式ページの URL}`。
@@ -71,7 +72,7 @@ class EventBannerStore(context: Context) {
         return page.takeIf { it.startsWith("https://") || it.startsWith("http://") }
     }
 
-    /** 利用者が URL を貼って「読み込む」を押したとき。URL を覚えて、すぐに読み込む。 */
+    /** 利用者が URL の欄で「読み込む」を押したとき。URL を覚えて、すぐに読み込む。 */
     suspend fun setSource(urlString: String) {
         val trimmed = urlString.trim()
         if (!isHttpUrl(trimmed)) {
@@ -217,6 +218,13 @@ class EventBannerStore(context: Context) {
     }
 
     companion object {
+        /** 「ライブのバナーを読み込む」の欄にはじめから入れておく URL。iOS `EventBannerService.defaultSourceURL` と同じ値。 */
+        const val DEFAULT_SOURCE_URL =
+            "https://gist.githubusercontent.com/fuga-if/17071b96fc42e1f6abba823d8bc01ed4/raw/event_banners.json"
+
+        /** URL の欄に出す値。利用者が決めた URL があればそれを、無ければはじめから入れておく URL を出す。 */
+        fun inputUrl(saved: String): String = saved.ifEmpty { DEFAULT_SOURCE_URL }
+
         private const val TAG = "EventBannerStore"
         private const val PREFS_NAME = "event_banners"
         private const val DIRECTORY = "event_banners"

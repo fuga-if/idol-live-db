@@ -59,7 +59,7 @@ struct MyPageView: View {
     @State private var vm = MyPageViewModel()
     @State private var notifAuthStatus: UNAuthorizationStatus = .notDetermined
     /// 担当(推し)に設定済みのアイドル一覧 (テーマ選択用)。
-    @State private var imageURL: String = ""
+    @State private var imageURL: String = BulkImageImporter.defaultIdolSourceURL
     @State private var importer = BulkImageImporter()
     @State private var showImageImport = false
     @State private var brandImageURL: String = ""
@@ -767,7 +767,7 @@ struct MyPageView: View {
 
             ImasActionRow(title: String(localized: L10n.Mypage.bannerOpen), systemImage: "photo.on.rectangle", isLoading: banners.isSyncing) {
                 AppAnalytics.tap("my_page.event_banner_import")
-                bannerSourceURL = banners.sourceURL
+                bannerSourceURL = EventBannerService.inputURL(saved: banners.sourceURL)
                 showBannerImport = true
             }
             if !banners.sourceURL.isEmpty {

@@ -124,7 +124,7 @@ object L10nHelp {
     val idolTitle: DisplayText get() = DisplayText.Res(R.string.help_idol_title)
     /** 型紙には別名表記も含まれているので、 ロコ でも 伴田路子 でも好きな表記の URL を書けます。 — アイドル名は原表記のまま */
     val imageAliasDetail: DisplayText get() = DisplayText.Res(R.string.help_image_alias_detail)
-    /** JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。 — 使い方の説明 */
+    /** JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。 — 使い方の説明 */
     val imageOpenDetail: DisplayText get() = DisplayText.Res(R.string.help_image_open_detail)
     /** 設定 → キャラクター画像 — 画面の文言 */
     val imageOpenLabelAndroid: DisplayText get() = DisplayText.Res(R.string.help_image_open_label_android)

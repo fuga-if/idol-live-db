@@ -60,7 +60,7 @@
     <string name="help_idol_summary">Search idols from every brand by name, CV name, or attribute.</string>
     <string name="help_idol_title">Find idols and CVs</string>
     <string name="help_image_alias_detail">The template includes alternate names too, so you can add the URL under whichever you like, ロコ or 伴田路子.</string>
-    <string name="help_image_open_detail">Provide JSON in the form {idol name: image URL} to download and save images all at once.</string>
+    <string name="help_image_open_detail">Provide JSON in the form {idol name: image URL} to download and save images all at once. The URL fields for character images and concert banners are already filled in.</string>
     <string name="help_image_open_label_android">Settings → Character images</string>
     <string name="help_image_reset_detail">If something goes wrong or you want to replace images, reset them with “Delete all custom images”.</string>
     <string name="help_image_reset_label">Reset all images</string>

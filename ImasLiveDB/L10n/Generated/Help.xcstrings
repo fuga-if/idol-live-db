@@ -1808,19 +1808,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Provide JSON in the form {idol name: image URL} to download and save images all at once."
+            "value" : "Provide JSON in the form {idol name: image URL} to download and save images all at once. The URL fields for character images and concert banners are already filled in."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。"
+            "value" : "JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "JSON으로 {아이돌 이름: 이미지 URL} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요."
+            "value" : "JSON으로 {아이돌 이름: 이미지 URL} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요. 캐릭터 이미지와 라이브 배너의 URL은 처음부터 입력되어 있어요."
           }
         }
       }

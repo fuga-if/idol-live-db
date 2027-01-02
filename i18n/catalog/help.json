@@ -717,11 +717,11 @@
       "zh-Hans": "模板中也包含别名，因此 ロコ 或 伴田路子 都可以，用你喜欢的写法填写 URL 即可。"
     },
     "image.open.detail": {
-      "en": "Provide JSON in the form {{idol name: image URL}} to download and save images all at once.",
-      "ja": "JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。",
-      "ko": "JSON으로 {{아이돌 이름: 이미지 URL}} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요.",
+      "en": "Provide JSON in the form {{idol name: image URL}} to download and save images all at once. The URL fields for character images and concert banners are already filled in.",
+      "ja": "JSON で {{アイドル名: 画像URL}} の形式を渡せば、まとめてダウンロード+保存できます。キャラクター画像とライブのバナーの URL は、はじめから欄に入っています。",
+      "ko": "JSON으로 {{아이돌 이름: 이미지 URL}} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요. 캐릭터 이미지와 라이브 배너의 URL은 처음부터 입력되어 있어요.",
       "note": "使い方の説明",
-      "zh-Hans": "提供 {{偶像名: 图片URL}} 格式的 JSON，即可批量下载并保存。"
+      "zh-Hans": "提供 {{偶像名: 图片URL}} 格式的 JSON，即可批量下载并保存。角色图片和演唱会横幅的 URL 已预先填好。"
     },
     "image.open.label": {
       "en": "My Page → Image import",

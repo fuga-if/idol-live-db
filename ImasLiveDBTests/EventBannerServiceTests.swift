@@ -32,6 +32,21 @@ final class EventBannerServiceTests: XCTestCase {
         XCTAssertNil(EventBannerService.parse(Data("not json".utf8)))
     }
 
+    /// URL の欄には、利用者が決めた URL があればそれを、無ければはじめから入れておく URL を出す。
+    func testInputURLKeepsSavedSource() {
+        XCTAssertEqual(EventBannerService.inputURL(saved: ""), EventBannerService.defaultSourceURL)
+        XCTAssertEqual(EventBannerService.inputURL(saved: "https://example.com/mine.json"), "https://example.com/mine.json")
+    }
+
+    /// はじめから入れておく URL は、そのまま押して読める形 (https で、gist の版を固定しない)。
+    func testDefaultSourceURLsAreLoadable() throws {
+        for raw in [EventBannerService.defaultSourceURL, BulkImageImporter.defaultIdolSourceURL] {
+            let url = try XCTUnwrap(URL.safeHTTP(string: raw))
+            XCTAssertEqual(url.scheme, "https")
+            XCTAssertEqual(url.pathComponents.dropLast().last, "raw")
+        }
+    }
+
     /// ファイル名は id のハッシュで、日本語や記号を含む id でもそのまま使える。形式で拡張子が決まる。
     func testFileNameIsStableHashWithExtension() {
         let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A])

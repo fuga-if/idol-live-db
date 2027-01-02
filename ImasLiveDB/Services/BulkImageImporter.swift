@@ -18,6 +18,11 @@ final class BulkImageImporter {
         let reason: String
     }
 
+    /// 「キャラクター画像をインポート」の欄にはじめから入れておく URL (CONTRIBUTING §2)。
+    /// 利用者が「インポート」を押すまでは読みに行かない。Android `ImageImportTarget.IDOL` と同じ値。
+    nonisolated static let defaultIdolSourceURL =
+        "https://gist.githubusercontent.com/fuga-if/671b1c838f8f1e2fa6697d1852d6cca3/raw/idol_square_images.json"
+
     private let imageService = CustomImageService.shared
 
     /// ブランド画像 JSON を取得し、各ブランドの画像を Documents/custom_images_brands/{brandId}.jpg に保存。
