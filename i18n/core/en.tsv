@@ -105,8 +105,8 @@ UKガラージ	UK garage	曲の検索の札 (雰囲気・ジャンル・季節�
 UO代	UOs	
 URL を入れてください。	Enter a URL.	
 URなら、好きなSSRを1つ選べる	For a UR, choose any 1 SSR	称号ガチャ
-X に渡せるのは {limit} 枚まで、{over} 枚以上だと共有先に X が出ないので保存向け	You can send up to {limit} images to X. With {over} or more, X doesn't appear as a share option, so save them instead	
 X のアイコンを取れませんでした。時間をおいてもう一度試すか、写真から選んでください。	Couldn't get your X icon. Try again later or pick from your photos.	
+Xへの共有は{limit}枚までです。{over}枚超えているため、共有先にXが表示されません。	You can share up to {limit} images to X. You're {over} over, so X won't appear in the share options.	
 X投稿 {date}	Posted to X {date}	
 YouTube で開く	Open in YouTube	
 https:// で始まる URL を入れてください。	Enter a URL that starts with https://.	
@@ -241,6 +241,7 @@ iTunes Store で買う	Buy on iTunes Store
 {n}人以下	Up to {n} singers	曲の検索の札 (曲の項目)
 {n}以上	{n}+	曲の検索の札 (曲の項目)
 {n}以下	Up to {n}	曲の検索の札 (曲の項目)
+{n}件のコメント ・ {when}	{n} comments · {when}	
 {n}公演	{n} {n:show|shows}	
 {n}公演目	Show #{n}	
 {n}公演目　{title}	Show #{n}: {title}	
@@ -277,6 +278,7 @@ iTunes Store で買う	Buy on iTunes Store
 {subject} {ordinal} 回目	{subject}: #{ordinal}	
 {time} 締切	Ends {time}	
 {titles} ほか	{titles} and more	
+{total}件のコメントから{n}件 ・ {when}	{n} of {total} comments · {when}	
 {t} 開演	Starts at {t}	ライブ一覧・本日開催
 {unplaced} 件は場所が決まらず入れていません	{unplaced} left out because their place was unclear	
 {v} · まだ投票していません	{v} · You haven't voted yet	
@@ -464,6 +466,7 @@ iTunes Store で買う	Buy on iTunes Store
 まとめて反映する	Publish all	
 まもなく締切	Ending soon	
 みんな	Community	
+みんなのコメント	Community comments	
 みんなの動き	Community activity	
 みんなの投票	Community polls	
 みんなの投票 ・ {name}	Community polls · {name}	
