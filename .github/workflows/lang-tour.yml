@@ -185,22 +185,34 @@ jobs:
       - name: Wait for the simulator
         run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
 
-      - name: Tour in Korean
+      - name: Draw posters
         run: |
+          set +e
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
+            -only-testing:ImasLiveDBTests/PollSharePosterTests \
             -resultBundlePath Tour.xcresult \
             CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
-            > tour.log 2>&1 || true
-          grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40 || true
-          grep -E "error:" tour.log | sort -u | head -8 | sed 's/^/::warning::/' || true
-          python3 tools/i18n/leftover_screens.py tour.log | tee -a "$GITHUB_STEP_SUMMARY"
+            > tour.log 2>&1
+          grep -E "Test Case .* (passed|failed)|error:" tour.log | tail -40
           mkdir -p shots
-          xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots || true
+          xcrun xcresulttool export attachments --path Tour.xcresult --output-path shots
+          APP="$(xcrun simctl get_app_container "${{ steps.sim.outputs.udid }}" com.fugaif.ImasLiveDB app)"
+          ls -la "$APP" | grep -iE "LINESeed|OFL"
+          # 実際の画面 (シートに並んだ見本と、シェアする画像)
+          for mode in brands pair active ended; do
+            SIMCTL_CHILD_SCREENSHOT_MODE=1 SIMCTL_CHILD_POLL_PREVIEW=$mode SIMCTL_CHILD_POLL_PREVIEW_AUTOSHARE=1 SIMCTL_CHILD_POLL_SHARE_DUMP=1 \
+              xcrun simctl launch --terminate-running-process "${{ steps.sim.outputs.udid }}" com.fugaif.ImasLiveDB
+            sleep 25
+            xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot "shots/screen_$mode.png"
+            DATA="$(xcrun simctl get_app_container "${{ steps.sim.outputs.udid }}" com.fugaif.ImasLiveDB data)"
+            for f in "$DATA"/tmp/poll_share_*.png; do [ -f "$f" ] && mv "$f" "shots/${mode}_$(basename "$f")"; done
+          done
           cp tour.log shots/
+          grep -q "TEST EXECUTE SUCCEEDED" tour.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
         with:
           name: tour
           path: shots
